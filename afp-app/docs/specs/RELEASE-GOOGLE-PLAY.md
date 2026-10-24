@@ -1,0 +1,44 @@
+# RELEASE-GOOGLE-PLAY — checklist phát hành · afp-app
+
+> FL-34 · TR-ATP-01, 04, 05, 06. Chủ: Mobile TL · duyệt: chủ dự án. Tài khoản nhà phát triển **cá nhân** (FL v2.2) ⇒ bắt buộc closed testing trước khi xin production.
+> ⚠️ Yêu cầu của Google Play thay đổi theo thời gian — **kiểm lại trang chính sách Play Console** trước mỗi mốc, ghi ngày kiểm vào cột cuối.
+
+## 1. Mốc
+
+| Mốc | Hạn | Điều kiện | Ngày kiểm chính sách |
+|---|---|---|---|
+| Tài khoản Play Console xác minh xong | 25/10 | ADR-E08 | |
+| Bản đầu lên closed testing | 26/10 | Khung app + đăng nhập chạy được | |
+| ≥12 người thử tham gia, **liên tục** tới 09/11 | 26/10 → 09/11 | Mời dư người; theo dõi số người còn tham gia hằng ngày | |
+| Nộp xin production | 09/11 | §2 đủ | |
+| Công khai | trước 19/11 | Google duyệt | |
+
+## 2. Checklist trước khi nộp production
+
+**Bản build**
+- [ ] AAB ký bằng Play App Signing · version code tăng
+- [ ] targetSdk đạt mức Play yêu cầu tại ngày nộp
+- [ ] Không còn cờ debug, URL staging, log chi tiết
+
+**Tài khoản và dữ liệu**
+- [ ] Xoá tài khoản **trong app** (FL-03) hoạt động trên bản production
+- [ ] URL trang **xoá tài khoản qua web** công khai, khai trong Play Console
+- [ ] URL **chính sách quyền riêng tư** công khai, khớp hành vi thật (Q-19 nếu nghị định đã có)
+
+**Data safety** (khai theo hành vi thật của bản build)
+- [ ] Dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, (vị trí — chỉ từ GĐ3)
+- [ ] Chia sẻ với bên thứ ba: nhà cung cấp AI, bản đồ/tuyến, email, crash/analytics (theo ADR-E03…E06)
+- [ ] Mã hoá khi truyền · người dùng yêu cầu xoá được
+
+**Nội dung**
+- [ ] Phân loại nội dung (content rating)
+- [ ] Ứng dụng có nội dung do AI tạo: kiểm chính sách Play về AI tại ngày nộp; có cách người dùng báo nội dung sai
+- [ ] Mô tả store, ảnh chụp màn hình, biểu tượng — không hứa tính năng GĐ2/GĐ3
+
+**Closed testing**
+- [ ] Đủ ≥12 người thử trong ≥14 ngày liên tục (tính đến ngày nộp)
+- [ ] Phản hồi người thử đã xử lý hoặc ghi lý do không xử lý
+
+## 3. Sau khi công khai
+- [ ] Theo dõi độ sẵn sàng máy chủ từ tháng đầu (NFR-ATP-12)
+- [ ] Bản sửa lỗi đi closed testing trước, trừ lỗi xoá dữ liệu hoặc lộ dữ liệu cá nhân (NEW-FEATURE-WORKFLOW §3)

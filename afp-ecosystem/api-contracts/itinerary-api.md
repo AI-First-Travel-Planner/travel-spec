@@ -1,0 +1,524 @@
+---
+version: v0.1
+status: signed
+provider: afp-backend
+consumers: [afp-app]
+---
+# itinerary-api.md
+
+> Contract L3a cho tạo phương án bằng AI (job chạy lâu), so sánh, báo phương án không phù hợp, chọn phương án, xem và sửa lịch trình, hoạt động cố định, chi phí ước tính.
+> Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1 (§6 thao tác chạy lâu). Mã lỗi, enum, `fieldErrors` dùng chung: [`account-api.md`](./account-api.md) §3.3, §3.4, §4.1. Kiểu `Place`: [`place-api.md`](./place-api.md) §3. Bản đồ, tuyến: [`route-api.md`](./route-api.md).
+> **Contract này có gọi nhà cung cấp AI** (INT-01) — dữ liệu gửi đi ở §3.11 (phục vụ khai Data safety, `_conventions.md` §8).
+
+## 1. Phạm vi
+
+| Feature | Tên | Phủ trong contract này |
+|---|---|---|
+| F-GD1-14 | Sinh phương án | Job tạo phương án: tạo, trạng thái + giai đoạn, kết quả 0–3 phương án · AC-F14.1 → F14.9 |
+| F-GD1-15 | Xếp hạng theo ngân sách | `PlanOption.rank`, `costEstimate.overBudgetVnd` · AC-F15.1 → F15.5 (xếp ở Backend) |
+| F-GD1-16 | So sánh và chọn | Danh sách phương án, chọn phương án · AC-F16.1 → F16.5 |
+| F-GD1-17 | Phương án thay thế | `kind = alternative` + `violations` · AC-F17.1 → F17.4 |
+| F-GD1-18 | Giờ mở cửa | Cảnh báo `opening_hours_unknown`, `outside_opening_hours` · AC-F18.1 → F18.4 |
+| F-GD1-19 | Thời lượng, gợi ý chưa xếp giờ | `unscheduledSuggestions` · AC-F19.1 → F19.3 |
+| F-GD1-20 | Phương tiện và chặng | `Leg` · AC-F20.1 → F20.4 |
+| F-GD1-21, 22, 23 | Gợi ý tham quan, lưu trú, ăn uống | `activities`, `lodgingOptions`, `diningOptions` · AC-F21.x, F22.x, F23.x |
+| F-GD1-24 | Ước tính chi phí | `CostEstimate` · AC-F24.1 → F24.9 |
+| F-GD1-26 | Lưu và mở lại lịch trình | Chọn ⇒ lưu; xem lịch trình · AC-F26.1 → F26.5 |
+| F-GD1-28 | Chỉnh sửa thủ công | Lưu danh sách hoạt động, cảnh báo giờ, chặn giờ ngược · AC-F28.1 → F28.9 |
+| F-GD1-29 | Hoạt động cố định | Bật/tắt `isPinned` · AC-F29.1 → F29.3 |
+| F-GD1-30 | Tạo lại lịch trình | Job `kind = regenerate`, giữ hoạt động cố định/sửa tay · AC-F30.1 → F30.4 |
+| F-GD1-40 | Báo phương án không phù hợp | `POST …/report` · AC-F40.1 → F40.3 |
+
+F-GD1-12, 13 (phân tích yêu cầu, dữ liệu thiếu) chạy bên trong job — quy tắc giá trị hiệu lực ở `trip-api.md` §3.3. Lời nhắc số người (AC-F13.1) là màn App: bấm tạo lịch trình ⇒ App hỏi số người (có nút bỏ qua) ⇒ nhập thì `PATCH /trip/trips/{id}` trước, rồi mới tạo job.
+
+### 1.1 Vòng đời (PRD-GD1 §9 + job)
+
+```mermaid
+stateDiagram-v2
+    [*] --> queued: POST plan-jobs (202)
+    queued --> running
+    running --> succeeded: ≥ 1 phương án
+    running --> failed: AI lỗi · hết giờ · 0 phương án
+    queued --> cancelled: sửa ngày/điểm đến/ngân sách/số người · xoá chuyến đi · (người dùng huỷ — DX-03)
+    running --> cancelled
+    succeeded --> [*]: chọn phương án (lưu lịch trình) · tạo job mới · sửa chuyến đi · xoá chuyến đi ⇒ phương án chờ chọn bị bỏ
+```
+
+- **Mỗi chuyến đi tối đa 1 job đang chạy** (`queued` hoặc `running`) — R-04, AC-F14.6.
+- Phương án của job `succeeded` là **phương án chờ chọn**: giữ trên máy chủ tới khi người dùng chọn, tạo lại hoặc xoá chuyến đi (AC-F16.5). Không có hạn tự xoá.
+- Job lỗi hoặc huỷ: lịch trình đã lưu của chuyến đi (nếu có) **giữ nguyên** (AC-F14.4, F30.3).
+
+## 2. Endpoint
+
+Mọi endpoint cần `Authorization: Bearer`. Tài nguyên của người khác ⇒ `404` (R-03).
+
+### 2.1 `POST /api/app/v1/planner/trips/{tripId}/plan-jobs` — tạo phương án (hoặc tạo lại)
+
+- **Phủ:** F-GD1-14 (AC-F14.1, F14.4, F14.6, F14.8) · F-GD1-30 (AC-F30.1 → F30.4) · F-GD1-33 (AC-F33.5) · FR-ATP-20, 33 · BRULE-ATP-01, 10, 15 · R-04 · NFR-ATP-11.
+- **Header:** `Idempotency-Key` bắt buộc.
+- **Request body:** `{}` — mọi đầu vào lấy từ chuyến đi đã lưu và hồ sơ du lịch (F-GD1-12).
+- **Response `202`:** `PlanJob` (§3.1), `status = queued`.
+
+```json
+{ "success": true, "data": {
+  "id": "01900000-0000-7000-8000-0000000c0001",
+  "tripId": "01900000-0000-7000-8000-0000000b0001",
+  "kind": "initial", "status": "queued", "stage": null,
+  "optionCount": null, "failure": null, "cancelReason": null,
+  "createdAt": "2026-10-26T07:05:00Z", "startedAt": null, "finishedAt": null
+} }
+```
+
+- **Quy tắc:**
+  - `kind = regenerate` khi chuyến đi đã có lịch trình: hoạt động **cố định** hoặc **đã sửa tay** giữ nguyên ngày, giờ, địa điểm; chỉ phần còn lại được tạo lại (AC-F29.1, F30.1, BRULE-ATP-12, 15). Lịch trình hiện có chỉ bị thay khi người dùng chọn phương án mới (AC-F30.2). Chuyến đi đang lệch thông tin ⇒ phương án mới theo thông tin chuyến đi hiện tại, kể cả thứ tự điểm đến mới (AC-F33.5).
+  - Tạo job mới khi còn phương án chờ chọn của job trước ⇒ phương án cũ bị bỏ (AC-F16.5).
+  - Phương án chỉ chứa địa điểm có trong dữ liệu điểm đến của chuyến đi (R-01, AC-F14.5); tính hợp lệ do bộ kiểm tất định của Backend quyết (R-06).
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `409 PLANNER_JOB_ALREADY_RUNNING` (`details.activeJobId` — App chuyển sang theo dõi job đó, không gửi lại) · `429 COMMON_RATE_LIMITED` (giới hạn số lần tạo phương án mỗi người: **Chờ quyết OQ-16**) · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS`.
+- **Idempotency:** cùng key ⇒ cùng job, không sinh lượt mới, không gọi AI lần hai (AC-F14.6).
+
+### 2.2 `GET /api/app/v1/planner/plan-jobs/{jobId}` — trạng thái và giai đoạn tiến trình
+
+- **Phủ:** F-GD1-14 (AC-F14.4, F14.8) · NFR-ATP-11 · `_conventions.md` §6.
+- **Response `200`:** `PlanJob` (§3.1).
+
+```json
+{ "success": true, "data": {
+  "id": "01900000-0000-7000-8000-0000000c0001",
+  "tripId": "01900000-0000-7000-8000-0000000b0001",
+  "kind": "initial", "status": "running", "stage": "generating_candidates",
+  "optionCount": null, "failure": null, "cancelReason": null,
+  "createdAt": "2026-10-26T07:05:00Z", "startedAt": "2026-10-26T07:05:01Z", "finishedAt": null
+} }
+```
+
+Ví dụ thất bại (AI lỗi — AC-F14.4):
+
+```json
+{ "success": true, "data": {
+  "id": "01900000-0000-7000-8000-0000000c0003", "tripId": "01900000-0000-7000-8000-0000000b0001",
+  "kind": "initial", "status": "failed", "stage": null, "optionCount": null,
+  "failure": { "code": "PLANNER_AI_UNAVAILABLE", "messageVi": "Chưa tạo được lịch trình do dịch vụ AI đang lỗi. Lịch trình đã lưu (nếu có) được giữ nguyên.", "messageEn": "Could not generate itineraries: AI service error. Your saved itinerary is unchanged." },
+  "cancelReason": null,
+  "createdAt": "2026-10-26T07:05:00Z", "startedAt": "2026-10-26T07:05:01Z", "finishedAt": "2026-10-26T07:05:40Z"
+} }
+```
+
+- **Cách hỏi trạng thái:** App hỏi ⏳ mỗi 2 giây tới khi `status` ∈ `succeeded` · `failed` · `cancelled`. Đóng rồi mở lại chuyến đi: lấy `jobId` từ `Trip.planning` (`trip-api.md` §3.4), không gửi lại yêu cầu (AC-F14.8). Backend bảo đảm job kết thúc trong ngưỡng dừng chờ — ngưỡng và số lần thử lại AI: **Chờ quyết (OQ-22)**; quá ngưỡng ⇒ `failed` với `PLANNER_TIMEOUT`. Đẩy thông báo không có ở GĐ1.
+- **Lỗi:** `404 PLANNER_JOB_NOT_FOUND`.
+
+### 2.3 `POST /api/app/v1/planner/plan-jobs/{jobId}/cancel` — huỷ lượt tạo đang chạy
+
+- **Trạng thái:** ⏳ **Chờ quyết (DX-03)** — huỷ do người dùng bấm là đề xuất DX-03, **chưa được chủ dự án duyệt** (PRD-GD1 §16). Endpoint có trong contract để App và Backend thống nhất hình dạng; **App không dựng nút huỷ** tới khi DX-03 duyệt. Huỷ do sửa hoặc xoá chuyến đi (lifecycle §9) do Backend tự làm, không cần endpoint này.
+- **Phủ:** DX-03 · lifecycle Chuyến đi §9 · BRULE-ATP-01.
+- **Request body:** không có.
+- **Response `200`:** `PlanJob` với `status = cancelled`, `cancelReason = user_request`.
+- **Quy tắc:** kết quả AI về sau khi huỷ bị bỏ; lịch trình đã lưu giữ nguyên.
+- **Lỗi:** `404 PLANNER_JOB_NOT_FOUND` · `409 PLANNER_JOB_NOT_CANCELLABLE` (job đã `succeeded` hoặc `failed`).
+- **Idempotency:** huỷ lại job đã `cancelled` ⇒ `200` cùng dữ liệu; không cần `Idempotency-Key`.
+
+### 2.4 `GET /api/app/v1/planner/plan-jobs/{jobId}/options` — các phương án chờ chọn
+
+- **Phủ:** F-GD1-14 (AC-F14.1, F14.2, F14.7, F14.9) · F-GD1-15 · F-GD1-16 (AC-F16.1 → F16.3) · F-GD1-17 · F-GD1-18 → 24 · SR-ATP-20.
+- **Query:** `limit` (1–3, mặc định 3), `offset` (0–2). Tối đa 3 phương án nên App lấy một trang.
+- **Response `200`:** danh sách `PlanOption` (§3.2) theo `rank` tăng dần + `pagination`. Có ít hơn 3 phương án hợp lệ thì chỉ trả số thực có, không có phương án giả (AC-F14.1). Không có phương án hợp lệ ⇒ đúng 1 phương án `kind = alternative` (AC-F17.1); có ≥ 1 phương án hợp lệ ⇒ không có phương án thay thế (AC-F17.4).
+- Ví dụ (rút gọn còn 1 ngày, 1 phương án; `Place` đủ field theo `place-api.md` §3.1):
+
+```jsonc
+{ "success": true, "data": [ {
+  "id": "01900000-0000-7000-8000-0000000f0001",
+  "jobId": "01900000-0000-7000-8000-0000000c0001",
+  "rank": 1, "kind": "valid", "violations": [],
+  "calendarDays": 3, "timezone": "Asia/Ho_Chi_Minh",
+  "days": [ {
+    "date": "2026-12-01", "dayIndex": 1,
+    "destinationId": "01900000-0000-7000-8000-000000000002",
+    "isIntercityTravelDay": false,
+    "activities": [
+      { "id": "01900000-0000-7000-8000-0000000a1001", "date": "2026-12-01",
+        "startTime": "08:30", "endTime": "10:30",
+        "place": { "id": "01900000-0000-7000-8000-0000000e0201", "type": "attraction", "name": "Bán đảo Sơn Trà" /* … */ },
+        "isPinned": false, "isManuallyEdited": false, "warnings": [] },
+      { "id": "01900000-0000-7000-8000-0000000a1002", "date": "2026-12-01",
+        "startTime": "11:00", "endTime": "12:00",
+        "place": { "id": "01900000-0000-7000-8000-0000000e0202", "type": "attraction", "name": "Bảo tàng Điêu khắc Chăm" /* openingHours.status = unknown */ },
+        "isPinned": false, "isManuallyEdited": false,
+        "warnings": [ { "type": "opening_hours_unknown", "relatedActivityId": null } ] }
+    ],
+    "legs": [
+      { "id": "01900000-0000-7000-8000-0000000a2001", "scope": "intracity",
+        "fromActivityId": "01900000-0000-7000-8000-0000000a1001", "toActivityId": "01900000-0000-7000-8000-0000000a1002",
+        "fromDestinationId": "01900000-0000-7000-8000-000000000002", "toDestinationId": "01900000-0000-7000-8000-000000000002",
+        "transportMode": "taxi_ride_hailing",
+        "duration": { "minutes": 25, "status": "known" },
+        "distance": { "meters": 11800, "status": "known" },
+        "cost": { "amountVnd": 150000, "status": "known" },
+        "source": { "name": "Dịch vụ tuyến đường", "isEstimate": true, "updatedAt": null },
+        "routeStatus": "available" }
+    ],
+    "diningOptions": [
+      { "rank": 1, "isUsedForCost": true,  "place": { "id": "01900000-0000-7000-8000-0000000e0209", "type": "dining", "name": "Quán A" /* price.amountVnd = 80000, unit per_person */ } },
+      { "rank": 2, "isUsedForCost": false, "place": { "id": "01900000-0000-7000-8000-0000000e0210", "type": "dining", "name": "Quán B" /* price.status = unknown */ } }
+    ]
+  } ],
+  "unscheduledSuggestions": [
+    { "place": { "id": "01900000-0000-7000-8000-0000000e0203", "type": "attraction", "name": "Chợ Hàn" /* visitDuration.status = unknown */ },
+      "reason": "visit_duration_unknown", "date": null }
+  ],
+  "lodgingOptions": [
+    { "destinationId": "01900000-0000-7000-8000-000000000002",
+      "choices": [
+        { "rank": 1, "isUsedForCost": true, "place": { "id": "01900000-0000-7000-8000-0000000e0207", "type": "lodging", "name": "Khách sạn C" /* price 600000 per_room_night */ },
+          "distance": { "meters": null, "status": "unknown" } }
+      ] }
+  ],
+  "costEstimate": { /* xem ví dụ §3.8 */ },
+  "createdAt": "2026-10-26T07:05:30Z"
+} ], "pagination": { "limit": 3, "offset": 0, "total": 1 } }
+```
+
+- **Lỗi:** `404 PLANNER_JOB_NOT_FOUND` · `409 PLANNER_JOB_NOT_COMPLETED` (job chưa `succeeded`) · `410 PLANNER_OPTIONS_DISCARDED` (đã chọn phương án, đã tạo job mới hoặc đã sửa chuyến đi — App mở lịch trình hoặc chuyến đi).
+
+### 2.5 `POST /api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report` — báo phương án không phù hợp
+
+- **Phủ:** F-GD1-40 (AC-F40.1 → F40.3) · BRULE-ATP-01 · TR-ATP-01.
+- **Header:** `Idempotency-Key` bắt buộc.
+- **Request body:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `reason` | string \| null | — | Lý do tuỳ chọn (PRD-GD1 §7.10). ⏳ ≤ 1.000 ký tự (CQ-IT-01) |
+
+```json
+{ "reason": "Ngày 2 lịch quá dày, có chỗ đã đóng cửa." }
+```
+
+- **Response `201`** (báo lần đầu) hoặc **`200`** (đã báo phương án này — không tạo bản trùng, AC-F40.3): `{ "reportId": UUIDv7, "tripId": UUIDv7, "optionId": UUIDv7, "createdAt": ISO UTC }`.
+- **Quy tắc:** Backend lưu báo cáo kèm chuyến đi và **bản chụp phương án** tại thời điểm báo (để đội dự án xem lại sau khi phương án chờ chọn bị bỏ — AC-F40.1). Báo không làm đổi phương án hay lịch trình (AC-F40.2). `reason` không gửi cho nhà cung cấp AI. Báo cáo bị xoá khi xoá tài khoản (`account-api.md` §2.9).
+- **Lỗi:** `404 PLANNER_OPTION_NOT_FOUND` · `410 PLANNER_OPTIONS_DISCARDED` · `422 PLANNER_REPORT_INVALID` (fieldError `PLANNER_REPORT_REASON_TOO_LONG`).
+- **Idempotency:** theo `Idempotency-Key` và theo cặp (tài khoản, `optionId`).
+
+### 2.6 `POST /api/app/v1/itinerary/trips/{tripId}/itinerary/selection` — chọn phương án làm lịch trình
+
+- **Phủ:** F-GD1-16 (AC-F16.4) · F-GD1-26 (AC-F26.1) · F-GD1-30 (AC-F30.2) · F-GD1-17 (chọn phương án thay thế) · BRULE-ATP-18 · FR-ATP-34.
+- **Header:** `Idempotency-Key` bắt buộc.
+- **Request body:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `jobId` | UUIDv7 | ✔ | Job `succeeded` gần nhất của chuyến đi |
+| `optionId` | UUIDv7 | ✔ | Thuộc `jobId` |
+
+- **Response `201`:** `Itinerary` (§3.9), `version = 1` nếu chuyến đi chưa có lịch trình, hoặc `version` cũ + 1 nếu thay lịch trình hiện có. **`200`** nếu phương án này đã được chọn (gửi lại).
+- **Quy tắc:** chỉ phương án được chọn thành lịch trình; các phương án còn lại của job bị bỏ, không lưu (AC-F16.4, F26.1). Lịch trình cũ (khi tạo lại) bị thay tại bước này, không sớm hơn (AC-F30.2). Chọn phương án thay thế ⇒ mỗi vi phạm thành cảnh báo trên hoạt động tương ứng (lifecycle §9 `[derived]`). Sau khi chọn: `Trip.hasItinerary = true`, `itineraryMismatch = false`, `planning = null`.
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 PLANNER_OPTION_NOT_FOUND` · `409 PLANNER_JOB_NOT_COMPLETED` · `410 PLANNER_OPTIONS_DISCARDED` (ví dụ thiết bị khác đã chọn phương án khác — App tải lại lịch trình).
+- **Idempotency:** cùng key ⇒ cùng kết quả; khác key nhưng cùng `optionId` đã chọn ⇒ `200` lịch trình hiện tại.
+
+### 2.7 `GET /api/app/v1/itinerary/trips/{tripId}/itinerary` — xem lịch trình đã lưu
+
+- **Phủ:** F-GD1-26 (AC-F26.1 → F26.5) · F-GD1-24 (AC-F28.8 — chi phí theo ngân sách, số người hiện tại) · F-GD1-27 (AC-F27.4 cảnh báo lệch).
+- **Response `200`:** `Itinerary` (§3.9). Chi phí ước tính tính theo `budgetVnd`, `travelerCount` **hiện tại** của chuyến đi — đổi ngân sách hay số người thì lần đọc sau đã tính lại, hoạt động giữ nguyên (AC-F28.8).
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` (chuyến đi chưa chọn phương án).
+
+### 2.8 `PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities` — lưu chỉnh sửa thủ công
+
+- **Mục đích:** một lần lưu gồm mọi thao tác thêm, xoá, đổi thứ tự, đổi giờ, chuyển ngày, đưa địa điểm từ "gợi ý chưa xếp giờ" vào lịch có giờ.
+- **Phủ:** F-GD1-28 (AC-F28.1 → F28.9) · F-GD1-29 (AC-F29.3) · F-GD1-19 (BRULE-ATP-39) · FR-ATP-30 · BRULE-ATP-01, 35, 39 · NFR-GD1-06.
+- **Request body:** danh sách đầy đủ hoạt động của **mọi ngày** trong lịch trình.
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `version` | integer | ✔ | `Itinerary.version` App đang giữ |
+| `days[]` | array | ✔ | Đúng tập ngày của lịch trình (mỗi `date` một lần) |
+| `days[].date` | `YYYY-MM-DD` | ✔ | |
+| `days[].activities[]` | array | ✔ | Có thể rỗng |
+| `…activities[].id` | UUIDv7 \| null | ✔ | Hoạt động có sẵn: id cũ. Hoạt động mới: `null` |
+| `…activities[].placeId` | UUIDv7 | ✔ | Địa điểm thuộc dữ liệu các điểm đến của chuyến đi, hoặc trong "gợi ý chưa xếp giờ" (AC-F28.7) |
+| `…activities[].startTime` | `HH:mm` | ✔ | Giờ địa phương |
+| `…activities[].endTime` | `HH:mm` | ✔ | Đưa địa điểm từ "gợi ý chưa xếp giờ" vào: App tính `endTime = startTime + thời lượng người dùng nhập` (AC-F28.5) |
+| `…activities[].isPinned` | boolean | — | Vắng = giữ giá trị cũ (mới: `false`) |
+
+```json
+{ "version": 2, "days": [
+  { "date": "2026-12-01", "activities": [
+    { "id": "01900000-0000-7000-8000-0000000a1001", "placeId": "01900000-0000-7000-8000-0000000e0201", "startTime": "09:00", "endTime": "11:00" },
+    { "id": null, "placeId": "01900000-0000-7000-8000-0000000e0203", "startTime": "10:30", "endTime": "11:30" }
+  ] },
+  { "date": "2026-12-02", "activities": [] },
+  { "date": "2026-12-03", "activities": [] }
+] }
+```
+
+- **Response `200`:** `Itinerary` mới, `version` tăng 1, cảnh báo đã tính lại. Ví dụ trên trả hoạt động thứ hai có `warnings: [{ "type": "time_overlap", "relatedActivityId": "…a1001" }]` và vẫn được lưu (AC-F28.2).
+- **Quy tắc:**
+  - **Cảnh báo, không chặn:** chồng giờ (`time_overlap`), ngoài giờ mở cửa đã biết hoặc ngày đóng cửa (`outside_opening_hours`), thiếu giờ mở cửa (`opening_hours_unknown`) — AC-F28.2, F28.3, BRULE-ATP-35.
+  - **Chặn:** giờ bắt đầu sau giờ kết thúc (AC-F28.4). Giờ bắt đầu bằng giờ kết thúc: CQ-IT-02.
+  - ⏳ Thứ tự hoạt động trong ngày = thứ tự `startTime`; "đổi thứ tự" trên App gửi lên dưới dạng đổi giờ. Đường 2: thứ tự theo mảng, độc lập với giờ — CQ-IT-03.
+  - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
+  - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
+  - Hệ thống **không tự đổi** hoạt động nào khác (AC-F28.6). Chỉ phần suy ra được tính lại: chặng giữa các hoạt động liền kề (gọi INT-03; lỗi thì chặng ghi `unknown`, không chặn lưu) và chi phí ước tính, số tiền vượt (AC-F28.8).
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
+
+| fieldError `code` | Khi nào |
+|---|---|
+| `ITINERARY_ACTIVITY_TIME_INVALID` | `startTime` sau `endTime` (BRULE-ATP-35) |
+| `ITINERARY_TIME_FORMAT_INVALID` | Sai định dạng `HH:mm` |
+| `ITINERARY_DAYS_MISMATCH` | Thiếu, thừa hoặc trùng `date` so với lịch trình |
+| `ITINERARY_ACTIVITY_NOT_FOUND` | `id` không thuộc lịch trình này |
+| `ITINERARY_ACTIVITY_DUPLICATED` | Một `id` xuất hiện hai lần |
+| `ITINERARY_PLACE_NOT_ALLOWED` | `placeId` không thuộc dữ liệu điểm đến của chuyến đi (AC-F28.7, R-01) |
+
+- **Idempotency:** PUT tự idempotent; gửi lại với `version` cũ sau khi lần đầu đã lưu ⇒ `409`, App `GET` lại để so. Không cần `Idempotency-Key`.
+
+### 2.9 `PATCH /api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` — đánh dấu / bỏ đánh dấu cố định
+
+- **Phủ:** F-GD1-29 (AC-F29.1, F29.2) · FR-ATP-35 · BRULE-ATP-12.
+- **Request body:** `{ "version": 3, "isPinned": true }` — cả hai bắt buộc.
+- **Response `200`:** `Itinerary`, `version` tăng 1. Đánh dấu cố định không tính là sửa tay (không đổi `isManuallyEdited`).
+- **Lỗi:** `404 ITINERARY_NOT_FOUND` · `404 ITINERARY_ACTIVITY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` · `422 COMMON_VALIDATION_FAILED`.
+- **Idempotency:** như §2.8.
+
+## 3. Mô hình dữ liệu
+
+### 3.1 `PlanJob`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `id` | UUIDv7 | — | |
+| `tripId` | UUIDv7 | — | |
+| `kind` | enum | — | `initial` · `regenerate` (chuyến đi đã có lịch trình khi tạo job) |
+| `status` | enum | — | `queued` · `running` · `succeeded` · `failed` · `cancelled` |
+| `stage` | enum | ✔ | Chỉ khi `running`: `analyzing_request` (F-GD1-12) → `loading_place_data` (F-GD1-18, 19, 34) → `generating_candidates` (INT-01) → `validating_and_costing` (R-06, F-GD1-15, 24). `[derived — PRD-GD1 §12 bước 2–5]`. App gặp giá trị lạ thì hiển thị chung "đang tạo" |
+| `optionCount` | integer | ✔ | 1–3 khi `succeeded` |
+| `failure` | `{ code, messageVi, messageEn }` | ✔ | Khi `failed`; `code` ∈ bảng §4.2 |
+| `cancelReason` | enum | ✔ | Khi `cancelled`: `trip_changed` · `user_request` (DX-03) |
+| `createdAt` / `startedAt` / `finishedAt` | ISO UTC | — / ✔ / ✔ | |
+
+### 3.2 `PlanOption`
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `id`, `jobId` | UUIDv7 | |
+| `rank` | integer 1–3 | Thứ tự xếp hạng BRULE-ATP-17, 47: không vượt trước vượt; trong nhóm không vượt, tổng cao nhất đứng đầu; đều vượt thì vượt ít nhất đứng đầu; bằng tổng thì ít khoản "chưa gồm" hơn, rồi thứ tự sinh. Phương án "ước tính chưa đủ" xếp theo tổng đã biết (AC-F15.1 → F15.5) |
+| `kind` | enum | `valid` hợp lệ · `alternative` phương án thay thế (F-GD1-17) |
+| `violations` | `Violation[]` | Rỗng khi `valid`. Khi `alternative`: từng vi phạm `{ activityId, type }`, `type` ∈ `outside_opening_hours` · `time_overlap` (AC-F17.3) |
+| `calendarDays` | integer | Đúng số ngày lịch của chuyến đi (AC-F14.2, F17.1) |
+| `timezone` | IANA | Giờ là giờ địa phương tại điểm đến (BRULE-ATP-04) |
+| `days` | `Day[]` | §3.3 |
+| `unscheduledSuggestions` | `UnscheduledSuggestion[]` | §3.5 |
+| `lodgingOptions` | `LodgingOptions[]` | §3.7 |
+| `costEstimate` | `CostEstimate` | §3.8 |
+| `createdAt` | ISO UTC | |
+
+**Phương án hợp lệ** (thuật ngữ PRD-GD1 §2): đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, mỗi ngày ≥ 1 hoạt động có giờ — trừ ngày di chuyển liên tỉnh và ngày 1 khi tạo sau 20:00 (AC-F14.2, F14.9). Khung giờ mỗi ngày (AC-F14.7): 08:00–21:00 giờ địa phương khi không có giờ đi/giờ về; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay và không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút. Chuyến nhiều điểm đến: hệ thống tự chia ngày, mỗi điểm đến ≥ 1 ngày (AC-F10.7).
+
+### 3.3 `Day`
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `date` | `YYYY-MM-DD` | |
+| `dayIndex` | integer | 1 = ngày đi |
+| `destinationId` | UUIDv7 | Điểm đến của ngày (ngày di chuyển liên tỉnh: điểm đến tới) |
+| `isIntercityTravelDay` | boolean | Ngày di chuyển liên tỉnh (được miễn điều kiện ≥ 1 hoạt động có giờ) |
+| `activities` | `Activity[]` | Theo `startTime` tăng dần |
+| `legs` | `Leg[]` | Chặng giữa các hoạt động liền kề; ngày liên tỉnh có thêm chặng liên tỉnh |
+| `diningOptions` | `DiningOption[]` | Tối đa 3 lựa chọn ăn uống của ngày (§3.7) |
+
+### 3.4 `Activity`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `id` | UUIDv7 | — | |
+| `date` | `YYYY-MM-DD` | — | |
+| `startTime`, `endTime` | `HH:mm` | — | Lịch có giờ: địa điểm luôn có thời lượng từ nguồn dữ liệu (AC-F19.2) — trừ hoạt động người dùng tự đặt giờ |
+| `place` | `Place` | — | `place-api.md` §3.1 |
+| `isPinned` | boolean | — | Hoạt động cố định (F-GD1-29) |
+| `isManuallyEdited` | boolean | — | Đã sửa tay (F-GD1-28, dùng khi tạo lại) |
+| `warnings` | `ActivityWarning[]` | — | `{ type, relatedActivityId }`; `type` ∈ `time_overlap` (kèm id hoạt động chồng) · `outside_opening_hours` · `opening_hours_unknown` |
+
+### 3.5 `UnscheduledSuggestion` — "gợi ý chưa xếp giờ"
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `place` | `Place` | — | |
+| `reason` | enum | — | `visit_duration_unknown` — thiếu thời lượng, có cảnh báo (AC-F19.1, BRULE-ATP-39) · `no_time_slot` — ngày 1 khi tạo sau 20:00 (AC-F14.7) |
+| `date` | `YYYY-MM-DD` | ✔ | Gắn với một ngày khi `reason = no_time_slot`; `null` với `visit_duration_unknown` |
+
+### 3.6 `Leg` — chặng di chuyển
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `id` | UUIDv7 | — | |
+| `scope` | enum | — | `intracity` nội thành · `intercity` liên tỉnh |
+| `fromActivityId`, `toActivityId` | UUIDv7 | ✔ | Chặng liên tỉnh có thể không gắn hoạt động |
+| `fromDestinationId`, `toDestinationId` | UUIDv7 | — | Bằng nhau khi `intracity` |
+| `transportMode` | `TransportMode` | — | Đúng một phương tiện, đúng danh sách liên tỉnh/nội thành BRULE-ATP-32 (AC-F20.1); ưu tiên phương tiện hiệu lực (AC-F20.3) |
+| `duration` | `{ minutes, status }` | — | `minutes = null`, `status = unknown` ⇒ hiển thị "chưa xác định" (AC-F20.2) |
+| `distance` | `{ meters, status }` | — | Như trên |
+| `cost` | `{ amountVnd, status }` | — | Chi phí chặng cho cả nhóm: nội thành tính theo xe (AC-F24.7); liên tỉnh: cách tính Chờ quyết CQ-IT-04. Thiếu ⇒ `null` + `unknown` |
+| `source` | `{ name, isEstimate, updatedAt }` | — | Nhãn nguồn hoặc ước tính (AC-F20.4, NFR-ATP-05) |
+| `routeStatus` | enum | — | `available` · `unavailable` — có đường vẽ tuyến hay không (đường vẽ: `route-api.md` §2.1) |
+
+Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE-ATP-33).
+
+### 3.7 `LodgingOptions` và `DiningOption`
+
+| Kiểu | Field | Ghi chú |
+|---|---|---|
+| `LodgingOptions` | `destinationId`, `choices[]` | Mỗi điểm đến tối đa 3 lựa chọn, xếp theo mức phù hợp sở thích rồi đánh giá (AC-F22.1, BRULE-ATP-28); dữ liệu ít hơn 3 thì chỉ trả số có (AC-F22.3) |
+| `choices[]` | `rank` 1–3, `place`, `distance { meters, status }`, `isUsedForCost` | Thiếu giá, vị trí, đánh giá, khoảng cách ⇒ `null` + `unknown`, ghi rõ là thiếu (AC-F22.2). Mốc tính `distance`: CQ-IT-05. `isUsedForCost = true` ở `rank = 1` — "tính theo lựa chọn 1" (AC-F22.4) |
+| `DiningOption` | `rank` 1–3, `place`, `isUsedForCost` | Mỗi ngày tối đa 3, theo món, giá, đánh giá, vị trí (AC-F23.1, F23.3); giá thiếu là `null`, không phải 0 (AC-F23.2); `rank = 1` dùng tính chi phí (AC-F23.4) |
+
+### 3.8 `CostEstimate` — chi phí ước tính
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `isEstimate` | boolean | Luôn `true` (BRULE-ATP-14) |
+| `totalVnd` | integer | Tổng các nhóm **đã biết**, gồm dự phòng. Dùng để xếp hạng (AC-F15.3) |
+| `budgetVnd` | integer | Ngân sách chuyến đi tại lúc tính |
+| `isOverBudget` | boolean | |
+| `overBudgetVnd` | integer | `totalVnd − budgetVnd` khi vượt, `0` khi không vượt (AC-F15.1, F24.3) |
+| `isIncomplete` | boolean | Nhãn "ước tính chưa đủ" (AC-F24.1, BRULE-ATP-37) |
+| `notIncluded` | `CostCategory[]` | Dòng "chưa gồm" — nhóm có khoản thiếu giá. `parking` không tính khi không áp dụng (AC-F24.9) |
+| `travelerCountUsed` | integer | Số người dùng để tính |
+| `isTravelerCountAssumed` | boolean | `true` ⇒ khoản theo đầu người ghi "tạm tính 1 người" (AC-F13.1, F24.4) |
+| `categories[]` | `{ category, amountVnd, status, basedOnTopChoice, sources[] }` | `category` ∈ `CostCategory`; `amountVnd` = phần đã biết (`null` nếu không biết gì); `status` ∈ `known` · `partial` · `unknown` · `not_applicable`; `basedOnTopChoice = true` với `lodging`, `dining` (AC-F22.4, F23.4); `sources[] = { name, updatedAt }` (AC-F24.5) |
+| `calculatedAt` | ISO UTC | |
+
+`CostCategory`: `transport` di chuyển · `lodging` lưu trú · `dining` ăn uống · `attraction_tickets` vé tham quan · `parking` gửi xe · `contingency` dự phòng.
+
+Công thức (AC-F24.7, F24.2, F24.6; BRULE-ATP-38, 46, 47): lưu trú = giá phòng lựa chọn 1 × số đêm (= ngày lịch − 1) × số phòng (= ⌈số người ÷ 2⌉) · ăn uống = giá lựa chọn 1 của bữa × số người × 3 bữa × số ngày · vé = giá vé × số người · nội thành theo xe · dự phòng = 10% tổng các nhóm đã biết, làm tròn lên bội 1.000 VND. Mọi số là VND số nguyên.
+
+Ví dụ — 3 người, 3 ngày lịch (2 đêm), phòng 600.000 VND/đêm (AC-F24.8), một vé tham quan thiếu giá:
+
+```json
+{
+  "isEstimate": true,
+  "totalVnd": 6237000, "budgetVnd": 10000000,
+  "isOverBudget": false, "overBudgetVnd": 0,
+  "isIncomplete": true, "notIncluded": ["attraction_tickets"],
+  "travelerCountUsed": 3, "isTravelerCountAssumed": false,
+  "categories": [
+    { "category": "lodging", "amountVnd": 2400000, "status": "known", "basedOnTopChoice": true,
+      "sources": [ { "name": "Nguồn dữ liệu địa điểm", "updatedAt": "2026-10-20T00:00:00Z" } ] },
+    { "category": "dining", "amountVnd": 2160000, "status": "known", "basedOnTopChoice": true,
+      "sources": [ { "name": "Nguồn dữ liệu địa điểm", "updatedAt": "2026-10-20T00:00:00Z" } ] },
+    { "category": "attraction_tickets", "amountVnd": 360000, "status": "partial", "basedOnTopChoice": false,
+      "sources": [ { "name": "Nguồn dữ liệu địa điểm", "updatedAt": "2026-10-20T00:00:00Z" } ] },
+    { "category": "transport", "amountVnd": 750000, "status": "known", "basedOnTopChoice": false,
+      "sources": [ { "name": "Dịch vụ tuyến đường", "updatedAt": null } ] },
+    { "category": "parking", "amountVnd": null, "status": "not_applicable", "basedOnTopChoice": false, "sources": [] },
+    { "category": "contingency", "amountVnd": 567000, "status": "known", "basedOnTopChoice": false, "sources": [] }
+  ],
+  "calculatedAt": "2026-10-26T07:05:30Z"
+}
+```
+
+(2.400.000 + 2.160.000 + 360.000 + 750.000 = 5.670.000; dự phòng 567.000; tổng 6.237.000.)
+
+### 3.9 `Itinerary` — lịch trình đã lưu
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `tripId` | UUIDv7 | Một chuyến đi tối đa một lịch trình |
+| `version` | integer | ≥ 1, tăng mỗi lần lưu (chọn thay, sửa tay, đánh dấu cố định) — chống ghi đè AC-F28.9 |
+| `sourceOptionKind` | enum | `valid` · `alternative` |
+| `timezone` | IANA | |
+| `mismatch` | `{ isMismatched, reasons[] }` | Như `Trip.itineraryMismatch(Reasons)` — App hiện cảnh báo lệch + gợi ý tạo lại (AC-F27.4, F33.5) |
+| `days` | `Day[]` | Ngày theo phương án đã chọn — không tự đổi khi chuyến đi đổi ngày |
+| `unscheduledSuggestions` | `UnscheduledSuggestion[]` | |
+| `lodgingOptions` | `LodgingOptions[]` | |
+| `costEstimate` | `CostEstimate` | Tính theo ngân sách, số người hiện tại |
+| `selectedAt`, `updatedAt` | ISO UTC | |
+
+### 3.10 Ngoài phạm vi kiểu dữ liệu
+
+Không có field "mức phù hợp sở thích" trong response — mức phù hợp chỉ dùng để xếp ở Backend (AC-F21.4). Không có field giá đặt chỗ, liên kết affiliate (SOW §8).
+
+### 3.11 Dữ liệu gửi nhà cung cấp AI (INT-01) — khai Data safety
+
+| Gửi | Không gửi |
+|---|---|
+| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại; danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá) — đúng đầu vào lập lịch F-GD1-12 | Email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
+
+Nhà cung cấp lưu dữ liệu bao lâu: **Chờ quyết (OQ-27)**, gắn ADR-E03.
+
+## 4. Mã lỗi
+
+Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4.
+
+### 4.1 Lỗi HTTP
+
+| Code | HTTP | messageVi | messageEn |
+|---|---|---|---|
+| `PLANNER_JOB_NOT_FOUND` | 404 | Không tìm thấy lượt tạo lịch trình. | Generation job not found. |
+| `PLANNER_JOB_ALREADY_RUNNING` | 409 | Chuyến đi đang được tạo lịch trình, vui lòng chờ. | An itinerary is already being generated for this trip. |
+| `PLANNER_JOB_NOT_CANCELLABLE` | 409 | Lượt tạo đã kết thúc, không huỷ được. | The job has already finished. |
+| `PLANNER_JOB_NOT_COMPLETED` | 409 | Lịch trình chưa tạo xong. | The job has not completed yet. |
+| `PLANNER_OPTION_NOT_FOUND` | 404 | Không tìm thấy phương án. | Option not found. |
+| `PLANNER_OPTIONS_DISCARDED` | 410 | Các phương án này không còn. Vui lòng mở lại chuyến đi. | These options are no longer available. Please reopen the trip. |
+| `PLANNER_REPORT_INVALID` | 422 | Nội dung báo chưa hợp lệ. | Invalid report. |
+| `PLANNER_REPORT_REASON_TOO_LONG` | 422 (fieldError) | Lý do quá dài. | Reason is too long. |
+| `ITINERARY_NOT_FOUND` | 404 | Chuyến đi chưa có lịch trình. | This trip has no itinerary yet. |
+| `ITINERARY_VERSION_CONFLICT` | 409 | Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại. | The itinerary was changed on another device. Please reload. |
+| `ITINERARY_VALIDATION_FAILED` | 422 | Chỉnh sửa chưa hợp lệ. | Invalid itinerary changes. |
+| `ITINERARY_ACTIVITY_NOT_FOUND` | 404 / 422 (fieldError) | Không tìm thấy hoạt động. | Activity not found. |
+| `ITINERARY_ACTIVITY_TIME_INVALID` | 422 (fieldError) | Giờ bắt đầu phải trước giờ kết thúc. | Start time must be before end time. |
+| `ITINERARY_TIME_FORMAT_INVALID` | 422 (fieldError) | Giờ không đúng định dạng. | Invalid time format. |
+| `ITINERARY_DAYS_MISMATCH` | 422 (fieldError) | Danh sách ngày không khớp lịch trình. | Days do not match the itinerary. |
+| `ITINERARY_ACTIVITY_DUPLICATED` | 422 (fieldError) | Hoạt động bị lặp. | Duplicate activity. |
+| `ITINERARY_PLACE_NOT_ALLOWED` | 422 (fieldError) | Địa điểm không thuộc điểm đến của chuyến đi. | Place is not in this trip's destinations. |
+
+### 4.2 Mã thất bại của job (`PlanJob.failure.code`, trong response `200`)
+
+| Code | messageVi | messageEn | Nguồn |
+|---|---|---|---|
+| `PLANNER_AI_UNAVAILABLE` | Chưa tạo được lịch trình do dịch vụ AI đang lỗi. Lịch trình đã lưu (nếu có) được giữ nguyên. | Could not generate itineraries: AI service error. Your saved itinerary is unchanged. | AC-F14.4 · SOW §9.1 |
+| `PLANNER_TIMEOUT` | Tạo lịch trình quá lâu, vui lòng thử lại. | Generation took too long, please retry. | OQ-22 |
+| `PLANNER_NO_OPTION` | Chưa tạo được phương án nào cho chuyến đi này. Bạn thử đổi ngày hoặc điểm đến. | No itinerary option could be generated for this trip. | AC-F14.1 · lifecycle §9 |
+| `PLANNER_PLACE_DATA_UNAVAILABLE` | Điểm đến chưa đủ dữ liệu để tạo lịch trình. | Not enough place data for this destination yet. | AC-F34.1, F34.4 |
+| `PLANNER_INTERNAL_ERROR` | Có lỗi khi tạo lịch trình, vui lòng thử lại. | Something went wrong, please retry. | — |
+
+## 5. Mock
+
+Kịch bản job chọn theo `budgetVnd` của chuyến đi (chỉ môi trường thử, ADR-E07 *Proposed*). Job mock đi qua 4 `stage`, mỗi giai đoạn 1,5 giây, trừ khi ghi khác.
+
+| `budgetVnd` | Kết quả job |
+|---|---|
+| Giá trị khác bảng này | `succeeded`, 3 phương án `valid`; `rank 1` không vượt ngân sách, `rank 3` vượt và có `overBudgetVnd` |
+| `1000001` | `failed` · `PLANNER_AI_UNAVAILABLE` |
+| `1000002` | `failed` · `PLANNER_NO_OPTION` |
+| `1000003` | `succeeded`, đúng 1 phương án `alternative` có 2 vi phạm (`outside_opening_hours`, `time_overlap`) |
+| `1000004` | Mỗi giai đoạn 10 giây (thử màn chờ, mở lại chuyến đi, huỷ) rồi `succeeded` |
+| `1000005` | `succeeded`, 2 phương án |
+| `1000006` | `succeeded`, phương án 1 có `isIncomplete = true`, `notIncluded = ["attraction_tickets"]` |
+| `1000007` | `succeeded`; lịch trình sau khi chọn có 4 địa điểm có toạ độ + 1 thiếu toạ độ, 1 chặng `routeStatus = unavailable` (dùng chung mock `route-api.md`) |
+| `1000008` | `failed` · `PLANNER_TIMEOUT` sau 60 giây |
+
+Khác:
+
+- `travelerCount = null` ⇒ mọi phương án `isTravelerCountAssumed = true`, `travelerCountUsed = 1`.
+- Chuyến đi mock `01900000-0000-7000-8000-0000000b0001` (Bearer `mock:user-a`) đã có lịch trình `version = 2`, 3 ngày Đà Nẵng – Hội An.
+- `PUT …/activities` có hai hoạt động giao giờ ⇒ `200` + cảnh báo `time_overlap`; `startTime` sau `endTime` ⇒ `422`; `version` khác hiện tại ⇒ `409`.
+- `POST …/report` lần hai cùng `optionId` ⇒ `200` cùng `reportId`.
+
+## 6. Changelog
+
+| Version | Ngày | Thay đổi | CASC-E |
+|---|---|---|---|
+| v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint — job tạo phương án (tạo, trạng thái + giai đoạn, huỷ chờ DX-03), danh sách phương án, báo phương án không phù hợp, chọn phương án, xem lịch trình, lưu sửa tay, đánh dấu cố định; kiểu `PlanOption`, `Itinerary`, `Leg`, `CostEstimate`; dữ liệu gửi AI. Áp mặc định ⏳ của `_conventions.md` §6 (202 + `jobId` + hỏi trạng thái; ADR-E03 còn *Proposed*). Nguồn: PRD-GD1 v2.0 | CASC-E-005 |
+
+## 7. Câu hỏi mở
+
+| ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
+|---|---|---|---|
+| DX-03 | Có cho người dùng huỷ lượt tạo phương án đang chạy không? (§2.3 dựng sẵn, App chưa dùng) | §2.3 | Chủ dự án |
+| OQ-22 | Ngưỡng dừng chờ AI và số lần thử lại (quyết `PLANNER_TIMEOUT`) | §2.2 | Backend TL |
+| OQ-16 | Giới hạn số lần tạo phương án mỗi người | §2.1 | Backend TL |
+| OQ-27 | Nhà cung cấp AI giữ dữ liệu gửi đi bao lâu | §3.11 | Backend TL + chủ dự án |
+| CQ-IT-01 | Độ dài tối đa lý do báo phương án (tạm 1.000 ký tự) | §2.5 | Backend TL |
+| CQ-IT-02 | Hoạt động có giờ bắt đầu bằng giờ kết thúc: chặn hay cho qua? BRULE-ATP-35 chỉ chặn "bắt đầu sau kết thúc" | §2.8 | Chủ dự án |
+| CQ-IT-03 | "Đổi thứ tự" hoạt động: suy từ giờ (tạm) hay là thứ tự riêng độc lập với giờ? | §2.8 | Chủ dự án + designer |
+| CQ-IT-04 | Chi phí chặng liên tỉnh tính theo người hay theo xe? AC-F24.7 chỉ nêu nội thành theo xe | §3.6, §3.8 | Chủ dự án |
+| CQ-IT-05 | "Khoảng cách" của lựa chọn lưu trú (AC-F22.2) đo tới đâu (trung tâm điểm đến, địa điểm tham quan đầu ngày…)? | §3.7 | Chủ dự án |
+| CQ-IT-06 | Tạo lại sau khi đổi ngày: hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi thì xử lý thế nào? | §2.1 · F-GD1-29, 30 | Chủ dự án |
+| CQ-IT-07 | Tạo phương án cho chuyến đi đã lưu nhưng ngày đi đã qua: chặn hay cho chạy? BRULE-ATP-25 chỉ áp lúc tạo chuyến đi | §2.1 | Chủ dự án |

@@ -1,0 +1,33 @@
+# TEST_PLAN — afp-app · v0.1 (khung) · 23/10/2026
+
+> QA (P4) sở hữu. Smoke chạy trên **máy Android thật** với staging. Test case sinh cùng lúc với task.
+
+## (a) Smoke — đường chính
+
+| SP | Kịch bản | F-GD1 / FL | Kỳ vọng chính |
+|---|---|---|---|
+| SP-01 | Đăng ký email → xác minh → đăng nhập; đăng nhập Google | FL-01 | Vào được màn chính; phiên còn sau khi tắt app |
+| SP-02 | Tạo chuyến đi 1 điểm đến, bỏ trống tuỳ chọn → chờ AI → ≤3 phương án | FL-04, 05, 07 | Có tiến trình; phương án gần ngân sách đầu; nhãn "chưa gồm"/"chưa xác định" đúng chữ |
+| SP-03 | Chọn và lưu → tắt app → mở lại | FL-15 | Lịch trình còn nguyên |
+| SP-04 | Sửa tay: đổi giờ gây chồng giờ | FL-16 | Cảnh báo, không chặn |
+| SP-05 | Xem bản đồ + tuyến; địa điểm thiếu toạ độ | FL-17 | Báo thiếu dữ liệu, không crash |
+| SP-06 | Xoá tài khoản trong app (2 bước) → đăng nhập lại | FL-03 | Tài khoản cũ không còn |
+| SP-07 | Mất mạng giữa lúc chờ AI | FL-07 | Trạng thái mất mạng + thử lại; không tạo trùng (Idempotency-Key) |
+
+## (b) Automation
+
+| Lớp | Phạm vi |
+|---|---|
+| Unit | State, map dữ liệu, định dạng tiền, nhãn dữ liệu thiếu |
+| Widget/UI | 4 trạng thái mỗi màn |
+| Contract | Parse fixture theo `api-contracts/*` (field lạ bỏ qua) |
+| E2E | SP-02, SP-03 trên máy thật |
+
+## (c) Google Play và quyền riêng tư
+- [ ] Xoá tài khoản có trong app và link trang web xoá tài khoản
+- [ ] Quyền chỉ xin khi cần; từ chối vẫn dùng được phần còn lại
+- [ ] Không log token, email; crash report không chứa dữ liệu cá nhân
+- [ ] Data safety khớp hành vi thật của bản build
+
+## (d) Regression
+<!-- Bổ sung khi có bug trên luồng chính -->

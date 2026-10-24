@@ -1,0 +1,111 @@
+# ADR-E06: Danh tính, đăng nhập Google và email giao dịch
+
+**Status**: Proposed · **Scope**: afp-backend (`account`, `web`, `integrations`) · afp-app (`auth`, `profile`) · `account-api.md` (chưa có) · trang web xác minh email, đặt lại mật khẩu, xoá tài khoản · Data safety
+**Người quyết**: Bình (P2) · **Đối trọng**: Nhi (P3) + agent `Backend Architect` · **Chặn**: F-GD1-01 → 06, 08, 09, 39 · INT-04, INT-05 · khung đăng nhập S0 · trang xoá tài khoản S0
+
+> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (app), E02 (backend, CSDL), E07 (mock email), E09 (không log dữ liệu nhạy cảm), E10 (SHA-1 cho đăng nhập Google).
+
+## Context
+
+Quy tắc đã chốt mà giải pháp danh tính phải đáp ứng nguyên văn:
+
+| Mã | Yêu cầu | Nguồn |
+|---|---|---|
+| AC-F01.4, NFR-ATP-01 | Không nơi nào lưu/ghi nhật ký mật khẩu dạng đọc được (đo bằng dump CSDL, log, công cụ báo lỗi) | SOW-60 |
+| AC-F01.5 | Mật khẩu ≥8 ký tự khi đăng ký và đặt lại | OQ-14 |
+| AC-F03.4 | Sai mật khẩu **5 lần liên tiếp ⇒ khoá đăng nhập bằng mật khẩu 15 phút** | OQ-14 |
+| AC-F03.2, F05.3 | Không tiết lộ email có tồn tại (đề xuất bảo mật — chờ xác nhận) | PRD-GD1 |
+| AC-F03.3, NFR-ATP-03 | Thông tin đăng nhập trên máy không ở vùng dùng chung khi chưa bảo vệ; rule 02 app: token chỉ ở kho Keystore-backed | SOW-60 |
+| AC-F04.3, 04.5 | Google lần đầu tạo tài khoản; email Google trùng tài khoản email **đã xác minh ⇒ gộp**; **chưa xác minh ⇒ đăng nhập mật khẩu trước** | OQ-23 |
+| AC-F02.6 | Chưa xác minh vẫn dùng đầy đủ; chưa xác minh không đặt lại mật khẩu được | OQ-09 |
+| AC-F02.7, F05.6 | Liên kết xác minh / đặt lại mở được trên máy không cài app, **trang web do Backend phục vụ** | DECISIONS v1.3 |
+| AC-F06.2 | Đăng xuất rồi dùng lại thông tin phiên cũ gọi máy chủ ⇒ bị từ chối | `[derived]` |
+| AC-F39.1–2 | Chưa đồng ý 18+ thì không tạo tài khoản; lưu thời điểm + phiên bản điều khoản | F-GD1-39 |
+| AC-F09.3, 09.5 | Xoá qua web: nhập email ⇒ gửi **mã xác minh qua email** (cả tài khoản Google); xử lý tay ≤7 ngày, báo kết quả qua email | OQ-10, DECISIONS v1.3 |
+| AC-F08.2, F08.5 | Xoá ngay dữ liệu đang dùng; sao lưu, nhật ký ≤30 ngày; không khôi phục theo yêu cầu | Q-25, OQ-11 |
+| SOW §9.2 | Email lỗi ⇒ Google vẫn đăng nhập được, cho gửi lại; Google lỗi ⇒ email vẫn đăng nhập được | INT-04, 05 |
+
+Mở: thời hạn liên kết xác minh/đặt lại (OQ-20), giới hạn tải đăng ký/đặt lại/trang xoá (OQ-16), thời gian nhà cung cấp email lưu dữ liệu (OQ-27). Tài khoản người duyệt Google cần đăng nhập email + mật khẩu, đã xác minh (AC-F37.6).
+
+## Options
+
+| Tiêu chí | A. Firebase Authentication đi thẳng từ app (mặc định của SDK) | A'. Firebase Authentication làm kho danh tính, **Backend là cổng duy nhất** cho mọi thao tác tài khoản | B. Backend tự quản danh tính (băm argon2id, token tự phát, kiểm Google ID token) |
+|---|---|---|---|
+| Đáp ứng FL/NFR | **Không đủ**: không có khoá 5 lần/15 phút cấu hình được (AC-F03.4); app tự tạo tài khoản ⇒ bỏ qua được đồng ý 18+ và ≥8 ký tự ở máy chủ; quy tắc gộp OQ-23 không theo ý mình | Đủ, nếu Backend bọc: đăng ký, đăng nhập mật khẩu (đếm sai, khoá), Google (quy tắc gộp), phát liên kết, thu hồi phiên | Đủ, kiểm soát toàn bộ |
+| Kịp lịch S0–S3 | Nhanh nhất cho khung S0 | Khung S0 cần 3–4 endpoint backend | Khung S0 cần 4–5 endpoint + quản lý token làm mới |
+| Team đã quen | Phổ biến | Cần hiểu Admin SDK + custom token | Cần kỷ luật bảo mật (checklist OWASP ASVS phần xác thực) |
+| Rủi ro khoá nhà cung cấp | Trung bình | Trung bình — kho mật khẩu băm nằm ở Firebase | Thấp |
+| Quyền riêng tư / Data safety | Thêm Firebase (Google) là bên xử lý email, mật khẩu băm | Như A | Ít bên xử lý nhất; mật khẩu băm trong CSDL của dự án |
+| Cách thử nhanh (spike ≤4h) | — | 6 điểm kiểm ở Decision | Đăng ký + đăng nhập + làm mới + đăng xuất |
+
+Email giao dịch:
+
+| Tiêu chí | E1. Trình gửi email có sẵn của Firebase | E2. Dịch vụ email giao dịch qua adapter của Backend |
+|---|---|---|
+| Đáp ứng | Chỉ gửi được thư xác minh / đặt lại theo mẫu Firebase; **không** gửi được mã xoá qua web và thư báo kết quả xoá (AC-F09.3, 09.5) | Gửi được cả 4 loại thư, mẫu tiếng Việt do mình viết |
+| Tên miền gửi | Cần cấu hình tên miền riêng mới tránh hộp thư rác | Bắt buộc tên miền riêng (SPF, DKIM, DMARC) |
+| Kết luận | Không đủ một mình | **Chọn** |
+
+## Decision
+
+**1. Danh tính: A' — Firebase Authentication làm kho danh tính, Backend là cổng duy nhất** (theo đề xuất mặc định; điều kiện ở mục 4).
+
+| Việc | Ai làm | Ghi chú |
+|---|---|---|
+| Lưu mật khẩu băm, xác thực mật khẩu, nhà cung cấp Google | Firebase | Backend không lưu mật khẩu |
+| Bản ghi `account` (UUIDv7, `firebaseUid`, trạng thái xác minh, `sessionsValidAfter`, bộ đếm sai + khoá đến), `consent` (phiên bản điều khoản, thời điểm) | Backend (Postgres) | Mọi dữ liệu nghiệp vụ khoá theo `account.id` (ADR-E02) |
+| Đăng ký email | App → Backend: kiểm đồng ý 18+ (AC-F39.1), ≥8 ký tự (AC-F01.5), định dạng; Backend tạo user bằng Admin SDK, lưu `consent`, trả custom token | Idempotency chống bấm hai lần (AC-F01.6) |
+| Đăng nhập mật khẩu | App → Backend; Backend kiểm mật khẩu qua Identity Toolkit REST bằng khoá phía máy chủ, đếm sai, khoá 15 phút sau 5 lần (AC-F03.4), trả custom token | Thông báo lỗi giống nhau cho sai mật khẩu và email không có (nếu AC-F03.2 được duyệt) |
+| Đăng nhập Google | App lấy Google ID token qua Credential Manager → Backend kiểm token, áp quy tắc OQ-23 (gộp nếu email đã xác minh — liên kết nhà cung cấp Google bằng Admin SDK; chưa xác minh ⇒ mã lỗi yêu cầu đăng nhập mật khẩu trước), lần đầu ⇒ màn đồng ý 18+ rồi tạo tài khoản, trả custom token | AC-F04.3, 04.5 |
+| Phiên trên app | App dùng Firebase Auth SDK **chỉ** để `signInWithCustomToken` và làm mới ID token; gửi ID token trong `Authorization` | Spike kiểm nơi SDK lưu phiên so với rule 02 app (mục 4) |
+| Kiểm mỗi request | Backend xác minh ID token (Admin SDK); từ chối token có `sign_in_provider` khác `custom`; từ chối token cấp trước `sessionsValidAfter` hoặc của tài khoản đang khoá/đã xoá | Chặn đường vòng gọi thẳng Firebase |
+| Đăng xuất | Backend đặt `sessionsValidAfter = now` + thu hồi refresh token ở Firebase; app xoá phiên | AC-F06.2 |
+| Xác minh email, đặt lại mật khẩu | Backend sinh liên kết bằng Admin SDK, URL hành động trỏ về trang web của Backend (`/api/web/v1/account/...`); trang web áp mã qua Identity Toolkit REST; trang đặt lại kiểm ≥8 ký tự; thư gửi qua E2 | AC-F02.7, 05.6; chưa xác minh không đặt lại được (AC-F02.6, 05.5) |
+| Xoá trong app | Xác thực lại → một giao dịch xoá dữ liệu (cascade) → xoá user Firebase → ghi nhật ký xoá không PII | AC-F08.1, BRULE-ATP-42 |
+| Xoá qua web | Form email → Backend tự sinh **mã 6 số**, lưu dạng băm, hạn ngắn, giới hạn lần nhập → yêu cầu `Đã xác minh` → Sang hoặc Bichla chạy lệnh xử lý (cùng luồng xoá trong app) ≤7 ngày → thư báo kết quả | AC-F09.3, 09.5; lifecycle PRD-GD1 §9 |
+
+**2. Email: E2 — dịch vụ email giao dịch sau adapter `Mailer`** (thật + mock, ADR-E07). Bốn loại thư: xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá. Gửi từ tên miền riêng có SPF, DKIM, DMARC; mẫu tiếng Việt; gửi qua `worker` có thử lại. **Tên dịch vụ chưa chốt** (nguồn chưa chốt): ứng viên Amazon SES, SendGrid, Postmark, Mailgun, Brevo, Resend. Tiêu chí: (a) gửi được ngay trong 1 ngày (không chờ duyệt tài khoản kéo dài); (b) hỗ trợ xác thực tên miền SPF/DKIM; (c) API/SDK dùng từ Node.js; (d) có nhật ký giao nhận và báo thư bị trả; (e) điều khoản nêu thời gian lưu nội dung thư và vùng xử lý (đầu vào OQ-27); (f) hạn mức gửi đủ cho closed testing và người duyệt Google. Bình chọn sau thử ≤2h, hạn 25/10/2026, ghi DECISIONS + rule 02 backend.
+
+**3. Không tiết lộ email:** endpoint quên mật khẩu và form xoá qua web luôn trả cùng một phản hồi (AC-F05.3, áp ngay vì không mâu thuẫn nguồn); thông báo đăng nhập sai theo AC-F03.2 nếu chủ dự án duyệt.
+
+**4. Điều kiện áp dụng — spike S0 ≤4h (24–25/10, P2):** kiểm 6 điểm trên dự án Firebase staging:
+   1. Đăng ký qua Backend + custom token, app vào được phiên;
+   2. Đăng nhập mật khẩu qua Backend, khoá sau 5 lần, token phiên mật khẩu tạo thẳng từ Firebase bị Backend từ chối;
+   3. Google: Credential Manager → Backend → gộp đúng OQ-23 (đã xác minh / chưa xác minh);
+   4. Đăng xuất ⇒ token cũ bị từ chối (AC-F06.2);
+   5. Liên kết xác minh, đặt lại mở trên trình duyệt máy tính, áp mã thành công; ghi lại thời hạn mã của Firebase (đầu vào OQ-20);
+   6. Nơi Firebase Auth SDK lưu phiên trên máy, đối chiếu MASVS-STORAGE và rule 02 app.
+   Điểm 1–5 không đạt mà không cần bật thêm sản phẩm (Identity Platform, blocking functions), **hoặc** điểm 6 không chấp nhận được và không có cách lưu thay ⇒ chuyển **B** bằng ADR mới trước 26/10/2026. Điểm 6 đạt có điều kiện (bộ nhớ riêng của app, tắt sao lưu) ⇒ Mobile TL sửa rule 02 app ghi rõ ngoại lệ, chủ dự án duyệt.
+
+## Consequences
+
+- Tốt: không tự lưu mật khẩu băm (giảm bề mặt NFR-ATP-01); mọi quy tắc tài khoản nằm một chỗ ở Backend, test được; một dịch vụ email cho cả 4 loại thư.
+- Phải chấp nhận: Backend nhận mật khẩu khi đăng ký/đăng nhập/đặt lại ⇒ tắt ghi body request cho các route này; test NFR-ATP-01 đúng cách đo ở PRD-GD1 §8.2.
+- Phải chấp nhận: vẫn còn đường thử mật khẩu thẳng vào Firebase bằng khoá web công khai (có giới hạn chống lạm dụng của Firebase); token có được bằng đường đó bị Backend từ chối.
+- Phải chấp nhận: thời hạn mã xác minh/đặt lại do Firebase đặt — OQ-20 có thể phải chốt theo giới hạn đó.
+- Phải chấp nhận: thêm Firebase (Google) và dịch vụ email là bên xử lý dữ liệu.
+- Phải chấp nhận: Firebase Auth SDK trên app gọi máy chủ Google để làm mới token — nằm trong ngoại lệ "đăng nhập Google" của `ECOSYSTEM-PRD.md` §1 / PRD-GD1 §8.3 chỉ khi hiểu rộng; khi Accepted, BA ghi rõ "đăng nhập Google và Firebase Authentication" (cùng Crashlytics ở ADR-E09).
+
+| Hệ / mục | Hệ quả |
+|---|---|
+| Backend | Module `account` + `web` (3 trang: xác minh, đặt lại, xoá); adapter `IdentityProvider`, `Mailer` + mock; lệnh xử lý yêu cầu xoá; rule 02 dòng Email, Đăng nhập Google |
+| App | Feature `auth`: Credential Manager + Firebase Auth SDK (chỉ custom token); màn đồng ý 18+ cho cả email và Google lần đầu; mã lỗi khoá 15 phút, yêu cầu đăng nhập mật khẩu trước khi gộp |
+| Contract | `account-api.md`: đăng ký, đăng nhập mật khẩu, đăng nhập Google, đăng xuất, gửi lại xác minh, quên mật khẩu, xoá tài khoản; surface `web`: yêu cầu xoá + xác minh mã; mã lỗi `ACCOUNT_LOCKED`, `ACCOUNT_LINK_PASSWORD_REQUIRED`… |
+| Data safety | Email, mã định danh tài khoản: thu thập, bắt buộc, quản lý tài khoản; chia sẻ với Firebase (xác thực) và dịch vụ email (gửi thư); mật khẩu không lưu ở dự án; xoá theo yêu cầu |
+| Phát hành | SHA-1 khoá ký Play + khoá upload đăng ký vào Firebase / OAuth client Android, nếu thiếu đăng nhập Google hỏng trên bản Play (ADR-E10) |
+
+- Việc phát sinh: TASK `foundation` khung đăng nhập (S0); TASK trang xoá tối giản (S0, F-GD1-09); `account-api.md` v0.1; tên miền gửi thư (Câu hỏi mở); DECISIONS một dòng khi Accepted và một dòng khi chọn dịch vụ email.
+
+## Câu hỏi mở
+
+- OQ-20 (mở): thời hạn liên kết xác minh / đặt lại — bị giới hạn bởi Firebase nếu giữ A'.
+- OQ-16 (mở): giới hạn tải đăng ký, đặt lại mật khẩu, trang xoá; audit trail cho xoá tài khoản, đặt lại mật khẩu.
+- OQ-27 (mở): thời gian dịch vụ email lưu dữ liệu — từ tiêu chí (e).
+- AC-F03.2 (đề xuất bảo mật — chờ xác nhận): che email ở bước đăng nhập; PRD ghi rõ chỉ có giá trị khi che cả bước đăng ký.
+- **Cần OQ mới:** tên miền chính thức của sản phẩm (dùng cho trang chính sách, trang xoá tài khoản, địa chỉ gửi thư). Chặn: xác thực tên miền gửi thư; URL khai Play Console. Chủ: P1, hạn 25/10/2026.
+
+## Revisit khi
+
+- Spike S0 không đạt điều kiện mục 4 ⇒ ADR mới chọn B.
+- Chủ dự án chốt OQ-20 với thời hạn Firebase không đáp ứng.
+- GĐ3 thêm vai quản trị hoặc nhóm (FL-27) cần phân quyền.

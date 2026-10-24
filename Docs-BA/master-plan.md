@@ -1,0 +1,177 @@
+# Solution Direction & Master Plan — AI Travel Planner
+
+**Phiên bản:** v1.2 — 23/10/2026 · **Chủ dự án:** Sang
+**Căn cứ:** [BRD v0.7](./BRD-ai-travel-planner.md) · [Feature List v2.2](./feature-list.md)
+**Phạm vi tài liệu:** định hướng giải pháp, cấu trúc module, phân kỳ, mốc theo tuần và phụ thuộc. Không chọn công nghệ hay nhà cung cấp; việc này thuộc PRD và Technical Spec.
+
+## 1. Định hướng giải pháp
+
+AI Travel Planner là ứng dụng Android giúp du khách lập lịch trình trong nước. Người dùng nhập điểm đến, ngày đi, ngày về và ngân sách. Hệ thống tạo tối đa 3 phương án theo ngày và xếp phương án gần ngân sách nhất lên đầu. Sản phẩm triển khai qua 3 giai đoạn từ 23/10 tới 26/11/2026, mỗi giai đoạn kết thúc bằng một cổng nghiệm thu. Mục tiêu số một của Giai đoạn 1 là AI tạo được lịch trình.
+
+**Nguyên tắc giải pháp**
+
+| # | Nguyên tắc | Căn cứ BRD |
+|---|---|---|
+| 1 | AI đề xuất, người dùng quyết định. Hệ thống không tự thay đổi lịch trình. | BR-ATP-30, BRULE-ATP-01 |
+| 2 | Minh bạch dữ liệu thiếu. Không đoán giờ mở cửa, thời lượng hay giá; ghi rõ "chưa xác định", "chưa gồm", "ước tính chưa đủ". | BRULE-ATP-13, 19, 33, 37 |
+| 3 | Ngân sách là giới hạn mềm. Được vượt, nhưng phải nêu số tiền vượt. | BRULE-ATP-11, 17 |
+| 4 | Lập lịch có ràng buộc thật. Phương án hợp lệ phải đúng số ngày, không chồng giờ, không ngoài giờ mở cửa đã biết. | FR-ATP-20, 55 |
+| 5 | Phạm vi hẹp, dữ liệu sâu. 6 điểm đến lúc ra mắt, mỗi điểm đến đủ dữ liệu để tạo phương án hợp lệ. | TR-ATP-02 |
+| 6 | Sẵn sàng cho Google Play ngay từ thiết kế: xoá tài khoản trong ứng dụng và qua web, chính sách quyền riêng tư, khai báo an toàn dữ liệu. | FR-ATP-09, 110; TR-ATP-04, 05 |
+| 7 | Giai đoạn sau dùng lại nền của giai đoạn trước: tài khoản, chuyến đi, lịch trình của GĐ1 là đầu vào cho GĐ2, GĐ3. | BRD mục 13 |
+
+## 2. Kiến trúc mức khối
+
+Các khối dưới đây là vai trò trong giải pháp. Nhà cung cấp và công nghệ cụ thể chọn ở PRD và Technical Spec.
+
+```mermaid
+flowchart LR
+  U[Du khách] --> App[Ứng dụng Android]
+  App --> S[Máy chủ]
+  S --> AI[Dịch vụ AI]
+  S --> P[Dữ liệu địa điểm, giờ mở cửa, thời lượng, giá]
+  S --> M[Dịch vụ bản đồ và tuyến đường]
+  S --> E[Dịch vụ gửi email]
+  S --> N[Thông báo đẩy - GĐ2]
+  S --> WX[Thời tiết - GĐ3]
+  S --> IMG[Lưu trữ ảnh - GĐ3]
+  App --> G[Đăng nhập Google]
+  App --> LOC[Vị trí thiết bị - GĐ3]
+  W[Trang web: xoá tài khoản, chính sách quyền riêng tư] --> S
+  App --> GP[Google Play]
+```
+
+| Khối | Vai trò | Giai đoạn | Feature |
+|---|---|---|---|
+| Ứng dụng Android | Giao diện người dùng, lưu phiên, bản đồ; lưu cục bộ khi offline (GĐ2) | GĐ1 → GĐ3 | FL-01 đến 18, 20, 21, 22, 30, 36 |
+| Máy chủ | Tài khoản, chuyến đi, lập lịch, xếp hạng, ước tính chi phí, xoá dữ liệu; cộng đồng và nhóm (GĐ3) | GĐ1 → GĐ3 | FL-01 đến 16, 19, 25 đến 29, 31, 32 |
+| Dịch vụ AI | Sinh phương án, chatbot, gợi ý theo hoàn cảnh | GĐ1 → GĐ3 | FL-07, 08, 20, 21, 23, 26 |
+| Dữ liệu địa điểm | Địa điểm, giờ mở cửa, thời lượng, giá, đánh giá, đường dẫn nhà cung cấp cho 6 điểm đến | GĐ1 | FL-10 đến 14, 30, 35 |
+| Bản đồ và tuyến đường | Toạ độ, tuyến, thời gian và khoảng cách | GĐ1 | FL-09, 17, 18, 37 |
+| Gửi email | Xác minh email, đặt lại mật khẩu | GĐ1 | FL-01 |
+| Trang web | Yêu cầu xoá tài khoản, chính sách quyền riêng tư | GĐ1 | FL-03, 34 |
+| Thông báo đẩy | Nhắc lịch, cảnh báo chi tiêu | GĐ2 | FL-28, 29 |
+| Vị trí thiết bị, thời tiết | Cảnh báo trễ, gợi ý gần, hoạt động thay thế | GĐ3 | FL-23, 24 |
+| Lưu trữ ảnh, kiểm duyệt | Bài đăng cộng đồng, báo cáo vi phạm | GĐ3 | FL-25 |
+
+## 3. Module → feature
+
+| Module | GĐ1 — Must | GĐ1 — Should | GĐ1 — Could | GĐ2 | GĐ3 |
+|---|---|---|---|---|---|
+| M1 Tài khoản và hồ sơ | FL-01, 02, 03 | Google, xác minh email (trong FL-01) | — | — | — |
+| M2 Tạo chuyến đi | FL-04, 05, 06 | — | — | — | — |
+| M3 Lập lịch trình AI | FL-07, 09, 11, 13, 14 | FL-08, 10, 12 | FL-30 | — | — |
+| M4 Lưu và chỉnh sửa | FL-15, 16 | — | FL-20; đánh dấu cố định (FL-16) | FL-19, 21 | — |
+| M5 Bản đồ và thứ tự điểm đến | FL-17 | FL-18 | — | FL-22, 37 | — |
+| M6 Gợi ý thời gian thực | — | — | — | — | FL-23, 24 |
+| M7 Mạng xã hội | — | — | — | — | FL-25 |
+| M8 Gợi ý cộng đồng | — | — | — | — | FL-26 |
+| M9 Chuyến đi nhóm | — | — | — | — | FL-27 |
+| M10 Chi tiêu thực tế | — | — | — | FL-28 | — |
+| M11 Thông báo | — | — | — | FL-29 | — |
+| M12 Phát hành và tuân thủ | FL-34, 35 | FL-36 | — | — | — |
+| M13 Chất lượng, bảo mật, vận hành | FL-31, 32, 33 | — | — | — | — |
+| **Số feature** | 19 | 5 | 2 | 6 | 5 |
+
+## 4. Phân kỳ
+
+Dự án bắt đầu thứ Sáu 23/10/2026. Giai đoạn sau chỉ bắt đầu khi giai đoạn trước đạt cổng.
+
+| Giai đoạn | Thời gian | Số feature | Cổng |
+|---|---|---|---|
+| GĐ1 | 23/10 → 12/11/2026 (3 tuần) | 26 | M1: 12/11/2026 |
+| GĐ2 | 13/11 → 19/11/2026 (1 tuần) | 6 | M2: 19/11/2026 |
+| GĐ3 | 20/11 → 26/11/2026 (1 tuần) | 5 | M3: 26/11/2026 |
+
+### Giai đoạn 1 — AI tạo được lịch trình, cổng M1 ngày 12/11/2026
+
+**Mục tiêu số một: AI tạo được lịch trình** cho chuyến đi thật trên 6 điểm đến (OBJ-ATP-02). Mọi bước của GĐ1 ưu tiên luồng tạo chuyến đi → AI tạo phương án → chọn và lưu, trước các phần khác.
+
+| Bước | Ngày | Nội dung | Đầu ra | Điều kiện chuyển |
+|---|---|---|---|---|
+| G1 Đặc tả gọn | 23/10 → 25/10 | Chọn nhà cung cấp; PRD và Technical Spec GĐ1; tài khoản Google Play; chính sách quyền riêng tư; bản khung (đăng nhập, tạo chuyến đi) | PRD, Technical Spec được duyệt; bản khung chạy được | Nhà cung cấp đã chọn |
+| G2 Mở closed testing | 26/10 | Ít nhất 12 người thử, kéo dài liên tục tới 09/11; cập nhật bản dần trong thời gian này | Closed testing đang chạy | Đủ 12 người thử |
+| G3 Xây dựng Must | 26/10 → 05/11 | Làm trước luồng AI tạo lịch trình (FL-04 đến 07, 13, 14, 15) trên dữ liệu mẫu 1 điểm đến; sau đó các Must còn lại. Design Spec làm song song theo từng màn hình | Luồng đầu–cuối: tạo chuyến đi → AI tạo 3 phương án → lưu → sửa → bản đồ | Tiêu chí nghiệm thu BRD 16b của Must đạt trên môi trường thử |
+| G4 Hoàn thiện | 06/11 → 10/11 | Should, Could; dữ liệu 6 điểm đến; bộ kiểm thử 20 chuyến; đo hiệu năng; 09/11 nộp xin production | Kết quả bộ kiểm thử, kết quả đo p95; đơn xin production | OBJ-ATP-02, 01, 10, 20 đạt |
+| G5 Nghiệm thu | 11/11 → 12/11 | UAT 26 feature; tài liệu vận hành | Biên bản UAT | Đạt cổng M1 |
+
+Ứng dụng được công khai trên Google Play sau khi Google duyệt đơn xin production, trước cổng M2 (19/11/2026).
+
+### Giai đoạn 2 — mở rộng trên dữ liệu lịch trình đã có, cổng M2 ngày 19/11/2026
+
+6 feature, dùng lại dữ liệu lịch trình của GĐ1 và không cần quyền thiết bị mới ngoài thông báo:
+
+| Feature | Lý do xếp vào GĐ2 |
+|---|---|
+| FL-21 Chatbot, FL-19 tối ưu theo yêu cầu | Dùng lại lập lịch và ước tính chi phí của GĐ1 |
+| FL-37 Tối ưu mọi điểm dừng | Mở rộng thứ tự điểm đến (FL-18) của GĐ1 |
+| FL-22 Offline | Dùng lại lịch trình đã lưu (FL-15) |
+| FL-28 Chi tiêu thực tế, FL-29 Nhắc lịch | Gắn với chuyến đi đang diễn ra; dùng ngân sách và lịch trình đã có |
+
+### Giai đoạn 3 — cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm, cổng M3 ngày 26/11/2026
+
+5 feature:
+
+| Feature | Lý do xếp vào GĐ3 | Cần chốt trước 20/11/2026 |
+|---|---|---|
+| FL-23 GPS, FL-24 Thời tiết | Cần quyền vị trí nền và chính sách quyền riêng tư vị trí | Q-07 |
+| FL-25 Mạng xã hội | Cần kiểm duyệt nội dung và lưu trữ ảnh | Q-08 |
+| FL-26 Gợi ý cộng đồng | Phụ thuộc dữ liệu công khai từ FL-25 | Q-30 |
+| FL-27 Chuyến đi nhóm | Cần phân quyền và xử lý xung đột chỉnh sửa | Q-09 |
+
+**Khi bị trễ:** chuyển feature Could, rồi Should, sang giai đoạn sau bằng Change Request; không chuyển Must. **Khi cổng không đạt:** khắc phục trong 3 ngày làm việc rồi nghiệm thu lại theo tiêu chí ban đầu; giai đoạn sau dời tương ứng. Chi tiết ở [SOW](./SOW-ai-travel-planner.md) mục 5 và 10.
+
+## 5. Phụ thuộc chính
+
+```mermaid
+flowchart TD
+  NCC[Chọn nhà cung cấp 23-25/10] --> DATA[Dữ liệu 6 điểm đến FL-35]
+  NCC --> AI[AI tạo lịch trình FL-07]
+  DATA --> AI
+  DATA --> HOURS[Giờ mở cửa, thời lượng FL-14]
+  HOURS --> AI
+  AUTH[Tài khoản FL-01] --> TRIP[Tạo chuyến đi FL-04]
+  TRIP --> AI
+  AI --> SAVE[Lưu lịch trình FL-15]
+  SAVE --> EDIT[Sửa tay FL-16]
+  AI --> MAP[Bản đồ FL-17]
+  AUTH --> DEL[Xoá tài khoản FL-03]
+  CT[Closed testing 26/10-09/11] --> GP[Xin production 09/11]
+  QA[Bộ kiểm thử FL-33] --> M1
+  AI --> M1{Cổng M1 12/11}
+  M1 --> GD2[GĐ2: chatbot, offline, chi tiêu, nhắc lịch]
+  GP --> M2
+  GD2 --> M2{Cổng M2 19/11}
+  M2 --> GD3[GĐ3: GPS, thời tiết, cộng đồng, nhóm]
+  GD3 --> M3{Cổng M3 26/11}
+```
+
+| Phụ thuộc | Chặn | Hạn |
+|---|---|---|
+| Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email | G3 | 25/10/2026 |
+| Tài khoản Google Play và 12 người thử | Mở closed testing | 26/10/2026 |
+| Dữ liệu mẫu 1 điểm đến | Luồng AI tạo lịch trình | 26/10/2026 |
+| Nguồn dữ liệu đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến | FL-07, 13, 14, 33 | 10/11/2026 |
+| Google duyệt đơn xin production | Công khai trên Google Play; cổng M2 | Trước 19/11/2026 |
+| Nghị định hướng dẫn Luật 91/2025/QH15 | FL-31, chính sách quyền riêng tư; FL-23, 25 | Trước 09/11/2026 (Q-19) |
+| Q-07, Q-08, Q-09, Q-30 | PRD GĐ3 | Trước 20/11/2026 |
+
+## 6. Rủi ro chính
+
+Chi tiết ở BRD mục 15.
+
+| Rủi ro | Ảnh hưởng tới Master Plan | Giảm thiểu |
+|---|---|---|
+| RISK-ATP-06 26 feature trong 3 tuần, 6 và 5 feature trong 1 tuần | Cổng M1, M2, M3 | Làm luồng AI tạo lịch trình trước; chuyển Could, rồi Should sang giai đoạn sau bằng Change Request |
+| RISK-ATP-02 Dữ liệu ngoài thiếu hoặc sai | G3, G4 | Chọn nguồn dữ liệu trong G1, thử trước với 1 điểm đến |
+| RISK-ATP-03 Chọn nhà cung cấp muộn | G3 | Chốt trước 25/10/2026 |
+| RISK-ATP-08, 09 Google duyệt chậm, thiếu người thử | Cổng M2 | Mở closed testing 26/10; mời nhiều hơn 12 người; nộp xin production 09/11 |
+| RISK-ATP-01 Chất lượng gợi ý không đạt 2/3 | G4 | Chạy bộ kiểm thử ngay khi luồng AI tạo lịch trình chạy được |
+| RISK-ATP-12 Cổng không đạt, kéo lùi giai đoạn sau | GĐ2, GĐ3 | Khắc phục trong 3 ngày làm việc; giai đoạn sau dời tương ứng |
+
+## 7. Tài liệu kế tiếp
+
+1. **SOW v0.3**: phạm vi 3 giai đoạn, sản phẩm bàn giao, cổng M1, M2, M3, nghiệm thu.
+2. **PRD chi tiết** (`gen-dev-prd`): FR, tiêu chí nghiệm thu, dữ liệu, tích hợp; làm cho GĐ1 trước.
+3. **Design Spec** (`gen-prd-feature-list` → `gen-design-spec`): màn hình và luồng cho GĐ1.
+4. **Technical Spec**: tech stack, kiến trúc, nhà cung cấp, data model, API.

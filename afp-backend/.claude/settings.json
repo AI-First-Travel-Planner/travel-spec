@@ -1,0 +1,19 @@
+{
+  "_generated": "GENERATED FROM KNOWLEDGE v1.7 — replace bằng template repo official khi có",
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf*)", "Bash(git push*--force*)", "Bash(git push* main*)", "Bash(git push* develop*)", "Bash(git push* staging*)", "Bash(git push* production*)",
+      "Edit(.env*)", "Edit(**/settings.json)", "Edit(.claude/rules/01-hard-rules.md)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command",
+      "command": "cat docs/progress/BLOCKERS.md 2>/dev/null | head -30" }] }],
+    "PreToolUse": [{ "matcher": "Edit|Write", "hooks": [{ "type": "command",
+      "command": "bash scripts/hook-guard-spec-edit.sh" }] }],
+    "PostToolUse": [{ "matcher": "Edit|Write", "hooks": [{ "type": "command",
+      "command": "bash scripts/hook-cascade-check.sh" }] }],
+    "Stop": [{ "hooks": [{ "type": "command",
+      "command": "echo 'DoD: test PASS? build 0 errors? JOURNAL updated? commit đúng prefix?'" }] }]
+  }
+}

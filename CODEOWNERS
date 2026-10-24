@@ -1,0 +1,10 @@
+# CODEOWNERS — thay placeholder bằng GitHub handle thật (docs/specflow/ROLES-AND-AGENTS.md §1)
+/Docs-BA/              @owner-sang
+/afp-ecosystem/        @owner-sang @backend-Bình
+/afp-ecosystem/api-contracts/  @backend-Bichla @mobile-nhi
+/afp-backend/          @backend-Bình @backend-Bichla
+/afp-app/              @mobile-nhi
+/afp-design/           @mobile-nhi @owner-sang
+/docs/                 @owner-sang
+/README.md             @owner-sang
+/CLAUDE.md             @owner-sang
