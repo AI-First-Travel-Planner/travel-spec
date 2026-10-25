@@ -4,7 +4,7 @@
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
 > Change log: v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
-> Phạm vi: **chỉ Giai đoạn 1** (23/10 → 12/11/2026, cổng M1). Phần GĐ2, GĐ3 nối ở cuối file dạng `# PHẦN GĐn — Δ`, không sửa phần GĐ1.
+> Phạm vi: **chỉ Giai đoạn 1** (cổng M1). Phần GĐ2, GĐ3 nối ở cuối file dạng `# PHẦN GĐn — Δ`, không sửa phần GĐ1.
 
 **Quy ước mã trong file này**
 
@@ -47,7 +47,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 
 **Problem.** Người tự lên lịch trình du lịch trong nước phải tự ghép dữ liệu rời rạc thành kế hoạch theo ngày, dễ vượt ngân sách và dễ xếp sai giờ mở cửa (SOW §1; BRD §2). Ở tầng hệ, bài toán là: sinh tối đa 3 phương án **do AI đề xuất** nhưng **đúng ràng buộc cứng** (số ngày, không chồng giờ, giờ mở cửa đã biết), có chi phí ước tính minh bạch và xếp hạng tất định theo ngân sách, trong p95 < 60 giây, không để AI bịa địa điểm, giờ hay giá (PRD-GD1 §2, R-01, R-06).
 
-**Goals** (mốc cổng M1 12/11/2026, trừ G-BE-06)
+**Goals** (mốc cổng M1, trừ G-BE-06)
 
 | Mã | Goal tầng hệ | Success metric (từ nguồn) | Trace |
 |---|---|---|---|
@@ -55,7 +55,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 | G-BE-02 | Phương án phù hợp | ≥ 2/3 phương án hiển thị phù hợp, trung bình trên 20 chuyến (EVAL-01) | G-02 · NFR-ATP-20 · AC-F38.3 |
 | G-BE-03 | Có lịch trình nhanh | Job tạo phương án p95 < 60 giây khi nhà cung cấp AI bình thường | G-03 · NFR-ATP-11 |
 | G-BE-04 | Phương án đầu đúng quy tắc ngân sách | 100% lần tạo có phương án `rank = 1` đúng BRULE-ATP-17 | G-04 · OBJ-ATP-20 · AC-F15.4 |
-| G-BE-05 | Đủ điều kiện Google Play phía máy chủ | URL công khai trang chính sách + trang xoá tài khoản có bản đầu trước 25/10/2026; xoá tài khoản trong app và qua web xoá thật | G-06 · F-GD1-09, 36 · NFR-GD1-02 · WORKFLOW §8 |
+| G-BE-05 | Đủ điều kiện Google Play phía máy chủ | URL công khai trang chính sách + trang xoá tài khoản có bản đầu trước khi mở closed testing; xoá tài khoản trong app và qua web xoá thật | G-06 · F-GD1-09, 36 · NFR-GD1-02 · WORKFLOW §8 |
 | G-BE-06 | Dùng được bất cứ lúc nào | Máy chủ sẵn sàng ≥99,5%/tháng, đo từ tháng đầu sau khi công khai (không phải tiêu chí cổng) | G-05 · NFR-ATP-12 |
 
 **Non-goals** (Backend chủ đích KHÔNG làm ở GĐ1)
@@ -104,7 +104,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-01.6 — Given sai mật khẩu 5 lần liên tiếp When đăng nhập bằng mật khẩu Then tạm khoá 15 phút (AC-F03.4) — phần này do IdP hay Backend thực hiện: `[chờ xác nhận — CQ-AC-01, OQ-BE-11]`.
 - **Business rules áp dụng:** R-03 · R-BE-03 · R-BE-07.
 - **Phụ thuộc:** INT-05 · ⏳ ADR-E06 · FR-BE-03.
-- **Priority:** Must · S0 (khung).
+- **Priority:** Must · Nền (khung).
 - **Nguồn:** F-GD1-03, 04, 06 · FR-ATP-02, 03, 06 · `account-api.md` §1.1, §2.3, §4.1 · NFR-ATP-03.
 
 ### FR-BE-02 — Điều khoản hiện hành
@@ -119,7 +119,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-02.4 — Given lỗi nội bộ When gọi Then trả `500 COMMON_INTERNAL_ERROR` trong envelope lỗi.
 - **Business rules áp dụng:** R-BE-11.
 - **Phụ thuộc:** FR-BE-13 · URL phụ thuộc tên miền `[chờ xác nhận — OQ-BE-01]`.
-- **Priority:** Must · S0.
+- **Priority:** Must · Nền.
 - **Nguồn:** F-GD1-39, 36 · TR-ATP-04 · `account-api.md` §2.1.
 
 ### FR-BE-03 — Tạo tài khoản ATP kèm đồng ý 18+ `[AT-RISK — INT-05]`
@@ -132,12 +132,12 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-03.2 — Given `consent.accepted` khác `true` When gọi Then trả `422 ACCOUNT_CONSENT_REQUIRED`, không tạo tài khoản (AC-F39.1).
   - AC-BE-03.3 — Given `sub` đã có tài khoản ATP When gọi lại với `Idempotency-Key` khác Then trả `200` tài khoản sẵn có, không tạo bản thứ hai; cùng key ⇒ trả lại đúng response đầu kèm `Idempotent-Replayed: true` (AC-F01.6, R-04).
   - AC-BE-03.4 — Given `termsVersion` khác bản hiện hành When gọi Then trả `409 ACCOUNT_TERMS_VERSION_OUTDATED` (`account-api.md` §2.2).
-  - AC-BE-03.5 — Given phương thức đăng nhập là Google When tạo tài khoản Then `emailVerification = not_required` và không gửi email xác minh (AC-F04.3, F02.3, BRULE-ATP-41); phương thức email/mật khẩu ⇒ `unverified` và xếp hàng gửi email xác minh, gửi lỗi không làm hỏng việc tạo (AC-F02.1 — phần gửi thư thuộc FR-BE-04, S3).
+  - AC-BE-03.5 — Given phương thức đăng nhập là Google When tạo tài khoản Then `emailVerification = not_required` và không gửi email xác minh (AC-F04.3, F02.3, BRULE-ATP-41); phương thức email/mật khẩu ⇒ `unverified` và xếp hàng gửi email xác minh, gửi lỗi không làm hỏng việc tạo (AC-F02.1 — phần gửi thư thuộc FR-BE-04, nhóm Hoàn thiện).
   - AC-BE-03.6 — Given email Google trùng tài khoản email đã xác minh When đăng nhập Google Then vào cùng tài khoản, `signInMethods` có cả `email_password` và `google`; trùng tài khoản chưa xác minh ⇒ yêu cầu đăng nhập mật khẩu trước (AC-F04.5) — phần gộp do IdP hay Backend làm: `[chờ xác nhận — CQ-AC-01, OQ-BE-11]`.
   - AC-BE-03.7 — Given mọi request tạo tài khoản Then body, log và CSDL Backend không chứa mật khẩu (AC-F01.4, NFR-ATP-01).
 - **Business rules áp dụng:** R-04 · BRULE-ATP-41 · R-BE-02.
 - **Phụ thuộc:** FR-BE-01, FR-BE-02 · INT-05 · ⏳ ADR-E06 · danh tính IdP mồ côi khi không đồng ý `[chờ xác nhận — CQ-AC-02]`.
-- **Priority:** Must · S0 (khung).
+- **Priority:** Must · Nền (khung).
 - **Nguồn:** F-GD1-01, 04, 39, 02 · FR-ATP-01, 03 · `account-api.md` §2.2.
 
 ### FR-BE-04 — Gửi email xác minh và gửi lại `[AT-RISK — INT-04]`
@@ -154,7 +154,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-04.6 — Thời hạn liên kết `[chờ xác nhận — OQ-20]`; ngưỡng `429 COMMON_RATE_LIMITED` `[chờ xác nhận — OQ-16]`.
 - **Business rules áp dụng:** BRULE-ATP-41 · R-BE-02 · R-BE-12.
 - **Phụ thuộc:** FR-BE-03, FR-BE-09 · INT-04 · ⏳ ADR-E06 · tên miền gửi thư `[chờ xác nhận — OQ-BE-01]`.
-- **Priority:** Should · S3.
+- **Priority:** Should · Hoàn thiện.
 - **Nguồn:** F-GD1-02 · FR-ATP-07 · `account-api.md` §2.4.
 
 ### FR-BE-05 — Yêu cầu đặt lại mật khẩu `[AT-RISK — INT-04]`
@@ -171,7 +171,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-05.6 — Given mọi trường hợp AC-BE-05.1 → 05.3 Then việc gửi thư chạy ở worker, request không chờ kết quả gửi — phản hồi không lộ email có tài khoản qua thời gian trả lời. `[derived]` — hệ quả của "phản hồi giống nhau"
 - **Business rules áp dụng:** R-BE-02 · R-BE-12.
 - **Phụ thuộc:** FR-BE-10 · INT-04 · ⏳ ADR-E06 · thời hạn liên kết `[chờ xác nhận — OQ-20]` · ngưỡng giới hạn `[chờ xác nhận — OQ-16]`.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-05 · FR-ATP-08 · `account-api.md` §2.5.
 
 ### FR-BE-06 — Đăng xuất
@@ -187,7 +187,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-06.5 — Given token đã thu hồi When gọi lại sign-out Then `401 AUTH_SESSION_REVOKED`, không lỗi khác.
 - **Business rules áp dụng:** BRULE-ATP-36.
 - **Phụ thuộc:** FR-BE-01 · ⏳ ADR-E06 (cách thu hồi: dấu băm token hoặc `sessionsValidAfter` — `[chờ xác nhận — OQ-BE-11]`).
-- **Priority:** Must · S0 (khung).
+- **Priority:** Must · Nền (khung).
 - **Nguồn:** F-GD1-06 · FR-ATP-06 · `account-api.md` §2.6.
 
 ### FR-BE-07 — Hồ sơ du lịch
@@ -204,7 +204,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-07.6 — Given lưu hồ sơ Then không chuyến đi hay lịch trình nào bị đổi (AC-F12.2).
 - **Business rules áp dụng:** BRULE-ATP-27 · R-03.
 - **Phụ thuộc:** FR-BE-01.
-- **Priority:** Must · S1 (Backend).
+- **Priority:** Must · Luồng AI (Backend).
 - **Nguồn:** F-GD1-07 · FR-ATP-04, 05 · `account-api.md` §2.7, §2.8, §3.2, §3.3.
 
 ### FR-BE-08 — Xoá tài khoản trong ứng dụng
@@ -222,7 +222,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-08.7 — Có bắt xác thực lại trước khi xoá không: ⏳ đường 1 không bắt `[chờ xác nhận — CQ-AC-04]`.
 - **Business rules áp dụng:** BRULE-ATP-42 · R-BE-13.
 - **Phụ thuộc:** FR-BE-01, FR-BE-21 (huỷ job) · FR-BE-46 · INT-05 · ⏳ ADR-E02 (cascade theo `account.id`), ADR-E06.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-08 · FR-ATP-09 · NFR-GD1-02, 05 · `account-api.md` §2.9.
 
 ### 3.B Trang web công khai — module `web` (F-GD1-02, 05, 09, 36)
@@ -241,7 +241,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-09.6 — Given trang Then phục vụ qua HTTPS, tiếng Việt, không ghi email vào log (NFR-GD1-10, NFR-GD1-09; rule 04).
 - **Business rules áp dụng:** BRULE-ATP-41 · R-BE-12.
 - **Phụ thuộc:** FR-BE-04 · INT-04 · ⏳ ADR-E06 · thời hạn liên kết `[chờ xác nhận — OQ-20]` · URL `[chờ xác nhận — OQ-BE-01]` · máy có cài app vẫn mở web `⏳ DQ-11`.
-- **Priority:** Should · S3.
+- **Priority:** Should · Hoàn thiện.
 - **Nguồn:** F-GD1-02 · AC-F02.2, F02.5, F02.7 · DECISIONS 23/10/2026 (v1.3) · `account-api.md` §2.10.
 
 ### FR-BE-10 — Trang web đặt mật khẩu mới `[AT-RISK — INT-04]`
@@ -257,7 +257,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-10.5 — Given liên kết của tài khoản đã xoá When mở Then trang hiện MSG-RESET-LINK-INVALID. `[derived]`
 - **Business rules áp dụng:** R-BE-12.
 - **Phụ thuộc:** FR-BE-05 · INT-04 · ⏳ ADR-E06 · `[chờ xác nhận — OQ-20, OQ-BE-01]`.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-05 · AC-F05.2, F05.4, F05.6, F01.5 · `account-api.md` §2.10.
 
 ### FR-BE-11 — Trang và API yêu cầu xoá tài khoản qua web
@@ -275,7 +275,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-11.7 — Given mã xác minh Then lưu dạng băm; email không ghi log (ADR-E06 ⏳; rule 04). Độ dài, thời hạn mã ⏳ 6 chữ số, 15 phút `[chờ xác nhận — CQ-WD-02]`.
 - **Business rules áp dụng:** BRULE-ATP-42, 49 · R-BE-12.
 - **Phụ thuộc:** INT-04 · ⏳ ADR-E02, E06 · URL `[chờ xác nhận — OQ-BE-01]` · chống bot `[chờ xác nhận — CQ-WD-04]`.
-- **Priority:** Must · S0.
+- **Priority:** Must · Nền.
 - **Nguồn:** F-GD1-09 · FR-ATP-110 · BG-06 · `web-account-deletion.md` · `web/pages/account-deletion.md`.
 
 ### FR-BE-12 — Xử lý yêu cầu xoá qua web trong 7 ngày
@@ -292,7 +292,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-12.6 — Thời gian giữ bản ghi yêu cầu (có email) sau khi hoàn tất `[chờ xác nhận — CQ-WD-03]`; có ghi audit trail không `[chờ xác nhận — OQ-16]`.
 - **Business rules áp dụng:** BRULE-ATP-42, 49 · R-BE-13.
 - **Phụ thuộc:** FR-BE-08, FR-BE-11 · INT-04 · ⏳ ADR-E06.
-- **Priority:** Must · S1 — phải sẵn sàng trước 02/11/2026 vì yêu cầu đầu tiên có thể đến từ ngày URL khai trên Play Console (25–26/10) và hạn là 7 ngày. `[derived]`
+- **Priority:** Must · Luồng AI — phải sẵn sàng trước khi có người dùng thật gửi yêu cầu, vì yêu cầu đầu tiên có thể đến ngay từ lúc URL được khai trên Play Console và hạn xử lý là 7 ngày. `[derived]`
 - **Nguồn:** F-GD1-09 · AC-F09.1, F09.5 · BRULE-ATP-49 · PRD-GD1 §9 lifecycle · BG-05.
 
 ### FR-BE-13 — Trang chính sách quyền riêng tư và điều khoản
@@ -308,7 +308,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-13.5 — Vị trí điều khoản sử dụng ⏳ mục `#dieu-khoan` trong trang này `[chờ xác nhận — DQ-03]`; tên nhà cung cấp và thời gian họ lưu dữ liệu `[chờ xác nhận — OQ-27]`; quyền người dùng theo Luật 91/2025/QH15 `[chờ xác nhận — Q-19]`.
 - **Business rules áp dụng:** BRULE-ATP-36, 42.
 - **Phụ thuộc:** ⏳ ADR-E02 (hosting), ADR-E10 (URL prod) · URL `[chờ xác nhận — OQ-BE-01]` · tên ứng dụng, email liên hệ `[chờ xác nhận — DQ-18]`.
-- **Priority:** Must · S0 (bản đầu trước 25/10/2026).
+- **Priority:** Must · Nền (bản đầu trước khi mở closed testing).
 - **Nguồn:** F-GD1-36 · TR-ATP-04, 05 · BG-06 · `web/pages/privacy-policy.md`.
 
 ### 3.C Chuyến đi — module `trip` (F-GD1-10 → 13, 26, 27, 33, 34)
@@ -325,7 +325,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-14.4 — Given không token ⇒ `401 AUTH_TOKEN_MISSING`; chưa có tài khoản ATP ⇒ `403 ACCOUNT_NOT_REGISTERED`.
 - **Business rules áp dụng:** R-05 · BRULE-ATP-08.
 - **Phụ thuộc:** FR-BE-01 · seed dữ liệu điểm đến (FR-BE-44).
-- **Priority:** Must · S0.
+- **Priority:** Must · Nền.
 - **Nguồn:** F-GD1-10, 34 · TR-ATP-02 · `trip-api.md` §2.1.
 
 ### FR-BE-15 — Tạo chuyến đi: thông tin bắt buộc
@@ -343,7 +343,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-15.7 — Given cùng `Idempotency-Key` When gửi lại Then trả lại chuyến đi đã tạo, không tạo bản thứ hai (R-04, NFR-GD1-06).
 - **Business rules áp dụng:** BRULE-ATP-03, 08, 24, 25, 26, 43 · R-04, R-05 · R-BE-06 · điểm đến trùng ⏳ chặn `TRIP_DESTINATION_DUPLICATED` `[chờ xác nhận — CQ-TR-01]`.
 - **Phụ thuộc:** FR-BE-14 · FR-BE-01.
-- **Priority:** Must · S0 (khung) · S1.
+- **Priority:** Must · Nền (khung) · Luồng AI.
 - **Nguồn:** F-GD1-10 · FR-ATP-10 · `trip-api.md` §2.2, §3.2.
 
 ### FR-BE-16 — Thông tin tuỳ chọn của chuyến đi
@@ -359,7 +359,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-16.5 — Chuyến 1 ngày có `returnTime` trước `departureTime` `[chờ xác nhận — CQ-TR-06]`; `preferredTransport` ⏳ một giá trị `[chờ xác nhận — CQ-TR-07]`.
 - **Business rules áp dụng:** BRULE-ATP-26, 27.
 - **Phụ thuộc:** FR-BE-15.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-11 · FR-ATP-11 · `trip-api.md` §3.2.
 
 ### FR-BE-17 — Danh sách và chi tiết chuyến đi
@@ -375,7 +375,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-17.5 — Given danh sách Then sắp ⏳ `updatedAt` giảm dần `[chờ xác nhận — CQ-TR-02]`.
 - **Business rules áp dụng:** BRULE-ATP-09, 36 · R-03.
 - **Phụ thuộc:** FR-BE-15, FR-BE-21.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-26, 27, 14 · FR-ATP-34 · `trip-api.md` §2.3, §2.4.
 
 ### FR-BE-18 — Sửa chuyến đi
@@ -393,7 +393,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-18.7 — `TRIP_START_DATE_IN_PAST` ⏳ chỉ kiểm khi request có `startDate` `[chờ xác nhận — CQ-TR-03]`; đổi giờ đi/về, sở thích, phương tiện khi đang tạo ⏳ không huỷ job `[chờ xác nhận — CQ-TR-04]`.
 - **Business rules áp dụng:** BRULE-ATP-01, 48 · R-BE-05.
 - **Phụ thuộc:** FR-BE-15, FR-BE-21, FR-BE-37.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-27, 33, 13, 28 · `trip-api.md` §2.5.
 
 ### FR-BE-19 — Xoá chuyến đi
@@ -409,7 +409,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-19.5 — Báo cáo phương án (F-GD1-40) của chuyến đi ⏳ xoá cùng `[chờ xác nhận — CQ-TR-05]`.
 - **Business rules áp dụng:** R-03 · R-BE-05.
 - **Phụ thuộc:** FR-BE-21, FR-BE-34.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-27 · BRULE-ATP-36 · `trip-api.md` §2.6.
 
 ### 3.D Lập lịch trình — module `planner`, `costing`, `routing`, `integrations` (F-GD1-12 → 24, 30, 40)
@@ -429,7 +429,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-20.7 — Given phân tích xong Then dữ liệu chuyến đi và hồ sơ trong CSDL không đổi (AC-F12.2).
 - **Business rules áp dụng:** BRULE-ATP-05, 06, 07, 27, 29 · R-BE-08.
 - **Phụ thuộc:** FR-BE-07, FR-BE-15, FR-BE-16.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-12, 13, 07 · FR-ATP-12, 13 · `trip-api.md` §3.3.
 
 ### FR-BE-21 — Job tạo phương án `[AT-RISK — INT-01]`
@@ -447,7 +447,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-21.7 — Given job `succeeded` còn phương án chờ chọn When tạo job mới Then phương án cũ bị bỏ (`410` khi đọc lại) (AC-F16.5, `itinerary-api.md` §2.1).
 - **Business rules áp dụng:** R-04 · R-BE-04, R-BE-05 · BRULE-ATP-01.
 - **Phụ thuộc:** FR-BE-20, FR-BE-22 · INT-01 · ⏳ ADR-E02 (pg-boss), ADR-E03 · giới hạn số lần tạo mỗi người `[chờ xác nhận — OQ-16]` · tạo cho chuyến đi đã qua ngày đi `[chờ xác nhận — CQ-IT-07]`.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14 · FR-ATP-20 · NFR-ATP-11 · `_conventions.md` §6 · `itinerary-api.md` §1.1, §2.1, §2.2.
 
 ### FR-BE-22 — Pipeline sinh phương án `[AT-RISK — INT-01, INT-02]`
@@ -465,7 +465,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-22.7 — Given cùng đầu vào lập lịch, cùng dữ liệu, cùng đầu ra AI (mock) When chạy lại Then các phương án trả về giống hệt (thứ tự, giờ, chi phí). `[derived]` — phần sau AI là hàm thuần; điều kiện để eval tất định chạy trong CI
 - **Business rules áp dụng:** R-01, R-02, R-06 · BRULE-ATP-10 · R-BE-10.
 - **Phụ thuộc:** FR-BE-20, 23, 24, 26 → 32 · FR-AI-01 → 04 · INT-01, INT-02 · ⏳ ADR-E03, E04 · ba phương án sinh song song hay một lần gọi: theo spike ADR-E03.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14 · FR-ATP-20 · OBJ-ATP-02 · ADR-E03 Decision 1 · PRD-GD1 §12 Luồng 1.
 
 ### FR-BE-23 — Bộ xếp giờ tất định `[AT-RISK — INT-02]`
@@ -483,7 +483,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.7 — Given hai hoạt động liên tiếp Then giờ bắt đầu hoạt động sau ≥ giờ kết thúc hoạt động trước + thời gian chặng khi đã biết; chặng chưa xác định thì khoảng đệm `[chờ xác nhận — OQ-BE-03]`.
 - **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14, 18, 19, 10 · AC-F14.7, F18.1, F18.4, F19.1, F19.3, F10.7 · ADR-E03 Decision 1.5.
 
 ### FR-BE-24 — Bộ kiểm hợp lệ tất định
@@ -501,7 +501,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-24.7 — Given phương án vi phạm bất kỳ điều kiện trên Then không bao giờ được trả với `kind = valid` (R-02) — EVAL-02 đo 100%.
 - **Business rules áp dụng:** R-02, R-06 · BRULE-ATP-03, 13, 19 · R-BE-08.
 - **Phụ thuộc:** FR-BE-23 · tiêu chí ngày di chuyển liên tỉnh `[chờ xác nhận — OQ-BE-06]`.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14, 18, 19 · R-06 · ECOSYSTEM-PRD §2 FL-14.
 
 ### FR-BE-25 — Phương án thay thế `[AT-RISK — INT-01]`
@@ -517,7 +517,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-25.5 — Given hai ứng viên bằng cả hai tiêu chí Then chọn theo thứ tự sinh. `[derived]` — cần để kết quả tất định
 - **Business rules áp dụng:** BRULE-ATP-10, 34 · R-02.
 - **Phụ thuộc:** FR-BE-22, FR-BE-24.
-- **Priority:** Should · S2 (Backend).
+- **Priority:** Should · Must còn lại (Backend).
 - **Nguồn:** F-GD1-17 · FR-ATP-26 · `itinerary-api.md` §3.2.
 
 ### FR-BE-26 — Gợi ý điểm tham quan và mức phù hợp sở thích `[AT-RISK — INT-01, INT-02]`
@@ -534,7 +534,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-26.6 — Given response gửi App Then không có field mức phù hợp (`itinerary-api.md` §3.10).
 - **Business rules áp dụng:** BRULE-ATP-06, 28, 29 · R-BE-08.
 - **Phụ thuộc:** FR-BE-20, FR-BE-44 · điều khoản lưu đánh giá `[chờ xác nhận — OQ-BE-05]`.
-- **Priority:** Must · S1 (Backend).
+- **Priority:** Must · Luồng AI (Backend).
 - **Nguồn:** F-GD1-21 · FR-ATP-23 · AC-F21.1 → F21.4.
 
 ### FR-BE-27 — Gợi ý lưu trú `[AT-RISK — INT-01, INT-02]`
@@ -550,7 +550,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-27.5 — Tập lựa chọn do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1) hay AI chọn rồi code sắp lại (đường 2) `[chờ xác nhận — OQ-BE-10]`.
 - **Business rules áp dụng:** BRULE-ATP-28 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
-- **Priority:** Should · S1 (Backend).
+- **Priority:** Should · Luồng AI (Backend).
 - **Nguồn:** F-GD1-22 · FR-ATP-22.
 
 ### FR-BE-28 — Gợi ý ăn uống `[AT-RISK — INT-01, INT-02]`
@@ -567,7 +567,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-28.6 — Cách chọn tập lựa chọn `[chờ xác nhận — OQ-BE-10]` (như AC-BE-27.5).
 - **Business rules áp dụng:** BRULE-ATP-28 · R-01 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
-- **Priority:** Should · S1 (Backend).
+- **Priority:** Should · Luồng AI (Backend).
 - **Nguồn:** F-GD1-23 · FR-ATP-24.
 
 ### FR-BE-29 — Phương tiện và chặng `[AT-RISK — INT-03]`
@@ -585,7 +585,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-29.7 — Given chặng liên tỉnh bằng máy bay, tàu hoả, xe khách Then thời gian lấy từ bảng chặng liên tỉnh có nguồn; không có ⇒ `unknown` (ADR-E04, E05 ⏳); cách tính chi phí liên tỉnh `[chờ xác nhận — CQ-IT-04]`.
 - **Business rules áp dụng:** BRULE-ATP-07, 32, 33 · R-BE-01, R-BE-07.
 - **Phụ thuộc:** INT-03 · ⏳ ADR-E05 · FR-BE-44 (bảng chặng liên tỉnh).
-- **Priority:** Must · S1 (Backend).
+- **Priority:** Must · Luồng AI (Backend).
 - **Nguồn:** F-GD1-20, 32 · FR-ATP-21 · `itinerary-api.md` §3.6 · `route-api.md` §1.
 
 ### FR-BE-30 — Ước tính chi phí: công thức `[AT-RISK — INT-02]`
@@ -602,7 +602,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-30.6 — Given cùng đầu vào When tính lại Then cùng kết quả (hàm thuần — rule 03 luật 2). Số đêm lưu trú khi chuyến nhiều điểm đến `[chờ xác nhận — OQ-BE-07]`.
 - **Business rules áp dụng:** BRULE-ATP-02, 14, 38, 46, 47 · R-BE-01, R-BE-08.
 - **Phụ thuộc:** FR-BE-27, 28, 29 · FR-BE-44.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-24 · FR-ATP-25 · `itinerary-api.md` §3.8.
 
 ### FR-BE-31 — Ước tính chi phí: thiếu giá, tạm tính số người, vượt ngân sách `[AT-RISK — INT-02]`
@@ -618,7 +618,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-31.5 — Given lịch trình đã lưu When đọc Then chi phí tính theo `budgetVnd`, `travelerCount` **hiện tại** của chuyến đi (AC-F28.8).
 - **Business rules áp dụng:** BRULE-ATP-05, 11, 37 · R-BE-01.
 - **Phụ thuộc:** FR-BE-30.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-24, 13 · FR-ATP-25 · `itinerary-api.md` §3.8.
 
 ### FR-BE-32 — Xếp hạng phương án theo ngân sách
@@ -635,7 +635,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-32.6 — Given bộ kiểm thử When tạo lịch trình Then 100% lần có phương án `rank = 1` đúng quy tắc này (AC-F15.4, OBJ-ATP-20) — EVAL-04.
 - **Business rules áp dụng:** BRULE-ATP-11, 17, 37, 47 · R-BE-08.
 - **Phụ thuộc:** FR-BE-31.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-15 · BRULE-ATP-17 · OBJ-ATP-20.
 
 ### FR-BE-33 — Danh sách phương án chờ chọn
@@ -652,7 +652,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-33.6 — Given mọi giờ trong phương án Then là `HH:mm` giờ địa phương kèm `timezone` (AC-F14.2, BRULE-ATP-04).
 - **Business rules áp dụng:** BRULE-ATP-04, 10, 11, 37 · R-BE-05.
 - **Phụ thuộc:** FR-BE-21, FR-BE-22.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-16, 14, 17 · `itinerary-api.md` §2.4, §3.2.
 
 ### FR-BE-34 — Báo phương án không phù hợp `[AT-RISK — INT-01]`
@@ -669,7 +669,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-34.6 — Given phương án đã bị bỏ ⇒ `410 PLANNER_OPTIONS_DISCARDED`; `optionId` không thuộc người gọi ⇒ `404 PLANNER_OPTION_NOT_FOUND`.
 - **Business rules áp dụng:** BRULE-ATP-01 · R-BE-02.
 - **Phụ thuộc:** FR-BE-33.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-40 · TR-ATP-01 · DECISIONS 23/10/2026 (v1.5) · `itinerary-api.md` §2.5.
 
 ### FR-BE-35 — Tạo lại lịch trình `[AT-RISK — INT-01]`
@@ -687,7 +687,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-35.7 — Hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi `[chờ xác nhận — CQ-IT-06]`.
 - **Business rules áp dụng:** BRULE-ATP-01, 12, 15.
 - **Phụ thuộc:** FR-BE-21, 22, 36, 41 · INT-01.
-- **Priority:** Could · S3.
+- **Priority:** Could · Hoàn thiện.
 - **Nguồn:** F-GD1-30, 29 · FR-ATP-33, 35 · `itinerary-api.md` §2.1.
 
 ### 3.E Lịch trình — module `itinerary`, `place` (F-GD1-16, 26, 28, 29)
@@ -706,7 +706,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-36.6 — Given thiết bị khác đã chọn phương án khác của cùng job ⇒ `410 PLANNER_OPTIONS_DISCARDED`; job chưa xong ⇒ `409 PLANNER_JOB_NOT_COMPLETED`; `optionId` không thuộc `jobId` ⇒ `404 PLANNER_OPTION_NOT_FOUND`.
 - **Business rules áp dụng:** BRULE-ATP-01, 18 · R-BE-05.
 - **Phụ thuộc:** FR-BE-33.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-16, 26, 30 · FR-ATP-34 · `itinerary-api.md` §2.6.
 
 ### FR-BE-37 — Xem lịch trình đã lưu
@@ -722,7 +722,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-37.5 — Given chuyến đi chưa chọn phương án ⇒ `404 ITINERARY_NOT_FOUND`; chuyến đi của người khác ⇒ `404 TRIP_NOT_FOUND` (AC-F26.5).
 - **Business rules áp dụng:** BRULE-ATP-09, 36, 48 · R-03.
 - **Phụ thuộc:** FR-BE-36, FR-BE-31.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-26, 24, 27 · `itinerary-api.md` §2.7, §3.9.
 
 ### FR-BE-38 — Lưu chỉnh sửa thủ công: cảnh báo, chặn, xung đột
@@ -740,7 +740,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-38.7 — Given thiếu/thừa/trùng `date` ⇒ fieldError `ITINERARY_DAYS_MISMATCH`; `id` không thuộc lịch trình ⇒ `ITINERARY_ACTIVITY_NOT_FOUND`; `id` lặp ⇒ `ITINERARY_ACTIVITY_DUPLICATED`; sai `HH:mm` ⇒ `ITINERARY_TIME_FORMAT_INVALID` (`itinerary-api.md` §2.8). Thứ tự hoạt động ⏳ theo `startTime` `[chờ xác nhận — CQ-IT-03]`.
 - **Business rules áp dụng:** BRULE-ATP-01, 35 · R-BE-05 (version).
 - **Phụ thuộc:** FR-BE-37 · FR-BE-24 (dùng chung hàm kiểm giờ, chỉ để cảnh báo).
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-28 · FR-ATP-30 · `itinerary-api.md` §2.8.
 
 ### FR-BE-39 — Thêm hoạt động, đưa gợi ý chưa xếp giờ vào lịch, tính lại `[AT-RISK — INT-03]`
@@ -757,7 +757,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-39.6 — Given lưu xong Then `costEstimate` và `overBudgetVnd` tính lại — chỉ là tính hiển thị, không đổi hoạt động nào (AC-F28.8, BRULE-ATP-01).
 - **Business rules áp dụng:** BRULE-ATP-01, 39 · R-01.
 - **Phụ thuộc:** FR-BE-38, FR-BE-29, FR-BE-30, FR-BE-40.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-28, 29, 19 · FR-ATP-30 · `itinerary-api.md` §2.8.
 
 ### FR-BE-40 — Tìm địa điểm của một điểm đến
@@ -774,7 +774,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-40.6 — `q` ⏳ không phân biệt hoa thường và dấu; thứ tự ⏳ đánh giá rồi số lượt, thiếu đánh giá xếp cuối `[chờ xác nhận — CQ-PL-01]`.
 - **Business rules áp dụng:** R-BE-01 · BRULE-ATP-14.
 - **Phụ thuộc:** FR-BE-44.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-28, 34, 25 · `place-api.md` §2.1, §3.
 
 ### FR-BE-41 — Đánh dấu hoạt động cố định
@@ -789,7 +789,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-41.4 — Given `activityId` không thuộc lịch trình ⇒ `404 ITINERARY_ACTIVITY_NOT_FOUND`; chưa có lịch trình ⇒ `404 ITINERARY_NOT_FOUND`.
 - **Business rules áp dụng:** BRULE-ATP-12.
 - **Phụ thuộc:** FR-BE-37.
-- **Priority:** Could · S3.
+- **Priority:** Could · Hoàn thiện.
 - **Nguồn:** F-GD1-29 · FR-ATP-35 · `itinerary-api.md` §2.9.
 
 ### 3.F Bản đồ và thứ tự điểm đến — module `routing` (F-GD1-31, 32, 33)
@@ -808,7 +808,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-42.6 — Given `date` không có trong lịch trình ⇒ `422 ROUTING_DATE_NOT_IN_ITINERARY`; chưa có lịch trình ⇒ `404 ITINERARY_NOT_FOUND`. Định dạng đường vẽ ⏳ `polyline5` `[chờ xác nhận — CQ-RT-02]`; hiện lựa chọn lưu trú/ăn uống chưa xếp lịch `[chờ xác nhận — CQ-RT-01]`.
 - **Business rules áp dụng:** R-BE-01.
 - **Phụ thuộc:** FR-BE-29, FR-BE-37 · ⏳ ADR-E05.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-31, 32 · FR-ATP-40, 41 · `route-api.md` §2.1, §3.1.
 
 ### FR-BE-43 — Đề xuất thứ tự điểm đến `[AT-RISK — INT-01, INT-03]`
@@ -825,7 +825,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-43.6 — Given id lạ, trùng hoặc >5 Then `422 ROUTING_QUERY_INVALID`.
 - **Business rules áp dụng:** BRULE-ATP-01 · R-BE-08.
 - **Phụ thuộc:** FR-BE-44 (bảng chặng liên tỉnh) · ⏳ ADR-E05 (vét cạn hoán vị ≤5).
-- **Priority:** Should · S3.
+- **Priority:** Should · Hoàn thiện.
 - **Nguồn:** F-GD1-33 · FR-ATP-45 · `route-api.md` §2.2.
 
 ### 3.G Dữ liệu, chất lượng, vận hành dữ liệu (F-GD1-34, 38, 08, 09)
@@ -838,14 +838,14 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **AC:**
   - AC-BE-44.1 — Given mỗi điểm đến trong 6 điểm đến When tạo lịch trình cho một chuyến hợp lệ Then tạo được ≥1 phương án hợp lệ (AC-F34.1, TR-ATP-02) — EVAL-07.
   - AC-BE-44.2 — Given mỗi số liệu từ nguồn ngoài Then lưu kèm nguồn và thời điểm cập nhật khi nguồn có; thời lượng do đội dự án nhập ghi nguồn `nhập tay` (AC-F34.3, F34.5).
-  - AC-BE-44.3 — Given chạy `validate` Then báo cáo % giờ mở cửa, % thời lượng điểm tham quan, % giá, % đánh giá, % nhãn theo điểm đến; trước 10/11/2026 mỗi điểm đến ≥80% điểm tham quan có thời lượng (AC-F34.5; ADR-E04 ⏳ bước 5).
+  - AC-BE-44.3 — Given chạy `validate` Then báo cáo % giờ mở cửa, % thời lượng điểm tham quan, % giá, % đánh giá, % nhãn theo điểm đến; trước khi nộp xin production mỗi điểm đến ≥80% điểm tham quan có thời lượng (AC-F34.5; ADR-E04 ⏳ bước 5).
   - AC-BE-44.4 — Given điểm tham quan hoặc nơi ăn uống không có nhãn sở thích Then `validate` báo, và địa điểm đó có mức phù hợp = 0 (AC-F34.6).
   - AC-BE-44.5 — Given tệp hợp lệ When chạy `load` Then dữ liệu điểm đến đó được thay trong một giao dịch, giữ nguồn và thời điểm; tệp lỗi định dạng ⇒ không nạp phần nào (AC-F34.7).
   - AC-BE-44.6 — Given nạp lại một điểm đến Then địa điểm đã có giữ nguyên `id` (khoá ổn định theo mã nguồn của địa điểm), để lịch trình đã lưu không mất tham chiếu. `[derived]` — địa điểm bị bỏ khỏi dữ liệu khi lịch trình còn dùng `[chờ xác nhận — OQ-BE-12]`
-  - AC-BE-44.7 — Given dữ liệu mẫu 1 điểm đến (⏳ Hà Nội — OQ-03) Then có trên staging trước 26/10/2026; đủ 6 điểm đến trước 10/11/2026 (AC-F34.4).
+  - AC-BE-44.7 — Given dữ liệu mẫu 1 điểm đến (⏳ Hà Nội — OQ-03) Then có trên staging trước khi mở closed testing; đủ 6 điểm đến trước khi nộp xin production (AC-F34.4).
 - **Business rules áp dụng:** BRULE-ATP-08, 14, 19 · R-05 · R-BE-01.
 - **Phụ thuộc:** INT-02 · ⏳ ADR-E04 · điều khoản lưu đánh giá `[chờ xác nhận — OQ-BE-05]` · địa điểm thiếu toạ độ vẫn được lưu (§11.4 M-03).
-- **Priority:** Must · S1 (1 điểm đến) · S3 (đủ 6).
+- **Priority:** Must · Luồng AI (1 điểm đến) · Hoàn thiện (đủ 6).
 - **Nguồn:** F-GD1-34 · SOW-51 · TR-ATP-02 · NFR-ATP-05 · ADR-E04.
 
 ### FR-BE-45 — Bộ đánh giá chất lượng 20 chuyến (EVAL-01)
@@ -860,10 +860,10 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-45.4 — Given một lần chạy Then tự động kiểm 100% chuyến có ≥1 phương án (AC-ATP-25) và 100% phương án `rank = 1` đúng BRULE-ATP-17 (AC-F38.4).
   - AC-BE-45.5 — Given bản build nghiệm thu When chạy 3 lần Then cả 3 lần đạt AC-BE-45.4 (AC-F38.6, DECISIONS 23/10/2026 v1.4); lần chạy dùng để chấm AC-BE-45.3 `[chờ xác nhận — OQ-BE-09]`.
   - AC-BE-45.6 — Given mỗi lần chạy Then báo cáo ghi commit SHA, version prompt, mã mô hình đã ghim, điểm từng chuyến (rule 07).
-  - AC-BE-45.7 — Given bộ 20 chuyến Then Sang chốt trước 30/10/2026; sau khi chốt chỉ đổi bằng ghi vết trong `evals/README.md` (AC-F38.6).
+  - AC-BE-45.7 — Given bộ 20 chuyến Then Sang chốt trước khi chạy đánh giá lần đầu; sau khi chốt chỉ đổi bằng ghi vết trong `evals/README.md` (AC-F38.6).
 - **Business rules áp dụng:** BRULE-ATP-17, 29.
 - **Phụ thuộc:** FR-BE-21 → 33 · FR-BE-44 · người chấm được mời (PRD-GD1 §5 giả định).
-- **Priority:** Must · S1 (khung + bộ chốt) · S3 (chạy nghiệm thu).
+- **Priority:** Must · Luồng AI (khung + bộ chốt) · Hoàn thiện (chạy nghiệm thu).
 - **Nguồn:** F-GD1-38 · FR-ATP — SOW-62 · NFR-ATP-20 · rule 07 · `evals/README.md`.
 
 ### FR-BE-46 — Xoá bản sao lưu và nhật ký trong tối đa 30 ngày
@@ -879,7 +879,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-46.5 — Given yêu cầu khôi phục tài khoản đã xoá từ người dùng Then không thực hiện (AC-F08.5, OQ-11).
 - **Business rules áp dụng:** BRULE-ATP-42 · R-BE-13.
 - **Phụ thuộc:** FR-BE-08, FR-BE-12 · ⏳ ADR-E02, E09 · RPO/RTO `[chờ xác nhận — OQ-16]`.
-- **Priority:** Must · S2.
+- **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-08, 09 · NFR-GD1-05 · Q-25 (đóng 23/10/2026) · BRULE-ATP-42.
 
 ### 3.H Phần AI — rule `07-ai-project.md` (FR-AI)
@@ -892,10 +892,10 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-01.1 — Given module nghiệp vụ cần AI Then chỉ gọi qua `PlannerModel`; không module nào ngoài `integrations/` import SDK nhà cung cấp (rule 03 luật 1).
   - AC-AI-01.2 — Given `INTEGRATION_AI = mock` Then đầu ra đọc từ `evals/fixtures/` theo schema FR-AI-02, tất định; prod khởi động thất bại nếu `INTEGRATION_AI = mock` (ADR-E07 ⏳).
   - AC-AI-01.3 — Given cấu hình chạy Then mã mô hình được ghim (không dùng bí danh "latest"); bản ghi chạy AI lưu mã đó (rule 07; ADR-E03 L2).
-  - AC-AI-01.4 — Tên nhà cung cấp, mô hình, SDK `[chờ xác nhận — ADR-E03 spike 26–28/10/2026, OQ-01]`; nhà cung cấp dự phòng tắt mặc định, chỉ có khi spike có ≥2 ứng viên đạt (ADR-E03 ⏳).
+  - AC-AI-01.4 — Tên nhà cung cấp, mô hình, SDK `[chờ xác nhận — ADR-E03 spike, OQ-01]`; nhà cung cấp dự phòng tắt mặc định, chỉ có khi spike có ≥2 ứng viên đạt (ADR-E03 ⏳).
   - AC-AI-01.5 — Given nhà cung cấp lỗi Then không có thuật toán thay thế trả phương án như do AI tạo; job `failed` theo FR-AI-03 (ADR-E03 ⏳; AC-F14.3, F14.4).
 - **Phụ thuộc:** INT-01 · ⏳ ADR-E03, E07 · lưu trữ ngoài Việt Nam `[chờ xác nhận — OQ-BE-02, Q-19]`.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 "PRD bắt buộc có" · SOW §9 lưu ý 3 · ADR-E03 Decision 1.3, mục "Đường lui".
 
 ### FR-AI-02 — Schema vào/ra và dữ liệu gửi nhà cung cấp
@@ -909,7 +909,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-02.4 — Given dữ liệu địa điểm đưa vào prompt Then được đóng khung là dữ liệu, tách khỏi chỉ dẫn (chống chèn lệnh) (ADR-E03 ⏳ Decision 6).
   - AC-AI-02.5 — Given câu lý do AI trả (nếu schema có) Then chỉ lưu ở bản ghi chạy AI, không trả qua contract vì `PlanOption` không có field này (`itinerary-api.md` §3.2). `[derived]`
 - **Phụ thuộc:** FR-BE-20 · ⏳ ADR-E03 · lựa chọn lưu trú/ăn uống trong schema `[chờ xác nhận — OQ-BE-10]`.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · `itinerary-api.md` §3.11 · ADR-E03.
 
 ### FR-AI-03 — Hành vi khi AI lỗi, chậm, bịa `[AT-RISK — INT-01]`
@@ -924,7 +924,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-03.5 — Given nhà cung cấp có bộ lọc an toàn nội dung Then bật ở mức chặn nội dung có hại (ADR-E03 ⏳ Decision 6).
   - AC-AI-03.6 — Given job `failed` vì AI Then response không chứa phương án nào và không có phương án rỗng giả (rule 07).
 - **Phụ thuộc:** FR-BE-21, 22, 24 · ⏳ ADR-E03.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · AC-F14.4, F14.5 · ADR-E03 Decision 1.6, 4.
 
 ### FR-AI-04 — Bản ghi chạy AI và version prompt
@@ -938,7 +938,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-04.4 — Given prompt đổi Then là file version mới trong `prompts/`, commit `spec(prompt)`, các eval trong front-matter chạy lại (rule 07; `prompts/README.md`).
   - AC-AI-04.5 — Given log ứng dụng Then không chứa prompt hay đầu ra AI (ADR-E09 ⏳; rule 04).
 - **Phụ thuộc:** FR-BE-22 · ⏳ ADR-E03, E09.
-- **Priority:** Must · S1.
+- **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · ADR-E03 Decision 3 · ADR-E09.
 
 ## 4. Non-Functional Requirements
@@ -956,9 +956,9 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 | NFR-BE-09 | Data retention | Dữ liệu đang dùng xoá ngay khi xoá tài khoản; bản sao lưu, nhật ký, bản ghi chạy AI ≤30 ngày | Test tự động đối chiếu danh sách bảng sau xoá; kiểm cấu hình sao lưu, log | FR-BE-08, 12, 46 | NFR-GD1-05 · BRULE-ATP-42 |
 | NFR-BE-10 | Concurrency | Gửi lại không tạo bản trùng (giữ khoá ⏳ 24 giờ); sửa từ hai thiết bị báo `409`, không ghi đè | Test song song cùng `Idempotency-Key`; test `version` cũ | FR-BE-03, 15, 18, 21, 34, 36, 38, 41 | NFR-GD1-06 · `[chờ xác nhận — CQ-AC-06]` |
 | NFR-BE-11 | Audit trail | Thao tác nào ghi dấu (xoá tài khoản, đặt lại mật khẩu, yêu cầu xoá qua web), giữ bao lâu `[chờ xác nhận — OQ-16]` | — | cắt ngang | NFR-GD1-04 |
-| NFR-BE-12 | Backup / recovery | RPO, RTO `[chờ xác nhận — OQ-16]`; đề xuất ⏳ sao lưu hằng ngày giữ 7 bản + khôi phục theo thời điểm 7 ngày (ADR-E02) | Diễn tập khôi phục staging một lần trước 09/11 `[derived]` | Backend | NFR-GD1-07 |
+| NFR-BE-12 | Backup / recovery | RPO, RTO `[chờ xác nhận — OQ-16]`; đề xuất ⏳ sao lưu hằng ngày giữ 7 bản + khôi phục theo thời điểm 7 ngày (ADR-E02) | Diễn tập khôi phục staging một lần trước khi nộp production `[derived]` | Backend | NFR-GD1-07 |
 | NFR-BE-13 | Giới hạn tải | Giới hạn số lần tạo phương án mỗi người; chống lạm dụng đăng ký, đặt lại mật khẩu, gửi lại xác minh, trang xoá — ngưỡng `[chờ xác nhận — OQ-16]`; bộ đếm dùng chung giữa các instance (ADR-E02 ⏳) | Test vượt ngưỡng trả `429` + `Retry-After` | FR-BE-04, 05, 11, 21 | NFR-GD1-08 |
-| NFR-BE-14 | Compliance (dữ liệu cá nhân) | Xử lý tuân Luật 91/2025/QH15 và nghị định hướng dẫn `[chờ xác nhận — Q-19]`; vị trí lưu trữ ngoài Việt Nam `[chờ xác nhận — OQ-BE-02]` | Soát trước 09/11/2026 | Toàn hệ | NFR-GD1-01 |
+| NFR-BE-14 | Compliance (dữ liệu cá nhân) | Xử lý tuân Luật 91/2025/QH15 và nghị định hướng dẫn `[chờ xác nhận — Q-19]`; vị trí lưu trữ ngoài Việt Nam `[chờ xác nhận — OQ-BE-02]` | Soát trước khi nộp production | Toàn hệ | NFR-GD1-01 |
 | NFR-BE-15 | Compliance (Google Play) | Xoá tài khoản có trong app **và** qua web, xoá kèm dữ liệu liên quan | SP-02, SP-03 | FR-BE-08, 11, 12 | NFR-GD1-02 |
 | NFR-BE-16 | i18n | `messageVi` tiếng Việt cho mọi mã lỗi; trang web tiếng Việt | Contract test kiểm `messageVi` khác rỗng | Toàn hệ | NFR-GD1-09 · `_conventions.md` §3 |
 | NFR-AI-01 | Chất lượng AI | ≥ 2/3 phương án hiển thị phù hợp, trung bình trên 20 chuyến | EVAL-01 (người chấm) | FR-BE-22, 45 | NFR-ATP-20 · AC-F38.3 |
@@ -1032,10 +1032,10 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 
 | INT | Hệ thống ngoài | Chiều | Dữ liệu trao đổi | Sẵn sàng (24/10) | Adapter · mock (ADR-E07 ⏳) | Fallback (nguồn) | FR | ADR |
 |---|---|---|---|---|---|---|---|---|
-| INT-01 | Dịch vụ AI | Hai chiều | Đầu vào lập lịch + ứng viên → lựa chọn ID | **chưa rõ** — spike 26–28/10 | `PlannerModel` · fixtures `evals/fixtures/` | Báo lỗi, giữ lịch trình đã lưu (SOW §9.1); không có đường lui không-AI | FR-BE-21, 22, 25, 27, 28, 34, 35, 43 · FR-AI-01 → 04 | ⏳ E03 |
-| INT-02 | Nguồn dữ liệu địa điểm | Nhận vào (lúc nạp) | Địa điểm, giờ mở cửa, thời lượng, giá, đánh giá, toạ độ | **chưa rõ** — spike điều khoản S0 | `PlaceSource` (dùng ở lệnh nạp) | Chuẩn bị trước, lưu máy chủ; thiếu thì cảnh báo, không đoán (SOW §9.1) | FR-BE-23, 26 → 31, 40, 44 | ⏳ E04 |
+| INT-01 | Dịch vụ AI | Hai chiều | Đầu vào lập lịch + ứng viên → lựa chọn ID | **chưa rõ** — chờ spike | `PlannerModel` · fixtures `evals/fixtures/` | Báo lỗi, giữ lịch trình đã lưu (SOW §9.1); không có đường lui không-AI | FR-BE-21, 22, 25, 27, 28, 34, 35, 43 · FR-AI-01 → 04 | ⏳ E03 |
+| INT-02 | Nguồn dữ liệu địa điểm | Nhận vào (lúc nạp) | Địa điểm, giờ mở cửa, thời lượng, giá, đánh giá, toạ độ | **chưa rõ** — chờ spike điều khoản | `PlaceSource` (dùng ở lệnh nạp) | Chuẩn bị trước, lưu máy chủ; thiếu thì cảnh báo, không đoán (SOW §9.1) | FR-BE-23, 26 → 31, 40, 44 | ⏳ E04 |
 | INT-03 | Tuyến đường | Nhận vào | Thời gian, khoảng cách, đường vẽ theo chặng | **chưa rõ** — đề xuất Routes API | `RouteProvider` · mock theo cặp địa điểm | Chặng "chưa xác định", đoạn bản đồ "không có dữ liệu" (SOW §9.1) | FR-BE-29, 39, 42, 43 | ⏳ E05 |
-| INT-04 | Gửi email | Gửi ra | Thư xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá | **chưa rõ** — chọn trước 25/10 | `Mailer` · magic `mail-down@mock.atp`, `mock:mail-down` | Cho gửi lại; đăng nhập Google vẫn dùng được (SOW §9.2) | FR-BE-03, 04, 05, 09, 10, 11, 12 | ⏳ E06 |
+| INT-04 | Gửi email | Gửi ra | Thư xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá | **chưa rõ** — chọn trước khi dựng tích hợp thật | `Mailer` · magic `mail-down@mock.atp`, `mock:mail-down` | Cho gửi lại; đăng nhập Google vẫn dùng được (SOW §9.2) | FR-BE-03, 04, 05, 09, 10, 11, 12 | ⏳ E06 |
 | INT-05 | Nhà cung cấp danh tính (IdP, ⏳ Firebase Authentication) + Google Sign-In | Hai chiều | Kiểm ID token; tạo/xoá danh tính; áp mã xác minh, đặt mật khẩu | có (Google Sign-In); IdP ⏳ | `IdentityProvider` · token `mock:user-a`, `mock:user-b`, `mock:google-new`, `mock:expired`… | Đăng nhập email vẫn dùng được khi Google lỗi (SOW §9.2) | FR-BE-01, 03, 06, 08, 09, 10 | ⏳ E06 |
 | INT-06 | Google Play | — | Backend chỉ cung cấp URL trang chính sách, trang xoá | có (thủ công) | — | — | FR-BE-11, 13 | ⏳ E08 |
 
@@ -1074,15 +1074,15 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 
 ## 8. Scope & Phasing
 
-Nguồn phân kỳ: PRD-GD1 §13 (sprint theo `docs/specflow/WORKFLOW.md` §6). Danh sách TASK theo sprint: `sprints/SPRINT-0.md` §Backlog.
+Nguồn phân kỳ: PRD-GD1 §13 (nhóm việc theo `docs/specflow/WORKFLOW.md` §16). Danh sách TASK theo nhóm việc: `sprints/SPRINT-0.md` §Backlog.
 
-| Sprint | Ngày | FR-BE / FR-AI |
-|---|---|---|
-| S0 | 23–25/10 | FR-BE-01, 02, 03, 06 (khung đăng nhập) · 11, 13 (trang Google Play) · 14, 15 (khung tạo chuyến đi) |
-| S1 | 26/10–01/11 | FR-BE-07, 08, 12, 16, 17, 20 → 24, 26 → 33, 36, 37, 44 (1 điểm đến), 45 (khung + bộ chốt 30/10) · FR-AI-01 → 04 |
-| S2 | 02–05/11 | FR-BE-05, 10, 18, 19, 25, 34, 38, 39, 40, 42, 46 |
-| S3 | 06–10/11 | FR-BE-04, 09, 35, 41, 43 · FR-BE-44 (đủ 6 điểm đến) · FR-BE-45 (chạy nghiệm thu 3 lần) · đo NFR-BE-01, 02 |
-| UAT | 11–12/11 | Nghiệm thu cổng M1 |
+| Nhóm việc | FR-BE / FR-AI |
+|---|---|
+| Nền | FR-BE-01, 02, 03, 06 (khung đăng nhập) · 11, 13 (trang Google Play) · 14, 15 (khung tạo chuyến đi) |
+| Luồng AI | FR-BE-07, 08, 12, 16, 17, 20 → 24, 26 → 33, 36, 37, 44 (1 điểm đến), 45 (khung + bộ chốt) · FR-AI-01 → 04 |
+| Must còn lại | FR-BE-05, 10, 18, 19, 25, 34, 38, 39, 40, 42, 46 |
+| Hoàn thiện | FR-BE-04, 09, 35, 41, 43 · FR-BE-44 (đủ 6 điểm đến) · FR-BE-45 (chạy nghiệm thu 3 lần) · đo NFR-BE-01, 02 |
+| UAT | Nghiệm thu cổng M1 |
 
 Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 27, 28, 43) sang GĐ2 bằng CR; không lùi Must.
 
@@ -1183,14 +1183,14 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 
 | Mã | Ở đâu | Block FR | Trạng thái |
 |---|---|---|---|
-| OQ-12 | PRD-GD1 §14 | FR-BE-43 | mở · hạn 05/11 |
-| OQ-15 | PRD-GD1 §14 | NFR-BE-01, 02 | mở · hạn 05/11 |
-| OQ-16 | PRD-GD1 §14 | NFR-BE-11, 12, 13 · FR-BE-04, 05, 11, 12, 21 (ngưỡng `429`) | mở · hạn 02/11 |
-| OQ-20 | PRD-GD1 §14 | FR-BE-04, 05, 09, 10 | mở · hạn 02/11 |
-| OQ-22 | PRD-GD1 §14 | FR-BE-21, 22 · FR-AI-03 · NFR-AI-03 | mở · hạn 01/11 |
+| OQ-12 | PRD-GD1 §14 | FR-BE-43 | mở · hạn trước nhóm Hoàn thiện |
+| OQ-15 | PRD-GD1 §14 | NFR-BE-01, 02 | mở · hạn trước nhóm Hoàn thiện |
+| OQ-16 | PRD-GD1 §14 | NFR-BE-11, 12, 13 · FR-BE-04, 05, 11, 12, 21 (ngưỡng `429`) | mở · hạn trước nhóm Must còn lại |
+| OQ-20 | PRD-GD1 §14 | FR-BE-04, 05, 09, 10 | mở · hạn trước nhóm Must còn lại |
+| OQ-22 | PRD-GD1 §14 | FR-BE-21, 22 · FR-AI-03 · NFR-AI-03 | mở · hạn trước nhóm Luồng AI |
 | OQ-27 | PRD-GD1 §14 | FR-BE-13 · AC-F08.2 (App) | mở · gắn ADR-E03, E06 |
 | OQ-01, OQ-03, OQ-04 | `OPEN-QUESTIONS-TRACKER.md` | FR-AI-01 · FR-BE-44 | mở |
-| Q-19 | BRD §17 | FR-BE-13 · NFR-BE-14 | mở · hạn 09/11 |
+| Q-19 | BRD §17 | FR-BE-13 · NFR-BE-14 | mở · hạn trước khi nộp production |
 | DX-03 | PRD-GD1 §16 | endpoint `cancel` | chờ chủ dự án |
 | CQ-AC-01 → 06 | `account-api.md` §7 | FR-BE-01, 03, 05, 07, 08 · NFR-BE-10 | mở |
 | CQ-TR-01 → 07 | `trip-api.md` §7 | FR-BE-15, 16, 17, 18, 19 | mở |
@@ -1204,18 +1204,18 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 
 | Mã | Câu hỏi | Block | Nguồn gây mơ hồ | Đề xuất người quyết · tạm |
 |---|---|---|---|---|
-| OQ-BE-01 | Tên miền chính thức cho trang web (chính sách, xoá tài khoản, xác minh, đặt lại) và địa chỉ gửi thư? | FR-BE-02, 04, 05, 09 → 13 | ADR-E06, E10 "Cần OQ mới" | Sang · tạm URL mặc định Cloud Run (ADR-E10 ⏳ mục 6) — hạn 25/10 |
-| OQ-BE-02 | Có phải lưu dữ liệu người dùng tại Việt Nam / lập hồ sơ chuyển dữ liệu ra nước ngoài khi máy chủ, AI, log đặt ngoài Việt Nam? | NFR-BE-14 · FR-AI-01 · hạ tầng (ADR-E02 Decision 4) | ADR-E02, E03, E09 "Cần OQ mới" | Sang · hạn 09/11 |
-| OQ-BE-03 | Chặng chưa có thời gian di chuyển: bộ xếp giờ chừa khoảng đệm bao nhiêu phút giữa hai hoạt động? | FR-BE-23 (AC-BE-23.7) | ADR-E04, E05 "Cần OQ mới" · BRULE-ATP-33 | Sang + Bình · hạn 28/10 (trước khi viết bộ xếp giờ) |
+| OQ-BE-01 | Tên miền chính thức cho trang web (chính sách, xoá tài khoản, xác minh, đặt lại) và địa chỉ gửi thư? | FR-BE-02, 04, 05, 09 → 13 | ADR-E06, E10 "Cần OQ mới" | Sang · tạm URL mặc định Cloud Run (ADR-E10 ⏳ mục 6) — hạn trước khi mở closed testing |
+| OQ-BE-02 | Có phải lưu dữ liệu người dùng tại Việt Nam / lập hồ sơ chuyển dữ liệu ra nước ngoài khi máy chủ, AI, log đặt ngoài Việt Nam? | NFR-BE-14 · FR-AI-01 · hạ tầng (ADR-E02 Decision 4) | ADR-E02, E03, E09 "Cần OQ mới" | Sang · hạn trước khi nộp production |
+| OQ-BE-03 | Chặng chưa có thời gian di chuyển: bộ xếp giờ chừa khoảng đệm bao nhiêu phút giữa hai hoạt động? | FR-BE-23 (AC-BE-23.7) | ADR-E04, E05 "Cần OQ mới" · BRULE-ATP-33 | Sang + Bình · hạn trước khi viết bộ xếp giờ |
 | OQ-BE-04 | Chặng xe máy khi dịch vụ tuyến không hỗ trợ xe máy ở Việt Nam: giữ "chưa xác định" hay dùng thời gian ô tô kèm nhãn ước tính? | FR-BE-29 | ADR-E05 "Cần OQ mới" | Sang |
-| OQ-BE-05 | Điều khoản nguồn chỉ cho dùng đánh giá lúc gọi (không lưu): chấp nhận lệch SOW §9.1 cho riêng trường đánh giá? | FR-BE-26, 44 | ADR-E04 "Cần OQ mới" | Sang · hạn 25/10 |
-| OQ-BE-06 | Tiêu chí một ngày là "ngày di chuyển liên tỉnh" (được miễn ≥1 hoạt động có giờ): ngày có chặng liên tỉnh bất kỳ, hay chỉ khi chặng chiếm quá ngưỡng thời gian, hay khi thời gian chặng chưa xác định? Không chốt thì bộ xếp giờ có thể đánh dấu tuỳ ý để lách AC-F14.9 | FR-BE-23, 24 · EVAL-02 | PRD-GD1 §2 định nghĩa "phương án hợp lệ" không nêu tiêu chí | Sang · hạn 28/10 |
+| OQ-BE-05 | Điều khoản nguồn chỉ cho dùng đánh giá lúc gọi (không lưu): chấp nhận lệch SOW §9.1 cho riêng trường đánh giá? | FR-BE-26, 44 | ADR-E04 "Cần OQ mới" | Sang · hạn trước khi dựng nguồn dữ liệu địa điểm |
+| OQ-BE-06 | Tiêu chí một ngày là "ngày di chuyển liên tỉnh" (được miễn ≥1 hoạt động có giờ): ngày có chặng liên tỉnh bất kỳ, hay chỉ khi chặng chiếm quá ngưỡng thời gian, hay khi thời gian chặng chưa xác định? Không chốt thì bộ xếp giờ có thể đánh dấu tuỳ ý để lách AC-F14.9 | FR-BE-23, 24 · EVAL-02 | PRD-GD1 §2 định nghĩa "phương án hợp lệ" không nêu tiêu chí | Sang · hạn trước khi viết bộ xếp giờ |
 | OQ-BE-07 | Chuyến nhiều điểm đến: số đêm lưu trú tính theo từng điểm đến (đêm thuộc điểm đến của ngày đó) hay một lựa chọn cho cả chuyến? Công thức AC-F24.7 chỉ nêu "số đêm = ngày lịch − 1" | FR-BE-30 | AC-F24.7 · BRULE-ATP-46 | Sang |
 | OQ-BE-08 | Khoản gửi xe khi phương án dùng xe máy/ô tô cá nhân lấy giá từ đâu (dữ liệu `Place` không có giá gửi xe)? Không có nguồn thì luôn "chưa gồm: gửi xe"? | FR-BE-30, 31 | AC-F24.9 chỉ nêu ca không áp dụng · `place-api.md` §3.4 | Sang |
 | OQ-BE-09 | EVAL-01 chấm "≥2/3 phù hợp" trên lần chạy nào trong 3 lần nghiệm thu (lần 1, cả 3 lấy trung bình, hay lần thấp nhất)? AC-F38.6 chỉ buộc 3 lần đạt AC-F38.4 | FR-BE-45 | AC-F38.3, F38.6 | Sang · tạm đề xuất: chấm lần 1 |
-| OQ-BE-10 | 3 lựa chọn lưu trú / ăn uống do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1 — tất định, test được) hay AI chọn tập rồi code sắp lại (đường 2 — theo ADR-E03 Decision 1.3)? | FR-BE-27, 28 · FR-AI-02 | BRULE-ATP-28 ↔ ADR-E03 | Bình + Sang · hạn 28/10 |
+| OQ-BE-10 | 3 lựa chọn lưu trú / ăn uống do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1 — tất định, test được) hay AI chọn tập rồi code sắp lại (đường 2 — theo ADR-E03 Decision 1.3)? | FR-BE-27, 28 · FR-AI-02 | BRULE-ATP-28 ↔ ADR-E03 | Bình + Sang · hạn trước khi viết `planner` |
 | OQ-BE-11 | (a) Mô hình xác thực: Backend chỉ kiểm ID token IdP (contract `account-api.md` §1.1) hay Backend là cổng đăng ký/đăng nhập, đếm sai, phát custom token (ADR-E06 Decision 1)? (b) Không có phương tiện hiệu lực: AI chọn phương tiện chặng trong danh sách hay quy tắc tất định? | (a) FR-BE-01, 03, 06 · AC-F03.4, F04.5 · (b) FR-BE-29 | (a) contract ↔ ADR-E06 (§11.4 M-01) · (b) AC-F13.4 | (a) Bình khi chốt ADR-E06 — đổi thì contract bump minor + `CASC-E` · (b) Sang |
-| OQ-BE-12 | Lần nạp dữ liệu mới bỏ một địa điểm đang có trong lịch trình đã lưu: giữ bản ghi địa điểm ẩn khỏi tìm kiếm, hay xoá và gắn cảnh báo trên hoạt động? | FR-BE-44 · FR-BE-37 | AC-F34.7 "thay thế dữ liệu" ↔ lịch trình lưu tới khi người dùng xoá (BRULE-ATP-36) | Bình + Sang · hạn 05/11 (trước nạp 5 điểm đến còn lại) |
+| OQ-BE-12 | Lần nạp dữ liệu mới bỏ một địa điểm đang có trong lịch trình đã lưu: giữ bản ghi địa điểm ẩn khỏi tìm kiếm, hay xoá và gắn cảnh báo trên hoạt động? | FR-BE-44 · FR-BE-37 | AC-F34.7 "thay thế dữ liệu" ↔ lịch trình lưu tới khi người dùng xoá (BRULE-ATP-36) | Bình + Sang · hạn trước khi nạp 5 điểm đến còn lại |
 
 ## 11. Các mục điều kiện
 
@@ -1238,7 +1238,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 
 Không chạy escape hatch — không có giả định ngầm. Mọi quyết định tạm ghi `⏳` kèm mã câu hỏi.
 
-**AC `[derived]` tầng hệ** (gom để người duyệt quét một lượt): AC-BE-01.5, 02.3, 05.6, 10.5, 12.2, 12.3, 12.5, 13.3, 18.5, 19.2, 21.6, 22.7, 25.5, 26.4, 28.5, 36.4, 44.6, 46.4 · AC-AI-02.5 · ưu tiên S1 của FR-BE-12.
+**AC `[derived]` tầng hệ** (gom để người duyệt quét một lượt): AC-BE-01.5, 02.3, 05.6, 10.5, 12.2, 12.3, 12.5, 13.3, 18.5, 19.2, 21.6, 22.7, 25.5, 26.4, 28.5, 36.4, 44.6, 46.4 · AC-AI-02.5 · ưu tiên nhóm Luồng AI của FR-BE-12.
 
 ### 11.4 Mâu thuẫn nguồn phát hiện khi viết
 
@@ -1272,4 +1272,4 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 | Người soạn | Agent `Backend Architect` theo schema DEV-PRD-1.1 (skill `gen-dev-prd`), 24/10/2026 |
 | Checkpoint `gen-dev-prd` | Chờ Bình (Backend TL) duyệt coverage §9, danh sách `[derived]` §11.3, OQ-BE §10b, mâu thuẫn §11.4 — **hiệu lực khi PR `(backend) spec(PRD): …` merge** (rule 09: merge = ký) |
 | Người đối trọng | Đề xuất: agent `Senior Project Manager` hoặc Mobile TL (Nhi) cho phần contract consumer |
-| Cần chủ dự án quyết trước S1 | OQ-BE-01, 03, 05, 06, 10 · OQ-22 · DX-03 |
+| Cần chủ dự án quyết trước nhóm Luồng AI | OQ-BE-01, 03, 05, 06, 10 · OQ-22 · DX-03 |

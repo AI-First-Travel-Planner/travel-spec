@@ -12,3 +12,7 @@
 - **sprint-close** → /sprint-close — xem sprint-close/SKILL.md
 - **task-write** → /task-write — xem task-write/SKILL.md · authored 2026-07-09
 - **task-review** → /task-review — xem task-review/SKILL.md · authored 2026-07-09
+- **grilling** → /grilling — xem grilling/SKILL.md · added 2026-10-25
+- **grill-me** → /grill-me — xem grill-me/SKILL.md · added 2026-10-25
+- **grill-with-docs** → /grill-with-docs — xem grill-with-docs/SKILL.md · added 2026-10-25
+- **domain-modeling** → /domain-modeling — xem domain-modeling/SKILL.md · added 2026-10-25

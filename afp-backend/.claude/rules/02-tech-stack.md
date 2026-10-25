@@ -1,6 +1,6 @@
 # Tech Stack Rules — afp-backend
 
-> ⏳ **CHƯA CHỐT** — chờ ADR-E02 (stack máy chủ), ADR-E03 (AI), ADR-E04 (dữ liệu địa điểm), ADR-E06 (xác thực, email), hạn 25/10/2026.
+> ⏳ **CHƯA CHỐT** — chờ ADR-E02 (stack máy chủ), ADR-E03 (AI), ADR-E04 (dữ liệu địa điểm), ADR-E06 (xác thực, email), trước khi dựng scaffold.
 > Trong lúc chờ: **không thêm package nào** (hard rule #5), không dựng framework. Được làm: spike có nhãn `spike` trong thư mục `spikes/`, không merge vào code chính.
 > TL sở hữu file này. Điền ngay sau khi ADR `Accepted`, cùng PR với ADR.
 
@@ -25,7 +25,7 @@
 | Đăng nhập Google | `<điền>` | | — | E06 |
 
 ## Test
-- Unit + integration: `<điền>` · coverage tối thiểu: `<điền>`
+- Unit + integration: `<điền>` · coverage dòng tối thiểu: **≥70% toàn hệ · ≥85% cho bộ kiểm ràng buộc, bộ xếp giờ, tính chi phí** (DECISIONS 25/10), đo ở CI
 - Eval AI: `evals/` (rule 07)
 
 ## Dependency đã duyệt

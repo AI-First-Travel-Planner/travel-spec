@@ -15,7 +15,7 @@
 ## evals/
 - `evals/` chứa bộ đánh giá chạy được bằng một lệnh (`05-commands.md`).
 - `EVAL-01` = **bộ 20 chuyến mẫu FL-33** (NFR-ATP-20: ≥2/3 phương án phù hợp). Dữ liệu chuyến mẫu + phiếu chấm của 2 người đánh giá.
-- Eval tất định chạy trong CI (ràng buộc, schema, chi phí); eval cần người chấm chạy theo mốc (S1 cuối, S3, trước cổng).
+- Eval tất định chạy trong CI (ràng buộc, schema, chi phí); eval cần người chấm chạy theo mốc (cuối nhóm Luồng AI, nhóm Hoàn thiện, trước cổng).
 - **TDD-RED cho AI**: task có AI ⇒ Test Cases gồm ≥1 eval case; eval FAIL trước khi prompt/pipeline được viết.
 
 ## PRD bắt buộc có
