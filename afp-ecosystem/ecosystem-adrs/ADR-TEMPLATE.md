@@ -11,7 +11,7 @@
 | Tiêu chí | Phương án A | Phương án B | (C) |
 |---|---|---|---|
 | Đáp ứng FL/NFR | | | |
-| Kịp lịch S0–S3 | | | |
+| Kịp lịch GĐ1 | | | |
 | Team đã quen | | | |
 | Rủi ro khoá nhà cung cấp | | | |
 | Quyền riêng tư / Data safety | | | |

@@ -4,23 +4,23 @@
 
 ## 1. Đọc theo thứ tự (đừng đảo)
 
-1. `docs/specflow/WORKFLOW.md` — toàn cảnh, cổng, sprint (15')
+1. `docs/specflow/WORKFLOW.md` — toàn cảnh, cổng, giai đoạn (15')
 2. `Docs-BA/feature-list.md` §2–§5 + `Docs-BA/master-plan.md` §4–§5 — phạm vi và lịch (15')
 3. `afp-ecosystem/prd/ECOSYSTEM-PRD.md` §2 — hệ nào làm phần nào (5')
 4. `afp-ecosystem/api-contracts/_conventions.md` — envelope, kiểu dữ liệu (5')
 5. Thư mục hệ của mình: `CLAUDE.md` → `docs/specs/PRD.md` → `docs/progress/BLOCKERS.md` (10')
 6. `docs/specflow/TRACEABILITY.md` §4 — branch, commit, PR (5')
-7. TL: `document/HARNESS-GUIDE.md` — audit `.claude/` của hệ (20')
+7. TL: `docs/HARNESS-GUIDE.md` — audit `.claude/` của hệ (20')
 
-## 2. Việc của từng vai trong S0 (23–25/10)
+## 2. Việc của từng vai trong GĐ1 (khởi động)
 
-| Vai | Việc | Đầu ra | Hạn |
+| Vai | Việc | Đầu ra | Xong khi |
 |---|---|---|---|
-| **P1 Chủ dự án** | Chốt ADR-E03, E04, E08 cùng TL; điền tên vào `CODEOWNERS`; duyệt PRD-GD1 | ADR `Accepted` · PRD-GD1 merge | 25/10 |
-| **P1 (BA/PM)** | Sinh PRD-GD1 bằng `gen-dev-prd`, phản biện bằng agent | `afp-ecosystem/prd/PRD-GD1.md` | 25/10 |
-| **P2 Backend TL** | ADR-E02, E06, E07; audit harness backend; điền rule 02/03/05 | Harness audit PASS | 25/10 |
-| **P3 Mobile TL** | ADR-E01, E05; tài khoản Play; mời ≥12 người thử; audit harness app | Sẵn sàng mở closed testing 26/10 | 25/10 |
-| **P4 Dev + QA** | Dữ liệu mẫu 1 điểm đến; khung bộ 20 chuyến (FL-33) | `afp-backend/evals/` seed | 26/10 |
+| **P1 Chủ dự án** | Chốt ADR-E03, E04, E08 cùng TL; điền tên vào `CODEOWNERS`; duyệt PRD-GD1 | ADR `Accepted` · PRD-GD1 merge | Trước khi mở closed testing |
+| **P1 (BA/PM)** | Sinh PRD-GD1 bằng `gen-dev-prd`, phản biện bằng agent | `afp-ecosystem/prd/PRD-GD1.md` | Trước khi mở closed testing |
+| **P2 Backend TL** | ADR-E02, E06, E07; audit harness backend; điền rule 02/03/05 | Harness audit PASS | Trước khi mở closed testing |
+| **P3 Mobile TL** | ADR-E01, E05; tài khoản Play; mời ≥12 người thử; audit harness app | Sẵn sàng mở closed testing | Trước khi mở closed testing |
+| **P4 Dev + QA** | Dữ liệu mẫu 1 điểm đến; khung bộ 20 chuyến (FL-33) | `afp-backend/evals/` seed | Trong GĐ1 |
 
 ## 3. Làm việc với Claude Code
 
@@ -42,7 +42,7 @@ cd afp-backend && claude      # hoặc: cd afp-app && claude — KHÔNG mở phi
 |---|---|---|
 | Đầu ngày | Đọc `SYSTEM-STATUS.md` + `CASCADE-ALERTS.md` + BLOCKERS hệ mình | Mọi người |
 | Đổi contract | PR + `CASC-E`; hệ kia ACK ≤24h | Backend TL |
-| Cuối sprint (thứ Sáu hoặc trước cổng) | `/sprint-close` → cập nhật `SYSTEM-STATUS.md` | TL hệ |
+| Khi đóng một nhóm việc hoặc trước cổng | `/sprint-close` → cập nhật `SYSTEM-STATUS.md` | TL hệ |
 | Trước cổng M1/M2/M3 | UAT theo AC BRD 16b + bộ 20 chuyến | P1 + P4 |
 
 ## 5. FAQ

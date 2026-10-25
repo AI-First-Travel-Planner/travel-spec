@@ -1,6 +1,6 @@
 # ECOSYSTEM-PRD — AI Travel Planner · v1.0 · 23/10/2026
 
-> **Tầng L1 — bản toàn cảnh.** Không lặp lại BRD. Nội dung nghiệp vụ, quy tắc và tiêu chí nghiệm thu nằm ở L0:
+> **Tầng ecosystem — bản toàn cảnh** (nấc L1, `docs/specflow/WORKFLOW.md` §3, §8). Không lặp lại BRD. Nội dung nghiệp vụ, quy tắc và tiêu chí nghiệm thu nằm ở `Docs-BA/`:
 > [BRD v0.7](../../Docs-BA/BRD-ai-travel-planner.md) · [Feature List v2.2](../../Docs-BA/feature-list.md) · [SOW](../../Docs-BA/SOW-ai-travel-planner.md) · [Master Plan v1.2](../../Docs-BA/master-plan.md).
 > File này trả lời: **hệ nào làm phần nào** của mỗi feature, và **PRD giai đoạn** nằm ở đâu.
 
@@ -41,7 +41,7 @@ Dịch vụ ngoài (AI, bản đồ, dữ liệu địa điểm, email, đăng n
 | FL-20 | Tạo lại lịch trình | 1 | Could | ○ | ● AI | |
 | FL-30 | Liên kết nhà cung cấp | 1 | Could | ● | ○ | |
 | FL-31 | Bảo mật, quyền riêng tư | 1 | Must | ● | ● | NFR — gắn vào mọi task liên quan |
-| FL-32 | Hiệu năng, sẵn sàng | 1 | Must | ○ | ● | NFR — đo ở S3 |
+| FL-32 | Hiệu năng, sẵn sàng | 1 | Must | ○ | ● | NFR — đo trước cổng M1 |
 | FL-33 | Đánh giá chất lượng | 1 | Must | — | ● | Bộ 20 chuyến = `afp-backend/evals/` |
 | FL-34 | Phát hành Google Play | 1 | Must | ● | ○ | Trang chính sách thuộc Backend |
 | FL-35 | Dữ liệu 6 điểm đến | 1 | Must | — | ● | |
@@ -60,11 +60,11 @@ Dịch vụ ngoài (AI, bản đồ, dữ liệu địa điểm, email, đăng n
 
 ## 3. PRD giai đoạn (L1 chi tiết)
 
-| Giai đoạn | File | Trạng thái | Hạn merge | Cổng |
-|---|---|---|---|---|
-| GĐ1 | `PRD-GD1.md` | v2.0 (mẫu Nexlab, 24/10) — chủ dự án duyệt checkpoint 23/10; hiệu lực khi PR merge | 25/10/2026 | M1 · 12/11/2026 |
-| GĐ2 | `PRD-GD2.md` | Chưa tạo | 12/11/2026 | M2 · 19/11/2026 |
-| GĐ3 | `PRD-GD3.md` | Chưa tạo | 19/11/2026 (sau Q-07/08/09/30) | M3 · 26/11/2026 |
+| Giai đoạn | File | Trạng thái | Cổng |
+|---|---|---|---|
+| GĐ1 | `PRD-GD1.md` | v2.0 (mẫu Nexlab, 24/10) — chủ dự án duyệt checkpoint 23/10; hiệu lực khi PR merge | M1 |
+| GĐ2 | `PRD-GD2.md` | Chưa tạo | M2 |
+| GĐ3 | `PRD-GD3.md` | Chưa tạo (sau khi Q-07/08/09/30 chốt) | M3 |
 
 Cách tạo và chuẩn theo tầng: [`README.md`](./README.md).
 

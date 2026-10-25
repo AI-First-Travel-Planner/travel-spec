@@ -1,14 +1,14 @@
 # ADR-E09: Quan sát vận hành — crash reporting, log, giám sát (GĐ1 không analytics)
 
 **Status**: Proposed · **Scope**: afp-app (crash) · afp-backend (log, metric, cảnh báo, uptime) · Data safety · chính sách quyền riêng tư
-**Người quyết**: Bình (P2) + Nhi (P3) · **Đối trọng**: Sang (P1) + agent `Backend Architect` / `Mobile Release Engineer` · **Chặn**: FL-32 (NFR-ATP-10, 11, 12) · AC-F37.5 · khai Data safety lần đầu trước 26/10
+**Người quyết**: Bình (P2) + Nhi (P3) · **Đối trọng**: Sang (P1) + agent `Backend Architect` / `Mobile Release Engineer` · **Chặn**: FL-32 (NFR-ATP-10, 11, 12) · AC-F37.5 · khai Data safety lần đầu trước khi mở closed testing
 
 > Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (SDK app), E02 (hạ tầng Google Cloud), E03 (bản ghi chạy AI), E10 (CI tải mapping, kiểm phụ thuộc).
 
 ## Context
 
 - **GĐ1 không thu dữ liệu phân tích sử dụng**; Data safety khai nhật ký lỗi (DECISIONS 23/10/2026 v1.6; OQ-17 đóng; AC-F37.5).
-- Đo NFR: thao tác thường p95 < 2 giây (NFR-ATP-10), tạo lịch trình p95 < 60 giây (NFR-ATP-11) — đo 100 lần ở S3, cách đo còn mở (OQ-15); sẵn sàng ≥99,5%/tháng **đo từ tháng đầu sau khi công khai** (NFR-ATP-12, G-05) ⇒ cần giám sát uptime từ trước công khai để có số liệu.
+- Đo NFR: thao tác thường p95 < 2 giây (NFR-ATP-10), tạo lịch trình p95 < 60 giây (NFR-ATP-11) — đo 100 lần ở nhóm Hoàn thiện, cách đo còn mở (OQ-15); sẵn sàng ≥99,5%/tháng **đo từ tháng đầu sau khi công khai** (NFR-ATP-12, G-05) ⇒ cần giám sát uptime từ trước công khai để có số liệu.
 - Không log mật khẩu, token, email, vị trí, nội dung prompt có dữ liệu người dùng (rule 02 backend); NFR-ATP-01 đo cả "công cụ báo lỗi"; `afp-app/docs/specs/TEST_PLAN.md`: crash report không chứa dữ liệu cá nhân.
 - Nhật ký xoá trong tối đa 30 ngày sau khi xoá tài khoản (NFR-GD1-05, Q-25, BRULE-ATP-42). Audit trail mở (OQ-16).
 - Closed testing và đơn production: theo dõi crash, ANR trong 14 ngày; Android vitals của Play.
@@ -21,8 +21,8 @@
 
 | Tiêu chí | A. Firebase Crashlytics (không kèm Analytics) | B. Sentry (app + backend) | C. Chỉ Android vitals của Play Console |
 |---|---|---|---|
-| Đáp ứng FL/NFR | Crash, ANR, lỗi không gây crash; giải mã stack bằng mapping R8 | Như A + gom lỗi backend chung một chỗ | Chỉ có số liệu tổng, stack hạn chế, trễ — không đủ để sửa nhanh trong 14 ngày |
-| Kịp lịch S0–S3 | Kịp — cùng dự án Firebase đã có (ADR-E06) | Kịp | Không cần làm gì |
+| Đáp ứng FL/NFR | Crash, ANR, lỗi không gây crash (cả lỗi Dart); giải mã stack bằng mapping R8 + symbol Dart | Như A + gom lỗi backend chung một chỗ | Chỉ có số liệu tổng, stack hạn chế, trễ — không đủ để sửa nhanh trong 14 ngày |
+| Kịp lịch GĐ1 | Kịp — cùng dự án Firebase đã có (ADR-E06) | Kịp | Không cần làm gì |
 | Team đã quen | Phổ biến trên Android | Phổ biến | — |
 | Rủi ro khoá nhà cung cấp | Trung bình | Trung bình (có bản tự vận hành) | — |
 | Quyền riêng tư / Data safety | Thêm Google là bên nhận nhật ký lỗi + mã cài đặt; không kéo Analytics nếu không khai báo phụ thuộc đó | Thêm một bên mới (Sentry) | Không thêm bên nào |
@@ -39,8 +39,8 @@
 ## Decision
 
 **1. App — Firebase Crashlytics (phương án A), không có SDK analytics:**
-   - Chỉ khai báo phụ thuộc Crashlytics; **cấm** `firebase-analytics`, `play-services-measurement*`, SDK quảng cáo. CI kiểm danh sách phụ thuộc và merged manifest (ADR-E10); không có quyền `AD_ID`.
-   - Tắt thu thập ở flavor `dev`; bật ở `staging`, `prod`. Mapping R8 tải lên mỗi bản release (ADR-E10).
+   - Chỉ khai báo plugin `firebase_crashlytics` (ADR-E01); **cấm** plugin `firebase_analytics`, thư viện Android `firebase-analytics`, `play-services-measurement*`, SDK quảng cáo. Lỗi Dart bắt qua `FlutterError.onError` + `PlatformDispatcher.onError`. CI kiểm danh sách phụ thuộc và merged manifest (ADR-E10); không có quyền `AD_ID`.
+   - Tắt thu thập ở flavor `dev`; bật ở `staging`, `prod`. Mapping R8 và symbol Dart (`--split-debug-info`) tải lên mỗi bản release (ADR-E10).
    - **Không** gọi `setUserId`, không ghi email, token, nội dung chuyến đi vào log hay custom key ⇒ báo cáo crash không gắn với tài khoản, không phải "nhật ký của tài khoản" cần xoá theo BRULE-ATP-42. Custom key được phép: tên màn, `X-Correlation-Id` của request gần nhất, flavor, `versionCode`.
    - Theo dõi thêm Android vitals trên Play Console trong closed testing.
 
@@ -61,7 +61,7 @@
      | Gửi email thất bại | >5 thư trong 1 giờ |
 
    - Truy vết phân tán (OpenTelemetry → Cloud Trace) **chưa bật** ở GĐ1; `correlationId` xuyên App → API → worker là đủ.
-   - **Người trực:** lịch trực theo ngày cho cửa sổ Google xét đơn 10–16/11/2026 (P2 lập, P1 duyệt).
+   - **Người trực:** lịch trực theo ngày cho cửa sổ Google xét đơn (P2 lập, P1 duyệt).
 
 **3. Không analytics phía máy chủ:** không gắn sự kiện hành vi người dùng; metric chỉ ở mức vận hành (đếm, độ trễ, lỗi). Báo cáo F-GD1-40 là dữ liệu chức năng, không phải analytics.
 
@@ -79,7 +79,7 @@
 | Data safety | Thu thập: nhật ký sự cố, dữ liệu chẩn đoán, mã định danh thiết bị/cài đặt do Crashlytics thu (đối chiếu công bố dữ liệu của Firebase khi khai); mục đích: phân tích sự cố, ổn định ứng dụng; chia sẻ: Google (Firebase); **không** khai "phân tích sử dụng" |
 
 - Ngoại lệ "App gọi thẳng dịch vụ ngoài": ADR này đề xuất thêm **Firebase Crashlytics** vào danh sách ngoại lệ của `ECOSYSTEM-PRD.md` §1 / PRD-GD1 §8.3 (cùng Firebase Auth SDK ở ADR-E06). Khi Accepted, BA cập nhật câu chữ hai tài liệu đó (ADR không sửa PRD).
-- Việc phát sinh: TASK `foundation` logger + `/healthz` + uptime check (S0); TASK khởi tạo Crashlytics trong bản khung trước 26/10; dashboard p95 cho đo S3.
+- Việc phát sinh: TASK `foundation` logger + `/healthz` + uptime check (nhóm Nền); TASK khởi tạo Crashlytics trong bản khung trước khi mở closed testing; dashboard p95 cho đo ở nhóm Hoàn thiện.
 
 ## Câu hỏi mở
 
@@ -91,4 +91,4 @@
 
 - Chủ dự án quyết thu analytics (GĐ2 trở đi hoặc sau 1 tháng vận hành cho KPI Q-28) ⇒ ADR mới + cập nhật Data safety trước bản đó.
 - Lượng log hoặc metric vượt khả năng xem nhanh của đội ⇒ bật truy vết phân tán.
-- Crash-free dưới mức ngưỡng dừng rollout (chốt trước 09/11).
+- Crash-free dưới mức ngưỡng dừng rollout (chốt trước khi nộp production).

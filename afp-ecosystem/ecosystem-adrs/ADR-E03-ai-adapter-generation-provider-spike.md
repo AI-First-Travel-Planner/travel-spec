@@ -1,4 +1,4 @@
-# ADR-E03: Dịch vụ AI đặt sau adapter, cách sinh phương án, tiêu chí chọn nhà cung cấp và spike S1
+# ADR-E03: Dịch vụ AI đặt sau adapter, cách sinh phương án, tiêu chí chọn nhà cung cấp và spike chọn nhà cung cấp
 
 **Status**: Proposed · **Scope**: afp-backend (`planner`, `integrations`, `prompts/`, `evals/`) · `itinerary-api.md` (chưa có) · Data safety · chính sách nội dung AI của Google Play
 **Người quyết**: Sang (P1) + Bình (P2) · **Đối trọng**: Nhi (P3) + agent `AI Engineer` · **Chặn**: F-GD1-14, 15, 17, 21, 22, 23, 30, 40 · INT-01 · OQ-01 (phần AI)
@@ -14,7 +14,7 @@
 - Lỗi AI: báo người dùng, giữ lịch trình đã lưu (AC-F14.4, SOW §9.1). Ngưỡng dừng chờ và số lần thử lại **mở** (OQ-22). SOW §9.1 và §9 lưu ý 3: "lớp trung gian chung để đổi nhà cung cấp", không khoá cứng.
 - Quyền riêng tư: không gửi email, họ tên vào prompt (`_conventions.md` §8, rule 07); Data safety khai việc gửi dữ liệu cho nhà cung cấp AI (OQ-17 đóng, AC-F37.5); thời gian nhà cung cấp lưu dữ liệu **mở** (OQ-27, AC-F08.2); Q-19 mở.
 - Google Play: ứng dụng có nội dung do AI tạo cần cách người dùng báo nội dung — đã có F-GD1-40 (Must).
-- Lịch: S1 (26/10–01/11) dựng luồng AI trên **1 điểm đến** dữ liệu mẫu (PRD-GD1 §13 G3); bộ 20 chuyến chốt trước 30/10 (AC-F38.6). OQ-01 đặt hạn chọn nhà cung cấp 25/10/2026.
+- Thứ tự: nhóm Luồng AI dựng luồng AI trên **1 điểm đến** dữ liệu mẫu (PRD-GD1 §13 G3); bộ 20 chuyến chốt trước khi chạy đánh giá lần đầu (AC-F38.6). OQ-01 đặt hạn chọn nhà cung cấp trước khi dựng tích hợp thật.
 
 ## Options
 
@@ -23,7 +23,7 @@
 | Tiêu chí | A. AI chọn từ danh sách ứng viên (ID) theo ngày/buổi → bộ xếp giờ tất định → bộ kiểm | B. AI sinh lịch đầy đủ có giờ → bộ kiểm loại phương án sai | C. Thuật toán thuần, không AI |
 |---|---|---|---|
 | Đáp ứng FL/NFR | Đủ: R-01 bằng whitelist ID; giờ do code đặt nên AC-F14.2, 14.7, 14.9 kiểm chắc; AI vẫn quyết chọn gì, ngày nào, thứ tự nào ⇒ "do AI tạo" | AI dễ đặt giờ sai giờ mở cửa ⇒ tỷ lệ bị loại cao, vòng sửa dài, khó giữ p95 | Vi phạm OBJ-ATP-02 / AC-F14.3 ("do AI tạo") |
-| Kịp lịch S0–S3 | Kịp: bộ xếp giờ + bộ kiểm là hàm thuần, test được trước khi có AI | Prompt dài, nhiều vòng thử | Kịp nhưng không đạt mục tiêu |
+| Kịp lịch GĐ1 | Kịp: bộ xếp giờ + bộ kiểm là hàm thuần, test được trước khi có AI | Prompt dài, nhiều vòng thử | Kịp nhưng không đạt mục tiêu |
 | Team đã quen | Mẫu phổ biến (structured output + kiểm bằng code) | — | — |
 | Rủi ro khoá nhà cung cấp | Thấp: chỉ cần structured output | Trung bình: phụ thuộc năng lực suy luận giờ của mô hình | — |
 | Quyền riêng tư / Data safety | Prompt chỉ chứa dữ liệu chuyến đi tối thiểu + ID địa điểm | Như A | Không gửi ra ngoài |
@@ -74,13 +74,13 @@
 
 Quy tắc chọn: qua cả L1–L5; trong các ứng viên đạt M1–M4, chọn ứng viên cao nhất ở M3 rồi M5 rồi M4. Ứng viên thứ hai cũng đạt ⇒ cấu hình làm dự phòng (tắt mặc định).
 
-### Kế hoạch spike S1
+### Kế hoạch spike chọn nhà cung cấp
 
 | Mục | Nội dung |
 |---|---|
-| Thời gian | 26–28/10/2026 (ngày 1–3 của S1); trong lúc spike, mã `planner` viết trên adapter mock (ADR-E07) nên không chặn ai |
+| Thời điểm | Ngay đầu nhóm Luồng AI; trong lúc spike, mã `planner` viết trên adapter mock (ADR-E07) nên không chặn ai |
 | Người làm | Bichla (P4) chạy; Bình (P2) đối trọng; Sang chấm M5, M6 cùng P4 |
-| Đầu vào | Dữ liệu mẫu 1 điểm đến (OQ-03, AC-F34.4, hạn 26/10); 10 chuyến nháp rút từ bộ 20 chuyến (đa dạng số ngày, ngân sách, có/không sở thích); cùng một prompt v0 và cùng schema cho mọi ứng viên |
+| Đầu vào | Dữ liệu mẫu 1 điểm đến (OQ-03, AC-F34.4, xong trước khi spike); 10 chuyến nháp rút từ bộ 20 chuyến (đa dạng số ngày, ngân sách, có/không sở thích); cùng một prompt v0 và cùng schema cho mọi ứng viên |
 | Cách chạy | Mỗi ứng viên × 10 chuyến × 3 lần; ghi bản ghi chạy như Decision mục 3; script trong `afp-backend/spikes/` (không merge vào mã chính) |
 | Đầu ra | Bảng điểm L1–L5, M1–M7; đề xuất nhà cung cấp chính (+ dự phòng nếu có); nhận xét cho OQ-15, 22, 27 |
 | Ghi nhận | Một dòng `progress/DECISIONS.md` trỏ ADR-E03 + ghim tên, mô hình, SDK ở `afp-backend/.claude/rules/02-tech-stack.md`. Đây là áp dụng quy tắc chọn của ADR, không phải đảo quyết định |
@@ -90,7 +90,7 @@ Quy tắc chọn: qua cả L1–L5; trong các ứng viên đạt M1–M4, chọ
 
 - Tốt: ảo giác về địa điểm, giờ, giá bị chặn bằng kiến trúc (AI không sở hữu sự thật); bộ xếp giờ + bộ kiểm viết và test trước khi có nhà cung cấp; đổi nhà cung cấp chỉ chạm một adapter.
 - Tốt: bản ghi mỗi lần chạy phục vụ trực tiếp bộ 20 chuyến (F-GD1-38) và Bug Type C.
-- Phải chấp nhận: tên nhà cung cấp về muộn hơn hạn OQ-01 (25/10) khoảng 3 ngày; luồng AI thật chạy từ ~29/10, còn 3 ngày để đạt walking skeleton S1.
+- Phải chấp nhận: tên nhà cung cấp về muộn hơn hạn OQ-01 ban đầu (sau spike); luồng AI thật chỉ chạy sau spike, nên thời gian đạt walking skeleton của nhóm Luồng AI bị rút ngắn.
 - Phải chấp nhận: không có đường lui không-AI ⇒ khi nhà cung cấp sập, người dùng thấy lỗi (đúng AC-F14.4).
 
 | Hệ / mục | Hệ quả |
@@ -108,11 +108,11 @@ Quy tắc chọn: qua cả L1–L5; trong các ứng viên đạt M1–M4, chọ
 - OQ-15 (mở): bộ đo p95, cỡ chuyến đi, định nghĩa "nhà cung cấp AI bình thường".
 - OQ-27 (mở): thời gian nhà cung cấp AI lưu dữ liệu đã gửi — trả lời từ tiêu chí L5 của spike.
 - Q-19 (mở) + **cần OQ mới** về chuyển dữ liệu ra nước ngoài (nêu ở ADR-E02) — mọi ứng viên đều xử lý ngoài Việt Nam.
-- OQ-01: đề nghị chủ dự án chấp nhận hạn chọn nhà cung cấp AI là 28/10/2026 (sau spike) thay vì 25/10/2026.
+- OQ-01: đề nghị chủ dự án chấp nhận hạn chọn nhà cung cấp AI là sau spike thay vì trước khi dựng tích hợp thật.
 
 ## Revisit khi
 
-- Eval cuối S1 hoặc S3 không đạt NFR-ATP-20 sau 2 vòng sửa prompt ⇒ xem lại cách sinh (vd tăng vai trò bộ kiểm) hoặc nhà cung cấp.
-- p95 đo ở S3 vượt 60 giây (NFR-ATP-11).
+- Eval cuối nhóm Luồng AI hoặc Hoàn thiện không đạt NFR-ATP-20 sau 2 vòng sửa prompt ⇒ xem lại cách sinh (vd tăng vai trò bộ kiểm) hoặc nhà cung cấp.
+- p95 đo ở nhóm Hoàn thiện vượt 60 giây (NFR-ATP-11).
 - Nhà cung cấp đổi điều khoản dữ liệu, ngừng phiên bản đã ghim, hoặc kết luận pháp lý cấm chuyển dữ liệu ra nước ngoài.
 - GĐ2 thêm chatbot (FL-21) — cần đánh giá lại adapter cho hội thoại.

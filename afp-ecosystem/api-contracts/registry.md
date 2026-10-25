@@ -10,13 +10,13 @@
 | GET | `/api/app/v1/account/legal` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-39, 36 | Đăng ký · Cài đặt | Không cần đăng nhập |
 | POST | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-01, 04, 39, 02 | Đồng ý 18+ khi đăng ký | `Idempotency-Key`; tạo tài khoản ATP sau IdP |
 | GET | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý |
-| POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-02 | Lời nhắc xác minh email | Should · S3; thời hạn liên kết OQ-20 |
+| POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-02 | Lời nhắc xác minh email | Should · Hoàn thiện; thời hạn liên kết OQ-20 |
 | POST | `/api/app/v1/account/password-reset-requests` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-05 | Quên mật khẩu | Không cần đăng nhập; ⏳ CQ-AC-03 |
 | POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-06 | Tài khoản | |
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-07 | Hồ sơ du lịch | |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-07 | Hồ sơ du lịch | |
-| DELETE | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-08 | Xác nhận xoá tài khoản | S1; ⏳ xác thực lại CQ-AC-04 |
-| POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.1 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; S0 |
+| DELETE | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Luồng AI; ⏳ xác thực lại CQ-AC-04 |
+| POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.1 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; Nền |
 | POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.1 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key` |
@@ -33,8 +33,8 @@
 | POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key` |
 | GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí theo ngân sách, số người hiện tại |
 | PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-28, 29 | Sửa lịch trình | `version`; cảnh báo không chặn |
-| PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-29 | Lịch trình | Could · S3 |
+| PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-29 | Lịch trình | Could · Hoàn thiện |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | scaffold | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ ⏳ polyline5 |
-| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.1 | scaffold | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · S3; thiếu dữ liệu OQ-12 |
+| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.1 | scaffold | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; thiếu dữ liệu OQ-12 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
