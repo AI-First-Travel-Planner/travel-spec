@@ -446,7 +446,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-21.6 — Given đang tạo When người dùng đóng app rồi mở lại chuyến đi Then `Trip.planning.jobId` trỏ đúng job; job vẫn chạy tiếp kể cả khi một instance `api` khởi động lại (AC-F14.8). `[derived]` — trạng thái job lưu bền ở CSDL
   - AC-BE-21.7 — Given job `succeeded` còn phương án chờ chọn When tạo job mới Then phương án cũ bị bỏ (`410` khi đọc lại) (AC-F16.5, `itinerary-api.md` §2.1).
 - **Business rules áp dụng:** R-04 · R-BE-04, R-BE-05 · BRULE-ATP-01.
-- **Phụ thuộc:** FR-BE-20, FR-BE-22 · INT-01 · ⏳ ADR-E02 (pg-boss), ADR-E03 · giới hạn số lần tạo mỗi người `[chờ xác nhận — OQ-16]` · tạo cho chuyến đi đã qua ngày đi `[chờ xác nhận — CQ-IT-07]`.
+- **Phụ thuộc:** FR-BE-20, FR-BE-22 · INT-01 · ⏳ ADR-E02 (bảng job `SKIP LOCKED`), ADR-E03 · giới hạn số lần tạo mỗi người `[chờ xác nhận — OQ-16]` · tạo cho chuyến đi đã qua ngày đi `[chờ xác nhận — CQ-IT-07]`.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14 · FR-ATP-20 · NFR-ATP-11 · `_conventions.md` §6 · `itinerary-api.md` §1.1, §2.1, §2.2.
 
@@ -901,7 +901,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### FR-AI-02 — Schema vào/ra và dữ liệu gửi nhà cung cấp
 - **Mô tả:** Đầu vào AI chỉ gồm dữ liệu chuyến đi cần cho lập lịch và danh sách ứng viên; đầu ra là JSON theo schema, chỉ chứa lựa chọn ID theo ngày/buổi — không chứa giờ, giá, chi phí.
 - **Actor:** HT.
-- **Module:** `integrations/ai` (schema Zod ⏳ ADR-E02) · `prompts/`.
+- **Module:** `integrations/ai` (Jackson + record, kiểm JSON schema — ⏳ ADR-E02) · `prompts/`.
 - **AC:**
   - AC-AI-02.1 — Given payload gửi AI Then chỉ gồm các trường cột "Gửi" của `itinerary-api.md` §3.11; không có email, mã tài khoản, mã danh tính IdP, tuổi, phong cách, lý do báo phương án, dữ liệu tài khoản khác (NFR-AI-02; `_conventions.md` §8).
   - AC-AI-02.2 — Given đầu ra AI Then được kiểm bằng schema: mỗi phương án gồm ngày → buổi (sáng/chiều/tối) → danh sách ID theo thứ tự; sai schema ⇒ xử lý theo FR-AI-03 (ADR-E03 ⏳ Decision 1.3–1.4).

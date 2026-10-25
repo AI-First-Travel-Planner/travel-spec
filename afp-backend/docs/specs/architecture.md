@@ -11,12 +11,12 @@ Tóm tắt từ ADR-E02; bản ghim chi tiết sẽ ở `.claude/rules/02-tech-s
 | Hạng mục | Mặc định theo ADR | Ghi chú |
 |---|---|---|
 | Kiến trúc | Modular monolith, một image, hai vai: `api` và `worker` | E02 §1 |
-| Ngôn ngữ, framework | **Java (LTS) + Spring Boot** `[ĐX]`, ghim phiên bản khi scaffold | ⏳ **Lệch ADR-E02** (đang ghi Node 24 + TypeScript + NestJS). Xác nhận trong phiên làm việc: team quen Java (chưa có xác nhận của Bình, người quyết E02). Cần sửa E02 hoặc mở ADR mới trước khi dựng scaffold (ADR-BE-01, §6) |
-| Validation | Bean Validation cho request; Jackson + record cho đầu ra AI, kiểm schema trước khi dùng `[ĐX]` | Thay Zod của E02/E03 |
+| Ngôn ngữ, framework | **Java 21 LTS + Spring Boot 3.5.x**, Gradle; ghim bản vá ở rule 02 khi scaffold | E02 §1 (sửa 25/10, còn `Proposed`) |
+| Validation | Bean Validation cho request; Jackson + record cho đầu ra AI, kiểm schema trước khi dùng `[ĐX]` | E02 §1 |
 | CSDL | PostgreSQL 16+ với PostGIS | E02 §2 (không đổi) |
-| ORM, migration | Spring Data JPA/Hibernate + Hibernate Spatial (JTS) cho kiểu không gian; Flyway forward-only `[ĐX]` `[docx]` | Thay Drizzle + drizzle-kit |
+| ORM, migration | Spring Data JPA/Hibernate + Hibernate Spatial (JTS) cho kiểu không gian; Flyway forward-only `[ĐX]` `[docx]` | E02 §2 |
 | ID | UUIDv7; tiền VND số nguyên (`long`); thiếu dữ liệu = `NULL` + cờ trạng thái | `_conventions.md` §4 (không đổi) |
-| Hàng đợi job | Bảng job trong Postgres, worker nhận việc bằng `SELECT … FOR UPDATE SKIP LOCKED` `[ĐX]`; spike so với JobRunr/db-scheduler | Thay pg-boss. Ít phụ thuộc nhất (hard rule #5); khớp bảng `plan_jobs` của `[docx]` |
+| Hàng đợi job | Bảng job trong Postgres, worker nhận việc bằng `SELECT … FOR UPDATE SKIP LOCKED` ; JobRunr là phương án dự phòng | E02 §3; ít phụ thuộc nhất (hard rule #5); khớp bảng `plan_jobs` của `[docx]` |
 | API | REST + JSON, `/api/{surface}/v1/{domain}/{resource}`, `/internal/**`, `/healthz` | E02 §5, `_conventions.md` §2–3 |
 | Danh tính | Firebase Authentication làm kho danh tính; backend là cổng duy nhất (Firebase Admin SDK for Java) | E06 ⏳ chờ spike; kiểm SDK Java hỗ trợ đủ 6 điểm của spike |
 | AI | Qua adapter `PlannerModel`; **nhà cung cấp chưa chọn** (chờ spike chọn nhà cung cấp) | E03 |
@@ -138,7 +138,7 @@ Chưa có quyết định riêng của backend. Các mục sau là **ứng viên
 
 | ADR | Quyết định (đề xuất) | Status |
 |---|---|---|
-| ADR-BE-01 | Đổi ngôn ngữ/framework backend từ NestJS (E02) sang Java + Spring Boot vì team quen Java; kèm ORM, migration, hàng đợi job. **Ưu tiên cao: cần chốt trước khi dựng scaffold** để rule 02/03/04/05 và `foundation` không dựng sai stack. Nếu E02 được sửa trực tiếp trước khi `Accepted` thì không cần ADR-BE riêng | ⏳ chưa mở |
+| ADR-BE-01 | Đổi stack backend sang Java + Spring Boot — **không cần**: ADR-E02 đã sửa trực tiếp ngày 25/10 khi còn `Proposed` | Không mở |
 | ADR-BE-02 | Mã cảnh báo và trạng thái job dùng chung backend–app (xem §3, §4) | ⏳ chưa mở |
 | ADR-BE-03 | Cách xử lý job đang chạy khi backend khởi động lại | ⏳ chưa mở |
 
@@ -171,7 +171,7 @@ Theo E10 §1 (E10 vẫn `Proposed`).
 
 ## 9. Câu hỏi mở chặn bản nháp này
 
-1. **Đổi stack sang Java** (E02): team quen Java (xác nhận trong phiên làm việc). Cần: sửa E02 (hoặc ADR-BE-01), rule 02 (ghim Java và Spring Boot), rule 03 (cây thư mục Java/Spring thay NestJS), rule 05 (lệnh Maven hoặc Gradle, Flyway, eval) và cập nhật `ONBOARDING-GUIDE.md` nếu có nhắc NestJS. Còn mở: Maven hay Gradle, phiên bản Java và Spring Boot cụ thể, thư viện job (bảng tự viết hay JobRunr/db-scheduler), và xác nhận người quyết E02 là Bình (P2) đồng ý.
+1. **Stack Java** (E02): đã chốt hướng ở ADR-E02 sửa 25/10 — Java 21, Spring Boot 3.5.x, Gradle, Flyway, bảng job `SKIP LOCKED` (JobRunr dự phòng). Còn lại: ADR-E02 `Accepted`, rồi điền rule 02 (ghim phiên bản, thư viện theo Decision 8), rule 03 (cây package Java), rule 05 (lệnh `./gradlew`, Flyway, eval).
 2. **Nhà cung cấp AI** (E03, OQ-01 đề nghị dời hạn sang sau spike): quyết sau spike chọn nhà cung cấp.
 3. **Lưu dữ liệu trong nước** (E02, Q-19): ảnh hưởng hạ tầng, nhà cung cấp AI và email.
 4. **OQ-22** (timeout AI, số lần thử lại), **OQ-15** (cách đo p95), **OQ-16** (RPO/RTO, ngưỡng tải), **OQ-27** (thời gian nhà cung cấp lưu dữ liệu).
