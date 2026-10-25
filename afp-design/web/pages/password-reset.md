@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-05 · FL-01 (Must · S2) `[AT-RISK — INT-04]` — bề mặt Backend (trang đặt mật khẩu mới) |
+| Feature | F-GD1-05 · FL-01 (Must · Must còn lại) `[AT-RISK — INT-04]` — bề mặt Backend (trang đặt mật khẩu mới) |
 | Mã BRD | FR-ATP-08 · NFR-ATP-01 · AC-F05.2, F05.4, F05.6 · AC-F01.5 |
 | Quyết định | DECISIONS 23/10/2026 (PRD-GD1 v1.3): liên kết email do Backend xử lý |
 | Vai trò | KH (người quên mật khẩu, mở liên kết trong email) |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-39 (Must) · F-GD1-04 (Should · S3) · FL-01, FL-31 |
+| Feature | F-GD1-39 (Must) · F-GD1-04 (Should · Hoàn thiện) · FL-01, FL-31 |
 | Mã BRD | FR-ATP-03 · BRULE-ATP-41 · AC-F04.3 · AC-F39.1–F39.4 |
 | Vai trò | KH (đã xác minh danh tính Google, chưa có tài khoản) |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — hoàn tất tạo tài khoản Google |

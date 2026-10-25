@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-35 · FL-36 (Should · S3) |
+| Feature | F-GD1-35 · FL-36 (Should · Hoàn thiện) |
 | Mã BRD | TR-ATP-03 · AC-F35.1, F35.2, F35.3 |
 | Vai trò | KH (chưa đăng nhập) |
 | Contract | Không gọi máy chủ — cờ "đã xem hướng dẫn" lưu trên thiết bị |
-| Export | `../exports/screens/onboarding.*` — chưa có (điều kiện 4, cần công cụ thiết kế) |
+| Export | `../exports/screens/onboarding.*` — chưa có (điều kiện 2 của cổng, cần công cụ thiết kế) |
 
 ## Mục đích
 Giới thiệu ngắn cách dùng app ngay lần đầu mở, để người dùng mới tạo được chuyến đi đầu tiên mà không cần tài liệu ngoài (AC-F35.2).

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-28 · FL-16 (Must · S2) |
+| Feature | F-GD1-28 · FL-16 (Must · Must còn lại) |
 | Mã BRD | BRULE-ATP-19, 35, 39 · R-01 · AC-F28.5, F28.7 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `place-api.md` (danh sách địa điểm của điểm đến) và `itinerary-api.md` (thêm hoạt động) — chưa có |

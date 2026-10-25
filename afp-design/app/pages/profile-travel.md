@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-07 · FL-02 (Must · S1 Backend · S2 App) |
+| Feature | F-GD1-07 · FL-02 (Must · Luồng AI Backend · Must còn lại App) |
 | Mã BRD | BR-ATP-01 · SR-ATP-01 · FR-ATP-04, 05 · BRULE-ATP-27, 32 · R-03 · AC-F07.1–F07.6 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — đọc, lưu hồ sơ du lịch |

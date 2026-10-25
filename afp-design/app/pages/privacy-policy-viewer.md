@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-36 · FL-34 (Must · S0) · F-GD1-39 (AC-F39.3) |
+| Feature | F-GD1-36 · FL-34 (Must · Nền) · F-GD1-39 (AC-F39.3) |
 | Mã BRD | TR-ATP-04, 05 · AC-F36.1 · AC-F39.3 |
 | Vai trò | KH, ND |
 | Contract | Không gọi API — mở URL công khai của `../../web/pages/privacy-policy.md` |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-28 · FL-16 (Must · S2) · F-GD1-29 (Could · S3) |
+| Feature | F-GD1-28 · FL-16 (Must · Must còn lại) · F-GD1-29 (Could · Hoàn thiện) |
 | Mã BRD | FR-ATP-30, 35 · BRULE-ATP-01, 12, 35, 39 · R-03 · AC-F28.1–F28.9 · AC-F29.1, F29.3 · NFR-GD1-06 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — thêm, xoá, đổi thứ tự, đổi giờ hoạt động; đánh dấu cố định; phiên bản lịch trình |

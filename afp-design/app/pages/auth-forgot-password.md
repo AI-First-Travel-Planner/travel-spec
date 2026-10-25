@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-05 · FL-01 (Must · S2) `[AT-RISK — INT-04]` |
+| Feature | F-GD1-05 · FL-01 (Must · Must còn lại) `[AT-RISK — INT-04]` |
 | Mã BRD | FR-ATP-08 · AC-F05.1, F05.3, F05.5 (phần app) · AC-F05.2, F05.4, F05.6 ở `../../web/pages/password-reset.md` |
 | Vai trò | KH |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — yêu cầu đặt lại mật khẩu |

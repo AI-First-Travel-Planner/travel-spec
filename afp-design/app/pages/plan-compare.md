@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-16 (Must · S1) · F-GD1-15 (thứ tự) · F-GD1-17 (Should · S3 App) · F-GD1-24 · F-GD1-40 (Must · S2) · F-GD1-30 · FL-07, FL-08, FL-13 |
+| Feature | F-GD1-16 (Must · Luồng AI) · F-GD1-15 (thứ tự) · F-GD1-17 (Should · Hoàn thiện App) · F-GD1-24 · F-GD1-40 (Must · Must còn lại) · F-GD1-30 · FL-07, FL-08, FL-13 |
 | Mã BRD | SR-ATP-20 · FR-ATP-26 · BRULE-ATP-01, 10, 11, 17, 18, 37, 47 · AC-F16.1–F16.5 · AC-F15.1–F15.5 · AC-F17.1, F17.3 · AC-F14.1 · AC-F40.1–F40.3 · AC-F30.2 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — danh sách phương án chờ chọn, chọn phương án, báo phương án |

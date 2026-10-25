@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-27 (Must · S2) · F-GD1-26 (Must · S1) · F-GD1-14 (trạng thái "Đang tạo") · F-GD1-02 (banner) · FL-15 |
+| Feature | F-GD1-27 (Must · Must còn lại) · F-GD1-26 (Must · Luồng AI) · F-GD1-14 (trạng thái "Đang tạo") · F-GD1-02 (banner) · FL-15 |
 | Mã BRD | BRULE-ATP-09, 36 · R-03 · AC-F27.1 · AC-F26.2, F26.3, F26.4, F26.5 · AC-F14.8 · AC-F07.2 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `trip-api.md` (chưa có) — danh sách chuyến đi (phân trang, `_conventions.md` §3) |

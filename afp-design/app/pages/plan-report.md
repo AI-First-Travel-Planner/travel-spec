@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-40 · FL-07, FL-34 (Must · S2) `[AT-RISK — INT-01]` — chưa vào BRD (DECISIONS 24/10/2026) |
+| Feature | F-GD1-40 · FL-07, FL-34 (Must · Must còn lại) `[AT-RISK — INT-01]` — chưa vào BRD (DECISIONS 24/10/2026) |
 | Mã BRD | TR-ATP-01 · BRULE-ATP-01 · AC-F40.1, F40.2, F40.3 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — gửi báo cáo phương án |
