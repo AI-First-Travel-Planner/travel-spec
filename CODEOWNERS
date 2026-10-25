@@ -1,11 +1,2 @@
-# CODEOWNERS — handle GitHub theo docs/specflow/ROLES-AND-AGENTS.md §1 (v1.2)
-# Sang @Sang-Dev-IT · Thanh Bình @bifnh-ngth · Yến Nhi @insnhy · Bích Là @TranThiBichLa123
-/Docs-BA/              @Sang-Dev-IT
-/afp-ecosystem/        @Sang-Dev-IT @bifnh-ngth
-/afp-ecosystem/api-contracts/  @bifnh-ngth @insnhy
-/afp-backend/          @bifnh-ngth @TranThiBichLa123
-/afp-app/              @insnhy @Sang-Dev-IT
-/afp-design/           @insnhy @Sang-Dev-IT
-/docs/                 @Sang-Dev-IT
-/README.md             @Sang-Dev-IT
-/CLAUDE.md             @Sang-Dev-IT
+# CODEOWNERS — người duyệt mọi PR là Sang (DECISIONS 25/10). Ai làm thư mục nào: docs/specflow/ROLES-AND-AGENTS.md §1
+* @Sang-Dev-IT

@@ -14,8 +14,8 @@
 ## Review
 
 - [ ] Phiếu TASK đã `PASS` `/task-review` (PR `spec(TASK-…)`)
-- Phản biện: agent `<tên>` — <kết luận một dòng> · người đối trọng @…
-- [ ] ⚖️ kiêm vai (người quyết = người đối trọng) → đã ghi `DECISIONS.md` + dán kết luận agent phản biện
+- Người duyệt: @Sang-Dev-IT · phản biện: agent `<tên>` — <kết luận một dòng>
+- [ ] PR do Sang mở (⚖️ kiêm vai: người viết = người duyệt) → dán kết luận agent phản biện; là quyết định thì ghi `DECISIONS.md`
 - [ ] Commit `spec(...)` riêng, không trộn code
 
 ## Cần anh/chị nhìn
