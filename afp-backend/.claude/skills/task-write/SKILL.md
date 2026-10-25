@@ -2,7 +2,7 @@
 name: task-write
 description: Dùng khi user gõ /task-write TASK-NNN — cân ngân sách, tách nếu quá to, rồi viết lại task thành FRS đầy đủ.
 ---
-<!-- AUTHORED LOCALLY 2026-07-09 · rev v2 2026-08-10 (ngân sách + Chain + Parallel có bằng chứng) — KHÔNG thuộc KNOWLEDGE v1.7 generator; đề xuất merge vào template repo official (xem docs/specflow/generator/knowledge/specflow-task-skills-v2-proposal.md). -->
+<!-- AUTHORED LOCALLY 2026-07-09 · rev v2 2026-08-10 (ngân sách + Chain + Parallel có bằng chứng) — KHÔNG thuộc KNOWLEDGE v1.7 generator; đề xuất merge vào template repo official (xem ../nexlab-reference/specflow-generator/knowledge/specflow-task-skills-v2-proposal.md). -->
 # Skill: task-write
 > Mục đích: nâng 1 task card ngắn (Description + AC + Test + Files) thành **FRS đầy đủ**, nhất quán với PRD/architecture/TEST_PLAN/design/contract của hệ — và **giữ task đủ nhỏ để chạy song song**.
 
@@ -45,15 +45,15 @@ description: Dùng khi user gõ /task-write TASK-NNN — cân ngân sách, tách
 
 ```
 # TASK-NNN: <tiêu đề>
-**Complexity**: XS|S|M · **Sprint**: {S0…S5} · **Estimate**: ~Nh · **Session**: 1 Claude Code session
+**Complexity**: XS|S|M · **Nhóm việc**: {Nền|Luồng AI|Must còn lại|Hoàn thiện|GĐ2|GĐ3} · **Estimate**: ~Nh · **Session**: 1 Claude Code session
 **Chain**: none | CH-{NNN}-{slug} ({i}/{n})
 **Dependencies**: none | TASK-XXX (blocks|contract|file|data) — <lý do 1 dòng>[ · TASK-YYY (…) — … ]
-**Parallel**: yes — <§12 rời hoàn toàn mọi task cùng Sprint, đã kiểm bằng lệnh> | no — <file trùng + TASK trùng>
+**Parallel**: yes — <§12 rời hoàn toàn mọi task cùng nhóm việc, đã kiểm bằng lệnh> | no — <file trùng + TASK trùng>
 ```
 
 - **`Chain`** = chuỗi task anh em có quan hệ, tên theo mã task gốc + slug, kèm thứ tự `(i/n)`: `CH-049-cms-editor (2/3)`. Đây là chỗ thể hiện quan hệ "1.1 / 1.2" — **KHÔNG** đổi mã file thành `TASK-049.1` (vỡ `feat(TASK-NNN)` commitlint rule 06, branch `feat/task-049`, và mọi grep `TASK-\d{3}` đang chạy). Mọi thành viên cùng chain phải tham chiếu chéo nhau, `n` khớp nhau.
 - **4 loại quan hệ** trong `Dependencies` — bắt buộc ghi loại, vì mỗi loại gỡ một kiểu: `blocks` (thứ tự cứng) · `contract` (gỡ bằng mock) · `file` (gỡ bằng đổi ranh giới) · `data` (gỡ bằng tách seed). Dep chéo hệ ghi kèm hệ: `TASK-012 (afp-app) (contract) — …`.
-- **`Parallel` CẤM để trần `yes`/`no`** — phải kèm mệnh đề chứng minh. `yes` chỉ hợp lệ khi (a) không còn dep `blocks`/`data` chưa xong VÀ (b) §12 giao ∅ với mọi task cùng `Sprint`.
+- **`Parallel` CẤM để trần `yes`/`no`** — phải kèm mệnh đề chứng minh. `yes` chỉ hợp lệ khi (a) không còn dep `blocks`/`data` chưa xong VÀ (b) §12 giao ∅ với mọi task cùng `Nhóm việc`.
 - Task cũ chưa theo grammar này: chỉ nâng cấp header khi đang viết lại chính task đó — KHÔNG sửa dạo hàng loạt.
 
 ## Protocol
@@ -78,7 +78,7 @@ description: Dùng khi user gõ /task-write TASK-NNN — cân ngân sách, tách
    - Chuỗi nghiệp vụ viết để BA/PM hiểu; chi tiết kỹ thuật gom ở mục 5/7/12.
 6. **Tính đụng độ file — bằng lệnh, không phỏng đoán.** §12 phải ghi đường dẫn ĐẦY ĐỦ từ gốc repo (ghi tắt `env.ts` thay vì đường dẫn đầy đủ từ gốc hệ = collision lọt lưới). Sau khi viết xong §12:
    ```bash
-   bash .claude/skills/_shared/task-collision.sh "<giá trị Sprint>" TASK-NNN
+   bash .claude/skills/_shared/task-collision.sh "<giá trị Nhóm việc>" TASK-NNN
    ```
    - Ra "không có" → ghi `Parallel: yes — §12 rời hoàn toàn (đã kiểm bằng task-collision.sh)`.
    - Ra danh sách → hoặc đổi ranh giới task cho hết trùng, hoặc ghi `Parallel: no — đụng <file> với <TASK>`. Cấm ghi `yes` rồi giải thích sau.
@@ -88,7 +88,7 @@ description: Dùng khi user gõ /task-write TASK-NNN — cân ngân sách, tách
 ## Template FRS 12 mục
 ```
 # TASK-NNN: <tiêu đề>            ← giữ mã + tiêu đề; metadata theo §Grammar header
-**Complexity** · **Sprint** · **Estimate** · **Session**
+**Complexity** · **Nhóm việc** · **Estimate** · **Session**
 **Chain** · **Dependencies** (có loại quan hệ) · **Parallel** (có mệnh đề chứng minh)
 
 ## 1. Mục đích & Phạm vi        — giao gì; ranh giới in/out-of-scope ở cấp task
@@ -101,7 +101,7 @@ description: Dùng khi user gõ /task-write TASK-NNN — cân ngân sách, tách
 - **Model/bảng** (đề xuất đủ để viết schema ngay): field + kiểu + nullable, khoá, index/unique; enum lưu dạng chuỗi + validate ở biên; dữ liệu ngoài có `source` + thời điểm lấy (FL-31: gắn nhãn ước tính).
 - **Diff với schema THẬT** trong mã nguồn — model nào đã có (chỉ thêm cột additive + nullable), model nào mới.
 - **Migration**: tên + lệnh theo `05-commands.md`, forward-only; seed idempotent nếu cần.
-- ⚠️ File schema dùng chung là file **cả sprint cùng đụng** — ≥2 task cùng sửa ⇒ dep loại `file`: gộp phần schema về task đầu chain, hoặc xếp lượt và ghi `Parallel: no`.
+- ⚠️ File schema dùng chung là file **cả nhóm việc cùng đụng** — ≥2 task cùng sửa ⇒ dep loại `file`: gộp phần schema về task đầu chain, hoặc xếp lượt và ghi `Parallel: no`.
 ## 6. Quy tắc nghiệp vụ & Biên   — rule + edge case (TTL, idempotency, merge 409, cache-label, emergency-first...)
 ## 7. Xử lý lỗi                  — bảng error_code (UPPER_SNAKE) → HTTP status · messageVi · messageEn · UX (đúng mã contract)
 ## 8. NFR liên quan             — chỉ NFR chạm tới + ngưỡng cụ thể

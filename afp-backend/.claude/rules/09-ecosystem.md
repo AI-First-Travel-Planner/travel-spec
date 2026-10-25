@@ -8,7 +8,7 @@
   - Breaking ⇒ App ACK **trước** merge.
 - Đóng endpoint ⇒ đổi status trong `registry.md` cùng PR.
 - Không import code từ `afp-app`; chỉ qua contract.
-- Sprint-close: cập nhật dòng `afp-backend` trong `../afp-ecosystem/progress/SYSTEM-STATUS.md`.
+- Khi đóng nhóm việc (`/sprint-close`): cập nhật dòng `afp-backend` trong `../afp-ecosystem/progress/SYSTEM-STATUS.md`.
 - Quyết định chạm >1 hệ ⇒ ADR-E hoặc dòng `DECISIONS.md`, không chỉ ghi journal của hệ.
 
 ## Trạng thái spec

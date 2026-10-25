@@ -1,8 +1,8 @@
 # TASK-NNN: <tiêu đề>
-**Complexity**: XS|S|M · **Sprint**: S{n} · **Estimate**: ~Nh · **Session**: 1 Claude Code session
+**Complexity**: XS|S|M · **Nhóm việc**: {Nền|Luồng AI|Must còn lại|Hoàn thiện} · **Estimate**: ~Nh · **Session**: 1 Claude Code session
 **Chain**: none | CH-{NNN}-{slug} ({i}/{n})
 **Dependencies**: none | TASK-XXX (blocks|contract|file|data) — <lý do 1 dòng>
-**Parallel**: yes — <§12 rời mọi task cùng Sprint, đã kiểm bằng task-collision.sh> | no — <file trùng + TASK trùng>
+**Parallel**: yes — <§12 rời mọi task cùng nhóm việc, đã kiểm bằng task-collision.sh> | no — <file trùng + TASK trùng>
 
 ## 1. Mục đích & Phạm vi
 **In-scope:**

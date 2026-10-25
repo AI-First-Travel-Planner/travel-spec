@@ -1,7 +1,7 @@
 # Structure Rules — afp-backend
 
 > Cây thư mục mã nguồn chi tiết điền sau ADR-E02. Các ranh giới dưới đây **không phụ thuộc stack**.
-> ⏳ Bảng module là **đề xuất lúc dựng scaffold (23/10)** — Backend TL xác nhận hoặc sửa khi audit harness S0; sau đó đổi = ADR-BE.
+> ⏳ Bảng module là **đề xuất lúc dựng scaffold (23/10)** — Backend TL xác nhận hoặc sửa khi audit harness ở nhóm Nền; sau đó đổi = ADR-BE.
 
 ## Ranh giới domain (module)
 

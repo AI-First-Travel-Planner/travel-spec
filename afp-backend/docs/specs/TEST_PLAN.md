@@ -1,6 +1,6 @@
 # TEST_PLAN — afp-backend · v0.1 (khung) · 23/10/2026
 
-> QA (P4) sở hữu. Test case sinh **cùng lúc** với task, không chờ code xong.
+> Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
 
 ## (a) Smoke — đường chính
@@ -19,8 +19,8 @@
 | Integration | Module + lưu trữ + adapter mock | Mỗi PR |
 | Contract | Response khớp `api-contracts/*` | Mỗi PR |
 | Eval tất định | Schema đầu ra AI, ràng buộc, chi phí trên chuyến mẫu | Mỗi PR chạm planner/prompts |
-| Eval người chấm | EVAL-01 bộ 20 chuyến (NFR-ATP-20) | Cuối S1, S3, trước cổng M1 |
-| Hiệu năng | p95 tạo lịch trình, thao tác thường | S3 |
+| Eval người chấm | EVAL-01 bộ 20 chuyến (NFR-ATP-20) | Cuối nhóm Luồng AI, nhóm Hoàn thiện, trước cổng M1 |
+| Hiệu năng | p95 tạo lịch trình, thao tác thường | Nhóm Hoàn thiện |
 
 ## (c) Bảo mật và quyền riêng tư
 - [ ] Mật khẩu băm; không có trong log

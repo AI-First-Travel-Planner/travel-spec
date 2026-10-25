@@ -13,4 +13,4 @@
 | Migration tạo / áp / trạng thái | `<điền>` |
 | Chạy eval AI | `<điền>` (rule 07) |
 | Kiểm tra sức khoẻ | `GET /healthz` → 200 |
-| Va chạm file giữa task | `bash .claude/skills/_shared/task-collision.sh <SPRINT> [TASK-NNN]` |
+| Va chạm file giữa task | `bash .claude/skills/_shared/task-collision.sh <NHOM_VIEC> [TASK-NNN]` |
