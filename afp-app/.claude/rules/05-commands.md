@@ -12,4 +12,4 @@
 | Build debug | `<điền>` |
 | Build release AAB | `<điền>` |
 | Chụp ảnh màn hình máy thật | `<điền>` |
-| Va chạm file giữa task | `bash .claude/skills/_shared/task-collision.sh <SPRINT> [TASK-NNN]` |
+| Va chạm file giữa task | `bash .claude/skills/_shared/task-collision.sh <NHOM_VIEC> [TASK-NNN]` |

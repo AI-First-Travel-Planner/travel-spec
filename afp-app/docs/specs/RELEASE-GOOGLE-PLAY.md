@@ -5,13 +5,13 @@
 
 ## 1. Mốc
 
-| Mốc | Hạn | Điều kiện | Ngày kiểm chính sách |
+| Mốc | Thứ tự | Điều kiện | Ngày kiểm chính sách |
 |---|---|---|---|
-| Tài khoản Play Console xác minh xong | 25/10 | ADR-E08 | |
-| Bản đầu lên closed testing | 26/10 | Khung app + đăng nhập chạy được | |
-| ≥12 người thử tham gia, **liên tục** tới 09/11 | 26/10 → 09/11 | Mời dư người; theo dõi số người còn tham gia hằng ngày | |
-| Nộp xin production | 09/11 | §2 đủ | |
-| Công khai | trước 19/11 | Google duyệt | |
+| Tài khoản Play Console xác minh xong | Trước khi mở closed testing | ADR-E08 | |
+| Bản đầu lên closed testing | Sau khi có khung app | Khung app + đăng nhập chạy được | |
+| ≥12 người thử tham gia, **liên tục** 14 ngày | Suốt closed testing | Mời dư người; theo dõi số người còn tham gia hằng ngày | |
+| Nộp xin production | Sau đủ 14 ngày closed testing | §2 đủ | |
+| Công khai | Trước cột mốc M2 | Google duyệt | |
 
 ## 2. Checklist trước khi nộp production
 

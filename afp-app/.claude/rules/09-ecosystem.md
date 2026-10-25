@@ -7,4 +7,4 @@
 - ACK `CASC-E` trong `CASCADE-ALERTS.md` ≤24h; breaking ⇒ ACK trước khi Backend merge.
 - Không gọi thẳng dịch vụ ngoài trừ ngoại lệ đã ghi ở ADR-E05 (bản đồ hiển thị), ADR-E06 (đăng nhập Google).
 - Không import code từ `afp-backend`.
-- Sprint-close: cập nhật dòng `afp-app` trong `../afp-ecosystem/progress/SYSTEM-STATUS.md`.
+- Khi đóng nhóm việc (`/sprint-close`): cập nhật dòng `afp-app` trong `../afp-ecosystem/progress/SYSTEM-STATUS.md`.

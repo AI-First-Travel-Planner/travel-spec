@@ -2,7 +2,7 @@
 name: task-review
 description: Dùng khi user gõ /task-review TASK-NNN — chấm 1 task FRS theo checklist A–N, read-only.
 ---
-<!-- AUTHORED LOCALLY 2026-07-09 · rev v2 2026-08-10 (thêm gate L ngân sách · M song song · N chain/DAG) — KHÔNG thuộc KNOWLEDGE v1.7 generator; đề xuất merge vào template repo official (xem docs/specflow/generator/knowledge/specflow-task-skills-v2-proposal.md). -->
+<!-- AUTHORED LOCALLY 2026-07-09 · rev v2 2026-08-10 (thêm gate L ngân sách · M song song · N chain/DAG) — KHÔNG thuộc KNOWLEDGE v1.7 generator; đề xuất merge vào template repo official (xem ../nexlab-reference/specflow-generator/knowledge/specflow-task-skills-v2-proposal.md). -->
 # Skill: task-review
 > Mục đích: kiểm tra 1 task đã viết theo chuẩn FRS (xem /task-write) có ĐỦ, ĐÚNG, và ĐỦ NHỎ ĐỂ CHẠY SONG SONG không. **Read-only — chỉ report, không tự sửa.**
 
@@ -23,7 +23,7 @@ description: Dùng khi user gõ /task-review TASK-NNN — chấm 1 task FRS theo
    - **L. Ngân sách & tách** ⛔: task trong ngân sách **≤8h · ≤24 file (§12) · ≤6 FR-T · ≤3 endpoint · ≤2 màn**? Đếm thật, không tin `Complexity` khai trong header. Vượt ≥1 trần = **BLOCKER** — báo cáo phải kèm **điểm cắt cụ thể** (danh sách task con đề xuất + §12 dự kiến của từng cái), không chỉ nói "nên tách". Task thuộc chain: mỗi task con tự trace ≥1 FR/US + tự có ≥3 Test Case chưa (cắt-theo-tầng hoặc cắt-để-lách = cắt sai)?
    - **M. An toàn song song** ⛔: chạy và **in nguyên kết quả vào báo cáo**:
      ```bash
-     bash .claude/skills/_shared/task-collision.sh "<giá trị Sprint>" TASK-NNN
+     bash .claude/skills/_shared/task-collision.sh "<giá trị Nhóm việc>" TASK-NNN
      ```
      FAIL nếu: `Parallel` để trần `yes`/`no` không mệnh đề · `Parallel: yes` mà script ra file trùng · `Parallel: no` mà không nêu đích danh file + task trùng · §12 ghi tắt/glob khiến script không so được (gate vô hiệu = coi như FAIL).
    - **N. Chain & dependency DAG**: mỗi dep có `(blocks|contract|file|data)` + lý do 1 dòng? Mã task dep **tồn tại thật** (`docs/specs/tasks/TASK-XXX.md` có trên đĩa; dep chéo hệ ghi rõ tên hệ)? Không có vòng — lần theo dep của dep, deps phải là **DAG**? Task thuộc chain: mọi thành viên tham chiếu chéo nhau và `(i/n)` khớp? Dep loại `contract` mà contract ĐÃ pin nhưng vẫn `Parallel: no` → mất song song oan, nêu mock-first.
@@ -33,7 +33,7 @@ description: Dùng khi user gõ /task-review TASK-NNN — chấm 1 task FRS theo
    - AC/Test Cases bị **đổi giá trị** so với bản gốc → vi phạm rule 03.
    - Endpoint/field App dùng mà không có trong contract → vi phạm rule 09 = **BLOCKER**.
    - Màn cần field mà contract **chưa có** → **gap** — KHÔNG tự thêm, ghi ESCALATION theo rule 09.
-   - File trong §12 bị task khác cùng Sprint khai → nêu đích danh cặp (file, TASK) từ output lệnh M.
+   - File trong §12 bị task khác cùng nhóm việc khai → nêu đích danh cặp (file, TASK) từ output lệnh M.
 4. **Verdict**: `PASS` (đủ điều kiện `/implement-task`) | `NEEDS-FIX` (lệch nhẹ, mục A–I) | **`BLOCKED`** (gap J/K/L/M, hoặc N có vòng) + danh sách mục cần chỉnh (tên mục + lý do), gợi ý chạy `/task-write` để sửa.
    - ⚠️ **`BLOCKED` chặn `/implement-task`** — KHÔNG được implement khi còn gap route/contract/FE/ngân sách/song song (xem gate ở `implement-task` bước 2).
 

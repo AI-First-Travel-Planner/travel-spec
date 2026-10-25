@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# task-collision.sh — tính giao file giữa các TASK cùng Sprint (dữ liệu cho trường **Parallel**).
+# task-collision.sh — tính giao file giữa các TASK cùng nhóm việc (dữ liệu cho trường **Parallel**).
 # Dùng bởi skill task-write (bước N) + task-review (mục M). Read-only, không sửa gì.
 #
 # Cách dùng (chạy tại thư mục gốc của hệ):
-#   bash .claude/skills/_shared/task-collision.sh <SPRINT>            # ma trận trùng toàn sprint
-#   bash .claude/skills/_shared/task-collision.sh <SPRINT> TASK-030   # chỉ file mà TASK-030 đụng ai
+#   bash .claude/skills/_shared/task-collision.sh <NHOM_VIEC>         # ma trận trùng toàn nhóm việc
+#   bash .claude/skills/_shared/task-collision.sh <NHOM_VIEC> TASK-030   # chỉ file mà TASK-030 đụng ai
 #
-# <SPRINT> khớp theo TIỀN TỐ giá trị trường **Sprint** (vd `S1`, `S2`).
+# <NHOM_VIEC> khớp theo TIỀN TỐ giá trị trường **Nhóm việc** (vd `Nền`, `Luồng AI`); nhớ đặt trong dấu nháy.
 # Nguồn dữ liệu = mục "Files to Create/Modify" (## 12. … hoặc ## Files…) của từng task.
 #
 # ⚠️ So khớp theo CHUỖI đường dẫn nguyên văn: `app_en.arb` và `lib/core/l10n/arb/app_en.arb`
@@ -16,19 +16,19 @@
 
 set -uo pipefail
 
-SPRINT="${1:-}"
+NHOM="${1:-}"
 FOCUS="${2:-}"
 TASKS_DIR="${TASKS_DIR:-docs/specs/tasks}"
 
-if [ -z "$SPRINT" ]; then
-  echo "usage: task-collision.sh <SPRINT> [TASK-NNN]" >&2
+if [ -z "$NHOM" ]; then
+  echo "usage: task-collision.sh <NHOM_VIEC> [TASK-NNN]" >&2
   exit 2
 fi
 
 pairs() {
   for f in "$TASKS_DIR"/TASK-*.md; do
     [ -e "$f" ] || continue
-    grep -q "\*\*Sprint\*\*: $SPRINT" "$f" || continue
+    grep -q "\*\*Nhóm việc\*\*: $NHOM" "$f" || continue
     id=$(basename "$f" .md)
     awk '
       /^##[[:space:]]*(12\.|Files)/ { inblock=1; next }
@@ -43,7 +43,7 @@ pairs() {
 }
 
 ALL=$(pairs)
-[ -n "$ALL" ] || { echo "(không có task nào ở Sprint '$SPRINT', hoặc mục Files rỗng)"; exit 0; }
+[ -n "$ALL" ] || { echo "(không có task nào ở nhóm việc '$NHOM', hoặc mục Files rỗng)"; exit 0; }
 
 COLLIDING=$(printf '%s\n' "$ALL" | sort -u | awk -F'\t' '{c[$1]=c[$1]" "$2; n[$1]++} END {for (p in n) if (n[p]>1) printf "%d\t%s\t%s\n", n[p], p, c[p]}' | sort -rn)
 
@@ -54,7 +54,7 @@ HARD=$(printf '%s\n' "$COLLIDING" | awk -F'\t' -v re="$LEDGER_RE" '$2 !~ re')
 SOFT=$(printf '%s\n' "$COLLIDING" | awk -F'\t' -v re="$LEDGER_RE" '$2 ~ re')
 
 if [ -n "$FOCUS" ]; then
-  echo "# File $FOCUS đụng chung với task khác (Sprint $SPRINT)"
+  echo "# File $FOCUS đụng chung với task khác (nhóm việc $NHOM)"
   HIT=$(printf '%s\n' "$HARD" | grep -E "[[:space:]]$FOCUS([[:space:]]|$)" || true)
   if [ -z "$HIT" ]; then
     echo "(không có — §12 rời hoàn toàn ⇒ đủ điều kiện Parallel: yes về mặt file)"
@@ -64,9 +64,9 @@ if [ -n "$FOCUS" ]; then
   exit 0
 fi
 
-echo "# Ma trận file trùng — Sprint $SPRINT"
+echo "# Ma trận file trùng — nhóm việc $NHOM"
 if [ -z "$HARD" ]; then
-  echo "(không file nào bị ≥2 task khai ⇒ sprint này song song an toàn về mặt file)"
+  echo "(không file nào bị ≥2 task khai ⇒ nhóm việc này song song an toàn về mặt file)"
 else
   printf '%s\n' "$HARD" | awk -F'\t' '{printf "- [%s task] %s →%s\n", $1, $2, $3}'
 fi
