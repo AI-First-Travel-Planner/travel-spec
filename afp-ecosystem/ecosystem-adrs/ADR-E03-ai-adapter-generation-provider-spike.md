@@ -43,7 +43,7 @@
    1. Đầu vào lập lịch từ F-GD1-12 (điểm đến, số ngày lịch, ngân sách, số người hoặc tạm tính, sở thích hiệu lực, phương tiện hiệu lực).
    2. Truy xuất ứng viên từ kho địa điểm (ADR-E04) theo điểm đến, loại, nhãn sở thích; chỉ địa điểm có toạ độ. Ứng viên gửi cho AI dạng ID + thuộc tính tối thiểu (loại, nhãn, đã biết giờ mở cửa hay chưa, đã có thời lượng hay chưa, mức giá nếu có).
    3. Gọi AI qua **adapter `PlannerModel`** (một interface, nhiều bản hiện thực: nhà cung cấp thật, mock — ADR-E07) với **structured output theo JSON schema**; mỗi phương án gồm: các ngày → buổi (sáng/chiều/tối) → danh sách ID theo thứ tự; lựa chọn lưu trú, ăn uống; một câu lý do ngắn tiếng Việt, không chứa số liệu.
-   4. Kiểm schema bằng Zod; ID ngoài danh sách ⇒ loại ID đó, ghi lý do (R-01, AC-F14.5).
+   4. Kiểm schema: parse vào `record` Java bằng Jackson rồi kiểm theo JSON schema (ADR-E02); ID ngoài danh sách ⇒ loại ID đó, ghi lý do (R-01, AC-F14.5).
    5. Lấy chặng qua `routing` (ADR-E05) → **bộ xếp giờ tất định** gán giờ theo giờ mở cửa, thời lượng, thời gian di chuyển, khung 08:00–21:00 (AC-F14.7); địa điểm thiếu thời lượng ⇒ "gợi ý chưa xếp giờ" (BRULE-ATP-19, 39).
    6. **Bộ kiểm** quyết hợp lệ (R-02, R-06); không hợp lệ và còn lượt ⇒ một lần gọi sửa kèm danh sách vi phạm; hết lượt ⇒ giữ làm ứng viên phương án thay thế (F-GD1-17).
    7. Chi phí (`costing`), xếp hạng BRULE-ATP-17/47, lấy tối đa 3 (AC-F14.1); không đủ thì trả số thực có, không tạo phương án giả.
@@ -62,7 +62,7 @@
 | L1 | Điều khoản: dữ liệu gửi qua API **không** dùng để huấn luyện (mặc định hoặc tắt được) | Vòng loại — đọc điều khoản | Bắt buộc |
 | L2 | Ghim được phiên bản mô hình (rule 07, Bug Type C) | Vòng loại | Bắt buộc |
 | L3 | Có structured output / JSON schema | Vòng loại | Bắt buộc |
-| L4 | Có SDK hoặc REST dùng được từ Node.js/TypeScript | Vòng loại | Bắt buộc |
+| L4 | Có SDK hoặc REST dùng được từ Java (ADR-E02) | Vòng loại | Bắt buộc |
 | L5 | Nêu được thời gian lưu dữ liệu và vùng xử lý | Vòng loại — làm đầu vào OQ-27, Q-19 | Bắt buộc có thông tin |
 | M1 | Tỷ lệ đầu ra đúng schema ở lần gọi đầu | Đo | ≥95% |
 | M2 | Tỷ lệ ID ngoài danh sách trước khi lọc | Đo | ≤2% |
