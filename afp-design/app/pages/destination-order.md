@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-33 · FL-18 (Should · S3) `[AT-RISK — INT-01, INT-03]` |
+| Feature | F-GD1-33 · FL-18 (Should · Hoàn thiện) `[AT-RISK — INT-01, INT-03]` |
 | Mã BRD | FR-ATP-45 · BRULE-ATP-01, 48 · AC-F33.1–F33.5 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `trip-api.md` / `itinerary-api.md` (chưa có) — đề xuất thứ tự, sửa thứ tự điểm đến |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-21 (Must) · F-GD1-22, 23 (Should · S3 App) · F-GD1-25 (Could · S3) · F-GD1-18, 19 · FL-10, FL-11, FL-12, FL-14, FL-30 |
+| Feature | F-GD1-21 (Must) · F-GD1-22, 23 (Should · Hoàn thiện App) · F-GD1-25 (Could · Hoàn thiện) · F-GD1-18, 19 · FL-10, FL-11, FL-12, FL-14, FL-30 |
 | Mã BRD | FR-ATP-22, 23, 24, 27 · BRULE-ATP-13, 14, 19, 28 · NFR-ATP-05 · AC-F22.2 · AC-F23.2 · AC-F25.1–F25.3 · AC-F18.2 · AC-F19.1 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `place-api.md` (chưa có) — chi tiết địa điểm |

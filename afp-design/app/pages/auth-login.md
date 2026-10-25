@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-03 (Must · S0) · F-GD1-04 (Should · S3) · FL-01 |
+| Feature | F-GD1-03 (Must · Nền) · F-GD1-04 (Should · Hoàn thiện) · FL-01 |
 | Mã BRD | FR-ATP-02, 03 · NFR-ATP-03 · AC-F03.1–F03.5 · AC-F04.1–F04.5 |
 | Vai trò | KH |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — đăng nhập email, đăng nhập Google |

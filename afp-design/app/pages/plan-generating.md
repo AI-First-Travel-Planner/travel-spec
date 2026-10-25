@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-14 · FL-07 (Must · S1) `[AT-RISK — INT-01, INT-02]` · F-GD1-30 · FL-20 (Could · S3) |
+| Feature | F-GD1-14 · FL-07 (Must · Luồng AI) `[AT-RISK — INT-01, INT-02]` · F-GD1-30 · FL-20 (Could · Hoàn thiện) |
 | Mã BRD | FR-ATP-20 · NFR-ATP-11 · BRULE-ATP-01, 10 · R-04 · AC-F14.1, F14.4, F14.6, F14.8 · AC-F30.3 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — yêu cầu tạo phương án (`202` + `jobId` mặc định, `_conventions.md` §6), trạng thái lượt tạo |

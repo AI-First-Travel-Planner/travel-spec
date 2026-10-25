@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-06 (Must · S0) · F-GD1-02 (trạng thái xác minh) · F-GD1-07 (lối vào) · F-GD1-08 (lối vào) · F-GD1-36 · FL-01, FL-02, FL-03, FL-34 |
+| Feature | F-GD1-06 (Must · Nền) · F-GD1-02 (trạng thái xác minh) · F-GD1-07 (lối vào) · F-GD1-08 (lối vào) · F-GD1-36 · FL-01, FL-02, FL-03, FL-34 |
 | Mã BRD | FR-ATP-06 · BRULE-ATP-36, 41 · AC-F06.1–F06.3 · AC-F02.6 · AC-F36.1 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — thông tin tài khoản, đăng xuất |

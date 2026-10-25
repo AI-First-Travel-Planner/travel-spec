@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-31 · F-GD1-32 · FL-17 (Must · S2) `[AT-RISK — INT-03]` |
+| Feature | F-GD1-31 · F-GD1-32 · FL-17 (Must · Must còn lại) `[AT-RISK — INT-03]` |
 | Mã BRD | BR-ATP-40 · FR-ATP-40, 41 · AC-F31.1, F31.2, F31.3 · AC-F32.1–F32.4 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — toạ độ địa điểm, đường vẽ tuyến theo đoạn (Backend lấy cùng lần gọi chặng — AC-F32.4); bản đồ nền hiển thị phía App (PRD §8.3) |

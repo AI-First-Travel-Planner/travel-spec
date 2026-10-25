@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-24 · FL-13 (Must · S1) `[AT-RISK — INT-02]` · F-GD1-13 · F-GD1-22, 23 (lựa chọn 1) |
+| Feature | F-GD1-24 · FL-13 (Must · Luồng AI) `[AT-RISK — INT-02]` · F-GD1-13 · F-GD1-22, 23 (lựa chọn 1) |
 | Mã BRD | FR-ATP-25 · BRULE-ATP-02, 05, 11, 14, 37, 38, 46, 47 · NFR-ATP-05 · AC-F24.1–F24.9 · AC-F13.1 · AC-F22.4 · AC-F23.4 · AC-F28.8 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — ước tính chi phí của phương án / lịch trình |

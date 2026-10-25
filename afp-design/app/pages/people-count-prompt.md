@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-13 · FL-05 (Must · S1) |
+| Feature | F-GD1-13 · FL-05 (Must · Luồng AI) |
 | Mã BRD | FR-ATP-13 · BRULE-ATP-05, 37 · AC-F13.1 · AC-F24.4 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `trip-api.md` (sửa số người) và `itinerary-api.md` (yêu cầu tạo phương án) |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-08 · FL-03 (Must · S1) |
+| Feature | F-GD1-08 · FL-03 (Must · Luồng AI) |
 | Mã BRD | FR-ATP-09 · BRULE-ATP-42 · NFR-GD1-02, 05 · AC-F08.1–F08.5 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — xoá tài khoản |

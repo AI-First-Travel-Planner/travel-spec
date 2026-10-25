@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-01 · F-GD1-39 · FL-01, FL-31 (Must · S0 khung) |
+| Feature | F-GD1-01 · F-GD1-39 · FL-01, FL-31 (Must · Nền khung) |
 | Mã BRD | FR-ATP-01 · NFR-ATP-01 · AC-F01.1–F01.6 · AC-F39.1–F39.4 |
 | Vai trò | KH |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — đăng ký |

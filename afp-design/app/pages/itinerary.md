@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-26 (Must · S1) · F-GD1-27 · F-GD1-18 → 24 (hiển thị) · F-GD1-29 (Could) · F-GD1-30 (Could · S3) · F-GD1-17 (vi phạm giữ sau khi chọn) · FL-15, FL-16, FL-20 |
+| Feature | F-GD1-26 (Must · Luồng AI) · F-GD1-27 · F-GD1-18 → 24 (hiển thị) · F-GD1-29 (Could) · F-GD1-30 (Could · Hoàn thiện) · F-GD1-17 (vi phạm giữ sau khi chọn) · FL-15, FL-16, FL-20 |
 | Mã BRD | FR-ATP-34 · BRULE-ATP-01, 09, 15, 18, 36, 48 · AC-F26.1–F26.5 · AC-F27.4 · AC-F28.8 · AC-F30.1–F30.3 · AC-F33.5 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `itinerary-api.md` (chưa có) — lịch trình của chuyến đi; yêu cầu tạo lại |

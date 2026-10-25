@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-09 · FL-03 (Must · S0) — lane backend, giao Bichla |
+| Feature | F-GD1-09 · FL-03 (Must · Nền) — lane backend, giao Bichla |
 | Mã BRD | FR-ATP-110 · BRULE-ATP-42, 49 · BG-06 · NFR-GD1-02, 05, 08, 10 · AC-F09.1–F09.5 |
 | Quyết định | DECISIONS 23/10/2026 (PRD-GD1 v1.3): xoá qua web = form + mã email, xử lý tay ≤7 ngày (OQ-10) |
 | Vai trò | CTK (chủ tài khoản qua web, không mở app) |
 | Contract | ⏳ theo contract `account-api.md` surface `web` (chưa có) — gửi mã xác minh, ghi nhận yêu cầu xoá |
-| Gate | PRD §7.10: "mẫu tối giản, miễn điều kiện 3+4 của cổng design" — spec này thống nhất câu chữ, **không chặn** thi công S0 |
-| Export | Không yêu cầu (miễn điều kiện 4) |
+| Gate | PRD §7.10: "mẫu tối giản, miễn điều kiện 1+2 của cổng" — spec này thống nhất câu chữ, **không chặn** thi công nhóm việc Nền |
+| Export | Không yêu cầu (miễn điều kiện 2) |
 
 ## Mục đích
 Trang công khai, liên kết từ trang Google Play, cho chủ tài khoản gửi yêu cầu xoá tài khoản **của chính mình** mà không cần mở app: nhập email → nhận mã xác minh qua email → nhập mã → yêu cầu được ghi nhận → đội vận hành xử lý thủ công, hoàn tất trong tối đa 7 ngày, báo kết quả qua email. Áp cho cả tài khoản Google (không có mật khẩu).

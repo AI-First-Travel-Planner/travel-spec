@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-36 · FL-34 (Must · S0 bản đầu) — lane backend, giao Bichla · liên quan F-GD1-39 (AC-F39.3), F-GD1-37 (Data safety) |
+| Feature | F-GD1-36 · FL-34 (Must · Nền bản đầu) — lane backend, giao Bichla · liên quan F-GD1-39 (AC-F39.3), F-GD1-37 (Data safety) |
 | Mã BRD | TR-ATP-04, 05 · BRULE-ATP-42 · BG-06 · NFR-GD1-01, 10 · AC-F36.1, F36.2, F36.3 · AC-F37.2, F37.5, F37.8 |
 | Vai trò | KH, ND, công chúng (người duyệt Google Play) |
 | Contract | Không gọi API — trang tĩnh, URL công khai |
-| Gate | PRD §7.10: "trang mẫu tối giản, miễn điều kiện 3+4 của cổng design" — spec quy định **cấu trúc và mục bắt buộc**, không thay nội dung pháp lý do chủ dự án duyệt |
+| Gate | PRD §7.10: "trang mẫu tối giản, miễn điều kiện 1+2 của cổng" — spec quy định **cấu trúc và mục bắt buộc**, không thay nội dung pháp lý do chủ dự án duyệt |
 | Export | Không yêu cầu |
 
 ## Mục đích

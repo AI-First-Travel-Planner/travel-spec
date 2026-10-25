@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-10 (Must · S0–S1) · F-GD1-11 (Must · S1) · F-GD1-27 sửa (Must · S2) · FL-04, FL-05, FL-15 |
+| Feature | F-GD1-10 (Must · Nền → Luồng AI) · F-GD1-11 (Must · Luồng AI) · F-GD1-27 sửa (Must · Must còn lại) · FL-04, FL-05, FL-15 |
 | Mã BRD | FR-ATP-10, 11 · BRULE-ATP-03, 08, 24, 25, 26, 27, 43, 48 · R-05 · AC-F10.1–F10.8 · AC-F11.1–F11.4 · AC-F27.2, F27.4 · AC-F28.8 · AC-F33.5 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `trip-api.md` (chưa có) — tạo chuyến đi, sửa chuyến đi, danh mục 6 điểm đến |

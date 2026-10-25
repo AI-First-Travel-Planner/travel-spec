@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-27 (Must · S2) · F-GD1-26 · F-GD1-14 · F-GD1-30 (Could) · F-GD1-33 (Should) · FL-15 |
+| Feature | F-GD1-27 (Must · Must còn lại) · F-GD1-26 · F-GD1-14 · F-GD1-30 (Could) · F-GD1-33 (Should) · FL-15 |
 | Mã BRD | BRULE-ATP-01, 36, 48 · R-03 · AC-F27.2, F27.3, F27.4 · AC-F14.8 · AC-F16.5 · AC-F33.3 |
 | Vai trò | ND |
 | Contract | ⏳ theo contract `trip-api.md` (chi tiết, xoá chuyến đi) |

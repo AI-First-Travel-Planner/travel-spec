@@ -11,7 +11,7 @@
 | 24/10/2026 | v0.2 | Thêm §1 nguyên tắc, §2 điều hướng + sitemap GĐ1 (27 màn app, 4 trang web), §3 token có tên (giá trị màu chờ brand), §4 component, §5 mẫu tương tác, §6 trạng thái chung, §7 nhãn cố định, §8 ngôn ngữ và định dạng, §9 trợ năng, §10 truy vết F-GD1 → màn, §11 câu hỏi mở, §12 mâu thuẫn nguồn. Bỏ "huỷ" khỏi mẫu chờ AI (DX-03 chưa duyệt — DQ-01) |
 | 23/10/2026 | v0.1 | Khung |
 
-> **Phạm vi việc này:** design spec (điều kiện 3 của cổng feature, `WORKFLOW.md` §4). **Export thiết kế (điều kiện 4) cần công cụ thiết kế (Figma hoặc tương đương) và không thuộc phạm vi bản spec này** — mọi dòng `Export` trong page spec đang để "chưa có".
+> **Phạm vi việc này:** design spec (điều kiện 1 của cổng, `WORKFLOW.md` §5). **Export thiết kế (điều kiện 2 — screen board + từng màn vào `exports/`) cần công cụ thiết kế (Figma hoặc tương đương) và không thuộc phạm vi bản spec này** — mọi dòng `Export` trong page spec đang để "chưa có".
 
 ---
 
@@ -80,41 +80,41 @@ flowchart TD
 
 ### 2.3 Danh sách màn
 
-| # | Mã màn | Tên | Loại | Vai | F-GD1 chính | MoSCoW · Sprint | Nháp |
+| # | Mã màn | Tên | Loại | Vai | F-GD1 chính | MoSCoW · Nhóm việc | Nháp |
 |---|---|---|---|---|---|---|---|
-| 1 | `onboarding` | Hướng dẫn lần đầu | Màn | KH | 35 | Should · S3 | S02–S04 |
-| 2 | `auth-welcome` | Chào — chọn cách vào | Màn | KH | 01, 03, 04, 36 | Must · S0 | S05 |
-| 3 | `auth-register` | Đăng ký bằng email | Màn | KH | 01, 39 | Must · S0 | S06 |
-| 4 | `auth-google-consent` | Đồng ý khi đăng ký bằng Google | Màn | KH | 04, 39 | Should · S3 (đồng ý: Must) | — |
-| 5 | `auth-login` | Đăng nhập | Màn | KH | 03, 04 | Must · S0 | S08 |
-| 6 | `auth-forgot-password` | Quên mật khẩu | Màn | KH | 05 | Must · S2 | S09 |
-| 7 | `auth-verify-email` | Xác minh email (trong app) | Màn + banner | ND | 02 | Should · S3 | S07 |
-| 8 | `trip-list` | Chuyến đi của tôi | Màn (tab) | ND | 26, 27, 14 | Must · S1–S2 | S10 |
-| 9 | `trip-form` | Tạo / sửa chuyến đi | Màn | ND | 10, 11, 27 | Must · S0–S2 | S11–S14 |
-| 10 | `people-count-prompt` | Hỏi số người trước khi tạo lịch trình | Hộp thoại | ND | 13 | Must · S1 | — |
-| 11 | `trip-detail` | Chi tiết chuyến đi | Màn | ND | 26, 27, 14 | Must · S1–S2 | — |
-| 12 | `destination-order` | Thứ tự điểm đến | Màn | ND | 33 | Should · S3 | S19 |
-| 13 | `plan-generating` | Đang tạo phương án | Màn | ND | 14, 30 | Must · S1 | S15 |
-| 14 | `plan-compare` | So sánh phương án | Màn | ND | 16, 15, 17, 24, 40 | Must · S1 | S16 |
-| 15 | `plan-detail` | Chi tiết phương án | Màn | ND | 16, 17–23, 26 | Must · S1 | S17 |
-| 16 | `plan-report` | Báo phương án không phù hợp | Bottom sheet | ND | 40 | Must · S2 | — |
-| 17 | `itinerary` | Lịch trình đã lưu | Màn | ND | 26, 18–23, 27, 30 | Must · S1 | S20 |
-| 18 | `itinerary-edit` | Chỉnh sửa lịch trình | Màn (chế độ) | ND | 28, 29 | Must · S2 | S20 |
-| 19 | `activity-edit` | Sửa hoạt động | Bottom sheet | ND | 28, 29 | Must · S2 | S21 |
-| 20 | `activity-add` | Thêm hoạt động | Màn | ND | 28 | Must · S2 | S22 |
-| 21 | `itinerary-map` | Bản đồ lịch trình | Màn (tab) | ND | 31, 32 | Must · S2 | S18 |
-| 22 | `cost-breakdown` | Chi phí ước tính | Màn | ND | 24, 13, 22, 23 | Must · S1 | — |
-| 23 | `place-detail` | Chi tiết địa điểm / lựa chọn | Bottom sheet | ND | 21, 22, 23, 25, 18, 19 | Must/Should/Could · S2–S3 | S24 |
-| 24 | `profile-travel` | Hồ sơ du lịch | Màn | ND | 07 | Must · S2 | S27 |
-| 25 | `settings` | Tài khoản và cài đặt | Màn (tab) | ND | 06, 02, 08, 36 | Must · S0–S1 | S26 |
-| 26 | `account-delete` | Xoá tài khoản | Màn + hộp thoại | ND | 08 | Must · S1 | S28–S29 |
-| 27 | `privacy-policy-viewer` | Xem chính sách / điều khoản | Trình duyệt trong app | KH, ND | 36, 39 | Must · S0 | — |
-| W1 | `web/account-deletion` | Yêu cầu xoá tài khoản qua web | Trang web | CTK | 09 | Must · S0 | — |
-| W2 | `web/privacy-policy` | Chính sách quyền riêng tư | Trang web | KH, ND | 36 | Must · S0 | — |
-| W3 | `web/email-verify` | Kết quả xác minh email | Trang web | ND | 02 | Should · S3 | — |
-| W4 | `web/password-reset` | Đặt mật khẩu mới | Trang web | KH | 05 | Must · S2 | — |
+| 1 | `onboarding` | Hướng dẫn lần đầu | Màn | KH | 35 | Should · Hoàn thiện | S02–S04 |
+| 2 | `auth-welcome` | Chào — chọn cách vào | Màn | KH | 01, 03, 04, 36 | Must · Nền | S05 |
+| 3 | `auth-register` | Đăng ký bằng email | Màn | KH | 01, 39 | Must · Nền | S06 |
+| 4 | `auth-google-consent` | Đồng ý khi đăng ký bằng Google | Màn | KH | 04, 39 | Should · Hoàn thiện (đồng ý: Must) | — |
+| 5 | `auth-login` | Đăng nhập | Màn | KH | 03, 04 | Must · Nền | S08 |
+| 6 | `auth-forgot-password` | Quên mật khẩu | Màn | KH | 05 | Must · Must còn lại | S09 |
+| 7 | `auth-verify-email` | Xác minh email (trong app) | Màn + banner | ND | 02 | Should · Hoàn thiện | S07 |
+| 8 | `trip-list` | Chuyến đi của tôi | Màn (tab) | ND | 26, 27, 14 | Must · Luồng AI → Must còn lại | S10 |
+| 9 | `trip-form` | Tạo / sửa chuyến đi | Màn | ND | 10, 11, 27 | Must · Nền → Must còn lại | S11–S14 |
+| 10 | `people-count-prompt` | Hỏi số người trước khi tạo lịch trình | Hộp thoại | ND | 13 | Must · Luồng AI | — |
+| 11 | `trip-detail` | Chi tiết chuyến đi | Màn | ND | 26, 27, 14 | Must · Luồng AI → Must còn lại | — |
+| 12 | `destination-order` | Thứ tự điểm đến | Màn | ND | 33 | Should · Hoàn thiện | S19 |
+| 13 | `plan-generating` | Đang tạo phương án | Màn | ND | 14, 30 | Must · Luồng AI | S15 |
+| 14 | `plan-compare` | So sánh phương án | Màn | ND | 16, 15, 17, 24, 40 | Must · Luồng AI | S16 |
+| 15 | `plan-detail` | Chi tiết phương án | Màn | ND | 16, 17–23, 26 | Must · Luồng AI | S17 |
+| 16 | `plan-report` | Báo phương án không phù hợp | Bottom sheet | ND | 40 | Must · Must còn lại | — |
+| 17 | `itinerary` | Lịch trình đã lưu | Màn | ND | 26, 18–23, 27, 30 | Must · Luồng AI | S20 |
+| 18 | `itinerary-edit` | Chỉnh sửa lịch trình | Màn (chế độ) | ND | 28, 29 | Must · Must còn lại | S20 |
+| 19 | `activity-edit` | Sửa hoạt động | Bottom sheet | ND | 28, 29 | Must · Must còn lại | S21 |
+| 20 | `activity-add` | Thêm hoạt động | Màn | ND | 28 | Must · Must còn lại | S22 |
+| 21 | `itinerary-map` | Bản đồ lịch trình | Màn (tab) | ND | 31, 32 | Must · Must còn lại | S18 |
+| 22 | `cost-breakdown` | Chi phí ước tính | Màn | ND | 24, 13, 22, 23 | Must · Luồng AI | — |
+| 23 | `place-detail` | Chi tiết địa điểm / lựa chọn | Bottom sheet | ND | 21, 22, 23, 25, 18, 19 | Must/Should/Could · Must còn lại → Hoàn thiện | S24 |
+| 24 | `profile-travel` | Hồ sơ du lịch | Màn | ND | 07 | Must · Must còn lại | S27 |
+| 25 | `settings` | Tài khoản và cài đặt | Màn (tab) | ND | 06, 02, 08, 36 | Must · Nền → Luồng AI | S26 |
+| 26 | `account-delete` | Xoá tài khoản | Màn + hộp thoại | ND | 08 | Must · Luồng AI | S28–S29 |
+| 27 | `privacy-policy-viewer` | Xem chính sách / điều khoản | Trình duyệt trong app | KH, ND | 36, 39 | Must · Nền | — |
+| W1 | `web/account-deletion` | Yêu cầu xoá tài khoản qua web | Trang web | CTK | 09 | Must · Nền | — |
+| W2 | `web/privacy-policy` | Chính sách quyền riêng tư | Trang web | KH, ND | 36 | Must · Nền | — |
+| W3 | `web/email-verify` | Kết quả xác minh email | Trang web | ND | 02 | Should · Hoàn thiện | — |
+| W4 | `web/password-reset` | Đặt mật khẩu mới | Trang web | KH | 05 | Must · Must còn lại | — |
 
-> F-GD1-09 và F-GD1-36 ghi trong PRD §7.10 là "trang mẫu tối giản, **miễn điều kiện 3+4 của cổng design**". Spec W1, W2 vẫn viết để thống nhất câu chữ và cấu trúc; không chặn thi công S0.
+> F-GD1-09 và F-GD1-36 ghi trong PRD §7.10 là "trang mẫu tối giản, **miễn điều kiện 1+2 của cổng** (đánh số theo WORKFLOW v2.0)". Spec W1, W2 vẫn viết để thống nhất câu chữ và cấu trúc; không chặn nhóm việc Nền.
 
 ## 3. Tokens
 
@@ -304,7 +304,7 @@ Quy tắc chữ: giữ nguyên từ; chỉ viết hoa chữ cái đầu khi nhã
 | 06 | Đăng xuất | Có | `settings` | |
 | 07 | Hồ sơ du lịch | Có | `profile-travel` | |
 | 08 | Xoá tài khoản trong app | Có | `settings`, `account-delete` | |
-| 09 | Xoá tài khoản qua web | Có (web) | `web/account-deletion` | Miễn điều kiện 3+4 (PRD §7.10) |
+| 09 | Xoá tài khoản qua web | Có (web) | `web/account-deletion` | Miễn điều kiện 1+2 (PRD §7.10) |
 | 10 | Tạo chuyến đi — bắt buộc | Có | `trip-form` | |
 | 11 | Thông tin tuỳ chọn | Có | `trip-form` | |
 | 12 | Phân tích yêu cầu | **Không** | — | Backend; giao diện chỉ thấy kết quả qua phương án |
@@ -331,7 +331,7 @@ Quy tắc chữ: giữ nguyên từ; chỉ viết hoa chữ cái đầu khi nhã
 | 33 | Thứ tự điểm đến | Có | `destination-order`, `trip-detail` | Should; thời điểm đề xuất: DQ-09 |
 | 34 | Dữ liệu 6 điểm đến | **Không** | (danh sách 6 điểm đến hiện ở `trip-form`) | Backend + vận hành |
 | 35 | Hướng dẫn người dùng mới | Có | `onboarding` | |
-| 36 | Chính sách quyền riêng tư | Có | `privacy-policy-viewer`, `web/privacy-policy`, liên kết ở `auth-welcome`, `auth-register`, `settings` | Miễn điều kiện 3+4 (PRD §7.10) |
+| 36 | Chính sách quyền riêng tư | Có | `privacy-policy-viewer`, `web/privacy-policy`, liên kết ở `auth-welcome`, `auth-register`, `settings` | Miễn điều kiện 1+2 (PRD §7.10) |
 | 37 | Phát hành Google Play | **Không** | — | Vận hành Play Console (khai Data safety, App access, đối tượng 18+) |
 | 38 | Bộ kiểm thử 20 chuyến | **Không** | — | `afp-backend/evals/` + phiếu chấm, không có màn trong app |
 | 39 | Đồng ý 18+ khi đăng ký | Có | `auth-register`, `auth-google-consent` | Chưa vào BRD (DECISIONS 24/10) |
@@ -380,5 +380,5 @@ Câu hỏi đã có mã ở PRD mà spec chạm: **OQ-12** (thứ tự khi thi�
 | M7 | `OPEN-QUESTIONS-TRACKER.md` OQ-07 "hôm nay thì từ lúc tạo + di chuyển" ↔ AC-F14.7 / DECISIONS v1.4 "giờ tạo làm tròn lên mốc 30 phút" | Theo AC-F14.7 (chỉ ảnh hưởng hiển thị giờ) | DECISIONS thắng |
 | M8 | `03-ux-flows` cỡ chữ 200% ↔ MASTER v0.1 và NFR-AP-04 130% | 130% | Nháp không phải nguồn |
 | M9 | AC-F05.3 ↔ AC-F05.5 (cùng PRD) | DQ-04 | |
-| M10 | F-GD1-09, 36 "miễn điều kiện 3+4 cổng design" (PRD §7.10) ↔ `web/pages/README.md` liệt kê là trang design | Viết spec nhưng ghi rõ không chặn cổng | |
+| M10 | F-GD1-09, 36 "miễn điều kiện 1+2 của cổng" (PRD §7.10) ↔ `web/pages/README.md` liệt kê là trang design | Viết spec nhưng ghi rõ không chặn cổng | |
 | M11 | `03-ux-flows` S07 "không chặn dùng app cho tới khi PRD quyết" — đã quyết (OQ-09, AC-F02.6) | Theo AC-F02.6 | |

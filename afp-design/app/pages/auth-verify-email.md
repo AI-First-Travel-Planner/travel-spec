@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-02 · FL-01 (Should · S3) `[AT-RISK — INT-04]` |
+| Feature | F-GD1-02 · FL-01 (Should · Hoàn thiện) `[AT-RISK — INT-04]` |
 | Mã BRD | FR-ATP-07 · BRULE-ATP-41 · AC-F02.1, F02.3, F02.4, F02.6 (phần app) · AC-F02.2, F02.5, F02.7 ở `../../web/pages/email-verify.md` |
 | Vai trò | ND (tài khoản email chưa xác minh) |
 | Contract | ⏳ theo contract `account-api.md` (chưa có) — gửi lại email xác minh; trạng thái xác minh của tài khoản |

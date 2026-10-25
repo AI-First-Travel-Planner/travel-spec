@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Feature | F-GD1-02 · FL-01 (Should · S3) `[AT-RISK — INT-04]` — bề mặt Backend (trang web mở từ liên kết) |
+| Feature | F-GD1-02 · FL-01 (Should · Hoàn thiện) `[AT-RISK — INT-04]` — bề mặt Backend (trang web mở từ liên kết) |
 | Mã BRD | FR-ATP-07 · BRULE-ATP-41 · AC-F02.2, F02.5, F02.7 |
 | Quyết định | DECISIONS 23/10/2026 (PRD-GD1 v1.3): liên kết email do Backend xử lý |
 | Vai trò | ND (tài khoản email chưa xác minh) |
