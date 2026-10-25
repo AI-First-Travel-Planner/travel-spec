@@ -9,7 +9,7 @@
 | **Người lập** (BA/PM) | |
 | **Người yêu cầu** | chủ dự án / người thử closed testing / nội bộ |
 | **Sức ép thời gian** (deadline thật, vì sao) | |
-| **Nấc vào** (`WORKFLOW.md` §7) | L0 / L1 / L2 / L3 / L4 |
+| **Nấc vào** (`WORKFLOW.md` §8) | L1 / L2 / L3 / L4 |
 | **Hệ bị chạm** | app / backend / design |
 | **Contract đổi?** | có / không / chưa rõ |
 | **Feature / mã BRD liên quan** | FL-xx · BR/FR/BRULE-ATP-xx |

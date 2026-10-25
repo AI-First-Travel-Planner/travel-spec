@@ -5,28 +5,28 @@
 
 ## Đang chặn (từ Master Plan v1.2 §5 và Feature List v2.2 §6)
 
-| ID | Việc | Chặn | Chủ | Hạn |
+| ID | Việc | Chặn | Chủ | Cần xong trước |
 |---|---|---|---|---|
-| OQ-01 | Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email (ADR-E03…E06) | G3, S1 | P1 + P2 | 25/10/2026 |
-| OQ-02 | Tài khoản Google Play + ≥12 người thử đã mời | Mở closed testing | P1 + P3 | 26/10/2026 |
-| OQ-03 | Dữ liệu mẫu 1 điểm đến cho walking skeleton | Luồng AI tạo lịch trình | P4 | 26/10/2026 |
-| OQ-04 | Nguồn đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến | FL-07, 13, 14, 33 | P2 + P4 | 10/11/2026 |
-| Q-19 | Nghị định hướng dẫn Luật 91/2025/QH15 | FL-31, chính sách quyền riêng tư, FL-23, 25 | P1 | 09/11/2026 |
-| Q-07, Q-08, Q-09, Q-30 | Vị trí nền · tiêu chí vi phạm · xung đột nhóm · ngưỡng tương đồng | PRD-GD3 | P1 | 20/11/2026 |
+| OQ-01 | Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email (ADR-E03…E06) | G3 (nhóm Luồng AI) | P1 + P2 | Dựng tích hợp thật |
+| OQ-02 | Tài khoản Google Play + ≥12 người thử đã mời | Mở closed testing | P1 + P3 | Mở closed testing |
+| OQ-03 | Dữ liệu mẫu 1 điểm đến cho walking skeleton | Luồng AI tạo lịch trình | P4 | Nhóm Luồng AI |
+| OQ-04 | Nguồn đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến | FL-07, 13, 14, 33 | P2 + P4 | Nộp production |
+| Q-19 | Nghị định hướng dẫn Luật 91/2025/QH15 | FL-31, chính sách quyền riêng tư, FL-23, 25 | P1 | Nộp production |
+| Q-07, Q-08, Q-09, Q-30 | Vị trí nền · tiêu chí vi phạm · xung đột nhóm · ngưỡng tương đồng | PRD-GD3 | P1 | Bắt đầu GĐ3 |
 
 ## Từ PRD-GD1 v0.1 (chi tiết + FR bị chặn: `prd/PRD-GD1.md` §14 — trước v2.0 là §10)
 
-| ID | Việc (tóm tắt) | Chặn | Chủ | Hạn |
+| ID | Việc (tóm tắt) | Chặn | Chủ | Cần xong trước |
 |---|---|---|---|---|
-| OQ-12 | Thứ tự điểm đến khi thiếu thời gian di chuyển liên tỉnh | F-GD1-33 | Sang | 05/11 |
-| OQ-15 | Bộ đo p95 + môi trường demo | NFR-ATP-10, 11 | Bình | 05/11 |
-| OQ-16 | Audit trail · RPO/RTO · giới hạn tải | cắt ngang | Bình | 02/11 |
-| OQ-20 | Thời hạn liên kết xác minh / đặt lại mật khẩu | F-GD1-02, 05 | Bình | 02/11 |
-| OQ-22 | Ngưỡng dừng chờ AI + số lần thử lại | F-GD1-14, 30 | Bình | 01/11 |
-| OQ-27 | Thời gian nhà cung cấp AI, email lưu dữ liệu đã gửi; nêu ở màn xoá và chính sách | F-GD1-08, 36 | Bình + Sang | 05/11 |
+| OQ-12 | Thứ tự điểm đến khi thiếu thời gian di chuyển liên tỉnh | F-GD1-33 | Sang | Nhóm Hoàn thiện |
+| OQ-15 | Bộ đo p95 + môi trường demo | NFR-ATP-10, 11 | Bình | Nhóm Hoàn thiện |
+| OQ-16 | Audit trail · RPO/RTO · giới hạn tải | cắt ngang | Bình | Nhóm Must còn lại |
+| OQ-20 | Thời hạn liên kết xác minh / đặt lại mật khẩu | F-GD1-02, 05 | Bình | Nhóm Must còn lại |
+| OQ-22 | Ngưỡng dừng chờ AI + số lần thử lại | F-GD1-14, 30 | Bình | Nhóm Luồng AI |
+| OQ-27 | Thời gian nhà cung cấp AI, email lưu dữ liệu đã gửi; nêu ở màn xoá và chính sách | F-GD1-08, 36 | Bình + Sang | Nhóm Hoàn thiện |
 | OQ-28 | Chỉ số đối nghịch (counter metric) của GĐ1: chỉ số, ngưỡng, cách đo — nguồn chưa nêu, phát sinh khi chuyển PRD-GD1 sang mẫu Nexlab (v2.0) | PRD-GD1 §4 (không chặn feature) | Sang | Chờ chủ dự án đặt |
 
-Hạn đề xuất theo sprint dùng tới feature (`PRD-GD1.md` §13); chủ dự án chỉnh khi duyệt.
+Thời điểm cần xong lấy theo nhóm việc dùng tới feature (`PRD-GD1.md` §13); chủ dự án chỉnh khi duyệt.
 
 ## Đã đóng
 
@@ -41,7 +41,7 @@ Hạn đề xuất theo sprint dùng tới feature (`PRD-GD1.md` §13); chủ d�
 | OQ-14 | Mật khẩu ≥8 ký tự, khoá 15' sau 5 lần sai; giao diện tiếng Việt | 23/10/2026 | Sang — PRD-GD1 v1.5 |
 | OQ-25 | Sửa từ hai thiết bị: báo xung đột, tải lại, không ghi đè | 23/10/2026 | Sang — PRD-GD1 v1.5 |
 | OQ-10 | Xoá qua web: form + mã xác minh gửi email (cả tài khoản Google), xử lý thủ công ≤7 ngày | 23/10/2026 | Sang — PRD-GD1 v1.3 |
-| OQ-08 | Thời lượng: nhà cung cấp + nhập tay bổ sung có ghi nguồn "nhập tay"; ≥80% điểm tham quan mỗi điểm đến trước 10/11 | 23/10/2026 | Sang — PRD-GD1 v1.2 |
+| OQ-08 | Thời lượng: nhà cung cấp + nhập tay bổ sung có ghi nguồn "nhập tay"; ≥80% điểm tham quan mỗi điểm đến trước khi nộp production | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | OQ-24 | Sở thích: ẩm thực, thiên nhiên, biển, văn hoá – lịch sử, mua sắm, vui chơi giải trí, chụp ảnh, nghỉ dưỡng · phong cách: tiết kiệm, cân bằng, thoải mái · mức phù hợp = số sở thích khớp nhãn | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | OQ-26 | Số điểm đến > số ngày lịch: chặn khi tạo chuyến đi | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | Q-25 | Bản sao lưu và nhật ký xoá trong tối đa 30 ngày sau khi xoá tài khoản | 23/10/2026 | Sang — PRD-GD1 v1.2 |

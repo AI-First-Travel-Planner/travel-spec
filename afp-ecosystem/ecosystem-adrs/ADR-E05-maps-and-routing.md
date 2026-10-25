@@ -18,20 +18,20 @@
 
 ## Options
 
-| Tiêu chí | A. Google Maps SDK for Android (Maps Compose) + Routes API gọi từ Backend | B. Mapbox Maps SDK + Mapbox Directions | C. Bản đồ OSM (MapLibre) + máy chủ định tuyến tự dựng (OSRM/Valhalla) |
+| Tiêu chí | A. Google Maps SDK for Android (plugin `google_maps_flutter`) + Routes API gọi từ Backend | B. Mapbox Maps SDK + Mapbox Directions | C. Bản đồ OSM (MapLibre) + máy chủ định tuyến tự dựng (OSRM/Valhalla) |
 |---|---|---|---|
 | Đáp ứng FL/NFR | Đủ cho nội thành (đi bộ, ô tô; xe máy cần kiểm vùng hỗ trợ); một lần gọi trả đường vẽ + thời gian + khoảng cách (AC-F32.4) | Đủ; độ phủ định tuyến Việt Nam cần đo | Đủ về chức năng; chất lượng dữ liệu đường Việt Nam phụ thuộc OSM |
-| Kịp lịch S0–S3 | Kịp — Maps Compose chính thức cho Compose (ADR-E01) | Kịp | Không kịp: phải dựng, nạp dữ liệu, vận hành máy chủ định tuyến |
+| Kịp lịch GĐ1 | Kịp — plugin chính thức `google_maps_flutter` cho Flutter (ADR-E01) | Kịp | Không kịp: phải dựng, nạp dữ liệu, vận hành máy chủ định tuyến |
 | Team đã quen | Phổ biến nhất trên Android | Ít hơn | Ít |
 | Rủi ro khoá nhà cung cấp | Trung bình — điều khoản buộc hiển thị kết quả Routes trên bản đồ Google; giảm bằng adapter | Trung bình | Thấp |
 | Quyền riêng tư / Data safety | Backend gửi toạ độ địa điểm (không phải vị trí người dùng); SDK bản đồ trên app có thu dữ liệu chẩn đoán theo công bố của Google | Tương tự, theo công bố của Mapbox | Không gửi ra ngoài |
-| Cách thử nhanh (spike ≤4h) | Maps Compose vẽ 5 marker + 1 polyline từ backend; gọi Routes 10 cặp ở Đà Nẵng với các phương tiện | Tương tự | — |
+| Cách thử nhanh (spike ≤4h) | `google_maps_flutter` vẽ 5 marker + 1 polyline từ backend; gọi Routes 10 cặp ở Đà Nẵng với các phương tiện | Tương tự | — |
 
 ## Decision
 
 Chọn **A**, với ranh giới sau:
 
-1. **App — hiển thị:** Maps Compose (Google Maps SDK for Android) đặt sau một seam duy nhất trong `core` (rule 03 app luật 4). Marker đánh số theo thứ tự lịch trình; polyline giải mã từ đường vẽ do Backend trả (encoded polyline); đoạn không có tuyến hiện nhãn "không có dữ liệu tuyến", không nối thẳng. Tab danh sách luôn có, là đường lui khi bản đồ lỗi (AC-F31.3). **Không** bật lớp "vị trí của tôi", **không** xin quyền vị trí.
+1. **App — hiển thị:** plugin `google_maps_flutter` (Google Maps SDK for Android) đặt sau một seam duy nhất trong `core` (rule 03 app luật 4). Marker đánh số theo thứ tự lịch trình; polyline giải mã từ đường vẽ do Backend trả (encoded polyline); đoạn không có tuyến hiện nhãn "không có dữ liệu tuyến", không nối thẳng. Tab danh sách luôn có, là đường lui khi bản đồ lỗi (AC-F31.3). **Không** bật lớp "vị trí của tôi", **không** xin quyền vị trí.
 2. **Khoá bản đồ trên app:** khoá riêng chỉ bật Maps SDK for Android, giới hạn theo tên gói + SHA-1 chứng chỉ (khoá upload, khoá ký của Play App Signing, khoá debug từng flavor — ADR-E10). Khoá Routes **không** có trong app.
 3. **Backend — tuyến và chặng (`routing`):**
    - Gọi Routes API (Compute Routes) **một lần cho mỗi chặng** với phương tiện của chặng; lưu cùng lúc đường vẽ, thời gian, khoảng cách ⇒ một nguồn cho F-GD1-20 và F-GD1-32 (AC-F32.4).
@@ -43,7 +43,7 @@ Chọn **A**, với ranh giới sau:
 5. **Adapter và dự phòng:** interface `RouteProvider` (thật + mock — ADR-E07). GĐ1 **chưa** tích hợp nhà cung cấp dự phòng thật; adapter giữ chỗ để thêm Mapbox hoặc máy chủ OSM ở GĐ2 (FL-37 dùng định tuyến nhiều hơn). Khi Routes lỗi: chặng "chưa xác định", đoạn bản đồ "không có dữ liệu tuyến" — đúng AC-F20.2, F32.2.
 6. **Ghi công:** hiển thị logo/ghi công Google theo yêu cầu SDK; kết quả Routes chỉ hiển thị trên bản đồ Google.
 
-Spike ≤4h (S0/S1, P3 + P2): Maps Compose với polyline từ backend trên máy thật bản release; Routes cho 10 cặp địa điểm Hà Nội hoặc Đà Nẵng × 4 phương tiện, ghi độ trễ, tỷ lệ có kết quả, xe máy có được hỗ trợ không; đọc điều khoản lưu đệm.
+Spike ≤4h (nhóm Nền hoặc Luồng AI, P3 + P2): `google_maps_flutter` với polyline từ backend trên máy thật bản release; Routes cho 10 cặp địa điểm Hà Nội hoặc Đà Nẵng × 4 phương tiện, ghi độ trễ, tỷ lệ có kết quả, xe máy có được hỗ trợ không; đọc điều khoản lưu đệm.
 
 ## Consequences
 

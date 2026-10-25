@@ -6,7 +6,7 @@ Mục đánh dấu [Nexlab] giữ đúng tên/thứ tự của mẫu chuẩn. M�
 Không đưa chi phí dự án vào tài liệu này. Chi phí chuyến đi của du khách (FL-13) thì được.
 -->
 
-# PRD — AI Travel Planner · Giai đoạn {n} ({số} tính năng · {số} sprint)
+# PRD — AI Travel Planner · Giai đoạn {n} ({số} tính năng)
 
 Owner: {tên người soạn}
 Pillar: Ecosystem
@@ -16,7 +16,7 @@ Phase: Giai đoạn {n}
 
 > **Trạng thái:** {Draft vX.Y} — {gen từ SOW vX.Y (nguồn ràng buộc); ngày; điều chỉnh gần nhất}.
 >
-> **Phạm vi:** Toàn bộ Giai đoạn {n}. {số} tính năng (FL-xx → FL-yy) chia {số} sprint, cùng nghiệm thu tại Cổng M{n} ngày {dd/mm/yyyy}. Nền tảng: ứng dụng Android phát hành trên Google Play (bắt buộc), 6 điểm đến.
+> **Phạm vi:** Toàn bộ Giai đoạn {n}. {số} tính năng (FL-xx → FL-yy) chia thành các nhóm việc, nghiệm thu tại Cổng M{n}. Nền tảng: ứng dụng Android phát hành trên Google Play (bắt buộc), 6 điểm đến.
 >
 > **Nguyên tắc:** SOW thắng khi mâu thuẫn trong phạm vi và nghiệm thu. AI đề xuất, người dùng quyết định (BRULE-ATP-01).
 
@@ -27,7 +27,7 @@ Phase: Giai đoạn {n}
 | **Mục** | **Nội dung** |
 | --- | --- |
 | Sản phẩm | AI Travel Planner — ứng dụng Android lập lịch trình du lịch trong nước |
-| Phạm vi PRD | Giai đoạn {n} — {số} tính năng, {số} sprint |
+| Phạm vi PRD | Giai đoạn {n} — {số} tính năng, các nhóm việc |
 | Chủ dự án | {tên} |
 | Version | {vX.Y} · {dd/mm/yyyy} |
 | Định dạng | Mẫu Nexlab `PRD-GD-TEMPLATE.md` (PRD giai đoạn — quy tắc tầng ở `README.md`; PRD hệ mới dùng DEV-PRD-1.1) |
@@ -77,12 +77,12 @@ Phase: Giai đoạn {n}
 
 {1–2 câu mục tiêu giai đoạn. Mục tiêu số một: {OBJ-ATP-xx}.}
 
-| **Cổng / Sprint** | **Ngày** | **Trọng tâm** | **Ý nghĩa** |
-| --- | --- | --- | --- |
-| {S0} | {dd/mm → dd/mm} | {…} | {…} |
-| **M{n}** | {dd/mm/yyyy} | {tiêu chí cổng trích SOW §5.1} | {…} |
+| **Nhóm việc / Cổng** | **Trọng tâm** | **Ý nghĩa** |
+| --- | --- | --- |
+| {Nhóm 1} | {…} | {…} |
+| **M{n}** | {tiêu chí cổng trích SOW §5.1} | {…} |
 
-> **Phân biệt.** "S0/S1/…" là sprint thi công nội bộ của Giai đoạn {n}. "M1/M2/M3" là cổng nghiệm thu cuối mỗi giai đoạn (SOW §5.1).
+> **Phân biệt.** "Nhóm việc" là cách chia công việc nội bộ trong Giai đoạn {n}, sắp theo thứ tự phụ thuộc, không gắn ngày. "M1/M2/M3" là cổng nghiệm thu cuối mỗi giai đoạn (SOW §5.1).
 
 | **Mã** | **Goal** | **Success metric (từ nguồn)** | **Nguồn** |
 | --- | --- | --- | --- |
@@ -124,18 +124,18 @@ Chỉ số chính (Primary): {…, trích OBJ-ATP-xx}. Chỉ số phụ (Seconda
 
 ### 7.1 Nhóm A — {tên nhóm} (FL-xx, FL-yy)
 
-| **ID** | **Tính năng** | **FL** | **Bề mặt** | **MoSCoW** | **Sprint** |
+| **ID** | **Tính năng** | **FL** | **Bề mặt** | **MoSCoW** | **Nhóm việc** |
 | --- | --- | --- | --- | --- | --- |
-| F-GD{n}-01 | {tên ngắn} `[AT-RISK — INT-xx]` | FL-01 | App + Backend | Must | S0 |
+| F-GD{n}-01 | {tên ngắn} `[AT-RISK — INT-xx]` | FL-01 | App + Backend | Must | {nhóm việc} |
 
 ### 7.2 Nhóm B — {tên nhóm}
 
-| **ID** | **Tính năng** | **FL** | **Bề mặt** | **MoSCoW** | **Sprint** |
+| **ID** | **Tính năng** | **FL** | **Bề mặt** | **MoSCoW** | **Nhóm việc** |
 | --- | --- | --- | --- | --- | --- |
 
 ### 7.{k+1} Tổng hợp đếm — {số} tính năng (baseline SOW) · Cổng M{n} = {số}/{số}
 
-| **Trụ cột** | **S0** | **S1** | **S2** | **S3** | **Tổng** |
+| **Trụ cột** | **{Nhóm 1}** | **{Nhóm 2}** | **{Nhóm 3}** | **{Nhóm 4}** | **Tổng** |
 | --- | --- | --- | --- | --- | --- |
 | Ứng dụng AI Travel Planner | | | | | |
 | Bộ máy lập lịch AI | | | | | |
@@ -247,12 +247,12 @@ flowchart LR
 
 ## 13. Release plan [Nexlab]
 
-| **Sprint** | **Ngày** | **Bàn giao** | **F-GD{n}** |
-| --- | --- | --- | --- |
-| S0 | {dd/mm → dd/mm} | {…} | {danh sách} |
-| UAT | {dd/mm} | {26/26 FL · AC BRD 16b · cổng M{n}} | tất cả |
+| **Nhóm việc** | **Bàn giao** | **F-GD{n}** |
+| --- | --- | --- |
+| {Nhóm 1} | {…} | {danh sách} |
+| UAT | {26/26 FL · AC BRD 16b · cổng M{n}} | tất cả |
 
-> **Điều kiện tiên quyết.** {điều kiện cứng của giai đoạn: vd mở closed testing đúng ngày, nhà cung cấp chọn trước ngày …}
+> **Điều kiện tiên quyết.** {điều kiện cứng của giai đoạn: vd mở closed testing sớm, nhà cung cấp được chọn trước khi dựng tích hợp thật …}
 
 **Khi trễ** (SOW §10): chuyển Could ({F-GD{n}-xx}), rồi Should ({F-GD{n}-xx}) sang giai đoạn sau bằng Change Request; không chuyển Must.
 
@@ -334,7 +334,7 @@ flowchart LR
 
 ## Phụ lục B — Tra nhanh cho team [Nexlab, tuỳ chọn]
 
-<!-- HƯỚNG DẪN: bản tra nhanh các màn/tính năng của sprint đang chạy, các blocker còn mở, mốc. Chỉ liệt kê, không nhắc lại AC. Bỏ phụ lục nếu không cần. -->
+<!-- HƯỚNG DẪN: bản tra nhanh các màn/tính năng của nhóm việc đang chạy, các blocker còn mở, mốc. Chỉ liệt kê, không nhắc lại AC. Bỏ phụ lục nếu không cần. -->
 
 | **Hạng mục** | **Nội dung** |
 | --- | --- |

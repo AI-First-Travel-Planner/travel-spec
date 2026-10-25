@@ -11,8 +11,8 @@
 - Trường cần có: loại (tham quan/lưu trú/ăn uống), nhãn sở thích, món, toạ độ, giờ mở cửa, ngày đóng cửa, thời lượng, giá, đánh giá, số lượt đánh giá, đường dẫn nhà cung cấp, **nguồn, thời điểm cập nhật** (PRD-GD1 §9; NFR-ATP-05; AC-F34.3).
 - Xếp gợi ý theo mức phù hợp sở thích rồi theo đánh giá (BRULE-ATP-28); địa điểm phổ biến xếp theo điểm đánh giá rồi số lượt đánh giá **từ nguồn dữ liệu địa điểm** (BRULE-ATP-29) ⇒ cần nguồn có đánh giá.
 - Không đoán: thiếu giờ mở cửa ⇒ xếp kèm cảnh báo (BRULE-ATP-13); thiếu thời lượng ⇒ "gợi ý chưa xếp giờ", **không có thời lượng mặc định** (BRULE-ATP-19, BRD Q-10 đã đóng); thiếu giá ⇒ "chưa gồm", "ước tính chưa đủ".
-- Thời lượng: lấy từ nhà cung cấp; thiếu thì nhập tay từ nguồn tham khảo, ghi nguồn "nhập tay"; ≥80% điểm tham quan mỗi điểm đến trước 10/11/2026 (OQ-08 đóng, AC-F34.5). Mỗi điểm tham quan, ăn uống có ≥1 nhãn trong 8 sở thích (OQ-24, AC-F34.6).
-- Lệnh nạp thay dữ liệu từng điểm đến, tệp lỗi thì không nạp phần nào (AC-F34.7). Dữ liệu mẫu 1 điểm đến trước 26/10, đủ 6 trước 10/11 (AC-F34.4, SOW §6).
+- Thời lượng: lấy từ nhà cung cấp; thiếu thì nhập tay từ nguồn tham khảo, ghi nguồn "nhập tay"; ≥80% điểm tham quan mỗi điểm đến trước khi nộp xin production (OQ-08 đóng, AC-F34.5). Mỗi điểm tham quan, ăn uống có ≥1 nhãn trong 8 sở thích (OQ-24, AC-F34.6).
+- Lệnh nạp thay dữ liệu từng điểm đến, tệp lỗi thì không nạp phần nào (AC-F34.7). Dữ liệu mẫu 1 điểm đến trước khi mở closed testing, đủ 6 trước khi nộp xin production (AC-F34.4, SOW §6).
 - SOW §9.1: dữ liệu **chuẩn bị trước và lưu trên máy chủ**; đây là phụ thuộc nặng nhất GĐ1 (SOW §9 lưu ý 1; RISK-ATP-02). Liên kết nhà cung cấp là liên kết tĩnh, không affiliate, không theo dõi lượt bấm (FR-ATP-27).
 - Ràng buộc điều khoản: nhiều API địa điểm thương mại hạn chế lưu trữ, lưu đệm nội dung ngoài mã định danh địa điểm (`.scratch/sprint-plan/02-architecture.md` §3.4, R7 — tham khảo; phải đọc điều khoản gốc).
 
@@ -21,7 +21,7 @@
 | Tiêu chí | A. API địa điểm thương mại làm nguồn duy nhất (Google Places API (New) hoặc tương đương) | B. OpenStreetMap + nhập tay toàn bộ | C. Kho riêng trên máy chủ, nguồn hỗn hợp ghi theo từng trường |
 |---|---|---|---|
 | Đáp ứng FL/NFR | Có đánh giá, giờ mở cửa, toạ độ, đường dẫn; **nhưng** nếu điều khoản cấm lưu thì trái SOW §9.1 "lưu trên máy chủ" và phải gọi lúc dùng | Lưu được (ODbL, cần ghi công); thiếu đánh giá ⇒ không đáp ứng BRULE-ATP-29; giờ mở cửa ở Việt Nam thưa | Đáp ứng nếu có ≥1 nguồn hợp lệ cho đánh giá; mỗi trường có `source`, `updatedAt` (NFR-ATP-05) |
-| Kịp lịch S0–S3 | Nhanh nhất ở bước thu thập | Chậm: nhập tay nhiều | Vừa: thu thập tự động phần cho phép + nhập tay phần thiếu |
+| Kịp lịch GĐ1 | Nhanh nhất ở bước thu thập | Chậm: nhập tay nhiều | Vừa: thu thập tự động phần cho phép + nhập tay phần thiếu |
 | Team đã quen | — | — | — |
 | Rủi ro khoá nhà cung cấp | Cao | Thấp | Thấp — lược đồ riêng, đổi nguồn từng trường |
 | Quyền riêng tư / Data safety | Không chứa dữ liệu cá nhân | Như A | Như A |
@@ -44,10 +44,10 @@ Chọn **C — kho địa điểm riêng trên Postgres/PostGIS (ADR-E02) là ng
 | Đường dẫn nhà cung cấp | Trang chính thức | Đường dẫn công khai của API thương mại | Ẩn nút liên kết (F-GD1-25) |
 | Chặng liên tỉnh (thời gian giữa các điểm đến) | Bảng tra cứu nhập tay từ lịch công khai của hãng bay, đường sắt, nhà xe — có URL nguồn, nhãn ước tính (NFR-ATP-05) | — | "chưa xác định" (BRULE-ATP-33) |
 
-**2. Điều kiện chốt nguồn đánh giá — spike điều khoản S0 (≤4h, hạn 25/10, P2 + P4):** đọc điều khoản gốc của Google Places API (New) và ít nhất một ứng viên khác (Foursquare Places, Tripadvisor Content API) cho từng trường: được lưu lâu dài / lưu đệm bao lâu / chỉ dùng lúc gọi; yêu cầu ghi công và hiển thị. Quy tắc:
+**2. Điều kiện chốt nguồn đánh giá — spike điều khoản (≤4h, trước khi dựng nguồn dữ liệu, P2 + P4):** đọc điều khoản gốc của Google Places API (New) và ít nhất một ứng viên khác (Foursquare Places, Tripadvisor Content API) cho từng trường: được lưu lâu dài / lưu đệm bao lâu / chỉ dùng lúc gọi; yêu cầu ghi công và hiển thị. Quy tắc:
    - Có nguồn cho **lưu** đánh giá ⇒ nạp vào kho như các trường khác.
    - Chỉ cho **dùng lúc gọi** ⇒ kho lưu mã địa điểm; `place` lấy đánh giá lúc tạo lịch trình qua adapter có giới hạn thời gian, lưu đệm trong phạm vi điều khoản. Đây là lệch một phần với SOW §9.1 ⇒ **chủ dự án phải duyệt** (xem Câu hỏi mở).
-   - Không nguồn nào hợp lệ ⇒ dừng, báo chủ dự án: BRULE-ATP-29 cần CR ở L0.
+   - Không nguồn nào hợp lệ ⇒ dừng, báo chủ dự án: BRULE-ATP-29 cần CR ở nấc L1.
 
 **3. Lược đồ tối thiểu** (chi tiết ở ADR-BE / PRD hệ): `destination` (6 bản ghi, ranh giới), `place` (loại, tên, toạ độ `geography`, nhãn, món, mức giá, đánh giá, số lượt, đường dẫn, trạng thái), `place_opening_hours` (thứ trong tuần, nhiều ca, cờ đã biết), `place_closure` (ngày đóng cửa), `place_field_source` (trường, nguồn, URL, thời điểm cập nhật, người nhập, người xác minh), `intercity_leg` (cặp điểm đến, phương tiện, thời gian, nguồn). Giờ lưu theo giờ địa phương `Asia/Ho_Chi_Minh`.
 
@@ -63,9 +63,9 @@ Chọn **C — kho địa điểm riêng trên Postgres/PostGIS (ADR-E02) là ng
 | 6 | Xác minh chéo: người **khác người nhập** kiểm toàn bộ 10 điểm tham quan hàng đầu + mẫu ngẫu nhiên ≥10% còn lại; sai >5% mẫu ⇒ kiểm lại toàn bộ điểm đến | Sang (CDA — PRD-GD1 §6) | Ghi `verifiedBy`, `verifiedAt` |
 | 7 | Nạp bằng lệnh `load` — thay toàn bộ điểm đến trong một giao dịch, giữ nguồn và thời điểm (AC-F34.7) | P4 | Dữ liệu trên staging |
 | 8 | Kiểm nghiệm thu: AC-F34.1 (≥1 phương án hợp lệ mỗi điểm đến) chạy trong eval tất định; ghi vào báo cáo | Tự động + P4 | Pass/fail theo điểm đến |
-| 9 | Làm mới trước nộp production: kiểm lại giờ mở cửa 10 điểm hàng đầu mỗi điểm đến (trước 08/11) | P4 | `verifiedAt` mới |
+| 9 | Làm mới trước nộp production: kiểm lại giờ mở cửa 10 điểm hàng đầu mỗi điểm đến (trước khi nộp production) | P4 | `verifiedAt` mới |
 
-**5. Lịch:** điểm đến mẫu đầu tiên xong bước 1–8 trước 26/10/2026 (AC-F34.4) — đề xuất **Hà Nội** (khớp kịch bản tài khoản người duyệt Google ở `.scratch/sprint-plan/04-release-plan.md` §9.1), P4 đề xuất, Sang chốt. 5 điểm đến còn lại xong trước 10/11/2026; độ phủ báo cáo hằng ngày trong S2–S3.
+**5. Thứ tự:** điểm đến mẫu đầu tiên xong bước 1–8 trước khi mở closed testing (AC-F34.4) — đề xuất **Hà Nội** (khớp kịch bản tài khoản người duyệt Google ở `.scratch/sprint-plan/04-release-plan.md` §9.1), P4 đề xuất, Sang chốt. 5 điểm đến còn lại xong trước khi nộp xin production; độ phủ báo cáo đều đặn trong nhóm Must còn lại và Hoàn thiện.
 
 **6. Tệp dữ liệu** để ở `afp-backend/data/places/<điểm-đến>.json` (do Backend TL chốt đường dẫn). Chỉ commit trường đội dự án sở hữu hoặc nguồn cho phép lưu; trường bị hạn chế (nếu có) không vào repo.
 
@@ -83,18 +83,18 @@ Chọn **C — kho địa điểm riêng trên Postgres/PostGIS (ADR-E02) là ng
 | Contract | `place-api.md`: danh mục điểm đến (F-GD1-10), trường `source`, `updatedAt`, `isEstimate`, trạng thái thiếu dữ liệu |
 | Data safety | Dữ liệu địa điểm không phải dữ liệu người dùng; nếu lấy đánh giá lúc tạo lịch trình, máy chủ gọi nhà cung cấp bằng mã địa điểm — không gửi dữ liệu người dùng |
 
-- Việc phát sinh: TASK `spike` điều khoản (S0); TASK `spike` dữ liệu mẫu Hà Nội (S0, ngoại lệ có tên WORKFLOW §4); `place-api.md` v0.1; rule 02 backend dòng "Dữ liệu địa điểm".
+- Việc phát sinh: TASK `spike` điều khoản (nhóm Nền); TASK `spike` dữ liệu mẫu Hà Nội (nhóm Nền, ngoại lệ có tên WORKFLOW §4); `place-api.md` v0.1; rule 02 backend dòng "Dữ liệu địa điểm".
 
 ## Câu hỏi mở
 
 - OQ-03 (mở trong tracker): dữ liệu mẫu 1 điểm đến — ADR đề xuất Hà Nội.
 - OQ-04 (mở): nguồn đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến — ADR trả lời bằng cách nguồn hỗn hợp; độ phủ thực tế xác nhận ở bước 5.
-- **Cần OQ mới:** nếu điều khoản chỉ cho dùng đánh giá lúc gọi (không lưu), chủ dự án có chấp nhận lệch một phần SOW §9.1 "chuẩn bị trước, lưu trên máy chủ" cho riêng trường đánh giá không? Hạn 25/10/2026, chủ: P1.
+- **Cần OQ mới:** nếu điều khoản chỉ cho dùng đánh giá lúc gọi (không lưu), chủ dự án có chấp nhận lệch một phần SOW §9.1 "chuẩn bị trước, lưu trên máy chủ" cho riêng trường đánh giá không? Hạn trước khi dựng nguồn dữ liệu, chủ: P1.
 - **Cần OQ mới:** khi chặng thiếu thời gian di chuyển, bộ xếp giờ chừa khoảng đệm bao nhiêu giữa hai hoạt động (khoảng đệm nội bộ, chặng vẫn hiển thị "chưa xác định")? Liên quan BRULE-ATP-33; ảnh hưởng ADR-E03, E05.
 - OQ-12 (mở): thứ tự điểm đến khi thiếu thời gian liên tỉnh — bảng `intercity_leg` là đầu vào.
 
 ## Revisit khi
 
 - Spike điều khoản không tìm được nguồn đánh giá hợp lệ.
-- Báo cáo độ phủ ngày 05/11 cho thấy một điểm đến không đạt AC-F34.1 hoặc thời lượng <80%.
+- Báo cáo độ phủ trước nhóm Hoàn thiện cho thấy một điểm đến không đạt AC-F34.1 hoặc thời lượng <80%.
 - GĐ2/GĐ3 thêm điểm đến hoặc cần dữ liệu thời gian thực (FL-24 thời tiết, FL-26 cộng đồng).

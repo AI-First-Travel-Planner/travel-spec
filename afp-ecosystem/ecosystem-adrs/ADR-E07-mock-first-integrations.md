@@ -7,18 +7,18 @@
 
 ## Context
 
-- Bốn dịch vụ ngoài chưa chọn xong ở 24/10: AI, dữ liệu địa điểm, bản đồ/tuyến, email (INT-01 → 04 "chưa rõ", OQ-01). Nhà cung cấp AI chọn sau spike S1 (ADR-E03); dịch vụ email chọn trước 25/10 (ADR-E06).
-- Luồng AI phải chạy đầu–cuối trên 1 điểm đến trong S1 (PRD-GD1 §13 G3). WORKFLOW §4: "contract đã pin ⇒ app chạy bằng mock, không chờ backend (mock-first)".
+- Bốn dịch vụ ngoài chưa chọn xong khi soạn ADR (24/10): AI, dữ liệu địa điểm, bản đồ/tuyến, email (INT-01 → 04 "chưa rõ", OQ-01). Nhà cung cấp AI chọn sau spike (ADR-E03); dịch vụ email chọn trước khi dựng khung gửi thư (ADR-E06).
+- Luồng AI phải chạy đầu–cuối trên 1 điểm đến trong nhóm Luồng AI (PRD-GD1 §13 G3). WORKFLOW §4: "contract đã pin ⇒ app chạy bằng mock, không chờ backend (mock-first)".
 - Rule 03 backend: chỉ `integrations/` gọi dịch vụ ngoài, mỗi adapter có bản thật + bản mock. `_conventions.md` §1 có mục §5 "Mock — magic value cho môi trường thử".
 - Eval tất định chạy trong CI (rule 07) — cần đầu ra AI tái lập được, không gọi mạng.
-- Closed testing chạy bản prod từ 26/10 (ADR-E10): bản người thử dùng **không được** chạy mock lẫn vào.
+- Closed testing chạy bản prod ngay từ lúc mở (ADR-E10): bản người thử dùng **không được** chạy mock lẫn vào.
 
 ## Options
 
 | Tiêu chí | A. Adapter thật + mock trong Backend, chọn bằng biến môi trường theo từng dịch vụ | B. Chờ có tài khoản rồi tích hợp thẳng | C. Mỗi client tự stub (app giả lập dữ liệu, backend giả lập riêng) |
 |---|---|---|---|
 | Đáp ứng FL/NFR | Đủ; test được luồng phía máy chủ (idempotency, job, lỗi AI) với mock | Đủ khi có tài khoản | App và backend lệch nhau, không test được luồng máy chủ |
-| Kịp lịch S0–S3 | Không chặn ai | Chặn S1 tới khi chọn xong nhà cung cấp | Nhanh lúc đầu, tốn khi ráp |
+| Kịp lịch GĐ1 | Không chặn ai | Chặn nhóm Luồng AI tới khi chọn xong nhà cung cấp | Nhanh lúc đầu, tốn khi ráp |
 | Team đã quen | Mẫu phổ biến | — | — |
 | Rủi ro khoá nhà cung cấp | Thấp — interface trung lập | Cao | Trung bình |
 | Quyền riêng tư / Data safety | Mock không gửi dữ liệu ra ngoài ở dev/CI | — | — |
@@ -44,9 +44,9 @@ Chọn **A**:
 
 ## Consequences
 
-- Tốt: S1 viết `planner` trên mock trong lúc spike chọn nhà cung cấp; App không chờ Backend; QA tái lập được lỗi dịch vụ ngoài (AC-F14.4, F20.2, F32.2, F02.4).
+- Tốt: nhóm Luồng AI viết `planner` trên mock trong lúc spike chọn nhà cung cấp; App không chờ Backend; QA tái lập được lỗi dịch vụ ngoài (AC-F14.4, F20.2, F32.2, F02.4).
 - Phải chấp nhận: phải giữ mock khớp contract — gate ở mục 6.
-- Phải chấp nhận: rủi ro "mock mãi" — dịch vụ nào chưa `real` trên staging vào cuối S1 ghi BLOCKERS của hệ, có chủ.
+- Phải chấp nhận: rủi ro "mock mãi" — dịch vụ nào chưa `real` trên staging vào cuối nhóm Luồng AI ghi BLOCKERS của hệ, có chủ.
 
 | Hệ / mục | Hệ quả |
 |---|---|
