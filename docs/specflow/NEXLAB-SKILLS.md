@@ -15,17 +15,17 @@
 
 ## 2. Phase / cổng SpecFlow → skill
 
-| Phase / cổng (WORKFLOW.md) | Artifact ATP | Skill bắt buộc | Skill hỗ trợ | Ghi chú |
+| Chặng / nấc (WORKFLOW.md §1, §8) | Artifact ATP | Skill bắt buộc | Skill hỗ trợ | Ghi chú |
 |---|---|---|---|---|
-| PH-0/1 · L0 BRD | `Docs-BA/BRD-ai-travel-planner.md` | `gen-brd` (viết hoặc audit-only) | `ba-elicitation-review` | Không soát BRD bằng `audit-spec` |
-| PH-0/1 · L0 Feature List | `Docs-BA/feature-list.md` | — (đã ký; đổi qua CR) | `gen-prd-feature-list` Phase B chỉ để đối chiếu/delta | Không sinh lại từ đầu |
-| PH-2 · ADR-E | `ecosystem-adrs/` | — (không có skill Nexlab) | `research`, agent kiến trúc | |
-| L1 · PRD giai đoạn | `afp-ecosystem/prd/PRD-GDn.md` | Mẫu `prd/PRD-GD-TEMPLATE.md` (chuẩn Nexlab — quyết định 24/10/2026) | `gen-dev-prd` sinh nháp nội dung rồi chuyển vào mẫu | Dùng checkpoint của skill trước khi ký |
-| PH-3 · L2 Design spec | `afp-design/**/pages/*.md` | — (spec do designer/UI agent) | `ba-ui-spec`, `figma:*` | |
-| PH-3 · L2 Design đã export → build | prompt phân rã màn | `design-to-screen-spec` | — | Chỉ khi đã có file design thật |
-| Cổng feature (điều kiện 1–4) | — | `audit-spec` nếu artifact mang schema PRD/FL/DS | — | Xem checklist §5 |
-| L3a/L3b · contract, PRD hệ | `api-contracts/`, `docs/specs/` | `gen-dev-prd` cho PRD hệ (DEV-PRD-1.1) | `ba-sequence-spec` | Contract: theo `_conventions.md`, không dùng skill này |
-| L4 · TASK, test | `TASK-NNN` | — (`/task-write`, `/task-review` của hệ) | — | |
+| ① Chuẩn bị · L1 BRD | `Docs-BA/BRD-ai-travel-planner.md` | `gen-brd` (viết hoặc audit-only) | `ba-elicitation-review` | Không soát BRD bằng `audit-spec` |
+| ① Chuẩn bị · L1 Feature List | `Docs-BA/feature-list.md` | — (đã ký; đổi qua CR) | `gen-prd-feature-list` Phase B chỉ để đối chiếu/delta | Không sinh lại từ đầu |
+| ① Chuẩn bị · ADR-E | `ecosystem-adrs/` | — (không có skill Nexlab) | `research`, agent kiến trúc | |
+| ① Chuẩn bị · L1 PRD cột mốc (PRD-GDn) | `afp-ecosystem/prd/PRD-GDn.md` | Mẫu `prd/PRD-GD-TEMPLATE.md` (chuẩn Nexlab — quyết định 24/10/2026) | `gen-dev-prd` sinh nháp nội dung rồi chuyển vào mẫu | Dùng checkpoint của skill trước khi ký |
+| ① Chuẩn bị · L2 Design spec | `afp-design/**/pages/*.md` | — (spec do designer/UI agent) | `ba-ui-spec`, `figma:*` | |
+| ① Chuẩn bị · L2 Design đã export → build | prompt phân rã màn | `design-to-screen-spec` | — | Chỉ khi đã có file design thật |
+| 🚦 Cổng (3 điều kiện, WORKFLOW §5) | — | `audit-spec` nếu artifact mang schema PRD/FL/DS | — | Xem checklist `ALIGNMENT-PLAN.md` §4 |
+| ② Triển khai · L3 làn A contract / làn B PRD hệ | `api-contracts/`, `docs/specs/` | `gen-dev-prd` cho PRD hệ (DEV-PRD-1.1) | `ba-sequence-spec` | Contract: theo `_conventions.md`, không dùng skill này |
+| ② Triển khai · L4 TASK + test case | `TASK-NNN` | — (`/task-write`, `/task-review` của hệ) | — | |
 
 ## 3. Quy tắc bắt buộc
 

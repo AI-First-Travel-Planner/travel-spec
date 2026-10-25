@@ -1,6 +1,6 @@
 # ai-first-planner — root guard
 
-Repo spec chung của AI Travel Planner (SpecFlow, Ecosystem-mono). Quy trình: `docs/specflow/WORKFLOW.md`.
+Repo spec chung của AI Travel Planner (SpecFlow, Ecosystem-mono, mức Complex). Quy trình: `docs/specflow/WORKFLOW.md` (áp chuẩn `../nexlab-reference/specflow-nexlab-quy-trinh.md`).
 
 - ⚠️ **Thi công code KHÔNG làm ở gốc.** Mở Claude Code tại thư mục hệ: `cd afp-backend && claude` hoặc `cd afp-app && claude` — CLAUDE.md + `.claude/` của hệ tự nạp.
 - Việc hợp lệ ở gốc: hồ sơ `Docs-BA/` (BRD, Feature List, SOW, Master Plan) · `afp-ecosystem/` (PRD giai đoạn, contract, ADR-E, CR, progress) · `afp-design/` · `docs/` · review và phản biện bằng agent trong `.claude/agents/`.
