@@ -1,6 +1,6 @@
 # TEST_PLAN — afp-app · v0.1 (khung) · 23/10/2026
 
-> QA (P4) sở hữu. Smoke chạy trên **máy Android thật** với staging. Test case sinh cùng lúc với task.
+> Mobile TL (Yến Nhi) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR; e2e xuyên hệ do người backend chạy luân phiên (`docs/specflow/ROLES-AND-AGENTS.md` §1). Smoke chạy trên **máy Android thật** với staging. Test case sinh cùng lúc với task.
 
 ## (a) Smoke — đường chính
 

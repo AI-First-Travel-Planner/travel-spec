@@ -27,4 +27,4 @@
 <!-- Contract consume + version pin -->
 
 ## 8. Kế hoạch phát hành
-<!-- Track: internal → closed testing (26/10) → production (nộp 09/11). Chi tiết RELEASE-GOOGLE-PLAY.md -->
+<!-- Track: internal → closed testing → production (nộp sau đủ 14 ngày closed testing). Chi tiết RELEASE-GOOGLE-PLAY.md -->

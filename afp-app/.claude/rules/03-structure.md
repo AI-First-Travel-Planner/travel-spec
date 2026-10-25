@@ -1,7 +1,7 @@
 # Structure Rules — afp-app
 
 > Cây thư mục chi tiết điền sau ADR-E01. Các ranh giới dưới đây không phụ thuộc stack.
-> ⏳ Bảng feature là **đề xuất lúc dựng scaffold (23/10)** — Mobile TL xác nhận khi audit harness S0; sau đó đổi = ADR-AP.
+> ⏳ Bảng feature là **đề xuất lúc dựng scaffold (23/10)** — Mobile TL xác nhận khi audit harness ở nhóm Nền; sau đó đổi = ADR-AP.
 
 ## Feature-first
 
