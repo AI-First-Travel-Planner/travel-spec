@@ -1,6 +1,6 @@
 # TEST_PLAN — afp-backend · v0.1 (khung) · 23/10/2026
 
-> Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, người kia trong cặp review, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
+> Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
 
 ## (a) Smoke — đường chính
