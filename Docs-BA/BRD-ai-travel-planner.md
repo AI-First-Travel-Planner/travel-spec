@@ -4,7 +4,7 @@
 >
 > Thông tin còn thiếu có mã Q-xx, liệt kê ở mục 17.
 >
-> **Trạng thái: Nháp — chờ ký.** Lịch: GĐ1 23/10 → 12/11/2026 · GĐ2 13/11 → 19/11/2026 · GĐ3 20/11 → 26/11/2026. Không khảo sát người dùng cuối (chủ dự án quyết, RISK-ATP-04).
+> **Trạng thái: Nháp — chờ ký.** Cổng nghiệm thu: M1 12/11/2026 · M2 26/11/2026 · M3 10/12/2026. Không khảo sát người dùng cuối (chủ dự án quyết, RISK-ATP-04).
 
 **Mục lục:** [0 Kiểm soát tài liệu](#0--kiểm-soát-tài-liệu) · [1 Tóm tắt](#1--tóm-tắt-điều-hành) · [2 Business Need](#2--business-need) · [3 Hiện trạng](#3--hiện-trạng-as-is) · [4 Mục tiêu](#4--mục-tiêu-nghiệp-vụ) · [5 Phạm vi](#5--phạm-vi) · [6 Business case](#6--business-case-tóm-tắt) · [7 Các bên](#7--các-bên-liên-quan) · [8 Yêu cầu](#8--yêu-cầu) · [9 Quy tắc](#9--quy-tắc-nghiệp-vụ) · [10 Quy trình](#10--quy-trình-chính-to-be-và-tích-hợp) · [11 Gap](#11--gap-as-is--to-be) · [12 Chuyển đổi](#12--tác-động-và-chuyển-đổi) · [13 Giả định](#13--giả-định) · [13b Phụ thuộc chéo](#13b--phụ-thuộc-chéo) · [14 Ràng buộc](#14--ràng-buộc) · [15 Rủi ro](#15--rủi-ro) · [16 Thành công](#16--tiêu-chí-thành-công) · [16b Nghiệm thu](#16b--tiêu-chí-nghiệm-thu) · [17 Câu hỏi treo](#17--vênh-nguồn-và-câu-hỏi-treo) · [18 Thuật ngữ](#18--thuật-ngữ) · [19 Truy vết](#19--truy-vết-2-chiều) · [20 Phê duyệt](#20--phê-duyệt-và-quy-tắc-thay-đổi)
 
@@ -37,11 +37,13 @@
 | 22/10/2026 | v0.5 | Định vị lại thành dự án sản phẩm: mốc là ngày ra mắt N; người ký duy nhất là chủ dự án Sang; khôi phục OBJ-ATP-30 và NFR-ATP-12 (Must, 99,5%/tháng); thêm Q-28 (KPI sau 1 tháng); đồng bộ Feature List v2.0 và Master Plan v1.0 (thêm FL-34 đến 36 vào truy vết); nối SOW v0.1, đóng Q-27 | Claude |
 | 23/10/2026 | v0.6 | Sản phẩm triển khai qua 3 giai đoạn có cổng nghiệm thu (S1-Q1): 22 mã Withdrawn chuyển thành Giai đoạn 2 hoặc 3; thêm cột GĐ; thêm yêu cầu cho mạng xã hội, gợi ý cộng đồng, chuyến đi nhóm (BR-ATP-60, 70, 80; FR-ATP-60 đến 64, 70, 71, 80 đến 83; BRULE-ATP-60 đến 62, 70, 80 đến 83); lịch tính từ ngày bắt đầu, cổng M1 cuối tuần 16 (S1-Q4); mở lại Q-07, Q-08, Q-09, thêm Q-29, Q-30; tách tối ưu mọi điểm dừng thành FL-37 (S2-Q3); thêm 10 tiêu chí nghiệm thu cho Giai đoạn 2, 3 | Claude |
 | 23/10/2026 | v0.7 | Chốt lịch (S3): bắt đầu 23/10/2026; GĐ1 3 tuần (cổng M1 12/11), GĐ2 và GĐ3 mỗi giai đoạn 1 tuần (M2 19/11, M3 26/11); đóng Q-12, Q-29. Mục tiêu số một của GĐ1 là AI tạo được lịch trình: thêm OBJ-ATP-02 và AC-ATP-25. Công khai trên Google Play chuyển sang cổng M2 (TR-ATP-01); độ sẵn sàng đo từ tháng đầu sau khi công khai; cổng không đạt khắc phục trong 3 ngày làm việc; RISK-ATP-06 lên khả năng Cao | Claude |
+| 25/10/2026 | v0.8 (hiệu chỉnh) | Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi hay tiêu chí nghiệm thu. Chờ chủ dự án xác nhận | — |
+| 24/10/2026 | v0.8 (hiệu chỉnh) | Bỏ ngày mức bước và khoảng thời gian; chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi hay tiêu chí nghiệm thu. Chờ chủ dự án xác nhận | — |
 | 24/10/2026 | v0.8 | Đồng bộ quyết định của chủ dự án tại checkpoint PRD-GD1 (23/10/2026): mở lại chuyến đi trên mọi thiết bị khi đăng nhập (BRULE-ATP-09, 36, FR-ATP-34 — OQ-05); FR-ATP-09 "không khôi phục theo yêu cầu" (OQ-11); bản sao lưu và nhật ký xoá trong tối đa 30 ngày (BRULE-ATP-42, đóng Q-25); "phương án hợp lệ" có ≥1 hoạt động có giờ mỗi ngày; thêm BRULE-ATP-43 đến 49 (số điểm đến, chia ngày, khung giờ, công thức chi phí, quy tắc hoà, sửa chuyến đi đã có lịch trình, xoá qua web); cột PRD ở mục 19a ghi mã F-GD1 | Claude |
 
 ## 1 · Tóm tắt điều hành
 
-Người tự lên lịch trình du lịch trong nước phải tra cứu nhiều nguồn riêng lẻ, dễ vượt ngân sách và nhận lịch trình không hợp với mình. AI Travel Planner là ứng dụng Android phát hành trên Google Play, tạo tới 3 phương án lịch trình theo ngày cho chuyến đi một hoặc nhiều điểm đến tại Việt Nam, dựa trên hồ sơ du lịch của từng người và xếp phương án gần ngân sách nhất lên đầu. Người dùng chọn một phương án, sửa bằng tay, xem trên bản đồ và luôn là người quyết định cuối cùng. Mục tiêu: ít nhất 2/3 phương án hiển thị được đánh giá phù hợp, tạo lịch trình dưới 60 giây, phương án đầu tiên luôn gần ngân sách nhất, máy chủ sẵn sàng 99,5% mỗi tháng. Sản phẩm triển khai qua 3 giai đoạn, bắt đầu 23/10/2026: Giai đoạn 1 (3 tuần, cổng M1 12/11/2026) có mục tiêu số một là AI tạo được lịch trình cho chuyến đi trên 6 điểm đến; ứng dụng công khai trên Google Play trước cổng M2 (19/11/2026); Giai đoạn 2 (1 tuần) thêm chatbot, offline, chi tiêu thực tế, nhắc lịch; Giai đoạn 3 (1 tuần, cổng M3 26/11/2026) thêm GPS, thời tiết, mạng xã hội, gợi ý cộng đồng, chuyến đi nhóm.
+Người tự lên lịch trình du lịch trong nước phải tra cứu nhiều nguồn riêng lẻ, dễ vượt ngân sách và nhận lịch trình không hợp với mình. AI Travel Planner là ứng dụng Android phát hành trên Google Play, tạo tới 3 phương án lịch trình theo ngày cho chuyến đi một hoặc nhiều điểm đến tại Việt Nam, dựa trên hồ sơ du lịch của từng người và xếp phương án gần ngân sách nhất lên đầu. Người dùng chọn một phương án, sửa bằng tay, xem trên bản đồ và luôn là người quyết định cuối cùng. Mục tiêu: ít nhất 2/3 phương án hiển thị được đánh giá phù hợp, tạo lịch trình dưới 60 giây, phương án đầu tiên luôn gần ngân sách nhất, máy chủ sẵn sàng 99,5% mỗi tháng. Sản phẩm triển khai qua 3 giai đoạn: Giai đoạn 1 (cổng M1 12/11/2026) có mục tiêu số một là AI tạo được lịch trình cho chuyến đi trên 6 điểm đến; ứng dụng công khai trên Google Play trước cổng M2 (26/11/2026); Giai đoạn 2 (cổng M2) thêm chatbot, offline, chi tiêu thực tế, nhắc lịch; Giai đoạn 3 (cổng M3 10/12/2026) thêm GPS, thời tiết, mạng xã hội, gợi ý cộng đồng, chuyến đi nhóm.
 
 ## 2 · Business Need
 
@@ -79,7 +81,7 @@ Bản đầu không đặt KPI kinh doanh (lượt cài, giữ chân, chuyển �
 
 Phạm vi theo feature-list.md và các quyết định ngày 22/10/2026 và 23/10/2026. Sản phẩm triển khai qua 3 giai đoạn nối tiếp; giai đoạn sau chỉ bắt đầu khi giai đoạn trước đạt cổng nghiệm thu (Chủ dự án xác nhận 23/10/2026, S1-Q1, S1-Q8).
 
-**Giai đoạn 1 — AI tạo được lịch trình, 23/10 → 12/11/2026, cổng M1**
+**Giai đoạn 1 — AI tạo được lịch trình, cổng M1**
 
 - Tài khoản: đăng ký và đăng nhập bằng email, mật khẩu, Google; đăng xuất; xác minh email; đặt lại mật khẩu; xoá tài khoản trong ứng dụng và qua web (FL-01, FL-03).
 - Hồ sơ du lịch tuỳ chọn (FL-02).
@@ -91,13 +93,13 @@ Phạm vi theo feature-list.md và các quyết định ngày 22/10/2026 và 23/
 - Closed testing trên Google Play và nộp xin production, kèm chính sách quyền riêng tư và khai báo an toàn dữ liệu; ứng dụng công khai trước cổng M2.
 - 6 điểm đến lúc ra mắt: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu.
 
-**Giai đoạn 2 — mở rộng trên dữ liệu lịch trình đã có, 13/11 → 19/11/2026, cổng M2**
+**Giai đoạn 2 — mở rộng trên dữ liệu lịch trình đã có, cổng M2**
 
 - Chatbot chỉnh lịch (FL-21); tối ưu theo yêu cầu "gần hơn/rẻ hơn" (FL-19); tối ưu mọi điểm dừng (FL-37).
 - Offline: xem lịch trình đã tải và đồng bộ khi có mạng (FL-22).
 - Ghi nhận chi tiêu thực tế (FL-28); nhắc lịch trình (FL-29).
 
-**Giai đoạn 3 — cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm, 20/11 → 26/11/2026, cổng M3**
+**Giai đoạn 3 — cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm, cổng M3**
 
 - GPS, gợi ý gần, cảnh báo trễ (FL-23); thời tiết và hoạt động thay thế (FL-24).
 - Mạng xã hội: bài đăng, lưu lịch trình cộng đồng, đánh giá địa điểm, tương tác, báo cáo vi phạm (FL-25).
@@ -222,7 +224,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | NFR-ATP-11 | Tạo lịch trình AI xong dưới 60 giây ở phân vị 95% khi nhà cung cấp AI hoạt động bình thường. | NFR | Must | GĐ1 | Đo 100 lần trên môi trường demo, loại lần dịch vụ ngoài báo lỗi; phân vị 95% dưới 60 giây. | FR-ATP-20 | feature-list.md FL-32; requirements.md NFR-07; Chủ dự án xác nhận 22/10/2026 (P2-Q7) | Chốt |
 | NFR-ATP-12 | Hệ thống phía máy chủ sẵn sàng 99,5% mỗi tháng, không tính bảo trì đã thông báo. | NFR | Must | GĐ1 | Báo cáo giám sát từ tháng đầu sau khi công khai trên Google Play cho thấy độ sẵn sàng từ 99,5% trở lên mỗi tháng. | — | feature-list.md FL-32; requirements.md NFR-08; Chủ dự án xác nhận 22/10/2026 (P2-Q5, R1-Q2); Chủ dự án xác nhận 23/10/2026 (S3-Q3) | Chốt |
 | NFR-ATP-20 | Ít nhất 2 trong 3 phương án hiển thị được đánh giá là phù hợp trên bộ kiểm thử đã duyệt. | NFR | Must | GĐ1 | Trung bình trên 20 chuyến đi mẫu đạt từ 2/3 phương án phù hợp trở lên, chấm theo mục 16. | FR-ATP-20 | feature-list.md FL-33; requirements.md NFR-09; Chủ dự án xác nhận 22/10/2026 (P1-Q11, P2-Q6) | Chốt |
-| TR-ATP-01 | Phát hành ứng dụng trên Google Play kênh production: nộp xin production trong GĐ1, công khai trước cổng M2. | TR | Must | GĐ1 | Đã nộp xin production trước cổng M1 (12/11/2026); ứng dụng tìm và cài được công khai trên Google Play trước cổng M2 (19/11/2026). | TR-ATP-06 | Chủ dự án xác nhận 22/10/2026 (K2-Q5, P3-Q1, R1-Q1); Chủ dự án xác nhận 23/10/2026 (S1-Q4, S3-Q1); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
+| TR-ATP-01 | Phát hành ứng dụng trên Google Play kênh production: nộp xin production trong GĐ1, công khai trước cổng M2. | TR | Must | GĐ1 | Đã nộp xin production trước cổng M1 (12/11/2026); ứng dụng tìm và cài được công khai trên Google Play trước cổng M2 (26/11/2026). | TR-ATP-06 | Chủ dự án xác nhận 22/10/2026 (K2-Q5, P3-Q1, R1-Q1); Chủ dự án xác nhận 23/10/2026 (S1-Q4, S3-Q1); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
 | TR-ATP-02 | Chuẩn bị dữ liệu địa điểm cho 6 điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. | TR | Must | GĐ1 | Mỗi điểm đến tạo được ít nhất 1 phương án hợp lệ. | — | Chủ dự án xác nhận 22/10/2026 (K2-Q5, P2-Q4, P3-Q4) | Chốt |
 | TR-ATP-03 | Hướng dẫn người dùng mới ngay lần đầu mở ứng dụng. | TR | Should | GĐ1 | Người dùng mới tạo được chuyến đi đầu tiên mà không cần tài liệu ngoài. | FR-ATP-10 | Chủ dự án xác nhận 22/10/2026 (K2-Q5) | Chốt |
 | TR-ATP-04 | Công bố chính sách quyền riêng tư bằng một đường dẫn công khai. | TR | Must | GĐ1 | Đường dẫn mở được từ trang Google Play và từ trong ứng dụng. | — | Chủ dự án xác nhận 22/10/2026 (P3-Q3); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
@@ -382,16 +384,16 @@ Hai sơ đồ trên là luồng chính của Giai đoạn 1. Luồng của Giai 
 | PRD: chọn nhà cung cấp dịch vụ ngoài | Mục 10; FR-ATP-07, 08, 20 đến 28, 40, 41, 55, 110 | Chưa bắt đầu | Trước khi thiết kế |
 | Xem lại chính sách Google Play lúc nộp | TR-ATP-01, 04, 05, 06; FR-ATP-09, 110 | Đã đối chiếu 22/10/2026 | Trước closed testing |
 | Bộ kiểm thử 20 chuyến đi mẫu | OBJ-ATP-01, 20; NFR-ATP-20 | Chưa có | Trước nghiệm thu |
-| Google Play duyệt production | TR-ATP-01; cổng M2 | Nộp xin 09/11/2026 | Trước 19/11/2026 |
+| Google Play duyệt production | TR-ATP-01; cổng M2 | Nộp xin sau khi đủ 14 ngày closed testing | Trước cổng M2 (26/11/2026) |
 | Cổng M1 đạt | Bắt đầu Giai đoạn 2 | Chưa | 12/11/2026 |
-| Cổng M2 đạt | Bắt đầu Giai đoạn 3 | Chưa | 19/11/2026 |
-| Q-07, Q-08, Q-09, Q-30 | PRD Giai đoạn 3; FR-ATP-50, 64, 70, 81 | Chưa chốt | Trước 20/11/2026 |
+| Cổng M2 đạt | Bắt đầu Giai đoạn 3 | Chưa | 26/11/2026 |
+| Q-07, Q-08, Q-09, Q-30 | PRD Giai đoạn 3; FR-ATP-50, 64, 70, 81 | Chưa chốt | Trước khi viết PRD Giai đoạn 3 |
 
 ## 14 · Ràng buộc
 
 - **Kỹ thuật:** Android; phát hành trên Google Play kênh production; dùng dịch vụ AI có sẵn, không tự huấn luyện mô hình (requirements.md §5); không đồng bộ lịch trình giữa nhiều thiết bị (FL-15).
 - **Nghiệp vụ:** chỉ VND; chỉ điểm đến tại Việt Nam, 6 điểm đến lúc ra mắt; không đặt dịch vụ hay thanh toán trong ứng dụng (FL-30).
-- **Thời gian:** dự án bắt đầu 23/10/2026. Giai đoạn 1 dài 3 tuần (cổng M1 12/11/2026); Giai đoạn 2 và 3 mỗi giai đoạn 1 tuần (cổng M2 19/11, M3 26/11/2026) (Chủ dự án xác nhận 23/10/2026, S3). Closed testing mở 26/10/2026, nộp xin production 09/11/2026; ứng dụng công khai trước cổng M2. Tài khoản nhà phát triển cá nhân tạo sau 13/11/2023 phải chạy closed testing với ít nhất 12 người trong 14 ngày liên tục rồi mới xin production và chờ xét duyệt [N1]; tài khoản tổ chức được miễn. Vì vậy công khai trên Google Play không kịp trước cổng M1 và được chuyển sang cổng M2 (S3-Q1).
+- **Thời gian:** ba cổng nghiệm thu có ngày cố định: M1 12/11/2026, M2 26/11, M3 10/12/2026 (điều chỉnh 25/10/2026); các bước bên trong giai đoạn không gắn ngày. Closed testing mở sớm, nộp xin production ngay khi đủ 14 ngày; ứng dụng công khai trước cổng M2. Tài khoản nhà phát triển cá nhân tạo sau 13/11/2023 phải chạy closed testing với ít nhất 12 người trong 14 ngày liên tục rồi mới xin production và chờ xét duyệt [N1]; tài khoản tổ chức được miễn. Vì vậy công khai trên Google Play không kịp trước cổng M1 và được chuyển sang cổng M2 (S3-Q1).
 - **Ngân sách:** chi phí phát triển và vận hành ngoài phạm vi tài liệu này.
 - **Tổ chức:** chủ dự án Sang giữ vai BA, PM, Business owner, Tech Lead.
 - **Pháp lý:** Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, thông qua 26/6/2025, hiệu lực từ 01/01/2026, áp dụng cho dữ liệu tài khoản và hồ sơ [N3]; nghị định hướng dẫn hiện hành cần đối chiếu (Q-19). Giai đoạn 3 xử lý thêm dữ liệu vị trí và nội dung do người dùng đăng, cần đối chiếu cùng Q-19. Google Play yêu cầu ứng dụng cho tạo tài khoản phải có cách xoá tài khoản trong ứng dụng và qua đường dẫn web, xoá kèm dữ liệu liên quan, và trả lời phần xoá dữ liệu trong khai báo an toàn dữ liệu [N2].
@@ -404,6 +406,7 @@ Hai sơ đồ trên là luồng chính của Giai đoạn 1. Luồng của Giai 
 | N2 | [Play Console Help — Understanding Google Play's app account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111) |
 | N3 | [LSVN — Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15](https://lsvn.vn/tag/luat-bao-ve-du-lieu-ca-nhan-so-912025qh15.html) · [Tài liệu giới thiệu Luật, Đại học Tiền Giang](https://www.tgu.edu.vn/upload/files/Tailieu-gioithieu-LuatBaovedulieucanhan.pdf) |
 | N4 | [VnExpress 01/7/2025 — TP.HCM hợp nhất với Bình Dương, Bà Rịa – Vũng Tàu](https://vnexpress.net/tuong-lai-sieu-do-thi-tp-hcm-4906730.html) (Nghị quyết 202/2025/QH15) |
+
 - **Hợp đồng:** không có.
 
 ## 15 · Rủi ro
@@ -417,9 +420,9 @@ Khả năng và tác động là đánh giá sơ bộ của BA, chờ chủ dự
 | RISK-ATP-03 | Chọn nhà cung cấp muộn làm chậm thiết kế | Phạm vi | Trung | Cao | Chốt ở đầu PRD | Chủ dự án |
 | RISK-ATP-04 | Không khảo sát người dùng cuối nên Business Need và yêu cầu SR có thể sai | Stakeholder chưa đồng thuận | Trung | Trung | Chấp nhận (chủ dự án quyết 22/10/2026); thu phản hồi từ người thử closed testing | Chủ dự án |
 | RISK-ATP-05 | Người dùng từ chối quyền vị trí nền, cảnh báo trễ mất tác dụng (GĐ3) | Chuyển đổi | Trung | Thấp | Xin quyền theo ngữ cảnh; phần còn lại vẫn dùng được (NFR-ATP-02) | Chủ dự án |
-| RISK-ATP-06 | 26 tính năng trong 3 tuần (GĐ1), 6 và 5 tính năng trong 1 tuần (GĐ2, GĐ3), dễ không kịp cổng | Phạm vi | Cao | Cao | Làm luồng AI tạo lịch trình trước, rồi các Must còn lại; chuyển tính năng Could, rồi Should sang giai đoạn sau bằng Change Request (SOW mục 10) | Chủ dự án |
+| RISK-ATP-06 | 26 tính năng ở GĐ1, 6 tính năng ở GĐ2, 5 tính năng ở GĐ3, dễ không kịp cổng | Phạm vi | Cao | Cao | Làm luồng AI tạo lịch trình trước, rồi các Must còn lại; chuyển tính năng Could, rồi Should sang giai đoạn sau bằng Change Request (SOW mục 10) | Chủ dự án |
 | RISK-ATP-07 | Không xoá "ngay" được ở bản sao lưu, nhật ký hoặc dữ liệu do nhà cung cấp nắm | Requirement chưa chốt | Trung | Trung | BRULE-ATP-42; chu kỳ lưu trữ 30 ngày (Q-25 đã đóng 23/10/2026) | Chủ dự án |
-| RISK-ATP-08 | Xét duyệt Google Play kéo dài, không công khai được trước cổng M2 | Chuyển đổi | Trung | Cao | Mở closed testing 26/10/2026 bằng bản khung và cập nhật dần; nộp xin production 09/11/2026; chuẩn bị TR-ATP-04, 05 trong 3 ngày đầu | Chủ dự án |
+| RISK-ATP-08 | Xét duyệt Google Play kéo dài, không công khai được trước cổng M2 | Chuyển đổi | Trung | Cao | Mở closed testing sớm bằng bản khung và cập nhật dần; nộp xin production ngay khi đủ 14 ngày; chuẩn bị TR-ATP-04, 05 ngay từ đầu giai đoạn | Chủ dự án |
 | RISK-ATP-09 | Không đủ 12 người thử tham gia đủ 14 ngày | Chuyển đổi | Trung | Cao | Mời nhiều hơn 12 người; nhắc người thử mở ứng dụng | Chủ dự án |
 | RISK-ATP-10 | Nội dung cộng đồng vi phạm hoặc lộ dữ liệu riêng tư (GĐ3) | Nghiệp vụ | Trung | Cao | Báo cáo và kiểm duyệt (BRULE-ATP-62); chốt tiêu chí vi phạm (Q-08); gợi ý cộng đồng chỉ dùng nội dung công khai (BRULE-ATP-70) | Chủ dự án |
 | RISK-ATP-11 | Hai thành viên sửa cùng lúc làm mất thay đổi của nhau (GĐ3) | Nghiệp vụ | Trung | Trung | Báo xung đột, không ghi đè âm thầm (BRULE-ATP-80); chốt quyền giải quyết xung đột (Q-09) | Chủ dự án |
@@ -431,7 +434,7 @@ Khả năng và tác động là đánh giá sơ bộ của BA, chờ chủ dự
 2. Ít nhất 2/3 phương án hiển thị được đánh giá phù hợp, trung bình trên bộ kiểm thử → OBJ-ATP-01.
 3. 95% lần tạo lịch trình xong dưới 60 giây trong 100 lần đo trên môi trường demo → OBJ-ATP-10.
 4. 100% lần tạo lịch trình trên bộ kiểm thử có phương án đầu tiên đúng quy tắc BRULE-ATP-17 → OBJ-ATP-20.
-5. Ứng dụng công khai trên Google Play trước cổng M2 (19/11/2026) → TR-ATP-01.
+5. Ứng dụng công khai trên Google Play trước cổng M2 (26/11/2026) → TR-ATP-01.
 6. Độ sẵn sàng phía máy chủ đạt 99,5% trong tháng đầu sau khi công khai → OBJ-ATP-30.
 7. Toàn bộ tiêu chí nghiệm thu ở mục 16b của giai đoạn tương ứng đạt; cổng M1, M2, M3 theo SOW mục 5.
 
@@ -489,12 +492,12 @@ Quy tắc ưu tiên đã chốt (22/10/2026): feature-list.md thắng requiremen
 
 > **Thông tin cần bổ sung**
 >
-> - **Q-07** Chu kỳ lấy vị trí nền, thời gian chờ sau chuyến đi trước khi dừng (FR-ATP-50, GĐ3). Hạn: trước 20/11/2026 (PRD Giai đoạn 3).
-> - **Q-08** Tiêu chí nội dung vi phạm và thời hạn quản trị viên xử lý báo cáo (FR-ATP-64, GĐ3). Hạn: trước 20/11/2026 (PRD Giai đoạn 3).
-> - **Q-09** Ai giải quyết xung đột khi sửa nhóm; có lưu lịch sử phiên bản không (FR-ATP-81, GĐ3). Hạn: trước 20/11/2026 (PRD Giai đoạn 3).
-> - **Q-19** Đối chiếu nghị định hướng dẫn hiện hành của Luật 91/2025/QH15 (Luật đã đối chiếu [N3]). Hạn: trước khi nộp xin production (09/11/2026).
+> - **Q-07** Chu kỳ lấy vị trí nền, thời gian chờ sau chuyến đi trước khi dừng (FR-ATP-50, GĐ3). Hạn: trước khi viết PRD Giai đoạn 3.
+> - **Q-08** Tiêu chí nội dung vi phạm và thời hạn quản trị viên xử lý báo cáo (FR-ATP-64, GĐ3). Hạn: trước khi viết PRD Giai đoạn 3.
+> - **Q-09** Ai giải quyết xung đột khi sửa nhóm; có lưu lịch sử phiên bản không (FR-ATP-81, GĐ3). Hạn: trước khi viết PRD Giai đoạn 3.
+> - **Q-19** Đối chiếu nghị định hướng dẫn hiện hành của Luật 91/2025/QH15 (Luật đã đối chiếu [N3]). Hạn: trước khi nộp xin production.
 > - **Q-28** Đặt KPI kinh doanh (lượt cài, giữ chân, tỷ lệ tạo chuyến đi đầu tiên) sau 1 tháng vận hành.
-> - **Q-30** Ngưỡng tương đồng và quy tắc xếp hạng lịch trình cộng đồng (FR-ATP-70, GĐ3). Hạn: trước 20/11/2026 (PRD Giai đoạn 3).
+> - **Q-30** Ngưỡng tương đồng và quy tắc xếp hạng lịch trình cộng đồng (FR-ATP-70, GĐ3). Hạn: trước khi viết PRD Giai đoạn 3.
 
 **Đã đóng ngày 22/10/2026 và 23/10/2026**
 

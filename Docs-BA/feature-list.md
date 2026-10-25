@@ -9,9 +9,9 @@
 - **Feature ID** giữ nguyên từ bản 15/10/2026 (FL-01 đến FL-33). Feature mới bắt đầu từ FL-34. Không đánh lại số.
 - **Mã BRD-ATP** là các yêu cầu và quy tắc trong BRD phục vụ feature này. Chi tiết, tiêu chí nghiệm thu và nguồn nằm ở BRD.
 - **Giai đoạn (GĐ):** sản phẩm triển khai qua 3 giai đoạn nối tiếp. Cả 3 giai đoạn đều thuộc phạm vi cam kết trong SOW.
-  - **GĐ1 (23/10 → 12/11/2026):** bản đầu. Mục tiêu số một: AI tạo được lịch trình cho chuyến đi trên 6 điểm đến. Kết thúc ở cổng M1; ứng dụng công khai trên Google Play trước cổng M2.
-  - **GĐ2 (13/11 → 19/11/2026):** mở rộng trên dữ liệu lịch trình đã có. Kết thúc ở cổng M2.
-  - **GĐ3 (20/11 → 26/11/2026):** cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm. Kết thúc ở cổng M3.
+  - **GĐ1 (cổng M1 12/11/2026):** bản đầu. Mục tiêu số một: AI tạo được lịch trình cho chuyến đi trên 6 điểm đến. Kết thúc ở cổng M1; ứng dụng công khai trên Google Play trước cổng M2.
+  - **GĐ2 (cổng M2 26/11/2026):** mở rộng trên dữ liệu lịch trình đã có. Kết thúc ở cổng M2.
+  - **GĐ3 (cổng M3 10/12/2026):** cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm. Kết thúc ở cổng M3.
   - Giai đoạn sau chỉ bắt đầu khi giai đoạn trước đạt cổng.
 - **Trạng thái phạm vi:** Trong phạm vi (GĐ1, GĐ2 hoặc GĐ3) / Ngoài phạm vi.
 - **MoSCoW** là thứ tự ưu tiên trong từng giai đoạn. Khi trễ, feature ưu tiên thấp được chuyển sang giai đoạn sau bằng Change Request. GĐ1 theo quyết định ngày 22/10/2026; GĐ2, GĐ3 theo mức ưu tiên ở requirements.md (High → Must, Medium → Should, Low → Could).
@@ -71,7 +71,7 @@
 | FL-31 | M13 | Bảo mật và quyền riêng tư | Người dùng | Mật khẩu không lưu dạng đọc được; bí mật trên thiết bị được bảo vệ; dữ liệu ngoài được gắn nhãn ước tính. | NFR-ATP-01, 03, 05 | Trong phạm vi | Must | GĐ1 | Luật 91/2025/QH15 (Q-19) | — |
 | FL-32 | M13 | Hiệu năng và độ sẵn sàng | Người dùng | Thao tác thông thường p95 < 2 giây; tạo lịch trình p95 < 60 giây; máy chủ sẵn sàng 99,5% mỗi tháng sau khi công khai trên Google Play. | NFR-ATP-10, 11, 12; OBJ-ATP-10, 30 | Trong phạm vi | Must | GĐ1 | Môi trường đo; giám sát vận hành | Đo 100 lần, loại lần dịch vụ ngoài báo lỗi |
 | FL-33 | M13 | Đánh giá chất lượng phương án | Chủ dự án, 2 người đánh giá | Ít nhất 2/3 phương án hiển thị phù hợp, trên bộ 20 chuyến đi mẫu. | NFR-ATP-20; OBJ-ATP-01, 20 | Trong phạm vi | Must | GĐ1 | FL-35 (dữ liệu 6 điểm đến) | Bộ kiểm thử ở BRD mục 16 |
-| FL-34 | M12 | Phát hành Google Play | Chủ dự án | Closed testing ≥ 12 người trong 14 ngày; xin production; chính sách quyền riêng tư; khai báo an toàn dữ liệu. | TR-ATP-01, 04, 05, 06 | Trong phạm vi | Must | GĐ1 | Tài khoản nhà phát triển cá nhân; FL-03 | Mở closed testing 26/10/2026; nộp xin production 09/11/2026; công khai trước cổng M2 (19/11/2026) |
+| FL-34 | M12 | Phát hành Google Play | Chủ dự án | Closed testing ≥ 12 người trong 14 ngày; xin production; chính sách quyền riêng tư; khai báo an toàn dữ liệu. | TR-ATP-01, 04, 05, 06 | Trong phạm vi | Must | GĐ1 | Tài khoản nhà phát triển cá nhân; FL-03 | Mở closed testing sớm; nộp xin production ngay khi đủ 14 ngày; công khai trước cổng M2 (26/11/2026) |
 | FL-35 | M12 | Dữ liệu 6 điểm đến | Hệ thống | Dữ liệu địa điểm cho Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. | TR-ATP-02; BRULE-ATP-08 | Trong phạm vi | Must | GĐ1 | Nguồn dữ liệu địa điểm (chọn ở PRD) | Mỗi điểm đến tạo được ít nhất 1 phương án hợp lệ |
 | FL-36 | M12 | Hướng dẫn người dùng mới | Người dùng mới | Hướng dẫn ngay lần đầu mở ứng dụng. | TR-ATP-03 | Trong phạm vi | Should | GĐ1 | FL-04 | — |
 | FL-37 | M5 | Tối ưu mọi điểm dừng | Người dùng có lịch trình | Sắp lại thứ tự mọi điểm dừng để giảm thời gian hoặc chi phí; nêu ước tính trước/sau cho mục tiêu đã chọn. | FR-ATP-42 | Trong phạm vi | Should | GĐ2 | FL-18; dịch vụ tuyến đường | Tách từ FL-18 ngày 23/10/2026; AI đề xuất |
@@ -105,15 +105,21 @@
 
 | Mã | Nội dung | Ảnh hưởng |
 |---|---|---|
-| Q-07 | Chu kỳ lấy vị trí nền — trước 20/11/2026 | FL-23 |
-| Q-08 | Tiêu chí nội dung vi phạm, thời hạn xử lý — trước 20/11/2026 | FL-25 |
-| Q-09 | Quyền giải quyết xung đột, lịch sử phiên bản — trước 20/11/2026 | FL-27 |
-| Q-30 | Ngưỡng tương đồng, quy tắc xếp hạng — trước 20/11/2026 | FL-26 |
+| Q-07 | Chu kỳ lấy vị trí nền — trước khi viết PRD GĐ3 | FL-23 |
+| Q-08 | Tiêu chí nội dung vi phạm, thời hạn xử lý — trước khi viết PRD GĐ3 | FL-25 |
+| Q-09 | Quyền giải quyết xung đột, lịch sử phiên bản — trước khi viết PRD GĐ3 | FL-27 |
+| Q-30 | Ngưỡng tương đồng, quy tắc xếp hạng — trước khi viết PRD GĐ3 | FL-26 |
 | Q-19 | Nghị định hướng dẫn của Luật 91/2025/QH15 | FL-31, FL-23, FL-25 |
 | Q-25 | Chu kỳ xoá bản sao lưu — chọn ở PRD | FL-03 |
 | PRD | Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email, thông báo đẩy, thời tiết, lưu trữ ảnh | FL-01, 07 đến 14, 17, 24, 25, 29, 35 |
 
 ## 7. Lịch sử thay đổi
+
+**v2.2 hiệu chỉnh (25/10/2026)**
+- Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi hay mức ưu tiên. Chờ chủ dự án xác nhận.
+
+**v2.2 hiệu chỉnh (24/10/2026)**
+- Bỏ ngày mức bước và khoảng thời gian; chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi hay mức ưu tiên. Chờ chủ dự án xác nhận.
 
 **v2.2 (23/10/2026)**
 - Chốt lịch: bắt đầu 23/10/2026; GĐ1 3 tuần, GĐ2 và GĐ3 mỗi giai đoạn 1 tuần. Đóng Q-12, Q-29.

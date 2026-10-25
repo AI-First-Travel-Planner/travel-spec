@@ -1,12 +1,12 @@
 # Solution Direction & Master Plan — AI Travel Planner
 
-**Phiên bản:** v1.2 — 23/10/2026 · **Chủ dự án:** Sang
+**Phiên bản:** v1.2 — 23/10/2026 (hiệu chỉnh 24/10/2026: bỏ ngày mức bước, giữ ngày ba cổng; 25/10/2026: đổi ngày cổng M2 thành 26/11, M3 thành 10/12/2026) · **Chủ dự án:** Sang
 **Căn cứ:** [BRD v0.7](./BRD-ai-travel-planner.md) · [Feature List v2.2](./feature-list.md)
-**Phạm vi tài liệu:** định hướng giải pháp, cấu trúc module, phân kỳ, mốc theo tuần và phụ thuộc. Không chọn công nghệ hay nhà cung cấp; việc này thuộc PRD và Technical Spec.
+**Phạm vi tài liệu:** định hướng giải pháp, cấu trúc module, phân kỳ, cổng nghiệm thu và phụ thuộc. Không chọn công nghệ hay nhà cung cấp; việc này thuộc PRD và Technical Spec.
 
 ## 1. Định hướng giải pháp
 
-AI Travel Planner là ứng dụng Android giúp du khách lập lịch trình trong nước. Người dùng nhập điểm đến, ngày đi, ngày về và ngân sách. Hệ thống tạo tối đa 3 phương án theo ngày và xếp phương án gần ngân sách nhất lên đầu. Sản phẩm triển khai qua 3 giai đoạn từ 23/10 tới 26/11/2026, mỗi giai đoạn kết thúc bằng một cổng nghiệm thu. Mục tiêu số một của Giai đoạn 1 là AI tạo được lịch trình.
+AI Travel Planner là ứng dụng Android giúp du khách lập lịch trình trong nước. Người dùng nhập điểm đến, ngày đi, ngày về và ngân sách. Hệ thống tạo tối đa 3 phương án theo ngày và xếp phương án gần ngân sách nhất lên đầu. Sản phẩm triển khai qua 3 giai đoạn, cổng cuối ngày 10/12/2026, mỗi giai đoạn kết thúc bằng một cổng nghiệm thu. Mục tiêu số một của Giai đoạn 1 là AI tạo được lịch trình.
 
 **Nguyên tắc giải pháp**
 
@@ -75,29 +75,29 @@ flowchart LR
 
 ## 4. Phân kỳ
 
-Dự án bắt đầu thứ Sáu 23/10/2026. Giai đoạn sau chỉ bắt đầu khi giai đoạn trước đạt cổng.
+Giai đoạn sau chỉ bắt đầu khi giai đoạn trước đạt cổng. Chỉ ngày của ba cổng M1, M2, M3 được ghi; các bước bên trong giai đoạn không gắn ngày.
 
-| Giai đoạn | Thời gian | Số feature | Cổng |
-|---|---|---|---|
-| GĐ1 | 23/10 → 12/11/2026 (3 tuần) | 26 | M1: 12/11/2026 |
-| GĐ2 | 13/11 → 19/11/2026 (1 tuần) | 6 | M2: 19/11/2026 |
-| GĐ3 | 20/11 → 26/11/2026 (1 tuần) | 5 | M3: 26/11/2026 |
+| Giai đoạn | Số feature | Cổng |
+|---|---|---|
+| GĐ1 | 26 | M1: 12/11/2026 |
+| GĐ2 | 6 | M2: 26/11/2026 |
+| GĐ3 | 5 | M3: 10/12/2026 |
 
 ### Giai đoạn 1 — AI tạo được lịch trình, cổng M1 ngày 12/11/2026
 
 **Mục tiêu số một: AI tạo được lịch trình** cho chuyến đi thật trên 6 điểm đến (OBJ-ATP-02). Mọi bước của GĐ1 ưu tiên luồng tạo chuyến đi → AI tạo phương án → chọn và lưu, trước các phần khác.
 
-| Bước | Ngày | Nội dung | Đầu ra | Điều kiện chuyển |
-|---|---|---|---|---|
-| G1 Đặc tả gọn | 23/10 → 25/10 | Chọn nhà cung cấp; PRD và Technical Spec GĐ1; tài khoản Google Play; chính sách quyền riêng tư; bản khung (đăng nhập, tạo chuyến đi) | PRD, Technical Spec được duyệt; bản khung chạy được | Nhà cung cấp đã chọn |
-| G2 Mở closed testing | 26/10 | Ít nhất 12 người thử, kéo dài liên tục tới 09/11; cập nhật bản dần trong thời gian này | Closed testing đang chạy | Đủ 12 người thử |
-| G3 Xây dựng Must | 26/10 → 05/11 | Làm trước luồng AI tạo lịch trình (FL-04 đến 07, 13, 14, 15) trên dữ liệu mẫu 1 điểm đến; sau đó các Must còn lại. Design Spec làm song song theo từng màn hình | Luồng đầu–cuối: tạo chuyến đi → AI tạo 3 phương án → lưu → sửa → bản đồ | Tiêu chí nghiệm thu BRD 16b của Must đạt trên môi trường thử |
-| G4 Hoàn thiện | 06/11 → 10/11 | Should, Could; dữ liệu 6 điểm đến; bộ kiểm thử 20 chuyến; đo hiệu năng; 09/11 nộp xin production | Kết quả bộ kiểm thử, kết quả đo p95; đơn xin production | OBJ-ATP-02, 01, 10, 20 đạt |
-| G5 Nghiệm thu | 11/11 → 12/11 | UAT 26 feature; tài liệu vận hành | Biên bản UAT | Đạt cổng M1 |
+| Bước | Nội dung | Đầu ra | Điều kiện chuyển |
+|---|---|---|---|
+| G1 Đặc tả gọn | Chọn nhà cung cấp; PRD và Technical Spec GĐ1; tài khoản Google Play; chính sách quyền riêng tư; bản khung (đăng nhập, tạo chuyến đi) | PRD, Technical Spec được duyệt; bản khung chạy được | Nhà cung cấp đã chọn |
+| G2 Mở closed testing | Ít nhất 12 người thử, kéo dài liên tục cho tới khi nộp xin production; cập nhật bản dần trong thời gian này | Closed testing đang chạy | Đủ 12 người thử |
+| G3 Xây dựng Must | Làm trước luồng AI tạo lịch trình (FL-04 đến 07, 13, 14, 15) trên dữ liệu mẫu 1 điểm đến; sau đó các Must còn lại. Design Spec làm song song theo từng màn hình | Luồng đầu–cuối: tạo chuyến đi → AI tạo 3 phương án → lưu → sửa → bản đồ | Tiêu chí nghiệm thu BRD 16b của Must đạt trên môi trường thử |
+| G4 Hoàn thiện | Should, Could; dữ liệu 6 điểm đến; bộ kiểm thử 20 chuyến; đo hiệu năng; nộp xin production | Kết quả bộ kiểm thử, kết quả đo p95; đơn xin production | OBJ-ATP-02, 01, 10, 20 đạt |
+| G5 Nghiệm thu | UAT 26 feature; tài liệu vận hành | Biên bản UAT | Đạt cổng M1 |
 
-Ứng dụng được công khai trên Google Play sau khi Google duyệt đơn xin production, trước cổng M2 (19/11/2026).
+Ứng dụng được công khai trên Google Play sau khi Google duyệt đơn xin production, trước cổng M2 (26/11/2026).
 
-### Giai đoạn 2 — mở rộng trên dữ liệu lịch trình đã có, cổng M2 ngày 19/11/2026
+### Giai đoạn 2 — mở rộng trên dữ liệu lịch trình đã có, cổng M2 ngày 26/11/2026
 
 6 feature, dùng lại dữ liệu lịch trình của GĐ1 và không cần quyền thiết bị mới ngoài thông báo:
 
@@ -108,11 +108,11 @@ Dự án bắt đầu thứ Sáu 23/10/2026. Giai đoạn sau chỉ bắt đầu
 | FL-22 Offline | Dùng lại lịch trình đã lưu (FL-15) |
 | FL-28 Chi tiêu thực tế, FL-29 Nhắc lịch | Gắn với chuyến đi đang diễn ra; dùng ngân sách và lịch trình đã có |
 
-### Giai đoạn 3 — cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm, cổng M3 ngày 26/11/2026
+### Giai đoạn 3 — cần quyền vị trí, dữ liệu cộng đồng hoặc phân quyền nhóm, cổng M3 ngày 10/12/2026
 
 5 feature:
 
-| Feature | Lý do xếp vào GĐ3 | Cần chốt trước 20/11/2026 |
+| Feature | Lý do xếp vào GĐ3 | Cần chốt trước khi viết PRD GĐ3 |
 |---|---|---|
 | FL-23 GPS, FL-24 Thời tiết | Cần quyền vị trí nền và chính sách quyền riêng tư vị trí | Q-07 |
 | FL-25 Mạng xã hội | Cần kiểm duyệt nội dung và lưu trữ ảnh | Q-08 |
@@ -125,7 +125,7 @@ Dự án bắt đầu thứ Sáu 23/10/2026. Giai đoạn sau chỉ bắt đầu
 
 ```mermaid
 flowchart TD
-  NCC[Chọn nhà cung cấp 23-25/10] --> DATA[Dữ liệu 6 điểm đến FL-35]
+  NCC[Chọn nhà cung cấp] --> DATA[Dữ liệu 6 điểm đến FL-35]
   NCC --> AI[AI tạo lịch trình FL-07]
   DATA --> AI
   DATA --> HOURS[Giờ mở cửa, thời lượng FL-14]
@@ -136,25 +136,25 @@ flowchart TD
   SAVE --> EDIT[Sửa tay FL-16]
   AI --> MAP[Bản đồ FL-17]
   AUTH --> DEL[Xoá tài khoản FL-03]
-  CT[Closed testing 26/10-09/11] --> GP[Xin production 09/11]
+  CT[Closed testing] --> GP[Xin production]
   QA[Bộ kiểm thử FL-33] --> M1
   AI --> M1{Cổng M1 12/11}
   M1 --> GD2[GĐ2: chatbot, offline, chi tiêu, nhắc lịch]
   GP --> M2
-  GD2 --> M2{Cổng M2 19/11}
+  GD2 --> M2{Cổng M2 26/11}
   M2 --> GD3[GĐ3: GPS, thời tiết, cộng đồng, nhóm]
-  GD3 --> M3{Cổng M3 26/11}
+  GD3 --> M3{Cổng M3 10/12}
 ```
 
-| Phụ thuộc | Chặn | Hạn |
+| Phụ thuộc | Chặn | Phải xong trước |
 |---|---|---|
-| Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email | G3 | 25/10/2026 |
-| Tài khoản Google Play và 12 người thử | Mở closed testing | 26/10/2026 |
-| Dữ liệu mẫu 1 điểm đến | Luồng AI tạo lịch trình | 26/10/2026 |
-| Nguồn dữ liệu đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến | FL-07, 13, 14, 33 | 10/11/2026 |
-| Google duyệt đơn xin production | Công khai trên Google Play; cổng M2 | Trước 19/11/2026 |
-| Nghị định hướng dẫn Luật 91/2025/QH15 | FL-31, chính sách quyền riêng tư; FL-23, 25 | Trước 09/11/2026 (Q-19) |
-| Q-07, Q-08, Q-09, Q-30 | PRD GĐ3 | Trước 20/11/2026 |
+| Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email | G3 | Bước G3 |
+| Tài khoản Google Play và 12 người thử | Mở closed testing | Mở closed testing |
+| Dữ liệu mẫu 1 điểm đến | Luồng AI tạo lịch trình | Luồng AI tạo lịch trình |
+| Nguồn dữ liệu đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến | FL-07, 13, 14, 33 | Nộp xin production |
+| Google duyệt đơn xin production | Công khai trên Google Play; cổng M2 | Cổng M2 (26/11/2026) |
+| Nghị định hướng dẫn Luật 91/2025/QH15 | FL-31, chính sách quyền riêng tư; FL-23, 25 | Nộp xin production (Q-19) |
+| Q-07, Q-08, Q-09, Q-30 | PRD GĐ3 | Viết PRD GĐ3 |
 
 ## 6. Rủi ro chính
 
@@ -162,10 +162,10 @@ Chi tiết ở BRD mục 15.
 
 | Rủi ro | Ảnh hưởng tới Master Plan | Giảm thiểu |
 |---|---|---|
-| RISK-ATP-06 26 feature trong 3 tuần, 6 và 5 feature trong 1 tuần | Cổng M1, M2, M3 | Làm luồng AI tạo lịch trình trước; chuyển Could, rồi Should sang giai đoạn sau bằng Change Request |
+| RISK-ATP-06 26 feature ở GĐ1, 6 feature ở GĐ2, 5 feature ở GĐ3 | Cổng M1, M2, M3 | Làm luồng AI tạo lịch trình trước; chuyển Could, rồi Should sang giai đoạn sau bằng Change Request |
 | RISK-ATP-02 Dữ liệu ngoài thiếu hoặc sai | G3, G4 | Chọn nguồn dữ liệu trong G1, thử trước với 1 điểm đến |
-| RISK-ATP-03 Chọn nhà cung cấp muộn | G3 | Chốt trước 25/10/2026 |
-| RISK-ATP-08, 09 Google duyệt chậm, thiếu người thử | Cổng M2 | Mở closed testing 26/10; mời nhiều hơn 12 người; nộp xin production 09/11 |
+| RISK-ATP-03 Chọn nhà cung cấp muộn | G3 | Chốt trước bước G3 |
+| RISK-ATP-08, 09 Google duyệt chậm, thiếu người thử | Cổng M2 | Mở closed testing sớm; mời nhiều hơn 12 người; nộp xin production ngay khi đủ 14 ngày |
 | RISK-ATP-01 Chất lượng gợi ý không đạt 2/3 | G4 | Chạy bộ kiểm thử ngay khi luồng AI tạo lịch trình chạy được |
 | RISK-ATP-12 Cổng không đạt, kéo lùi giai đoạn sau | GĐ2, GĐ3 | Khắc phục trong 3 ngày làm việc; giai đoạn sau dời tương ứng |
 

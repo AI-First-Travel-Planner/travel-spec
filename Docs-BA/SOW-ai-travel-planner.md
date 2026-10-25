@@ -4,9 +4,9 @@
 >
 > Đây là bản Phạm vi công việc (Statement of Work, viết tắt SOW) của AI Travel Planner. Tài liệu giữ phần phạm vi tính năng, phân bổ giai đoạn, cơ sở nghiệm thu, giả định tích hợp và rủi ro. Chi phí phát triển và vận hành nằm ngoài phạm vi tài liệu này.
 >
-> Phạm vi tính năng lấy từ [Feature List v2.2](./feature-list.md). Yêu cầu chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu từng yêu cầu nằm ở [BRD v0.8](./BRD-ai-travel-planner.md). Mốc theo tuần nằm ở [Master Plan v1.2](./master-plan.md).
+> Phạm vi tính năng lấy từ [Feature List v2.2](./feature-list.md). Yêu cầu chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu từng yêu cầu nằm ở [BRD v0.8](./BRD-ai-travel-planner.md). Mốc theo cổng nằm ở [Master Plan v1.2](./master-plan.md).
 
-> **Trạng thái: Nháp v0.4 — 24/10/2026 — chờ ký.** Lịch: GĐ1 23/10 → 12/11/2026 · GĐ2 13/11 → 19/11/2026 · GĐ3 20/11 → 26/11/2026. Mục tiêu số một của Giai đoạn 1: **AI tạo được lịch trình**.
+> **Trạng thái: Nháp v0.4 — 24/10/2026 — chờ ký.** Cổng nghiệm thu: M1 12/11/2026 · M2 26/11/2026 · M3 10/12/2026. Mục tiêu số một của Giai đoạn 1: **AI tạo được lịch trình**.
 
 # Danh mục thuật ngữ
 
@@ -74,19 +74,19 @@ Phạm vi được tổ chức theo bốn trụ cột.
 
 ---
 
-Dự án bắt đầu 23/10/2026 và triển khai theo ba giai đoạn nối tiếp, mỗi giai đoạn khép lại bằng một cổng nghiệm thu. Một trụ cột có thể có tính năng ở nhiều giai đoạn. Mốc chi tiết theo ngày của Giai đoạn 1 nằm ở Master Plan mục 4.
+Dự án triển khai theo ba giai đoạn nối tiếp, mỗi giai đoạn khép lại bằng một cổng nghiệm thu có ngày cố định. Một trụ cột có thể có tính năng ở nhiều giai đoạn. Các bước bên trong giai đoạn không gắn ngày; thứ tự và điều kiện chuyển nằm ở Master Plan mục 4.
 
-| **Giai đoạn** | **Thời gian** | **Số tính năng** | **Cổng** |
-| --- | --- | --- | --- |
-| GĐ1 | 23/10 → 12/11/2026 (3 tuần) | 26 | M1: 12/11/2026 |
-| GĐ2 | 13/11 → 19/11/2026 (1 tuần) | 6 | M2: 19/11/2026 |
-| GĐ3 | 20/11 → 26/11/2026 (1 tuần) | 5 | M3: 26/11/2026 |
+| **Giai đoạn** | **Số tính năng** | **Cổng** |
+| --- | --- | --- |
+| GĐ1 | 26 | M1: 12/11/2026 |
+| GĐ2 | 6 | M2: 26/11/2026 |
+| GĐ3 | 5 | M3: 10/12/2026 |
 
-**Giai đoạn 1 — AI tạo được lịch trình (26 tính năng, cổng M1 ngày 12/11/2026).** Mục tiêu số một: AI tạo được lịch trình theo ngày cho chuyến đi thật trên 6 điểm đến. Luồng này được làm trước: tạo chuyến đi → AI tạo tối đa 3 phương án → chọn và lưu; sau đó là sửa tay, bản đồ và các tính năng còn lại. Closed testing trên Google Play mở ngày 26/10/2026 và nộp xin production ngày 09/11/2026. Đây là giai đoạn nặng nhất vì dựng toàn bộ nền của sản phẩm.
+**Giai đoạn 1 — AI tạo được lịch trình (26 tính năng, cổng M1 ngày 12/11/2026).** Mục tiêu số một: AI tạo được lịch trình theo ngày cho chuyến đi thật trên 6 điểm đến. Luồng này được làm trước: tạo chuyến đi → AI tạo tối đa 3 phương án → chọn và lưu; sau đó là sửa tay, bản đồ và các tính năng còn lại. Closed testing trên Google Play mở sớm nhất có thể và nộp xin production ngay khi đủ 14 ngày. Đây là giai đoạn nặng nhất vì dựng toàn bộ nền của sản phẩm.
 
-**Giai đoạn 2 — Mở rộng trên dữ liệu lịch trình đã có (6 tính năng, cổng M2 ngày 19/11/2026).** Ứng dụng công khai trên Google Play trước cổng này. Chatbot chỉnh lịch, tối ưu theo yêu cầu, tối ưu mọi điểm dừng, offline, chi tiêu thực tế, nhắc lịch. Các tính năng này dùng lại tài khoản, chuyến đi và lịch trình của Giai đoạn 1 và không cần quyền thiết bị mới ngoài thông báo.
+**Giai đoạn 2 — Mở rộng trên dữ liệu lịch trình đã có (6 tính năng, cổng M2 ngày 26/11/2026).** Ứng dụng công khai trên Google Play trước cổng này. Chatbot chỉnh lịch, tối ưu theo yêu cầu, tối ưu mọi điểm dừng, offline, chi tiêu thực tế, nhắc lịch. Các tính năng này dùng lại tài khoản, chuyến đi và lịch trình của Giai đoạn 1 và không cần quyền thiết bị mới ngoài thông báo.
 
-**Giai đoạn 3 — Theo hoàn cảnh và cộng đồng (5 tính năng, cổng M3 ngày 26/11/2026).** GPS, gợi ý gần và cảnh báo trễ; thời tiết; mạng xã hội; gợi ý từ lịch trình cộng đồng; chuyến đi nhóm. Các tính năng này cần quyền vị trí nền, kiểm duyệt nội dung hoặc phân quyền nhóm.
+**Giai đoạn 3 — Theo hoàn cảnh và cộng đồng (5 tính năng, cổng M3 ngày 10/12/2026).** GPS, gợi ý gần và cảnh báo trễ; thời tiết; mạng xã hội; gợi ý từ lịch trình cộng đồng; chuyến đi nhóm. Các tính năng này cần quyền vị trí nền, kiểm duyệt nội dung hoặc phân quyền nhóm.
 
 Dữ liệu tài khoản, chuyến đi và lịch trình được thiết kế từ Giai đoạn 1 để Giai đoạn 2 và 3 dùng lại; nếu không, phải sửa dữ liệu Giai đoạn 1 trước khi làm giai đoạn sau (BRD mục 13).
 
@@ -102,7 +102,7 @@ Mỗi tính năng dưới đây ghi rõ ba điều: ai là người dùng, ngư�
 > - Không đề xuất nào tự thay đổi lịch trình. Người dùng chọn phương án, chọn áp dụng gợi ý, và luôn sửa tay được (BRULE-ATP-01).
 > - Hệ thống không đoán khi thiếu dữ liệu: ghi "chưa xác định", "chưa gồm", "ước tính chưa đủ" hoặc đưa vào "gợi ý chưa xếp giờ".
 
-## 4.1 Giai đoạn 1 — 23/10 → 12/11/2026
+## 4.1 Giai đoạn 1 — cổng M1
 
 ### 4.1.1 Ứng dụng AI Travel Planner — Luồng cốt lõi của du khách
 
@@ -147,12 +147,12 @@ Các dịch vụ bên thứ ba (AI, bản đồ và tuyến đường, gửi ema
 
 | **Tính năng** | **Người dùng** | **Mô tả và chi tiết** | **Kết quả** |
 | --- | --- | --- | --- |
-| **Phát hành trên Google Play** `SOW-50` | Chủ dự án | Đưa ứng dụng lên Google Play kênh production.<br>• Closed testing với ít nhất 12 người thử trong 14 ngày liên tục.<br>• Chính sách quyền riêng tư công khai, mở được từ Google Play và trong ứng dụng.<br>• Khai báo an toàn dữ liệu đúng với dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, cách xoá.<br>• Mở closed testing 26/10/2026; nộp xin production 09/11/2026.<br>• Công khai sau khi Google duyệt, trước cổng M2 (19/11/2026). | Ứng dụng công khai, ai cũng tìm và cài được. |
+| **Phát hành trên Google Play** `SOW-50` | Chủ dự án | Đưa ứng dụng lên Google Play kênh production.<br>• Closed testing với ít nhất 12 người thử trong 14 ngày liên tục.<br>• Chính sách quyền riêng tư công khai, mở được từ Google Play và trong ứng dụng.<br>• Khai báo an toàn dữ liệu đúng với dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, cách xoá.<br>• Mở closed testing sớm; nộp xin production ngay khi đủ 14 ngày.<br>• Công khai sau khi Google duyệt, trước cổng M2 (26/11/2026). | Ứng dụng công khai, ai cũng tìm và cài được. |
 | **Bảo mật và quyền riêng tư** `SOW-60` | Người dùng | Bảo vệ dữ liệu tài khoản và dữ liệu trên thiết bị.<br>• Mật khẩu không lưu hay ghi nhật ký ở dạng đọc được.<br>• Thông tin đăng nhập và dữ liệu nhạy cảm không nằm ở vùng lưu trữ dùng chung khi chưa được bảo vệ.<br>• Số liệu từ nguồn ngoài được gắn nhãn nguồn hoặc ước tính. | Dữ liệu người dùng an toàn; con số luôn rõ nguồn. |
 | **Hiệu năng và độ sẵn sàng** `SOW-61` | Người dùng | Phản hồi nhanh và chạy ổn định.<br>• Thao tác thông thường p95 < 2 giây, không tính xử lý AI và dịch vụ ngoài.<br>• Tạo lịch trình AI p95 < 60 giây khi nhà cung cấp AI bình thường.<br>• Máy chủ sẵn sàng 99,5% mỗi tháng, không tính bảo trì đã báo. | Không phải chờ lâu; dùng được khi cần. |
 | **Đánh giá chất lượng phương án** `SOW-62` | Chủ dự án, 2 người đánh giá | Chấm chất lượng phương án trên bộ kiểm thử.<br>• 20 chuyến đi mẫu, rải trên 6 điểm đến và nhiều mức ngân sách.<br>• 3 người chấm, lấy kết quả theo đa số.<br>• "Phù hợp" là đúng số ngày lịch, không vi phạm giờ mở cửa đã biết, khớp ít nhất 1 sở thích. | Biết chắc chất lượng gợi ý trước khi ra mắt. |
 
-## 4.2 Giai đoạn 2 — 13/11 → 19/11/2026
+## 4.2 Giai đoạn 2 — cổng M2
 
 ### 4.2.1 Ứng dụng AI Travel Planner — Trong chuyến đi
 
@@ -170,7 +170,7 @@ Các dịch vụ bên thứ ba (AI, bản đồ và tuyến đường, gửi ema
 | **Tối ưu theo yêu cầu** `SOW-33` `AI đề xuất` | Người dùng có lịch trình | Điều chỉnh theo yêu cầu "gần hơn" hoặc "rẻ hơn".<br>• Kết quả nêu mục tiêu đã áp dụng và các thay đổi.<br>• "Rẻ hơn" giảm tổng chi phí nhưng giữ nguyên ngày đi và sở thích chính.<br>• Không cải thiện được thì báo rõ. | Có lịch trình hợp ý hơn chỉ bằng một yêu cầu. |
 | **Tối ưu mọi điểm dừng** `SOW-43` `AI đề xuất` | Người dùng có lịch trình | Sắp lại thứ tự mọi điểm dừng để giảm thời gian hoặc chi phí di chuyển.<br>• Nêu thứ tự mới và ước tính trước/sau cho mục tiêu đã chọn.<br>• Không khẳng định giảm cả hai mục tiêu nếu dữ liệu chỉ chứng minh một. | Ít thời gian trên đường hơn. |
 
-## 4.3 Giai đoạn 3 — 20/11 → 26/11/2026
+## 4.3 Giai đoạn 3 — cổng M3
 
 ### 4.3.1 Ứng dụng AI Travel Planner — Cộng đồng và nhóm
 
@@ -209,8 +209,8 @@ Mỗi giai đoạn kết thúc bằng một cổng nghiệm thu. Sản phẩm b�
 | **Cổng** | **Giai đoạn** | **Thời điểm** | **Tiêu chí đạt** |
 | --- | --- | --- | --- |
 | **M1** | Cuối GĐ1 | 12/11/2026 | **AI tạo được lịch trình: 100% chuyến đi mẫu nhận được ít nhất 1 phương án (OBJ-ATP-02).** 26/26 tính năng GĐ1 qua UAT; OBJ-ATP-01, 10, 20 đạt; NFR-ATP-10, 11 đạt; closed testing đủ 12 người và đã nộp xin production. |
-| **M2** | Cuối GĐ2 | 19/11/2026 | 6/6 tính năng GĐ2 qua UAT; ứng dụng công khai trên Google Play production, gồm các tính năng GĐ2. |
-| **M3** | Cuối GĐ3 | 26/11/2026 | 5/5 tính năng GĐ3 qua UAT; bản cập nhật lên Google Play production; chính sách quyền riêng tư cập nhật cho dữ liệu vị trí và nội dung cộng đồng; 37/37 tính năng hoàn tất. |
+| **M2** | Cuối GĐ2 | 26/11/2026 | 6/6 tính năng GĐ2 qua UAT; ứng dụng công khai trên Google Play production, gồm các tính năng GĐ2. |
+| **M3** | Cuối GĐ3 | 10/12/2026 | 5/5 tính năng GĐ3 qua UAT; bản cập nhật lên Google Play production; chính sách quyền riêng tư cập nhật cho dữ liệu vị trí và nội dung cộng đồng; 37/37 tính năng hoàn tất. |
 
 ## 5.2 Tiêu chí nghiệm thu chi tiết theo giai đoạn
 
@@ -236,16 +236,16 @@ Khi một cổng không đạt, chủ dự án khắc phục trong vòng 3 ngày
 
 Phạm vi trong tài liệu này dựa trên các giả định và điều kiện dưới đây. Khi một điều kiện không đáp ứng đúng hạn, lịch của phần liên quan được điều chỉnh qua Change Request (Mục 10).
 
-- Có tài khoản nhà phát triển Google Play cá nhân trước ngày mở closed testing (26/10/2026).
-- Nhà cung cấp AI, bản đồ và tuyến đường, dữ liệu địa điểm, gửi email được chọn trước 25/10/2026; thông báo đẩy chọn trước Giai đoạn 2; thời tiết và lưu trữ ảnh chọn trước Giai đoạn 3.
+- Có tài khoản nhà phát triển Google Play cá nhân trước khi mở closed testing.
+- Nhà cung cấp AI, bản đồ và tuyến đường, dữ liệu địa điểm, gửi email được chọn trước khi dựng tích hợp thật; thông báo đẩy chọn trước Giai đoạn 2; thời tiết và lưu trữ ảnh chọn trước Giai đoạn 3.
 - Có tài khoản và quyền dùng các dịch vụ bên thứ ba ở Mục 9 theo lộ trình từng giai đoạn.
-- Có nguồn dữ liệu đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến; dữ liệu mẫu 1 điểm đến có trước 26/10/2026, đủ 6 điểm đến trước 10/11/2026.
-- Mời đủ ít nhất 12 người thử closed testing trước 26/10/2026, và 2 người đánh giá cho bộ kiểm thử chất lượng.
+- Có nguồn dữ liệu đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến; dữ liệu mẫu 1 điểm đến có trước khi mở closed testing, đủ 6 điểm đến trước khi nộp xin production.
+- Mời đủ ít nhất 12 người thử closed testing trước khi mở closed testing, và 2 người đánh giá cho bộ kiểm thử chất lượng.
 - Chính sách Google Play đối chiếu ngày 22/10/2026 không đổi tới lúc nộp; xem lại trước mỗi lần phát hành.
 - Tài khoản, chuyến đi và lịch trình của Giai đoạn 1 là nền cho Giai đoạn 2, 3.
 - Có quản trị viên nội dung được chỉ định trước khi Giai đoạn 3 phát hành mạng xã hội.
-- Q-07, Q-08, Q-09, Q-30 chốt trước 20/11/2026 (PRD Giai đoạn 3); Q-19 chốt trước khi nộp xin production (09/11/2026).
-- Google duyệt đơn xin production trước 19/11/2026; nếu chậm hơn, tiêu chí công khai của cổng M2 dời theo Change Request.
+- Q-07, Q-08, Q-09, Q-30 chốt trước khi viết PRD Giai đoạn 3; Q-19 chốt trước khi nộp xin production.
+- Google duyệt đơn xin production trước 26/11/2026; nếu chậm hơn, tiêu chí công khai của cổng M2 dời theo Change Request.
 - Giai đoạn 2 chỉ khởi động sau khi Giai đoạn 1 đạt M1; Giai đoạn 3 chỉ khởi động sau khi Giai đoạn 2 đạt M2.
 
 # 7. Rủi ro và biện pháp giảm thiểu
@@ -256,12 +256,12 @@ Khả năng và tác động là đánh giá sơ bộ; chi tiết ở BRD mục 
 
 | **Mã** | **Rủi ro** | **Khả năng** | **Tác động** | **Biện pháp giảm thiểu** |
 | --- | --- | --- | --- | --- |
-| **RISK-ATP-02** | Dữ liệu ngoài thiếu hoặc sai (giờ mở cửa, thời lượng, giá) làm lịch trình không dùng được | Cao | Cao | Chọn nguồn dữ liệu trước 25/10/2026, thử trước với 1 điểm đến; cảnh báo, "gợi ý chưa xếp giờ", "ước tính chưa đủ" thay vì đoán. |
-| **RISK-ATP-06** | 26 tính năng trong 3 tuần (GĐ1), 6 và 5 tính năng trong 1 tuần (GĐ2, GĐ3), dễ không kịp cổng | Cao | Cao | Làm luồng AI tạo lịch trình trước, rồi các Must còn lại; chuyển Could, rồi Should sang giai đoạn sau bằng Change Request (Mục 10). |
-| **RISK-ATP-08** | Google duyệt đơn xin production chậm, không công khai được trước cổng M2 | Trung | Cao | Mở closed testing 26/10/2026 bằng bản khung và cập nhật dần; nộp xin production 09/11/2026; chuẩn bị chính sách quyền riêng tư và khai báo an toàn dữ liệu trong 3 ngày đầu. |
+| **RISK-ATP-02** | Dữ liệu ngoài thiếu hoặc sai (giờ mở cửa, thời lượng, giá) làm lịch trình không dùng được | Cao | Cao | Chọn nguồn dữ liệu sớm, thử trước với 1 điểm đến; cảnh báo, "gợi ý chưa xếp giờ", "ước tính chưa đủ" thay vì đoán. |
+| **RISK-ATP-06** | 26 tính năng ở GĐ1, 6 tính năng ở GĐ2, 5 tính năng ở GĐ3, dễ không kịp cổng | Cao | Cao | Làm luồng AI tạo lịch trình trước, rồi các Must còn lại; chuyển Could, rồi Should sang giai đoạn sau bằng Change Request (Mục 10). |
+| **RISK-ATP-08** | Google duyệt đơn xin production chậm, không công khai được trước cổng M2 | Trung | Cao | Mở closed testing sớm bằng bản khung và cập nhật dần; nộp xin production ngay khi đủ 14 ngày; chuẩn bị chính sách quyền riêng tư và khai báo an toàn dữ liệu ngay từ đầu giai đoạn. |
 | **RISK-ATP-09** | Không đủ 12 người thử tham gia đủ 14 ngày | Trung | Cao | Mời nhiều hơn 12 người; nhắc người thử mở ứng dụng. |
 | **RISK-ATP-01** | Chất lượng gợi ý không đạt 2/3 | Trung | Cao | Chạy bộ kiểm thử ngay khi luồng AI tạo lịch trình chạy được. |
-| **RISK-ATP-03** | Chọn nhà cung cấp muộn làm chậm thiết kế | Trung | Cao | Chốt trước 25/10/2026. |
+| **RISK-ATP-03** | Chọn nhà cung cấp muộn làm chậm thiết kế | Trung | Cao | Chốt trước khi dựng tích hợp thật. |
 | **RISK-ATP-12** | Giai đoạn trước không đạt cổng, kéo lùi giai đoạn sau | Trung | Cao | Khắc phục trong 3 ngày làm việc (Mục 5.3); giai đoạn sau dời tương ứng. |
 | **RISK-ATP-10** | Nội dung cộng đồng vi phạm hoặc lộ dữ liệu riêng tư (GĐ3) | Trung | Cao | Báo cáo và kiểm duyệt; chốt tiêu chí vi phạm (Q-08); gợi ý cộng đồng chỉ dùng nội dung công khai. |
 | **RISK-ATP-11** | Thành viên nhóm sửa cùng lúc làm mất thay đổi (GĐ3) | Trung | Trung | Báo xung đột, không ghi đè âm thầm; chốt quyền giải quyết xung đột (Q-09). |
@@ -316,9 +316,9 @@ Các phần sau đây nằm ngoài phạm vi của tài liệu này, trừ khi �
 
 > **Ba điểm cần lưu ý**
 >
-> Thứ nhất, phụ thuộc nặng nhất ở Giai đoạn 1 là **dữ liệu địa điểm** của 6 điểm đến, nhất là giờ mở cửa, thời lượng và giá. Phải chốt nguồn dữ liệu trước 25/10/2026 và thử với 1 điểm đến trước.
+> Thứ nhất, phụ thuộc nặng nhất ở Giai đoạn 1 là **dữ liệu địa điểm** của 6 điểm đến, nhất là giờ mở cửa, thời lượng và giá. Phải chốt nguồn dữ liệu sớm và thử với 1 điểm đến trước.
 >
-> Thứ hai, **Google Play** có bước closed testing cố định 14 ngày liên tục, không rút ngắn được. Vì vậy closed testing mở ngay 26/10/2026, và việc công khai trên Google Play được đặt ở cổng M2 thay vì M1.
+> Thứ hai, **Google Play** có bước closed testing cố định 14 ngày liên tục, không rút ngắn được. Vì vậy closed testing mở ngay khi có bản khung, và việc công khai trên Google Play được đặt ở cổng M2 thay vì M1.
 >
 > Thứ ba, **AI và bản đồ** là hai dịch vụ dùng ở cả ba giai đoạn. Đề xuất không khoá cứng vào một nhà cung cấp; chốt cách làm ở Technical Spec.
 
@@ -336,11 +336,11 @@ Các phần sau đây nằm ngoài phạm vi của tài liệu này, trừ khi �
 
 | **Mã** | **Nội dung** | **Hạn** |
 | --- | --- | --- |
-| Q-19 | Nghị định hướng dẫn của Luật 91/2025/QH15 | Trước khi nộp xin production (09/11/2026) |
-| Q-07 | Chu kỳ lấy vị trí nền, thời gian chờ sau chuyến đi | Trước 20/11/2026 |
-| Q-08 | Tiêu chí nội dung vi phạm, thời hạn xử lý báo cáo | Trước 20/11/2026 |
-| Q-09 | Quyền giải quyết xung đột khi sửa nhóm, lịch sử phiên bản | Trước 20/11/2026 |
-| Q-30 | Ngưỡng tương đồng và quy tắc xếp hạng lịch trình cộng đồng | Trước 20/11/2026 |
+| Q-19 | Nghị định hướng dẫn của Luật 91/2025/QH15 | Trước khi nộp xin production |
+| Q-07 | Chu kỳ lấy vị trí nền, thời gian chờ sau chuyến đi | Trước khi viết PRD GĐ3 |
+| Q-08 | Tiêu chí nội dung vi phạm, thời hạn xử lý báo cáo | Trước khi viết PRD GĐ3 |
+| Q-09 | Quyền giải quyết xung đột khi sửa nhóm, lịch sử phiên bản | Trước khi viết PRD GĐ3 |
+| Q-30 | Ngưỡng tương đồng và quy tắc xếp hạng lịch trình cộng đồng | Trước khi viết PRD GĐ3 |
 
 # 12. Phụ lục — Truy vết
 
@@ -402,5 +402,7 @@ Tổng: 37 tính năng — GĐ1: 26 · GĐ2: 6 · GĐ3: 5. Mã SOW-01 đến 62 
 | --- | --- | --- |
 | 22/10/2026 | v0.1 | Khởi tạo, chỉ cam kết bản đầu (26 tính năng) |
 | 23/10/2026 | v0.2 | Viết lại theo mẫu SOW 3 giai đoạn: thuật ngữ, phạm vi theo trụ cột, nhãn AI đề xuất, ba cổng M1, M2, M3, phụ lục dịch vụ bên thứ ba; thêm 11 tính năng GĐ2, GĐ3; lịch tính từ ngày bắt đầu |
+| 25/10/2026 | v0.4 (hiệu chỉnh) | Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi, tiêu chí cổng hay cơ chế §5.3. Chờ chủ dự án xác nhận |
+| 24/10/2026 | v0.4 (hiệu chỉnh) | Bỏ ngày mức bước và khoảng thời gian ("3 tuần", "1 tuần", ngày bắt đầu, 26/10, 09/11, 25/10…); chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi, tiêu chí cổng hay cơ chế §5.3. Chờ chủ dự án xác nhận |
 | 24/10/2026 | v0.4 | Làm rõ câu chữ theo quyết định của chủ dự án tại checkpoint PRD-GD1 (23/10/2026), không đổi phạm vi: SOW-30 mở lại trên mọi thiết bị khi đăng nhập, không đồng bộ offline/thời gian thực (OQ-05); SOW-03 bản sao lưu xoá trong tối đa 30 ngày, đóng Q-25; Mục 8 làm rõ câu đồng bộ; tham chiếu BRD v0.8 |
 | 23/10/2026 | v0.3 | Chốt lịch: bắt đầu 23/10/2026; GĐ1 3 tuần (M1 12/11), GĐ2 và GĐ3 mỗi giai đoạn 1 tuần (M2 19/11, M3 26/11). Mục tiêu số một của GĐ1 là AI tạo được lịch trình (OBJ-ATP-02, tiêu chí đầu tiên của cổng M1). Công khai trên Google Play chuyển sang cổng M2; độ sẵn sàng không còn là tiêu chí cổng; khắc phục cổng không đạt trong 3 ngày làm việc |
