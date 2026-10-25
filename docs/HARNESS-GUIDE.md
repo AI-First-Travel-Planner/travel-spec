@@ -1,4 +1,6 @@
 # HARNESS GUIDE — Bộ khung Agent Harness: đọc gì, audit gì, raise thế nào
+
+> **Áp cho ATP (25/10/2026):** bản gốc viết cho HIU. Đọc `hiu-ecosystem/` = `afp-ecosystem/`; "anh Ánh" = chủ dự án Sang; hệ AI (agent-hub) = `afp-backend` (rule `07-ai-project.md`); Flutter/Python = lệnh của stack hệ mình ở `02-tech-stack.md`. Hạn audit: **trước khi mở cổng nhóm Luồng AI** (không dùng hạn 09/07–11/07). Nộp kết quả vào `afp-ecosystem/progress/harness-audit-{backend,app}.md`.
 · v1.0 · 08/07/2026 · cho toàn bộ TL + dev trước khi init Claude Code
 
 > Yêu cầu từ anh Ánh: **không cần đọc từng TASK hay PRD** — nhưng PHẢI đọc, hiểu và **audit kỹ bộ khung harness** trong `.claude/` của hệ mình trước khi để Claude Code chạy. Harness là tầng điều khiển agent: nó quyết định Claude Code được làm gì, bị chặn gì, nhớ gì, và ai kiểm tra nó. Harness sai = agent chạy sai có kỷ luật.

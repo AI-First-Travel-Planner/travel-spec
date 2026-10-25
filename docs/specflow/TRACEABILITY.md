@@ -59,14 +59,14 @@ Chiều ngược kiểm bằng `/spec-check` (code → spec) và `/task-review` 
 
 ## 4. Git
 
-**Branch** — `{hệ}/{loại}/{mô tả}`; `{hệ}` ∈ `app · backend · ecosystem · design`; `{loại}` ∈ `spec · feat · fix · design · chore · esc`.
+**Branch** — `{hệ}/{loại}/{mô tả}`; `{hệ}` ∈ `app · backend · ecosystem · design`; `{loại}` ∈ `spec · feat · fix · design · chore · esc`. Đổi contract/PRD chạm hệ khác: `cascade/{hệ provider}/{mô tả}`. Không dùng dạng ngược `spec/{hệ}/…` (chuẩn Nexlab 25/10).
 
 | Việc | Ví dụ |
 |---|---|
 | Spec task | `backend/spec/task-014-ai-generate` |
 | Thi công | `app/feat/task-021-trip-form` |
 | Sửa bug | `app/fix/bug-007-budget-format` |
-| Đổi contract (cascade) | `ecosystem/spec/casc-e-004-itinerary-v0.3` |
+| Đổi contract (cascade) | `cascade/backend/casc-e-004-itinerary-v0.3` — PR nhãn `cascade` |
 | Design | `design/app-trip-create` |
 | Việc nền | `chore/<slug>` |
 

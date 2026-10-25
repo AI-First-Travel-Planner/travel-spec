@@ -1,0 +1,6 @@
+# Hook, script và checksum phải giữ LF — CRLF làm bash hook lỗi và `sha256sum -c` báo FAILED (WORKFLOW §14, chuẩn Nexlab §10–11)
+*.sh      text eol=lf
+*.sha256  text eol=lf
+*.zip     binary
+*.pdf     binary
+*.docx    binary
