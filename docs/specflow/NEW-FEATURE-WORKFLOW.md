@@ -138,7 +138,7 @@ chỉ nhận banner.
 |---|---|
 | **PM** | Nhận yêu cầu, lập phiếu CR, giữ nhịp 30–60 phút, trình phương án A/B/C, nói thẳng tension timeline |
 | **BA** | Vận hành Generator M3, chịu trách nhiệm nội dung delta spec, xử lý lỗi loại B, giữ OPEN-QUESTIONS |
-| **TL** | Thẩm định tác động, duyệt stack/thư viện mới (luật cứng số 5), merge = hiệu lực |
+| **TL** | Thẩm định tác động, duyệt stack/thư viện mới (luật cứng số 5); Sang duyệt và merge PR — merge = hiệu lực |
 | **Design** | Màn ngoài FR → không vẽ tiếp vào scope, đưa về phiếu CR |
 | **Dev** | Chỉ implement TASK có trong repo sau merge; thấy spec sai → Lối B, không tự sửa |
 | **QA** | Bám TEST_PLAN delta; khách đòi cắt kiểm thử để kịp hạn → cắt phạm vi qua CR thì được, cắt chốt chất lượng thì không |

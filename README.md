@@ -30,14 +30,14 @@ travel-spec/
    cd afp-backend && claude      # hoặc: cd afp-app && claude
    /task-write TASK-001
    ```
-4. Push branch `{hệ}/{loại}/{mô tả}` → mở PR tiêu đề `(hệ) …` → TL review → merge.
+4. Push branch `{hệ}/{loại}/{mô tả}` → mở PR tiêu đề `(hệ) …` → Sang duyệt → merge.
 
 Ở **gốc repo** chỉ làm việc hồ sơ: BRD, PRD, contract, ADR, CR, design spec, review và phản biện bằng agent trong `.claude/agents/`. Thi công code chỉ làm ở thư mục hệ.
 
 ## Quy tắc
 
 - **Không push thẳng `main`.** Mọi thay đổi đi qua PR; tiêu đề bắt đầu bằng `(backend)`, `(app)`, `(ecosystem)`, `(design)` hoặc `(ba)`.
-- **Chỉ đụng thư mục mình sở hữu** (xem `CODEOWNERS`). Sửa thư mục hệ khác ⇒ PR riêng, TL hệ đó duyệt.
+- **Chỉ đụng thư mục mình sở hữu** (xem `CODEOWNERS`). Sửa thư mục hệ khác ⇒ PR riêng (Sang duyệt).
 - **`afp-ecosystem/api-contracts/` là governance zone**: đổi contract ⇒ bump version + changelog + `CASC-E`; hệ bị ảnh hưởng ACK trong 24 giờ, thay đổi breaking thì ACK trước khi merge.
 - **Phiếu task đã ship thì đóng băng**: muốn đổi, tạo phiếu mới kèm banner con trỏ (`docs/specflow/NEW-FEATURE-WORKFLOW.md` §2.1).
 - Commit theo 9 tiền tố (`docs/specflow/TRACEABILITY.md` §4). Spec đổi = commit `spec(...)` riêng, không trộn với code.

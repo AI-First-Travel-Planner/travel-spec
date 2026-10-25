@@ -2,7 +2,7 @@
 
 > Trả lời 3 câu: **bắt đầu từ đâu**, **đi qua những bước nào**, **khi có thay đổi thì vào lại từ chỗ nào**.
 > **Chuẩn gốc:** [`nexlab-reference/specflow-nexlab-quy-trinh.md`](../../../nexlab-reference/specflow-nexlab-quy-trinh.md) (SpecFlow Nexlab, bản 25/10/2026, mẫu `hiu-specs`). File này là **bản áp cho ATP**: giữ nguyên luật của chuẩn, chỉ đổi tên thư mục/hệ và ghi rõ chỗ ATP làm khác (§14). Mâu thuẫn ⇒ chuẩn gốc thắng, trừ điểm đã có dòng trong `afp-ecosystem/progress/DECISIONS.md`.
-> v2.1 · 25/10/2026 · thay v2.0 (cùng ngày): coverage, module critical, chạy song song, nối repo code, hạn tính ngược từ M1, đo nhịp — DECISIONS 25/10 · Chủ dự án: Sang
+> v2.1 · 25/10/2026 · thay v2.0 (cùng ngày): coverage, module critical, chạy song song, nối repo code, hạn tính ngược từ M1, đo nhịp, người duyệt PR là Sang — DECISIONS 25/10 · Chủ dự án: Sang
 
 > **Nguyên tắc gốc:** *«Hồ sơ đổi trước — mã đổi sau — và mọi thứ để lại vết.»*
 > **Câu duy nhất cần nhớ:** *«Thảo luận thì tự do — thực thi thì qua lệnh.»*
@@ -154,7 +154,7 @@ flowchart LR
     I --> V{"reviewer subagent<br/>9 mục"}
     V -->|"REQUEST CHANGES"| I
     V -->|"APPROVE"| F["/finish-task<br/>DoD có bằng chứng"]
-    F --> PR["PR (tiền tố hệ) → TL merge"]
+    F --> PR["PR (tiền tố hệ) → Sang duyệt, merge"]
 ```
 
 | Bước | Lệnh | Cổng không được bỏ |
@@ -162,7 +162,7 @@ flowchart LR
 | Viết phiếu | `/task-write` | AC dạng EARS · ngân sách ≤8h (chuẩn cho phép ≤16h — ATP giữ chặt hơn) · ≤24 file · ≤6 FR-T · ≤3 endpoint · ≤2 màn; vượt ⇒ tách chain |
 | Duyệt phiếu | `/task-review` | Verdict `PASS`; `BLOCKED` chặn thi công |
 | Thi công | `/implement-task` | `test(TASK-NNN)` trước `feat(TASK-NNN)`; chỉ đụng file §12 của phiếu |
-| Kiểm độc lập | agent `reviewer` | Không tự review code của mình; PR chạm module critical (`ROLES-AND-AGENTS.md` §2) cần thêm TL hệ kia đọc diff |
+| Kiểm độc lập | agent `reviewer` | Không tự review code của mình; người duyệt mọi PR là Sang; PR chạm module critical (`ROLES-AND-AGENTS.md` §2) Sang đọc toàn bộ diff |
 | Đóng | `/finish-task` | Test · build · coverage (≥70% toàn hệ, ≥85% logic lõi — rule 02 của hệ) · journal · commit prefix — mỗi mục có bằng chứng |
 | Sửa lỗi | `/fix-bug` | Phân loại A/B/C **trước** khi sửa |
 | Sửa nhỏ | `/tweak` | Không chạm nghiệp vụ, schema, API, auth |
@@ -229,7 +229,7 @@ ATP: 37 tính năng (40 feature chi tiết GĐ1), 4 người + agent, 2 hệ + d
 
 ## 11. Repo, code và git
 
-- **Chỉ đụng thư mục hệ mình** (`CODEOWNERS`). Sửa thư mục hệ khác ⇒ PR riêng, TL hệ đó duyệt.
+- **Chỉ đụng thư mục hệ mình** (`CODEOWNERS`). Sửa thư mục hệ khác ⇒ PR riêng (Sang duyệt).
 - **`afp-ecosystem/` là governance zone:** đổi `api-contracts/` = PR riêng nhãn `cascade`, bump version + changelog + `CASC-E`; hệ bị ảnh hưởng ACK ≤24h, breaking ⇒ ACK **trước** merge.
 - **Không push thẳng `main`.** Merge = spec có hiệu lực.
 - Branch, commit, PR, cấp mã: [`TRACEABILITY.md`](./TRACEABILITY.md) §2, §4. Tóm tắt: branch `{hệ}/{loại}/{slug}` · commit `spec(TASK-NNN): …` riêng, không trộn code · tiêu đề PR mở đầu `(hệ)`, tiền tố chỉ ở tiêu đề PR · thân PR theo `.github/pull_request_template.md` của từng repo.
@@ -245,7 +245,7 @@ ATP: 37 tính năng (40 feature chi tiết GĐ1), 4 người + agent, 2 hệ + d
 |---|---|
 | **PM** | Nhận yêu cầu, lập phiếu CR, giữ nhịp 30–60', trình phương án A/B/C, nói thẳng tension timeline |
 | **BA** | Vận hành Generator M3, chịu trách nhiệm nội dung delta spec, xử lý lỗi loại B, giữ `OPEN-QUESTIONS-TRACKER.md` |
-| **TL** | Thẩm định tác động, duyệt stack/thư viện mới, merge = hiệu lực |
+| **TL** | Thẩm định tác động, duyệt stack/thư viện mới; Sang duyệt và merge PR — merge = hiệu lực |
 | **Design** | Màn ngoài FR → không vẽ tiếp vào scope, đưa về phiếu CR |
 | **Dev** | Chỉ implement TASK có trong repo sau merge; thấy spec sai → Lối B, không tự sửa |
 | **QA** | Bám TEST_PLAN delta; cắt phạm vi qua CR thì được, cắt chốt chất lượng thì không |

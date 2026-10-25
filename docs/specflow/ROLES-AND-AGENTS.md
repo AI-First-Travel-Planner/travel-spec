@@ -1,7 +1,7 @@
 # Vai trò, người đối trọng và agent AI — ATP
 
 > Team 4 người + agent AI: 2 người app (Sang · Yến Nhi), 2 người backend (Thanh Bình · Bích Là). Một người giữ nhiều vai là bình thường; điều bắt buộc là **mỗi điểm quyết có người đối trọng**.
-> v1.3 · 25/10/2026 · thay v1.2 (cùng ngày): thêm điểm quyết merge PR chạm module critical (DECISIONS 25/10). v1.2 chia lại theo năng lực thật của từng người — chờ Sang xác nhận. Handle GitHub ở `CODEOWNERS`.
+> v1.4 · 25/10/2026 · thay v1.3 (cùng ngày): người duyệt mọi PR ở 3 repo là Sang (DECISIONS 25/10). v1.3 thêm điểm quyết merge PR chạm module critical. v1.2 chia lại theo năng lực thật của từng người — chờ Sang xác nhận. Handle GitHub ở `CODEOWNERS`.
 
 ## 1. Phân vai
 
@@ -18,7 +18,7 @@
 
 **QA — không có người QA riêng.**
 
-- Trong hệ: người viết tự test; testcase sinh bằng skill `bmad-agent-qa` từ TEST_PLAN; PR do người kia trong cặp review (Thanh Bình ↔ Bích Là, Yến Nhi ↔ Sang) cùng agent `reviewer` của hệ.
+- Trong hệ: người viết tự test; testcase sinh bằng skill `bmad-agent-qa` từ TEST_PLAN; PR do Sang duyệt cùng agent `reviewer` của hệ.
 - E2E xuyên hệ (app gọi backend thật): người backend chạy trên app, luân phiên Thanh Bình / Bích Là.
 - Nghiệm thu cổng M1–M3: Sang quyết, dựa trên báo cáo e2e của người backend và kết quả bộ 20 chuyến.
 
@@ -30,9 +30,9 @@
 | Design spec lớp nghiệp vụ | Sang | Yến Nhi |
 | Chọn stack, nhà cung cấp (ADR-E) | Sang + TL hệ bị chạm | TL hệ kia + agent `Backend Architect` / `AI Engineer` / `Mobile App Builder` |
 | Đổi API contract | Thanh Bình | Yến Nhi (consumer) ACK ≤24h · Bích Là review phần contract AI |
-| Duyệt `/task-review` | TL hệ | Không phải người viết task — dùng agent `reviewer` hoặc TL hệ kia |
-| Merge PR code | TL hệ | Người kia trong cặp review + agent `reviewer` verdict APPROVE. PR của Sang do Yến Nhi merge |
-| Merge PR chạm module critical | TL hệ | Như dòng trên + **TL hệ kia** đọc diff (Thanh Bình ↔ Yến Nhi) |
+| Duyệt `/task-review` | Sang | Verdict của skill `/task-review` (read-only); task do Sang viết ⇒ ⚖️ kiêm vai |
+| Duyệt và merge PR (cả 3 repo) | Sang | Agent `reviewer` verdict APPROVE, bắt buộc. PR do Sang mở ⇒ ⚖️ kiêm vai + dán kết luận agent phản biện |
+| Merge PR chạm module critical | Sang | Như dòng trên; Sang đọc toàn bộ diff, không lướt |
 | Phiếu CR | Sang | TL hệ bị chạm |
 | Nộp Google Play production | Yến Nhi | Sang duyệt checklist |
 | Nghiệm thu cổng M1/M2/M3 | Sang | Báo cáo e2e của người backend + kết quả bộ 20 chuyến (Bích Là) |
