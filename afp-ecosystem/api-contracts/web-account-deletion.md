@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [web]
@@ -18,7 +18,7 @@ consumers: [web]
 - Người dùng: Chủ tài khoản qua web (CTK) — không mở ứng dụng, **không đăng nhập**.
 - Luồng (OQ-10, DECISIONS 23/10/2026): nhập email ⇒ hệ thống gửi mã xác minh tới email đó ⇒ nhập mã đúng ⇒ yêu cầu được ghi nhận ⇒ đội vận hành (Sang hoặc Bichla) xử lý **thủ công**, hoàn tất trong **tối đa 7 ngày**, báo kết quả qua email. Áp cho cả tài khoản Google (AC-F09.3).
 - Kết quả xoá giống F-GD1-08 (`account-api.md` §2.9 bước 1–5): không đăng nhập được, không còn dữ liệu (AC-F09.1).
-- **Ngoài contract:** trang HTML (URL công khai, khai ở Google Play — AC-F09.2; nội dung "dữ liệu xoá ngay, dữ liệu xoá theo chu kỳ" — AC-F09.4) và công cụ nội bộ để đội vận hành xử lý yêu cầu (`/internal/**` hoặc lệnh vận hành — Backend tự quyết, không có consumer ngoài Backend).
+- **Ngoài contract:** trang HTML (URL công khai, khai ở Google Play — AC-F09.2; nội dung "dữ liệu đang dùng bị xoá trong tối đa 7 ngày sau xác minh; bản sao lưu và nhật ký xoá trong tối đa 30 ngày kể từ lúc xoá" — AC-F09.4, PRD-GD1 v2.2) và công cụ nội bộ để đội vận hành xử lý yêu cầu (`/internal/**` hoặc lệnh vận hành — Backend tự quyết, không có consumer ngoài Backend).
 
 ### Lifecycle `Yêu cầu xoá qua web` (PRD-GD1 §9)
 
@@ -50,7 +50,7 @@ Tiền tố: `/api/web/v1/account`. Không có `Authorization`.
 { "email": "an.nguyen@example.com" }
 ```
 
-- **Response `202`** — ⏳ quyết-định-tạm: **luôn giống nhau** dù email có tài khoản hay không (đường 1, không tiết lộ email tồn tại — cùng tinh thần AC-F05.3). Email không có tài khoản ⇒ không gửi mã, mọi mã nhập vào đều sai. Đường 2: trả `404 ACCOUNT_DELETION_EMAIL_NOT_FOUND`. Chờ quyết CQ-WD-01.
+- **Response `202`** — khi email có tài khoản (kể cả tài khoản Google): gửi mã, trả các field dưới đây. Email không có tài khoản ⇒ không gửi mã, trả `404 ACCOUNT_DELETION_EMAIL_NOT_FOUND` (chủ dự án chốt 26/10/2026: bỏ che email, đóng CQ-WD-01).
 
 | Field | Kiểu | Ghi chú |
 |---|---|---|
@@ -149,12 +149,14 @@ Mã chung: `account-api.md` §4.1.
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 2 endpoint web (gửi yêu cầu + mã email, xác minh mã); lifecycle yêu cầu; xử lý thủ công ≤ 7 ngày ngoài contract. Nguồn: PRD-GD1 v2.0, OQ-10 | CASC-E-002 |
+| v0.1.1 | 26/10/2026 | Sửa chú thích nội dung trang web theo AC-F09.4 của PRD-GD1 v2.2 (xoá trong ≤ 7 ngày sau xác minh). Không đổi endpoint, kiểu hay mã lỗi | CASC-E-007 |
+| v0.2 | 26/10/2026 | `POST /deletion-requests`: email không có tài khoản trả `404 ACCOUNT_DELETION_EMAIL_NOT_FOUND`, không gửi mã (bỏ "luôn giống nhau"). Đóng CQ-WD-01. Nguồn: PRD-GD1 v2.2 | CASC-E-008 |
 
 ## 7. Câu hỏi mở
 
 | ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
 |---|---|---|---|
-| CQ-WD-01 | Email không có tài khoản: trả giống hệt (không tiết lộ) hay báo "không tìm thấy tài khoản"? | §2.1 | Chủ dự án |
+| CQ-WD-01 | **Đã đóng 26/10/2026:** email không có tài khoản ⇒ `404 ACCOUNT_DELETION_EMAIL_NOT_FOUND` | §2.1 | Chủ dự án |
 | CQ-WD-02 | Độ dài mã, thời hạn mã (đề xuất 6 chữ số, 15 phút) — lifecycle PRD có trạng thái "Hết hạn" nhưng không nêu thời hạn | §2.1, §2.2 | Backend TL |
 | CQ-WD-03 | Giữ bản ghi yêu cầu (có email) bao lâu sau khi hoàn tất — theo chu kỳ nhật ký 30 ngày của BRULE-ATP-42? Có thuộc audit trail OQ-16 không? | Data safety · NFR-GD1-04 | Chủ dự án + Backend TL |
 | CQ-WD-04 | Có cần chống bot (captcha) ngoài giới hạn tần suất không? PRD không nêu | §2.1 | Backend TL (gắn OQ-16) |
