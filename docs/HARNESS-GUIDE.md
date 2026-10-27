@@ -76,4 +76,4 @@ Harness dựng ngày 23/10/2026, đã chép sang repo code ngày 25/10 (ESC-002)
 
 ## 6. Sau audit
 
-TL nộp checklist (tick + findings) vào `afp-ecosystem/progress/harness-audit-{backend,app}.md` — bản nháp 25/10 đã có, do Claude chạy hộ theo lệnh của Sang; các mục ⬜ cần người thử tay. Sang + hai TL gom thành **một đợt chỉnh chung**, ghi `DECISIONS.md`. Từ đó mọi thay đổi harness đi theo cascade như contract (PR `(ecosystem)` + dòng `CASC-E`).
+TL nộp checklist (tick + findings) vào `afp-ecosystem/progress/harness-audit-{backend,app}.md` — bản nháp 25/10 đã có; các mục ⬜ cần người thử tay. Sang + hai TL gom thành **một đợt chỉnh chung**, ghi `DECISIONS.md`. Từ đó mọi thay đổi harness đi theo cascade như contract (PR `(ecosystem)` + dòng `CASC-E`).
