@@ -11,7 +11,7 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 Repo theo SpecFlow, không dùng `GLOSSARY.md` hay `docs/adr/`. Khi skill này nói tới hai thứ đó, dùng:
 
-- **Thuật ngữ** (thay `GLOSSARY.md`): `../Docs-BA/BRD-ai-travel-planner.md` §18 + `../afp-ecosystem/prd/PRD-GDn.md` §0 (thuật ngữ khoá). Không tạo `GLOSSARY.md`; thuật ngữ mới hoặc lệch thì đề xuất sửa nguồn trên, hoặc ghi câu hỏi vào `../afp-ecosystem/OPEN-QUESTIONS-TRACKER.md` nếu chưa chốt được.
+- **Thuật ngữ** (thay `GLOSSARY.md`): `../Docs-BA/BRD-ai-travel-planner.md` §18 + `../afp-ecosystem/prd/PRD-GDn.md` §2 (bảng "Thuật ngữ khoá") + `docs/specs/PRD.md` (bảng "Thuật ngữ tầng hệ"). Không tạo `GLOSSARY.md`; thuật ngữ mới hoặc lệch thì đề xuất sửa nguồn trên, hoặc ghi câu hỏi vào `../afp-ecosystem/OPEN-QUESTIONS-TRACKER.md` nếu chưa chốt được.
 - **ADR riêng hệ** (thay `docs/adr/`): `docs/specs/architecture.md` §6, mã `ADR-BE-xx`.
 - **ADR xuyên hệ**: `../afp-ecosystem/ecosystem-adrs/`, mã `ADR-Exx`.
 - **Truy vết mã định danh**: `../docs/specflow/TRACEABILITY.md`.

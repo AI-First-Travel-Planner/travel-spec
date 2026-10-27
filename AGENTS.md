@@ -14,6 +14,6 @@ Không dùng `.scratch/`. Việc và lỗi sống trong ledger của từng hệ
 
 ### Domain docs
 
-- Thuật ngữ: `Docs-BA/BRD-ai-travel-planner.md` §18 + `afp-ecosystem/prd/PRD-GDn.md` §0 (thuật ngữ khoá). Không có `GLOSSARY.md` riêng.
+- Thuật ngữ: `Docs-BA/BRD-ai-travel-planner.md` §18 + `afp-ecosystem/prd/PRD-GDn.md` §2 (bảng "Thuật ngữ khoá") + `afp-{backend,app}/docs/specs/PRD.md` (bảng "Thuật ngữ tầng hệ", bổ sung không thay; afp-app chưa có bảng). Tên tiếng Anh trong code theo `afp-ecosystem/api-contracts/`. Không có `GLOSSARY.md` riêng.
 - Quyết định: ADR xuyên hệ ở `afp-ecosystem/ecosystem-adrs/`; ADR riêng hệ ở `afp-{backend,app}/docs/specs/architecture.md` §ADR. Không dùng `docs/adr/`.
 - Mã định danh và truy vết: `docs/specflow/TRACEABILITY.md`.
