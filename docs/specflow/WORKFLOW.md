@@ -1,8 +1,9 @@
 # Quy trình SpecFlow — AI Travel Planner (ATP)
 
 > Trả lời 3 câu: **bắt đầu từ đâu**, **đi qua những bước nào**, **khi có thay đổi thì vào lại từ chỗ nào**.
-> **Chuẩn gốc:** [`nexlab-reference/specflow-nexlab-quy-trinh.md`](../../../nexlab-reference/specflow-nexlab-quy-trinh.md) (SpecFlow Nexlab, bản 25/10/2026, mẫu `hiu-specs`). File này là **bản áp cho ATP**: giữ nguyên luật của chuẩn, chỉ đổi tên thư mục/hệ và ghi rõ chỗ ATP làm khác (§14). Mâu thuẫn ⇒ chuẩn gốc thắng, trừ điểm đã có dòng trong `afp-ecosystem/progress/DECISIONS.md`.
-> v2.1 · 25/10/2026 · thay v2.0 (cùng ngày): coverage, module critical, chạy song song, nối repo code, hạn tính ngược từ M1, đo nhịp, người duyệt PR là Sang — DECISIONS 25/10 · Chủ dự án: Sang
+> Đây là quy trình làm việc của riêng ATP. Mọi thư mục, mã định danh và ví dụ lấy từ chính repo `travel-spec`.
+> Mâu thuẫn giữa các tài liệu quy trình: dòng mới nhất trong `afp-ecosystem/progress/DECISIONS.md` thắng, rồi tới file này, rồi các file chuyên đề (`NEW-FEATURE-WORKFLOW.md`, `TRACEABILITY.md`, `../HARNESS-GUIDE.md`). Riêng vai và người đối trọng chỉ ghi ở `ROLES-AND-AGENTS.md`.
+> v3.0 · 27/10/2026 · thay v2.1: viết thành quy trình độc lập của ATP (§2 thành cấu trúc repo, §14 thành quyết định thiết kế riêng); luật, số mục và thứ tự ưu tiên nguồn giữ nguyên · Sửa 27/10: §12 vai PM theo ROLES v1.5 (DECISIONS 27/10); §5, §14 ghi D2 đã xác nhận 26/10 · Chủ dự án: Sang
 
 > **Nguyên tắc gốc:** *«Hồ sơ đổi trước — mã đổi sau — và mọi thứ để lại vết.»*
 > **Câu duy nhất cần nhớ:** *«Thảo luận thì tự do — thực thi thì qua lệnh.»*
@@ -45,18 +46,31 @@ flowchart TD
 
 ---
 
-## 2. Ánh xạ chuẩn hiu-specs → ATP
+## 2. Cấu trúc repo và từ vựng
 
-| Chuẩn (`hiu-specs`) | ATP (`travel-spec`) | Ghi chú |
+`travel-spec` là **một repo spec cho cả dự án**: 4 người + agent, review ở một chỗ, đổi contract thấy ngay trong PR. Mã chạy nằm ở hai repo riêng, chỉ thực thi spec đã merge (§11).
+
+```text
+travel-spec/
+├── Docs-BA/          BRD · Feature List · SOW · Master Plan — chủ dự án ký
+├── afp-ecosystem/    "Hiến pháp": prd · api-contracts · ecosystem-adrs · cr · progress
+├── afp-backend/      Hệ máy chủ + AI + trang web
+├── afp-app/          Hệ ứng dụng di động (Flutter, phát hành Android trước)
+├── afp-design/       Design spec + export: app/ · web/
+├── docs/             Quy trình (specflow/) và HARNESS-GUIDE
+└── .claude/          Agent, skill dùng chung ở gốc (BA, review, research)
+```
+
+Mỗi hệ (`afp-backend`, `afp-app`) có cùng cấu trúc: `CLAUDE.md` · `.claude/{rules,skills,commands,agents,settings.json}` · `docs/specs/{PRD,architecture,TEST_PLAN,tasks/}` · `docs/progress/` · `sprints/` · `scripts/`.
+
+| Khái niệm trong quy trình | Trong ATP | Ghi chú |
 |---|---|---|
-| `hiu-ecosystem/` — "hiến pháp" | `afp-ecosystem/` | prd · api-contracts · ecosystem-adrs · cr · progress |
-| PRD hệ ecosystem | `Docs-BA/` (L0 đã ký) + `afp-ecosystem/prd/ECOSYSTEM-PRD.md` | ATP có thêm tầng BRD/SOW để chủ dự án ký — xem §14 |
-| PRD cột mốc (CM1, CM2…) | `afp-ecosystem/prd/PRD-GD1.md`, `PRD-GD2.md`, `PRD-GD3.md` — cổng M1/M2/M3 | Một tài liệu duy nhất, không tách feature list ra file riêng |
-| `hiu-backend/` · `hiu-connect/` … | `afp-backend/` (máy chủ + AI + trang web) · `afp-app/` (Android) | 2 hệ, chung cấu trúc scaffold |
-| `{hệ}/docs/design/` | `afp-design/app/` · `afp-design/web/` | Gom một chỗ vì một designer cho cả hai bề mặt |
-| Repo code của hệ | `travel-backend` (Spring Boot) · `travel-connect` (app Android) | Đọc spec từ `travel-spec`, không tự viết spec — §11 |
-| Tiền tố PR `(connect)`, `(backend)`… | `(backend)` · `(app)` · `(ecosystem)` · `(design)` · `(ba)` | |
-| `CM1` 18 ngày | GĐ1 → cổng M1 | |
+| Nghiệp vụ gốc | `Docs-BA/` (L0 đã ký) + `afp-ecosystem/prd/ECOSYSTEM-PRD.md` | Hai tầng — §14 D1 |
+| PRD cột mốc | `PRD-GD1.md` → cổng M1 · `PRD-GD2.md` → M2 · `PRD-GD3.md` → M3 | Một tài liệu, feature list chi tiết nằm trong đó |
+| Hệ | `afp-backend` (máy chủ + AI + web) · `afp-app` (ứng dụng) | Chung cấu trúc harness |
+| Design layer | `afp-design/app/` · `afp-design/web/` | Gom một chỗ — §14 D3 |
+| Repo code | `travel-backend` (Spring Boot) · `travel-connect` (ứng dụng) | Đọc spec từ `travel-spec`, không tự viết spec — §11 |
+| Tiền tố PR | `(backend)` · `(app)` · `(ecosystem)` · `(design)` · `(ba)` | `TRACEABILITY.md` §4 |
 
 ---
 
@@ -67,7 +81,7 @@ flowchart TD
 | Ecosystem | BRD · Feature List · SOW · Master Plan | `Docs-BA/` | Chủ dự án (BA soạn) | Sống — đổi qua phiếu CR |
 | Ecosystem | ECOSYSTEM-PRD (hệ nào làm phần nào) | `afp-ecosystem/prd/` | BA/PM | Sống — ghi `⟨Δ ngày⟩` + nguồn |
 | Cột mốc | PRD-GD1/2/3 (gồm feature list chi tiết) | `afp-ecosystem/prd/` | BA/PM | Sống — ghi `⟨Δ ngày⟩` + nguồn |
-| Kỹ thuật xuyên hệ | ADR-E (stack, nhà cung cấp) | `afp-ecosystem/ecosystem-adrs/` | Ecosystem TL | Append — đảo quyết định = ADR mới |
+| Kỹ thuật xuyên hệ | ADR-E (stack, nhà cung cấp) | `afp-ecosystem/ecosystem-adrs/` | Sang + TL hệ bị chạm | Append — đảo quyết định = ADR mới |
 | Design | Design spec (MASTER + pages) · export | `afp-design/` | Designer / UI agent | Đổi design = sửa spec trước |
 | Hệ | API contract + registry | `afp-ecosystem/api-contracts/` | Backend TL (provider) | Version + changelog + `CASC-E` |
 | Hệ | PRD hệ · architecture · TEST_PLAN | `afp-{app,backend}/docs/specs/` | TL hệ | Sống |
@@ -75,7 +89,6 @@ flowchart TD
 
 **Thứ tự ưu tiên khi mâu thuẫn:** `afp-ecosystem/progress/DECISIONS.md` > `Docs-BA/` > PRD giai đoạn > contract > PRD hệ > TASK.
 Feature List là **nguồn phạm vi** (feature nào, giai đoạn nào). BRD là **nguồn quy tắc và tiêu chí nghiệm thu**.
-Ưu tiên giữa tài liệu SpecFlow gốc: **Handbook v1.2 > Standard Guide > Project Instructions** (`nexlab-reference/specflow-generator/`).
 
 ---
 
@@ -96,7 +109,7 @@ flowchart TD
 ```
 
 - FL-xx ở Feature List là **mức high-level**. PRD giai đoạn tách thành feature chi tiết `F-GDn-xx`, mỗi cái trace về FL-xx + mã BRD.
-- Ví dụ: FL-03 *Xoá tài khoản* → `F-GD1-08` xoá trong app (afp-app) và `F-GD1-09` xoá qua trang web (afp-backend, module `web`) — hai feature riêng.
+- Ví dụ: FL-03 *Xoá tài khoản* → `F-GD1-08` xoá trong app (afp-app + backend) và `F-GD1-09` xoá qua trang web (afp-backend, module `web`) — hai feature riêng, hai người dùng khác nhau (người dùng đã đăng nhập / chủ tài khoản qua web).
 - Feature đi xuyên suốt: nằm trong PRD-GDn → sinh task → sinh test case → là mốc để QC vào cuộc.
 
 ### Done Feature — khi nào gọi QC
@@ -120,7 +133,7 @@ flowchart TD
 
 Thiếu 1 điều kiện ⇒ chưa viết TASK nghiệp vụ.
 
-**Điểm áp riêng ATP (chờ chủ dự án xác nhận — DECISIONS 25/10):**
+**Quy định mở cổng của ATP (chủ dự án xác nhận 26/10 — DECISIONS 26/10):**
 
 - **Cổng mở theo nhóm feature**, không chờ design cả giai đoạn: lịch GĐ1 ngắn, Master Plan G3 cho design song song theo màn. Một nhóm feature (vd luồng AI: F-GD1-10 → 24) mở khi cả 3 điều kiện đúng cho **mọi màn** của nhóm đó.
 - **Miễn điều kiện 1+2** cho trang web mẫu tối giản F-GD1-09, F-GD1-36 (PRD-GD1 §7.10) — vẫn có page spec để thống nhất câu chữ.
@@ -159,7 +172,7 @@ flowchart LR
 
 | Bước | Lệnh | Cổng không được bỏ |
 |---|---|---|
-| Viết phiếu | `/task-write` | AC dạng EARS · ngân sách ≤8h (chuẩn cho phép ≤16h — ATP giữ chặt hơn) · ≤24 file · ≤6 FR-T · ≤3 endpoint · ≤2 màn; vượt ⇒ tách chain |
+| Viết phiếu | `/task-write` | AC dạng EARS · ngân sách ≤8h (team nhỏ, phiên agent ngắn) · ≤24 file · ≤6 FR-T · ≤3 endpoint · ≤2 màn; vượt ⇒ tách chain |
 | Duyệt phiếu | `/task-review` | Verdict `PASS`; `BLOCKED` chặn thi công |
 | Thi công | `/implement-task` | `test(TASK-NNN)` trước `feat(TASK-NNN)`; chỉ đụng file §12 của phiếu |
 | Kiểm độc lập | agent `reviewer` | Không tự review code của mình; người duyệt mọi PR là Sang; PR chạm module critical (`ROLES-AND-AGENTS.md` §2) Sang đọc toàn bộ diff |
@@ -167,9 +180,9 @@ flowchart LR
 | Sửa lỗi | `/fix-bug` | Phân loại A/B/C **trước** khi sửa |
 | Sửa nhỏ | `/tweak` | Không chạm nghiệp vụ, schema, API, auth |
 
-Bị chặn TASK-MODE khi nhờ sửa file ⇒ đang ngoài nghi thức — vào `/implement-task`, `/fix-bug` hoặc `/tweak`.
+Hook `hook-guard-spec-edit.sh` nhắc *"Đang sửa file spec"* mỗi khi có người sửa `docs/specs/` ⇒ đang ngoài nghi thức: sửa spec chỉ qua `/task-write`, `/new-spec` hoặc sửa lỗi loại B (commit `spec(` riêng); sửa code chỉ qua `/implement-task`, `/fix-bug` hoặc `/tweak`. Hook hiện là stub — cảnh báo, chưa chặn (`../HARNESS-GUIDE.md` §4).
 
-**Chạy song song:** mỗi người tối đa 3 task cùng lúc, mỗi task một git worktree của repo code và một phiên Claude Code. Hai task chạm cùng một file thì không chạy song song. Giới hạn này để người còn đọc diff thật.
+**Chạy song song:** mỗi người tối đa 3 task cùng lúc, mỗi task một git worktree của repo code và một phiên Claude Code. Hai task chạm cùng một file thì không chạy song song (`bash .claude/skills/_shared/task-collision.sh`). Giới hạn này để người còn đọc diff thật.
 
 ---
 
@@ -190,10 +203,10 @@ flowchart TD
 
 | Nấc | Chạm gì | Ví dụ ATP | Chạy lại |
 |---|---|---|---|
-| 🔴 **L1** | Docs-BA / ECOSYSTEM-PRD → PRD-GDn | Đổi cách xếp hạng phương án (BRULE-ATP-17); dời FL-30 từ GĐ1 sang GĐ2 | Toàn bộ chuỗi phía dưới |
-| 🟠 **L2** | Design spec → design → export | Thêm màn so sánh 3 phương án | Design → cổng → PRD hệ → task + test case |
-| 🟡 **L3** | PRD hệ (+ API contract) | Thêm field `overBudgetAmount`; đổi quy tắc tính dự phòng ở backend | PRD hệ → contract bump + `CASC-E` → task + test case → chạy task |
-| 🟢 **L4** | Task / test case | Đổi chữ trên nút, đổi màu | Chỉ task + test case liên quan |
+| 🔴 **L1** | Docs-BA / ECOSYSTEM-PRD → PRD-GDn | Đổi cách xếp hạng phương án theo ngân sách (BRULE-ATP-17); dời F-GD1-25, 29, 30 (Could) từ GĐ1 sang GĐ2 khi chạm ngưỡng cắt (§16) | Toàn bộ chuỗi phía dưới |
+| 🟠 **L2** | Design spec → design → export | Thêm một màn giữa `plan-generating` và `plan-compare` | Design → cổng → PRD hệ → task + test case |
+| 🟡 **L3** | PRD hệ (+ API contract) | Đổi cách làm tròn dự phòng chi phí ở backend (OQ-19); thêm phản hồi lỗi vào `account-api` (CASC-E-008) | PRD hệ → contract bump + `CASC-E` → task + test case → chạy task |
+| 🟢 **L4** | Task / test case | Đổi chữ trên nút ở `trip-form`, đổi màu | Chỉ task + test case liên quan |
 
 Ba điểm dễ sai: chọn nấc theo **mức ảnh hưởng**, không theo **loại thay đổi** (thêm màn → L2, đổi màu nút → L4) · vào nấc thấp rồi phát hiện nấc trên cũng đổi = làm lại từ đầu · vào nấc quá cao tốn công thừa — không chắc thì hỏi trước.
 
@@ -210,17 +223,18 @@ Ba điểm dễ sai: chọn nấc theo **mức ảnh hưởng**, không theo **l
 
 Câu kiểm nhanh: *màn hình/hành vi này có trace về một FR trong PRD hiện hành không?* Không ⇒ Lối A (kể cả khi design đã vẽ). Có nhưng mô tả sai ⇒ Lối B.
 Chi tiết từng bước, luật đóng băng, phân biệt *Type B ngược* với bug: [`NEW-FEATURE-WORKFLOW.md`](./NEW-FEATURE-WORKFLOW.md).
-Cập nhật spec cho Lối A/B dùng **Generator mode M3** (`nexlab-reference/specflow-generator/PROJECT-INSTRUCTIONS-v1.6.md`) — paste PRD bản mới nhất **lấy từ repo**, không dùng bản trong trí nhớ/chat cũ. Generator là công cụ, **BA chịu trách nhiệm nội dung**; Generator đề xuất từ design/prototype vẫn phải qua CR.
+
+**Cập nhật spec cho Lối A/B:** BA dùng `/new-spec` (đề xuất TASK + delta PRD, chờ duyệt rồi mới commit `spec(...)`), `ba-impact-analysis` (thẩm định tác động) và `gen-dev-prd` (soạn lại PRD hệ khi cấu trúc đổi) — xem `SKILLS.md` §2. Luôn đọc PRD bản mới nhất **từ `main` của repo**, không dùng bản trong trí nhớ hoặc chat cũ. Agent là công cụ, **BA chịu trách nhiệm nội dung**; đề xuất sinh từ design/prototype vẫn phải qua CR.
 
 ---
 
 ## 10. Độ nặng quy trình — ATP ở mức 🔴 Complex
 
-ATP: 37 tính năng (40 feature chi tiết GĐ1), 4 người + agent, 2 hệ + design, bắt buộc phát hành Google Play ⇒ **Complex** (>15 feature). Hệ quả:
+Độ nặng chọn theo quy mô: Simple (≤5 feature) · Medium (6–15 feature) · Complex (>15 feature, nhiều người, nhiều hệ). ATP: 37 tính năng (40 feature chi tiết GĐ1), 4 người + agent, 2 hệ + design, bắt buộc phát hành Google Play ⇒ **Complex**. Hệ quả:
 
-| Hạng mục | Bắt buộc | ATP đặt ở |
+| Hạng mục | Yêu cầu ở mức Complex | ATP đặt ở |
 |---|---|---|
-| Skills | Cả 10 + commands | `afp-{app,backend}/.claude/skills/` (12 skill, INDEX.md) |
+| Skills | Đủ bộ skill thi công + commands | `afp-{app,backend}/.claude/skills/` (16 skill = 12 thi công + 4 hội thoại: `grilling`, `grill-me`, `grill-with-docs`, `domain-modeling`; `INDEX.md`) |
 | Progress layer — đủ 6 sổ | `JOURNAL` · `BLOCKERS` · `CASCADE-ALERTS` · `BUGS` · `DEPLOYS` · `DECISIONS` | Hệ: `docs/progress/journal/` (một file một entry) · `BLOCKERS.md` · `bugs/BUG-NNN.md` · `DEPLOYS.md` — Xuyên hệ: `afp-ecosystem/progress/CASCADE-ALERTS.md` · `DECISIONS.md` · `ESCALATION.md` · `SYSTEM-STATUS.md` |
 | `sprints/` | Có | `afp-{app,backend}/sprints/` — danh sách việc theo nhóm, không gắn ngày (DECISIONS 24/10) |
 | Design layer | Bắt buộc khi có UI | `afp-design/` |
@@ -243,14 +257,14 @@ ATP: 37 tính năng (40 feature chi tiết GĐ1), 4 người + agent, 2 hệ + d
 
 | Vai | Trong quy trình |
 |---|---|
-| **PM** | Nhận yêu cầu, lập phiếu CR, giữ nhịp 30–60', trình phương án A/B/C, nói thẳng tension timeline |
-| **BA** | Vận hành Generator M3, chịu trách nhiệm nội dung delta spec, xử lý lỗi loại B, giữ `OPEN-QUESTIONS-TRACKER.md` |
+| **PM** (Senior PM, P5) | Nhận yêu cầu, lập phiếu CR, giữ nhịp 30–60', trình phương án A/B/C, nói thẳng tension timeline, tự kiểm cổng §5, giữ `SYSTEM-STATUS.md` và `ESCALATION.md`. Không ký, không merge, không nghiệm thu — chi tiết ở `ROLES-AND-AGENTS.md` §1 |
+| **BA** | Vận hành `/new-spec` và `ba-impact-analysis` cho Lối A/B, chịu trách nhiệm nội dung delta spec, xử lý lỗi loại B, giữ `OPEN-QUESTIONS-TRACKER.md` |
 | **TL** | Thẩm định tác động, duyệt stack/thư viện mới; Sang duyệt và merge PR — merge = hiệu lực |
 | **Design** | Màn ngoài FR → không vẽ tiếp vào scope, đưa về phiếu CR |
 | **Dev** | Chỉ implement TASK có trong repo sau merge; thấy spec sai → Lối B, không tự sửa |
 | **QA** | Bám TEST_PLAN delta; cắt phạm vi qua CR thì được, cắt chốt chất lượng thì không |
 
-Ai giữ vai nào, người đối trọng tại từng điểm quyết, agent AI theo người và theo bước: chỉ ghi ở [`ROLES-AND-AGENTS.md`](./ROLES-AND-AGENTS.md) (nguồn duy nhất). Sang kiêm PO + BA + PM + Frontend + UI/UX ⇒ mọi điểm quyết của Sang **bắt buộc** có đối trọng cố định theo §2 file đó; không có thì ghi `⚖️ kiêm vai`.
+Ai giữ vai nào, người đối trọng tại từng điểm quyết, agent AI theo người và theo bước: chỉ ghi ở [`ROLES-AND-AGENTS.md`](./ROLES-AND-AGENTS.md) (nguồn duy nhất). Sang kiêm PO + BA + Frontend + UI/UX (vai PM giao Senior PM P5 khi P5 có tên; trước đó Sang kiêm cả PM) ⇒ mọi điểm quyết của Sang **bắt buộc** có đối trọng cố định theo §2 file đó; không có thì ghi `⚖️ kiêm vai`.
 
 ---
 
@@ -269,22 +283,24 @@ Checklist đầy đủ: `afp-app/docs/specs/RELEASE-GOOGLE-PLAY.md`.
 
 ---
 
-## 14. Điểm ATP áp khác chuẩn
+## 14. Quyết định thiết kế riêng của ATP
 
-| # | Chuẩn Nexlab | ATP | Lý do | Ghi vết |
-|---|---|---|---|---|
-| D1 | PRD ecosystem là một tài liệu | Docs-BA (BRD/FL/SOW để ký) + ECOSYSTEM-PRD (phân bổ hệ) | Chủ dự án ký L0 trước khi chia giai đoạn | DECISIONS 23/10 |
-| D2 | Cổng theo cột mốc | Cổng mở theo nhóm feature | Lịch GĐ1 ngắn; design song song theo màn (Master Plan G3) | DECISIONS 25/10 — chờ xác nhận |
-| D3 | Design trong `{hệ}/docs/design/` | `afp-design/` chung | Một designer cho app + web | DECISIONS 23/10 |
-| D4 | TASK ≤16h | TASK ≤8h | Team nhỏ, phiên agent ngắn | Giữ từ v1.0 |
-| D5 | Không có sổ `ESCALATION` riêng trong 6 sổ | Thêm `ESCALATION.md` + `SYSTEM-STATUS.md` | Việc cần người quyết xuyên hệ | Giữ từ v1.0 |
-| D6 | Hard rule bất khả treo | `00-authority.md`: chủ dự án treo hiệu lực có ghi vết | Chủ dự án kiêm PO | DECISIONS 23/10 |
+Những chỗ quy trình ATP được thiết kế theo hoàn cảnh của dự án. Mỗi dòng có lý do và vết trong `DECISIONS.md`; muốn đổi thì đổi bằng một dòng DECISIONS mới + PR `(ecosystem)`.
+
+| # | Quy tắc của ATP | Lý do | Ghi vết |
+|---|---|---|---|
+| D1 | Nghiệp vụ gốc **hai tầng**: `Docs-BA/` (BRD · Feature List · SOW để ký) + `ECOSYSTEM-PRD` (phân bổ theo hệ) | Chủ dự án ký L0 trước khi chia giai đoạn | DECISIONS 23/10 |
+| D2 | Cổng **mở theo nhóm feature**, không chờ design cả giai đoạn | Lịch GĐ1 ngắn; design song song theo màn (Master Plan G3) | DECISIONS 25/10, Sang xác nhận 26/10 |
+| D3 | Design gom ở `afp-design/` chung, không đặt trong từng hệ | Một designer cho cả app và web | DECISIONS 23/10 |
+| D4 | TASK **≤8h** | Team nhỏ, phiên agent ngắn | Từ v1.0 |
+| D5 | Thêm `ESCALATION.md` và `SYSTEM-STATUS.md` ngoài 6 sổ | Việc cần người quyết xuyên hệ; trạng thái cổng từng hệ | Từ v1.0 |
+| D6 | `00-authority.md`: chủ dự án **treo hiệu lực** hard rule #1–#5 có ghi vết; #6–#8 và quy tắc quyền riêng tư không treo được | Chủ dự án kiêm PO | DECISIONS 23/10 |
 
 ---
 
 ## 15. Luật bắt buộc
 
-**Bốn luật của chuẩn (không treo được):**
+**Bốn luật cốt lõi (không treo được):**
 
 1. **PRD chia theo cột mốc.** PRD-GDn là **một tài liệu duy nhất**, đã gồm feature list chi tiết. Feature list ở tầng ecosystem chỉ là tính năng high-level.
 2. **Đổi design thì update design spec trước** — trừ sửa nhỏ (chữ, màu) chỉ chạm task.

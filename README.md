@@ -17,13 +17,11 @@ travel-spec/
 │   ├── specflow/      ⭐ Quy trình ATP — ĐỌC TRƯỚC (`README.md` là mục lục)
 │   └── HARNESS-GUIDE.md  Checklist audit `.claude/` của hệ
 └── .claude/           Agent + skill dùng chung ở gốc (BA, review, research)
-
-../nexlab-reference/   NGOÀI repo, chỉ để tham khảo — chuẩn SpecFlow Nexlab gốc · Generator · gói scaffold · tài liệu dự án khác
 ```
 
 ## Bắt đầu
 
-1. Đọc `docs/specflow/WORKFLOW.md` (30 phút) — bản áp cho ATP của chuẩn `../nexlab-reference/specflow-nexlab-quy-trinh.md`: luồng, cổng 3 điều kiện, thang L1–L4, giai đoạn.
+1. Đọc `docs/specflow/WORKFLOW.md` (30 phút) — quy trình ATP: luồng, cổng 3 điều kiện, thang L1–L4, giai đoạn. Mục lục các file quy trình: `docs/specflow/README.md`.
 2. Đọc `afp-ecosystem/ONBOARDING-GUIDE.md` — việc của vai mình trong GĐ1.
 3. Mở Claude Code **tại thư mục hệ**, không mở ở gốc:
    ```bash
@@ -60,4 +58,4 @@ Dự án chia theo giai đoạn; mỗi giai đoạn kết thúc ở một cột 
 
 ## Trạng thái harness
 
-`.claude/` của 2 hệ dựng từ bản fallback SpecFlow v1.7. Hook trong `scripts/` hiện là **stub** (cảnh báo, không chặn). Các rule `02`, `03`, `05` chờ ADR về stack — TL điền và audit theo `docs/HARNESS-GUIDE.md` §3 trong GĐ1.
+`.claude/` của 2 hệ dựng ngày 23/10/2026. Hook trong `scripts/` hiện là **stub** (cảnh báo, không chặn). Các rule `02`, `03`, `04`, `05` còn ô `<điền>` chờ ADR `Accepted` — TL điền và audit theo `docs/HARNESS-GUIDE.md` §3 trong GĐ1.
