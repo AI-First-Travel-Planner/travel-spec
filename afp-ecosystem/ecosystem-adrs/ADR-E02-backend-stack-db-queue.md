@@ -1,9 +1,11 @@
 # ADR-E02: Stack máy chủ, cơ sở dữ liệu, hàng đợi job, hạ tầng triển khai và scheme API
 
-**Status**: Proposed · **Scope**: afp-backend · `travel-backend` · `api-contracts/_conventions.md` §2, §6 · trang web xoá tài khoản + chính sách · Data safety
+**Status**: Accepted (Sang duyệt 26/10/2026) · **Scope**: afp-backend · `travel-backend` · `api-contracts/_conventions.md` §2, §6 · trang web xoá tài khoản + chính sách · Data safety
 **Người quyết**: Sang (`00-authority.md`) · **Đối trọng**: Thanh Bình (Backend TL) + agent `Backend Architect` · **Chặn**: mọi TASK afp-backend · `_conventions.md` §2 (đang `⏳ quyết-định-tạm`) · F-GD1-09, 36 (nhóm Nền)
 
 > Soạn 24/10/2026 · sửa 25/10/2026: đổi kiến trúc từ TypeScript/NestJS sang **Java + Spring Boot** (DECISIONS 25/10 · ESC-001). Sửa tại chỗ vì ADR còn `Proposed`. Phần CSDL, hạ tầng, scheme API, quy tắc dữ liệu và sao lưu giữ nguyên. Liên quan: ADR-E03 (AI), E04 (dữ liệu địa điểm), E06 (xác thực), E07 (mock-first), E09 (quan sát), E10 (môi trường, CI/CD).
+
+> Sửa 26/10/2026 (Sang chốt, theo `AI_Travel_Planner_TechStack_v1.1.docx`): job tạo lịch trình chạy bằng thread pool trong cùng tiến trình + bảng `plan_jobs` trong Postgres, **bỏ vai `worker` riêng và cơ chế `SKIP LOCKED`/ShedLock**; hạ tầng VPS + Docker Compose (Decision 4). Sửa tại chỗ vì ADR còn `Proposed`.
 
 ## Context
 
@@ -22,7 +24,7 @@
 
 | Tiêu chí | A. Modular monolith Java + Spring Boot (API + worker cùng mã) | A2. Modular monolith TypeScript + NestJS | B. Microservices | C. Serverless + kho tài liệu (Firestore) |
 |---|---|---|---|---|
-| Đáp ứng FL/NFR | Đủ: module = package theo rule 03; job dài chạy ở worker; Hibernate Spatial cho PostGIS | Đủ | Đủ nhưng thừa | Job dài, truy vấn không gian, bộ kiểm phức tạp khó; giới hạn thời gian hàm |
+| Đáp ứng FL/NFR | Đủ: module = package theo rule 03; job dài chạy nền trong cùng tiến trình; Hibernate Spatial cho PostGIS | Đủ | Đủ nhưng thừa | Job dài, truy vấn không gian, bộ kiểm phức tạp khó; giới hạn thời gian hàm |
 | Kịp lịch GĐ1 | Kịp — team quen, khung đã có | Phải học lại stack, bỏ khung đã dựng | Không kịp với 2 người backend | Nhanh lúc đầu, chậm ở pipeline AI |
 | Team đã quen | **Có** (Java) | Chưa xác nhận | — | — |
 | Rủi ro khoá nhà cung cấp | Thấp — container chạy được ở nhiều nơi | Thấp | Thấp | Cao |
@@ -48,44 +50,45 @@
 
 ## Decision
 
-1. **Kiến trúc A — modular monolith Java + Spring Boot.** **Java 21 LTS**, **Spring Boot 3.5.x** (khung hiện có 3.5.6), build **Gradle** (wrapper đã có trong repo). Module = package `com.aitravelplanner.<module>` theo rule 03 backend: `account`, `trip`, `planner`, `costing`, `place`, `routing`, `itinerary`, `web`, `integrations`. Ranh giới module kiểm bằng test kiến trúc (ArchUnit). Đổi adapter thật/mock theo ADR-E07 bằng Spring profile + bean điều kiện. Validation request bằng **Bean Validation** (`spring-boot-starter-validation`); đầu ra AI parse vào `record` Java bằng Jackson, kiểm schema trước khi dùng (thay Zod ở ADR-E03 §Decision 4). Một jar, hai vai chạy theo profile:
-   - `api`: HTTP cho surface `app` và `web` (trang web dựng phía máy chủ bằng Thymeleaf, HTML tối giản, tiếng Việt — F-GD1-09, 36; trang xác minh email và đặt lại mật khẩu — AC-F02.7, AC-F05.6).
-   - `worker`: job tạo lịch trình, gửi email, việc định kỳ (hết hạn yêu cầu xoá qua web, dọn phương án chờ chọn, dọn bản ghi khoá idempotency).
+1. **Kiến trúc A — modular monolith Java + Spring Boot.** **Java 21 LTS**, **Spring Boot 3.5.x** (khung hiện có 3.5.6), build **Gradle** (wrapper đã có trong repo). Module = package `com.aitravelplanner.<module>` theo rule 03 backend: `account`, `trip`, `planner`, `costing`, `place`, `routing`, `itinerary`, `web`, `integrations`. Ranh giới module kiểm bằng test kiến trúc (ArchUnit). Đổi adapter thật/mock theo ADR-E07 bằng Spring profile + bean điều kiện. Validation request bằng **Bean Validation** (`spring-boot-starter-validation`); đầu ra AI parse vào `record` Java bằng Jackson, kiểm schema trước khi dùng (thay Zod ở ADR-E03 §Decision 4). Một jar, một tiến trình, hai nhóm việc:
+   - HTTP: surface `app` và `web` (trang web dựng phía máy chủ bằng Thymeleaf, HTML tối giản, tiếng Việt — F-GD1-09, 36; trang xác minh email và đặt lại mật khẩu — AC-F02.7, AC-F05.6).
+   - Việc nền chạy trong cùng tiến trình qua `ThreadPoolTaskExecutor` và `@Scheduled`: job tạo lịch trình, gửi email, việc định kỳ (hết hạn yêu cầu xoá qua web, dọn phương án chờ chọn, dọn bản ghi khoá idempotency). Cách tách thành vai `worker` riêng chỉ xét lại khi chạy ≥2 instance (mục Revisit).
 2. **CSDL: PostgreSQL 16+ với PostGIS**, truy cập bằng **Spring Data JPA / Hibernate + Hibernate Spatial** (JTS) cho kiểu `geometry`/`geography`. Migration **Flyway**, forward-only; Hibernate chỉ `validate`, **không** tự sinh hay sửa schema (`ddl-auto: update` bị cấm). ID UUIDv7 sinh ở ứng dụng (`_conventions.md` §4; thư viện chốt ở rule 02). Tiền VND là số nguyên `long`. Dữ liệu thiếu lưu `NULL` + cột trạng thái, không lưu 0.
-3. **Hàng đợi A — bảng job tự viết trên Postgres.** Worker nhận việc bằng `SELECT … FOR UPDATE SKIP LOCKED`; trạng thái `queued → running → done | failed` lưu bền để mở lại thấy được (AC-F14.8) và để trả trạng thái cho `jobId`. Unique index một phần trên `trip_id` khi trạng thái `queued`/`running` ⇒ một chuyến đi tối đa một job tạo lịch trình đang chạy (AC-F14.6). Việc định kỳ dùng `@Scheduled` + khoá trên Postgres (ShedLock) để nhiều instance không chạy trùng. Xử lý job đang chạy khi worker khởi động lại: ADR-BE-03.
-4. **Hạ tầng A — Google Cloud**, vùng `asia-southeast1`: Cloud Run (`api` tự co giãn, `worker` luôn có ≥1 instance và CPU luôn cấp), Cloud SQL PostgreSQL có PostGIS, Secret Manager, Artifact Registry. Dự án tách theo môi trường (ADR-E10). **Điều kiện:** hiệu lực khi câu hỏi lưu trữ dữ liệu trong nước (mục Câu hỏi mở) không bắt buộc đặt máy chủ tại Việt Nam; nếu bắt buộc ⇒ chuyển D bằng ADR mới, mã nguồn không đổi vì chạy container.
+3. **Job nền — thread pool trong tiến trình + bảng `plan_jobs` trong Postgres** (theo doc v1.1, mục 5.6; không message broker, không Redis). API ghi job `queued` cùng giao dịch với chuyến đi rồi giao cho `ThreadPoolTaskExecutor`; trạng thái `queued → running → done | failed` (doc v1.1 còn `partial` cho ít hơn 3 phương án hoặc dùng fallback) lưu bền để mở lại thấy được (AC-F14.8) và để trả trạng thái cho `jobId`. Unique index một phần trên `trip_id` khi trạng thái `queued`/`running` ⇒ một chuyến đi tối đa một job tạo lịch trình đang chạy (AC-F14.6). Việc định kỳ dùng `@Scheduled`; chỉ một instance nên không cần ShedLock. Khi backend khởi động lại, job đang `running` được đánh dấu `failed` và client được tạo lại (doc v1.1); chi tiết ở ADR-BE-03.
+4. **Hạ tầng B — một VPS + Docker Compose** (Sang chốt 26/10/2026, thay cho A — Google Cloud). Compose chạy reverse proxy HTTPS, `api` (một service Spring Boot, đã gồm job nền), PostgreSQL + PostGIS có volume, và sao lưu `pg_dump` định kỳ. Secret qua biến môi trường/file `.env` không commit. Nhà cung cấp VPS **chưa chọn**; vị trí đặt máy chủ **tự do chọn** (Sang chốt 26/10/2026: không bị ràng buộc phải lưu dữ liệu trong nước), nên ưu tiên vùng có độ trễ thấp tới người dùng Việt Nam (ví dụ Singapore hoặc Việt Nam). **Lộ trình:** chuyển sang Google Cloud (A: Cloud Run + Cloud SQL, vùng `asia-southeast1`) sau, bằng ADR mới khi cần. Để chuyển nhẹ, giữ từ đầu: mọi cấu hình đọc từ biến môi trường; app không ghi file ra đĩa local; có `/healthz`; build thành image; base URL theo môi trường (ADR-E10). Bảng job và bộ đếm giới hạn tần suất nằm trong Postgres; khi chạy nhiều instance trên Cloud Run thì cần tách việc nền (xem Revisit).
 5. **Scheme API:** REST + JSON. **Chốt** đường dẫn `/api/{surface}/v1/{domain}/{resource}` (`surface` ∈ `app`, `web`), `/internal/**`, `/healthz` đúng như `_conventions.md` §2; envelope §3; tạo lịch trình `202` + `jobId` + hỏi trạng thái định kỳ (§6, tham số ở ADR-E03). springdoc OpenAPI chỉ để đối chiếu; nguồn chính vẫn là `afp-ecosystem/api-contracts/`.
 6. **Quy tắc dữ liệu cắt ngang:**
    - Mọi bảng dữ liệu người dùng có khoá ngoại về `account.id`, `ON DELETE CASCADE`; test tự động đối chiếu danh sách bảng sau khi xoá (AC-F08.1, AC-F09.1).
    - Truy vấn dữ liệu người dùng luôn lọc theo `account.id` lấy từ token, kiểm ở tầng repository (R-03).
    - `Idempotency-Key`: bảng lưu khoá + tài khoản + băm request + response, giữ 24 giờ (R-04).
    - Sửa lịch trình: khoá lạc quan bằng cột `version` (`@Version`); lệch ⇒ HTTP 409 + mã lỗi xung đột (AC-F28.9).
-   - Giới hạn tần suất: bộ đếm trong Postgres theo tài khoản và theo IP (Cloud Run nhiều instance nên không đếm trong bộ nhớ); ngưỡng chờ OQ-16.
-7. **Sao lưu và giữ dữ liệu:** Cloud SQL sao lưu tự động hằng ngày, **giữ 7 bản** + khôi phục theo thời điểm 7 ngày ⇒ dữ liệu đã xoá rời khỏi sao lưu ≤8 ngày (trong hạn 30 ngày của NFR-GD1-05). Nhật ký xoá (mã băm tài khoản, thời điểm, không PII) giữ ≤30 ngày; khi khôi phục từ sao lưu phải chạy lại danh sách xoá từ nhật ký này. Log ứng dụng giữ 30 ngày (ADR-E09). Con số 7 ngày là **đề xuất**, chốt cùng RPO/RTO ở OQ-16.
+   - Giới hạn tần suất: bộ đếm trong Postgres theo tài khoản và theo IP (không đếm trong bộ nhớ để về sau chạy nhiều instance trên Cloud Run vẫn đúng); ngưỡng chờ OQ-16.
+7. **Sao lưu và giữ dữ liệu:** trên VPS, `pg_dump` tự động hằng ngày, **giữ 7 bản**, lưu bản sao ở nơi khác VPS (đề xuất); không có khôi phục theo thời điểm (muốn có thì thêm lưu trữ WAL, chốt cùng RPO/RTO ở OQ-16) ⇒ dữ liệu đã xoá rời khỏi sao lưu ≤8 ngày (trong hạn 30 ngày của NFR-GD1-05). Khi chuyển sang Cloud SQL: sao lưu tự động hằng ngày giữ 7 bản + khôi phục theo thời điểm 7 ngày. Nhật ký xoá (mã băm tài khoản, thời điểm, không PII) giữ ≤30 ngày; khi khôi phục từ sao lưu phải chạy lại danh sách xoá từ nhật ký này. Log ứng dụng giữ 30 ngày (ADR-E09). Con số 7 ngày là **đề xuất**, chốt cùng RPO/RTO ở OQ-16.
 8. **Thư viện trong khung `travel-backend`** (hard rule #5 — mọi thư viện cần ADR; DECISIONS 25/10 Q10, Q18):
 
    | Nhóm | Thư viện | Lý do |
    |---|---|---|
    | Giữ | `spring-boot-starter-web`, `-validation`, `-data-jpa`, `-security`, driver `postgresql`, `springdoc-openapi`, Lombok, `spring-ai-bom` (chỉ quản lý phiên bản) | Nền của Decision 1, 2, 5 |
    | Giữ | `firebase-admin` | Danh tính theo ADR-E06 A' (tạo user, kiểm ID token, sinh liên kết, xoá user). **Không** dùng Firebase Cloud Messaging tới khi FL-29 vào GĐ2 |
-   | Thêm | Flyway (`flyway-core`, `flyway-database-postgresql`), `hibernate-spatial`, `spring-boot-starter-thymeleaf`, `spring-boot-starter-actuator` (map `/healthz`), ShedLock, ArchUnit + Testcontainers (test), plugin JaCoCo | Decision 1–3, CI (DECISIONS 25/10 Q6) |
+   | Thêm | Flyway (`flyway-core`, `flyway-database-postgresql`), `hibernate-spatial`, `spring-boot-starter-thymeleaf`, `spring-boot-starter-actuator` (map `/healthz`) + Micrometer, ArchUnit + Testcontainers (test), plugin JaCoCo | Decision 1–3, CI (DECISIONS 25/10 Q6) |
    | Gỡ | `spring-boot-starter-websocket` | FL-21 chatbot thuộc GĐ2; tạo lịch trình đã dùng `202` + `jobId` |
    | Gỡ | `spring-ai-starter-vector-store-pgvector`, `-model-google-genai-embedding`, `spring-ai-pdf-document-reader` + cấu hình `vectorstore` | Không FL/ADR nào cần tìm kiếm ngữ nghĩa; ADR-E03: AI chỉ chọn ID từ danh sách Backend đưa |
    | Gỡ tạm | `spring-ai-starter-model-google-genai` + cấu hình `ai.google` | Chưa chọn nhà cung cấp AI; spike ADR-E03 thêm lại starter của nhà cung cấp thắng, chỉ dùng trong `integrations/ai` sau adapter `PlannerModel` |
-   | Gỡ tạm | `google-maps-services` | Chờ ADR-E05 chốt thư viện gọi Routes API |
+   | Gỡ | `google-maps-services` | ADR-E05 (sửa 26/10/2026) chọn Mapbox: gọi REST Mapbox bằng HTTP client của Spring, không thêm thư viện |
 
    Thư viện email (E06 §2) và lưu trữ tệp (`app.storage` trong cấu hình hiện có — chưa FL nào cần ở GĐ1) thêm khi ADR liên quan `Accepted`.
 
-Spike ≤4h (nhóm Nền, trước Accepted): trên khung `travel-backend` — Flyway tạo bảng có cột PostGIS, một truy vấn bán kính qua Hibernate Spatial, một job đi hết vòng `queued → done` bằng `SKIP LOCKED`, `/healthz`, deploy lên Cloud Run staging và đo thời gian khởi động nguội.
+Spike ≤4h (nhóm Nền, trước Accepted): trên khung `travel-backend` — Flyway tạo bảng có cột PostGIS, một truy vấn bán kính qua Hibernate Spatial, một job đi hết vòng `queued → done` bằng thread pool, `/healthz`, và `docker compose up` chạy được `api` + Postgres/PostGIS trên một VPS. Đo thời gian khởi động nguội trên Cloud Run để dành cho lúc chuyển sang Google Cloud.
 
 ## Consequences
 
 - Tốt: team viết bằng ngôn ngữ đã quen, giữ được khung đã dựng; một repo, một image, một CSDL ⇒ ít thành phần nhất cho 2 người backend; job dài tách khỏi API nên NFR-ATP-10 không bị kéo theo NFR-ATP-11; xoá dữ liệu theo một khoá tài khoản.
 - Tốt: Postgres vừa là kho quan hệ, không gian, hàng đợi, bộ đếm giới hạn ⇒ sao lưu một chỗ, khớp chu kỳ xoá Q-25.
-- Phải chấp nhận: JVM khởi động nguội vài giây khi Cloud Run co `api` về 0 ⇒ yêu cầu đầu tiên có thể vượt 2 giây. Trước khi công khai chấp nhận; từ closed testing đặt `api` tối thiểu 1 instance nếu số đo ở spike vượt NFR-ATP-10.
-- Phải chấp nhận: tự viết hàng đợi ⇒ tự lo thử lại, timeout, job treo (ADR-BE-03); thông lượng hàng đợi trên Postgres có trần — đủ cho GĐ1, xem lại khi tải tăng.
-- Phải chấp nhận: worker luôn chạy (không co về 0) để job bắt đầu ngay.
-- Phải chấp nhận: dữ liệu đặt ở Singapore cho tới khi có kết luận pháp lý (Câu hỏi mở).
+- Phải chấp nhận: team tự lo vận hành VPS (vá OS, HTTPS, khởi động lại, sao lưu, chuyển dự phòng); một VPS là một điểm lỗi, mục tiêu 99,5%/tháng (NFR-ATP-12) khó đảm bảo bằng một máy ⇒ xem lại trước khi công khai, là lý do chính để chuyển sang Google Cloud sau. Không tự co giãn.
+- Phải chấp nhận (khi chuyển sang Cloud Run): JVM khởi động nguội vài giây khi co `api` về 0 ⇒ yêu cầu đầu tiên có thể vượt 2 giây; đặt `api` tối thiểu 1 instance nếu số đo vượt NFR-ATP-10.
+- Phải chấp nhận: tự lo thử lại, timeout, job treo (ADR-BE-03); số job chạy song song bị giới hạn bởi thread pool của một tiến trình — đủ cho GĐ1, xem lại khi tải tăng.
+- Phải chấp nhận: khởi động lại backend làm mất job đang chạy (đánh dấu `failed`, client tạo lại); việc nền chung tiến trình với API nên job nặng có thể tranh CPU với request thường (đo ở NFR-ATP-10).
+- Phải chấp nhận: vùng dữ liệu theo nơi đặt VPS, chọn tự do (Sang chốt 26/10/2026). Nếu sau này chuyển sang Google Cloud thì dữ liệu ở Singapore. Tài khoản người dùng vẫn nằm trên Firebase Auth (hạ tầng Google); Sang xác nhận điều này không vướng ràng buộc dữ liệu trong nước.
 
 | Hệ / mục | Hệ quả |
 |---|---|
@@ -94,19 +97,20 @@ Spike ≤4h (nhóm Nền, trước Accepted): trên khung `travel-backend` — F
 | `travel-backend` | Task khung backend (DECISIONS 25/10 Q18): sửa `build.gradle` theo Decision 8; `ddl-auto: validate`; bỏ cấu hình `vectorstore`, `ai.google`, `google-maps`, `storage`; `docker-compose.yml` đổi ảnh Postgres sang ảnh có PostGIS |
 | App | Không đổi; dùng base URL theo môi trường (ADR-E10) |
 | Contract | Bỏ nhãn `⏳ quyết-định-tạm` ở `_conventions.md` §2 (Backend TL làm, bump v0.2 + `CASC-E`, consumer ACK) — ADR này **không** sửa contract |
-| Data safety | Nơi lưu: Google Cloud (Singapore); mã hoá khi truyền (NFR-GD1-10, HTTPS mặc định của Cloud Run); xoá theo yêu cầu |
+| Data safety | Nơi lưu: VPS (nhà cung cấp chưa chọn; vị trí tự do chọn); mã hoá khi truyền (NFR-GD1-10, HTTPS qua reverse proxy, cần cấu hình chứng chỉ); xoá theo yêu cầu |
 
 - Việc phát sinh: task `foundation` khung backend (chạy thử trọn vòng WORKFLOW §7) + môi trường staging; cập nhật rule 02/03/04/05 backend cùng PR với ADR khi Accepted; DECISIONS một dòng; đóng ESC-001.
 
 ## Câu hỏi mở
 
+- **Hoãn chốt hosting (Sang, 26/10/2026):** nhà cung cấp VPS, tên miền, dịch vụ kiểm uptime và lưu trữ WAL chốt **sau** khi test local xong (chạy app bằng Gradle, Postgres/PostGIS + Mailpit + Firebase Auth Emulator trong Docker Compose).
 - OQ-16 (mở): RPO/RTO, audit trail, ngưỡng giới hạn tải — ADR này chỉ đề xuất mức sao lưu.
-- Q-19 (mở): nghị định hướng dẫn Luật 91/2025/QH15 — có thể đặt điều kiện cho chuyển dữ liệu cá nhân ra nước ngoài.
+- Q-19 (mở, nhưng **không còn chặn** việc chọn vị trí VPS — Sang chốt 26/10/2026): nghị định hướng dẫn Luật 91/2025/QH15 — có thể đặt điều kiện cho chuyển dữ liệu cá nhân ra nước ngoài. Chỉ theo dõi; nếu sau này có điều kiện bắt buộc thì mở ADR mới.
 - **Cần OQ mới:** dự án có thuộc diện phải lưu dữ liệu người dùng tại Việt Nam (Luật An ninh mạng 2018 và văn bản hướng dẫn) và phải lập hồ sơ chuyển dữ liệu ra nước ngoài (Luật 91/2025/QH15) khi máy chủ, nhà cung cấp AI đặt ngoài Việt Nam không? Chặn: điều kiện ở Decision mục 4; ảnh hưởng ADR-E03, E06, E09. Chủ đề xuất: Sang, hạn trước khi nộp production.
 
 ## Revisit khi
 
 - Kết luận pháp lý yêu cầu dữ liệu ở Việt Nam ⇒ phương án D.
-- Hàng đợi Postgres làm p95 tạo lịch trình vượt ngưỡng khi đo ở nhóm Hoàn thiện (NFR-ATP-11), hoặc tự lo thử lại/job treo tốn công hơn dự kiến ⇒ chuyển JobRunr (phương án B).
+- Thread pool trong tiến trình làm p95 tạo lịch trình vượt ngưỡng khi đo ở nhóm Hoàn thiện (NFR-ATP-11), cần chạy ≥2 instance (ví dụ lên Cloud Run), hoặc tự lo thử lại/job treo tốn công hơn dự kiến ⇒ tách vai `worker` nhận việc bằng `SKIP LOCKED` (phương án A) hoặc chuyển JobRunr (phương án B).
 - Khởi động nguội của JVM làm p95 vượt NFR-ATP-10 kể cả khi giữ 1 instance ⇒ xem CDS/AOT hoặc native image.
 - GĐ2/GĐ3 thêm chatbot, thông báo đẩy, lưu ảnh (FL-21, 25, 29) — đánh giá lại WebSocket, FCM, lưu trữ tệp.

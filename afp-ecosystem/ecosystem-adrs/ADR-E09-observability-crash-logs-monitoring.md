@@ -1,9 +1,9 @@
 # ADR-E09: Quan sát vận hành — crash reporting, log, giám sát (GĐ1 không analytics)
 
-**Status**: Proposed · **Scope**: afp-app (crash) · afp-backend (log, metric, cảnh báo, uptime) · Data safety · chính sách quyền riêng tư
+**Status**: Accepted (Sang duyệt 26/10/2026) · **Scope**: afp-app (crash) · afp-backend (log, metric, cảnh báo, uptime) · Data safety · chính sách quyền riêng tư
 **Người quyết**: Bình (P2) + Nhi (P3) · **Đối trọng**: Sang (P1) + agent `Backend Architect` / `Mobile Release Engineer` · **Chặn**: FL-32 (NFR-ATP-10, 11, 12) · AC-F37.5 · khai Data safety lần đầu trước khi mở closed testing
 
-> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (SDK app), E02 (hạ tầng Google Cloud), E03 (bản ghi chạy AI), E10 (CI tải mapping, kiểm phụ thuộc).
+> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (SDK app), E02 (hạ tầng VPS + Docker Compose; sửa 26/10/2026 theo Decision 4 của E02, ADR còn `Proposed` nên sửa tại chỗ), E03 (bản ghi chạy AI), E10 (CI tải mapping, kiểm phụ thuộc).
 
 ## Context
 
@@ -12,7 +12,7 @@
 - Không log mật khẩu, token, email, vị trí, nội dung prompt có dữ liệu người dùng (rule 02 backend); NFR-ATP-01 đo cả "công cụ báo lỗi"; `afp-app/docs/specs/TEST_PLAN.md`: crash report không chứa dữ liệu cá nhân.
 - Nhật ký xoá trong tối đa 30 ngày sau khi xoá tài khoản (NFR-GD1-05, Q-25, BRULE-ATP-42). Audit trail mở (OQ-16).
 - Closed testing và đơn production: theo dõi crash, ANR trong 14 ngày; Android vitals của Play.
-- Hạ tầng backend trên Google Cloud, app có Firebase (ADR-E02, E06).
+- Hạ tầng backend trên một VPS + Docker Compose (chuyển sang Google Cloud sau), app có Firebase (ADR-E02, E06).
 - PRD-GD1 §8.3 và `ECOSYSTEM-PRD.md` §1: dịch vụ ngoài chỉ gọi từ Backend, **trừ đăng nhập Google và bản đồ hiển thị phía App — chốt ở ADR-E**. SDK crash phía app là một ngoại lệ thứ ba, chưa có trong danh sách đó.
 
 ## Options
@@ -30,11 +30,11 @@
 
 **Log, metric, cảnh báo phía backend**
 
-| Tiêu chí | A. Cloud Logging + Cloud Monitoring (uptime check, cảnh báo) + Error Reporting | B. Ngăn xếp tự dựng (Grafana, Loki, Prometheus) | C. SaaS quan sát riêng |
-|---|---|---|---|
-| Đáp ứng | Đủ cho GĐ1; log JSON từ stdout của Cloud Run vào thẳng | Đủ, phải vận hành | Đủ, thêm một bên nhận log |
-| Giữ log | Bucket mặc định giữ 30 ngày ⇒ khớp NFR-GD1-05 | Tự cấu hình | Tuỳ |
-| Kết luận | **Chọn** | Không kịp | Không cần |
+| Tiêu chí | A. Cloud Logging + Cloud Monitoring (uptime check, cảnh báo) + Error Reporting | B. Ngăn xếp tự dựng (Grafana, Loki, Prometheus) | C. SaaS quan sát riêng | D. Tối giản trên VPS: log JSON ra stdout + Actuator/Micrometer + dịch vụ kiểm uptime bên ngoài |
+|---|---|---|---|---|
+| Đáp ứng | Đủ cho GĐ1; log JSON từ stdout của Cloud Run vào thẳng | Đủ, phải vận hành | Đủ, thêm một bên nhận log | Đủ cho GĐ1: log, metric p95, cảnh báo cơ bản; ít thành phần nhất |
+| Giữ log | Bucket mặc định giữ 30 ngày ⇒ khớp NFR-GD1-05 | Tự cấu hình | Tuỳ | Docker log driver `json-file` xoay vòng theo kích thước + cron xoá file >30 ngày ⇒ khớp NFR-GD1-05 |
+| Kết luận | Dùng khi chuyển sang Google Cloud | Không kịp | Không cần | **Chọn** (đề xuất, Sang xác nhận) |
 
 ## Decision
 
@@ -44,11 +44,11 @@
    - **Không** gọi `setUserId`, không ghi email, token, nội dung chuyến đi vào log hay custom key ⇒ báo cáo crash không gắn với tài khoản, không phải "nhật ký của tài khoản" cần xoá theo BRULE-ATP-42. Custom key được phép: tên màn, `X-Correlation-Id` của request gần nhất, flavor, `versionCode`.
    - Theo dõi thêm Android vitals trên Play Console trong closed testing.
 
-**2. Backend — Cloud Logging + Cloud Monitoring + Error Reporting (phương án A):**
+**2. Backend — tối giản trên VPS (phương án D):** log JSON ra stdout, Docker lưu `json-file` có xoay vòng; metric qua Spring Actuator + Micrometer (endpoint metric chỉ mở trong mạng nội bộ của Compose, không công khai); uptime và cảnh báo bằng một dịch vụ kiểm uptime bên ngoài gọi `GET /healthz` (nhà cung cấp chưa chọn ⏳ OQ mới; đây là một bên nhận dữ liệu thêm, không chứa PII). Khi chuyển sang Google Cloud thì dùng phương án A (Cloud Logging + Cloud Monitoring + Error Reporting) bằng ADR mới. Các mục dưới đây giữ nguyên, trừ chỗ ghi khác:
    - **Log có cấu trúc** (JSON, một dòng một sự kiện): `timestamp`, `level`, `correlationId`, `route`, `status`, `latencyMs`, `accountId` (UUIDv7 nội bộ, không email), `jobId`, `errorCode` (mã ổn định theo `_conventions.md` §3). Bộ lọc tự động xoá trường `password`, `token`, `email`, `Authorization`; không ghi body của route đăng ký, đăng nhập, đặt lại mật khẩu (ADR-E06). Không ghi prompt và đầu ra AI vào log (chúng nằm ở bản ghi chạy AI trong CSDL — ADR-E03).
-   - Giữ log **30 ngày** (bucket mặc định; không tạo bucket giữ lâu hơn).
+   - Giữ log **30 ngày** (cron xoá file log Docker cũ hơn 30 ngày; không giữ bản sao lâu hơn). Log trên VPS mất nếu máy hỏng; chấp nhận ở GĐ1.
    - **Metric:** p50/p95 độ trễ theo route (NFR-ATP-10); thời gian job tạo lịch trình theo bước — truy xuất ứng viên, gọi AI, tuyến, xếp giờ + kiểm, chi phí (NFR-ATP-11); tỷ lệ lỗi và độ trễ gọi AI, Routes, email; độ sâu và tuổi job cũ nhất trong hàng đợi; tỷ lệ đầu ra AI sai schema và tỷ lệ ID ngoài danh sách (ADR-E03 M1, M2).
-   - **Uptime:** kiểm `GET /healthz` của prod mỗi 1 phút từ nhiều vùng, bắt đầu từ ngày mở closed testing — số liệu này là cơ sở báo cáo NFR-ATP-12 sau khi công khai.
+   - **Uptime:** dịch vụ kiểm uptime bên ngoài (phải kiểm từ ngoài VPS, vì giám sát ngay trên máy sẽ chết cùng máy) gọi `GET /healthz` của prod mỗi 1 phút từ nhiều vùng, bắt đầu từ ngày mở closed testing — số liệu này là cơ sở báo cáo NFR-ATP-12 sau khi công khai.
    - **Cảnh báo** (gửi email nhóm + kênh chat của đội; ngưỡng là đề xuất, chốt cùng OQ-16):
 
      | Cảnh báo | Ngưỡng đề xuất |
@@ -60,7 +60,7 @@
      | Job cũ nhất trong hàng đợi | >2 phút |
      | Gửi email thất bại | >5 thư trong 1 giờ |
 
-   - Truy vết phân tán (OpenTelemetry → Cloud Trace) **chưa bật** ở GĐ1; `correlationId` xuyên App → API → worker là đủ.
+   - Truy vết phân tán (OpenTelemetry → Cloud Trace) **chưa bật** ở GĐ1; `correlationId` xuyên App → API → job nền (cùng tiến trình, truyền qua MDC khi giao việc cho thread pool) là đủ.
    - **Người trực:** lịch trực theo ngày cho cửa sổ Google xét đơn (P2 lập, P1 duyệt).
 
 **3. Không analytics phía máy chủ:** không gắn sự kiện hành vi người dùng; metric chỉ ở mức vận hành (đếm, độ trễ, lỗi). Báo cáo F-GD1-40 là dữ liệu chức năng, không phải analytics.
@@ -85,7 +85,8 @@
 
 - OQ-15 (mở): bộ thao tác và cấu hình môi trường đo p95 — metric ở mục 2 là nơi lấy số.
 - OQ-16 (mở): audit trail (xoá tài khoản, đặt lại mật khẩu, yêu cầu xoá qua web) — đề xuất ghi sự kiện không PII vào bảng riêng giữ ≤30 ngày; ngưỡng cảnh báo chốt cùng OQ-16.
-- **Cần OQ mới** (đã nêu ở ADR-E02): vùng lưu log và báo cáo crash ngoài Việt Nam có cần hồ sơ chuyển dữ liệu ra nước ngoài không.
+- Vùng lưu log và báo cáo crash ngoài Việt Nam: Sang chốt 26/10/2026 không bị ràng buộc dữ liệu trong nước (ADR-E02, Q-19 chỉ theo dõi); không cần OQ mới cho việc này.
+- **Cần OQ mới:** chọn dịch vụ kiểm uptime bên ngoài (và kênh nhận cảnh báo); Sang xác nhận phương án D.
 
 ## Revisit khi
 
