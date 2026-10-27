@@ -34,7 +34,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 | Thuật ngữ | Nghĩa | Cấm dùng thay |
 |---|---|---|
 | Đầu vào lập lịch | Kết quả F-GD1-12: điểm đến theo thứ tự, số ngày lịch, ngân sách, số người (hoặc tạm tính 1), sở thích hiệu lực, phương tiện hiệu lực, khung giờ | "prompt" |
-| Job tạo phương án | Một lượt tạo phương án chạy ở worker, có trạng thái `queued` · `running` · `succeeded` · `failed` · `cancelled` (`itinerary-api.md` §3.1) | "request AI" |
+| Job tạo phương án | Một lượt tạo phương án chạy ở job nền của backend (thread pool trong tiến trình), có trạng thái `queued` · `running` · `succeeded` · `failed` · `cancelled` (`itinerary-api.md` §3.1) | "request AI" |
 | Ứng viên | Địa điểm thuộc dữ liệu điểm đến của chuyến đi, được cấp cho AI dạng ID + thuộc tính tối thiểu | — |
 | Bộ xếp giờ | Hàm thuần gán giờ cho các ID AI đã chọn theo khung giờ, giờ mở cửa, thời lượng, chặng | "AI xếp giờ" |
 | Bộ kiểm | Hàm thuần quyết một phương án có là "phương án hợp lệ" hay không (R-06) | — |
@@ -78,7 +78,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 | ND | Người dùng | Có tài khoản ATP, gửi ID token IdP hợp lệ | Đọc/sửa hồ sơ, chuyến đi, phương án, lịch trình **của chính mình**; tạo job; xoá tài khoản. **Không** thấy dữ liệu tài khoản khác (R-03) |
 | CTK | Chủ tài khoản qua web | Mở trang xoá tài khoản, không đăng nhập | Gửi yêu cầu xoá **tài khoản của email mình nhận được mã** (AC-F09.3). **Không** đọc dữ liệu tài khoản |
 | VH | Đội vận hành (Sang, Bichla) | Chạy lệnh vận hành trên môi trường được cấp quyền | Xử lý yêu cầu xoá đã xác minh (AC-F09.5); nạp dữ liệu địa điểm (AC-F34.7). **Không** đọc nội dung chuyến đi của người dùng ngoài mục đích xử lý yêu cầu `[derived]` |
-| HT | Hệ thống (api + worker) | Máy chủ, bộ máy lập lịch, việc định kỳ | Phân tích yêu cầu, gọi AI, xếp giờ, kiểm, tính chi phí, xếp hạng; hết hạn yêu cầu xoá; dọn bản ghi. **Không** tự đổi lịch trình đã lưu (BRULE-ATP-01) |
+| HT | Hệ thống (api, kèm job nền) | Máy chủ, bộ máy lập lịch, việc định kỳ | Phân tích yêu cầu, gọi AI, xếp giờ, kiểm, tính chi phí, xếp hạng; hết hạn yêu cầu xoá; dọn bản ghi. **Không** tự đổi lịch trình đã lưu (BRULE-ATP-01) |
 | CDA | Chủ dự án (Sang) | | Chốt bộ 20 chuyến; chấm EVAL-01; duyệt nội dung chính sách; xác minh chéo dữ liệu (ADR-E04 ⏳) |
 | NC | Người chấm | 2 người do chủ dự án mời | Chấm phương án trong EVAL-01 (AC-F38.2) |
 
@@ -91,10 +91,11 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.A Tài khoản — module `account` (F-GD1-01 → 08, 39)
 
 ### FR-BE-01 — Xác thực token và kiểm phiên `[AT-RISK — INT-05]`
+
 - **Mô tả:** Mọi endpoint cần đăng nhập kiểm ID token do IdP phát (chữ ký, `iss`, `aud`, `exp`), rút `sub`, tìm tài khoản ATP gắn với `sub`. Token chưa có tài khoản ATP chỉ được gọi `POST /account/me` và `GET /account/legal`. `GET /account/me` trả tài khoản hiện tại cho App khi khởi động.
 - **Actor:** ND, KH (có danh tính IdP).
 - **Module · Endpoint:** `account` (guard dùng chung mọi module) · `GET /account/me` (`account-api.md` §2.3) · hành vi chung §1.1, §4.1.
-- **Input/Output:** `Authorization: Bearer <idToken>` → `Account` (§3.1 contract) hoặc lỗi `401 AUTH_*` / `403 ACCOUNT_NOT_REGISTERED`.
+- **Input/Output:** `Authorization: Bearer <idToken>` → `Account` (§3.1 contract) hoặc lỗi `401 AUTH_`* / `403 ACCOUNT_NOT_REGISTERED`.
 - **AC:**
   - AC-BE-01.1 — Given ID token hợp lệ của `sub` đã có tài khoản ATP When gọi `GET /account/me` Then trả `200` với `Account` của đúng `sub` đó (AC-F03.1, F04.1).
   - AC-BE-01.2 — Given token hợp lệ của `sub` chưa có tài khoản ATP When gọi bất kỳ endpoint cần đăng nhập trừ `POST /account/me` Then trả `403 ACCOUNT_NOT_REGISTERED` (`account-api.md` §1.1).
@@ -108,6 +109,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-03, 04, 06 · FR-ATP-02, 03, 06 · `account-api.md` §1.1, §2.3, §4.1 · NFR-ATP-03.
 
 ### FR-BE-02 — Điều khoản hiện hành
+
 - **Mô tả:** Trả phiên bản điều khoản hiện hành và URL công khai của điều khoản và chính sách quyền riêng tư, không cần đăng nhập, để App hiện ở màn đăng ký và gửi kèm khi đồng ý.
 - **Actor:** KH, ND.
 - **Module · Endpoint:** `account` · `GET /account/legal` (`account-api.md` §2.1).
@@ -123,6 +125,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-39, 36 · TR-ATP-04 · `account-api.md` §2.1.
 
 ### FR-BE-03 — Tạo tài khoản ATP kèm đồng ý 18+ `[AT-RISK — INT-05]`
+
 - **Mô tả:** Sau khi khách có danh tính ở IdP (đăng ký email lần đầu hoặc Google lần đầu), App gửi bản đồng ý một ô (đủ 18 tuổi + điều khoản + xử lý dữ liệu cá nhân). Backend tạo tài khoản ATP gắn 1-1 với `sub`, lưu thời điểm và phiên bản điều khoản. Backend không nhận và không lưu mật khẩu.
 - **Actor:** KH.
 - **Module · Endpoint:** `account` · `POST /account/me` (`account-api.md` §2.2), header `Idempotency-Key`.
@@ -141,6 +144,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-01, 04, 39, 02 · FR-ATP-01, 03 · `account-api.md` §2.2.
 
 ### FR-BE-04 — Gửi email xác minh và gửi lại `[AT-RISK — INT-04]`
+
 - **Mô tả:** Tài khoản email/mật khẩu chưa xác minh nhận email chứa liên kết mở trang web FR-BE-09. Người dùng yêu cầu gửi lại được; liên kết mới thay liên kết cũ.
 - **Actor:** ND (tài khoản email chưa xác minh) · HT (gửi ngay sau FR-BE-03).
 - **Module · Endpoint:** `account` + `integrations` (`Mailer`) · `POST /account/me/email-verification` (`account-api.md` §2.4), header `Idempotency-Key`.
@@ -158,23 +162,25 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-02 · FR-ATP-07 · `account-api.md` §2.4.
 
 ### FR-BE-05 — Yêu cầu đặt lại mật khẩu `[AT-RISK — INT-04]`
-- **Mô tả:** Khách nhập email; Backend luôn trả cùng một phản hồi. Email có phương thức mật khẩu và đã xác minh nhận liên kết mở trang FR-BE-10.
+
+- **Mô tả:** Khách nhập email; Backend báo rõ kết quả. Email có phương thức mật khẩu và đã xác minh nhận liên kết mở trang FR-BE-10; email chưa đăng ký, chỉ Google hoặc chưa xác minh nhận `409` kèm lý do.
 - **Actor:** KH.
 - **Module · Endpoint:** `account` + `integrations` (`Mailer`) · `POST /account/password-reset-requests` (`account-api.md` §2.5), không cần đăng nhập, header `Idempotency-Key`.
-- **Input/Output:** `{ email }` → `202 { accepted: true }`.
+- **Input/Output:** `{ email }` → `202 { accepted: true }` hoặc `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `not_found` · `google_only` · `email_unverified` (`account-api.md` v0.2).
 - **AC:**
   - AC-BE-05.1 — Given email có tài khoản, có phương thức mật khẩu, đã xác minh When gửi yêu cầu Then trả `202 { accepted: true }` và xếp hàng thư chứa liên kết tới trang đặt mật khẩu mới do Backend phục vụ (AC-F05.1, F05.6).
-  - AC-BE-05.2 — Given email chưa đăng ký When gửi yêu cầu Then response giống hệt AC-BE-05.1 và không gửi thư (AC-F05.3 — ⏳ đường 1 của contract, CQ-AC-03).
-  - AC-BE-05.3 — Given tài khoản chỉ có Google, hoặc email chưa xác minh When gửi yêu cầu Then response giống hệt AC-BE-05.1; thư gửi đi hướng dẫn đăng nhập bằng Google hoặc xác minh email trước (AC-F05.5, F02.6 — ⏳ CQ-AC-03).
+  - AC-BE-05.2 — Given email chưa đăng ký When gửi yêu cầu Then `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` với `details.reason = not_found` và không gửi thư (AC-F05.3, chủ dự án 26/10/2026).
+  - AC-BE-05.3 — Given tài khoản chỉ có Google, hoặc email chưa xác minh When gửi yêu cầu Then `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` với `details.reason` = `google_only` hoặc `email_unverified`, không gửi thư; App hiện hướng dẫn đăng nhập bằng Google hoặc xác minh email trước (AC-F05.5, F02.6).
   - AC-BE-05.4 — Given email sai định dạng hoặc dài hơn 254 ký tự When gửi Then `422 ACCOUNT_EMAIL_INVALID`.
   - AC-BE-05.5 — Given cùng `Idempotency-Key` When gửi lại Then không gửi thư lần hai (R-04).
-  - AC-BE-05.6 — Given mọi trường hợp AC-BE-05.1 → 05.3 Then việc gửi thư chạy ở worker, request không chờ kết quả gửi — phản hồi không lộ email có tài khoản qua thời gian trả lời. `[derived]` — hệ quả của "phản hồi giống nhau"
+  - AC-BE-05.6 — Given AC-BE-05.1 Then việc gửi thư chạy ở job nền, request không chờ kết quả gửi. `[derived]`
 - **Business rules áp dụng:** R-BE-02 · R-BE-12.
 - **Phụ thuộc:** FR-BE-10 · INT-04 · ⏳ ADR-E06 · thời hạn liên kết `[chờ xác nhận — OQ-20]` · ngưỡng giới hạn `[chờ xác nhận — OQ-16]`.
 - **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-05 · FR-ATP-08 · `account-api.md` §2.5.
 
 ### FR-BE-06 — Đăng xuất
+
 - **Mô tả:** Thu hồi token đang trình ở máy chủ tới hết hạn. Không ảnh hưởng thiết bị khác, không xoá dữ liệu.
 - **Actor:** ND.
 - **Module · Endpoint:** `account` · `POST /account/sign-out` (`account-api.md` §2.6).
@@ -191,6 +197,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-06 · FR-ATP-06 · `account-api.md` §2.6.
 
 ### FR-BE-07 — Hồ sơ du lịch
+
 - **Mô tả:** Đọc và lưu (thay toàn bộ) hồ sơ du lịch; mọi trường tuỳ chọn. Hồ sơ là nguồn giá trị hiệu lực cho FR-BE-20 khi chuyến đi bỏ trống.
 - **Actor:** ND.
 - **Module · Endpoint:** `account` · `GET /account/me/travel-profile`, `PUT /account/me/travel-profile` (`account-api.md` §2.7, §2.8).
@@ -208,6 +215,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-07 · FR-ATP-04, 05 · `account-api.md` §2.7, §2.8, §3.2, §3.3.
 
 ### FR-BE-08 — Xoá tài khoản trong ứng dụng
+
 - **Mô tả:** Sau khi người dùng xác nhận trên App, Backend huỷ job đang chạy, xoá ngay dữ liệu đang dùng, xoá danh tính IdP, ghi nhật ký xoá không chứa dữ liệu cá nhân. Không có đường khôi phục theo yêu cầu.
 - **Actor:** ND.
 - **Module · Endpoint:** `account` (gọi service `trip`, `planner`, `itinerary` để xoá — rule 03 luật 4) + `integrations` (`IdentityProvider`) · `DELETE /account/me` (`account-api.md` §2.9).
@@ -228,6 +236,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.B Trang web công khai — module `web` (F-GD1-02, 05, 09, 36)
 
 ### FR-BE-09 — Trang web xác minh email `[AT-RISK — INT-04]`
+
 - **Mô tả:** Liên kết trong email xác minh mở trang HTML do Backend phục vụ, dùng được trên máy không cài app. Trang áp mã xác minh với IdP và hiện kết quả.
 - **Actor:** ND.
 - **Module · Endpoint:** `web` + `integrations` (`IdentityProvider`) · **không có JSON API** (`account-api.md` §2.10) · page spec `afp-design/web/pages/email-verify.md`.
@@ -245,6 +254,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-02 · AC-F02.2, F02.5, F02.7 · DECISIONS 23/10/2026 (v1.3) · `account-api.md` §2.10.
 
 ### FR-BE-10 — Trang web đặt mật khẩu mới `[AT-RISK — INT-04]`
+
 - **Mô tả:** Liên kết đặt lại mở trang HTML cho nhập mật khẩu mới ≥8 ký tự; Backend chuyển mật khẩu cho IdP, không lưu, không ghi log.
 - **Actor:** KH.
 - **Module · Endpoint:** `web` + `integrations` (`IdentityProvider`) · không có JSON API (`account-api.md` §2.10) · page spec `afp-design/web/pages/password-reset.md`.
@@ -261,14 +271,15 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-05 · AC-F05.2, F05.4, F05.6, F01.5 · `account-api.md` §2.10.
 
 ### FR-BE-11 — Trang và API yêu cầu xoá tài khoản qua web
-- **Mô tả:** Trang công khai, liên kết từ Google Play: người gửi nhập email → nhận mã qua email → nhập mã đúng ⇒ yêu cầu `verified`, có hạn hoàn tất 7 ngày. Áp cho cả tài khoản Google. Trang nêu dữ liệu xoá ngay và dữ liệu xoá theo chu kỳ.
+
+- **Mô tả:** Trang công khai, liên kết từ Google Play: người gửi nhập email → nhận mã qua email → nhập mã đúng ⇒ yêu cầu `verified`, có hạn hoàn tất 7 ngày. Áp cho cả tài khoản Google. Trang nêu dữ liệu đang dùng bị xoá trong tối đa 7 ngày sau xác minh, bản sao lưu và nhật ký xoá trong tối đa 30 ngày kể từ lúc xoá (AC-F09.4).
 - **Actor:** CTK.
 - **Module · Endpoint:** `web` + `integrations` (`Mailer`) · `POST /api/web/v1/account/deletion-requests` (header `Idempotency-Key`) · `POST /api/web/v1/account/deletion-requests/{requestId}/verification` (`web-account-deletion.md` §2.1, §2.2) · trang HTML `afp-design/web/pages/account-deletion.md`.
 - **Input/Output:** `{ email }` → `202 { requestId, codeExpiresAt }`; `{ code }` → `200 { requestId, status: verified, verifiedAt, completeBy, timezone }`.
 - **AC:**
   - AC-BE-11.1 — Given trình duyệt không đăng nhập When mở URL trang xoá Then thấy form và đoạn "dữ liệu đang dùng xoá ngay; bản sao lưu và nhật ký xoá trong tối đa 30 ngày; không khôi phục" (AC-F09.2, F09.4).
   - AC-BE-11.2 — Given email hợp lệ của một tài khoản (email hoặc Google) When gửi yêu cầu Then `202` có `requestId`, `codeExpiresAt`, và mã xác minh được xếp hàng gửi tới email đó (AC-F09.3).
-  - AC-BE-11.3 — Given email không có tài khoản When gửi yêu cầu Then response giống hệt AC-BE-11.2 và không gửi mã (⏳ đường 1 — `[chờ xác nhận — CQ-WD-01]`).
+  - AC-BE-11.3 — Given email không có tài khoản When gửi yêu cầu Then `404 ACCOUNT_DELETION_EMAIL_NOT_FOUND` và không gửi mã (AC-F09.3, chủ dự án 26/10/2026).
   - AC-BE-11.4 — Given mã đúng, chưa hết hạn When gửi `verification` Then `200`, `status = verified`, `completeBy` = ngày xác minh + 7 ngày (giờ `Asia/Ho_Chi_Minh`) (AC-F09.3, F09.5).
   - AC-BE-11.5 — Given mã sai Then `422 ACCOUNT_DELETION_CODE_INVALID`, yêu cầu không được ghi nhận; mã hết hạn ⇒ `410 ACCOUNT_DELETION_CODE_EXPIRED`; nhập sai quá số lần ⇒ `429 ACCOUNT_DELETION_TOO_MANY_ATTEMPTS` và yêu cầu chuyển `expired` (AC-F09.3; số lần `[chờ xác nhận — OQ-16]`).
   - AC-BE-11.6 — Given gửi yêu cầu mới cho cùng email Then mã cũ hết hiệu lực; cùng `Idempotency-Key` ⇒ cùng `requestId`, không gửi mã lần hai; nhập lại đúng mã cho yêu cầu đã `verified` ⇒ `200` cùng dữ liệu (`web-account-deletion.md` §2.1, §2.2).
@@ -279,9 +290,10 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-09 · FR-ATP-110 · BG-06 · `web-account-deletion.md` · `web/pages/account-deletion.md`.
 
 ### FR-BE-12 — Xử lý yêu cầu xoá qua web trong 7 ngày
+
 - **Mô tả:** Đội vận hành xử lý thủ công yêu cầu đã xác minh bằng lệnh vận hành (không có consumer ngoài Backend), cho cùng kết quả xoá như FR-BE-08, rồi gửi email báo kết quả. Worker tự chuyển yêu cầu không nhập mã thành `expired`.
 - **Actor:** VH · HT.
-- **Module · Endpoint:** `web` + `account` · **không có endpoint contract** — lệnh vận hành hoặc `/internal/**` (Backend tự quyết, `web-account-deletion.md` §1).
+- **Module · Endpoint:** `web` + `account` · **không có endpoint contract** — lệnh vận hành hoặc `/internal/`** (Backend tự quyết, `web-account-deletion.md` §1).
 - **Input/Output:** yêu cầu `verified` → `completed` + email kết quả; yêu cầu `received` quá `codeExpiresAt` → `expired`.
 - **AC:**
   - AC-BE-12.1 — Given yêu cầu `verified` When đội vận hành chạy lệnh xử lý Then tài khoản bị xoá đúng như AC-BE-08.1 → 08.3, yêu cầu chuyển `completed`, email kết quả được xếp hàng gửi (AC-F09.1, F09.5).
@@ -296,6 +308,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-09 · AC-F09.1, F09.5 · BRULE-ATP-49 · PRD-GD1 §9 lifecycle · BG-05.
 
 ### FR-BE-13 — Trang chính sách quyền riêng tư và điều khoản
+
 - **Mô tả:** Trang HTML tĩnh, công khai, đường dẫn ổn định, mở được từ Google Play và từ app. Nội dung do chủ dự án duyệt; cấu trúc theo page spec. Có phiên bản và ngày hiệu lực.
 - **Actor:** KH, ND, công chúng.
 - **Module · Endpoint:** `web` · không gọi API · page spec `afp-design/web/pages/privacy-policy.md`.
@@ -314,6 +327,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.C Chuyến đi — module `trip` (F-GD1-10 → 13, 26, 27, 33, 34)
 
 ### FR-BE-14 — Danh mục 6 điểm đến
+
 - **Mô tả:** Trả đúng 6 điểm đến lúc ra mắt với `id` cố định giữa các môi trường; chuyến đi chỉ chọn trong danh mục này.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` · `GET /trip/destinations` (`trip-api.md` §2.1).
@@ -329,6 +343,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-10, 34 · TR-ATP-02 · `trip-api.md` §2.1.
 
 ### FR-BE-15 — Tạo chuyến đi: thông tin bắt buộc
+
 - **Mô tả:** Tạo chuyến đi với 1–5 điểm đến (có thứ tự), ngày đi, ngày về, tổng ngân sách VND. Mọi lỗi trường trả cùng lúc; có lỗi thì không tạo.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` · `POST /trip/trips` (`trip-api.md` §2.2), header `Idempotency-Key`.
@@ -347,6 +362,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-10 · FR-ATP-10 · `trip-api.md` §2.2, §3.2.
 
 ### FR-BE-16 — Thông tin tuỳ chọn của chuyến đi
+
 - **Mô tả:** Lưu giờ đi, giờ về, số người (1–20), sở thích, phương tiện mong muốn cùng chuyến đi; bỏ trống không chặn tạo.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` · `POST /trip/trips`, `PATCH /trip/trips/{tripId}` (`trip-api.md` §2.2, §2.5, §3.2).
@@ -363,6 +379,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-11 · FR-ATP-11 · `trip-api.md` §3.2.
 
 ### FR-BE-17 — Danh sách và chi tiết chuyến đi
+
 - **Mô tả:** Trả chuyến đi của người gọi trên mọi thiết bị đăng nhập cùng tài khoản; chi tiết có `planning` để App mở lại màn chờ mà không gửi lại yêu cầu.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` · `GET /trip/trips`, `GET /trip/trips/{tripId}` (`trip-api.md` §2.3, §2.4).
@@ -379,6 +396,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-26, 27, 14 · FR-ATP-34 · `trip-api.md` §2.3, §2.4.
 
 ### FR-BE-18 — Sửa chuyến đi
+
 - **Mô tả:** Sửa một phần chuyến đi có khoá lạc quan `version`. Đổi ngày/điểm đến/thứ tự khi đã có lịch trình: giữ lịch trình, gắn cờ lệch. Đổi ngân sách/số người: chi phí tính lại khi đọc. Đang tạo hoặc có phương án chờ chọn: huỷ lượt, bỏ phương án.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` (gọi service `planner` để huỷ job) · `PATCH /trip/trips/{tripId}` (`trip-api.md` §2.5), `application/merge-patch+json`.
@@ -397,6 +415,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-27, 33, 13, 28 · `trip-api.md` §2.5.
 
 ### FR-BE-19 — Xoá chuyến đi
+
 - **Mô tả:** Xoá chuyến đi sau khi người dùng xác nhận trên App, kể cả khi đang tạo phương án.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` (gọi service `planner`, `itinerary`) · `DELETE /trip/trips/{tripId}` (`trip-api.md` §2.6).
@@ -415,6 +434,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.D Lập lịch trình — module `planner`, `costing`, `routing`, `integrations` (F-GD1-12 → 24, 30, 40)
 
 ### FR-BE-20 — Phân tích yêu cầu: đầu vào lập lịch
+
 - **Mô tả:** Hàm thuần gộp chuyến đi và hồ sơ du lịch thành đầu vào lập lịch, lấy giá trị hiệu lực theo `trip-api.md` §3.3. Không ghi dữ liệu người dùng.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (đọc qua service `trip`, `account`) · không có endpoint — chạy ở stage `analyzing_request` của job.
@@ -433,7 +453,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-12, 13, 07 · FR-ATP-12, 13 · `trip-api.md` §3.3.
 
 ### FR-BE-21 — Job tạo phương án `[AT-RISK — INT-01]`
-- **Mô tả:** `POST` tạo job chạy ở worker và trả `202` ngay; App hỏi trạng thái. Mỗi chuyến đi tối đa 1 job đang chạy. Job lưu bền, mở lại chuyến đi thấy được. Job lỗi hoặc huỷ không đổi lịch trình đã lưu.
+
+- **Mô tả:** `POST` tạo job chạy nền (thread pool trong tiến trình) và trả `202` ngay; App hỏi trạng thái. Mỗi chuyến đi tối đa 1 job đang chạy. Job lưu bền, mở lại chuyến đi thấy được. Job lỗi hoặc huỷ không đổi lịch trình đã lưu.
 - **Actor:** ND (yêu cầu) · HT (thực hiện).
 - **Module · Endpoint:** `planner` · `POST /planner/trips/{tripId}/plan-jobs` (header `Idempotency-Key`) · `GET /planner/plan-jobs/{jobId}` (`itinerary-api.md` §2.1, §2.2, §1.1).
 - **Input/Output:** `{}` → `202 PlanJob` (`status = queued`); `jobId` → `PlanJob` (`status`, `stage`, `optionCount`, `failure`, `cancelReason`).
@@ -446,11 +467,12 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-21.6 — Given đang tạo When người dùng đóng app rồi mở lại chuyến đi Then `Trip.planning.jobId` trỏ đúng job; job vẫn chạy tiếp kể cả khi một instance `api` khởi động lại (AC-F14.8). `[derived]` — trạng thái job lưu bền ở CSDL
   - AC-BE-21.7 — Given job `succeeded` còn phương án chờ chọn When tạo job mới Then phương án cũ bị bỏ (`410` khi đọc lại) (AC-F16.5, `itinerary-api.md` §2.1).
 - **Business rules áp dụng:** R-04 · R-BE-04, R-BE-05 · BRULE-ATP-01.
-- **Phụ thuộc:** FR-BE-20, FR-BE-22 · INT-01 · ⏳ ADR-E02 (bảng job `SKIP LOCKED`), ADR-E03 · giới hạn số lần tạo mỗi người `[chờ xác nhận — OQ-16]` · tạo cho chuyến đi đã qua ngày đi `[chờ xác nhận — CQ-IT-07]`.
+- **Phụ thuộc:** FR-BE-20, FR-BE-22 · INT-01 · ⏳ ADR-E02 (bảng `plan_jobs` + thread pool), ADR-E03 · giới hạn số lần tạo mỗi người `[chờ xác nhận — OQ-16]` · tạo cho chuyến đi đã qua ngày đi `[chờ xác nhận — CQ-IT-07]`.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14 · FR-ATP-20 · NFR-ATP-11 · `_conventions.md` §6 · `itinerary-api.md` §1.1, §2.1, §2.2.
 
 ### FR-BE-22 — Pipeline sinh phương án `[AT-RISK — INT-01, INT-02]`
+
 - **Mô tả:** Worker điều phối: lấy ứng viên của các điểm đến → gọi AI qua adapter để **chọn ID** theo ngày/buổi → lọc ID ngoài danh sách → lấy chặng → bộ xếp giờ (FR-BE-23) → bộ kiểm (FR-BE-24) → một lần gọi sửa nếu còn lượt → chi phí (FR-BE-30, 31) → xếp hạng (FR-BE-32) → lưu ≤3 phương án. Không tạo phương án giả.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (orchestrator) + `place`, `routing`, `costing` (qua service) + `integrations/ai` · chạy trong job FR-BE-21; kết quả đọc qua `GET /planner/plan-jobs/{jobId}/options` (FR-BE-33).
@@ -469,6 +491,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-14 · FR-ATP-20 · OBJ-ATP-02 · ADR-E03 Decision 1 · PRD-GD1 §12 Luồng 1.
 
 ### FR-BE-23 — Bộ xếp giờ tất định `[AT-RISK — INT-02]`
+
 - **Mô tả:** Hàm thuần gán giờ bắt đầu/kết thúc cho các địa điểm AI đã chọn theo thứ tự của buổi, dựa trên khung giờ ngày, giờ mở cửa, ngày đóng cửa, thời lượng tham quan và thời gian chặng; chia ngày giữa các điểm đến; địa điểm không xếp được vào lịch có giờ thì đưa vào "gợi ý chưa xếp giờ".
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (hàm thuần, không I/O — rule 03 luật 2) · không có endpoint.
@@ -487,6 +510,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-14, 18, 19, 10 · AC-F14.7, F18.1, F18.4, F19.1, F19.3, F10.7 · ADR-E03 Decision 1.5.
 
 ### FR-BE-24 — Bộ kiểm hợp lệ tất định
+
 - **Mô tả:** Hàm thuần quyết một phương án có là "phương án hợp lệ" theo định nghĩa PRD-GD1 §2; trả danh sách vi phạm `{ activityId, type }` khi không hợp lệ; gắn cảnh báo cho địa điểm thiếu giờ mở cửa.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (hàm thuần) · không có endpoint.
@@ -505,6 +529,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-14, 18, 19 · R-06 · ECOSYSTEM-PRD §2 FL-14.
 
 ### FR-BE-25 — Phương án thay thế `[AT-RISK — INT-01]`
+
 - **Mô tả:** Khi không có phương án hợp lệ, trả đúng 1 phương án gần nhất: ít vi phạm giờ mở cửa nhất, bằng nhau thì ít trùng giờ nhất; giữ đúng số ngày; liệt kê từng vi phạm.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` · kết quả trong `GET /planner/plan-jobs/{jobId}/options` (`PlanOption.kind = alternative`, `violations`).
@@ -521,6 +546,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-17 · FR-ATP-26 · `itinerary-api.md` §3.2.
 
 ### FR-BE-26 — Gợi ý điểm tham quan và mức phù hợp sở thích `[AT-RISK — INT-01, INT-02]`
+
 - **Mô tả:** Sắp điểm tham quan ứng viên theo mức phù hợp sở thích (số sở thích hiệu lực khớp nhãn của địa điểm) rồi theo đánh giá; không có sở thích thì theo địa điểm phổ biến. Không cố định số lượng.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (hàm thuần) + `place` · không có endpoint; thứ tự thể hiện ở danh sách ứng viên gửi AI và ở `unscheduledSuggestions`.
@@ -538,6 +564,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-21 · FR-ATP-23 · AC-F21.1 → F21.4.
 
 ### FR-BE-27 — Gợi ý lưu trú `[AT-RISK — INT-01, INT-02]`
+
 - **Mô tả:** Mỗi điểm đến của chuyến đi có tối đa 3 lựa chọn lưu trú, sắp theo mức phù hợp sở thích rồi đánh giá; lựa chọn 1 dùng để tính chi phí.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` + `place` · `PlanOption.lodgingOptions`, `Itinerary.lodgingOptions` (`itinerary-api.md` §3.7).
@@ -554,6 +581,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-22 · FR-ATP-22.
 
 ### FR-BE-28 — Gợi ý ăn uống `[AT-RISK — INT-01, INT-02]`
+
 - **Mô tả:** Mỗi ngày của phương án có tối đa 3 lựa chọn ăn uống (món, giá, đánh giá, vị trí); giá thiếu là `null`, không phải 0; lựa chọn 1 dùng tính chi phí.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` + `place` · `Day.diningOptions` (`itinerary-api.md` §3.3, §3.7).
@@ -571,6 +599,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-23 · FR-ATP-24.
 
 ### FR-BE-29 — Phương tiện và chặng `[AT-RISK — INT-03]`
+
 - **Mô tả:** Mỗi chặng có đúng một phương tiện đúng loại liên tỉnh/nội thành; thời gian, khoảng cách, đường vẽ lấy cùng một lần gọi INT-03 ở Backend; thiếu thì "chưa xác định" và phương án vẫn hợp lệ.
 - **Actor:** HT.
 - **Module · Endpoint:** `routing` + `integrations` (`RouteProvider`) · `Day.legs` (`itinerary-api.md` §3.6); đường vẽ đọc qua FR-BE-42.
@@ -589,6 +618,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-20, 32 · FR-ATP-21 · `itinerary-api.md` §3.6 · `route-api.md` §1.
 
 ### FR-BE-30 — Ước tính chi phí: công thức `[AT-RISK — INT-02]`
+
 - **Mô tả:** Hàm thuần tính chi phí ước tính mỗi phương án theo nhóm: lưu trú, ăn uống, vé tham quan, di chuyển, gửi xe, dự phòng; VND số nguyên; mọi số có nhãn ước tính và nguồn.
 - **Actor:** HT.
 - **Module · Endpoint:** `costing` (hàm thuần) · `PlanOption.costEstimate`, `Itinerary.costEstimate` (`itinerary-api.md` §3.8).
@@ -606,6 +636,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-24 · FR-ATP-25 · `itinerary-api.md` §3.8.
 
 ### FR-BE-31 — Ước tính chi phí: thiếu giá, tạm tính số người, vượt ngân sách `[AT-RISK — INT-02]`
+
 - **Mô tả:** Thiếu giá thì tổng chỉ cộng khoản có giá, có dòng "chưa gồm" và nhãn "ước tính chưa đủ"; thiếu số người thì tạm tính 1 người; vượt ngân sách thì nêu số tiền vượt.
 - **Actor:** HT.
 - **Module · Endpoint:** `costing` (hàm thuần) · `CostEstimate` (`itinerary-api.md` §3.8).
@@ -622,6 +653,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-24, 13 · FR-ATP-25 · `itinerary-api.md` §3.8.
 
 ### FR-BE-32 — Xếp hạng phương án theo ngân sách
+
 - **Mô tả:** Hàm thuần đặt `rank`: phương án không vượt đứng trước phương án vượt; trong nhóm không vượt, tổng cao nhất đứng đầu; đều vượt thì vượt ít nhất đứng đầu; bằng tổng thì ít khoản "chưa gồm" hơn, rồi thứ tự sinh.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (hàm thuần) · `PlanOption.rank` (`itinerary-api.md` §3.2).
@@ -639,6 +671,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-15 · BRULE-ATP-17 · OBJ-ATP-20.
 
 ### FR-BE-33 — Danh sách phương án chờ chọn
+
 - **Mô tả:** Trả tối đa 3 phương án của job `succeeded` theo `rank`, đủ ngày, hoạt động, gợi ý chưa xếp giờ, chặng, lưu trú, ăn uống, chi phí. Phương án chờ chọn giữ tới khi chọn, tạo lại hoặc xoá chuyến đi.
 - **Actor:** ND.
 - **Module · Endpoint:** `planner` · `GET /planner/plan-jobs/{jobId}/options` (`itinerary-api.md` §2.4).
@@ -656,6 +689,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-16, 14, 17 · `itinerary-api.md` §2.4, §3.2.
 
 ### FR-BE-34 — Báo phương án không phù hợp `[AT-RISK — INT-01]`
+
 - **Mô tả:** Lưu báo cáo của người dùng về một phương án do AI tạo, kèm chuyến đi và bản chụp phương án, để đội dự án xem lại. Báo không đổi phương án hay lịch trình.
 - **Actor:** ND.
 - **Module · Endpoint:** `planner` · `POST /planner/plan-jobs/{jobId}/options/{optionId}/report` (`itinerary-api.md` §2.5), header `Idempotency-Key`.
@@ -673,6 +707,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-40 · TR-ATP-01 · DECISIONS 23/10/2026 (v1.5) · `itinerary-api.md` §2.5.
 
 ### FR-BE-35 — Tạo lại lịch trình `[AT-RISK — INT-01]`
+
 - **Mô tả:** Job `kind = regenerate` khi chuyến đi đã có lịch trình: hoạt động cố định hoặc đã sửa tay giữ nguyên ngày, giờ, địa điểm; phần còn lại tạo lại theo thông tin chuyến đi hiện tại. Lịch trình cũ chỉ bị thay khi người dùng chọn.
 - **Actor:** ND · HT.
 - **Module · Endpoint:** `planner` · `POST /planner/trips/{tripId}/plan-jobs` (cùng endpoint FR-BE-21, `itinerary-api.md` §2.1).
@@ -693,6 +728,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.E Lịch trình — module `itinerary`, `place` (F-GD1-16, 26, 28, 29)
 
 ### FR-BE-36 — Chọn phương án làm lịch trình
+
 - **Mô tả:** Chỉ phương án được chọn thành lịch trình; các phương án còn lại của job bị bỏ. Khi tạo lại, lịch trình cũ bị thay tại bước này.
 - **Actor:** ND.
 - **Module · Endpoint:** `itinerary` (gọi service `planner`, `trip`) · `POST /itinerary/trips/{tripId}/itinerary/selection` (`itinerary-api.md` §2.6), header `Idempotency-Key`.
@@ -710,6 +746,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-16, 26, 30 · FR-ATP-34 · `itinerary-api.md` §2.6.
 
 ### FR-BE-37 — Xem lịch trình đã lưu
+
 - **Mô tả:** Trả lịch trình của chuyến đi trên mọi thiết bị; chi phí tính theo ngân sách và số người hiện tại; có cờ lệch khi chuyến đi đã đổi.
 - **Actor:** ND.
 - **Module · Endpoint:** `itinerary` (gọi `costing`) · `GET /itinerary/trips/{tripId}/itinerary` (`itinerary-api.md` §2.7).
@@ -726,6 +763,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-26, 24, 27 · `itinerary-api.md` §2.7, §3.9.
 
 ### FR-BE-38 — Lưu chỉnh sửa thủ công: cảnh báo, chặn, xung đột
+
 - **Mô tả:** Một lần lưu thay toàn bộ danh sách hoạt động của mọi ngày, kèm `version`. Chồng giờ hoặc ngoài giờ mở cửa: cảnh báo, vẫn lưu. Giờ bắt đầu sau giờ kết thúc: chặn. Lưu dựa trên bản cũ: báo xung đột. Không tự đổi hoạt động khác.
 - **Actor:** ND.
 - **Module · Endpoint:** `itinerary` · `PUT /itinerary/trips/{tripId}/itinerary/activities` (`itinerary-api.md` §2.8).
@@ -744,6 +782,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-28 · FR-ATP-30 · `itinerary-api.md` §2.8.
 
 ### FR-BE-39 — Thêm hoạt động, đưa gợi ý chưa xếp giờ vào lịch, tính lại `[AT-RISK — INT-03]`
+
 - **Mô tả:** Trong cùng lần lưu FR-BE-38: hoạt động mới chọn từ dữ liệu điểm đến hoặc từ "gợi ý chưa xếp giờ"; đưa gợi ý vào lịch có giờ khi người dùng nhập thời lượng; đánh dấu đã sửa tay; tính lại chặng liền kề và chi phí.
 - **Actor:** ND.
 - **Module · Endpoint:** `itinerary` + `routing`, `costing` · `PUT /itinerary/trips/{tripId}/itinerary/activities` (`itinerary-api.md` §2.8).
@@ -761,6 +800,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-28, 29, 19 · FR-ATP-30 · `itinerary-api.md` §2.8.
 
 ### FR-BE-40 — Tìm địa điểm của một điểm đến
+
 - **Mô tả:** Trả danh sách `Place` của một điểm đến, lọc theo loại và một phần tên, để người dùng thêm hoạt động. `Place` mang đủ trạng thái dữ liệu thiếu, nguồn và thời điểm cập nhật, đường dẫn nhà cung cấp.
 - **Actor:** ND.
 - **Module · Endpoint:** `place` · `GET /place/destinations/{destinationId}/places` (`place-api.md` §2.1).
@@ -778,6 +818,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-28, 34, 25 · `place-api.md` §2.1, §3.
 
 ### FR-BE-41 — Đánh dấu hoạt động cố định
+
 - **Mô tả:** Bật/tắt cờ cố định trên một hoạt động, có `version`; không tính là sửa tay. Cờ cố định chỉ ràng buộc AI khi tạo lại.
 - **Actor:** ND.
 - **Module · Endpoint:** `itinerary` · `PATCH /itinerary/trips/{tripId}/itinerary/activities/{activityId}` (`itinerary-api.md` §2.9).
@@ -795,6 +836,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.F Bản đồ và thứ tự điểm đến — module `routing` (F-GD1-31, 32, 33)
 
 ### FR-BE-42 — Dữ liệu bản đồ và đường vẽ tuyến của lịch trình `[AT-RISK — INT-03]`
+
 - **Mô tả:** Đọc dữ liệu đã có (không gọi INT-03 thêm): điểm theo thứ tự lịch trình, danh sách không định vị được, đoạn tuyến có đường vẽ hoặc `unavailable`.
 - **Actor:** ND.
 - **Module · Endpoint:** `routing` (đọc qua service `itinerary`) · `GET /routing/trips/{tripId}/itinerary/map` (`route-api.md` §2.1).
@@ -812,6 +854,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-31, 32 · FR-ATP-40, 41 · `route-api.md` §2.1, §3.1.
 
 ### FR-BE-43 — Đề xuất thứ tự điểm đến `[AT-RISK — INT-01, INT-03]`
+
 - **Mô tả:** Với 2–5 điểm đến, đề xuất thứ tự có tổng thời gian di chuyển không dài hơn thứ tự người dùng nhập. Đề xuất không tự đổi chuyến đi.
 - **Actor:** ND.
 - **Module · Endpoint:** `routing` · `GET /routing/destination-order` (`route-api.md` §2.2).
@@ -831,6 +874,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.G Dữ liệu, chất lượng, vận hành dữ liệu (F-GD1-34, 38, 08, 09)
 
 ### FR-BE-44 — Kho dữ liệu 6 điểm đến và lệnh nạp `[AT-RISK — INT-02]`
+
 - **Mô tả:** Dữ liệu địa điểm chuẩn bị trước, lưu trên máy chủ, mỗi số liệu kèm nguồn và thời điểm cập nhật. Lệnh `validate` báo lỗi và độ phủ; lệnh `load` thay toàn bộ một điểm đến trong một giao dịch.
 - **Actor:** VH (chạy lệnh) · HT (dùng dữ liệu).
 - **Module · Endpoint:** `place` · **không có endpoint** (lệnh vận hành — `place-api.md` §1); tệp ⏳ `afp-backend/data/places/<điểm-đến>.json` (ADR-E04).
@@ -849,6 +893,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-34 · SOW-51 · TR-ATP-02 · NFR-ATP-05 · ADR-E04.
 
 ### FR-BE-45 — Bộ đánh giá chất lượng 20 chuyến (EVAL-01)
+
 - **Mô tả:** Bộ 20 chuyến mẫu đóng băng trong `afp-backend/evals/`, chạy bằng một lệnh; phần tất định chấm tự động, phần "phù hợp" do 3 người chấm (chủ dự án + 2 người chấm), lấy đa số.
 - **Actor:** CDA, NC · HT.
 - **Module · Endpoint:** `evals/` (không phải module runtime) · gọi pipeline qua job như App (FR-BE-21 → 33) · không có endpoint mới.
@@ -867,6 +912,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-38 · FR-ATP — SOW-62 · NFR-ATP-20 · rule 07 · `evals/README.md`.
 
 ### FR-BE-46 — Xoá bản sao lưu và nhật ký trong tối đa 30 ngày
+
 - **Mô tả:** Sau khi tài khoản bị xoá (trong app hoặc qua web), dữ liệu của tài khoản rời khỏi bản sao lưu và nhật ký trong tối đa 30 ngày; khôi phục sự cố từ bản sao lưu phải áp lại danh sách xoá.
 - **Actor:** HT · VH (khi khôi phục sự cố).
 - **Module · Endpoint:** hạ tầng + `account` (nhật ký xoá) · không có endpoint.
@@ -885,6 +931,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 ### 3.H Phần AI — rule `07-ai-project.md` (FR-AI)
 
 ### FR-AI-01 — Nhà cung cấp AI sau adapter và phương án dự phòng `[AT-RISK — INT-01]`
+
 - **Mô tả:** Mọi lời gọi AI đi qua một interface `PlannerModel` trong `integrations/`, có bản thật và bản mock tất định. Nhà cung cấp chọn bằng spike theo tiêu chí ADR-E03; nhà cung cấp thứ hai (nếu đạt) bật bằng cấu hình.
 - **Actor:** HT.
 - **Module:** `integrations/ai` · gọi từ `planner`.
@@ -899,6 +946,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** rule 07 "PRD bắt buộc có" · SOW §9 lưu ý 3 · ADR-E03 Decision 1.3, mục "Đường lui".
 
 ### FR-AI-02 — Schema vào/ra và dữ liệu gửi nhà cung cấp
+
 - **Mô tả:** Đầu vào AI chỉ gồm dữ liệu chuyến đi cần cho lập lịch và danh sách ứng viên; đầu ra là JSON theo schema, chỉ chứa lựa chọn ID theo ngày/buổi — không chứa giờ, giá, chi phí.
 - **Actor:** HT.
 - **Module:** `integrations/ai` (Jackson + record, kiểm JSON schema — ⏳ ADR-E02) · `prompts/`.
@@ -913,6 +961,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** rule 07 · `itinerary-api.md` §3.11 · ADR-E03.
 
 ### FR-AI-03 — Hành vi khi AI lỗi, chậm, bịa `[AT-RISK — INT-01]`
+
 - **Mô tả:** Thử lại có giới hạn, rồi báo lỗi rõ cho người dùng; không trả lịch rỗng giả là hợp lệ. ID bịa bị loại. Phương án sai ràng buộc được sửa một lần hoặc thành ứng viên phương án thay thế.
 - **Actor:** HT.
 - **Module:** `planner` + `integrations/ai`.
@@ -928,6 +977,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** rule 07 · AC-F14.4, F14.5 · ADR-E03 Decision 1.6, 4.
 
 ### FR-AI-04 — Bản ghi chạy AI và version prompt
+
 - **Mô tả:** Mỗi job lưu bản ghi chạy AI để chấm EVAL-01 và sửa Bug Type C; bản ghi xoá cùng tài khoản và tự xoá sau ≤30 ngày. Prompt có version; đổi prompt = file version mới + chạy lại eval.
 - **Actor:** HT.
 - **Module:** `planner` · `prompts/` · `evals/`.
@@ -1016,7 +1066,7 @@ Không có đường từ "Đã xoá" về trạng thái khác.
 | Từ → tới | Kích hoạt | Tầng |
 |---|---|---|
 | — → `queued` | `POST plan-jobs` | sourced |
-| `queued` → `running` | worker nhận job | sourced |
+| `queued` → `running` | thread pool nhận job | sourced |
 | `running` → `succeeded` | ≥1 phương án | sourced |
 | `running` → `failed` | AI lỗi · hết giờ · 0 phương án · thiếu dữ liệu | sourced |
 | `queued`/`running` → `cancelled` | sửa ngày/điểm đến/ngân sách/số người · xoá chuyến đi · xoá tài khoản | sourced (lifecycle §9) |
@@ -1034,7 +1084,7 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 |---|---|---|---|---|---|---|---|---|
 | INT-01 | Dịch vụ AI | Hai chiều | Đầu vào lập lịch + ứng viên → lựa chọn ID | **chưa rõ** — chờ spike | `PlannerModel` · fixtures `evals/fixtures/` | Báo lỗi, giữ lịch trình đã lưu (SOW §9.1); không có đường lui không-AI | FR-BE-21, 22, 25, 27, 28, 34, 35, 43 · FR-AI-01 → 04 | ⏳ E03 |
 | INT-02 | Nguồn dữ liệu địa điểm | Nhận vào (lúc nạp) | Địa điểm, giờ mở cửa, thời lượng, giá, đánh giá, toạ độ | **chưa rõ** — chờ spike điều khoản | `PlaceSource` (dùng ở lệnh nạp) | Chuẩn bị trước, lưu máy chủ; thiếu thì cảnh báo, không đoán (SOW §9.1) | FR-BE-23, 26 → 31, 40, 44 | ⏳ E04 |
-| INT-03 | Tuyến đường | Nhận vào | Thời gian, khoảng cách, đường vẽ theo chặng | **chưa rõ** — đề xuất Routes API | `RouteProvider` · mock theo cặp địa điểm | Chặng "chưa xác định", đoạn bản đồ "không có dữ liệu" (SOW §9.1) | FR-BE-29, 39, 42, 43 | ⏳ E05 |
+| INT-03 | Tuyến đường | Nhận vào | Thời gian, khoảng cách, đường vẽ theo chặng | Mapbox Directions/Matrix (ADR-E05, sửa 26/10/2026) | `RouteProvider` · mock theo cặp địa điểm | Chặng "chưa xác định", đoạn bản đồ "không có dữ liệu" (SOW §9.1) | FR-BE-29, 39, 42, 43 | ⏳ E05 |
 | INT-04 | Gửi email | Gửi ra | Thư xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá | **chưa rõ** — chọn trước khi dựng tích hợp thật | `Mailer` · magic `mail-down@mock.atp`, `mock:mail-down` | Cho gửi lại; đăng nhập Google vẫn dùng được (SOW §9.2) | FR-BE-03, 04, 05, 09, 10, 11, 12 | ⏳ E06 |
 | INT-05 | Nhà cung cấp danh tính (IdP, ⏳ Firebase Authentication) + Google Sign-In | Hai chiều | Kiểm ID token; tạo/xoá danh tính; áp mã xác minh, đặt mật khẩu | có (Google Sign-In); IdP ⏳ | `IdentityProvider` · token `mock:user-a`, `mock:user-b`, `mock:google-new`, `mock:expired`… | Đăng nhập email vẫn dùng được khi Google lỗi (SOW §9.2) | FR-BE-01, 03, 06, 08, 09, 10 | ⏳ E06 |
 | INT-06 | Google Play | — | Backend chỉ cung cấp URL trang chính sách, trang xoá | có (thủ công) | — | — | FR-BE-11, 13 | ⏳ E08 |
@@ -1058,7 +1108,7 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 | R-BE-09 | Magic value của mock chỉ có tác dụng khi dịch vụ là `mock`; prod khởi động thất bại nếu có dịch vụ `mock` | Toàn hệ | sourced — mục §5 mọi contract · ADR-E07 ⏳ |
 | R-BE-10 | AI chỉ chọn ID từ danh sách đã cấp; giờ, chi phí, xếp hạng, hợp lệ do code | FR-BE-22 → 32 · FR-AI | sourced — rule 07 · R-01, R-06 |
 | R-BE-11 | Đường dẫn API theo `/api/{surface}/v1/{domain}/{resource}`, gom một chỗ, không hardcode rải rác | Toàn hệ | sourced — `_conventions.md` §2 · rule 03 luật 6 |
-| R-BE-12 | Endpoint không đăng nhập (đặt lại mật khẩu, xoá qua web) không tiết lộ email có tài khoản qua nội dung phản hồi | FR-BE-05, 11 | ⏳ — `account-api.md` §2.5 đường 1, `web-account-deletion.md` §2.1 đường 1 · CQ-AC-03, CQ-WD-01 |
+| R-BE-12 | Endpoint không đăng nhập (đặt lại mật khẩu, xoá qua web) báo rõ khi email không có tài khoản; bù bằng giới hạn tần suất theo email và địa chỉ IP (NFR-BE-13, OQ-16) | FR-BE-05, 11 | `account-api.md` v0.2 §2.5, `web-account-deletion.md` v0.2 §2.1 · chủ dự án 26/10/2026 (đóng CQ-AC-03, CQ-WD-01) |
 | R-BE-13 | Xoá tài khoản xoá ngay dữ liệu đang dùng theo một khoá tài khoản; nhật ký xoá không PII | FR-BE-08, 12, 46 | sourced — BRULE-ATP-42 · `account-api.md` §2.9 |
 
 **Edge case** (đã có hướng xử lý ở AC, liệt kê để agent không bỏ sót):
@@ -1096,7 +1146,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-02 | Backend + App | F02.1 → F02.7 | FR-BE-03, 04, 09 | Đã cover · chờ OQ-20 |
 | F-GD1-03 | App + Backend | F03.1, F03.5 · F03.4 chờ CQ-AC-01 · F03.2, F03.3 phía App/IdP | FR-BE-01 | Đã cover · chờ CQ-AC-01 |
 | F-GD1-04 | App + Backend | F04.1, F04.3, F04.5 · F04.2, F04.4 phía App/IdP | FR-BE-01, 03 | Đã cover · chờ CQ-AC-01 |
-| F-GD1-05 | Backend + App | F05.1 → F05.6, F01.5 | FR-BE-05, 10 | Đã cover · chờ OQ-20, CQ-AC-03 |
+| F-GD1-05 | Backend + App | F05.1 → F05.6, F01.5 | FR-BE-05, 10 | Đã cover · chờ OQ-20 |
 | F-GD1-06 | App + Backend | F06.1 → F06.3 | FR-BE-06 | Đã cover |
 | F-GD1-07 | App + Backend | F07.1 → F07.6 | FR-BE-07, 20 | Đã cover |
 | F-GD1-08 | App + Backend | F08.1, F08.3 (App không gọi), F08.4, F08.5 · F08.2 nội dung màn App | FR-BE-08, 46 | Đã cover · chờ CQ-AC-04, OQ-27 |
@@ -1197,14 +1247,14 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 | CQ-IT-01 → 07 | `itinerary-api.md` §7 | FR-BE-21, 27, 29, 34, 35, 38 | mở |
 | CQ-PL-01, 02 | `place-api.md` §7 | FR-BE-40, 23 | mở |
 | CQ-RT-01, 02 | `route-api.md` §7 | FR-BE-42 | mở |
-| CQ-WD-01 → 04 | `web-account-deletion.md` §7 | FR-BE-11, 12 | mở |
+| CQ-WD-02 → 04 | `web-account-deletion.md` §7 (CQ-WD-01 đã đóng 26/10/2026) | FR-BE-11, 12 | mở |
 | DQ-03, DQ-11, DQ-18 | `afp-design/app/MASTER.md` §11 | FR-BE-09, 10, 11, 13 | mở |
 
 ### 10b. Câu hỏi mới phát sinh ở PRD hệ
 
 | Mã | Câu hỏi | Block | Nguồn gây mơ hồ | Đề xuất người quyết · tạm |
 |---|---|---|---|---|
-| OQ-BE-01 | Tên miền chính thức cho trang web (chính sách, xoá tài khoản, xác minh, đặt lại) và địa chỉ gửi thư? | FR-BE-02, 04, 05, 09 → 13 | ADR-E06, E10 "Cần OQ mới" | Sang · tạm URL mặc định Cloud Run (ADR-E10 ⏳ mục 6) — hạn trước khi mở closed testing |
+| OQ-BE-01 | Tên miền chính thức cho trang web (chính sách, xoá tài khoản, xác minh, đặt lại) và địa chỉ gửi thư? | FR-BE-02, 04, 05, 09 → 13 | ADR-E06, E10 "Cần OQ mới" | Sang · tạm tên miền phụ do nhà cung cấp VPS/DNS động cấp, cần để có HTTPS (ADR-E10 ⏳ mục 6) — hạn trước khi mở closed testing |
 | OQ-BE-02 | Có phải lưu dữ liệu người dùng tại Việt Nam / lập hồ sơ chuyển dữ liệu ra nước ngoài khi máy chủ, AI, log đặt ngoài Việt Nam? | NFR-BE-14 · FR-AI-01 · hạ tầng (ADR-E02 Decision 4) | ADR-E02, E03, E09 "Cần OQ mới" | Sang · hạn trước khi nộp production |
 | OQ-BE-03 | Chặng chưa có thời gian di chuyển: bộ xếp giờ chừa khoảng đệm bao nhiêu phút giữa hai hoạt động? | FR-BE-23 (AC-BE-23.7) | ADR-E04, E05 "Cần OQ mới" · BRULE-ATP-33 | Sang + Bình · hạn trước khi viết bộ xếp giờ |
 | OQ-BE-04 | Chặng xe máy khi dịch vụ tuyến không hỗ trợ xe máy ở Việt Nam: giữ "chưa xác định" hay dùng thời gian ô tô kèm nhãn ước tính? | FR-BE-29 | ADR-E05 "Cần OQ mới" | Sang |
@@ -1238,7 +1288,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 
 Không chạy escape hatch — không có giả định ngầm. Mọi quyết định tạm ghi `⏳` kèm mã câu hỏi.
 
-**AC `[derived]` tầng hệ** (gom để người duyệt quét một lượt): AC-BE-01.5, 02.3, 05.6, 10.5, 12.2, 12.3, 12.5, 13.3, 18.5, 19.2, 21.6, 22.7, 25.5, 26.4, 28.5, 36.4, 44.6, 46.4 · AC-AI-02.5 · ưu tiên nhóm Luồng AI của FR-BE-12.
+**AC** `[derived]` **tầng hệ** (gom để người duyệt quét một lượt): AC-BE-01.5, 02.3, 05.6, 10.5, 12.2, 12.3, 12.5, 13.3, 18.5, 19.2, 21.6, 22.7, 25.5, 26.4, 28.5, 36.4, 44.6, 46.4 · AC-AI-02.5 · ưu tiên nhóm Luồng AI của FR-BE-12.
 
 ### 11.4 Mâu thuẫn nguồn phát hiện khi viết
 
@@ -1247,13 +1297,13 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 | M-01 | `account-api.md` §1.1: App ↔ IdP trực tiếp, Backend chỉ kiểm ID token ↔ ADR-E06 Decision 1: Backend là cổng đăng ký/đăng nhập, đếm sai, phát custom token, từ chối token không phải `custom` | Theo contract (signed); ghi OQ-BE-11(a), CQ-AC-01 | Contract > PRD hệ; ADR còn Proposed. ADR Accepted như bản soạn ⇒ contract bump + Δ PRD hệ |
 | M-02 | `account-api.md` §2.9 ⏳ không bắt xác thực lại khi xoá ↔ ADR-E06 "Xoá trong app: Xác thực lại → …" | Theo contract; CQ-AC-04 | Như trên |
 | M-03 | ADR-E04: địa điểm thiếu toạ độ "không đưa vào kho" ↔ AC-F31.1 (1 địa điểm thiếu toạ độ trong lịch trình), `place-api.md` `coordinates` nullable, mock `…e0105` | Cho phép địa điểm thiếu toạ độ (FR-BE-44, 42) | PRD-GD1 > contract > ADR Proposed |
-| M-04 | ADR-E02 worker "dọn phương án chờ chọn" ↔ `itinerary-api.md` §1.1 "không có hạn tự xoá", AC-F16.5 | Không tự xoá phương án chờ chọn (R-BE-05) | Contract + PRD-GD1 |
+| M-04 | ADR-E02 job nền "dọn phương án chờ chọn" ↔ `itinerary-api.md` §1.1 "không có hạn tự xoá", AC-F16.5 | Không tự xoá phương án chờ chọn (R-BE-05) | Contract + PRD-GD1 |
 | M-05 | ADR-E03 Decision 3, Consequences: gửi nhóm tuổi / "trường hồ sơ dùng cho lập lịch" cho AI ↔ `itinerary-api.md` §3.11 "không gửi tuổi và phong cách" | Không gửi tuổi, phong cách (AC-AI-02.1) | Contract; Data safety phải khai đúng |
 | M-06 | ADR-E03: AI trả "một câu lý do" ↔ `PlanOption` không có field lý do | Chỉ lưu ở bản ghi chạy AI (AC-AI-02.5) | Rule 09: field không có trong contract thì không trả |
 | M-07 | ADR-E03 Decision 1.3: AI chọn lưu trú, ăn uống ↔ BRULE-ATP-28 thứ tự tất định theo mức phù hợp + đánh giá | ⏳ OQ-BE-10 đường 1 | Hai cách đều đứng được; cần người quyết |
 | M-08 | Rule 07 + `evals/README.md` v0.1: "phiếu chấm của 2 người đánh giá", "người soạn bộ chuyến khác người chấm" ↔ AC-F38.2: đa số **3** người chấm (chủ dự án + 2), AC-F38.6: Sang chốt bộ | Theo PRD-GD1: 3 người chấm, Sang vừa chốt bộ vừa chấm; 2 người chấm còn lại không soạn bộ (khuyến nghị) | PRD-GD1 > rule hệ. Đề nghị TL sửa câu chữ rule 07 (file này không sửa `.claude/`) |
 | M-09 | `registry.md` liệt kê 29 endpoint gồm `cancel` (DX-03 chưa duyệt) | 28 endpoint có FR; `cancel` hoãn | PRD-GD1 §16 |
-| M-10 | `afp-design/app/MASTER.md` DQ-04: spec tạm theo AC-F05.5 (phản hồi lộ email có tài khoản) ↔ `account-api.md` §2.5 ⏳ đường 1: phản hồi giống nhau, hướng dẫn qua email (giữ AC-F05.3) | Theo contract (R-BE-12) | Contract > design cho hành vi máy chủ |
+| M-10 | `afp-design/app/MASTER.md` DQ-04 ↔ `account-api.md` §2.5: **đã đóng 26/10/2026** — bỏ AC-F05.3 che email, contract v0.2 theo AC-F05.5 (báo rõ lý do) | Theo contract v0.2 (R-BE-12) | Chủ dự án chốt |
 | M-11 | ADR-E04 bước 1: ≥9 nơi lưu trú "đủ 3 lựa chọn cho mỗi phong cách" (ngụ ý chọn lưu trú theo phong cách) ↔ đầu vào lập lịch F-GD1-12 không có phong cách; contract không gửi phong cách | Phong cách không dùng trong lập lịch GĐ1 | PRD-GD1 §7.10 F-GD1-12 |
 | M-12 | Khung PRD hệ v0.1 "7 mục cố định theo SpecFlow" ↔ DECISIONS 24/10/2026: PRD hệ theo DEV-PRD-1.1 | DEV-PRD-1.1 (bản này) | DECISIONS thắng |
 | M-13 | `OPEN-QUESTIONS-TRACKER.md` OQ-07 "hôm nay thì từ lúc tạo + di chuyển" ↔ AC-F14.7 / DECISIONS v1.4 "giờ tạo làm tròn lên mốc 30 phút" | Theo AC-F14.7 (AC-BE-23.3) | DECISIONS thắng (đã ghi ở MASTER M7) |
@@ -1267,9 +1317,9 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 
 ## Phản biện và ký
 
-| | |
-|---|---|
-| Người soạn | Agent `Backend Architect` theo schema DEV-PRD-1.1 (skill `gen-dev-prd`), 24/10/2026 |
-| Checkpoint `gen-dev-prd` | Chờ Bình (Backend TL) duyệt coverage §9, danh sách `[derived]` §11.3, OQ-BE §10b, mâu thuẫn §11.4 — **hiệu lực khi PR `(backend) spec(PRD): …` merge** (rule 09: merge = ký) |
-| Người đối trọng | Đề xuất: agent `Senior Project Manager` hoặc Mobile TL (Nhi) cho phần contract consumer |
-| Cần chủ dự án quyết trước nhóm Luồng AI | OQ-BE-01, 03, 05, 06, 10 · OQ-22 · DX-03 |
+|                                         |                                                                                                                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Người soạn                              | Agent `Backend Architect` theo schema DEV-PRD-1.1 (skill `gen-dev-prd`), 24/10/2026                                                                                              |
+| Checkpoint `gen-dev-prd`                | Chờ Bình (Backend TL) duyệt coverage §9, danh sách `[derived]` §11.3, OQ-BE §10b, mâu thuẫn §11.4 — **hiệu lực khi PR** `(backend) spec(PRD): …` **merge** (rule 09: merge = ký) |
+| Người đối trọng                         | Đề xuất: agent `Senior Project Manager` hoặc Mobile TL (Nhi) cho phần contract consumer                                                                                          |
+| Cần chủ dự án quyết trước nhóm Luồng AI | OQ-BE-01, 03, 05, 06, 10 · OQ-22 · DX-03                                                                                                                                         |
