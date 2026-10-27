@@ -1,6 +1,6 @@
 # BRD — AI Travel Planner
 
-> **BRD — AI Travel Planner** · Schema: BRD-1.2 · Yêu cầu nghiệp vụ cấp cao để chủ dự án phê duyệt, làm nguồn cho SOW, PRD và Design Spec. Phạm vi và phân kỳ theo [feature-list.md](./feature-list.md) và [master-plan.md](./master-plan.md); tiêu chí chi tiết từng chức năng ở [requirements.md](./requirements.md); quyết định phỏng vấn ở [research.md](./research.md).
+> **BRD — AI Travel Planner** · Schema: BRD-1.2 · Yêu cầu nghiệp vụ cấp cao để chủ dự án phê duyệt, làm nguồn cho SOW, PRD và Design Spec. Phạm vi và phân kỳ theo [feature-list.md](./feature-list.md) và [master-plan.md](./master-plan.md); tiêu chí chi tiết từng chức năng ở [requirements.md](./research/requirements.md); quyết định phỏng vấn ở [research.md](./research/research.md).
 >
 > Thông tin còn thiếu có mã Q-xx, liệt kê ở mục 17.
 >
@@ -15,16 +15,16 @@
 | Tài liệu | BRD · AI Travel Planner (mã ATP) |
 | Dự án | AI Travel Planner (thư mục `ai-first-planner`) — không có hợp đồng |
 | Tham chiếu SOW | [SOW v0.4](./SOW-ai-travel-planner.md) — 3 giai đoạn, cổng nghiệm thu M1, M2, M3, mã SOW-xx |
-| Nguồn | [feature-list.md](./feature-list.md) (v2.2) · [master-plan.md](./master-plan.md) (v1.2) · [requirements.md](./requirements.md) · [research.md](./research.md) · Phỏng vấn chủ dự án 15/10/2026 · Chủ dự án xác nhận 22/10/2026 và 23/10/2026 |
+| Nguồn | [feature-list.md](./feature-list.md) (v2.2) · [master-plan.md](./master-plan.md) (v1.2) · [requirements.md](./research/requirements.md) · [research.md](./research/research.md) · Phỏng vấn chủ dự án 15/10/2026 · Chủ dự án xác nhận 22/10/2026 và 23/10/2026 |
 | Mã phiên làm rõ | 22/10/2026: K1, K2 = khởi tạo BRD vòng 1, 2 · C1–C4 = cập nhật theo feature list vòng 1–4 · P1–P3 = chốt điểm còn mở vòng 1–3 · P4 = chốt sau audit v0.3 · R1 = định vị lại thành dự án sản phẩm. 23/10/2026: S1 = làm SOW theo mẫu, vòng 1 · S2 = kiểm tra BRD và feature list · S3 = chốt lịch và mục tiêu GĐ1. Ví dụ "P1-Q3" = vòng P1, câu Q3. |
 | Quy tắc ưu tiên nguồn | feature-list.md thắng requirements.md và research.md khi vênh (chủ dự án quyết 22/10/2026) |
 | Tác giả | Claude (trợ lý BA) theo yêu cầu của Sang (chủ dự án) |
 | Người duyệt | Sang (chủ dự án) |
 | Trạng thái | Nháp |
-| Version | v0.8 |
+| Version | v0.9 |
 | Change log | Xem bảng ngay dưới |
 | Quy tắc sau ký | Mọi thay đổi yêu cầu qua Change Request (CR-xx), ký lại nếu đổi phạm vi |
-| Tài liệu kế tiếp | PRD → Feature List → Design Spec · PRD Giai đoạn 1: [`afp-ecosystem/prd/PRD-GD1.md`](../afp-ecosystem/prd/PRD-GD1.md) v1.7 |
+| Tài liệu kế tiếp | PRD → Feature List → Design Spec · PRD Giai đoạn 1: [`afp-ecosystem/prd/PRD-GD1.md`](../afp-ecosystem/prd/PRD-GD1.md) v2.2 |
 
 **Change log**
 
@@ -37,9 +37,10 @@
 | 22/10/2026 | v0.5 | Định vị lại thành dự án sản phẩm: mốc là ngày ra mắt N; người ký duy nhất là chủ dự án Sang; khôi phục OBJ-ATP-30 và NFR-ATP-12 (Must, 99,5%/tháng); thêm Q-28 (KPI sau 1 tháng); đồng bộ Feature List v2.0 và Master Plan v1.0 (thêm FL-34 đến 36 vào truy vết); nối SOW v0.1, đóng Q-27 | Claude |
 | 23/10/2026 | v0.6 | Sản phẩm triển khai qua 3 giai đoạn có cổng nghiệm thu (S1-Q1): 22 mã Withdrawn chuyển thành Giai đoạn 2 hoặc 3; thêm cột GĐ; thêm yêu cầu cho mạng xã hội, gợi ý cộng đồng, chuyến đi nhóm (BR-ATP-60, 70, 80; FR-ATP-60 đến 64, 70, 71, 80 đến 83; BRULE-ATP-60 đến 62, 70, 80 đến 83); lịch tính từ ngày bắt đầu, cổng M1 cuối tuần 16 (S1-Q4); mở lại Q-07, Q-08, Q-09, thêm Q-29, Q-30; tách tối ưu mọi điểm dừng thành FL-37 (S2-Q3); thêm 10 tiêu chí nghiệm thu cho Giai đoạn 2, 3 | Claude |
 | 23/10/2026 | v0.7 | Chốt lịch (S3): bắt đầu 23/10/2026; GĐ1 3 tuần (cổng M1 12/11), GĐ2 và GĐ3 mỗi giai đoạn 1 tuần (M2 19/11, M3 26/11); đóng Q-12, Q-29. Mục tiêu số một của GĐ1 là AI tạo được lịch trình: thêm OBJ-ATP-02 và AC-ATP-25. Công khai trên Google Play chuyển sang cổng M2 (TR-ATP-01); độ sẵn sàng đo từ tháng đầu sau khi công khai; cổng không đạt khắc phục trong 3 ngày làm việc; RISK-ATP-06 lên khả năng Cao | Claude |
-| 25/10/2026 | v0.8 (hiệu chỉnh) | Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi hay tiêu chí nghiệm thu. Chờ chủ dự án xác nhận | — |
-| 24/10/2026 | v0.8 (hiệu chỉnh) | Bỏ ngày mức bước và khoảng thời gian; chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi hay tiêu chí nghiệm thu. Chờ chủ dự án xác nhận | — |
 | 24/10/2026 | v0.8 | Đồng bộ quyết định của chủ dự án tại checkpoint PRD-GD1 (23/10/2026): mở lại chuyến đi trên mọi thiết bị khi đăng nhập (BRULE-ATP-09, 36, FR-ATP-34 — OQ-05); FR-ATP-09 "không khôi phục theo yêu cầu" (OQ-11); bản sao lưu và nhật ký xoá trong tối đa 30 ngày (BRULE-ATP-42, đóng Q-25); "phương án hợp lệ" có ≥1 hoạt động có giờ mỗi ngày; thêm BRULE-ATP-43 đến 49 (số điểm đến, chia ngày, khung giờ, công thức chi phí, quy tắc hoà, sửa chuyến đi đã có lịch trình, xoá qua web); cột PRD ở mục 19a ghi mã F-GD1 | Claude |
+| 24/10/2026 | v0.8 (hiệu chỉnh) | Bỏ ngày mức bước và khoảng thời gian; chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi hay tiêu chí nghiệm thu. Chủ dự án xác nhận 26/10/2026 | — |
+| 25/10/2026 | v0.8 (hiệu chỉnh) | Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi hay tiêu chí nghiệm thu. Chủ dự án xác nhận 26/10/2026 | — |
+| 26/10/2026 | v0.9 | Chủ dự án chốt khi kiểm tài liệu: (1) bổ sung vào BRD các yêu cầu chỉ có ở PRD-GD1: FR-ATP-29 (báo phương án không phù hợp), FR-ATP-111 (18+ và đồng ý điều khoản), NFR-ATP-06 (mật khẩu từ 8 ký tự), NFR-ATP-07 (tạm khoá đăng nhập) — 87 thành 91 mã; (2) xoá qua web tối đa 7 ngày sau xác minh, sao lưu 30 ngày tính từ lúc xoá (BRULE-ATP-42, 49); (3) mở lại chuyến đi trên mọi thiết bị: sửa mục 5, 14 theo OQ-05; (4) ghi mốc mở closed testing chậm nhất 29/10/2026 (RISK-ATP-08); (5) sửa tham chiếu PRD-GD1 v2.2, link requirements.md, research.md. Không đổi phạm vi SOW | Claude |
 
 ## 1 · Tóm tắt điều hành
 
@@ -88,7 +89,7 @@ Phạm vi theo feature-list.md và các quyết định ngày 22/10/2026 và 23/
 - Tạo chuyến đi: một hoặc nhiều điểm đến tại Việt Nam, ngày đi, ngày về, tổng ngân sách; thông tin khác được bỏ trống (FL-04 đến FL-06).
 - Lập lịch trình AI: tối đa 3 phương án kể cả phương án thay thế; phương tiện, lưu trú, điểm tham quan, ăn uống, ước tính chi phí; ràng buộc giờ mở cửa và thời lượng (FL-07 đến FL-14).
 - Liên kết tĩnh tới trang nhà cung cấp (FL-30, Could).
-- Lưu và mở lại phương án đã chọn trên thiết bị đang dùng; chỉnh sửa thủ công; tạo lại toàn bộ phương án (FL-15, FL-16, FL-20 Could).
+- Lưu phương án đã chọn vào tài khoản và mở lại trên bất kỳ thiết bị nào khi đăng nhập; chỉnh sửa thủ công; tạo lại toàn bộ phương án (FL-15, FL-16, FL-20 Could).
 - Bản đồ, tuyến đường, đề xuất và sửa thứ tự điểm đến (FL-17, FL-18 một phần).
 - Closed testing trên Google Play và nộp xin production, kèm chính sách quyền riêng tư và khai báo an toàn dữ liệu; ứng dụng công khai trước cổng M2.
 - 6 điểm đến lúc ra mắt: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu.
@@ -109,7 +110,7 @@ Phạm vi theo feature-list.md và các quyết định ngày 22/10/2026 và 23/
 **Ngoài phạm vi**
 
 - Đặt dịch vụ, thanh toán, theo dõi lượt bấm, affiliate (FL-30).
-- Đồng bộ lịch trình giữa nhiều thiết bị (FL-15).
+- Đồng bộ offline hay thời gian thực giữa nhiều thiết bị (FL-15); lịch trình vẫn mở được khi đăng nhập trên thiết bị khác (BRULE-ATP-09).
 - Điểm đến ngoài Việt Nam (FL-04) và ngoài 6 điểm đến lúc ra mắt; iOS; tiền tệ khác VND.
 - Tự huấn luyện lại mô hình AI; chat thời gian thực, video ngắn, livestream, marketplace (requirements.md §5).
 
@@ -124,7 +125,8 @@ Phạm vi theo feature-list.md và các quyết định ngày 22/10/2026 và 23/
 
 | Bên | Vai trò | Trách nhiệm với BRD | Đại diện | Đã phỏng vấn | Mức ảnh hưởng |
 |---|---|---|---|---|---|
-| Chủ dự án | BA, PM, Business owner, Tech Lead | Owner / Duyệt / Ký | Sang | 15/10/2026, 22/10/2026 | Cao |
+| Chủ dự án | BA, PM, Business owner | Owner / Duyệt / Ký | Sang | 15/10/2026, 22/10/2026 | Cao |
+| Đội kỹ thuật | Tech Lead ứng dụng; Tech Lead máy chủ; AI và dữ liệu | Cung cấp (chốt cách làm ở Technical Spec) | Yến Nhi; Thanh Bình; Bích Là (DECISIONS 25/10/2026) | Không áp dụng | Cao |
 | Người đánh giá chất lượng (2 người) | Chấm bộ kiểm thử 20 chuyến đi | Cung cấp | Sang mời | Không áp dụng | Trung |
 | Người thử closed testing (≥ 12 người) | Dùng thử trước khi lên production | Người dùng | Sang mời (RISK-ATP-09) | Không áp dụng | Trung |
 | Du khách dùng Android | Người dùng chính | Người dùng | Không khảo sát | Không | Cao |
@@ -135,7 +137,9 @@ Phạm vi theo feature-list.md và các quyết định ngày 22/10/2026 và 23/
 
 ## 8 · Yêu cầu
 
-Tổng 87 mã: 87 yêu cầu hiệu lực, 0 Withdrawn. Trong 87 yêu cầu hiệu lực: 100% đã chốt; 5 yêu cầu còn chờ một chi tiết, mã Q-xx ghi ở cột Trạng thái. Cột GĐ là giai đoạn triển khai (GĐ1, GĐ2, GĐ3).
+Tổng 91 mã: 91 yêu cầu hiệu lực, 0 Withdrawn. Trong 91 yêu cầu hiệu lực: 100% đã chốt; 5 yêu cầu còn chờ một chi tiết (FR-ATP-50, 64, 70, 81 chờ mã Q-xx ghi ở cột Trạng thái; FR-ATP-111 chờ Q-19). Cột GĐ là giai đoạn triển khai (GĐ1, GĐ2, GĐ3).
+
+Mã mới v0.9: FR-ATP-29 (nhóm lập lịch, dải 20–29), FR-ATP-111 (nhóm tuân thủ, dải 110–119), NFR-ATP-06, 07 (bảo mật, dải 01–09), vì dải 01–09 của FR đã đủ.
 
 Mã đánh theo dải nhóm: 01–09 tài khoản và hồ sơ · 10–19 tạo chuyến đi · 20–29 lập lịch trình AI · 30–39 lưu và chỉnh sửa · 40–49 bản đồ và thứ tự điểm đến · 50–59 gợi ý thời gian thực · 90–99 chi phí thực tế · 100–109 thông báo · 110–119 tuân thủ phát hành. 60–69 mạng xã hội · 70–79 gợi ý cộng đồng · 80–89 chuyến đi nhóm. NFR: 01–09 bảo mật và dữ liệu · 10–19 hiệu năng · 20–29 chất lượng AI. FR-ATP-55 giữ mã cũ dù nay thuộc nhóm lập lịch (FL-14), vì mã không đánh lại.
 
@@ -170,6 +174,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | FR-ATP-26 | Khi không có phương án hợp lệ, hệ thống trả một phương án thay thế gần nhất và nêu các vi phạm. | FR | Should | GĐ1 | Phương án thay thế giữ đúng số ngày, liệt kê từng vi phạm và được chọn theo BRULE-ATP-34. | FR-ATP-20 | feature-list.md FL-08; Chủ dự án xác nhận 22/10/2026 (P1-Q6) | Chốt |
 | FR-ATP-27 | Người dùng chuyển từ một gợi ý sang trang của nhà cung cấp bên ngoài. | FR | Could | GĐ1 | Chọn liên kết mở trang nhà cung cấp; ứng dụng không nhận đặt chỗ, không thu tiền, không theo dõi lượt bấm. | FR-ATP-20 | feature-list.md FL-30; Chủ dự án xác nhận 22/10/2026 (P1-Q9) | Chốt |
 | FR-ATP-28 | Hệ thống chỉ đưa địa điểm vào lịch có giờ khi biết thời lượng tham quan. | FR | Must | GĐ1 | Địa điểm thiếu thời lượng có cảnh báo và nằm trong danh sách "gợi ý chưa xếp giờ". | FR-ATP-20 | feature-list.md FL-14; requirements.md FR-29; Chủ dự án xác nhận 22/10/2026 (P1-Q5) | Chốt |
+| FR-ATP-29 | Người dùng báo một phương án do AI tạo là không phù hợp; báo cáo được lưu để đội dự án xem lại. | FR | Must | GĐ1 | Báo cáo lưu kèm chuyến đi và phương án; phương án và lịch trình không bị thay đổi (BRULE-ATP-01); báo lại cùng phương án không tạo báo cáo trùng. | FR-ATP-20 | feature-list.md FL-07, FL-34; PRD-GD1 F-GD1-40; Chủ dự án xác nhận 23/10/2026 (DX-02); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | Chốt; điều kiện xét duyệt Google Play về nội dung AI cần xem lại tại ngày nộp |
 | BR-ATP-30 | Người dùng giữ quyền quyết định cuối cùng với lịch trình của mình. | BR | Must | GĐ1 | Không thay đổi nào được áp vào lịch trình nếu người dùng chưa yêu cầu hoặc chưa đồng ý. | BR-ATP-20 | feature-list.md FL-15, FL-16; requirements.md §5 | Chốt |
 | SR-ATP-30 | Du khách cần sửa lịch trình bằng lời nói thông thường. | SR | Must | GĐ2 | Một yêu cầu bằng câu tự nhiên tạo ra thay đổi tương ứng trên lịch trình. | BR-ATP-30 | feature-list.md FL-21; requirements.md FR-16; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt |
 | FR-ATP-30 | Người dùng thêm, xoá, đổi thứ tự, đổi giờ hoạt động. | FR | Must | GĐ1 | Thay đổi còn sau khi đóng và mở lại chuyến đi; xử lý chồng giờ theo BRULE-ATP-35. | FR-ATP-34 | feature-list.md FL-16; requirements.md FR-15; Chủ dự án xác nhận 22/10/2026 (P1-Q13) | Chốt |
@@ -215,18 +220,21 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BR-ATP-100 | Người dùng không bỏ lỡ hoạt động kế tiếp trong chuyến đi. | BR | Should | GĐ2 | Mỗi hoạt động có lời nhắc trước giờ bắt đầu khi người dùng bật thông báo. | BR-ATP-20 | feature-list.md FL-29; requirements.md §2 Module 11; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt |
 | FR-ATP-100 | Hệ thống nhắc giờ di chuyển, check-in và hoạt động tiếp theo. | FR | Should | GĐ2 | Từ chối quyền thông báo thì lịch trình vẫn dùng được; không gửi nhắc trùng. | FR-ATP-34 | feature-list.md FL-29; requirements.md FR-42; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt |
 | FR-ATP-110 | Người dùng gửi yêu cầu xoá tài khoản qua một trang web, không cần mở ứng dụng. | FR | Must | GĐ1 | Yêu cầu gửi từ trang web dẫn tới cùng kết quả xoá như FR-ATP-09; cách xác minh và thời hạn xử lý theo BRULE-ATP-49. | FR-ATP-09 | Chủ dự án xác nhận 22/10/2026 (P3-Q3); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
+| FR-ATP-111 | Khi đăng ký bằng email hoặc đăng nhập Google lần đầu, người dùng xác nhận đủ 18 tuổi và đồng ý điều khoản sử dụng cùng việc xử lý dữ liệu cá nhân. | FR | Must | GĐ1 | Chưa xác nhận thì không tạo tài khoản; đã đồng ý thì lưu thời điểm và phiên bản điều khoản; điều khoản và chính sách quyền riêng tư mở được từ màn đăng ký. | FR-ATP-01, TR-ATP-04 | feature-list.md FL-01, FL-31; PRD-GD1 F-GD1-39; Chủ dự án xác nhận 23/10/2026 (DX-01, DX-05); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | Chốt; đối chiếu nghị định hướng dẫn cần bổ sung (Q-19) |
 | NFR-ATP-01 | Mật khẩu không bao giờ được lưu hoặc ghi lại ở dạng đọc được. | NFR | Must | GĐ1 | Kiểm tra kho dữ liệu và nhật ký không tìm thấy mật khẩu dạng đọc được. | FR-ATP-01 | feature-list.md FL-31; requirements.md NFR-01; Chủ dự án xác nhận 22/10/2026 (P1-Q10) | Chốt |
-| NFR-ATP-02 | Quyền vị trí chỉ được xin khi chức năng cần; vị trí nền chỉ dùng cho cảnh báo trễ trong chuyến đi đang diễn ra. | NFR | Must | GĐ3 | Ngoài thời gian chuyến đi, ứng dụng không lấy vị trí nền; từ chối quyền không chặn tính năng không cần vị trí. | FR-ATP-50 | feature-list.md FL-23; requirements.md NFR-02; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt |
+| NFR-ATP-02 | Quyền vị trí chỉ được xin khi chức năng cần; vị trí nền chỉ dùng cho cảnh báo trễ trong chuyến đi đang diễn ra. | NFR | Must | GĐ3 | Ngoài thời gian chuyến đi, ứng dụng không lấy vị trí nền; từ chối quyền không chặn tính năng không cần vị trí. | FR-ATP-50 | feature-list.md FL-23; requirements.md NFR-02; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt; Must vì ràng buộc quyền riêng tư, dù tính năng gốc FR-ATP-50 là Should |
 | NFR-ATP-03 | Thông tin đăng nhập và dữ liệu nhạy cảm không nằm ở vùng lưu trữ dùng chung trên thiết bị khi chưa được bảo vệ. | NFR | Must | GĐ1 | Kiểm tra bảo mật ứng dụng Android không phát hiện bí mật lưu không bảo vệ. | FR-ATP-02 | feature-list.md FL-31; requirements.md NFR-03; Chủ dự án xác nhận 22/10/2026 (P1-Q10) | Chốt |
-| NFR-ATP-04 | Dữ liệu đã ghi trên thiết bị vẫn đọc được sau khi khởi động lại ứng dụng. | NFR | Must | GĐ2 | Khởi động lại ứng dụng khi offline, thay đổi chưa đồng bộ vẫn còn; lỗi đồng bộ hiển thị rõ. | FR-ATP-44 | feature-list.md FL-22; requirements.md NFR-04; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt |
+| NFR-ATP-04 | Dữ liệu đã ghi trên thiết bị vẫn đọc được sau khi khởi động lại ứng dụng. | NFR | Must | GĐ2 | Khởi động lại ứng dụng khi offline, thay đổi chưa đồng bộ vẫn còn; lỗi đồng bộ hiển thị rõ. | FR-ATP-44 | feature-list.md FL-22; requirements.md NFR-04; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | Chốt; Must vì ràng buộc toàn vẹn dữ liệu, dù tính năng gốc FR-ATP-44 là Should |
 | NFR-ATP-05 | Giá, đánh giá, thời gian di chuyển luôn được đánh dấu là ước tính hoặc dữ liệu nhà cung cấp. | NFR | Must | GĐ1 | Mọi con số từ nguồn ngoài có nhãn nguồn; có thời điểm cập nhật khi nguồn cung cấp. | FR-ATP-25 | feature-list.md FL-31; requirements.md NFR-05; Chủ dự án xác nhận 22/10/2026 (P1-Q10) | Chốt |
+| NFR-ATP-06 | Mật khẩu có ít nhất 8 ký tự. | NFR | Must | GĐ1 | Mật khẩu dưới 8 ký tự bị từ chối khi đăng ký và khi đặt lại. | FR-ATP-01 | feature-list.md FL-31; PRD-GD1 AC-F01.5; Chủ dự án xác nhận 23/10/2026 (OQ-14); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | Chốt |
+| NFR-ATP-07 | Đăng nhập bằng mật khẩu bị tạm khoá khi nhập sai nhiều lần liên tiếp. | NFR | Must | GĐ1 | Sai mật khẩu 5 lần liên tiếp thì tài khoản tạm khoá đăng nhập bằng mật khẩu trong 15 phút. | FR-ATP-02 | feature-list.md FL-31; PRD-GD1 AC-F03.4; Chủ dự án xác nhận 23/10/2026 (OQ-14); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | Chốt |
 | NFR-ATP-10 | Thao tác thông thường phản hồi dưới 2 giây ở phân vị 95%, không tính phần xử lý AI và dịch vụ ngoài. | NFR | Must | GĐ1 | Đo 100 lần trên môi trường demo, loại lần dịch vụ ngoài báo lỗi; phân vị 95% dưới 2 giây. | — | feature-list.md FL-32; requirements.md NFR-06; Chủ dự án xác nhận 22/10/2026 (P2-Q7) | Chốt |
 | NFR-ATP-11 | Tạo lịch trình AI xong dưới 60 giây ở phân vị 95% khi nhà cung cấp AI hoạt động bình thường. | NFR | Must | GĐ1 | Đo 100 lần trên môi trường demo, loại lần dịch vụ ngoài báo lỗi; phân vị 95% dưới 60 giây. | FR-ATP-20 | feature-list.md FL-32; requirements.md NFR-07; Chủ dự án xác nhận 22/10/2026 (P2-Q7) | Chốt |
 | NFR-ATP-12 | Hệ thống phía máy chủ sẵn sàng 99,5% mỗi tháng, không tính bảo trì đã thông báo. | NFR | Must | GĐ1 | Báo cáo giám sát từ tháng đầu sau khi công khai trên Google Play cho thấy độ sẵn sàng từ 99,5% trở lên mỗi tháng. | — | feature-list.md FL-32; requirements.md NFR-08; Chủ dự án xác nhận 22/10/2026 (P2-Q5, R1-Q2); Chủ dự án xác nhận 23/10/2026 (S3-Q3) | Chốt |
 | NFR-ATP-20 | Ít nhất 2 trong 3 phương án hiển thị được đánh giá là phù hợp trên bộ kiểm thử đã duyệt. | NFR | Must | GĐ1 | Trung bình trên 20 chuyến đi mẫu đạt từ 2/3 phương án phù hợp trở lên, chấm theo mục 16. | FR-ATP-20 | feature-list.md FL-33; requirements.md NFR-09; Chủ dự án xác nhận 22/10/2026 (P1-Q11, P2-Q6) | Chốt |
 | TR-ATP-01 | Phát hành ứng dụng trên Google Play kênh production: nộp xin production trong GĐ1, công khai trước cổng M2. | TR | Must | GĐ1 | Đã nộp xin production trước cổng M1 (12/11/2026); ứng dụng tìm và cài được công khai trên Google Play trước cổng M2 (26/11/2026). | TR-ATP-06 | Chủ dự án xác nhận 22/10/2026 (K2-Q5, P3-Q1, R1-Q1); Chủ dự án xác nhận 23/10/2026 (S1-Q4, S3-Q1); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
 | TR-ATP-02 | Chuẩn bị dữ liệu địa điểm cho 6 điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. | TR | Must | GĐ1 | Mỗi điểm đến tạo được ít nhất 1 phương án hợp lệ. | — | Chủ dự án xác nhận 22/10/2026 (K2-Q5, P2-Q4, P3-Q4) | Chốt |
-| TR-ATP-03 | Hướng dẫn người dùng mới ngay lần đầu mở ứng dụng. | TR | Should | GĐ1 | Người dùng mới tạo được chuyến đi đầu tiên mà không cần tài liệu ngoài. | FR-ATP-10 | Chủ dự án xác nhận 22/10/2026 (K2-Q5) | Chốt |
+| TR-ATP-03 | Hướng dẫn người dùng mới ngay lần đầu mở ứng dụng. | TR | Should | GĐ1 | Ít nhất 3 người thử chưa từng dùng ứng dụng tạo được chuyến đi đầu tiên mà không cần hỏi hay xem tài liệu ngoài. | FR-ATP-10 | Chủ dự án xác nhận 22/10/2026 (K2-Q5) | Chốt |
 | TR-ATP-04 | Công bố chính sách quyền riêng tư bằng một đường dẫn công khai. | TR | Must | GĐ1 | Đường dẫn mở được từ trang Google Play và từ trong ứng dụng. | — | Chủ dự án xác nhận 22/10/2026 (P3-Q3); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
 | TR-ATP-05 | Khai báo an toàn dữ liệu trên Google Play đúng với dữ liệu ứng dụng thu thập. | TR | Must | GĐ1 | Khai báo liệt kê email, hồ sơ du lịch, chuyến đi và cách xoá; không khai thiếu loại dữ liệu nào. | TR-ATP-04 | Chủ dự án xác nhận 22/10/2026 (P3-Q3); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
 | TR-ATP-06 | Chạy closed testing trên Google Play với ít nhất 12 người thử trong 14 ngày liên tục. | TR | Must | GĐ1 | Có ít nhất 12 người thử tham gia đủ 14 ngày liên tục trước khi xin lên production. | — | Chủ dự án xác nhận 22/10/2026 (P3-Q1, P3-Q2); chính sách Google Play (Play Console Help 14151465, 13327111) | Chốt (đã đối chiếu Google Play Console Help 22/10/2026) |
@@ -275,14 +283,14 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-38 | Khoản dự phòng bằng 10% tổng các khoản đã biết. | Chủ dự án xác nhận 22/10/2026 (P2-Q8) | FR-ATP-25 |
 | BRULE-ATP-39 | Địa điểm thiếu thời lượng nằm trong danh sách "gợi ý chưa xếp giờ"; người dùng tự đưa vào lịch có giờ và nhập thời lượng. | Chủ dự án xác nhận 22/10/2026 (P1-Q5) | FR-ATP-28, FR-ATP-30 |
 | BRULE-ATP-41 | Xác minh email chỉ áp dụng cho tài khoản đăng ký bằng email; tài khoản Google không cần. | Chủ dự án xác nhận 22/10/2026 (P1-Q3) | FR-ATP-07 |
-| BRULE-ATP-42 | Xoá tài khoản xoá ngay dữ liệu đang dùng; bản sao lưu và nhật ký được xoá trong tối đa 30 ngày; ứng dụng nói rõ điều này trước khi người dùng xác nhận. | Chủ dự án xác nhận 22/10/2026 (P1-Q4); Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, Q-25) | FR-ATP-09, FR-ATP-110 |
+| BRULE-ATP-42 | Xoá tài khoản trong ứng dụng xoá ngay dữ liệu đang dùng; xoá qua web theo BRULE-ATP-49 (tối đa 7 ngày sau xác minh); bản sao lưu và nhật ký được xoá trong tối đa 30 ngày kể từ lúc dữ liệu đang dùng bị xoá; ứng dụng và trang web nói rõ điều này trước khi người dùng xác nhận. | Chủ dự án xác nhận 22/10/2026 (P1-Q4); Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, Q-25); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | FR-ATP-09, FR-ATP-110 |
 | BRULE-ATP-43 | Số điểm đến của một chuyến đi không vượt số ngày lịch; vượt thì báo lỗi tại trường điểm đến và không tạo chuyến đi. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-26) | FR-ATP-10 |
 | BRULE-ATP-44 | Với chuyến nhiều điểm đến, hệ thống tự chia số ngày giữa các điểm đến; mỗi điểm đến có ít nhất 1 ngày. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-21) | FR-ATP-10, FR-ATP-20 |
-| BRULE-ATP-45 | Hoạt động có giờ nằm trong 08:00–21:00 giờ địa phương; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay mà không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút; tạo sau 20:00 thì ngày đầu chỉ có gợi ý chưa xếp giờ. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-07) | FR-ATP-20, FR-ATP-11 |
-| BRULE-ATP-46 | Chi phí ước tính: lưu trú = giá phòng × số đêm × số phòng (số phòng = số người chia 2, làm tròn lên; số đêm = số ngày lịch trừ 1); ăn uống = giá lựa chọn xếp đầu của bữa × số người × 3 bữa mỗi ngày; vé tham quan = giá vé × số người; di chuyển nội thành tính theo xe; lưu trú và ăn uống tính theo lựa chọn xếp đầu. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-18 và phản biện PRD) | FR-ATP-25 |
+| BRULE-ATP-45 | Hoạt động có giờ nằm trong 08:00–21:00 giờ địa phương; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay mà không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút; tạo sau 20:00 thì ngày đầu chỉ có gợi ý chưa xếp giờ; ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về được miễn điều kiện có ít nhất 1 hoạt động có giờ (chủ dự án xác nhận 26/10/2026). | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-07) | FR-ATP-20, FR-ATP-11 |
+| BRULE-ATP-46 | Chi phí ước tính: lưu trú = giá phòng của lựa chọn xếp đầu tại điểm đến đó × số đêm của điểm đến × số phòng (số phòng = số người chia 2, làm tròn lên; số đêm của điểm đến = số ngày hệ thống chia cho điểm đó theo BRULE-ATP-44, riêng điểm đến cuối trừ 1 đêm; tổng số đêm cả chuyến = số ngày lịch trừ 1); ăn uống = giá của lựa chọn xếp đầu trong ngày × số người × 3 bữa mỗi ngày (giá này dùng cho cả 3 bữa); vé tham quan = giá vé × số người; di chuyển nội thành tính theo xe. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-18 và phản biện PRD); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | FR-ATP-25 |
 | BRULE-ATP-47 | Hai phương án có tổng ước tính bằng nhau: phương án ít khoản "chưa gồm" hơn đứng trước, vẫn bằng thì theo thứ tự sinh. Khoản dự phòng làm tròn lên bội 1.000 VND. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-19) | BRULE-ATP-17, BRULE-ATP-38 |
 | BRULE-ATP-48 | Đổi ngày, điểm đến hoặc thứ tự điểm đến khi chuyến đi đã có lịch trình: lịch trình cũ giữ nguyên, có cảnh báo không khớp và gợi ý tạo lại. Đổi ngân sách hoặc số người: hoạt động giữ nguyên, chi phí ước tính và số tiền vượt được tính lại. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-06) | FR-ATP-34, BRULE-ATP-01, BRULE-ATP-36 |
-| BRULE-ATP-49 | Yêu cầu xoá qua web: người gửi nhập email tài khoản và mã xác minh gửi tới email đó (áp cả tài khoản Google); yêu cầu hợp lệ được xử lý thủ công, hoàn tất trong tối đa 7 ngày và báo kết quả qua email. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-10) | FR-ATP-110 |
+| BRULE-ATP-49 | Yêu cầu xoá qua web: người gửi nhập email tài khoản và mã xác minh gửi tới email đó (áp cả tài khoản Google); yêu cầu hợp lệ được xử lý thủ công, dữ liệu đang dùng bị xoá và hoàn tất trong tối đa 7 ngày sau khi xác minh, rồi báo kết quả qua email. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-10); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | FR-ATP-110 |
 | BRULE-ATP-60 | Đánh giá địa điểm dùng thang 1–5 sao; mỗi người một đánh giá cho mỗi địa điểm và được sửa, xoá đánh giá của mình. | Phỏng vấn 15/10/2026 "Đánh giá địa điểm"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-62 (GĐ3) |
 | BRULE-ATP-61 | Bài đăng cộng đồng mặc định công khai; người đăng chọn được riêng tư. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-60 (GĐ3) |
 | BRULE-ATP-62 | Người dùng báo cáo nội dung; quản trị viên xem xét và có thể ẩn hoặc gỡ nội dung vi phạm. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-64 (GĐ3) |
@@ -391,11 +399,11 @@ Hai sơ đồ trên là luồng chính của Giai đoạn 1. Luồng của Giai 
 
 ## 14 · Ràng buộc
 
-- **Kỹ thuật:** Android; phát hành trên Google Play kênh production; dùng dịch vụ AI có sẵn, không tự huấn luyện mô hình (requirements.md §5); không đồng bộ lịch trình giữa nhiều thiết bị (FL-15).
+- **Kỹ thuật:** Android; phát hành trên Google Play kênh production; dùng dịch vụ AI có sẵn, không tự huấn luyện mô hình (requirements.md §5); không đồng bộ offline hay thời gian thực giữa nhiều thiết bị; lịch trình lưu trên máy chủ và mở được trên mọi thiết bị khi đăng nhập (FL-15, BRULE-ATP-09).
 - **Nghiệp vụ:** chỉ VND; chỉ điểm đến tại Việt Nam, 6 điểm đến lúc ra mắt; không đặt dịch vụ hay thanh toán trong ứng dụng (FL-30).
 - **Thời gian:** ba cổng nghiệm thu có ngày cố định: M1 12/11/2026, M2 26/11, M3 10/12/2026 (điều chỉnh 25/10/2026); các bước bên trong giai đoạn không gắn ngày. Closed testing mở sớm, nộp xin production ngay khi đủ 14 ngày; ứng dụng công khai trước cổng M2. Tài khoản nhà phát triển cá nhân tạo sau 13/11/2023 phải chạy closed testing với ít nhất 12 người trong 14 ngày liên tục rồi mới xin production và chờ xét duyệt [N1]; tài khoản tổ chức được miễn. Vì vậy công khai trên Google Play không kịp trước cổng M1 và được chuyển sang cổng M2 (S3-Q1).
 - **Ngân sách:** chi phí phát triển và vận hành ngoài phạm vi tài liệu này.
-- **Tổ chức:** chủ dự án Sang giữ vai BA, PM, Business owner, Tech Lead.
+- **Tổ chức:** chủ dự án Sang giữ vai BA, PM, Business owner. Tech Lead ứng dụng là Yến Nhi, Tech Lead máy chủ là Thanh Bình, AI và dữ liệu là Bích Là (DECISIONS 25/10/2026, Sang xác nhận 26/10/2026).
 - **Pháp lý:** Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, thông qua 26/6/2025, hiệu lực từ 01/01/2026, áp dụng cho dữ liệu tài khoản và hồ sơ [N3]; nghị định hướng dẫn hiện hành cần đối chiếu (Q-19). Giai đoạn 3 xử lý thêm dữ liệu vị trí và nội dung do người dùng đăng, cần đối chiếu cùng Q-19. Google Play yêu cầu ứng dụng cho tạo tài khoản phải có cách xoá tài khoản trong ứng dụng và qua đường dẫn web, xoá kèm dữ liệu liên quan, và trả lời phần xoá dữ liệu trong khai báo an toàn dữ liệu [N2].
 
 **Nguồn đối chiếu ngày 22/10/2026**
@@ -422,7 +430,7 @@ Khả năng và tác động là đánh giá sơ bộ của BA, chờ chủ dự
 | RISK-ATP-05 | Người dùng từ chối quyền vị trí nền, cảnh báo trễ mất tác dụng (GĐ3) | Chuyển đổi | Trung | Thấp | Xin quyền theo ngữ cảnh; phần còn lại vẫn dùng được (NFR-ATP-02) | Chủ dự án |
 | RISK-ATP-06 | 26 tính năng ở GĐ1, 6 tính năng ở GĐ2, 5 tính năng ở GĐ3, dễ không kịp cổng | Phạm vi | Cao | Cao | Làm luồng AI tạo lịch trình trước, rồi các Must còn lại; chuyển tính năng Could, rồi Should sang giai đoạn sau bằng Change Request (SOW mục 10) | Chủ dự án |
 | RISK-ATP-07 | Không xoá "ngay" được ở bản sao lưu, nhật ký hoặc dữ liệu do nhà cung cấp nắm | Requirement chưa chốt | Trung | Trung | BRULE-ATP-42; chu kỳ lưu trữ 30 ngày (Q-25 đã đóng 23/10/2026) | Chủ dự án |
-| RISK-ATP-08 | Xét duyệt Google Play kéo dài, không công khai được trước cổng M2 | Chuyển đổi | Trung | Cao | Mở closed testing sớm bằng bản khung và cập nhật dần; nộp xin production ngay khi đủ 14 ngày; chuẩn bị TR-ATP-04, 05 ngay từ đầu giai đoạn | Chủ dự án |
+| RISK-ATP-08 | Xét duyệt Google Play kéo dài, không công khai được trước cổng M2 | Chuyển đổi | Trung | Cao | Mở closed testing sớm bằng bản khung và cập nhật dần; nộp xin production ngay khi đủ 14 ngày; chuẩn bị TR-ATP-04, 05 ngay từ đầu giai đoạn; closed testing mở chậm nhất 29/10/2026 (cổng M1 − 14 ngày), trễ hơn thì xử lý theo SOW mục 5.3 | Chủ dự án |
 | RISK-ATP-09 | Không đủ 12 người thử tham gia đủ 14 ngày | Chuyển đổi | Trung | Cao | Mời nhiều hơn 12 người; nhắc người thử mở ứng dụng | Chủ dự án |
 | RISK-ATP-10 | Nội dung cộng đồng vi phạm hoặc lộ dữ liệu riêng tư (GĐ3) | Nghiệp vụ | Trung | Cao | Báo cáo và kiểm duyệt (BRULE-ATP-62); chốt tiêu chí vi phạm (Q-08); gợi ý cộng đồng chỉ dùng nội dung công khai (BRULE-ATP-70) | Chủ dự án |
 | RISK-ATP-11 | Hai thành viên sửa cùng lúc làm mất thay đổi của nhau (GĐ3) | Nghiệp vụ | Trung | Trung | Báo xung đột, không ghi đè âm thầm (BRULE-ATP-80); chốt quyền giải quyết xung đột (Q-09) | Chủ dự án |
@@ -438,7 +446,7 @@ Khả năng và tác động là đánh giá sơ bộ của BA, chờ chủ dự
 6. Độ sẵn sàng phía máy chủ đạt 99,5% trong tháng đầu sau khi công khai → OBJ-ATP-30.
 7. Toàn bộ tiêu chí nghiệm thu ở mục 16b của giai đoạn tương ứng đạt; cổng M1, M2, M3 theo SOW mục 5.
 
-**Bộ kiểm thử** (chủ dự án xác nhận 22/10/2026): 20 chuyến đi mẫu, rải trên 6 điểm đến và các mức ngân sách khác nhau; 3 người chấm (chủ dự án và 2 người đánh giá). Một phương án là "phù hợp" khi đúng số ngày lịch, không vi phạm giờ mở cửa đã biết và khớp ít nhất 1 sở thích của chuyến đi. Mỗi phương án lấy kết quả theo đa số người chấm.
+**Bộ kiểm thử** (chủ dự án xác nhận 22/10/2026): 20 chuyến đi mẫu, rải trên 6 điểm đến và các mức ngân sách khác nhau; 3 người chấm (chủ dự án và 2 người đánh giá). Một phương án là "phù hợp" khi đúng số ngày lịch, không vi phạm giờ mở cửa đã biết và khớp ít nhất 1 sở thích của chuyến đi. Mỗi phương án lấy kết quả theo đa số người chấm. Quy tắc bổ sung (chủ dự án xác nhận 23/10/2026, PRD-GD1 OQ-13 và AC-F38.6): chuyến có 1–2 phương án tính tỷ lệ trên số phương án hiển thị; chuyến không có sở thích thì vế "khớp ít nhất 1 sở thích" thay bằng "dùng địa điểm phổ biến theo BRULE-ATP-29", tối đa 4 chuyến không sở thích trong bộ 20; OBJ-ATP-02 và OBJ-ATP-20 chỉ đạt khi cả 3 lần chạy bộ kiểm thử đều đạt.
 
 ## 16b · Tiêu chí nghiệm thu
 
@@ -513,7 +521,7 @@ Quyết định chi tiết hơn ở tầng PRD (OQ-05 đến OQ-26) ghi tại `a
 | AUD-06 | Giai đoạn 1: đề xuất và sửa thứ tự điểm đến (FR-ATP-45); tối ưu mọi điểm dừng ở Giai đoạn 2 (FR-ATP-42, FL-37) |
 | AUD-07 | Cách tính khi thiếu giá và thiếu số người (BRULE-ATP-37, 38) |
 | AUD-08 | Đã tách: dự toán (FR-ATP-25) ở Giai đoạn 1, chi tiêu thực tế (FR-ATP-90 đến 92) ở Giai đoạn 2 |
-| AUD-09 | Xoá ngay dữ liệu đang dùng; sao lưu và nhật ký theo chu kỳ (BRULE-ATP-42, Q-25) |
+| AUD-09 | Trong ứng dụng xoá ngay dữ liệu đang dùng, qua web tối đa 7 ngày sau xác minh; sao lưu và nhật ký theo chu kỳ (BRULE-ATP-42, 49, Q-25) |
 | AUD-10 | Liên kết tĩnh, không theo dõi, không affiliate, mức Could (FR-ATP-27) |
 | AUD-11 | Bản đầu không đặt KPI kinh doanh; đặt sau 1 tháng vận hành (Q-28) |
 | AUD-12 | Nhà cung cấp email chọn ở PRD; xác minh email theo BRULE-ATP-41 |
@@ -550,7 +558,7 @@ Quyết định chi tiết hơn ở tầng PRD (OQ-05 đến OQ-26) ghi tại `a
 | Điểm đến | Một địa danh du lịch tại Việt Nam, không theo đơn vị hành chính (ví dụ Vũng Tàu là điểm đến riêng, tách khỏi TP.HCM). |
 | Lịch trình | Kế hoạch theo ngày của một chuyến đi, gồm các hoạt động. Là phương án người dùng đã chọn. |
 | Phương án | Một lịch trình do hệ thống đề xuất; tối đa 3 phương án cho mỗi chuyến đi. |
-| Phương án hợp lệ | Phương án đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, và mỗi ngày có ít nhất 1 hoạt động có giờ (trừ ngày di chuyển liên tỉnh và ngày đầu khi tạo sau 20:00 — chủ dự án xác nhận 23/10/2026). |
+| Phương án hợp lệ | Phương án đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, và mỗi ngày có ít nhất 1 hoạt động có giờ (trừ ngày di chuyển liên tỉnh, ngày đầu khi tạo sau 20:00 và ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về — chủ dự án xác nhận 23/10/2026 và 26/10/2026). |
 | Phương án thay thế | Phương án gần nhất được trả khi không có phương án hợp lệ, kèm danh sách vi phạm. |
 | Hoạt động | Một mục trong lịch trình, có ngày, giờ và địa điểm. |
 | Hoạt động cố định | Hoạt động người dùng đánh dấu để hệ thống không di chuyển hoặc xoá. |
@@ -579,7 +587,7 @@ Quyết định chi tiết hơn ở tầng PRD (OQ-05 đến OQ-26) ghi tại `a
 
 **a) Yêu cầu → nguồn và đích**
 
-Chỉ liệt kê yêu cầu còn hiệu lực; nguồn của yêu cầu Withdrawn nằm ở cột Nguồn, mục 8. Cột SOW theo [SOW v0.4](./SOW-ai-travel-planner.md) mục 4 và phụ lục truy vết. Cột PRD ghi feature chi tiết trong [PRD-GD1 v1.7](../afp-ecosystem/prd/PRD-GD1.md) cho yêu cầu GĐ1; GĐ2, GĐ3 và Design Spec chưa có nên để "—".
+Chỉ liệt kê yêu cầu còn hiệu lực; nguồn của yêu cầu Withdrawn nằm ở cột Nguồn, mục 8. Cột SOW theo [SOW v0.4](./SOW-ai-travel-planner.md) mục 4 và phụ lục truy vết. Cột PRD ghi feature chi tiết trong [PRD-GD1 v2.2](../afp-ecosystem/prd/PRD-GD1.md) cho yêu cầu GĐ1; GĐ2, GĐ3 và Design Spec chưa có nên để "—".
 
 | Mã | GĐ | SOW | Buổi / ngày | feature-list.md | requirements.md | PRD | DS |
 |---|---|---|---|---|---|---|---|
@@ -610,6 +618,7 @@ Chỉ liệt kê yêu cầu còn hiệu lực; nguồn của yêu cầu Withdraw
 | FR-ATP-26 | GĐ1 | SOW-21 | 22/10/2026 | FL-08 | — | F-GD1-17 | — |
 | FR-ATP-27 | GĐ1 | SOW-28 | 22/10/2026 | FL-30 | — | F-GD1-25 | — |
 | FR-ATP-28 | GĐ1 | SOW-27 | 22/10/2026 | FL-14 | FR-29 | F-GD1-19 | — |
+| FR-ATP-29 | GĐ1 | SOW-20 | 23/10/2026, 26/10/2026 | FL-07, FL-34 | — | F-GD1-40 | — |
 | BR-ATP-30 | GĐ1 | SOW-30, SOW-31 | — | FL-15, FL-16 | §5 | F-GD1-26, 28 | — |
 | SR-ATP-30 | GĐ2 | SOW-34 | 23/10/2026 | FL-21 | FR-16 | — | — |
 | FR-ATP-30 | GĐ1 | SOW-31 | 22/10/2026 | FL-16 | FR-15 | F-GD1-28 | — |
@@ -655,14 +664,17 @@ Chỉ liệt kê yêu cầu còn hiệu lực; nguồn của yêu cầu Withdraw
 | BR-ATP-100 | GĐ2 | SOW-76 | 23/10/2026 | FL-29 | §2 Module 11 | — | — |
 | FR-ATP-100 | GĐ2 | SOW-76 | 23/10/2026 | FL-29 | FR-42 | — | — |
 | FR-ATP-110 | GĐ1 | SOW-03 | 22/10/2026 | — | — | F-GD1-09 | — |
-| NFR-ATP-01 | GĐ1 | SOW-60 | 22/10/2026 | FL-31 | NFR-01 | PRD-GD1 §4 | — |
+| FR-ATP-111 | GĐ1 | SOW-01, SOW-50 | 23/10/2026, 26/10/2026 | FL-01, FL-31 | — | F-GD1-39 | — |
+| NFR-ATP-01 | GĐ1 | SOW-60 | 22/10/2026 | FL-31 | NFR-01 | PRD-GD1 §8 | — |
 | NFR-ATP-02 | GĐ3 | SOW-70 | 23/10/2026 | FL-23 | NFR-02 | — | — |
-| NFR-ATP-03 | GĐ1 | SOW-60 | 22/10/2026 | FL-31 | NFR-03 | PRD-GD1 §4 | — |
+| NFR-ATP-03 | GĐ1 | SOW-60 | 22/10/2026 | FL-31 | NFR-03 | PRD-GD1 §8 | — |
 | NFR-ATP-04 | GĐ2 | SOW-42 | 23/10/2026 | FL-22 | NFR-04 | — | — |
-| NFR-ATP-05 | GĐ1 | SOW-60 | 22/10/2026 | FL-31 | NFR-05 | PRD-GD1 §4 | — |
-| NFR-ATP-10 | GĐ1 | SOW-61 | 22/10/2026 | FL-32 | NFR-06 | PRD-GD1 §4 | — |
-| NFR-ATP-11 | GĐ1 | SOW-61 | 22/10/2026 | FL-32 | NFR-07 | PRD-GD1 §4 | — |
-| NFR-ATP-12 | GĐ1 | SOW-61 | 22/10/2026, 23/10/2026 | FL-32 | NFR-08 | PRD-GD1 §4 | — |
+| NFR-ATP-05 | GĐ1 | SOW-60 | 22/10/2026 | FL-31 | NFR-05 | PRD-GD1 §8 | — |
+| NFR-ATP-06 | GĐ1 | SOW-60 | 23/10/2026, 26/10/2026 | FL-31 | — | F-GD1-01 (AC-F01.5) | — |
+| NFR-ATP-07 | GĐ1 | SOW-60 | 23/10/2026, 26/10/2026 | FL-31 | — | F-GD1-03 (AC-F03.4) | — |
+| NFR-ATP-10 | GĐ1 | SOW-61 | 22/10/2026 | FL-32 | NFR-06 | PRD-GD1 §8 | — |
+| NFR-ATP-11 | GĐ1 | SOW-61 | 22/10/2026 | FL-32 | NFR-07 | PRD-GD1 §8 | — |
+| NFR-ATP-12 | GĐ1 | SOW-61 | 22/10/2026, 23/10/2026 | FL-32 | NFR-08 | PRD-GD1 §8 | — |
 | NFR-ATP-20 | GĐ1 | SOW-62 | 22/10/2026 | FL-33 | NFR-09 | F-GD1-38 | — |
 | TR-ATP-01 | GĐ1 | SOW-50 | 22/10/2026, 23/10/2026 | — | — | F-GD1-37 | — |
 | TR-ATP-02 | GĐ1 | SOW-51 | 22/10/2026 | — | — | F-GD1-34 | — |
@@ -677,13 +689,13 @@ feature-list.md:
 
 | Feature (feature-list.md) | Tính năng | Mã yêu cầu |
 |---|---|---|
-| FL-01 | Tài khoản và đăng nhập | BR-ATP-01, FR-ATP-01, FR-ATP-02, FR-ATP-03, FR-ATP-06, FR-ATP-07, FR-ATP-08, BRULE-ATP-41 |
+| FL-01 | Tài khoản và đăng nhập | BR-ATP-01, FR-ATP-01, FR-ATP-02, FR-ATP-03, FR-ATP-06, FR-ATP-07, FR-ATP-08, FR-ATP-111, BRULE-ATP-41 |
 | FL-02 | Hồ sơ du lịch tuỳ chọn | BR-ATP-01, FR-ATP-04, FR-ATP-05, SR-ATP-01, BRULE-ATP-27 |
 | FL-03 | Xoá tài khoản và dữ liệu | FR-ATP-09, FR-ATP-110, BRULE-ATP-42, BRULE-ATP-49 |
 | FL-04 | Thông tin chuyến đi bắt buộc | BR-ATP-10, FR-ATP-10, BRULE-ATP-08, BRULE-ATP-24, BRULE-ATP-25, BRULE-ATP-26, BRULE-ATP-43, BRULE-ATP-44 |
 | FL-05 | Tuỳ chọn và dữ liệu thiếu | BR-ATP-10, FR-ATP-11, FR-ATP-13, BRULE-ATP-05, BRULE-ATP-06, BRULE-ATP-07, BRULE-ATP-29 |
 | FL-06 | Phân tích yêu cầu chuyến đi | FR-ATP-12 |
-| FL-07 | Sinh và so sánh phương án | BR-ATP-20, FR-ATP-20, SR-ATP-20, OBJ-ATP-02, BRULE-ATP-04, BRULE-ATP-10, BRULE-ATP-17, BRULE-ATP-18, BRULE-ATP-45, BRULE-ATP-47 |
+| FL-07 | Sinh và so sánh phương án | BR-ATP-20, FR-ATP-20, FR-ATP-29, SR-ATP-20, OBJ-ATP-02, BRULE-ATP-04, BRULE-ATP-10, BRULE-ATP-17, BRULE-ATP-18, BRULE-ATP-45, BRULE-ATP-47 |
 | FL-08 | Phương án thay thế | FR-ATP-26, BRULE-ATP-34 |
 | FL-09 | Phương tiện và chặng | FR-ATP-21, BRULE-ATP-32, BRULE-ATP-33 |
 | FL-10 | Gợi ý lưu trú | FR-ATP-22, BRULE-ATP-28 |
@@ -707,11 +719,11 @@ feature-list.md:
 | FL-28 | Chi tiêu thực tế | BR-ATP-90, FR-ATP-90, FR-ATP-91, FR-ATP-92, BRULE-ATP-30 |
 | FL-29 | Nhắc lịch trình | BR-ATP-100, FR-ATP-100, BRULE-ATP-31 |
 | FL-30 | Liên kết nhà cung cấp | FR-ATP-27 |
-| FL-31 | Bảo mật và quyền riêng tư | NFR-ATP-01, NFR-ATP-03, NFR-ATP-05 |
+| FL-31 | Bảo mật và quyền riêng tư | NFR-ATP-01, NFR-ATP-03, NFR-ATP-05, NFR-ATP-06, NFR-ATP-07, FR-ATP-111 |
 | FL-32 | Hiệu năng và độ sẵn sàng | NFR-ATP-10, NFR-ATP-11, NFR-ATP-12, OBJ-ATP-30 |
 | FL-33 | Đánh giá chất lượng phương án | NFR-ATP-20, OBJ-ATP-01, mục 16 |
 | FL-37 | Tối ưu mọi điểm dừng | FR-ATP-42 |
-| FL-34 | Phát hành Google Play | TR-ATP-01, TR-ATP-04, TR-ATP-05, TR-ATP-06 |
+| FL-34 | Phát hành Google Play | TR-ATP-01, TR-ATP-04, TR-ATP-05, TR-ATP-06, FR-ATP-29, FR-ATP-111 |
 | FL-35 | Dữ liệu 6 điểm đến | TR-ATP-02, BRULE-ATP-08 |
 | FL-36 | Hướng dẫn người dùng mới | TR-ATP-03 |
 
@@ -823,6 +835,6 @@ Các yêu cầu không có trong bảng (c) phục vụ trực tiếp Business N
 
 | Vai | Họ tên | Chức vụ | Ngày | Chữ ký |
 |---|---|---|---|---|
-| BA, PM, Business owner, Tech Lead | Sang | Chủ dự án | | |
+| BA, PM, Business owner | Sang | Chủ dự án | | |
 
 Sau khi ký, mọi thay đổi yêu cầu thực hiện qua Change Request: mã CR-xx · lý do · ảnh hưởng phạm vi, thời gian · người duyệt · ký lại nếu đổi phạm vi. Yêu cầu bị bỏ chuyển trạng thái Withdrawn, giữ mã, ghi lý do.

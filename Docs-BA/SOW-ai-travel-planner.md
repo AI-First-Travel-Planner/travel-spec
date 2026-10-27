@@ -4,9 +4,9 @@
 >
 > Đây là bản Phạm vi công việc (Statement of Work, viết tắt SOW) của AI Travel Planner. Tài liệu giữ phần phạm vi tính năng, phân bổ giai đoạn, cơ sở nghiệm thu, giả định tích hợp và rủi ro. Chi phí phát triển và vận hành nằm ngoài phạm vi tài liệu này.
 >
-> Phạm vi tính năng lấy từ [Feature List v2.2](./feature-list.md). Yêu cầu chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu từng yêu cầu nằm ở [BRD v0.8](./BRD-ai-travel-planner.md). Mốc theo cổng nằm ở [Master Plan v1.2](./master-plan.md).
+> Phạm vi tính năng lấy từ [Feature List v2.2](./feature-list.md). Yêu cầu chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu từng yêu cầu nằm ở [BRD v0.9](./BRD-ai-travel-planner.md). Mốc theo cổng nằm ở [Master Plan v1.2](./master-plan.md).
 
-> **Trạng thái: Nháp v0.4 — 24/10/2026 — chờ ký.** Cổng nghiệm thu: M1 12/11/2026 · M2 26/11/2026 · M3 10/12/2026. Mục tiêu số một của Giai đoạn 1: **AI tạo được lịch trình**.
+> **Trạng thái: Nháp v0.4 (hiệu chỉnh 26/10/2026) — chờ ký.** Cổng nghiệm thu: M1 12/11/2026 · M2 26/11/2026 · M3 10/12/2026. Mục tiêu số một của Giai đoạn 1: **AI tạo được lịch trình**.
 
 # Danh mục thuật ngữ
 
@@ -21,6 +21,7 @@
 | **Chuyến đi** | Kế hoạch du lịch do người dùng tạo: điểm đến, ngày đi, ngày về, tổng ngân sách. |
 | **Điểm đến** | Một địa danh du lịch tại Việt Nam, không theo đơn vị hành chính. Ví dụ Vũng Tàu là điểm đến riêng, tách khỏi TP.HCM. |
 | **Phương án** | Một lịch trình do hệ thống đề xuất; tối đa 3 phương án cho mỗi chuyến đi. |
+| **Phương án hợp lệ** | Phương án đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, và mỗi ngày có ít nhất 1 hoạt động có giờ. Ngoại lệ về điều kiện cuối: ngày di chuyển liên tỉnh, ngày đầu khi tạo sau 20:00, ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (BRD mục 18). |
 | **Lịch trình** | Phương án người dùng đã chọn, gồm các hoạt động theo ngày. |
 | **Hồ sơ du lịch** | Tuổi, sở thích, phong cách, ngân sách thường dùng, phương tiện yêu thích; mọi trường đều tuỳ chọn. |
 | **Hoạt động cố định** | Hoạt động người dùng đánh dấu để hệ thống không di chuyển hoặc xoá. |
@@ -108,9 +109,9 @@ Mỗi tính năng dưới đây ghi rõ ba điều: ai là người dùng, ngư�
 
 | **Tính năng** | **Người dùng** | **Mô tả và chi tiết** | **Kết quả** |
 | --- | --- | --- | --- |
-| **Tài khoản và đăng nhập** `SOW-01` | Du khách | Đăng ký, đăng nhập bằng email và mật khẩu hoặc tài khoản Google.<br>• Đăng ký bằng email và mật khẩu; email trùng hoặc sai định dạng bị từ chối.<br>• Xác minh email khi đăng ký bằng email; tài khoản Google không cần bước này.<br>• Đăng nhập bằng email và mật khẩu, hoặc bằng Google.<br>• Đặt lại mật khẩu qua email đã đăng ký.<br>• Đăng xuất. | Một tài khoản giữ mọi chuyến đi; quên mật khẩu vẫn lấy lại được. |
+| **Tài khoản và đăng nhập** `SOW-01` | Du khách | Đăng ký, đăng nhập bằng email và mật khẩu hoặc tài khoản Google.<br>• Đăng ký bằng email và mật khẩu; email trùng hoặc sai định dạng bị từ chối.<br>• Xác minh email khi đăng ký bằng email; tài khoản Google không cần bước này.<br>• Đăng nhập bằng email và mật khẩu, hoặc bằng Google.<br>• Đặt lại mật khẩu qua email đã đăng ký.<br>• Đăng xuất.<br>• Khi đăng ký bằng email hoặc đăng nhập Google lần đầu, người dùng xác nhận đủ 18 tuổi và đồng ý điều khoản sử dụng cùng việc xử lý dữ liệu cá nhân; chưa xác nhận thì không tạo tài khoản; điều khoản và chính sách quyền riêng tư mở được từ màn đăng ký. | Một tài khoản giữ mọi chuyến đi; quên mật khẩu vẫn lấy lại được. |
 | **Hồ sơ du lịch tuỳ chọn** `SOW-02` | Người dùng đã đăng nhập | Khai báo một lần, dùng lại cho mọi chuyến đi.<br>• Tuổi, sở thích, phong cách, ngân sách thường dùng, phương tiện yêu thích.<br>• Mọi trường được để trống; hồ sơ trống không chặn việc tạo chuyến đi.<br>• Khi tuỳ chọn của chuyến đi khác hồ sơ, lấy theo chuyến đi. | Đề xuất sát sở thích mà không phải nhập lại ở mỗi chuyến đi. |
-| **Xoá tài khoản và dữ liệu** `SOW-03` | Người dùng đã đăng nhập | Xoá vĩnh viễn tài khoản cùng hồ sơ, chuyến đi, lịch trình.<br>• Xoá ngay trong ứng dụng sau khi xác nhận.<br>• Gửi yêu cầu xoá qua trang web, không cần mở ứng dụng.<br>• Dữ liệu đang dùng xoá ngay; bản sao lưu và nhật ký xoá trong tối đa 30 ngày.<br>• Ứng dụng nói rõ điều này trước khi người dùng xác nhận. | Người dùng kiểm soát dữ liệu của mình; đáp ứng yêu cầu xoá tài khoản của Google Play. |
+| **Xoá tài khoản và dữ liệu** `SOW-03` | Người dùng đã đăng nhập | Xoá vĩnh viễn tài khoản cùng hồ sơ, chuyến đi, lịch trình.<br>• Xoá ngay trong ứng dụng sau khi xác nhận.<br>• Gửi yêu cầu xoá qua trang web, không cần mở ứng dụng.<br>• Trong ứng dụng, dữ liệu đang dùng xoá ngay; qua trang web, xoá trong tối đa 7 ngày sau khi xác minh email.<br>• Bản sao lưu và nhật ký xoá trong tối đa 30 ngày kể từ lúc dữ liệu đang dùng bị xoá.<br>• Ứng dụng và trang web nói rõ điều này trước khi người dùng xác nhận. | Người dùng kiểm soát dữ liệu của mình; đáp ứng yêu cầu xoá tài khoản của Google Play. |
 | **Tạo chuyến đi** `SOW-10` | Người dùng đã đăng nhập | Nhập thông tin bắt buộc của chuyến đi.<br>• 1 đến 5 điểm đến tại Việt Nam.<br>• Ngày đi không trước hôm nay; ngày về không trước ngày đi; tối đa 14 ngày lịch, tính cả ngày đi và ngày về.<br>• Tổng ngân sách lớn hơn 0 VND, không có mức trần.<br>• Thiếu hoặc sai trường nào thì báo lỗi tại trường đó và không tạo chuyến đi. | Mô tả chuyến đi một lần là đủ để lập kế hoạch. |
 | **Thông tin tuỳ chọn và dữ liệu thiếu** `SOW-11` | Người dùng đã đăng nhập | Bỏ trống được giờ đi, giờ về, số người (1–20), sở thích, phương tiện.<br>• Thiếu số người: vẫn lập lịch, tạm tính 1 người và nhắc trước khi tính chi phí theo đầu người.<br>• Thiếu sở thích: dùng địa điểm phổ biến, xếp theo điểm rồi số lượt đánh giá.<br>• Thiếu phương tiện: lấy phương tiện yêu thích trong hồ sơ. | Tạo được chuyến đi ngay cả khi chưa nghĩ kỹ mọi chi tiết. |
 | **Lưu, mở lại và chọn lịch trình** `SOW-30` | Người dùng đã đăng nhập | Lưu phương án đã chọn làm lịch trình của chuyến đi.<br>• Chỉ phương án được chọn được lưu.<br>• Chuyến đi lưu tới khi người dùng xoá; sửa và xoá được chuyến đi.<br>• Mở lại khi đăng nhập trên bất kỳ thiết bị nào, kể cả sau khi đăng nhập lại.<br>• Không đồng bộ offline hay thời gian thực giữa nhiều thiết bị. | Kế hoạch nằm ở một nơi, mở lại được bất cứ lúc nào. |
@@ -123,7 +124,7 @@ Mỗi tính năng dưới đây ghi rõ ba điều: ai là người dùng, ngư�
 | **Tính năng** | **Người dùng** | **Mô tả và chi tiết** | **Kết quả** |
 | --- | --- | --- | --- |
 | **Phân tích yêu cầu chuyến đi** `SOW-12` | Hệ thống | Gộp thông tin chuyến đi và hồ sơ du lịch làm đầu vào lập lịch.<br>• Kết quả gắn đúng chuyến đi.<br>• Không tự ý đổi dữ liệu người dùng đã nhập. | Mọi phương án dựa trên đúng yêu cầu của người dùng. |
-| **Sinh và so sánh phương án** `SOW-20` `AI đề xuất` — mục tiêu số một của GĐ1 | Người dùng lập chuyến đi | Tạo tối đa 3 phương án lịch trình theo ngày.<br>• Mỗi phương án hợp lệ đúng số ngày lịch, không chồng giờ, không nằm ngoài giờ mở cửa đã biết.<br>• Có ít hơn 3 phương án hợp lệ thì chỉ trả số thực có, không tạo phương án giả.<br>• Xếp hạng: phương án không vượt ngân sách đứng trước; trong nhóm này, phương án có tổng ước tính cao nhất đứng đầu; nếu mọi phương án đều vượt, phương án vượt ít nhất đứng đầu.<br>• Dùng giờ địa phương tại điểm đến. | So sánh vài phương án và chọn một, phương án gần ngân sách nhất luôn ở đầu. |
+| **Sinh và so sánh phương án** `SOW-20` `AI đề xuất` — mục tiêu số một của GĐ1 | Người dùng lập chuyến đi | Tạo tối đa 3 phương án lịch trình theo ngày.<br>• Mỗi phương án hợp lệ: đúng số ngày lịch, không chồng giờ, không nằm ngoài giờ mở cửa đã biết, mỗi ngày có ít nhất 1 hoạt động có giờ (ngoại lệ nêu ở Danh mục thuật ngữ).<br>• Có ít hơn 3 phương án hợp lệ thì chỉ trả số thực có, không tạo phương án giả.<br>• Xếp hạng: phương án không vượt ngân sách đứng trước; trong nhóm này, phương án có tổng ước tính cao nhất đứng đầu; nếu mọi phương án đều vượt, phương án vượt ít nhất đứng đầu.<br>• Dùng giờ địa phương tại điểm đến.<br>• Người dùng báo một phương án là không phù hợp; báo cáo được lưu kèm chuyến đi và phương án để đội dự án xem lại, phương án và lịch trình không bị thay đổi; báo lại cùng phương án không tạo báo cáo trùng. | So sánh vài phương án và chọn một, phương án gần ngân sách nhất luôn ở đầu. |
 | **Phương án thay thế** `SOW-21` `AI đề xuất` | Người dùng lập chuyến đi | Khi không có phương án hợp lệ, trả một phương án gần nhất.<br>• Chọn phương án ít vi phạm giờ mở cửa nhất, rồi ít trùng giờ nhất.<br>• Giữ đúng số ngày; liệt kê từng vi phạm.<br>• Tính trong tối đa 3 phương án. | Luôn có điểm bắt đầu để sửa, thay vì kết quả trống. |
 | **Phương tiện và chặng di chuyển** `SOW-22` | Người dùng lập chuyến đi | Đề xuất phương tiện cho từng chặng.<br>• Liên tỉnh: máy bay, tàu hoả, xe khách, ô tô cá nhân.<br>• Nội thành: đi bộ, xe máy, taxi hoặc xe công nghệ, ô tô cá nhân.<br>• Thời gian, khoảng cách, chi phí thiếu thì ghi "chưa xác định"; phương án không mất hợp lệ vì chặng thiếu dữ liệu. | Biết đi lại giữa các điểm bằng gì. |
 | **Gợi ý lưu trú** `SOW-23` `AI đề xuất` | Người dùng lập chuyến đi | 3 lựa chọn lưu trú cho mỗi điểm đến.<br>• Xếp theo mức phù hợp sở thích, rồi theo đánh giá.<br>• Hiện giá, vị trí, đánh giá, khoảng cách khi có; ghi rõ thông tin thiếu. | Có sẵn lựa chọn chỗ ở trong cùng kế hoạch. |
@@ -147,8 +148,8 @@ Các dịch vụ bên thứ ba (AI, bản đồ và tuyến đường, gửi ema
 
 | **Tính năng** | **Người dùng** | **Mô tả và chi tiết** | **Kết quả** |
 | --- | --- | --- | --- |
-| **Phát hành trên Google Play** `SOW-50` | Chủ dự án | Đưa ứng dụng lên Google Play kênh production.<br>• Closed testing với ít nhất 12 người thử trong 14 ngày liên tục.<br>• Chính sách quyền riêng tư công khai, mở được từ Google Play và trong ứng dụng.<br>• Khai báo an toàn dữ liệu đúng với dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, cách xoá.<br>• Mở closed testing sớm; nộp xin production ngay khi đủ 14 ngày.<br>• Công khai sau khi Google duyệt, trước cổng M2 (26/11/2026). | Ứng dụng công khai, ai cũng tìm và cài được. |
-| **Bảo mật và quyền riêng tư** `SOW-60` | Người dùng | Bảo vệ dữ liệu tài khoản và dữ liệu trên thiết bị.<br>• Mật khẩu không lưu hay ghi nhật ký ở dạng đọc được.<br>• Thông tin đăng nhập và dữ liệu nhạy cảm không nằm ở vùng lưu trữ dùng chung khi chưa được bảo vệ.<br>• Số liệu từ nguồn ngoài được gắn nhãn nguồn hoặc ước tính. | Dữ liệu người dùng an toàn; con số luôn rõ nguồn. |
+| **Phát hành trên Google Play** `SOW-50` | Chủ dự án | Đưa ứng dụng lên Google Play kênh production.<br>• Closed testing với ít nhất 12 người thử trong 14 ngày liên tục.<br>• Chính sách quyền riêng tư công khai, mở được từ Google Play và trong ứng dụng.<br>• Khai báo an toàn dữ liệu đúng với dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, cách xoá.<br>• Mở closed testing sớm; nộp xin production ngay khi đủ 14 ngày. Để nộp trước cổng M1, closed testing phải mở chậm nhất 14 ngày trước M1 (29/10/2026).<br>• Công khai sau khi Google duyệt, trước cổng M2 (26/11/2026). | Ứng dụng công khai, ai cũng tìm và cài được. |
+| **Bảo mật và quyền riêng tư** `SOW-60` | Người dùng | Bảo vệ dữ liệu tài khoản và dữ liệu trên thiết bị.<br>• Mật khẩu không lưu hay ghi nhật ký ở dạng đọc được.<br>• Thông tin đăng nhập và dữ liệu nhạy cảm không nằm ở vùng lưu trữ dùng chung khi chưa được bảo vệ.<br>• Số liệu từ nguồn ngoài được gắn nhãn nguồn hoặc ước tính.<br>• Mật khẩu có ít nhất 8 ký tự; dưới 8 ký tự bị từ chối khi đăng ký và khi đặt lại.<br>• Sai mật khẩu 5 lần liên tiếp thì tạm khoá đăng nhập bằng mật khẩu trong 15 phút. | Dữ liệu người dùng an toàn; con số luôn rõ nguồn. |
 | **Hiệu năng và độ sẵn sàng** `SOW-61` | Người dùng | Phản hồi nhanh và chạy ổn định.<br>• Thao tác thông thường p95 < 2 giây, không tính xử lý AI và dịch vụ ngoài.<br>• Tạo lịch trình AI p95 < 60 giây khi nhà cung cấp AI bình thường.<br>• Máy chủ sẵn sàng 99,5% mỗi tháng, không tính bảo trì đã báo. | Không phải chờ lâu; dùng được khi cần. |
 | **Đánh giá chất lượng phương án** `SOW-62` | Chủ dự án, 2 người đánh giá | Chấm chất lượng phương án trên bộ kiểm thử.<br>• 20 chuyến đi mẫu, rải trên 6 điểm đến và nhiều mức ngân sách.<br>• 3 người chấm, lấy kết quả theo đa số.<br>• "Phù hợp" là đúng số ngày lịch, không vi phạm giờ mở cửa đã biết, khớp ít nhất 1 sở thích. | Biết chắc chất lượng gợi ý trước khi ra mắt. |
 
@@ -258,7 +259,7 @@ Khả năng và tác động là đánh giá sơ bộ; chi tiết ở BRD mục 
 | --- | --- | --- | --- | --- |
 | **RISK-ATP-02** | Dữ liệu ngoài thiếu hoặc sai (giờ mở cửa, thời lượng, giá) làm lịch trình không dùng được | Cao | Cao | Chọn nguồn dữ liệu sớm, thử trước với 1 điểm đến; cảnh báo, "gợi ý chưa xếp giờ", "ước tính chưa đủ" thay vì đoán. |
 | **RISK-ATP-06** | 26 tính năng ở GĐ1, 6 tính năng ở GĐ2, 5 tính năng ở GĐ3, dễ không kịp cổng | Cao | Cao | Làm luồng AI tạo lịch trình trước, rồi các Must còn lại; chuyển Could, rồi Should sang giai đoạn sau bằng Change Request (Mục 10). |
-| **RISK-ATP-08** | Google duyệt đơn xin production chậm, không công khai được trước cổng M2 | Trung | Cao | Mở closed testing sớm bằng bản khung và cập nhật dần; nộp xin production ngay khi đủ 14 ngày; chuẩn bị chính sách quyền riêng tư và khai báo an toàn dữ liệu ngay từ đầu giai đoạn. |
+| **RISK-ATP-08** | Google duyệt đơn xin production chậm, không công khai được trước cổng M2 | Trung | Cao | Mở closed testing sớm bằng bản khung và cập nhật dần; nộp xin production ngay khi đủ 14 ngày; chuẩn bị chính sách quyền riêng tư và khai báo an toàn dữ liệu ngay từ đầu giai đoạn. Closed testing mở chậm nhất 29/10/2026 (M1 − 14 ngày); trễ hơn thì xử lý theo Mục 5.3. |
 | **RISK-ATP-09** | Không đủ 12 người thử tham gia đủ 14 ngày | Trung | Cao | Mời nhiều hơn 12 người; nhắc người thử mở ứng dụng. |
 | **RISK-ATP-01** | Chất lượng gợi ý không đạt 2/3 | Trung | Cao | Chạy bộ kiểm thử ngay khi luồng AI tạo lịch trình chạy được. |
 | **RISK-ATP-03** | Chọn nhà cung cấp muộn làm chậm thiết kế | Trung | Cao | Chốt trước khi dựng tích hợp thật. |
@@ -266,6 +267,7 @@ Khả năng và tác động là đánh giá sơ bộ; chi tiết ở BRD mục 
 | **RISK-ATP-10** | Nội dung cộng đồng vi phạm hoặc lộ dữ liệu riêng tư (GĐ3) | Trung | Cao | Báo cáo và kiểm duyệt; chốt tiêu chí vi phạm (Q-08); gợi ý cộng đồng chỉ dùng nội dung công khai. |
 | **RISK-ATP-11** | Thành viên nhóm sửa cùng lúc làm mất thay đổi (GĐ3) | Trung | Trung | Báo xung đột, không ghi đè âm thầm; chốt quyền giải quyết xung đột (Q-09). |
 | **RISK-ATP-05** | Người dùng từ chối quyền vị trí nền (GĐ3) | Trung | Thấp | Xin quyền theo ngữ cảnh; phần còn lại vẫn dùng được. |
+| **RISK-ATP-07** | Không xoá "ngay" được ở bản sao lưu, nhật ký hoặc dữ liệu do nhà cung cấp nắm | Trung | Trung | Xoá trong ứng dụng ngay, qua web tối đa 7 ngày, sao lưu và nhật ký tối đa 30 ngày (BRULE-ATP-42, 49); thời gian nhà cung cấp AI, email lưu dữ liệu chốt ở OQ-27 và nêu trong chính sách quyền riêng tư. |
 | **RISK-ATP-04** | Không khảo sát người dùng cuối nên nhu cầu có thể lệch | Trung | Trung | Chấp nhận; thu phản hồi từ người thử closed testing. |
 
 # 8. Ngoài phạm vi
@@ -337,6 +339,7 @@ Các phần sau đây nằm ngoài phạm vi của tài liệu này, trừ khi �
 | **Mã** | **Nội dung** | **Hạn** |
 | --- | --- | --- |
 | Q-19 | Nghị định hướng dẫn của Luật 91/2025/QH15 | Trước khi nộp xin production |
+| OQ-27 | Thời gian nhà cung cấp AI, email lưu dữ liệu đã gửi; nêu ở màn xoá tài khoản và chính sách quyền riêng tư (RISK-ATP-07) | Trước khi chốt chính sách quyền riêng tư và màn xoá tài khoản (nhóm Hoàn thiện, GĐ1) |
 | Q-07 | Chu kỳ lấy vị trí nền, thời gian chờ sau chuyến đi | Trước khi viết PRD GĐ3 |
 | Q-08 | Tiêu chí nội dung vi phạm, thời hạn xử lý báo cáo | Trước khi viết PRD GĐ3 |
 | Q-09 | Quyền giải quyết xung đột khi sửa nhóm, lịch sử phiên bản | Trước khi viết PRD GĐ3 |
@@ -348,30 +351,30 @@ Các phần sau đây nằm ngoài phạm vi của tài liệu này, trừ khi �
 
 | **Mã SOW** | **Tính năng** | **GĐ** | **Trụ cột** | **MoSCoW** | **Feature** | **Mã BRD-ATP** |
 | --- | --- | --- | --- | --- | --- | --- |
-| SOW-01 | Tài khoản và đăng nhập | GĐ1 | Ứng dụng | Must (Google, xác minh email: Should) | FL-01 | FR-ATP-01, 02, 03, 06, 07, 08 |
-| SOW-02 | Hồ sơ du lịch tuỳ chọn | GĐ1 | Ứng dụng | Must | FL-02 | FR-ATP-04, 05; SR-ATP-01 |
+| SOW-01 | Tài khoản và đăng nhập | GĐ1 | Ứng dụng | Must (Google, xác minh email: Should) | FL-01 | BR-ATP-01; FR-ATP-01, 02, 03, 06, 07, 08, 111 |
+| SOW-02 | Hồ sơ du lịch tuỳ chọn | GĐ1 | Ứng dụng | Must | FL-02 | BR-ATP-01; FR-ATP-04, 05; SR-ATP-01 |
 | SOW-03 | Xoá tài khoản và dữ liệu | GĐ1 | Ứng dụng | Must | FL-03 | FR-ATP-09, 110 |
 | SOW-10 | Tạo chuyến đi | GĐ1 | Ứng dụng | Must | FL-04 | BR-ATP-10; FR-ATP-10 |
-| SOW-11 | Thông tin tuỳ chọn và dữ liệu thiếu | GĐ1 | Ứng dụng | Must | FL-05 | FR-ATP-11, 13 |
+| SOW-11 | Thông tin tuỳ chọn và dữ liệu thiếu | GĐ1 | Ứng dụng | Must | FL-05 | BR-ATP-10; FR-ATP-11, 13 |
 | SOW-12 | Phân tích yêu cầu chuyến đi | GĐ1 | Bộ máy AI | Must | FL-06 | FR-ATP-12 |
-| SOW-20 | Sinh và so sánh phương án | GĐ1 | Bộ máy AI | Must | FL-07 | BR-ATP-20; FR-ATP-20; SR-ATP-20 |
+| SOW-20 | Sinh và so sánh phương án | GĐ1 | Bộ máy AI | Must | FL-07 | BR-ATP-20; FR-ATP-20, 29; SR-ATP-20 |
 | SOW-21 | Phương án thay thế | GĐ1 | Bộ máy AI | Should | FL-08 | FR-ATP-26 |
 | SOW-22 | Phương tiện và chặng | GĐ1 | Bộ máy AI | Must | FL-09 | FR-ATP-21 |
 | SOW-23 | Gợi ý lưu trú | GĐ1 | Bộ máy AI | Should | FL-10 | FR-ATP-22 |
 | SOW-24 | Gợi ý điểm tham quan | GĐ1 | Bộ máy AI | Must | FL-11 | FR-ATP-23 |
 | SOW-25 | Gợi ý ăn uống | GĐ1 | Bộ máy AI | Should | FL-12 | FR-ATP-24 |
-| SOW-26 | Ước tính chi phí | GĐ1 | Bộ máy AI | Must | FL-13 | FR-ATP-25 |
+| SOW-26 | Ước tính chi phí | GĐ1 | Bộ máy AI | Must | FL-13 | BR-ATP-20; FR-ATP-25 |
 | SOW-27 | Giờ mở cửa và thời lượng | GĐ1 | Bộ máy AI | Must | FL-14 | FR-ATP-28, 55 |
 | SOW-28 | Liên kết nhà cung cấp | GĐ1 | Dữ liệu và tích hợp | Could | FL-30 | FR-ATP-27 |
 | SOW-30 | Lưu, mở lại và chọn lịch trình | GĐ1 | Ứng dụng | Must | FL-15 | BR-ATP-30; FR-ATP-34 |
-| SOW-31 | Chỉnh sửa thủ công | GĐ1 | Ứng dụng | Must (đánh dấu cố định: Could) | FL-16 | FR-ATP-30, 35 |
-| SOW-32 | Tạo lại lịch trình | GĐ1 | Bộ máy AI | Could | FL-20 | FR-ATP-33 |
+| SOW-31 | Chỉnh sửa thủ công | GĐ1 | Ứng dụng | Must (đánh dấu cố định: Could) | FL-16 | BR-ATP-30; FR-ATP-30, 35 |
+| SOW-32 | Tạo lại lịch trình | GĐ1 | Bộ máy AI | Could | FL-20 | FR-ATP-33, 35 |
 | SOW-40 | Bản đồ và tuyến đường | GĐ1 | Ứng dụng | Must | FL-17 | BR-ATP-40; FR-ATP-40, 41 |
 | SOW-41 | Thứ tự điểm đến | GĐ1 | Bộ máy AI | Should | FL-18 | FR-ATP-45 |
-| SOW-50 | Phát hành trên Google Play | GĐ1 | Phát hành và vận hành | Must | FL-34 | TR-ATP-01, 04, 05, 06 |
+| SOW-50 | Phát hành trên Google Play | GĐ1 | Phát hành và vận hành | Must | FL-34 | TR-ATP-01, 04, 05, 06; FR-ATP-111 |
 | SOW-51 | Dữ liệu 6 điểm đến | GĐ1 | Dữ liệu và tích hợp | Must | FL-35 | TR-ATP-02 |
 | SOW-52 | Hướng dẫn người dùng mới | GĐ1 | Ứng dụng | Should | FL-36 | TR-ATP-03 |
-| SOW-60 | Bảo mật và quyền riêng tư | GĐ1 | Phát hành và vận hành | Must | FL-31 | NFR-ATP-01, 03, 05 |
+| SOW-60 | Bảo mật và quyền riêng tư | GĐ1 | Phát hành và vận hành | Must | FL-31 | NFR-ATP-01, 03, 05, 06, 07 |
 | SOW-61 | Hiệu năng và độ sẵn sàng | GĐ1 | Phát hành và vận hành | Must | FL-32 | NFR-ATP-10, 11, 12 |
 | SOW-62 | Đánh giá chất lượng phương án | GĐ1 | Phát hành và vận hành | Must | FL-33 | NFR-ATP-20 |
 | SOW-33 | Tối ưu theo yêu cầu | GĐ2 | Bộ máy AI | Should | FL-19 | FR-ATP-32 |
@@ -381,7 +384,7 @@ Các phần sau đây nằm ngoài phạm vi của tài liệu này, trừ khi �
 | SOW-75 | Chi tiêu thực tế | GĐ2 | Ứng dụng | Should | FL-28 | BR-ATP-90; FR-ATP-90, 91, 92 |
 | SOW-76 | Nhắc lịch trình | GĐ2 | Ứng dụng | Should | FL-29 | BR-ATP-100; FR-ATP-100 |
 | SOW-70 | GPS, gợi ý gần và cảnh báo trễ | GĐ3 | Bộ máy AI | Should | FL-23 | BR-ATP-50; SR-ATP-50; FR-ATP-50, 51, 52; NFR-ATP-02 |
-| SOW-71 | Thời tiết và hoạt động thay thế | GĐ3 | Bộ máy AI | Should | FL-24 | FR-ATP-53, 54 |
+| SOW-71 | Thời tiết và hoạt động thay thế | GĐ3 | Bộ máy AI | Should | FL-24 | BR-ATP-50; FR-ATP-53, 54 |
 | SOW-72 | Mạng xã hội | GĐ3 | Ứng dụng | Should (tương tác: Could) | FL-25 | BR-ATP-60; FR-ATP-60 đến 64 |
 | SOW-73 | Gợi ý từ lịch trình cộng đồng | GĐ3 | Bộ máy AI | Should | FL-26 | BR-ATP-70; FR-ATP-70, 71 |
 | SOW-74 | Chuyến đi nhóm | GĐ3 | Ứng dụng | Could | FL-27 | BR-ATP-80; FR-ATP-80 đến 83 |
@@ -402,7 +405,9 @@ Tổng: 37 tính năng — GĐ1: 26 · GĐ2: 6 · GĐ3: 5. Mã SOW-01 đến 62 
 | --- | --- | --- |
 | 22/10/2026 | v0.1 | Khởi tạo, chỉ cam kết bản đầu (26 tính năng) |
 | 23/10/2026 | v0.2 | Viết lại theo mẫu SOW 3 giai đoạn: thuật ngữ, phạm vi theo trụ cột, nhãn AI đề xuất, ba cổng M1, M2, M3, phụ lục dịch vụ bên thứ ba; thêm 11 tính năng GĐ2, GĐ3; lịch tính từ ngày bắt đầu |
-| 25/10/2026 | v0.4 (hiệu chỉnh) | Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi, tiêu chí cổng hay cơ chế §5.3. Chờ chủ dự án xác nhận |
-| 24/10/2026 | v0.4 (hiệu chỉnh) | Bỏ ngày mức bước và khoảng thời gian ("3 tuần", "1 tuần", ngày bắt đầu, 26/10, 09/11, 25/10…); chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi, tiêu chí cổng hay cơ chế §5.3. Chờ chủ dự án xác nhận |
-| 24/10/2026 | v0.4 | Làm rõ câu chữ theo quyết định của chủ dự án tại checkpoint PRD-GD1 (23/10/2026), không đổi phạm vi: SOW-30 mở lại trên mọi thiết bị khi đăng nhập, không đồng bộ offline/thời gian thực (OQ-05); SOW-03 bản sao lưu xoá trong tối đa 30 ngày, đóng Q-25; Mục 8 làm rõ câu đồng bộ; tham chiếu BRD v0.8 |
 | 23/10/2026 | v0.3 | Chốt lịch: bắt đầu 23/10/2026; GĐ1 3 tuần (M1 12/11), GĐ2 và GĐ3 mỗi giai đoạn 1 tuần (M2 19/11, M3 26/11). Mục tiêu số một của GĐ1 là AI tạo được lịch trình (OBJ-ATP-02, tiêu chí đầu tiên của cổng M1). Công khai trên Google Play chuyển sang cổng M2; độ sẵn sàng không còn là tiêu chí cổng; khắc phục cổng không đạt trong 3 ngày làm việc |
+| 24/10/2026 | v0.4 | Làm rõ câu chữ theo quyết định của chủ dự án tại checkpoint PRD-GD1 (23/10/2026), không đổi phạm vi: SOW-30 mở lại trên mọi thiết bị khi đăng nhập, không đồng bộ offline/thời gian thực (OQ-05); SOW-03 bản sao lưu xoá trong tối đa 30 ngày, đóng Q-25; Mục 8 làm rõ câu đồng bộ; tham chiếu BRD v0.8 |
+| 24/10/2026 | v0.4 (hiệu chỉnh) | Bỏ ngày mức bước và khoảng thời gian ("3 tuần", "1 tuần", ngày bắt đầu, 26/10, 09/11, 25/10…); chỉ giữ ngày ba cổng M1 12/11, M2 19/11, M3 26/11/2026. Không đổi phạm vi, tiêu chí cổng hay cơ chế §5.3. Chủ dự án xác nhận 26/10/2026 |
+| 25/10/2026 | v0.4 (hiệu chỉnh) | Đổi ngày cổng: M2 từ 19/11 thành 26/11, M3 từ 26/11 thành 10/12/2026; M1 giữ 12/11/2026. Không đổi phạm vi, tiêu chí cổng hay cơ chế §5.3. Chủ dự án xác nhận 26/10/2026 |
+| 26/10/2026 | v0.4 (hiệu chỉnh) | Chủ dự án chốt khi kiểm tài liệu: SOW-03 tách hai đường xoá (trong ứng dụng xoá ngay; qua web tối đa 7 ngày sau xác minh, BRULE-ATP-49), sao lưu và nhật ký 30 ngày tính từ lúc xoá; ghi mốc mở closed testing chậm nhất 29/10/2026 vào SOW-50, RISK-ATP-08. Không đổi phạm vi và tiêu chí cổng. Tham chiếu BRD v0.9 |
+| 26/10/2026 | v0.4 (hiệu chỉnh) | Chủ dự án chốt khi đối chiếu SOW với BRD v0.9: (1) mô tả hành vi cho bốn yêu cầu đã có mã ở Mục 12: FR-ATP-111 (SOW-01), FR-ATP-29 (SOW-20), NFR-ATP-06 và 07 (SOW-60); (2) thêm "phương án hợp lệ" vào thuật ngữ và SOW-20 theo BRD mục 18: mỗi ngày có ít nhất 1 hoạt động có giờ; (3) thêm OQ-27 vào Mục 11. Không đổi phạm vi và tiêu chí cổng: bốn yêu cầu đã nằm trong Feature List v2.2 (FL-01, FL-07, FL-31) |
