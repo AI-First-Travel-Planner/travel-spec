@@ -31,7 +31,7 @@ Hai bước trên cùng một màn:
 | Vùng | Dữ liệu · ràng buộc | Nguồn | Field contract | Khi `null` |
 |---|---|---|---|---|
 | Email | Bắt buộc, đúng định dạng | AC-F05.1 | ⏳ | "Nhập email." |
-| Kết quả | Một trong: đã gửi · tài khoản chỉ Google · email chưa xác minh · (chưa đăng ký — xem DQ-04) | AC-F05.1, F05.5 | ⏳ | — |
+| Kết quả | Một trong: đã gửi · tài khoản chỉ Google · email chưa xác minh · chưa đăng ký | AC-F05.1, F05.3, F05.5 | ⏳ | — |
 
 ## Hành động và điều hướng
 | Hành động | Kết quả |
@@ -39,7 +39,7 @@ Hai bước trên cùng một màn:
 | "Gửi liên kết" — email đã đăng ký, đã xác minh | Bước đã gửi với MSG-RESET-SENT (AC-F05.1) |
 | … tài khoản chỉ đăng nhập Google | MSG-RESET-GOOGLE + nút "Tiếp tục với Google" (AC-F05.5) |
 | … email chưa xác minh | MSG-RESET-UNVERIFIED (AC-F05.5, AC-F02.6) |
-| … email chưa đăng ký | Chờ quyết (DQ-04 · AC-F05.3): nếu duyệt AC-F05.3 ⇒ hiện MSG-RESET-SENT-NEUTRAL giống trường hợp đã đăng ký; nếu không ⇒ MSG-RESET-NOT-FOUND |
+| … email chưa đăng ký | MSG-RESET-NOT-FOUND (AC-F05.3; DQ-04 đã đóng 26/10/2026) |
 | "Gửi lại" | Gửi lại liên kết (giới hạn số lần: OQ-16) |
 | "Về đăng nhập" | → `auth-login` |
 
@@ -47,14 +47,13 @@ Hai bước trên cùng một màn:
 | Mã | Chữ |
 |---|---|
 | MSG-RESET-SENT | "Đã gửi liên kết đặt lại mật khẩu tới {email}. Mở email và làm theo hướng dẫn." |
-| MSG-RESET-SENT-NEUTRAL | "Nếu email này đã đăng ký, chúng tôi đã gửi liên kết đặt lại mật khẩu tới {email}." |
 | MSG-RESET-GOOGLE | "Tài khoản này đăng nhập bằng Google nên không có mật khẩu. Hãy chọn \"Tiếp tục với Google\"." |
 | MSG-RESET-UNVERIFIED | "Email này chưa được xác minh nên chưa đặt lại mật khẩu được. Hãy mở email xác minh chúng tôi đã gửi khi bạn đăng ký." |
 | MSG-RESET-NOT-FOUND | "Email này chưa có tài khoản." |
 | MSG-RESET-SEND-FAIL | "Chưa gửi được email. Vui lòng thử lại sau ít phút." |
 
 ## Quy tắc nghiệp vụ
-AC-F05.5 (Google-only, chưa xác minh) · AC-F02.6 · thời hạn liên kết: Chờ quyết (OQ-20). Mâu thuẫn AC-F05.3 ↔ AC-F05.5: DQ-04. Với tài khoản chưa xác minh, gửi lại email xác minh từ màn này **không** có trong PRD — không đặt nút.
+AC-F05.5 (Google-only, chưa xác minh) · AC-F02.6 · thời hạn liên kết: Chờ quyết (OQ-20). DQ-04 (AC-F05.3 ↔ AC-F05.5) đã đóng 26/10/2026: bỏ che email, báo rõ theo AC-F05.5. Với tài khoản chưa xác minh, gửi lại email xác minh từ màn này **không** có trong PRD — không đặt nút.
 
 ## Sự kiện / API (theo contract)
 - Yêu cầu đặt lại: email → kết quả (đã gửi / chỉ Google / chưa xác minh / …). Có giới hạn tần suất (OQ-16).

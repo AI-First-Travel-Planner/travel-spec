@@ -51,7 +51,7 @@ Thành phần HTML ngữ nghĩa: `form`, `label`, `input type=email`, `input` m�
 | Hành động | Kết quả |
 |---|---|
 | "Gửi mã xác minh" | Máy chủ gửi mã tới email → hiện bước 2 với MSG-WEB-CODE-SENT (AC-F09.3) |
-| … email không có tài khoản | Chờ quyết (DQ-04): tạm hiện **cùng** MSG-WEB-CODE-SENT (không lộ email có tài khoản — đề xuất bảo mật, chờ duyệt) |
+| … email không có tài khoản | MSG-WEB-EMAIL-NOT-FOUND, không gửi mã (AC-F09.3; DQ-04 đã đóng 26/10/2026) |
 | "Gửi lại mã" | Gửi mã mới (giới hạn tần suất OQ-16) |
 | "Gửi yêu cầu xoá" — mã đúng | Yêu cầu chuyển "Đã xác minh" → khối MSG-WEB-DEL-DONE (AC-F09.3, F09.5) |
 | … mã sai | MSG-WEB-CODE-WRONG, không ghi nhận |
@@ -64,6 +64,7 @@ Thành phần HTML ngữ nghĩa: `form`, `label`, `input type=email`, `input` m�
 | — | "Nhập email." / "Email không đúng định dạng." | Dưới ô email |
 | — | "Nhập mã xác minh." | Dưới ô mã |
 | MSG-WEB-CODE-SENT | "Chúng tôi đã gửi mã xác minh tới {email}. Mở email và nhập mã vào ô bên dưới." | Trên ô mã |
+| MSG-WEB-EMAIL-NOT-FOUND | "Email này chưa có tài khoản." | Dưới ô email |
 | MSG-WEB-CODE-WRONG | "Mã xác minh không đúng. Kiểm tra lại email mới nhất." | Dưới ô mã |
 | MSG-WEB-CODE-EXPIRED | "Mã xác minh đã hết hạn. Bấm \"Gửi lại mã\" để nhận mã mới." | Dưới ô mã |
 | MSG-WEB-DEL-DONE | "Đã ghi nhận yêu cầu xoá tài khoản {email}. Chúng tôi sẽ hoàn tất trong tối đa 7 ngày và báo kết quả qua email này." | Khối kết quả |

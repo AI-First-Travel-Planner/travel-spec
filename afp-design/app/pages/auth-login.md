@@ -56,7 +56,7 @@ Mở phiên cho đúng tài khoản bằng email + mật khẩu hoặc Google. C
 | MSG-GOOGLE-FAIL | Xem `auth-welcome` | Snackbar |
 
 ## Quy tắc nghiệp vụ
-AC-F03.2 câu MSG-LOGIN-FAIL không nói email có tồn tại hay không — dùng được cả khi AC-F03.2 chưa duyệt. Trong 15 phút khoá có cho đặt lại mật khẩu / đăng nhập Google: Chờ quyết (DQ-17) — giao diện vẫn hiện hai lối này, kết quả theo phản hồi máy chủ.
+AC-F03.2 chỉ yêu cầu không mở phiên; câu MSG-LOGIN-FAIL không nói email có tồn tại hay không là lựa chọn của design. Trong 15 phút khoá có cho đặt lại mật khẩu / đăng nhập Google: Chờ quyết (DQ-17) — giao diện vẫn hiện hai lối này, kết quả theo phản hồi máy chủ.
 
 ## Sự kiện / API (theo contract)
 - Đăng nhập email: email + mật khẩu → phiên hoặc mã lỗi (sai thông tin · đang khoá). Đăng nhập Google: như `auth-welcome`.
