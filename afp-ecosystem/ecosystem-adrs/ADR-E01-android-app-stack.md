@@ -1,6 +1,6 @@
 # ADR-E01: Stack ứng dụng Android
 
-**Status**: Proposed · **Scope**: afp-app · `travel-connect` · contract (header, thao tác chạy lâu) · Data safety
+**Status**: Accepted (Sang duyệt 26/10/2026) · **Scope**: afp-app · `travel-connect` · contract (header, thao tác chạy lâu) · Data safety
 **Người quyết**: Sang (`00-authority.md`) · **Đối trọng**: Yến Nhi (Mobile TL) + agent `Mobile App Builder` · **Chặn**: mọi TASK afp-app · NFR-GD1-09 · khung đăng nhập (nhóm Nền) · mở closed testing
 
 > Soạn 24/10/2026 · sửa 25/10/2026: chủ dự án chọn **Flutter** thay Kotlin + Jetpack Compose (DECISIONS 25/10). Sửa tại chỗ vì ADR còn `Proposed`. Thư viện cụ thể trong bảng Decision là đề xuất, Mobile TL ghim ở rule 02 khi scaffold. Liên quan: ADR-E05 (bản đồ), ADR-E06 (đăng nhập), ADR-E09 (crash), ADR-E10 (build, ký).
@@ -41,7 +41,7 @@ Chọn **B — Flutter**, áp cho toàn GĐ1:
 | Thao tác chạy lâu | Gửi tạo lịch trình → nhận `202` + `jobId` → hỏi trạng thái định kỳ (`_conventions.md` §6). GĐ1 không dùng thông báo đẩy (FL-29 là GĐ2). Mở lại chuyến đi đọc trạng thái job từ máy chủ (AC-F14.8) |
 | Lưu cục bộ | `shared_preferences` chỉ cho cờ không nhạy cảm (đã xem hướng dẫn F-GD1-35). Dữ liệu nhạy cảm do app tự giữ (nếu có) ở `flutter_secure_storage` (Keystore-backed). **Không** CSDL cục bộ ở GĐ1 (offline là FL-22, GĐ2) |
 | Phiên đăng nhập | Theo ADR-E06; tắt sao lưu tự động cho vùng chứa phiên (`dataExtractionRules` trong `AndroidManifest.xml`) |
-| Plugin phía app | Đăng nhập Google: `google_sign_in` + `firebase_auth` (chỉ custom token, ADR-E06) · Bản đồ: `google_maps_flutter` (ADR-E05) · Crash: `firebase_crashlytics` (ADR-E09). **Không** plugin analytics, quảng cáo |
+| Plugin phía app | Đăng nhập Google: `google_sign_in` + `firebase_auth` (chỉ custom token, ADR-E06) · Bản đồ: `mapbox_maps_flutter` (ADR-E05, sửa 26/10/2026) · Crash: `firebase_crashlytics` (ADR-E09). **Không** plugin analytics, quảng cáo |
 | minSdk | **26** (Android 8.0) — tester closed testing cần máy ≥ Android 8 |
 | targetSdk / compileSdk | **36** (Android 16) — mức Play dự kiến áp cho app mới từ 31/08/2026; Mobile TL kiểm lại trên Play Console trước khi mở closed testing và trước khi nộp xin production (AC-F37.7) rồi ghim |
 | Đóng gói | AAB: `flutter build appbundle --release --obfuscate --split-debug-info`; R8 cho phần Android; Play App Signing (ADR-E10) |
@@ -61,7 +61,7 @@ Chọn **B — Flutter**, áp cho toàn GĐ1:
 | Hệ / mục | Hệ quả |
 |---|---|
 | App | Điền rule 02 (Nền tảng: Flutter/Dart + FVM; Kiến trúc: Riverpod, go_router, dio; Test), rule 03 (cây `lib/` theo feature: `lib/core/`, `lib/features/<feature>/{presentation,state,domain,data}/`), rule 04 (hiện thực quy ước bằng dio + freezed), rule 05 (lệnh `flutter analyze`, `flutter test --coverage`, `dart run build_runner build`, `flutter build appbundle --flavor`), `architecture.md` §1–4 |
-| ADR-E05 | Maps Compose ⇒ `google_maps_flutter` |
+| ADR-E05 | Maps Compose ⇒ `mapbox_maps_flutter` (sửa 26/10/2026, trước đó `google_maps_flutter`) |
 | ADR-E06 | Credential Manager ⇒ plugin `google_sign_in`; Firebase Auth SDK ⇒ `firebase_auth` |
 | ADR-E09 | Thêm tải symbol Dart (`--split-debug-info`) bên cạnh mapping R8 |
 | ADR-E10 | Pipeline app: `flutter analyze` → `flutter test --coverage` → `flutter build apk --flavor dev --debug` → kiểm merged manifest + phụ thuộc cấm; flavor `dev`/`staging`/`prod` bằng `--flavor` + `--dart-define` |

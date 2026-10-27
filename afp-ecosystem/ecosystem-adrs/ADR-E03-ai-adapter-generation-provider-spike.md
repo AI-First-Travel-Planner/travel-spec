@@ -39,7 +39,7 @@
 
 ## Decision
 
-1. **Cách sinh A.** Luồng trong `worker` (ADR-E02):
+1. **Cách sinh A.** Luồng trong job nền của backend (thread pool trong tiến trình, ADR-E02 Decision 3):
    1. Đầu vào lập lịch từ F-GD1-12 (điểm đến, số ngày lịch, ngân sách, số người hoặc tạm tính, sở thích hiệu lực, phương tiện hiệu lực).
    2. Truy xuất ứng viên từ kho địa điểm (ADR-E04) theo điểm đến, loại, nhãn sở thích; chỉ địa điểm có toạ độ. Ứng viên gửi cho AI dạng ID + thuộc tính tối thiểu (loại, nhãn, đã biết giờ mở cửa hay chưa, đã có thời lượng hay chưa, mức giá nếu có).
    3. Gọi AI qua **adapter `PlannerModel`** (một interface, nhiều bản hiện thực: nhà cung cấp thật, mock — ADR-E07) với **structured output theo JSON schema**; mỗi phương án gồm: các ngày → buổi (sáng/chiều/tối) → danh sách ID theo thứ tự; lựa chọn lưu trú, ăn uống; một câu lý do ngắn tiếng Việt, không chứa số liệu.
@@ -49,7 +49,7 @@
    7. Chi phí (`costing`), xếp hạng BRULE-ATP-17/47, lấy tối đa 3 (AC-F14.1); không đủ thì trả số thực có, không tạo phương án giả.
 2. **Ba phương án** sinh song song theo ba hướng khác nhau, hoặc một lần gọi trả ba — chọn theo kết quả spike (độ trễ, độ đa dạng).
 3. **Prompt và phiên bản:** prompt nằm ở `afp-backend/prompts/` có version; mỗi lần chạy lưu bản ghi (version prompt, mã mô hình đã ghim, danh sách ID ứng viên, đầu ra thô, vi phạm, độ trễ từng bước) để chấm F-GD1-38 và sửa lỗi Type C. Bản ghi gắn chuyến đi, **xoá cùng tài khoản**, tự xoá sau ≤30 ngày (NFR-GD1-05). Không chứa email, họ tên, ID danh tính; tuổi (nếu cần cho lập lịch) gửi dạng nhóm tuổi.
-4. **Thời gian chờ — đề xuất cho OQ-22, chưa chốt:** mỗi lần gọi AI tối đa 25 giây; thử lại 1 lần khi lỗi mạng/5xx/sai schema; ngân sách toàn job 55 giây; hết ngân sách mà đã có ≥1 phương án hợp lệ thì trả các phương án đó, chưa có thì báo lỗi (AC-F14.4). Chủ dự án chốt OQ-22 rồi ghi vào `itinerary-api.md`.
+4. **Thời gian chờ — quy tắc đã chốt (Sang, 27/10/2026); số giây còn là đề xuất cho OQ-22, chờ spike đo (OQ-15):** thử lại khi lỗi mạng/5xx/sai schema và vòng sửa vi phạm (mục 1.6) dùng chung đúng 1 lượt gọi phụ trong ngân sách job; nếu lượt phụ đã dùng để thử lại thì không còn lượt sửa, các vi phạm giữ làm ứng viên phương án thay thế (F-GD1-17). Số đề xuất, chưa đo: mỗi lần gọi AI tối đa 25 giây; ngân sách toàn job 55 giây; hết ngân sách mà đã có ≥1 phương án hợp lệ thì trả các phương án đó, chưa có thì báo lỗi (AC-F14.4). Chủ dự án chốt OQ-22 rồi ghi vào `itinerary-api.md`.
 5. **Hỏi trạng thái:** app hỏi trạng thái job mỗi 2 giây (ADR-E01); job lưu bền trong Postgres.
 6. **Nội dung AI:** bật bộ lọc an toàn của nhà cung cấp ở mức chặn nội dung có hại; câu lý do qua bộ lọc độ dài và ký tự; dữ liệu địa điểm đưa vào prompt được đóng khung là dữ liệu (chống chèn lệnh). Báo cáo F-GD1-40 lưu ở máy chủ cho đội dự án xem hằng tuần.
 
@@ -104,7 +104,7 @@ Quy tắc chọn: qua cả L1–L5; trong các ứng viên đạt M1–M4, chọ
 
 ## Câu hỏi mở
 
-- OQ-22 (mở): ngưỡng dừng chờ và số lần thử lại — Decision mục 4 chỉ là đề xuất.
+- OQ-22 (mở phần số): quy tắc "thử lại và sửa dùng chung 1 lượt phụ" đã chốt 27/10/2026; ngưỡng giây và ngân sách job chờ spike (Decision mục 4).
 - OQ-15 (mở): bộ đo p95, cỡ chuyến đi, định nghĩa "nhà cung cấp AI bình thường".
 - OQ-27 (mở): thời gian nhà cung cấp AI lưu dữ liệu đã gửi — trả lời từ tiêu chí L5 của spike.
 - Q-19 (mở) + **cần OQ mới** về chuyển dữ liệu ra nước ngoài (nêu ở ADR-E02) — mọi ứng viên đều xử lý ngoài Việt Nam.

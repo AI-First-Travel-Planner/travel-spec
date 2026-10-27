@@ -1,7 +1,7 @@
-# ECOSYSTEM-PRD — AI Travel Planner · v1.0 · 23/10/2026
+# ECOSYSTEM-PRD — AI Travel Planner · v1.1 · 26/10/2026
 
 > **Tầng ecosystem — bản toàn cảnh** (nấc L1, `docs/specflow/WORKFLOW.md` §3, §8). Không lặp lại BRD. Nội dung nghiệp vụ, quy tắc và tiêu chí nghiệm thu nằm ở `Docs-BA/`:
-> [BRD v0.7](../../Docs-BA/BRD-ai-travel-planner.md) · [Feature List v2.2](../../Docs-BA/feature-list.md) · [SOW](../../Docs-BA/SOW-ai-travel-planner.md) · [Master Plan v1.2](../../Docs-BA/master-plan.md).
+> [BRD v0.9](../../Docs-BA/BRD-ai-travel-planner.md) · [Feature List v2.2](../../Docs-BA/feature-list.md) · [SOW](../../Docs-BA/SOW-ai-travel-planner.md) · [Master Plan v1.2](../../Docs-BA/master-plan.md).
 > File này trả lời: **hệ nào làm phần nào** của mỗi feature, và **PRD giai đoạn** nằm ở đâu.
 
 ## 1. Hệ trong ecosystem
@@ -33,7 +33,7 @@ Dịch vụ ngoài (AI, bản đồ, dữ liệu địa điểm, email, đăng n
 | FL-11 | Gợi ý điểm tham quan | 1 | Must | ○ | ● AI | |
 | FL-12 | Gợi ý ăn uống | 1 | Should | ○ | ● AI | |
 | FL-13 | Ước tính chi phí | 1 | Must | ○ | ● | |
-| FL-14 | Giờ mở cửa, thời lượng | 1 | Must | — | ● | Bộ kiểm ràng buộc tất định, không để AI tự kiểm |
+| FL-14 | Giờ mở cửa, thời lượng | 1 | Must | ○ | ● | Bộ kiểm ràng buộc tất định, không để AI tự kiểm; App hiển thị cảnh báo và "gợi ý chưa xếp giờ" |
 | FL-15 | Lưu, mở lại, chọn lịch trình | 1 | Must | ● | ● | |
 | FL-16 | Chỉnh sửa thủ công | 1 | Must | ● | ● | |
 | FL-17 | Bản đồ và tuyến | 1 | Must | ● | ○ | |
@@ -62,11 +62,11 @@ Dịch vụ ngoài (AI, bản đồ, dữ liệu địa điểm, email, đăng n
 
 | Giai đoạn | File | Trạng thái | Cổng |
 |---|---|---|---|
-| GĐ1 | `PRD-GD1.md` | v2.0 (mẫu Nexlab, 24/10) — chủ dự án duyệt checkpoint 23/10; hiệu lực khi PR merge | M1 |
+| GĐ1 | `PRD-GD1.md` | v2.2 (mẫu PRD-GD-TEMPLATE, 26/10) — chủ dự án duyệt checkpoint 23/10; hiệu lực khi PR merge | M1 |
 | GĐ2 | `PRD-GD2.md` | Chưa tạo | M2 |
 | GĐ3 | `PRD-GD3.md` | Chưa tạo (sau khi Q-07/08/09/30 chốt) | M3 |
 
-Cách tạo và chuẩn theo tầng: [`README.md`](./README.md).
+Chuẩn PRD giai đoạn: [`PRD-GD-TEMPLATE.md`](./PRD-GD-TEMPLATE.md).
 
 ## 4. Luồng chính GĐ1 (walking skeleton)
 
@@ -92,4 +92,5 @@ sequenceDiagram
 
 | Phiên bản | Ngày | Thay đổi | Nguồn |
 |---|---|---|---|
+| v1.1 | 26/10/2026 | Đồng bộ phiên bản tham chiếu (BRD v0.9, PRD-GD1 v2.2); bỏ liên kết `README.md` không tồn tại. Không đổi phân bổ | BRD v0.9 · PRD-GD1 v2.2 |
 | v1.0 | 23/10/2026 | Tạo — phân bổ 37 feature theo hệ | FL v2.2 · Master Plan v1.2 |
