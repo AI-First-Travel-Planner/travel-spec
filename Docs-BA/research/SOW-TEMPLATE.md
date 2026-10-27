@@ -1,9 +1,9 @@
 <!--
-SOW-TEMPLATE — khung Phạm vi công việc (SOW) của ATP, theo định dạng chuẩn Nexlab (SOW-GD1 của dự án HIU).
+SOW-TEMPLATE — khung Phạm vi công việc (SOW) của ATP, gồm khung cố định (mục 1 → 9) và phần mở rộng (mục 10 → 13).
 Cách dùng: copy thành `SOW-{slug}.md` (hiện tại `SOW-ai-travel-planner.md`); thay mọi {placeholder}; xoá các khối HƯỚNG DẪN khi đã điền.
 Chỉ lấy FORMAT từ mẫu. Nội dung lấy từ Feature List · BRD · Master Plan của ATP. Thứ tự nguồn khi mâu thuẫn: DECISIONS.md > Docs-BA.
 KHÔNG đưa chi phí dự án (báo giá, công tiền, lịch thanh toán, điều khoản hợp đồng) vào SOW. Chi phí chuyến đi của du khách (FL-13) thì được.
-Thứ tự mục 1 → 9 và tên mục giữ đúng mẫu Nexlab. Mục 10 → 13 là phần mở rộng của ATP (mẫu HIU kết thúc ở mục 9).
+Thứ tự và tên mục 1 → 9 là khung cố định của SOW, giữ nguyên. Mục 10 → 13 là phần mở rộng thêm cho ATP.
 -->
 
 # Phạm vi công việc (SOW) — AI Travel Planner
@@ -114,7 +114,7 @@ Mỗi tính năng dưới đây ghi rõ ba điều: ai là người dùng, ngư�
 | --- | --- | --- | --- |
 | **{Tên tính năng}** `SOW-{xx}` `AI đề xuất` | {Du khách / Người dùng đã đăng nhập / Hệ thống} | {1 câu tóm tắt.}<br>• {Hành vi cụ thể, kiểm chứng được.}<br>• {Ràng buộc, giới hạn, trường hợp thiếu dữ liệu.}<br>• {Cái hệ thống KHÔNG làm, nếu dễ bị hiểu nhầm.} | {1 câu: người dùng nhận được gì.} |
 
-<!-- HƯỚNG DẪN: quy ước bảng Nexlab. 4 cột đúng thứ tự. Cột 1: tên in đậm + mã `SOW-xx` + nhãn `AI đề xuất` nếu có. Cột 3: câu tóm tắt rồi gạch đầu dòng bằng `<br>• `. Một tính năng = một dòng. Mô tả hành vi người dùng thấy, không mô tả kỹ thuật (kỹ thuật ở Technical Spec). Số, ngưỡng, giới hạn chép nguyên từ BRD. Mã SOW-xx giữ ổn định, không đánh lại số khi bỏ tính năng. -->
+<!-- HƯỚNG DẪN: quy ước bảng của khung SOW. 4 cột đúng thứ tự. Cột 1: tên in đậm + mã `SOW-xx` + nhãn `AI đề xuất` nếu có. Cột 3: câu tóm tắt rồi gạch đầu dòng bằng `<br>• `. Một tính năng = một dòng. Mô tả hành vi người dùng thấy, không mô tả kỹ thuật (kỹ thuật ở Technical Spec). Số, ngưỡng, giới hạn chép nguyên từ BRD. Mã SOW-xx giữ ổn định, không đánh lại số khi bỏ tính năng. -->
 
 ### 4.1.2 {Trụ cột 2} — {Tên nhóm}
 
@@ -214,7 +214,7 @@ Khả năng và tác động là đánh giá sơ bộ; chi tiết ở BRD mục 
 | --- | --- | --- | --- | --- |
 | **RISK-ATP-{xx}** | {Rủi ro} | {Cao / Trung / Thấp} | {Cao / Trung / Thấp} | {Biện pháp cụ thể, có mốc ngày nếu có.} |
 
-<!-- HƯỚNG DẪN: giữ mã RISK-ATP-xx của BRD (không dùng R1…Rn của mẫu HIU). Sắp theo mức ưu tiên, không theo số mã. -->
+<!-- HƯỚNG DẪN: giữ mã RISK-ATP-xx của BRD (không đánh số R1…Rn). Sắp theo mức ưu tiên, không theo số mã. -->
 
 # 8. Ngoài phạm vi
 
