@@ -59,5 +59,5 @@
 - Người ký duy nhất: Sang (Chủ dự án; kiêm BA, PM, Business owner, Tech Lead).
 - Định dạng ngày `dd/MM/yyyy`; ngôn ngữ tài liệu tiếng Việt; câu ngắn; không dùng mã `FR-xx` của `requirements.md` trong thân văn, chỉ ở cột Nguồn.
 - Phiếu task đã ship thì đóng băng; đổi bằng phiếu mới (xem `docs/specflow/NEW-FEATURE-WORKFLOW.md` §2.1). `afp-ecosystem/api-contracts/` là governance zone, không sinh nội dung vào đó.
-- Chưa có `gen-design-spec` trong bộ nexlab-skill; mục 4 và 5 ở trên được nhúng vào Config digest để dùng khi có skill đó hoặc khi viết Design Spec thủ công.
-- Skill này mặc định xuất Notion: với ATP luôn đổi sang file `.md` (xem `docs/specflow/NEXLAB-SKILLS.md`).
+- Chưa có skill `gen-design-spec` trong `.claude/skills/`; mục 4 và 5 ở trên được nhúng vào Config digest để dùng khi có skill đó hoặc khi viết Design Spec thủ công.
+- Skill này mặc định xuất Notion: với ATP luôn đổi sang file `.md` (xem `docs/specflow/SKILLS.md`).

@@ -1,7 +1,7 @@
 # Truy vết, mã định danh và quy ước git — ATP
 
 > Mọi dòng code phải lần ngược được về một mã BRD. Mọi mã BRD trong phạm vi phải lần xuôi được tới test.
-> v1.0 · 23/10/2026
+> v1.1 · 27/10/2026 · thay v1.0 (23/10): bỏ nhắc chuẩn ngoài; ví dụ branch và cascade lấy từ nhánh và `CASC-E` thật của repo
 
 ## 1. Chuỗi truy vết
 
@@ -59,14 +59,14 @@ Chiều ngược kiểm bằng `/spec-check` (code → spec) và `/task-review` 
 
 ## 4. Git
 
-**Branch** — `{hệ}/{loại}/{mô tả}`; `{hệ}` ∈ `app · backend · ecosystem · design`; `{loại}` ∈ `spec · feat · fix · design · chore · esc`. Đổi contract/PRD chạm hệ khác: `cascade/{hệ provider}/{mô tả}`. Không dùng dạng ngược `spec/{hệ}/…` (chuẩn Nexlab 25/10).
+**Branch** — `{hệ}/{loại}/{mô tả}`; `{hệ}` ∈ `app · backend · ecosystem · design`; `{loại}` ∈ `spec · feat · fix · design · chore · esc`. Đổi contract/PRD chạm hệ khác: `cascade/{hệ provider}/{mô tả}`. Không dùng dạng ngược `spec/{hệ}/…`. Nhánh thật trong repo để làm mẫu: `ecosystem/spec/adr-prd-progress` · `app/chore/harness-sync` · `backend/chore/harness-sync` · `design/app-web-pages-sync` · `chore/pr-template-codeowners`.
 
 | Việc | Ví dụ |
 |---|---|
 | Spec task | `backend/spec/task-014-ai-generate` |
 | Thi công | `app/feat/task-021-trip-form` |
 | Sửa bug | `app/fix/bug-007-budget-format` |
-| Đổi contract (cascade) | `cascade/backend/casc-e-004-itinerary-v0.3` — PR nhãn `cascade` |
+| Đổi contract (cascade) | `cascade/backend/casc-e-008-account-api-v0.2` — PR nhãn `cascade` (CASC-E-008: `account-api` v0.1 → v0.2) |
 | Design | `design/app-trip-create` |
 | Việc nền | `chore/<slug>` |
 
