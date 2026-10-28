@@ -14,7 +14,7 @@ Thứ tự và tên mục 1 → 9 là khung cố định của SOW, giữ nguyê
 >
 > Phạm vi tính năng lấy từ [Feature List v{X.Y}](./feature-list.md). Yêu cầu chi tiết, quy tắc nghiệp vụ và tiêu chí nghiệm thu từng yêu cầu nằm ở [BRD v{X.Y}](./BRD-ai-travel-planner.md). Mốc theo tuần nằm ở [Master Plan v{X.Y}](./master-plan.md).
 
-> **Trạng thái: {Nháp | Chờ ký | Đã ký} v{X.Y} — {dd/mm/yyyy}.** Lịch: GĐ1 {dd/mm → dd/mm/yyyy} · GĐ2 {dd/mm → dd/mm/yyyy} · GĐ3 {dd/mm → dd/mm/yyyy}. Mục tiêu số một của Giai đoạn 1: **{mục tiêu — OBJ-ATP-xx}**.
+> **Trạng thái: {Nháp | Chờ ký | Đã ký} v{X.Y} — {dd/mm/yyyy}.** Cổng nghiệm thu: M1 {dd/mm/yyyy} · M2 {dd/mm/yyyy} · M3 {dd/mm/yyyy}. Mục tiêu số một của Giai đoạn 1: **{mục tiêu — OBJ-ATP-xx}**.
 
 <!-- HƯỚNG DẪN: hai khối blockquote trên thay cho hai khối <aside> của mẫu Notion (khối 1 "Về tài liệu này", khối 2 "Trạng thái / điều chỉnh nghiệm thu"). Khi có điều chỉnh nghiệm thu sau ký (không đổi baseline), thêm khối thứ ba "Trạng thái điều chỉnh nghiệm thu" như mẫu: nêu rõ baseline giữ nguyên, tính năng nào dời, cổng đếm mới, văn bản/CR căn cứ. -->
 
@@ -76,13 +76,16 @@ Phạm vi được tổ chức theo {bốn} trụ cột.
 
 ---
 
-Dự án bắt đầu {dd/mm/yyyy} và triển khai theo ba giai đoạn nối tiếp, mỗi giai đoạn khép lại bằng một cổng nghiệm thu. Một trụ cột có thể có tính năng ở nhiều giai đoạn. Mốc chi tiết theo ngày nằm ở Master Plan mục {n}.
+Dự án triển khai theo ba giai đoạn nối tiếp, mỗi giai đoạn khép lại bằng một cổng nghiệm thu có ngày cố định. Một trụ cột có thể có tính năng ở nhiều giai đoạn. Các bước bên trong giai đoạn không gắn ngày; thứ tự và điều kiện chuyển nằm ở Master Plan mục {n}.
 
-| **Giai đoạn** | **Thời gian** | **Số tính năng** | **Cổng** |
-| --- | --- | --- | --- |
-| GĐ1 | {dd/mm → dd/mm/yyyy} ({n} tuần) | {n} | M1: {dd/mm/yyyy} |
-| GĐ2 | {…} | {n} | M2: {…} |
-| GĐ3 | {…} | {n} | M3: {…} |
+| **Giai đoạn** | **Số tính năng** | **Cổng** |
+| --- | --- | --- |
+| GĐ1 | {n} | M1: {dd/mm/yyyy} |
+| GĐ2 | {n} | M2: {…} |
+| GĐ3 | {n} | M3: {…} |
+
+<!-- HƯỚNG DẪN: chỉ ghi ngày ba cổng M1, M2, M3 (DECISIONS 24/10/2026: bỏ lịch chi tiết theo ngày). Ngoại lệ có tên: mốc mở closed testing và nộp xin production ở SOW-50 và Mục 3 (DECISIONS 25/10 và 26/10/2026). -->
+
 
 **Giai đoạn 1 — {tên} ({n} tính năng, cổng M1 ngày {dd/mm/yyyy}).** {Mục tiêu, thứ tự làm, mốc Google Play, vì sao là giai đoạn nặng nhất.}
 
@@ -104,7 +107,7 @@ Mỗi tính năng dưới đây ghi rõ ba điều: ai là người dùng, ngư�
 > - Không đề xuất nào tự thay đổi lịch trình. Người dùng chọn phương án, chọn áp dụng gợi ý, và luôn sửa tay được (BRULE-ATP-01).
 > - Hệ thống không đoán khi thiếu dữ liệu: ghi "chưa xác định", "chưa gồm", "ước tính chưa đủ" hoặc đưa vào "gợi ý chưa xếp giờ".
 
-## 4.1 Giai đoạn 1 — {dd/mm → dd/mm/yyyy}
+## 4.1 Giai đoạn 1 — cổng M1
 
 ### 4.1.1 {Trụ cột 1} — {Tên nhóm}
 
@@ -135,14 +138,14 @@ Các dịch vụ bên thứ ba không phải tính năng riêng; mức phụ thu
 | --- | --- | --- | --- |
 | **Phát hành trên Google Play** `SOW-{xx}` | Chủ dự án | Đưa ứng dụng lên Google Play kênh production.<br>• Closed testing {≥12 người thử, 14 ngày liên tục}.<br>• Chính sách quyền riêng tư công khai, mở được từ Google Play và trong ứng dụng.<br>• Khai báo an toàn dữ liệu đúng với dữ liệu thu thập.<br>• {Mốc: mở closed testing dd/mm; nộp xin production dd/mm; công khai trước cổng M2.} | Ứng dụng công khai, ai cũng tìm và cài được. |
 
-## 4.2 Giai đoạn 2 — {dd/mm → dd/mm/yyyy}
+## 4.2 Giai đoạn 2 — cổng M2
 
 ### 4.2.1 {Trụ cột} — {Tên nhóm}
 
 | **Tính năng** | **Người dùng** | **Mô tả và chi tiết** | **Kết quả** |
 | --- | --- | --- | --- |
 
-## 4.3 Giai đoạn 3 — {dd/mm → dd/mm/yyyy}
+## 4.3 Giai đoạn 3 — cổng M3
 
 ### 4.3.1 {Trụ cột} — {Tên nhóm}
 
