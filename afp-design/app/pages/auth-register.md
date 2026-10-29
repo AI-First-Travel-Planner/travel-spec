@@ -58,7 +58,7 @@ Khách tạo tài khoản bằng email + mật khẩu, xác nhận đủ 18 tu�
 | Lỗi khác | MSG-ERR | Snackbar |
 
 ## Quy tắc nghiệp vụ
-BRULE-ATP-41 · AC-F01.2 (không tạo tài khoản thứ hai) · R-04 (gửi lại không tạo trùng) · F-GD1-39. Nội dung câu đồng ý đối chiếu Luật 91/2025/QH15: Chờ quyết (Q-19, AC-F39.4). Thông báo email đã tồn tại theo nguồn (AC-F01.2); nếu chủ dự án duyệt AC-F03.2 che cả bước đăng ký thì đổi câu này — Chờ quyết (AC-F03.2).
+BRULE-ATP-41 · AC-F01.2 (không tạo tài khoản thứ hai) · R-04 (gửi lại không tạo trùng) · F-GD1-39. Nội dung câu đồng ý đối chiếu Luật 91/2025/QH15: Chờ quyết (Q-19, AC-F39.4). Thông báo email đã tồn tại theo nguồn (AC-F01.2); đề xuất che email đã bỏ 26/10/2026.
 
 ## Sự kiện / API (theo contract)
 - Đăng ký: email, mật khẩu, cờ đồng ý + phiên bản điều khoản đang hiển thị; có khoá idempotency (`_conventions.md` §5). Máy chủ gửi email xác minh (F-GD1-02).

@@ -24,7 +24,7 @@
 | OQ-20 | Thời hạn liên kết xác minh / đặt lại mật khẩu | F-GD1-02, 05 | Bình | Nhóm Must còn lại |
 | OQ-22 | Ngưỡng dừng chờ AI + số lần thử lại | F-GD1-14, 30 | Bình | Nhóm Luồng AI |
 | OQ-27 | Thời gian nhà cung cấp AI, email lưu dữ liệu đã gửi; nêu ở màn xoá và chính sách | F-GD1-08, 36 | Bình + Sang | Nhóm Hoàn thiện |
-| OQ-28 | Chỉ số đối nghịch (counter metric) của GĐ1: chỉ số, ngưỡng, cách đo — nguồn chưa nêu, phát sinh khi chuyển PRD-GD1 sang mẫu Nexlab (v2.0) | PRD-GD1 §4 (không chặn feature) | Sang | Chờ chủ dự án đặt |
+| OQ-28 | Chỉ số đối nghịch (counter metric) của GĐ1: chỉ số, ngưỡng, cách đo — nguồn chưa nêu, phát sinh khi chuyển PRD-GD1 sang mẫu PRD giai đoạn (v2.0) | PRD-GD1 §4 (không chặn feature) | Sang | Chờ chủ dự án đặt |
 
 Thời điểm cần xong lấy theo nhóm việc dùng tới feature (`PRD-GD1.md` §13); chủ dự án chỉnh khi duyệt.
 
@@ -45,7 +45,7 @@ Thời điểm cần xong lấy theo nhóm việc dùng tới feature (`PRD-GD1.
 | OQ-24 | Sở thích: ẩm thực, thiên nhiên, biển, văn hoá – lịch sử, mua sắm, vui chơi giải trí, chụp ảnh, nghỉ dưỡng · phong cách: tiết kiệm, cân bằng, thoải mái · mức phù hợp = số sở thích khớp nhãn | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | OQ-26 | Số điểm đến > số ngày lịch: chặn khi tạo chuyến đi | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | Q-25 | Bản sao lưu và nhật ký xoá trong tối đa 30 ngày sau khi xoá tài khoản | 23/10/2026 | Sang — PRD-GD1 v1.2 |
-| OQ-07 | Khung 08:00–21:00 giờ địa phương; cắt theo giờ đi/giờ về nếu có; ngày đi là hôm nay thì từ lúc tạo + thời gian di chuyển | 23/10/2026 | Sang — PRD-GD1 v1.1 |
+| OQ-07 | Khung 08:00–21:00 giờ địa phương; cắt theo giờ đi/giờ về nếu có; ngày đi là hôm nay thì từ giờ tạo làm tròn lên mốc 30 phút (BRULE-ATP-45); tạo sau 20:00 thì ngày 1 chỉ có gợi ý chưa xếp giờ | 23/10/2026 | Sang — PRD-GD1 v1.1 |
 | OQ-18 | Tổng chi phí tính theo lựa chọn lưu trú/ăn uống xếp đầu, ghi "tính theo lựa chọn 1" | 23/10/2026 | Sang — PRD-GD1 v1.1 |
 | OQ-19 | Bằng tổng: ít khoản "chưa gồm" trước, rồi thứ tự sinh; dự phòng làm tròn lên 1.000 VND | 23/10/2026 | Sang — PRD-GD1 v1.1 |
 | OQ-21 | Hệ thống tự chia số ngày giữa các điểm đến, mỗi điểm đến ≥1 ngày, người dùng sửa sau | 23/10/2026 | Sang — PRD-GD1 v1.1 |

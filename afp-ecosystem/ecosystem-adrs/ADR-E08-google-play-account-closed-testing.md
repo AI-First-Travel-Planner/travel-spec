@@ -1,9 +1,9 @@
 # ADR-E08: Loại tài khoản Google Play và kế hoạch closed testing
 
-**Status**: Proposed · **Scope**: phát hành (F-GD1-37) · afp-app (`RELEASE-GOOGLE-PLAY.md`) · afp-backend (URL chính sách, trang xoá tài khoản) · Data safety
+**Status**: Accepted (Sang duyệt 26/10/2026) · **Scope**: phát hành (F-GD1-37) · afp-app (`RELEASE-GOOGLE-PLAY.md`) · afp-backend (URL chính sách, trang xoá tài khoản) · Data safety
 **Người quyết**: Sang (P1) · **Đối trọng**: Nhi (P3) + agent `Mobile Release Engineer` · **Chặn**: F-GD1-37 · TR-ATP-01, 06 · INT-06 · OQ-02 · mở closed testing
 
-> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Nguồn L0 đã ghi **tài khoản nhà phát triển cá nhân** (Feature List v2.2 FL-34; SOW v0.4 §6; PRD-GD1 §5) — ADR này xác nhận và ghi hệ quả. Liên quan: ADR-E10 (ký app, kênh phát hành).
+> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Nguồn L0 đã ghi **tài khoản nhà phát triển cá nhân** (Feature List v2.2 FL-34; SOW v0.4 §6; PRD-GD1 §5) — ADR này xác nhận và ghi hệ quả. Liên quan: ADR-E10 (ký app, kênh phát hành). Ghi chú 26/10/2026: ngoài Play, người thử còn nhận APK bản staging (và TestFlight cho iOS ở giai đoạn sau) theo ADR-E10 mục 7; closed testing trên Play không đổi.
 
 ## Context
 
@@ -30,7 +30,7 @@ Chọn **A — tài khoản nhà phát triển cá nhân đứng tên Sang**, v�
 
 1. **Tài khoản (xong trước khi mở closed testing, Sang):** hoàn tất xác minh danh tính và các bước Play Console yêu cầu tại ngày tạo (kiểm lại trang chính sách, ghi ngày kiểm vào `RELEASE-GOOGLE-PLAY.md`); bật xác thực 2 bước; mời Nhi (P3) với quyền phát hành ở kênh thử, Bình (P2) quyền xem; không chia sẻ mật khẩu chủ tài khoản. Nếu tài khoản đã có từ trước 13/11/2023, vẫn chạy closed testing vì TR-ATP-06.
 2. **Tạo app:** tên gói bản phát hành chốt trước khi tạo (không đổi được sau đó — Câu hỏi mở); bật Play App Signing (ADR-E10); khai URL chính sách và trang xoá tài khoản (bản đầu do Backend phục vụ, ADR-E02, E06).
-3. **Kênh:** internal testing cho đội dự án (bản sớm, không tính vào 14 ngày); **một** track closed testing duy nhất cho người thử, giữ nguyên từ lúc mở cho tới khi nộp production; mọi bản vá lên cùng track, `versionCode` tăng (ADR-E10).
+3. **Kênh:** internal testing cho đội dự án (bản sớm, không tính vào 14 ngày); **một** track closed testing duy nhất cho người thử, giữ nguyên từ lúc mở cho tới khi nộp production; mọi bản vá lên cùng track, `versionCode` tăng (ADR-E10). Người thử cài APK bản staging ngoài Play (ADR-E10 mục 7) **không** nằm trong track này và không tính vào 12 người × 14 ngày.
 4. **Người thử:** mời **16–20 người** (dư so với 12), mỗi người một tài khoản Google, có máy Android thật ≥ Android 8 (minSdk 26, ADR-E01); opt-in **ngay trong ngày mở closed testing**. Kiểm số người đang tham gia hằng ngày; mốc kiểm ở ngày thứ 2 và thứ 8; dưới 14 người ⇒ mời bổ sung ngay.
 5. **Cách đếm:** ngày 1 = ngày người thử opt-in, ngày 14 là ngày thứ 14 liên tục; nộp xin production sớm nhất ngay sau ngày 14, **không có ngày đệm**. Bộ đếm đứt (dưới 12 người) ⇒ báo chủ dự án ngay: ngày nộp trượt tương ứng (RISK-ATP-08, 09).
 6. **Hồ sơ trước khi nộp production:** Data safety theo AC-F37.2, 37.5 và bảng hệ quả của ADR-E03, E05, E06, E09; nội dung AI (F-GD1-40 có trong app); App access: tài khoản email + mật khẩu đã xác minh sẵn, kèm tài khoản thứ hai để người duyệt thử xoá (AC-F37.6); đối tượng 18+, xếp hạng nội dung (AC-F37.8); không quảng cáo; target API theo ADR-E01 (AC-F37.7); câu trả lời đơn xin production dựa trên nhật ký phản hồi người thử.

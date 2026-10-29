@@ -26,7 +26,7 @@ Riêng NFR: 01–09 bảo mật và dữ liệu · 10–19 hiệu năng và sẵ
 | Gợi ý chưa xếp giờ | Địa điểm thiếu thời lượng, nằm ngoài lịch có giờ |
 | Hoạt động | Một mục trong lịch trình (ngày, giờ, địa điểm) |
 | Hoạt động cố định | Hoạt động người dùng đánh dấu, AI không di chuyển hoặc xoá |
-| Hồ sơ du lịch | Sở thích, phong cách, ngân sách thường dùng, phương tiện yêu thích |
+| Hồ sơ du lịch | Tuổi, sở thích, phong cách, ngân sách thường dùng, phương tiện yêu thích; mọi trường tuỳ chọn |
 | Chi phí ước tính | Mọi giá do hệ thống đưa ra đều là ước tính |
 
 ### terminology_banned
@@ -38,7 +38,7 @@ Riêng NFR: 01–09 bảo mật và dữ liệu · 10–19 hiệu năng và sẵ
 
 | Vai | Họ tên | Chức vụ |
 |---|---|---|
-| BA, PM, Business owner, Tech Lead | Sang | Chủ dự án |
+| BA, PM, Business owner | Sang | Chủ dự án |
 
 ## Tuỳ chọn
 

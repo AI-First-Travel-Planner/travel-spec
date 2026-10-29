@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -132,12 +132,13 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 |---|---|---|---|
 | `email` | string | ✔ | Định dạng email, ≤ 254 ký tự |
 
-- **Response `202`** — **luôn giống nhau** dù email có tài khoản hay không: `{ "accepted": true }`.
+- **Response `202`** — khi email có tài khoản, có phương thức mật khẩu, đã xác minh và thư được xếp hàng gửi: `{ "accepted": true }`. Các trường hợp còn lại: xem Quy tắc (`409`).
 - **Quy tắc:**
   - Email có tài khoản, có phương thức mật khẩu, **đã xác minh** ⇒ gửi email chứa liên kết mở trang web đặt mật khẩu mới do Backend phục vụ (AC-F05.1, F05.6).
-  - ⏳ quyết-định-tạm — tài khoản chỉ có Google hoặc email chưa xác minh (AC-F05.5, F02.6): **đường 1 (đang dùng)** gửi email hướng dẫn "đăng nhập bằng Google" hoặc "xác minh email trước", response vẫn `202` giống mọi trường hợp — giữ được AC-F05.3. **Đường 2** (nếu chủ dự án bỏ AC-F05.3): trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `google_only` · `email_unverified`. Chờ quyết: CQ-AC-03.
-  - Email chưa đăng ký ⇒ không gửi gì, response như trên.
-- **Lỗi:** `422 ACCOUNT_EMAIL_INVALID` · `429 COMMON_RATE_LIMITED` (Chờ quyết OQ-16) · `503 ACCOUNT_EMAIL_SEND_FAILED` chỉ khi Backend không đưa được email vào hàng gửi (không tiết lộ email có tồn tại).
+  - Tài khoản chỉ có Google hoặc email chưa xác minh (AC-F05.5, F02.6): không gửi thư, trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `google_only` · `email_unverified`. App hiện hướng dẫn tương ứng (chủ dự án chốt 26/10/2026: bỏ AC-F05.3 che email, đóng CQ-AC-03).
+  - Email chưa đăng ký ⇒ không gửi thư, trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` với `details.reason = not_found` (AC-F05.3).
+  - Vì response tiết lộ trạng thái tài khoản, ngưỡng giới hạn tần suất theo email và địa chỉ IP là bắt buộc (OQ-16).
+- **Lỗi:** `422 ACCOUNT_EMAIL_INVALID` · `429 COMMON_RATE_LIMITED` (Chờ quyết OQ-16) · `503 ACCOUNT_EMAIL_SEND_FAILED` chỉ khi Backend không đưa được email vào hàng gửi.
 - Thời hạn liên kết: **Chờ quyết (OQ-20)**.
 
 ### 2.6 `POST /api/app/v1/account/sign-out` — đăng xuất
@@ -294,13 +295,14 @@ Ngưỡng `COMMON_RATE_LIMITED` cho từng endpoint: **Chờ quyết (OQ-16)**.
 | `ACCOUNT_EMAIL_ALREADY_VERIFIED` | 409 | Email đã được xác minh. | Email is already verified. |
 | `ACCOUNT_EMAIL_VERIFICATION_NOT_REQUIRED` | 409 | Tài khoản Google không cần xác minh email. | Google accounts do not need email verification. |
 | `ACCOUNT_EMAIL_SEND_FAILED` | 503 | Chưa gửi được email, vui lòng thử lại. | Could not send the email, please retry. |
+| `ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` | 409 | Chưa đặt lại mật khẩu được cho email này (xem lý do). | Password reset is not available for this email (see reason). |
 | `ACCOUNT_PROFILE_INVALID` | 422 | Hồ sơ có trường chưa hợp lệ. | Some profile fields are invalid. |
 | `ACCOUNT_PROFILE_AGE_OUT_OF_RANGE` | 422 (fieldError) | Tuổi chưa hợp lệ. | Invalid age. |
 | `ACCOUNT_PROFILE_BUDGET_NOT_POSITIVE` | 422 (fieldError) | Ngân sách phải lớn hơn 0. | Budget must be greater than 0. |
 | `ACCOUNT_PROFILE_ENUM_INVALID` | 422 (fieldError) | Giá trị không có trong danh sách. | Value is not in the allowed list. |
 | `ACCOUNT_PROFILE_LIST_EMPTY` | 422 (fieldError) | Danh sách trống — để trống thì bỏ chọn tất cả. | Empty list — send null to clear. |
 
-Mã `ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` (§2.5 đường 2) và `AUTH_RECENT_LOGIN_REQUIRED` (§2.9 đường 2) **chưa có hiệu lực** — chỉ thêm khi CQ-AC-03, CQ-AC-04 chốt đường 2 (bump minor).
+Mã `AUTH_RECENT_LOGIN_REQUIRED` (§2.9 đường 2) **chưa có hiệu lực** — chỉ thêm khi CQ-AC-04 chốt đường 2 (bump minor). Mã `ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` có hiệu lực từ v0.2 (CQ-AC-03 đã đóng).
 
 ## 5. Mock
 
@@ -324,6 +326,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint app (legal, tạo/đọc tài khoản, gửi lại xác minh, yêu cầu đặt lại mật khẩu, đăng xuất, đọc/lưu hồ sơ, xoá tài khoản); mã lỗi và hành vi dùng chung §4.1; enum dùng chung §3.3. Nguồn: PRD-GD1 v2.0 | CASC-E-001 |
+| v0.2 | 26/10/2026 | `POST /account/password-reset-requests`: bỏ "luôn giống nhau"; email chưa đăng ký, chỉ Google, chưa xác minh trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `not_found` · `google_only` · `email_unverified`; thêm mã lỗi vào §4. Đóng CQ-AC-03. Nguồn: PRD-GD1 v2.2 | CASC-E-008 |
 
 ## 7. Câu hỏi mở
 
@@ -331,7 +334,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 |---|---|---|---|
 | CQ-AC-01 | IdP được chọn (giả định Firebase) có khoá đăng nhập mật khẩu **đúng 15 phút sau 5 lần sai** (AC-F03.4) và **từ chối gộp Google vào tài khoản email chưa xác minh** (AC-F04.5) không? Nếu không, cần Backend làm proxy đăng nhập ⇒ thêm endpoint (bump minor) | F-GD1-03, 04 · ADR-E06 | Backend TL khi chốt ADR-E06 |
 | CQ-AC-02 | Danh tính IdP tạo ra nhưng người dùng không đồng ý 18+ (không có tài khoản ATP): Backend có dọn định kỳ không, sau bao lâu? | F-GD1-39 · Data safety | Backend TL + chủ dự án |
-| CQ-AC-03 | Đặt lại mật khẩu với tài khoản chỉ Google / chưa xác minh: hướng dẫn qua email (giữ AC-F05.3) hay báo ngay trên màn (bỏ AC-F05.3)? Gắn với `[đề xuất bảo mật — chờ xác nhận]` của AC-F03.2, F05.3 | F-GD1-05 | Chủ dự án |
+| CQ-AC-03 | **Đã đóng 26/10/2026:** chọn đường 2 — báo rõ lý do trên màn, bỏ đề xuất che email (AC-F03.2, F05.3) | F-GD1-05 | Chủ dự án |
 | CQ-AC-04 | Xoá tài khoản có bắt xác thực lại không (bản tham khảo `.scratch/sprint-plan/02-architecture.md` §3.3 đề xuất có; PRD-GD1 không nêu)? | F-GD1-08 | Chủ dự án |
 | CQ-AC-05 | Khoảng hợp lệ của `age` trong hồ sơ (PRD chỉ nêu "tuổi", tuỳ chọn) | F-GD1-07 | Chủ dự án |
 | CQ-AC-06 | Thời gian giữ `Idempotency-Key` (24 giờ hay 1 giờ). Nên đưa §4.1 sang `_conventions.md` ở bump kế để mọi contract cùng tham chiếu | Mọi POST | Ecosystem TL |

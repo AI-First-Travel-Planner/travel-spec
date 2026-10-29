@@ -14,7 +14,7 @@ Quy tắc đã chốt mà giải pháp danh tính phải đáp ứng nguyên vă
 | AC-F01.4, NFR-ATP-01 | Không nơi nào lưu/ghi nhật ký mật khẩu dạng đọc được (đo bằng dump CSDL, log, công cụ báo lỗi) | SOW-60 |
 | AC-F01.5 | Mật khẩu ≥8 ký tự khi đăng ký và đặt lại | OQ-14 |
 | AC-F03.4 | Sai mật khẩu **5 lần liên tiếp ⇒ khoá đăng nhập bằng mật khẩu 15 phút** | OQ-14 |
-| AC-F03.2, F05.3 | Không tiết lộ email có tồn tại (đề xuất bảo mật — chờ xác nhận) | PRD-GD1 |
+| AC-F03.2, F05.3 | Đăng nhập sai không mở phiên; đặt lại mật khẩu và form xoá qua web báo rõ khi email không có tài khoản. Đề xuất che email đã bỏ (chủ dự án 26/10/2026) | PRD-GD1 |
 | AC-F03.3, NFR-ATP-03 | Thông tin đăng nhập trên máy không ở vùng dùng chung khi chưa bảo vệ; rule 02 app: token chỉ ở kho Keystore-backed | SOW-60 |
 | AC-F04.3, 04.5 | Google lần đầu tạo tài khoản; email Google trùng tài khoản email **đã xác minh ⇒ gộp**; **chưa xác minh ⇒ đăng nhập mật khẩu trước** | OQ-23 |
 | AC-F02.6 | Chưa xác minh vẫn dùng đầy đủ; chưa xác minh không đặt lại mật khẩu được | OQ-09 |
@@ -55,7 +55,7 @@ Email giao dịch:
 | Lưu mật khẩu băm, xác thực mật khẩu, nhà cung cấp Google | Firebase | Backend không lưu mật khẩu |
 | Bản ghi `account` (UUIDv7, `firebaseUid`, trạng thái xác minh, `sessionsValidAfter`, bộ đếm sai + khoá đến), `consent` (phiên bản điều khoản, thời điểm) | Backend (Postgres) | Mọi dữ liệu nghiệp vụ khoá theo `account.id` (ADR-E02) |
 | Đăng ký email | App → Backend: kiểm đồng ý 18+ (AC-F39.1), ≥8 ký tự (AC-F01.5), định dạng; Backend tạo user bằng Admin SDK, lưu `consent`, trả custom token | Idempotency chống bấm hai lần (AC-F01.6) |
-| Đăng nhập mật khẩu | App → Backend; Backend kiểm mật khẩu qua Identity Toolkit REST bằng khoá phía máy chủ, đếm sai, khoá 15 phút sau 5 lần (AC-F03.4), trả custom token | Thông báo lỗi giống nhau cho sai mật khẩu và email không có (nếu AC-F03.2 được duyệt) |
+| Đăng nhập mật khẩu | App → Backend; Backend kiểm mật khẩu qua Identity Toolkit REST bằng khoá phía máy chủ, đếm sai, khoá 15 phút sau 5 lần (AC-F03.4), trả custom token | Sai mật khẩu hoặc email không có ⇒ không mở phiên (AC-F03.2); nội dung thông báo đăng nhập do design quyết |
 | Đăng nhập Google | App lấy Google ID token qua plugin `google_sign_in` (ADR-E01) → Backend kiểm token, áp quy tắc OQ-23 (gộp nếu email đã xác minh — liên kết nhà cung cấp Google bằng Admin SDK; chưa xác minh ⇒ mã lỗi yêu cầu đăng nhập mật khẩu trước), lần đầu ⇒ màn đồng ý 18+ rồi tạo tài khoản, trả custom token | AC-F04.3, 04.5 |
 | Phiên trên app | App dùng Firebase Auth SDK (plugin `firebase_auth`) **chỉ** để `signInWithCustomToken` và làm mới ID token; gửi ID token trong `Authorization` | Spike kiểm nơi SDK lưu phiên so với rule 02 app (mục 4) |
 | Kiểm mỗi request | Backend xác minh ID token (Admin SDK); từ chối token có `sign_in_provider` khác `custom`; từ chối token cấp trước `sessionsValidAfter` hoặc của tài khoản đang khoá/đã xoá | Chặn đường vòng gọi thẳng Firebase |
@@ -64,9 +64,9 @@ Email giao dịch:
 | Xoá trong app | Xác thực lại → một giao dịch xoá dữ liệu (cascade) → xoá user Firebase → ghi nhật ký xoá không PII | AC-F08.1, BRULE-ATP-42 |
 | Xoá qua web | Form email → Backend tự sinh **mã 6 số**, lưu dạng băm, hạn ngắn, giới hạn lần nhập → yêu cầu `Đã xác minh` → Sang hoặc Bichla chạy lệnh xử lý (cùng luồng xoá trong app) ≤7 ngày → thư báo kết quả | AC-F09.3, 09.5; lifecycle PRD-GD1 §9 |
 
-**2. Email: E2 — dịch vụ email giao dịch sau adapter `Mailer`** (thật + mock, ADR-E07). Bốn loại thư: xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá. Gửi từ tên miền riêng có SPF, DKIM, DMARC; mẫu tiếng Việt; gửi qua `worker` có thử lại. **Tên dịch vụ chưa chốt** (nguồn chưa chốt): ứng viên Amazon SES, SendGrid, Postmark, Mailgun, Brevo, Resend. Tiêu chí: (a) gửi được ngay trong 1 ngày (không chờ duyệt tài khoản kéo dài); (b) hỗ trợ xác thực tên miền SPF/DKIM; (c) API/SDK dùng từ Java (ADR-E02); (d) có nhật ký giao nhận và báo thư bị trả; (e) điều khoản nêu thời gian lưu nội dung thư và vùng xử lý (đầu vào OQ-27); (f) hạn mức gửi đủ cho closed testing và người duyệt Google. Bình chọn sau thử ≤2h, trước khi dựng khung gửi thư, ghi DECISIONS + rule 02 backend.
+**2. Email: E2 — dịch vụ email giao dịch sau adapter `Mailer`** (thật + mock, ADR-E07). Bốn loại thư: xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá. Gửi từ tên miền riêng có SPF, DKIM, DMARC; mẫu tiếng Việt; gửi qua job nền của backend (thread pool trong tiến trình, ADR-E02) có thử lại. **Tên dịch vụ chưa chốt** (nguồn chưa chốt): ứng viên Amazon SES, SendGrid, Postmark, Mailgun, Brevo, Resend. Tiêu chí: (a) gửi được ngay trong 1 ngày (không chờ duyệt tài khoản kéo dài); (b) hỗ trợ xác thực tên miền SPF/DKIM; (c) API/SDK dùng từ Java (ADR-E02); (d) có nhật ký giao nhận và báo thư bị trả; (e) điều khoản nêu thời gian lưu nội dung thư và vùng xử lý (đầu vào OQ-27); (f) hạn mức gửi đủ cho closed testing và người duyệt Google. Bình chọn sau thử ≤2h, trước khi dựng khung gửi thư, ghi DECISIONS + rule 02 backend.
 
-**3. Không tiết lộ email:** endpoint quên mật khẩu và form xoá qua web luôn trả cùng một phản hồi (AC-F05.3, áp ngay vì không mâu thuẫn nguồn); thông báo đăng nhập sai theo AC-F03.2 nếu chủ dự án duyệt.
+**3. Không che email (chủ dự án chốt 26/10/2026):** endpoint quên mật khẩu báo rõ khi email không có tài khoản, tài khoản chỉ Google hoặc chưa xác minh (AC-F05.3, F05.5); form xoá qua web báo không tìm thấy tài khoản và không gửi mã (AC-F09.3). Hệ quả: chấp nhận việc người ngoài dò được email nào có tài khoản; bù bằng giới hạn tần suất theo email và địa chỉ IP (OQ-16).
 
 **4. Điều kiện áp dụng — spike ≤4h ở nhóm Nền (P2):** kiểm 6 điểm trên dự án Firebase staging:
    1. Đăng ký qua Backend + custom token, app vào được phiên;
@@ -101,7 +101,7 @@ Email giao dịch:
 - OQ-20 (mở): thời hạn liên kết xác minh / đặt lại — bị giới hạn bởi Firebase nếu giữ A'.
 - OQ-16 (mở): giới hạn tải đăng ký, đặt lại mật khẩu, trang xoá; audit trail cho xoá tài khoản, đặt lại mật khẩu.
 - OQ-27 (mở): thời gian dịch vụ email lưu dữ liệu — từ tiêu chí (e).
-- AC-F03.2 (đề xuất bảo mật — chờ xác nhận): che email ở bước đăng nhập; PRD ghi rõ chỉ có giá trị khi che cả bước đăng ký.
+- Đã đóng 26/10/2026: bỏ đề xuất che email (AC-F03.2, F05.3), xem Decision 3.
 - **Cần OQ mới:** tên miền chính thức của sản phẩm (dùng cho trang chính sách, trang xoá tài khoản, địa chỉ gửi thư). Chặn: xác thực tên miền gửi thư; URL khai Play Console. Chủ: P1, hạn trước khi mở closed testing.
 
 ## Revisit khi

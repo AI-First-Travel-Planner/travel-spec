@@ -348,7 +348,7 @@ Quy tắc chữ: giữ nguyên từ; chỉ viết hoa chữ cái đầu khi nhã
 | DQ-01 | Có nút "Huỷ" lượt tạo phương án không? DX-03 (PRD §16) chưa duyệt; MASTER v0.1 và `afp-app` PRD NFR-AP-02 ghi "huỷ được" | `plan-generating` | Không đặt nút Huỷ; cho rời màn (AC-F14.8). Lượt tạo chỉ bị huỷ khi người dùng sửa ngày/điểm đến/ngân sách/số người hoặc xoá chuyến đi (lifecycle §9) |
 | DQ-02 | Trường thiếu của lưu trú, ăn uống, địa điểm (giá, vị trí, đánh giá, khoảng cách) ghi chữ gì? BRD chỉ quy định "chưa xác định" cho chặng | `place-detail`, `OptionList` | Dùng "chưa xác định" |
 | DQ-03 | "Điều khoản sử dụng" (F-GD1-39) nằm ở trang nào? `web/pages/README.md` chỉ có chính sách quyền riêng tư | `auth-register`, `auth-google-consent`, `privacy-policy-viewer`, `web/privacy-policy` | Liên kết "Điều khoản sử dụng" trỏ tới mục riêng trong trang chính sách cho tới khi có quyết định |
-| DQ-04 | AC-F05.3 (phản hồi giống nhau, không lộ email) mâu thuẫn AC-F05.5 (hướng dẫn riêng cho tài khoản chỉ Google hoặc chưa xác minh — lộ là email có tài khoản). Áp dụng cho cả phản hồi khi nhập email ở `web/account-deletion` | `auth-forgot-password`, `web/account-deletion` | Theo AC-F05.5 (nguồn chủ dự án); ghi sẵn biến thể nếu duyệt AC-F05.3 |
+| DQ-04 | AC-F05.3 (phản hồi giống nhau, không lộ email) mâu thuẫn AC-F05.5 (hướng dẫn riêng cho tài khoản chỉ Google hoặc chưa xác minh — lộ là email có tài khoản). Áp dụng cho cả phản hồi khi nhập email ở `web/account-deletion` | `auth-forgot-password`, `web/account-deletion` | **Đã đóng 26/10/2026:** bỏ AC-F05.3, theo AC-F05.5 (nguồn chủ dự án); form xoá qua web báo MSG-WEB-EMAIL-NOT-FOUND |
 | DQ-05 | Hồ sơ du lịch: tuổi nhập dạng gì, giới hạn nào, có ràng buộc với xác nhận 18+ không; phong cách chọn một hay nhiều; ngân sách thường dùng có ràng buộc gì; phương tiện yêu thích chọn một hay nhiều | `profile-travel` | Tuổi: số nguyên, để trống được; phong cách: chọn một; phương tiện: chọn nhiều; ngân sách: > 0 nếu nhập |
 | DQ-06 | Phương tiện mong muốn của chuyến đi chọn được bao nhiêu (một liên tỉnh + một nội thành? nhiều?) | `trip-form` | Chọn nhiều, chia 2 nhóm liên tỉnh / nội thành |
 | DQ-07 | Ràng buộc giờ đi / giờ về: chuyến 1 ngày có chặn giờ về trước giờ đi không; giờ ngoài 08:00–21:00 thì sao | `trip-form` | Chuyến 1 ngày: báo lỗi nếu giờ về không sau giờ đi (đề xuất) — chờ duyệt |
@@ -365,7 +365,7 @@ Quy tắc chữ: giữ nguyên từ; chỉ viết hoa chữ cái đầu khi nhã
 | DQ-18 | Tên ứng dụng hiển thị, tên nhà phát triển, email liên hệ trên trang web (Google Play yêu cầu trang xoá nêu tên ứng dụng/nhà phát triển) | `web/account-deletion`, `web/privacy-policy` | Placeholder `{TÊN ỨNG DỤNG}`, `{EMAIL LIÊN HỆ}` |
 | DQ-19 | Sau khi rời `plan-generating`, app biết kết quả bằng cách nào (hỏi trạng thái khi mở lại, hay đẩy)? GĐ1 không có thông báo đẩy trong phạm vi | `plan-generating`, `trip-list` | Trạng thái cập nhật khi người dùng mở/kéo làm mới danh sách hoặc chuyến đi (`_conventions.md` §6 chờ chốt) |
 
-Câu hỏi đã có mã ở PRD mà spec chạm: **OQ-12** (thứ tự khi thiếu dữ liệu) · **OQ-16** (giới hạn tải, số lần gửi lại) · **OQ-20** (thời hạn liên kết) · **OQ-22** (ngưỡng dừng chờ AI) · **OQ-27** (dữ liệu ở nhà cung cấp — màn xoá, chính sách) · **Q-19** (nội dung đồng ý, chính sách theo Luật 91/2025/QH15) · **AC-F03.2, AC-F05.3** (đề xuất bảo mật chờ xác nhận).
+Câu hỏi đã có mã ở PRD mà spec chạm: **OQ-12** (thứ tự khi thiếu dữ liệu) · **OQ-16** (giới hạn tải, số lần gửi lại) · **OQ-20** (thời hạn liên kết) · **OQ-22** (ngưỡng dừng chờ AI) · **OQ-27** (dữ liệu ở nhà cung cấp — màn xoá, chính sách) · **Q-19** (nội dung đồng ý, chính sách theo Luật 91/2025/QH15).
 
 ## 12. Mâu thuẫn nguồn phát hiện khi viết spec
 
@@ -379,6 +379,6 @@ Câu hỏi đã có mã ở PRD mà spec chạm: **OQ-12** (thứ tự khi thi�
 | M6 | `OPEN-QUESTIONS-TRACKER.md` OQ-21 "người dùng sửa sau" (chia ngày) ↔ PRD v1.2 đã bỏ vế "sửa được sau" khỏi AC-F10.7 | Không có giao diện sửa chia ngày | PRD mới hơn, AC là nguồn |
 | M7 | `OPEN-QUESTIONS-TRACKER.md` OQ-07 "hôm nay thì từ lúc tạo + di chuyển" ↔ AC-F14.7 / DECISIONS v1.4 "giờ tạo làm tròn lên mốc 30 phút" | Theo AC-F14.7 (chỉ ảnh hưởng hiển thị giờ) | DECISIONS thắng |
 | M8 | `03-ux-flows` cỡ chữ 200% ↔ MASTER v0.1 và NFR-AP-04 130% | 130% | Nháp không phải nguồn |
-| M9 | AC-F05.3 ↔ AC-F05.5 (cùng PRD) | DQ-04 | |
+| M9 | AC-F05.3 ↔ AC-F05.5 (cùng PRD) | DQ-04 | Đã đóng 26/10/2026 |
 | M10 | F-GD1-09, 36 "miễn điều kiện 1+2 của cổng" (PRD §7.10) ↔ `web/pages/README.md` liệt kê là trang design | Viết spec nhưng ghi rõ không chặn cổng | |
 | M11 | `03-ux-flows` S07 "không chặn dùng app cho tới khi PRD quyết" — đã quyết (OQ-09, AC-F02.6) | Theo AC-F02.6 | |

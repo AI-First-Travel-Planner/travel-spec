@@ -10,20 +10,20 @@ Tóm tắt từ ADR-E02; bản ghim chi tiết sẽ ở `.claude/rules/02-tech-s
 
 | Hạng mục | Mặc định theo ADR | Ghi chú |
 |---|---|---|
-| Kiến trúc | Modular monolith, một image, hai vai: `api` và `worker` | E02 §1 |
+| Kiến trúc | Modular monolith, một image, một tiến trình; job nền chạy bằng thread pool trong tiến trình | E02 §1, §3 (sửa 26/10/2026) |
 | Ngôn ngữ, framework | **Java 21 LTS + Spring Boot 3.5.x**, Gradle; ghim bản vá ở rule 02 khi scaffold | E02 §1 (sửa 25/10, còn `Proposed`) |
 | Validation | Bean Validation cho request; Jackson + record cho đầu ra AI, kiểm schema trước khi dùng `[ĐX]` | E02 §1 |
 | CSDL | PostgreSQL 16+ với PostGIS | E02 §2 (không đổi) |
 | ORM, migration | Spring Data JPA/Hibernate + Hibernate Spatial (JTS) cho kiểu không gian; Flyway forward-only `[ĐX]` `[docx]` | E02 §2 |
 | ID | UUIDv7; tiền VND số nguyên (`long`); thiếu dữ liệu = `NULL` + cờ trạng thái | `_conventions.md` §4 (không đổi) |
-| Hàng đợi job | Bảng job trong Postgres, worker nhận việc bằng `SELECT … FOR UPDATE SKIP LOCKED` ; JobRunr là phương án dự phòng | E02 §3; ít phụ thuộc nhất (hard rule #5); khớp bảng `plan_jobs` của `[docx]` |
+| Job nền | `ThreadPoolTaskExecutor` trong tiến trình + bảng `plan_jobs` trong Postgres (không broker, không Redis); khởi động lại ⇒ job `running` thành `failed`. Tách `worker` + `SKIP LOCKED` hoặc JobRunr chỉ khi chạy ≥2 instance | E02 §3 (sửa 26/10/2026); ít phụ thuộc nhất (hard rule #5); khớp doc v1.1 mục 5.6 `[docx]` |
 | API | REST + JSON, `/api/{surface}/v1/{domain}/{resource}`, `/internal/**`, `/healthz` | E02 §5, `_conventions.md` §2–3 |
 | Danh tính | Firebase Authentication làm kho danh tính; backend là cổng duy nhất (Firebase Admin SDK for Java) | E06 ⏳ chờ spike; kiểm SDK Java hỗ trợ đủ 6 điểm của spike |
 | AI | Qua adapter `PlannerModel`; **nhà cung cấp chưa chọn** (chờ spike chọn nhà cung cấp) | E03 |
-| Bản đồ, tuyến | Google Routes API gọi từ backend; app dùng `google_maps_flutter` | E05 |
+| Bản đồ, tuyến | Mapbox: Directions, Matrix, Geocoding gọi từ backend; app dùng `mapbox_maps_flutter` `[docx]` | E05 (sửa 26/10/2026) |
 | Email | Adapter `Mailer`; dịch vụ chưa chọn | E06 §2 |
-| Hạ tầng | Google Cloud, `asia-southeast1`: Cloud Run, Cloud SQL (PostGIS), Secret Manager, Artifact Registry | E02 §4 ⏳ điều kiện pháp lý (Q-19, OQ mới) |
-| CI/CD | GitHub Actions → Cloud Run; Workload Identity Federation | E10 |
+| Hạ tầng | Một VPS + Docker Compose (reverse proxy HTTPS, `api`, Postgres + PostGIS, sao lưu `pg_dump`); chuyển sang Google Cloud (Cloud Run + Cloud SQL) sau bằng ADR mới | E02 §4 (Sang chốt 26/10/2026); nhà cung cấp VPS ⏳; vị trí tự do chọn |
+| CI/CD | GitHub Actions → build image → deploy lên VPS (SSH + `docker compose pull/up`) | E10 §3 (sửa 26/10/2026) |
 | API docs | springdoc OpenAPI `[docx]`; contract trong `afp-ecosystem/api-contracts/` vẫn là nguồn chính | |
 | Test | JUnit + Spring Boot Test; integration với Postgres+PostGIS qua Testcontainers `[docx]`; eval tất định | E10 §3, rule 07 |
 
@@ -50,12 +50,12 @@ flowchart LR
   subgraph Backend[afp-backend: một image]
     API[api] --> account & trip & planner & itinerary & web
     planner --> place & routing & costing
-    Worker[worker] --> planner
-    API -. job .-> Q[(bảng job Postgres)]
-    Q --> Worker
+    API -. giao job .-> Exec[thread pool nền] --> planner
+    API -. ghi trạng thái .-> Q[(bảng plan_jobs Postgres)]
+    Exec -. cập nhật .-> Q
   end
   account & planner & place & routing & web --> INT[integrations: interface + thật/mock]
-  INT --> Firebase[Firebase Auth] & AI[Nhà cung cấp AI] & GRoutes[Google Routes] & Mail[Dịch vụ email]
+  INT --> Firebase[Firebase Auth] & AI[Nhà cung cấp AI] & MBX[Mapbox] & Mail[Dịch vụ email]
   Backend --> PG[(PostgreSQL + PostGIS)]
 ```
 
@@ -70,7 +70,7 @@ sequenceDiagram
   participant A as App
   participant API as api
   participant Q as bảng job
-  participant W as worker
+  participant W as job nền (thread pool)
   participant P as place/routing
   participant M as PlannerModel (AI)
   A->>API: POST tạo lịch trình + Idempotency-Key
@@ -80,12 +80,12 @@ sequenceDiagram
   loop mỗi 2 giây
     A->>API: GET trạng thái job
   end
-  Q->>W: nhận job
+  API->>W: giao job cho thread pool
   W->>P: lấy ứng viên (PostGIS, chỉ địa điểm có toạ độ)
   W->>M: ID + thuộc tính tối thiểu → structured output
   M-->>W: ngày → buổi → danh sách ID
   W->>W: kiểm schema; loại ID ngoài danh sách
-  W->>P: thời gian chặng (Routes, cache)
+  W->>P: thời gian chặng (Mapbox, cache)
   W->>W: bộ xếp giờ tất định → bộ kiểm → [sửa 1 lần nếu vi phạm]
   W->>W: chi phí → xếp hạng → tối đa 3 phương án
   W->>API: lưu phương án chờ chọn + generation_run
@@ -98,7 +98,7 @@ sequenceDiagram
 - Thời gian chờ **đề xuất, chưa chốt (OQ-22)**: 25 giây mỗi lần gọi AI, thử lại 1 lần, 55 giây cho cả job.
 - Không có phương án hợp lệ: trả đúng 1 phương án thay thế (ít vi phạm giờ mở cửa nhất, rồi ít trùng giờ nhất) kèm danh sách vi phạm (F-GD1-17, `AT-RISK`).
 - Lỗi AI: báo lỗi, giữ lịch trình đã lưu; **không** có đường lui bằng heuristic không-AI ở GĐ1 (E03).
-- Trạng thái job `[docx]` `[ĐX]`: `queued`, `running`, `completed`, `partial` (ít hơn 3 phương án hoặc dùng thay thế), `failed`. Khi backend khởi động lại, job đang chạy phải được nhận lại hoặc đánh dấu lỗi. Hành vi cụ thể chốt trong `itinerary-api.md`.
+- Trạng thái job `[docx]` `[ĐX]`: `queued`, `running`, `completed`, `partial` (ít hơn 3 phương án hoặc dùng thay thế), `failed`. Khi backend khởi động lại, job đang chạy được đánh dấu `failed` và client được tạo lại (doc v1.1 mục 5.6; E02 §3). Hành vi cụ thể chốt trong `itinerary-api.md`.
 - Chỉ phương án người dùng chọn mới thành lịch trình (BRULE-ATP-18).
 
 ## 4. Data model ⏳
@@ -126,7 +126,7 @@ Chọn bằng biến môi trường theo từng dịch vụ. dev và CI: tất c
 |---|---|---|---|---|
 | AI sinh phương án | `PlannerModel` | ⏳ chọn sau spike | Đọc kịch bản từ `evals/fixtures/`; magic value: sai schema, hết thời gian, không có phương án hợp lệ — ⏳ đối chiếu `itinerary-api.md` §5 | `INTEGRATION_AI=real` |
 | Dữ liệu địa điểm | `PlaceSource` | ⏳ spike điều khoản (E04) | ⏳ đối chiếu `place-api.md` §5 | `INTEGRATION_PLACES=real` |
-| Tuyến đường | `RouteProvider` | Google Routes API | Cặp địa điểm đặc biệt ⇒ không có tuyến — ⏳ đối chiếu `route-api.md` §5 | `INTEGRATION_ROUTES=real` |
+| Tuyến đường | `RouteProvider` | Mapbox Directions/Matrix | Cặp địa điểm đặc biệt ⇒ không có tuyến — ⏳ đối chiếu `route-api.md` §5 | `INTEGRATION_ROUTES=real` |
 | Email | `Mailer` | ⏳ dịch vụ chưa chọn (hạn trước khi dựng khung gửi thư) | Email có hậu tố đặc biệt ⇒ gửi lỗi — ⏳ đối chiếu `account-api.md` §5 | `INTEGRATION_MAIL=real` |
 | Danh tính | `IdentityProvider` | Firebase Admin SDK | Token `mock:user-a`, `mock:user-b`, `mock:google-new`, `mock:expired`… (PRD hệ, INT-05) | `INTEGRATION_IDENTITY=real` |
 
@@ -160,18 +160,19 @@ Theo E10 §1 (E10 vẫn `Proposed`).
 | Môi trường | Backend | Dịch vụ ngoài | Dữ liệu |
 |---|---|---|---|
 | dev | Máy dev: Docker Compose (Postgres + PostGIS) + Firebase Auth Emulator | `mock` | Giả + dữ liệu địa điểm mẫu |
-| staging | Cloud Run + Cloud SQL, dự án Google Cloud riêng | `real` (khoá staging) | 6 điểm đến, tài khoản thử, đo p95 (OQ-15) |
-| prod | Cloud Run + Cloud SQL, dự án riêng | `real`, không `mock` | Người dùng thật, không sao ra môi trường khác |
+| staging | VPS + Docker Compose, tách khỏi prod (Compose project/máy riêng) | `real` (khoá staging) | 6 điểm đến, tài khoản thử, đo p95 (OQ-15) |
+| prod | VPS + Docker Compose | `real`, không `mock` | Người dùng thật, không sao ra môi trường khác |
 
-- `api` tự co giãn; `worker` luôn có ≥1 instance và CPU luôn cấp (E02 §4). `[ĐX]` Với JVM, `api` nên đặt ≥1 instance tối thiểu để tránh cold start chậm; đo ở spike nhóm Nền và ghi cấu hình bộ nhớ vào ADR.
+- Compose chỉ có service `api` (đã gồm job nền) cạnh Postgres và reverse proxy (E02 §4). Một VPS là một điểm lỗi: mục tiêu 99,5%/tháng (NFR-ATP-12) cần xem lại trước khi công khai; Compose đặt `restart: unless-stopped` và có health check.
+- `[ĐX]` Giữ app sẵn sàng chuyển sang Google Cloud: cấu hình qua biến môi trường, không ghi file ra đĩa local, có `/healthz`, base URL theo môi trường.
 - Pipeline: PR → lint, kiểm kiểu, unit, integration, eval tất định, build image; merge `main` → migration staging → deploy staging; tag `be-vX.Y.Z` → duyệt tay → migration prod → deploy prod (E10 §3).
-- Sao lưu: Cloud SQL hằng ngày, giữ 7 bản + khôi phục theo thời điểm 7 ngày (**đề xuất**, chốt cùng RPO/RTO ở OQ-16). Khi khôi phục phải chạy lại danh sách xoá từ `deletion_log`.
-- Vùng dữ liệu: Singapore. ⏳ Phụ thuộc kết luận về lưu dữ liệu trong nước (Q-19 và OQ mới ở E02); nếu bắt buộc, chuyển đám mây đặt trong nước bằng ADR mới, mã nguồn không đổi vì chạy container.
+- Sao lưu: `pg_dump` hằng ngày, giữ 7 bản, lưu bản sao ngoài VPS; chưa có khôi phục theo thời điểm (**đề xuất**, chốt cùng RPO/RTO ở OQ-16). Khi khôi phục phải chạy lại danh sách xoá từ `deletion_log`.
+- Vùng dữ liệu: theo nơi đặt VPS, chọn tự do (Sang chốt 26/10/2026), ưu tiên độ trễ thấp tới người dùng Việt Nam. Q-19 vẫn theo dõi nhưng không chặn. Chuyển sang Google Cloud sau sẽ đặt dữ liệu ở Singapore, mã nguồn không đổi vì chạy container.
 - Nơi đặt trang web xoá tài khoản và chính sách: dịch vụ `api` (surface `web`); tên miền chính thức ⏳ OQ mới (E06).
 
 ## 9. Câu hỏi mở chặn bản nháp này
 
-1. **Stack Java** (E02): đã chốt hướng ở ADR-E02 sửa 25/10 — Java 21, Spring Boot 3.5.x, Gradle, Flyway, bảng job `SKIP LOCKED` (JobRunr dự phòng). Còn lại: ADR-E02 `Accepted`, rồi điền rule 02 (ghim phiên bản, thư viện theo Decision 8), rule 03 (cây package Java), rule 05 (lệnh `./gradlew`, Flyway, eval).
+1. **Stack Java** (E02): đã chốt hướng ở ADR-E02 sửa 25/10 — Java 21, Spring Boot 3.5.x, Gradle, Flyway, job nền bằng thread pool + bảng `plan_jobs` (sửa 26/10/2026; tách worker/JobRunr khi cần ≥2 instance). Còn lại: ADR-E02 `Accepted`, rồi điền rule 02 (ghim phiên bản, thư viện theo Decision 8), rule 03 (cây package Java), rule 05 (lệnh `./gradlew`, Flyway, eval).
 2. **Nhà cung cấp AI** (E03, OQ-01 đề nghị dời hạn sang sau spike): quyết sau spike chọn nhà cung cấp.
 3. **Lưu dữ liệu trong nước** (E02, Q-19): ảnh hưởng hạ tầng, nhà cung cấp AI và email.
 4. **OQ-22** (timeout AI, số lần thử lại), **OQ-15** (cách đo p95), **OQ-16** (RPO/RTO, ngưỡng tải), **OQ-27** (thời gian nhà cung cấp lưu dữ liệu).
