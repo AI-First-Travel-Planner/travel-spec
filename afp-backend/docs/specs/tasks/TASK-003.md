@@ -106,10 +106,10 @@ Response `201` (tạo mới) hoặc `200` (đã có) — `Account`.
 | `scope` | `varchar(160)` | NOT NULL — `sub:<firebase_uid>` (task này) hoặc `ip:<địa chỉ>` (endpoint không đăng nhập, sau này) |
 | `method`, `path` | `varchar(8)`, `varchar(255)` | NOT NULL |
 | `idem_key` | `varchar(64)` | NOT NULL |
-| `request_hash` | `char(64)` | NOT NULL — SHA-256 của body chuẩn hoá |
+| `request_hash` | `varchar(64)` | NOT NULL — SHA-256 (hex) của body chuẩn hoá |
 | `state` | `varchar(16)` | NOT NULL, CHECK ∈ `in_progress`, `completed` |
-| `response_status` | `smallint` | NULL khi `in_progress` |
-| `response_body` | `jsonb` | NULL khi `in_progress` |
+| `response_status` | `integer` | NULL khi `in_progress` |
+| `response_body` | `text` | NULL khi `in_progress` — lưu nguyên văn JSON để phát lại đúng từng byte |
 | `created_at`, `expires_at` | `timestamptz` | NOT NULL; `expires_at = created_at + 24h` |
 
 UNIQUE (`scope`, `method`, `path`, `idem_key`); index `expires_at`.
@@ -190,45 +190,57 @@ Integration test dùng Testcontainers ảnh `postgis/postgis:16-3.4` (khai `asCo
 ## 12. Files to Create/Modify
 - `src/main/resources/db/migration/V2__account_consent.sql` — tạo mới
 - `src/main/resources/db/migration/V3__idempotency_key.sql` — tạo mới
-- `src/main/resources/application.yaml` — sửa (`app.legal.*`, `app.idempotency.ttl`)
-- `src/main/resources/application-dev.yaml` — tạo mới (`app.legal.terms-version: mock-1`, URL mẫu)
-- `src/test/resources/application-test.yaml` — tạo mới
+- `src/main/resources/application.yaml` — sửa (`app.legal.*` có mặc định dev `mock-1`, `app.idempotency.ttl`, `app.idempotency.cleanup-cron`)
 - `.env.example` — sửa (`APP_LEGAL_TERMS_VERSION`, `APP_LEGAL_TERMS_URL`, `APP_LEGAL_PRIVACY_URL`)
+- `docs/progress/journal/2026-10-31-task-003-account-core.md` — tạo mới
+- `src/main/java/com/aitravelplanner/common/api/ErrorCode.java` — sửa (thêm `ACCOUNT_CONSENT_REQUIRED`, `ACCOUNT_TERMS_VERSION_OUTDATED` — §4.2)
+- `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — sửa (thêm `ACCOUNT_ME`)
+- `src/main/java/com/aitravelplanner/integrations/identity/SignInMethod.java` — sửa (thêm `fromValue`)
 - `src/main/java/com/aitravelplanner/common/id/UuidV7.java` — tạo mới
 - `src/main/java/com/aitravelplanner/common/idempotency/Idempotent.java` — tạo mới
 - `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyRecord.java` — tạo mới
 - `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyRepository.java` — tạo mới
 - `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyService.java` — tạo mới
 - `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyInterceptor.java` — tạo mới
+- `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyFilter.java` — tạo mới (giữ body request để băm, body response để lưu/phát lại)
+- `src/main/java/com/aitravelplanner/common/idempotency/CachedBodyHttpServletRequest.java` — tạo mới
+- `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyWebConfig.java` — tạo mới
 - `src/main/java/com/aitravelplanner/common/idempotency/IdempotencyCleanupJob.java` — tạo mới
-- `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — sửa (thêm đường dẫn account)
 - `src/main/java/com/aitravelplanner/account/api/AccountController.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/api/LegalController.java` — tạo mới
-- `src/main/java/com/aitravelplanner/account/api/dto/AccountResponse.java` — tạo mới
-- `src/main/java/com/aitravelplanner/account/api/dto/CreateAccountRequest.java` — tạo mới
-- `src/main/java/com/aitravelplanner/account/api/dto/LegalResponse.java` — tạo mới
+- `src/main/java/com/aitravelplanner/account/api/AllowUnregistered.java` — tạo mới (miễn guard `ACCOUNT_NOT_REGISTERED`, dùng cho `POST /me`)
 - `src/main/java/com/aitravelplanner/account/api/CurrentAccount.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/api/CurrentAccountArgumentResolver.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/api/RegisteredAccountInterceptor.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/api/AccountWebConfig.java` — tạo mới
+- `src/main/java/com/aitravelplanner/account/api/dto/AccountResponse.java` — tạo mới
+- `src/main/java/com/aitravelplanner/account/api/dto/CreateAccountRequest.java` — tạo mới
+- `src/main/java/com/aitravelplanner/account/api/dto/LegalResponse.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/application/AccountService.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/application/LegalProperties.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/application/AccountCreatedEvent.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/domain/AccountRef.java` — tạo mới
+- `src/main/java/com/aitravelplanner/account/domain/AccountSnapshot.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/domain/EmailVerification.java` — tạo mới (dùng lại `integrations.identity.SignInMethod` của TASK-002)
 - `src/main/java/com/aitravelplanner/account/persistence/AccountEntity.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/persistence/ConsentEntity.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/persistence/AccountRepository.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/persistence/ConsentRepository.java` — tạo mới
 - `src/main/java/com/aitravelplanner/account/persistence/MockAccountSeeder.java` — tạo mới
+- `src/test/java/com/aitravelplanner/support/WebLayerTest.java` — sửa (dùng Postgres/PostGIS Testcontainers thay vì loại CSDL)
+- `src/test/java/com/aitravelplanner/support/WhoAmITestController.java` — sửa (thêm `@AllowUnregistered`, giữ test TASK-002 độc lập với bảng account)
+- `src/test/java/com/aitravelplanner/common/security/PublicPathsTest.java` — sửa (`getLegal_isPublic` kiểm "không 401" đúng như TASK-002 §10)
 - `src/test/java/com/aitravelplanner/support/PostgisContainerConfig.java` — tạo mới
+- `src/test/java/com/aitravelplanner/support/TestData.java` — tạo mới
 - `src/test/java/com/aitravelplanner/support/CurrentAccountTestController.java` — tạo mới
+- `src/test/java/com/aitravelplanner/support/IdempotencyTestController.java` — tạo mới
+- `src/test/java/com/aitravelplanner/account/api/AccountApiTestSupport.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/api/LegalControllerIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/api/CreateAccountIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/api/CreateAccountIdempotencyIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/api/CreateAccountConcurrencyIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/api/RegisteredAccountInterceptorIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/api/MeSyncIT.java` — tạo mới
-- `src/test/java/com/aitravelplanner/account/api/NoPiiInLogsIT.java` — tạo mới
-- `src/test/java/com/aitravelplanner/common/idempotency/IdempotencyServiceTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/account/application/InitialVerificationTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/common/idempotency/IdempotencyIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/common/id/UuidV7Test.java` — tạo mới
