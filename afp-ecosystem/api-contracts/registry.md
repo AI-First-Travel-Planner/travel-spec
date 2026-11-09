@@ -18,10 +18,10 @@
 | DELETE | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Luồng AI; ⏳ xác thực lại CQ-AC-04 |
 | POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; Nền; email không có tài khoản ⇒ `404` (v0.2) |
 | POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
-| GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
-| POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key` |
+| GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
+| POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key` |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
-| GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
+| GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
 | PATCH | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-27, 33, 13, 28 | Sửa chuyến đi · Nhắc số người | `version` chống ghi đè |
 | DELETE | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-27 | Danh sách / chi tiết chuyến đi | |
 | GET | `/api/app/v1/place/destinations/{destinationId}/places` | `place-api.md` v0.1 | scaffold | 1 | F-GD1-28 | Thêm hoạt động | Phân trang |
