@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Nền · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: TASK-003 (blocks) — cần bảng `account`, guard `ACCOUNT_NOT_REGISTERED`, `@CurrentAccount`, `@Idempotent` · TASK-004 (blocks) — dùng lại enum `Interest`, `TransportMode` ở `common.domain`
-**Parallel**: no — sửa `ErrorCode`, `ApiPaths`, `TestData` chung với TASK-002/003/004 (task-collision.sh, xem §11)
+**Parallel**: no — đụng `ErrorCode.java`, `ApiPaths.java` với TASK-002/003/004 và `TestData.java` với TASK-003/004 (đã kiểm bằng task-collision.sh, xem §11)
 
 ## 1. Mục đích & Phạm vi
 Người dùng đã đăng ký lấy được danh mục 6 điểm đến, tạo chuyến đi (thông tin bắt buộc + tuỳ chọn) và mở lại chuyến đi vừa tạo trên mọi thiết bị. Đây là đầu vào cho mọi việc của nhóm Luồng AI (FL-07 cần một `Trip` đã lưu). Không phụ thuộc ADR-E03/E04/E06.
@@ -28,7 +28,7 @@ Người dùng đã đăng ký lấy được danh mục 6 điểm đến, tạo
 | PRD hệ | FR-BE-14 (AC-BE-14.1 → 14.4) · FR-BE-15 (AC-BE-15.1 → 15.7) · FR-BE-16 (AC-BE-16.1 → 16.5) · FR-BE-17 (AC-BE-17.3, 17.4 phần `planning = null`) · R-03, R-04, R-05 · R-BE-06 | AC-BE-17.1, 17.2, 17.5 (danh sách) để task danh sách |
 | NFR | NFR-ATP-10 · NFR-GD1-03, 06 | |
 | ADR | ADR-E02 (Accepted) | Không phụ thuộc E03/E04/E06 |
-| Architecture | §Dữ liệu dòng "Chuyến đi": `trip`, `trip_destination`, `destination` | Module `trip` (rule 03) |
+| Architecture | §4 Data model, dòng "Chuyến đi": `trip`, `trip_destination` (có thứ tự), `destination` (6 bản ghi) · §2 Module | Module `trip` (rule 03) |
 | Contract | `trip-api.md` v0.1 §2.1, §2.2, §2.4, §3.1, §3.2, §3.4, §4, §5 · `account-api.md` v0.2 §3.3, §3.4, §4.1 | |
 | Design (consumer) | `afp-design/app/pages/trip-form.md`, `trip-detail.md` | Consumer: afp-app |
 | TEST_PLAN | SP-01 (bước "tạo chuyến đi") · (c) "A không đọc được dữ liệu của B" | |
@@ -109,7 +109,7 @@ Hành vi thật đáp ứng: 6 bản ghi §2.1 · `POST` hợp lệ ⇒ `201`, `
 
 **Diff với schema thật:** V1–V4 chưa có bảng nào của `trip` ⇒ cả 3 bảng là mới. Không sửa bảng cũ.
 
-`V5__trip.sql` (forward-only, `.\gradlew.bat flywayMigrate` / tự chạy khi khởi động theo `05-commands.md`):
+`V5__trip.sql` (forward-only; tự áp khi `bootRun` và khi test — `spring.flyway.enabled: true`, theo `05-commands.md`; chưa có lệnh xem trạng thái migration):
 
 `destination`
 | Cột | Kiểu | Ràng buộc |
@@ -238,6 +238,7 @@ Thêm 16 mã `TRIP_*` vào `ErrorCode` **đúng nguyên văn** `trip-api.md` §4
 - **`interests` trùng** — contract ghi "không trùng" nhưng không có mã ⇒ bỏ phần trùng (cùng cách TASK-004). ⏳ gộp vào đề xuất bump contract đã nêu ở TASK-004.
 - **`limit`/`offset` ngoài khoảng** — `trip-api.md` §2.1 nêu khoảng nhưng không nêu mã. Dùng mã chung `COMMON_VALIDATION_FAILED` (`account-api.md` §4.1) — không tạo mã mới. ⏳ ghi vào `_conventions.md` ở bump kế để mọi endpoint phân trang cùng cách.
 - **`tripId` không phải UUID ⇒ 404** — contract chỉ liệt kê `404 TRIP_NOT_FOUND` cho §2.4; chọn 404 thay vì `400` của handler chung để App chỉ có một nhánh "không tìm thấy".
+- **FR-BE-14 "phụ thuộc FR-BE-44"** — FR-BE-44 là kho dữ liệu *địa điểm* (module `place`, lệnh `validate`/`load`). Danh mục 6 điểm đến chỉ là 6 dòng cố định của module `trip` (architecture §4) ⇒ seed trong `V5__trip.sql`, không chờ FR-BE-44 / B-03.
 - **Mock §5 `…0000000b0001`** (chuyến đã có lịch trình, dùng chung mock `itinerary-api.md`) — chưa seed vì cần module `itinerary`; seed ở task dựng `itinerary`.
 - **`hasItinerary`/`planning`/`itineraryMismatch`** — giá trị cố định (§5.2) đúng với chuyến đi mới tạo. Task `itinerary`/`planner` sẽ thay bằng dữ liệu thật qua service của module đó (rule 03 luật 4), không đọc thẳng bảng.
 - **Gap design ↔ contract (không chặn task này):** `trip-detail.md` hiện "Số phương án chờ chọn 1–3", contract §3.4 `PlanningSummary` chỉ có `optionsPending: boolean`. Task này luôn trả `planning = null` nên chưa chạm; ⏳ nêu khi viết task `planner`, hoặc App gọi `GET /planner/plan-jobs/{jobId}/options` để đếm — không tự thêm field (rule 09).
