@@ -20,10 +20,10 @@
 | POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key` |
-| GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
+| GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
 | GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
 | PATCH | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-27, 33, 13, 28 | Sửa chuyến đi · Nhắc số người | `version` chống ghi đè |
-| DELETE | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | scaffold | 1 | F-GD1-27 | Danh sách / chi tiết chuyến đi | |
+| DELETE | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27 | Danh sách / chi tiết chuyến đi | |
 | GET | `/api/app/v1/place/destinations/{destinationId}/places` | `place-api.md` v0.1 | scaffold | 1 | F-GD1-28 | Thêm hoạt động | Phân trang |
 | POST | `/api/app/v1/planner/trips/{tripId}/plan-jobs` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-14, 30 | Chi tiết chuyến đi → Chờ tạo lịch trình | `202` + job; gọi AI; 1 job đang chạy / chuyến |
 | GET | `/api/app/v1/planner/plan-jobs/{jobId}` | `itinerary-api.md` v0.1 | scaffold | 1 | F-GD1-14 | Chờ tạo lịch trình | Hỏi trạng thái ⏳ 2 giây; ngưỡng OQ-22 |
