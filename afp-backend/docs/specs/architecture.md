@@ -103,7 +103,7 @@ sequenceDiagram
 
 ## 4. Data model ⏳
 
-Danh sách thực thể mức khái niệm, **chốt khi viết task**. Mọi bảng dữ liệu người dùng có khoá ngoại về `account.id` với `ON DELETE CASCADE` (E02 §6).
+Danh sách thực thể mức khái niệm, **chốt khi viết task**. Bản đồ bảng chi tiết, quy ước DB-01 → DB-18 và phân giai đoạn: [`data-model.md`](./data-model.md). Mọi bảng dữ liệu người dùng có khoá ngoại về `account.id` với `ON DELETE CASCADE` (E02 §6).
 
 | Nhóm | Thực thể | Ghi chú |
 |---|---|---|
