@@ -7,10 +7,10 @@
 | **Ngày lập** | 17/11/2026 |
 | **Người lập** (BA/PM) | Sang (kiêm PM — P5 chưa có tên, ROLES-AND-AGENTS §55) |
 | **Người yêu cầu** | Chủ dự án (Sang) |
-| **Sức ép thời gian** (deadline thật, vì sao) | Nếu vẫn phát hành (phương án C), điều kiện ngoài của Google (12 người thử × 14 ngày) phải mở chậm nhất 26/11/2026 để kịp nộp xin production ở cổng M3 (10/12/2026). Vì vậy Q1 phải chốt **trước 26/11/2026**; quá hạn thì C tự hết đường |
+| **Sức ép thời gian** (deadline thật, vì sao) | Nếu vẫn phát hành (phương án C), điều kiện ngoài của Google (12 người thử × 14 ngày) phải mở chậm nhất 26/11/2026 để kịp nộp xin production ở cổng M3 (10/12/2026). Q1 đã đóng 17/11/2026 (không cần phát hành thật), nên hạn này không còn ràng buộc |
 | **Nấc vào** (`WORKFLOW.md` §8) | L1 — bỏ một feature khỏi cột mốc và đổi tiêu chí cổng M3; chạy lại toàn chuỗi phía dưới |
 | **Hệ bị chạm** | app · backend · design |
-| **Contract đổi?** | Chưa rõ — phụ thuộc Q2 (`web-account-deletion.md`, đang `signed` v0.2) |
+| **Contract đổi?** | Có — `web-account-deletion.md` (đang `signed` v0.2) Withdrawn theo Q2; `registry.md` bỏ 2 dòng |
 | **Feature / mã BRD liên quan** | FL-34 · FL-03 · FL-07 · FL-31 · FL-32 · SOW-50 · BG-01, BG-06 · TR-ATP-01, 04, 05 · FR-ATP-29, 110 · NFR-ATP-12 · OBJ-ATP-30 · RISK-ATP-08 · Q-16, Q-19, Q-26 · F-GD1-36, 37, 40 |
 
 ## 1. Cần gì
@@ -45,26 +45,26 @@ Cụ thể:
 | **TL thẩm định** | ⏳ App TL (Nhi) — phát hành, khoá ký, SHA-1, quyền vị trí · Backend TL (Bình) — trang web xoá tài khoản, URL chính sách |
 | **Người đối trọng** | ⚖️ kiêm vai (Sang yêu cầu và quyết, P5 chưa có tên) · agent `Senior Project Manager` phản biện ở PR travel-spec#22 · Thanh Bình đối trọng phần cổng |
 | **Ảnh hưởng cổng M1/M2/M3** | M1, M2: kế hoạch thử bằng APK không đổi. M3: bỏ tiêu chí nộp xin production; tổng tính năng 37 → 36 (25 · 6 · 6 → 25 · 6 · 5); "6/6 tính năng GĐ3" → 5/5 |
-| **Ảnh hưởng contract / cascade** | `web-account-deletion.md` (signed v0.2): giữ hoặc Withdrawn theo Q2. Withdrawn ⇒ bump + changelog + `CASC-E`, sửa `registry.md` và `data-model.md` (bảng `deletion_request`). Phần "dữ liệu gửi đi" trong `itinerary-api.md` §3.11, §8 và `_conventions.md` **giữ nội dung**, đổi nhãn "khai Data safety" thành "khai trong chính sách quyền riêng tư" |
+| **Ảnh hưởng contract / cascade** | `web-account-deletion.md` (signed v0.2): Withdrawn theo Q2 ⇒ bump + changelog + `CASC-E`, sửa `registry.md` và `data-model.md` (bảng `deletion_request`). Phần "dữ liệu gửi đi" trong `itinerary-api.md` §3.11, §8 và `_conventions.md` **giữ nội dung**, đổi nhãn "khai Data safety" thành "khai trong chính sách quyền riêng tư" |
 | **Ảnh hưởng Google Play** (Data safety, quyền mới, chính sách) | Không còn áp dụng; TR-ATP-05 Withdrawn. **Đăng nhập Google:** SHA-1 đang đăng ký là của khoá ký Play và khoá upload (ADR-E06 dòng 95, ADR-E10 dòng 74). Bỏ Play mà không đăng ký SHA-1/SHA-256 của khoá ký APK bàn giao vào Firebase/OAuth client prod thì đăng nhập Google hỏng trên APK bàn giao (Q6) |
 
 ### 3.1 Câu hỏi cần chốt
 
 | ID | Câu hỏi | Đề xuất | Người quyết | Hạn |
 |---|---|---|---|---|
-| Q1 | Giảng viên hướng dẫn / tiêu chí chấm có đòi "phát hành thật" (công khai trên cửa hàng) không? | Hỏi ngay. **Có ⇒ chỉ phương án C đáp ứng** (B không công khai ứng dụng) | Sang | **≤ 26/11/2026** |
-| Q2 | Trang web xoá tài khoản (FR-ATP-110, BG-06, SOW-03, BRULE-ATP-49, F-GD1-09) có giữ không? Nó tồn tại vì chính sách Play | Giữ xoá trong ứng dụng (FR-ATP-09). Trang web: Withdrawn nếu chưa làm; nếu đã làm thì giữ, không mở rộng | Sang + Backend TL | Trước PR `(ba)` |
-| Q3 | ADR-E05 "GĐ1 không xin quyền vị trí" có giữ không? | **Đóng: giữ.** Ràng buộc dựa trên NFR-ATP-02 (GĐ1 không dùng vị trí); Play chỉ nằm ở phần hệ quả "Tốt" của ADR-E05. Chỉ sửa câu hệ quả | App TL | — |
-| Q4 | OBJ-ATP-30 / NFR-ATP-12 (99,5% mỗi tháng) đo từ lúc nào? | Đo trong thời gian chạy bản bàn giao trên prod, hoặc chuyển thành mục tiêu tham khảo, không phải tiêu chí cổng | Sang | Trước PR `(ba)` |
-| Q5 | Chính sách quyền riêng tư (TR-ATP-04, FL-31) có giữ không? | **Giữ**: app có tài khoản và dữ liệu cá nhân (Luật 91/2025/QH15). Bỏ ý "gắn vào trang Google Play" | Sang | Trước PR `(ba)` |
-| Q6 | APK bàn giao là bản nào, ký khoá nào? | Bản `prod` (`flutter build apk --flavor prod --release`), ký khoá release prod riêng, trỏ backend prod; đăng ký SHA-1/SHA-256 của khoá này vào Firebase + OAuth client Android prod; smoke test đăng nhập Google trên chính APK bàn giao | App TL | Trước PR `(ecosystem)` sửa ADR-E10 |
-| Q7 | Q-19 (nghị định hướng dẫn Luật 91/2025) đang hẹn chốt "trước khi nộp xin production" — mốc mới là gì? | Trước khi viết PRD GĐ3 | Sang | Trước PR `(ba)` |
+| Q1 | Giảng viên hướng dẫn / tiêu chí chấm có đòi "phát hành thật" (công khai trên cửa hàng) không? | **Đóng 17/11/2026: không.** Giảng viên không yêu cầu phát hành thật ⇒ giữ phương án A, phương án C không còn cần | Sang | ✅ |
+| Q2 | Trang web xoá tài khoản (FR-ATP-110, BG-06, SOW-03, BRULE-ATP-49, F-GD1-09) có giữ không? Nó tồn tại vì chính sách Play | **Đóng 17/11/2026:** trang web chưa làm ⇒ **bỏ** (FR-ATP-110 Withdrawn, BG-06 bỏ phần trang web, `web-account-deletion.md` Withdrawn + bump + `CASC-E`, sửa `registry.md` và bảng `deletion_request` trong `data-model.md`). **Giữ** xoá trong ứng dụng (FR-ATP-09) | Sang | ✅ |
+| Q3 | ADR-E05 "GĐ1 không xin quyền vị trí" có giữ không? | **Đóng 17/11/2026: giữ** (Sang đồng ý). Ràng buộc dựa trên NFR-ATP-02 (GĐ1 không dùng vị trí); Play chỉ nằm ở phần hệ quả "Tốt" của ADR-E05. Chỉ sửa câu hệ quả | Sang | ✅ |
+| Q4 | OBJ-ATP-30 / NFR-ATP-12 (99,5% mỗi tháng) đo từ lúc nào? | **Đóng 17/11/2026:** giữ 99,5% là **mục tiêu tham khảo khi vận hành production**, không phải tiêu chí cổng. Nghiệm thu dựa trên kiểm thử chức năng, hiệu năng và độ ổn định trong thời gian kiểm thử được xác định | Sang | ✅ |
+| Q5 | Chính sách quyền riêng tư (TR-ATP-04, FL-31) có giữ không? | **Đóng 17/11/2026: giữ**: app có tài khoản và dữ liệu cá nhân (Luật 91/2025/QH15). Bỏ ý "gắn vào trang Google Play" | Sang | ✅ |
+| Q6 | APK bàn giao là bản nào, ký khoá nào? | **Đóng 17/11/2026 (đồng ý):** bản `prod` (`flutter build apk --flavor prod --release`), ký khoá release prod riêng, trỏ backend prod; đăng ký SHA-1/SHA-256 của khoá này vào Firebase + OAuth client Android prod; smoke test đăng nhập Google trên chính APK bàn giao | Sang | ✅ |
+| Q7 | Q-19 (nghị định hướng dẫn Luật 91/2025) đang hẹn chốt "trước khi nộp xin production" — mốc mới là gì? | **Đóng 17/11/2026 (đồng ý):** trước khi viết PRD GĐ3 | Sang | ✅ |
 
 ## 4. Phương án
 
 | | Nội dung | Lịch | Công | Rủi ro |
 |---|---|---|---|---|
-| **A** | Bỏ hẳn cửa hàng. Người thử nhận APK `staging` qua Firebase App Distribution (đã có trong ADR-E10 §7). Bàn giao: APK `prod` ký khoá release riêng (Q6) + video demo; người chấm nhận qua App Distribution hoặc file. FL-34 Ngoài phạm vi, TR-ATP-05 Withdrawn, ADR-E08 → Superseded | Sửa hồ sơ trong GĐ2, xong trước 26/11/2026 | Thấp: sửa tài liệu; CI đã có bước App Distribution, thêm build APK prod ký khoá riêng | (a) Không thoả tiêu chí chấm nếu Q1 = có. (b) APK cài ngoài cửa hàng có thể bị Play Protect cảnh báo; cần kiểm chương trình xác minh nhà phát triển Android có áp cho Việt Nam trước M3 không. (c) App Distribution cần dự án Firebase + service account trong secret CI; email người thử là dữ liệu cá nhân gửi cho Firebase (ghi vào chính sách quyền riêng tư). (d) Mất Android vitals của Play; theo dõi lỗi chỉ còn Crashlytics (ADR-E09). (e) Đăng nhập Google hỏng nếu chưa đăng ký SHA-1 khoá APK (Q6) |
+| **A** | Bỏ hẳn cửa hàng. Người thử nhận APK `staging` qua Firebase App Distribution (đã có trong ADR-E10 §7). Bàn giao: APK `prod` ký khoá release riêng (Q6) + video demo; người chấm nhận qua App Distribution hoặc file. FL-34 Ngoài phạm vi, TR-ATP-05 Withdrawn, ADR-E08 → Superseded | Sửa hồ sơ trong GĐ2, xong trước 26/11/2026 | Thấp: sửa tài liệu; CI đã có bước App Distribution, thêm build APK prod ký khoá riêng | (a) ~~Không thoả tiêu chí chấm nếu Q1 = có~~ — Q1 đóng: không. (b) APK cài ngoài cửa hàng có thể bị Play Protect cảnh báo; cần kiểm chương trình xác minh nhà phát triển Android có áp cho Việt Nam trước M3 không. (c) App Distribution cần dự án Firebase + service account trong secret CI; email người thử là dữ liệu cá nhân gửi cho Firebase (ghi vào chính sách quyền riêng tư). (d) Mất Android vitals của Play; theo dõi lỗi chỉ còn Crashlytics (ADR-E09). (e) Đăng nhập Google hỏng nếu chưa đăng ký SHA-1 khoá APK (Q6) |
 | **B** | Chỉ dùng internal testing trên Google Play, không xin production | Như A, thêm tạo tài khoản nhà phát triển | Trung bình: tài khoản Play, ký AAB qua Play App Signing | Giá trị duy nhất so với A: cài qua Play và có Play App Signing. **Không** công khai ứng dụng, nên không thoả Q1 = có |
 | **C** | Giữ kế hoạch 28/10/2026 (nộp xin production ở M3) | Mở closed testing ≤ 26/11/2026 | Cao | RISK-ATP-08 mức Cao, không có ngày đệm. Là phương án duy nhất nếu Q1 = có |
 
@@ -72,7 +72,7 @@ Cụ thể:
 
 | | |
 |---|---|
-| **Phương án chọn** | **A** — Sang duyệt 17/11/2026. Hiệu lực khi PR travel-spec#22 merge. **Mở lại** nếu Q1 = có (hạn 26/11/2026) ⇒ chuyển C |
+| **Phương án chọn** | **A** — Sang duyệt 17/11/2026. Hiệu lực khi PR travel-spec#22 merge. Q1 đã đóng (giảng viên không yêu cầu phát hành thật) |
 | **Người quyết · ngày** | Sang ⚖️ kiêm vai · 17/11/2026 |
 | **Delta hồ sơ** | Xem §6 |
 | **Branch / PR** | `ecosystem/cr-001-bo-phat-hanh-google-play` · travel-spec#22 |
@@ -80,7 +80,7 @@ Cụ thể:
 
 ## 6. Delta hồ sơ (dự kiến, theo thứ tự nấc)
 
-Chỉ sửa sau khi PR này merge và Q2, Q4–Q7 đã chốt. `Docs-BA/research/*` là hồ sơ lịch sử, giữ nguyên.
+Q1–Q7 đã chốt 17/11/2026; sửa sau khi PR này merge. `Docs-BA/research/*` là hồ sơ lịch sử, giữ nguyên.
 
 **L1 · Docs-BA — PR `(ba)`**
 
