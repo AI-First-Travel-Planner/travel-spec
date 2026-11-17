@@ -5,7 +5,7 @@
 **Parallel**: yes — §12 rời hoàn toàn mọi task nhóm Nền (đã kiểm bằng task-collision.sh); TASK-014 chờ file `pairs-ha-noi.csv` và số đo Mapbox của task này, không ngược lại
 
 > Nhãn `spike` (WORKFLOW §4 "ngoại lệ có tên"): không mang FR nghiệp vụ, không merge code thử vào mã chính. Kết quả là **số đo + trích điều khoản** để Sang duyệt ADR-E04 thành `Accepted` và cấp số đo Mapbox cho TASK-014.
-> Tách 17/11/2026 theo `/task-review` (mục L, ước tính gộp ~14h > 8h): phần định tuyến xe máy (Valhalla, Vietmap, so sánh nhà cung cấp, đề xuất ADR-E05) chuyển sang **TASK-014**.
+> Tách 17/11/2026 theo `/task-review` (mục L, ước tính gộp ~14h > 8h): phần định tuyến xe máy (Valhalla tự dựng, so sánh với Mapbox, đề xuất ADR-E05) chuyển sang **TASK-014**. Không dùng Vietmap (quyết định 17/11/2026, ghi ở TASK-014).
 
 ## 1. Mục đích & Phạm vi
 Trả lời bằng bằng chứng hai việc đang chặn dữ liệu địa điểm thật và tuyến đường:
@@ -18,7 +18,7 @@ Trả lời bằng bằng chứng hai việc đang chặn dữ liệu địa đi
 - Báo cáo `afp-backend/spikes/SPIKE-013-place-map.md` + đề xuất sửa ADR-E04.
 
 **Out-of-scope:**
-- Valhalla, Vietmap, bảng so sánh nhà cung cấp tuyến, đề xuất sửa ADR-E05 (`RouteProvider`, thời hạn `route_cache`, ánh xạ xe máy) — **TASK-014**.
+- Valhalla, bảng so sánh nhà cung cấp tuyến, đề xuất sửa ADR-E05 (`RouteProvider`, thời hạn `route_cache`, ánh xạ xe máy) — **TASK-014**.
 - Tạo bảng `place*`, lệnh nạp dữ liệu, adapter thật (task sau khi ADR-E04 `Accepted`).
 - Nhập tay toàn bộ dữ liệu Hà Nội (task dữ liệu mẫu riêng, ADR-E04 bước 1–8).
 - Spike plugin `mapbox_maps_flutter` trên app (phần afp-app của ADR-E05).
@@ -32,7 +32,7 @@ Trả lời bằng bằng chứng hai việc đang chặn dữ liệu địa đi
 | Contract | `place-api.md` v0.1 §3.1–3.4 · `itinerary-api.md` §3.6 `Leg` | Trường cần đo độ phủ |
 | Data model | `data-model.md` §4.1 `place*`, §4.5 `route_cache` · Q-DB-04 | |
 | Blockers | B-02 (nhà cung cấp dữ liệu địa điểm chưa chốt) · B-03 (dữ liệu mẫu 1 điểm đến) | |
-| Chain | CH-013-place-route-spike: **TASK-013 (1/2)** dữ liệu địa điểm + Mapbox · **TASK-014 (2/2)** định tuyến xe máy (Valhalla, Vietmap), so sánh nhà cung cấp, đề xuất ADR-E05 | |
+| Chain | CH-013-place-route-spike: **TASK-013 (1/2)** dữ liệu địa điểm + Mapbox · **TASK-014 (2/2)** định tuyến xe máy (Valhalla tự dựng), so sánh với Mapbox, đề xuất ADR-E05 | |
 
 ## 3. Yêu cầu (câu hỏi phải trả lời)
 - **SP-A1 — Điều khoản nguồn đánh giá.** Với **Google Places API (New)**, **Tripadvisor Content API**, **Foursquare Places API**, trả lời từng ý, kèm **trích nguyên văn + URL + ngày đọc**:
