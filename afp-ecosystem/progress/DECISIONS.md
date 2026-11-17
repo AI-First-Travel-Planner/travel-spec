@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 17/11/2026 | Bỏ phát hành Google Play (đồ án sinh viên): FL-34 Withdrawn, M3 bỏ nộp xin production, bỏ điều kiện 12 người × 14 ngày; phân phối bằng APK (+ Firebase App Distribution, chờ xác nhận); ADR-E08 → Superseded. Q1–Q5 và delta hồ sơ ở CR-001 | Sang | Phiên 17/11 | CR-001 |
 | 28/10/2026 | Phát hành Google Play sang GĐ3, bỏ closed testing khỏi phạm vi (TR-ATP-06 Withdrawn); GĐ1, GĐ2 thử bằng APK. Feature 25·6·6; M3 đòi nộp xin production. Bỏ mốc 29/10, 12/11; 12 người×14 ngày là điều kiện ngoài của Google, mở ≤26/11. ADR-E08, E09, E10, PRD-GD1, sprint sửa ở PR (ecosystem) | Sang | Phiên 28/10 · `Docs-BA/` BRD v0.9, SOW v0.6 | ADR-E08 (chờ quyết định) |
 | 28/10/2026 | Audit SOW v0.4 → v0.5: ghi mốc closed testing ≤ 29/10 và nộp xin production 12/11; SOW-03 tách xoá app (ngay) và web (≤ 7 ngày); thêm hạ tầng máy chủ ở Mục 9; nâng RISK-ATP-09 lên Cao (SOW, BRD §15); cập nhật SOW-TEMPLATE bỏ ngày ngoài ba cổng | Sang | Phiên audit SOW 28/10 · `Docs-BA/research/SOW-AUDIT-v0.4.md` | — |
 | 27/10/2026 | Chuẩn hoá `docs/specflow/` thành quy trình độc lập của ATP: WORKFLOW v3.0, NEW-FEATURE-WORKFLOW v2.0, TRACEABILITY v1.1, SKILLS v2.0, ALIGNMENT-PLAN v2.0, HARNESS-GUIDE v2.0. Ví dụ lấy từ chính repo; luật và số mục không đổi; file skill đổi tên `SKILLS.md` | Sang | Phiên 27/10 · `docs/specflow/README.md` | — |
