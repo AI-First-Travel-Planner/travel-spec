@@ -29,7 +29,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | DB-14 | Đặt tên ràng buộc: `uq_{bảng}_{cột}`, `ck_{bảng}_{ý}`, `ix_{bảng}_{cột}`; FK có thể khai inline | V2–V5 |
 | DB-15 | Không xoá mềm (`deleted_at`) với dữ liệu người dùng — xoá là xoá hẳn | TASK-006 §11, AC-F27.3 |
 | DB-16 | Module sở hữu bảng (rule 03): chỉ module đó đọc/ghi bảng của nó; module khác gọi qua service. FK giữa bảng của hai module được phép (ràng buộc toàn vẹn), truy vấn chéo thì không | rule 03 luật 4 |
-| DB-17 | Migration: Flyway `V{n}__{mô_tả}.sql`, forward-only, một TASK/BUG một file, giữ số trước trong sổ; không sửa file đã vào `main`; extension Postgres mới cần ADR | `MIGRATIONS.md`, BUG-002 |
+| DB-17 | Migration: Flyway `V{n}__{mô_tả}.sql`, đánh số **tuần tự**, forward-only, một TASK/BUG một file, giữ số trước trong sổ; không sửa file đã vào `main`; extension Postgres mới cần ADR | `MIGRATIONS.md`, BUG-002, Q-DB-01 |
 | DB-18 | Không lưu: mật khẩu, token, khoá API, prompt chứa dữ liệu cá nhân. Đăng nhập, phiên, xác minh email, đặt lại mật khẩu do **Firebase Authentication** giữ | ADR-E06, rule 04 |
 
 ---
@@ -96,10 +96,10 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 
 ### 4.1 `place` và giờ mở cửa (module `place`) ⏳ ADR-E04
 
-Bám `place-api.md` §3.1–3.4. Chỉ tạo bảng khi chốt nguồn dữ liệu thật; tới lúc đó dữ liệu mock nằm trong `integrations/places` (TASK-008).
+Bám `place-api.md` §3.1–3.4. Tạo bảng **ngay khi bắt đầu tích hợp nghiệp vụ địa điểm** — task đầu tiên thay dữ liệu mock bằng dữ liệu thật (Q-DB-04); tới lúc đó dữ liệu mock nằm trong `integrations/places` (TASK-008).
 
 **`place`** — `id uuid PK` · `destination_id → destination` · `type varchar(16)` ∈ `attraction·lodging·dining` · `name` · `location geography(Point,4326)` (NULL = không định vị được) · `interest_tags varchar(32)[]` · `dishes text[]` (chỉ `dining`) · `visit_minutes integer` (NULL = thiếu, **không mặc định**) · `visit_source`, `visit_updated_at` · `price_amount_vnd bigint` (NULL = thiếu giá) · `price_unit varchar(16)` ∈ `per_person·per_room_night` · `price_source`, `price_updated_at` · `rating numeric(2,1)` · `rating_count integer` · `provider_url varchar(1024)` · `opening_hours_status varchar(8)` ∈ `known·unknown` · `opening_hours_source`, `opening_hours_updated_at` · `source varchar(64) NOT NULL` · `source_updated_at` · `created_at`, `updated_at`. Index GiST `location`, `(destination_id, type)`.
-Ghi chú so với v1: bỏ `google_place_id` (Mapbox — ADR-E05), bỏ `status/suggested_by` (người dùng đề xuất địa điểm không có ở GĐ1 — ⏳ Q-DB-02), nguồn ghi **theo từng nhóm trường** để gắn nhãn ước tính (NFR-ATP-05, AC-F34.3).
+Ghi chú so với v1: bỏ `google_place_id` (Mapbox — ADR-E05), bỏ `status/suggested_by` (người dùng đề xuất địa điểm không có ở GĐ1 — Q-DB-02 chốt: không có vai trò quản trị, không kiểm duyệt), nguồn ghi **theo từng nhóm trường** để gắn nhãn ước tính (NFR-ATP-05, AC-F34.3).
 
 **`place_opening_period`** — nhiều ca mỗi ngày (nghỉ trưa): `place_id → place ON DELETE CASCADE` · `day_of_week smallint 1–7` (ISO) · `is_closed boolean` · `open_time`, `close_time time`. Thay cột `opening_hours jsonb` của v1 để bộ xếp giờ truy vấn được.
 
@@ -112,7 +112,7 @@ Bám `itinerary-api.md` §1.1, §3.1, §3.2. Tách **phương án chờ chọn**
 **`plan_job`** (V6) — `id` · `trip_id → trip ON DELETE CASCADE` · `kind varchar(16)` ∈ `initial·regenerate` · `status varchar(16)` ∈ `queued·running·succeeded·failed·cancelled` (CHECK) · `stage varchar(32)` (chỉ khi `running`) · `option_count smallint` 1–3 · `failure_code varchar(64)` · `cancel_reason varchar(16)` ∈ `trip_changed·user_request` · `created_at`, `started_at`, `finished_at`. Unique một phần `(trip_id) WHERE status IN ('queued','running')` — một job đang chạy mỗi chuyến đi. Index `(trip_id, created_at DESC)`.
 So với v1 `planning_job`: không giữ `idempotency_key/request_hash` (đã có `idempotency_key` chung); không có `progress %` (contract dùng `stage`); thêm `cancelled` + `cancel_reason` (AC-BE-18.5); `account_id` lấy qua `trip`.
 
-**`plan_option`** — bản chụp `PlanOption` (ngày, hoạt động, chặng, lưu trú, ăn uống, chi phí ước tính) chỉ để đọc: `id` · `job_id → plan_job ON DELETE CASCADE` · `rank smallint 1–3` · `kind varchar(16)` ∈ `valid·alternative` · `snapshot jsonb NOT NULL` · `created_at`. `UNIQUE (job_id, rank)`. Bị bỏ (xoá) khi tạo job mới, sửa ngày/điểm đến/ngân sách/số người, chọn phương án, xoá chuyến đi (R-BE-05).
+**`plan_option`** — bản chụp `PlanOption` (ngày, hoạt động, chặng, lưu trú, ăn uống, chi phí ước tính) chỉ để đọc: `id` · `job_id → plan_job ON DELETE CASCADE` · `rank smallint 1–3` · `kind varchar(16)` ∈ `valid·alternative` · `snapshot jsonb NOT NULL` (Q-DB-03 chốt: bản chụp, không tách bảng) · `created_at`. `UNIQUE (job_id, rank)`. Bị bỏ (xoá) khi tạo job mới, sửa ngày/điểm đến/ngân sách/số người, chọn phương án, xoá chuyến đi (R-BE-05).
 
 **`generation_run`** ⏳ ADR-E03 — một lần gọi mô hình AI: `id` · `job_id → plan_job ON DELETE CASCADE` · `attempt smallint ≥ 1` · `prompt_version varchar(32)` · `model_id varchar(64)` (ghim phiên bản) · `candidate_place_ids uuid[]` · `raw_output jsonb` · `violations jsonb` · `latency_ms jsonb` (theo bước) · `status varchar(16)` ∈ `succeeded·failed` · `created_at`. `UNIQUE (job_id, attempt)`. Xoá sau ≤ 30 ngày và xoá cùng tài khoản (ADR-E03 §3). Không lưu dữ liệu cá nhân trong prompt (NFR-AI-02).
 So với v1 `planning_run`: thêm prompt version, model ghim, ID ứng viên, đầu ra thô, vi phạm — bắt buộc để chạy eval và truy lỗi (rule 07). Không ghi cứng tên nhà cung cấp.
@@ -156,7 +156,7 @@ Chỉ ghi để cả nhóm biết hướng; **không tạo** trước khi có ph
 | 🔵 GĐ2 | RAG | #37 `rag_document`, `vector_store` | **Cần ADR** (ADR-E02 Decision 8 đã gỡ pgvector) + số migration mới, image có pgvector |
 | 🔵 GĐ2 | Chi tiêu thực tế (FL-28) | #23 `category_budget`, #24 `expense` | `amount_vnd`; `expense.activity_id → itinerary_activity ON DELETE SET NULL` |
 | 🔵 GĐ2 | Nhắc lịch, thông báo (FL-29) | #9 `notification`, #10 `device_token` | FCM chỉ từ GĐ2 (DECISIONS 25/10/2026) |
-| 🟣 GĐ3 | Chuyến đi nhóm (FL-27) | #15 `trip_member`, #16 `invitation`, #27 `vote`, #25 `group_expense`, #26 `expense_split` | **Cần ADR**: đổi mô hình quyền từ `trip.account_id` (R-03) sang thành viên |
+| 🟣 GĐ3 | Chuyến đi nhóm (FL-27) | #15 `trip_member`, #16 `invitation`, #27 `vote`, #25 `group_expense`, #26 `expense_split` | Q-DB-05 chốt: **một chủ + `trip_member`** — `trip.account_id` giữ là chủ (R-03 không đổi), thành viên đọc/sửa qua `trip_member`. Quyền chi tiết của thành viên ghi trong phiếu FL-27 |
 | 🟣 GĐ3 | Mạng xã hội (FL-25, FL-26) | #28 `review`, #29 `saved_itinerary`, #30 `community_post`, #31 `post_like`, #32 `post_comment`, #33 `report`, #7 `user_follow` | Kiểm duyệt nội dung; xoá tài khoản xử lý bài đăng thế nào ⏳ |
 | 🟣 GĐ3 | GPS (FL-23) | #22 `check_in` | Chỉ lưu khi người dùng chủ động; vị trí là dữ liệu nhạy cảm (không log) |
 | 🟣 GĐ3 | Ảnh | #8 `file_asset`, #20 `place_image` | **Cần ADR** lưu trữ ảnh (chưa chọn nhà cung cấp) |
@@ -177,7 +177,7 @@ Chỉ ghi để cả nhóm biết hướng; **không tạo** trước khi có ph
 | #11 trip | Giữ, theo V5 | Thêm `version`, `timezone`, cờ lệch; bỏ `title/status/trip_type/is_public` (không có trong contract) |
 | #12 destination, #13 trip_destination | Giữ, theo V5 | id cố định, `position` 1–5 |
 | #14 trip_preference | Bỏ (gộp vào `trip`) | Contract để tuỳ chọn trên chuyến đi |
-| #15 trip_member, #16 invitation | 🟣 GĐ3, cần ADR | FL-27 |
+| #15 trip_member, #16 invitation | 🟣 GĐ3 | FL-27; mô hình một chủ + `trip_member` (Q-DB-05) |
 | #17 itinerary | Tách: `plan_option` (chờ chọn) + `itinerary` (đã lưu, một mỗi chuyến) | `itinerary-api.md` §1.1, §3.9 |
 | #18 itinerary_day | Giữ → `itinerary_day` | Thêm `destination_id`, `is_intercity_travel_day` |
 | #19 place | Giữ ý, sửa: `geography`, giờ mở cửa tách bảng, nguồn theo trường ⏳ ADR-E04 | `place-api.md` §3 |
@@ -198,10 +198,12 @@ Chỉ ghi để cả nhóm biết hướng; **không tạo** trước khi có ph
 
 ## 7. Câu hỏi mở cần chốt
 
-| Mã | Câu hỏi | Ảnh hưởng | Người chốt |
-|---|---|---|---|
-| Q-DB-01 | Đánh số migration: giữ tuần tự qua sổ `MIGRATIONS.md`, hay version theo thời gian từ V6? | Mọi task có migration | Backend TL |
-| Q-DB-02 | GĐ1 có cần vai trò quản trị và kiểm duyệt địa điểm (`role`, `place.status`, `suggested_by` của v1) không? Đề xuất: không — địa điểm do đội dự án nạp (AC-F34) | `account`, `place` | Sang |
-| Q-DB-03 | `plan_option` lưu bản chụp `jsonb` (đề xuất — chỉ đọc, bị bỏ khi chọn/sửa) hay tách bảng như `itinerary_*`? | TASK-011, TASK-012 | Backend TL |
-| Q-DB-04 | Nguồn dữ liệu địa điểm (ADR-E04) — khi nào tạo bảng `place*` thay cho dữ liệu mock trong code? | §4.1, BLOCKERS B-03, B-05 | Sang |
-| Q-DB-05 | Chuyến đi nhóm GĐ3: một chủ + `trip_member`, hay đổi mô hình sở hữu? | §5, R-03 | Sang (ADR) |
+Q-DB-01 → Q-DB-05 **đã chốt 17/11/2026** (ghi vết: `docs/progress/journal/2026-11-17-chot-q-db.md`). Giữ bảng để truy vết.
+
+| Mã | Câu hỏi | Ảnh hưởng | Người chốt | Kết quả (17/11/2026) |
+|---|---|---|---|---|
+| Q-DB-01 | Đánh số migration: giữ tuần tự qua sổ `MIGRATIONS.md`, hay version theo thời gian từ V6? | Mọi task có migration | Backend TL | ✅ **Giữ tuần tự** qua sổ `MIGRATIONS.md` (DB-17 giữ nguyên) |
+| Q-DB-02 | GĐ1 có cần vai trò quản trị và kiểm duyệt địa điểm (`role`, `place.status`, `suggested_by` của v1) không? Đề xuất: không — địa điểm do đội dự án nạp (AC-F34) | `account`, `place` | Sang | ✅ **Không** — không có `role`, `place.status`, `suggested_by` ở GĐ1; địa điểm do đội dự án nạp |
+| Q-DB-03 | `plan_option` lưu bản chụp `jsonb` (đề xuất — chỉ đọc, bị bỏ khi chọn/sửa) hay tách bảng như `itinerary_*`? | TASK-011, TASK-012 | Backend TL | ✅ **Bản chụp `jsonb`** (`plan_option.snapshot`, §4.2) |
+| Q-DB-04 | Nguồn dữ liệu địa điểm (ADR-E04) — khi nào tạo bảng `place*` thay cho dữ liệu mock trong code? | §4.1, BLOCKERS B-02, B-03 | Sang | ✅ **Ngay khi bắt đầu tích hợp nghiệp vụ địa điểm** — task đầu tiên thay mock bằng dữ liệu thật tạo bảng `place*` (§4.1) |
+| Q-DB-05 | Chuyến đi nhóm GĐ3: một chủ + `trip_member`, hay đổi mô hình sở hữu? | §5, R-03 | Sang (ADR) | ✅ **Một chủ + `trip_member`** — `trip.account_id` giữ là chủ (R-03 không đổi), thành viên qua `trip_member` |
