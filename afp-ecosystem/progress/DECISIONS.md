@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 01/12/2026 | AI sinh phương án: Gemini dòng Flash, gói trả phí, gọi REST structured output không thêm thư viện, ghim mã mô hình stable ở PR adapter; dự phòng OpenAI mô hình rẻ nhất — chưa dựng vì chưa có key; chưa có billing thì giữ `INTEGRATION_AI=mock`. Bỏ spike so sánh, thay bằng eval sau adapter | Bình chốt · Sang duyệt (PR này) | Thread backend 01/12 | ADR-E03 |
 | 17/11/2026 | Bỏ phát hành cửa hàng (đồ án sinh viên): FL-34 Ngoài phạm vi, M3 bỏ nộp xin production, bỏ 12 người × 14 ngày; APK + Firebase App Distribution (ADR-E10 §7); ADR-E08 → Superseded. Bỏ trang web xoá tài khoản (giữ xoá trong app); 99,5% chỉ là mục tiêu tham khảo. Q1–Q7 chốt 17/11 (CR-001 §3.1) | Sang ⚖️ kiêm vai | Phiên 17/11 · phản biện agent Senior Project Manager (PR #22) | CR-001 |
 | 28/10/2026 | Phát hành Google Play sang GĐ3, bỏ closed testing khỏi phạm vi (TR-ATP-06 Withdrawn); GĐ1, GĐ2 thử bằng APK. Feature 25·6·6; M3 đòi nộp xin production. Bỏ mốc 29/10, 12/11; 12 người×14 ngày là điều kiện ngoài của Google, mở ≤26/11. ADR-E08, E09, E10, PRD-GD1, sprint sửa ở PR (ecosystem) | Sang | Phiên 28/10 · `Docs-BA/` BRD v0.9, SOW v0.6 | ADR-E08 (chờ quyết định) |
 | 28/10/2026 | Audit SOW v0.4 → v0.5: ghi mốc closed testing ≤ 29/10 và nộp xin production 12/11; SOW-03 tách xoá app (ngay) và web (≤ 7 ngày); thêm hạ tầng máy chủ ở Mục 9; nâng RISK-ATP-09 lên Cao (SOW, BRD §15); cập nhật SOW-TEMPLATE bỏ ngày ngoài ba cổng | Sang | Phiên audit SOW 28/10 · `Docs-BA/research/SOW-AUDIT-v0.4.md` | — |
