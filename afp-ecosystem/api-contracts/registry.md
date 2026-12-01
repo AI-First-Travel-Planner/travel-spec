@@ -28,7 +28,7 @@
 | POST | `/api/app/v1/planner/trips/{tripId}/plan-jobs` | `itinerary-api.md` v0.2 | mock | 1 | F-GD1-14, 30 | Chi tiết chuyến đi → Chờ tạo lịch trình | `202` + job; 1 job đang chạy / chuyến; code thật, AI chỉ có bản mock (TASK-011, TASK-015) — bản thật chờ ADR-E03; `regenerate` chưa có |
 | GET | `/api/app/v1/planner/plan-jobs/{jobId}` | `itinerary-api.md` v0.2 | mock | 1 | F-GD1-14 | Chờ tạo lịch trình | Hỏi trạng thái ⏳ 2 giây; ngưỡng 55 giây (OQ-22, TASK-015); AI mock |
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/cancel` | `itinerary-api.md` v0.2 | scaffold | 1 | DX-03 | Chờ tạo lịch trình | Chờ quyết DX-03 — App chưa dựng nút huỷ |
-| GET | `/api/app/v1/planner/plan-jobs/{jobId}/options` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-14 → 24 | So sánh phương án | ≤ 3 phương án |
+| GET | `/api/app/v1/planner/plan-jobs/{jobId}/options` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-14 → 24 | So sánh phương án | ≤ 3 phương án; code thật trên dữ liệu và AI mock (TASK-012); chưa có lưu trú, ăn uống, chặng nội thành |
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-40 | So sánh phương án | `Idempotency-Key`; không trùng báo cáo |
 | POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key` |
 | GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí theo ngân sách, số người hiện tại |
