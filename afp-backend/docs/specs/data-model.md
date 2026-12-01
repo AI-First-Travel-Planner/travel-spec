@@ -55,7 +55,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | planner | `plan_option` | GĐ1 | 📝 TASK-011 | phương án chờ chọn của #17 |
 | planner | `generation_run` | GĐ1 | 📝 TASK-011 ⏳ ADR-E03 | #40 |
 | planner | `plan_option_report` | GĐ1 | 📝 task báo phương án (F-GD1-40) | thay #38 `recommendation_log` |
-| itinerary | `itinerary` | GĐ1 | 📝 task chọn phương án (`itinerary-api.md` §2.6) | lịch trình đã chọn của #17 |
+| itinerary | `itinerary` | GĐ1 | 📝 TASK-016 (`itinerary-api.md` §2.6) | lịch trình đã chọn của #17 |
 | itinerary | `itinerary_day` | GĐ1 | 📝 cùng task trên | #18 |
 | itinerary | `itinerary_activity` | GĐ1 | 📝 cùng task trên | #21 |
 | itinerary | `itinerary_leg` | GĐ1 | 📝 cùng task trên | phần di chuyển của #21 |
@@ -123,7 +123,7 @@ So với v1 `planning_run`: thêm prompt version, model ghim, ID ứng viên, đ
 
 Bám `itinerary-api.md` §3.3–3.6, §3.9. **Mỗi chuyến đi tối đa một lịch trình.**
 
-**`itinerary`** — `id` · `trip_id → trip ON DELETE CASCADE UNIQUE` · `version integer ≥ 1` (DB-11, AC-F28.9) · `source_option_kind varchar(16)` ∈ `valid·alternative` · `timezone` · `unscheduled_suggestions jsonb` · `lodging_options jsonb` · `selected_at`, `updated_at`. Chi phí ước tính **tính khi đọc** theo ngân sách/số người hiện tại (AC-BE-18.4) — không lưu. Cờ lệch đọc từ `trip.itinerary_mismatch*`.
+**`itinerary`** — `id` · `trip_id → trip ON DELETE CASCADE UNIQUE` · `version integer ≥ 1` (DB-11, AC-F28.9) · `source_option_kind varchar(16)` ∈ `valid·alternative` · `source_option_id uuid NOT NULL` (phương án đã chọn, không FK — phương án bị xoá khi chọn; để chọn lại cùng phương án trả `200`, TASK-016) · `timezone` · `unscheduled_suggestions jsonb` · `lodging_options jsonb` · `selected_at`, `updated_at`. Chi phí ước tính **tính khi đọc** theo ngân sách/số người hiện tại (AC-BE-18.4) — không lưu. Cờ lệch đọc từ `trip.itinerary_mismatch*`.
 
 **`itinerary_day`** — `id` · `itinerary_id → itinerary ON DELETE CASCADE` · `day_date date` · `day_index smallint ≥ 1` · `destination_id → destination` · `is_intercity_travel_day boolean` · `dining_options jsonb`. `UNIQUE (itinerary_id, day_date)`.
 
