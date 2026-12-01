@@ -1,5 +1,5 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -351,7 +351,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `scope` | enum | — | `intracity` nội thành · `intercity` liên tỉnh |
 | `fromActivityId`, `toActivityId` | UUIDv7 | ✔ | Chặng liên tỉnh có thể không gắn hoạt động |
 | `fromDestinationId`, `toDestinationId` | UUIDv7 | — | Bằng nhau khi `intracity` |
-| `transportMode` | `TransportMode` | — | Đúng một phương tiện, đúng danh sách liên tỉnh/nội thành BRULE-ATP-32 (AC-F20.1); ưu tiên phương tiện hiệu lực (AC-F20.3) |
+| `transportMode` | `TransportMode` | ✔ | Đúng một phương tiện, đúng danh sách liên tỉnh/nội thành BRULE-ATP-32 (AC-F20.1); ưu tiên phương tiện hiệu lực (AC-F20.3). `null` chỉ với chặng `intercity` khi hệ thống chưa đề xuất được phương tiện (FR-BE-29 chưa có) — App hiển thị "chưa xác định" như `duration` (AC-F20.2) |
 | `duration` | `{ minutes, status }` | — | `minutes = null`, `status = unknown` ⇒ hiển thị "chưa xác định" (AC-F20.2) |
 | `distance` | `{ meters, status }` | — | Như trên |
 | `cost` | `{ amountVnd, status }` | — | Chi phí chặng cho cả nhóm: nội thành tính theo xe (AC-F24.7); liên tỉnh: cách tính Chờ quyết CQ-IT-04. Thiếu ⇒ `null` + `unknown` |
@@ -507,6 +507,7 @@ Khác:
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint — job tạo phương án (tạo, trạng thái + giai đoạn, huỷ chờ DX-03), danh sách phương án, báo phương án không phù hợp, chọn phương án, xem lịch trình, lưu sửa tay, đánh dấu cố định; kiểu `PlanOption`, `Itinerary`, `Leg`, `CostEstimate`; dữ liệu gửi AI. Áp mặc định ⏳ của `_conventions.md` §6 (202 + `jobId` + hỏi trạng thái; ADR-E03 còn *Proposed*). Nguồn: PRD-GD1 v2.0 | CASC-E-005 |
 | v0.2 | 01/12/2026 | Đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026). §3.2 "Phương án hợp lệ": miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi, giờ về (AC-F14.9, BRULE-ATP-45). §3.8 công thức: lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46). Không đổi endpoint, field, kiểu hay mã lỗi; ví dụ 6.237.000 giữ nguyên | CASC-E-009 |
+| v0.3 | 01/12/2026 | §3.6 `Leg.transportMode` cho phép `null` với chặng `intercity` khi chưa đề xuất được phương tiện (FR-BE-29 chưa có) — ngày liên tỉnh vẫn có chặng liên tỉnh với thời lượng, khoảng cách, chi phí `unknown` (Bình chốt 01/12/2026, TASK-012). Không đổi endpoint, mã lỗi | CASC-E-010 |
 
 ## 7. Câu hỏi mở
 
