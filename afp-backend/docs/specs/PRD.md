@@ -1,9 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.0 · Ngày: 24/10/2026
+> Schema: DEV-PRD-1.1 · Version: v1.1 · Ngày: 01/12/2026 (thay v1.0)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
-> Change log: v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
+> Change log: v1.1 — 01/12/2026 — đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026): AC-BE-24.4 miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45); AC-BE-30.1, 30.2 lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46); đóng OQ-BE-07; `itinerary-api.md` v0.2 (CASC-E-009). v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
 > Phạm vi: **chỉ Giai đoạn 1** (cổng M1). Phần GĐ2, GĐ3 nối ở cuối file dạng `# PHẦN GĐn — Δ`, không sửa phần GĐ1.
 
 **Quy ước mã trong file này**
@@ -519,7 +519,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-24.1 — Given phương án có số `days` khác `calendarDays` của chuyến đi Then không hợp lệ (AC-F14.2, BRULE-ATP-03).
   - AC-BE-24.2 — Given hai hoạt động có giờ cùng ngày giao nhau Then không hợp lệ, vi phạm `time_overlap` (AC-F14.2).
   - AC-BE-24.3 — Given hoạt động nằm ngoài giờ mở cửa đã biết hoặc vào ngày đóng cửa Then không hợp lệ, vi phạm `outside_opening_hours` (AC-F14.2, F18.3; FR-ATP-55).
-  - AC-BE-24.4 — Given một ngày không có hoạt động có giờ nào Then không hợp lệ — trừ ngày di chuyển liên tỉnh và ngày 1 khi tạo sau 20:00 (AC-F14.9; định nghĩa PRD-GD1 §2).
+  - AC-BE-24.4 — Given một ngày không có hoạt động có giờ nào Then không hợp lệ — trừ ngày di chuyển liên tỉnh, ngày 1 khi tạo sau 20:00 và ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45; định nghĩa PRD-GD1 §2) ⟨Δ 01/12: thêm ngoại lệ khung giờ dưới 2 giờ — PRD-GD1 v2.2⟩.
   - AC-BE-24.5 — Given địa điểm `openingHours.status = unknown` trong lịch có giờ Then phương án vẫn có thể hợp lệ, hoạt động có cảnh báo `opening_hours_unknown` (AC-F18.2, BRULE-ATP-13).
   - AC-BE-24.6 — Given hoạt động có giờ do hệ thống xếp Then địa điểm của nó có `visitDuration.status = known` (AC-F19.2).
   - AC-BE-24.7 — Given phương án vi phạm bất kỳ điều kiện trên Then không bao giờ được trả với `kind = valid` (R-02) — EVAL-02 đo 100%.
@@ -624,12 +624,12 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Module · Endpoint:** `costing` (hàm thuần) · `PlanOption.costEstimate`, `Itinerary.costEstimate` (`itinerary-api.md` §3.8).
 - **Input/Output:** các khoản của phương án + số người dùng để tính + ngân sách → `CostEstimate`.
 - **AC:**
-  - AC-BE-30.1 — Given 3 người, 3 ngày lịch (2 đêm), phòng lựa chọn 1 giá 600.000 VND/đêm When ước tính lưu trú Then ⌈3 ÷ 2⌉ = 2 phòng × 2 đêm × 600.000 = 2.400.000 VND (AC-F24.7, F24.8; BRULE-ATP-46).
-  - AC-BE-30.2 — Given ăn uống Then = giá lựa chọn 1 của ngày × số người × 3 bữa × số ngày; vé tham quan = giá vé × số người; di chuyển nội thành = tổng chi phí chặng tính theo xe (AC-F24.7; `itinerary-api.md` §3.8).
+  - AC-BE-30.1 — Given phương án Then lưu trú = Σ theo từng điểm đến (giá phòng lựa chọn 1 của điểm đến × số đêm của điểm đến × số phòng); số phòng = ⌈số người ÷ 2⌉; số đêm của điểm đến = số ngày được chia cho điểm đó, điểm đến cuối trừ 1; tổng số đêm = số ngày lịch − 1. Ví dụ: 3 người, 3 ngày lịch (2 đêm), một điểm đến, phòng lựa chọn 1 giá 600.000 VND/đêm ⇒ ⌈3 ÷ 2⌉ = 2 phòng × 2 đêm × 600.000 = 2.400.000 VND (AC-F24.7, F24.8; BRULE-ATP-44, 46) ⟨Δ 01/12: số đêm theo từng điểm đến — PRD-GD1 v2.2⟩.
+  - AC-BE-30.2 — Given ăn uống Then = Σ theo từng ngày (giá lựa chọn 1 trong ngày × số người × 3 bữa), giá lựa chọn 1 dùng cho cả 3 bữa của ngày đó ⟨Δ 01/12 — PRD-GD1 v2.2⟩; vé tham quan = giá vé × số người; di chuyển nội thành = tổng chi phí chặng tính theo xe (AC-F24.7; `itinerary-api.md` §3.8).
   - AC-BE-30.3 — Given các nhóm đã biết tổng 5.670.000 VND Then dự phòng = 567.000; tổng đã biết 5.671.500 ⇒ dự phòng 567.150 làm tròn lên 568.000 (AC-F24.2, F24.6; BRULE-ATP-38, 47).
   - AC-BE-30.4 — Given mọi số tiền Then là VND số nguyên, `isEstimate = true`, `categories[].sources` có `name` và `updatedAt` khi nguồn cung cấp (AC-F24.5; BRULE-ATP-02, 14; NFR-ATP-05).
   - AC-BE-30.5 — Given phương án không dùng xe máy hoặc ô tô cá nhân Then nhóm `parking` có `status = not_applicable` và không nằm trong `notIncluded` (AC-F24.9); có dùng ⇒ nguồn giá gửi xe `[chờ xác nhận — OQ-BE-08]`.
-  - AC-BE-30.6 — Given cùng đầu vào When tính lại Then cùng kết quả (hàm thuần — rule 03 luật 2). Số đêm lưu trú khi chuyến nhiều điểm đến `[chờ xác nhận — OQ-BE-07]`.
+  - AC-BE-30.6 — Given cùng đầu vào When tính lại Then cùng kết quả (hàm thuần — rule 03 luật 2). Số đêm lưu trú khi chuyến nhiều điểm đến theo AC-BE-30.1 ⟨Δ 01/12: OQ-BE-07 đã đóng theo AC-F24.7⟩.
 - **Business rules áp dụng:** BRULE-ATP-02, 14, 38, 46, 47 · R-BE-01, R-BE-08.
 - **Phụ thuộc:** FR-BE-27, 28, 29 · FR-BE-44.
 - **Priority:** Must · Luồng AI.
@@ -1115,6 +1115,7 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 
 - Chuyến 1 ngày lịch: khung 08:00–21:00 cắt theo giờ đi/về (PRD-GD1 §11). Giờ về trước giờ đi: `[chờ xác nhận — CQ-TR-06]`.
 - Ngày đi là hôm nay, tạo sau 20:00: ngày 1 chỉ có gợi ý chưa xếp giờ, được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.7, F14.9).
+- Giờ đi muộn hoặc giờ về sớm làm khung giờ còn lại của ngày đầu/ngày cuối dưới 2 giờ: ngày đó được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.9, BRULE-ATP-45) ⟨Δ 01/12⟩.
 - Kết quả AI về sau khi job đã huỷ: bỏ, không ghi (`itinerary-api.md` §2.3).
 - Hai thiết bị cùng chọn hai phương án khác nhau của một job: thiết bị sau nhận `410` (`itinerary-api.md` §2.6).
 - Đổi ngày khi đang có job: huỷ job, bỏ phương án (AC-BE-18.5).
@@ -1165,7 +1166,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-21 | Backend + App | F21.1 → F21.4 | FR-BE-26 | Đã cover |
 | F-GD1-22 | Backend + App | F22.1 → F22.4 | FR-BE-27 | Đã cover · chờ OQ-BE-10, CQ-IT-05 |
 | F-GD1-23 | Backend + App | F23.1 → F23.4 | FR-BE-28 | Đã cover · chờ OQ-BE-10 |
-| F-GD1-24 | Backend + App | F24.1 → F24.9 | FR-BE-30, 31 | Đã cover · chờ OQ-BE-07, 08 |
+| F-GD1-24 | Backend + App | F24.1 → F24.9 | FR-BE-30, 31 | Đã cover · chờ OQ-BE-08 ⟨Δ 01/12: OQ-BE-07 đã đóng⟩ |
 | F-GD1-25 | App | F25.2, F25.3 (dữ liệu `providerUrl`) · F25.1 phía App | FR-BE-40, 44 | Một phần — bề mặt App |
 | F-GD1-26 | App + Backend | F26.1 → F26.5 | FR-BE-17, 36, 37 | Đã cover |
 | F-GD1-27 | App + Backend | F27.1 → F27.4 | FR-BE-17, 18, 19 | Đã cover |
@@ -1260,7 +1261,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 | OQ-BE-04 | Chặng xe máy khi dịch vụ tuyến không hỗ trợ xe máy ở Việt Nam: giữ "chưa xác định" hay dùng thời gian ô tô kèm nhãn ước tính? | FR-BE-29 | ADR-E05 "Cần OQ mới" | Sang |
 | OQ-BE-05 | Điều khoản nguồn chỉ cho dùng đánh giá lúc gọi (không lưu): chấp nhận lệch SOW §9.1 cho riêng trường đánh giá? | FR-BE-26, 44 | ADR-E04 "Cần OQ mới" | Sang · hạn trước khi dựng nguồn dữ liệu địa điểm |
 | OQ-BE-06 | Tiêu chí một ngày là "ngày di chuyển liên tỉnh" (được miễn ≥1 hoạt động có giờ): ngày có chặng liên tỉnh bất kỳ, hay chỉ khi chặng chiếm quá ngưỡng thời gian, hay khi thời gian chặng chưa xác định? Không chốt thì bộ xếp giờ có thể đánh dấu tuỳ ý để lách AC-F14.9 | FR-BE-23, 24 · EVAL-02 | PRD-GD1 §2 định nghĩa "phương án hợp lệ" không nêu tiêu chí | Sang · hạn trước khi viết bộ xếp giờ |
-| OQ-BE-07 | Chuyến nhiều điểm đến: số đêm lưu trú tính theo từng điểm đến (đêm thuộc điểm đến của ngày đó) hay một lựa chọn cho cả chuyến? Công thức AC-F24.7 chỉ nêu "số đêm = ngày lịch − 1" | FR-BE-30 | AC-F24.7 · BRULE-ATP-46 | Sang |
+| OQ-BE-07 | **Đã đóng 26/10/2026** theo AC-F24.7 (PRD-GD1 v2.2 hiệu chỉnh): số đêm tính theo từng điểm đến — xem AC-BE-30.1. Câu hỏi gốc: chuyến nhiều điểm đến: số đêm lưu trú tính theo từng điểm đến (đêm thuộc điểm đến của ngày đó) hay một lựa chọn cho cả chuyến? Công thức AC-F24.7 chỉ nêu "số đêm = ngày lịch − 1" | FR-BE-30 | AC-F24.7 · BRULE-ATP-46 | Sang |
 | OQ-BE-08 | Khoản gửi xe khi phương án dùng xe máy/ô tô cá nhân lấy giá từ đâu (dữ liệu `Place` không có giá gửi xe)? Không có nguồn thì luôn "chưa gồm: gửi xe"? | FR-BE-30, 31 | AC-F24.9 chỉ nêu ca không áp dụng · `place-api.md` §3.4 | Sang |
 | OQ-BE-09 | EVAL-01 chấm "≥2/3 phù hợp" trên lần chạy nào trong 3 lần nghiệm thu (lần 1, cả 3 lấy trung bình, hay lần thấp nhất)? AC-F38.6 chỉ buộc 3 lần đạt AC-F38.4 | FR-BE-45 | AC-F38.3, F38.6 | Sang · tạm đề xuất: chấm lần 1 |
 | OQ-BE-10 | 3 lựa chọn lưu trú / ăn uống do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1 — tất định, test được) hay AI chọn tập rồi code sắp lại (đường 2 — theo ADR-E03 Decision 1.3)? | FR-BE-27, 28 · FR-AI-02 | BRULE-ATP-28 ↔ ADR-E03 | Bình + Sang · hạn trước khi viết `planner` |
