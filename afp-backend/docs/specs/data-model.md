@@ -42,7 +42,8 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | account | `consent` | GĐ1 | ✅ V2 | — (thiếu ở v1) |
 | account | `travel_profile` | GĐ1 | ✅ V4 | #4 `user_profile`, #5, #6 |
 | account | `deletion_request` | GĐ1 | 📝 task xoá tài khoản qua web (F-GD1-09) | — (thiếu ở v1) |
-| account | `deletion_log` | GĐ1 | 📝 cùng task trên | — (thiếu ở v1) |
+| account | `deletion_log` | GĐ1 | 📝 TASK-017 (V9) | — (thiếu ở v1) |
+| account | `revoked_token` | GĐ1 | 📝 TASK-017 (V9) | — |
 | common | `idempotency_key` | GĐ1 | ✅ V3 | thay cột idempotency của #39 |
 | common | `rate_limit_counter` | GĐ1 | ⏳ OQ-16 | — |
 | trip | `destination` | GĐ1 | ✅ V5 | #12 |
@@ -137,7 +138,9 @@ Bám `web-account-deletion.md`.
 
 **`deletion_request`** — `id` · `email varchar(254)` · `account_id → account ON DELETE CASCADE` · `code_hash varchar(128)` (không lưu mã gốc) · `attempts smallint` · `status varchar(16)` ∈ `pending·verified·expired·completed` · `expires_at` · `verified_at` · `complete_by date` · `created_at`.
 
-**`deletion_log`** — **không FK** (phải còn sau khi tài khoản bị xoá): `id` · `account_hash varchar(128)` (băm, không PII) · `requested_via varchar(8)` ∈ `app·web` · `deleted_at` · `purge_after timestamptz` (≤ 30 ngày, AC-F09.4).
+**`deletion_log`** (V9, TASK-017) — **không FK** (phải còn sau khi tài khoản bị xoá): `id` · `account_hash varchar(128) UNIQUE` (SHA-256 của `sub`, không PII) · `requested_via varchar(8)` ∈ `app·web` · `deleted_at` · `idp_deleted_at timestamptz` (NULL = bước xoá danh tính IdP chưa xong — gọi lại chạy tiếp, `account-api.md` §2.9) · `purge_after timestamptz` (≤ 30 ngày, AC-F09.4).
+
+**`revoked_token`** (V9, TASK-017) — token đã đăng xuất (`account-api.md` §2.6): `token_hash varchar(64) PK` (SHA-256, không lưu token) · `account_id → account ON DELETE CASCADE` · `expires_at` (tới hết hạn token). Index `(expires_at)`, dọn mỗi giờ. Thu hồi theo từng token — thiết bị khác không bị ảnh hưởng (OQ-BE-11).
 
 ### 4.5 Vận hành ⏳
 
