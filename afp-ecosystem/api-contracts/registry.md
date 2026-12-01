@@ -12,10 +12,10 @@
 | GET | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý |
 | POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-02 | Lời nhắc xác minh email | Should · Hoàn thiện; thời hạn liên kết OQ-20 |
 | POST | `/api/app/v1/account/password-reset-requests` | `account-api.md` v0.2 | scaffold | 1 | F-GD1-05 | Quên mật khẩu | Không cần đăng nhập; `409` báo rõ lý do (v0.2) |
-| POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-06 | Tài khoản | |
+| POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.2 | impl | 1 | F-GD1-06 | Tài khoản | Thu hồi theo dấu băm token tới hết hạn; thiết bị khác không bị ảnh hưởng (TASK-017) |
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-07 | Hồ sơ du lịch | |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-07 | Hồ sơ du lịch | |
-| DELETE | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Luồng AI; ⏳ xác thực lại CQ-AC-04 |
+| DELETE | `/api/app/v1/account/me` | `account-api.md` v0.2 | impl | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Xoá dữ liệu một giao dịch rồi xoá danh tính IdP; `503` gọi lại chạy tiếp (TASK-017); ⏳ xác thực lại CQ-AC-04 (đường 1: không) |
 | POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; Nền; email không có tài khoản ⇒ `404` (v0.2) |
 | POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
