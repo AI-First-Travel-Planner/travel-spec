@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -309,7 +309,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `costEstimate` | `CostEstimate` | §3.8 |
 | `createdAt` | ISO UTC | |
 
-**Phương án hợp lệ** (thuật ngữ PRD-GD1 §2): đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, mỗi ngày ≥ 1 hoạt động có giờ — trừ ngày di chuyển liên tỉnh và ngày 1 khi tạo sau 20:00 (AC-F14.2, F14.9). Khung giờ mỗi ngày (AC-F14.7): 08:00–21:00 giờ địa phương khi không có giờ đi/giờ về; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay và không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút. Chuyến nhiều điểm đến: hệ thống tự chia ngày, mỗi điểm đến ≥ 1 ngày (AC-F10.7).
+**Phương án hợp lệ** (thuật ngữ PRD-GD1 §2): đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, mỗi ngày ≥ 1 hoạt động có giờ — trừ ngày di chuyển liên tỉnh, ngày 1 khi tạo sau 20:00 và ngày có khung giờ còn lại dưới 2 giờ do giờ đi, giờ về (AC-F14.2, F14.9; BRULE-ATP-45). Khung giờ mỗi ngày (AC-F14.7): 08:00–21:00 giờ địa phương khi không có giờ đi/giờ về; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay và không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút. Chuyến nhiều điểm đến: hệ thống tự chia ngày, mỗi điểm đến ≥ 1 ngày (AC-F10.7).
 
 ### 3.3 `Day`
 
@@ -386,9 +386,9 @@ Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE
 
 `CostCategory`: `transport` di chuyển · `lodging` lưu trú · `dining` ăn uống · `attraction_tickets` vé tham quan · `parking` gửi xe · `contingency` dự phòng.
 
-Công thức (AC-F24.7, F24.2, F24.6; BRULE-ATP-38, 46, 47): lưu trú = giá phòng lựa chọn 1 × số đêm (= ngày lịch − 1) × số phòng (= ⌈số người ÷ 2⌉) · ăn uống = giá lựa chọn 1 của bữa × số người × 3 bữa × số ngày · vé = giá vé × số người · nội thành theo xe · dự phòng = 10% tổng các nhóm đã biết, làm tròn lên bội 1.000 VND. Mọi số là VND số nguyên.
+Công thức (AC-F24.7, F24.2, F24.6; BRULE-ATP-38, 44, 46, 47): lưu trú = Σ theo từng điểm đến (giá phòng lựa chọn 1 của điểm đến × số đêm của điểm đến × số phòng), số phòng = ⌈số người ÷ 2⌉, số đêm của điểm đến = số ngày được chia cho điểm đó (điểm đến cuối trừ 1), tổng số đêm = ngày lịch − 1 · ăn uống = Σ theo từng ngày (giá lựa chọn 1 trong ngày × số người × 3 bữa), giá lựa chọn 1 dùng cho cả 3 bữa · vé = giá vé × số người · nội thành theo xe · dự phòng = 10% tổng các nhóm đã biết, làm tròn lên bội 1.000 VND. Mọi số là VND số nguyên.
 
-Ví dụ — 3 người, 3 ngày lịch (2 đêm), phòng 600.000 VND/đêm (AC-F24.8), một vé tham quan thiếu giá:
+Ví dụ — một điểm đến, 3 người, 3 ngày lịch (2 đêm), phòng 600.000 VND/đêm (AC-F24.8), ăn uống lựa chọn 1 giá 80.000 VND mỗi ngày, một vé tham quan thiếu giá:
 
 ```json
 {
@@ -413,7 +413,7 @@ Ví dụ — 3 người, 3 ngày lịch (2 đêm), phòng 600.000 VND/đêm (AC-
 }
 ```
 
-(2.400.000 + 2.160.000 + 360.000 + 750.000 = 5.670.000; dự phòng 567.000; tổng 6.237.000.)
+(Lưu trú 2 phòng × 2 đêm × 600.000 = 2.400.000; ăn uống 3 ngày × 80.000 × 3 người × 3 bữa = 2.160.000. 2.400.000 + 2.160.000 + 360.000 + 750.000 = 5.670.000; dự phòng 567.000; tổng 6.237.000.)
 
 ### 3.9 `Itinerary` — lịch trình đã lưu
 
@@ -506,6 +506,7 @@ Khác:
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint — job tạo phương án (tạo, trạng thái + giai đoạn, huỷ chờ DX-03), danh sách phương án, báo phương án không phù hợp, chọn phương án, xem lịch trình, lưu sửa tay, đánh dấu cố định; kiểu `PlanOption`, `Itinerary`, `Leg`, `CostEstimate`; dữ liệu gửi AI. Áp mặc định ⏳ của `_conventions.md` §6 (202 + `jobId` + hỏi trạng thái; ADR-E03 còn *Proposed*). Nguồn: PRD-GD1 v2.0 | CASC-E-005 |
+| v0.2 | 01/12/2026 | Đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026). §3.2 "Phương án hợp lệ": miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi, giờ về (AC-F14.9, BRULE-ATP-45). §3.8 công thức: lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46). Không đổi endpoint, field, kiểu hay mã lỗi; ví dụ 6.237.000 giữ nguyên | CASC-E-009 |
 
 ## 7. Câu hỏi mở
 
