@@ -30,8 +30,8 @@
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/cancel` | `itinerary-api.md` v0.2 | scaffold | 1 | DX-03 | Chờ tạo lịch trình | Chờ quyết DX-03 — App chưa dựng nút huỷ |
 | GET | `/api/app/v1/planner/plan-jobs/{jobId}/options` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-14 → 24 | So sánh phương án | ≤ 3 phương án; code thật trên dữ liệu và AI mock (TASK-012); chưa có lưu trú, ăn uống, chặng nội thành |
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-40 | So sánh phương án | `Idempotency-Key`; không trùng báo cáo |
-| POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key` |
-| GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí theo ngân sách, số người hiện tại |
+| POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key`; `201` chọn mới/thay, `200` đã chọn; code thật, phương án từ AI mock (TASK-016) |
+| GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí, cảnh báo tính khi đọc theo ngân sách, số người hiện tại; code thật, phương án từ AI mock (TASK-016) |
 | PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-28, 29 | Sửa lịch trình | `version`; cảnh báo không chặn |
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-29 | Lịch trình | Could · Hoàn thiện |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | scaffold | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ ⏳ polyline5 |
