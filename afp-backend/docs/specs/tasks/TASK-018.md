@@ -49,7 +49,7 @@ Thay bản mock bằng lời gọi AI thật khi cấu hình `INTEGRATION_AI = r
 - **FR-T018-1 — Chọn bản.** `INTEGRATION_AI`: `mock` (mặc định) ⇒ `MockPlannerModel` như cũ, kể cả khi có `GEMINI_API_KEY`; `real` ⇒ `GeminiPlannerModel`. `real` thiếu khoá, hoặc mã mô hình trống / kết thúc bằng `latest` ⇒ không khởi động, thông báo không chứa khoá.
 - **FR-T018-2 — Lời gọi.** Một lần `POST …/v1beta/models/{mã mô hình}:generateContent`; khoá ở header `x-goog-api-key`, không ở URL. Chỉ dẫn ở `systemInstruction`; `PlannerRequest` là JSON trong phần `contents` riêng (AC-AI-02.4). Bộ lọc an toàn 4 nhóm ở mức `BLOCK_MEDIUM_AND_ABOVE` (AC-AI-03.5). Adapter không tự thử lại. Mỗi lời gọi tối đa 25 giây, tính cả lúc đọc thân phản hồi; kết nối tối đa 5 giây.
 - **FR-T018-3 — Structured output.** `responseSchema` theo TASK-011 §5.2, mỗi phương án đúng `calendarDays` ngày; `options` có `minItems = maxItems = 3`. Pipeline vẫn nhận 1–3 phương án và bỏ bản trùng hệt (BRULE-ATP-10): schema chỉ yêu cầu AI, không thay quy tắc hợp lệ. Chuỗi không phải UUID ⇒ `null` ⇒ pipeline loại riêng ID đó như ID lạ (AC-BE-22.2), giữ phần còn lại.
-- **FR-T018-4 — Phân loại lỗi.** Thử lại được: mạng, quá giờ, 5xx, phản hồi không phải JSON, sai schema, `finishReason` khác `STOP` (trừ `SAFETY`). Không thử lại: mọi 4xx (gồm 429), bị chặn an toàn. Pipeline gặp lỗi không thử lại được thì dừng ngay, job `failed` `PLANNER_AI_UNAVAILABLE`.
+- **FR-T018-4 — Phân loại lỗi.** Thử lại được: mạng, quá giờ, 5xx, phản hồi không phải JSON, sai schema, `finishReason` khác `STOP` (trừ nhóm bị chặn nội dung). Không thử lại: mọi 4xx (gồm 429), bị chặn nội dung (`promptFeedback.blockReason`; `finishReason` là `SAFETY`, `PROHIBITED_CONTENT`, `BLOCKLIST`, `SPII`, `RECITATION`). Pipeline gặp lỗi không thử lại được thì dừng ngay, job `failed` `PLANNER_AI_UNAVAILABLE`.
 - **FR-T018-5 — Prompt.** Đọc từ `prompts/` (classpath); file phải có front-matter `version`, thiếu ⇒ không tạo được adapter. Đổi prompt = file version mới (AC-AI-04.4).
 - **FR-T018-6 — Log.** Mỗi lời gọi một dòng: mã mô hình, version prompt, kết quả, độ trễ, số token. Không có khoá, yêu cầu, đầu ra AI, chữ tự do của phản hồi lỗi (AC-AI-04.5).
 
@@ -115,7 +115,7 @@ Không có test nào trong CI gọi Gemini thật. Lượt gọi thật chạy t
 **Map TEST_PLAN:** SP-01 (mock; không đổi)
 
 ## 11. Giả định & Câu hỏi mở
-**Hiện trạng (local, nhánh `backend/feat/gemini-planner-model`, chưa commit):** đủ FR-T018-1 → 6; `./gradlew test` 446 test, 0 lỗi. Đủ test §10.
+**Hiện trạng (local, nhánh `backend/feat/gemini-planner-model`, chưa commit):** đủ FR-T018-1 → 6; `./gradlew test` 456 test, 0 lỗi. Đủ test §10.
 
 **Số đo lượt gọi thật** (`gemini-3.5-flash-lite`, prompt v3, địa điểm mock; chỉ tính job hoàn tất):
 
