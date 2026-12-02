@@ -18,7 +18,7 @@
 ## AI và dịch vụ ngoài (rule 07 + ADR-E07 mock-first)
 | Dịch vụ | Nhà cung cấp | Gói/SDK (ghim) | Mock | ADR |
 |---|---|---|---|---|
-| AI sinh phương án | `<điền>` | | ✅ | E03 |
+| AI sinh phương án | **Google Gemini** (dòng Flash, gói trả phí); dự phòng OpenAI — chưa dựng | gọi REST `generateContent` bằng HTTP client của Spring, không thêm thư viện; mã mô hình stable ghim ở PR adapter | ✅ | E03 |
 | Dữ liệu địa điểm | `<điền>` | | ✅ | E04 |
 | Bản đồ / tuyến | `<điền>` | | ✅ | E05 |
 | Email | `<điền>` | | ✅ | E06 |

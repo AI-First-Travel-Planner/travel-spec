@@ -1,9 +1,9 @@
 # ADR-E03: Dịch vụ AI đặt sau adapter, cách sinh phương án, tiêu chí chọn nhà cung cấp và spike chọn nhà cung cấp
 
-**Status**: Proposed · **Scope**: afp-backend (`planner`, `integrations`, `prompts/`, `evals/`) · `itinerary-api.md` (chưa có) · Data safety · chính sách nội dung AI của Google Play
+**Status**: Accepted (khi PR này merge — Sang duyệt) · **Scope**: afp-backend (`planner`, `integrations`, `prompts/`, `evals/`) · `itinerary-api.md` (chưa có) · Data safety · chính sách nội dung AI của Google Play
 **Người quyết**: Sang (P1) + Bình (P2) · **Đối trọng**: Nhi (P3) + agent `AI Engineer` · **Chặn**: F-GD1-14, 15, 17, 21, 22, 23, 30, 40 · INT-01 · OQ-01 (phần AI)
 
-> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. ADR này **không chốt tên nhà cung cấp AI** vì nguồn chưa chốt (INT-01 "chưa rõ", OQ-01 mở); nó chốt kiến trúc, tiêu chí và cách chọn. Liên quan: ADR-E02, E04, E05, E07.
+> Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Bản 24/10 chốt kiến trúc, tiêu chí và cách chọn; **bổ sung 02/12/2026** mục "Nhà cung cấp đã chọn" (Bình chốt 01/12/2026, chờ Sang duyệt bằng PR này). Liên quan: ADR-E02, E04, E05, E07.
 
 ## Context
 
@@ -52,6 +52,21 @@
 4. **Thời gian chờ — quy tắc đã chốt (Sang, 27/10/2026); số giây còn là đề xuất cho OQ-22, chờ spike đo (OQ-15):** thử lại khi lỗi mạng/5xx/sai schema và vòng sửa vi phạm (mục 1.6) dùng chung đúng 1 lượt gọi phụ trong ngân sách job; nếu lượt phụ đã dùng để thử lại thì không còn lượt sửa, các vi phạm giữ làm ứng viên phương án thay thế (F-GD1-17). Số đề xuất, chưa đo: mỗi lần gọi AI tối đa 25 giây; ngân sách toàn job 55 giây; hết ngân sách mà đã có ≥1 phương án hợp lệ thì trả các phương án đó, chưa có thì báo lỗi (AC-F14.4). Chủ dự án chốt OQ-22 rồi ghi vào `itinerary-api.md`.
 5. **Hỏi trạng thái:** app hỏi trạng thái job mỗi 2 giây (ADR-E01); job lưu bền trong Postgres.
 6. **Nội dung AI:** bật bộ lọc an toàn của nhà cung cấp ở mức chặn nội dung có hại; câu lý do qua bộ lọc độ dài và ký tự; dữ liệu địa điểm đưa vào prompt được đóng khung là dữ liệu (chống chèn lệnh). Báo cáo F-GD1-40 lưu ở máy chủ cho đội dự án xem hằng tuần.
+
+### Nhà cung cấp đã chọn (bổ sung 02/12/2026)
+
+Bình (P2) chốt 01/12/2026; Sang (P1) duyệt bằng PR bổ sung này. Không chạy spike so sánh nhiều ứng viên như kế hoạch dưới — lý do: chi phí và thời gian còn lại tới cổng M3 (10/12/2026); thay bằng chạy eval tất định + bộ chuyến mẫu trên nhà cung cấp đã chọn ngay sau khi có adapter thật (rule 07).
+
+| Mục | Chốt |
+|---|---|
+| Nhà cung cấp chính | **Google Gemini, dòng Flash**, gọi Gemini API (Google AI Studio) bằng **gói trả phí** — gói miễn phí cho phép Google dùng dữ liệu để cải thiện sản phẩm, trái L1 |
+| Cách gọi | REST `generateContent` với structured output (`responseMimeType: application/json` + `responseSchema`) bằng HTTP client của Spring — **không thêm thư viện** (như Mapbox, ADR-E05) |
+| Mã mô hình | Ghim mã mô hình **stable** cụ thể (không dùng alias "latest") ở cấu hình backend và `02-tech-stack.md`, trong PR adapter; đổi mã mô hình = commit `spec(prompt)` + chạy lại eval (rule 07, Bug Type C) |
+| Khoá | `GEMINI_API_KEY` qua biến môi trường / `.env` (không commit); bật billing trước khi chạy thật |
+| Dự phòng | **OpenAI, mô hình rẻ nhất có structured output** — chọn làm dự phòng nhưng **chưa dựng** (chưa có key). Adapter giữ một interface `PlannerModel` nên thêm sau chỉ là một bản hiện thực + cấu hình (`INTEGRATION_AI`), tắt mặc định |
+| Khi chưa có khoá / billing | Giữ `INTEGRATION_AI=mock` (ADR-E07); luồng tạo phương án chạy bằng mock như hiện tại |
+
+Hệ quả kiểm theo tiêu chí: L2, L3, L4 đạt theo tài liệu Gemini API; L1 đạt với gói trả phí; **L5 (thời gian lưu, vùng xử lý) còn phải đọc điều khoản gói trả phí và ghi vào OQ-27, Q-19 trước khi khai Data safety**. M1–M7 đo bằng eval sau khi có adapter; không đạt M3 ⇒ xem lại prompt trước, rồi mới tính bật dự phòng.
 
 ### Tiêu chí chọn nhà cung cấp
 
@@ -106,7 +121,7 @@ Quy tắc chọn: qua cả L1–L5; trong các ứng viên đạt M1–M4, chọ
 
 - OQ-22 (mở phần số): quy tắc "thử lại và sửa dùng chung 1 lượt phụ" đã chốt 27/10/2026; ngưỡng giây và ngân sách job chờ spike (Decision mục 4).
 - OQ-15 (mở): bộ đo p95, cỡ chuyến đi, định nghĩa "nhà cung cấp AI bình thường".
-- OQ-27 (mở): thời gian nhà cung cấp AI lưu dữ liệu đã gửi — trả lời từ tiêu chí L5 của spike.
+- OQ-27 (mở): thời gian nhà cung cấp AI lưu dữ liệu đã gửi — trả lời từ điều khoản gói trả phí Gemini API (L5), trước khi khai Data safety.
 - Q-19 (mở) + **cần OQ mới** về chuyển dữ liệu ra nước ngoài (nêu ở ADR-E02) — mọi ứng viên đều xử lý ngoài Việt Nam.
 - OQ-01: đề nghị chủ dự án chấp nhận hạn chọn nhà cung cấp AI là sau spike thay vì trước khi dựng tích hợp thật.
 
