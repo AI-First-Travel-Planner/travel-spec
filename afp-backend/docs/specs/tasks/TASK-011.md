@@ -4,6 +4,8 @@
 **Dependencies**: TASK-008 (blocks) — ứng viên lấy qua `PlaceService.placesOf` (đã trên `main`, PR #12) · TASK-009 (blocks) — `PlanScheduler`, `PlanValidator`, `TripFrame`, `SchedulablePlace` (đã trên `main`, PR #18) · TASK-010 (blocks) — `CostCalculator`, `PlanRanker` (đã trên `main`, PR #19). Cả ba đã xong ⇒ không còn chặn.
 **Parallel**: no — đụng `src/main/resources/application.yaml` với TASK-008 (đã xong) và TASK-015 (kế tiếp, `blocks` bởi task này) — đã kiểm bằng task-collision.sh 01/12/2026; trùng chỉ là thứ tự.
 
+> ➡️ **Con trỏ 02/12/2026 → TASK-018** (phiếu này đã ship, đóng băng). Bị thay: phần "`INTEGRATION_AI = real` ⇒ không khởi động" ở FR-T011-2, AC-T011-14, §10 `AiIntegrationConfigTest`; FR-T011-5, AC-T011-11 và §7 dòng `PLANNER_AI_UNAVAILABLE` — lỗi không thử lại được (4xx, bị chặn an toàn) thì không gọi lần hai. **Vẫn đúng**: schema §5.1/§5.2, `mock` + `prod` không khởi động, thử lại 1 lần với lỗi mạng/5xx/sai schema, mọi quy tắc pipeline còn lại.
+
 > Viết lại từ phiếu khung 13/11/2026. Bước 0 (01/12/2026): phiếu khung ~28 file khi tính đủ file phải có ⇒ vượt trần 24 file ⇒ tách làm hai, Bình duyệt 01/12/2026: **TASK-011** pipeline sinh phương án chạy trọn trong bộ nhớ (task này) và **TASK-015** job tạo phương án (`POST`/`GET plan-jobs`, `V6__plan_job.sql`, chạy nền). Test Cases của phiếu khung giữ nguyên, chia theo phần việc: `PlanningInputFactoryTest`, `PlanPipelineEvalTest` ở đây; `CreatePlanJobIT`, `PlanJobLifecycleIT` sang TASK-015. Phiếu TASK-008/009/010 đã ship nên đóng băng, vẫn ghi chain `(i/5)`; TASK-012 cập nhật lên `(6/6)`.
 
 ## 1. Mục đích & Phạm vi
