@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 03/12/2026 | GĐ1 không dựng backend prod: không phát hành cửa hàng (CR-001), người thử cài APK qua Firebase App Distribution trỏ vào staging trên Railway. Ghi ở ADR-E02 Decision 4, ADR-E10 §1 | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | ADR-E02, E10 |
 | 03/12/2026 | Backend staging chạy trên Railway thay VPS + Docker Compose, để người thử cài APK qua Firebase App Distribution. Chỉ áp cho staging. Sửa ADR-E02 Decision 4, ADR-E10 §1 và §3 cùng phiếu staging | Sang (đồng ý, Bình thuật lại) | Thread backend 03/12 | ADR-E02, E10 |
 | 03/12/2026 | Địa điểm: OSM (tên, toạ độ) + nhập tay có nguồn (giờ, giá, thời lượng); đánh giá để `NULL`, BRULE-ATP-29 chưa đáp ứng. Làm Hà Nội trước. OSM chốt 17/11 (TASK-014) | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | ADR-E04 |
 | 01/12/2026 | AI sinh phương án: Gemini dòng Flash, gói trả phí, gọi REST structured output không thêm thư viện, ghim mã mô hình stable ở PR adapter; dự phòng OpenAI mô hình rẻ nhất — chưa dựng vì chưa có key; chưa có billing thì giữ `INTEGRATION_AI=mock`. Bỏ spike so sánh, thay bằng eval sau adapter | Bình chốt · Sang duyệt (PR này) | Thread backend 01/12 | ADR-E03 |

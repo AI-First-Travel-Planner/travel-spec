@@ -35,8 +35,8 @@ Chọn **A**.
 | Môi trường | Backend | Firebase | App (flavor · `applicationId`) | Dịch vụ ngoài (ADR-E07) | Dữ liệu |
 |---|---|---|---|---|---|
 | dev | Máy dev: Docker Compose (Postgres + PostGIS) + Firebase Auth Emulator | — | `dev` · `<gói>.dev`, cài tay, có repository giả | mock | Giả + dữ liệu địa điểm mẫu |
-| staging | VPS + Docker Compose, tách khỏi prod | Dự án Firebase staging | `staging` · `<gói>.staging`, phân phối qua Firebase App Distribution cho đội; thêm APK `release` ký bằng khoá staging riêng, gửi file/link cho người thử ngoài Google Play (mục 7) | real (khoá staging), bật mock từng dịch vụ khi QA cần | 6 điểm đến; tài khoản thử; eval, đo p95 (OQ-15) |
-| prod | VPS + Docker Compose | Dự án Firebase prod | `prod` · `<gói>` — internal, closed testing, production | real; khởi động lỗi nếu có mock | Người dùng thật; không sao ra môi trường khác |
+| staging | Railway (sửa 03/12/2026, DECISIONS 03/12; TASK-022), tách khỏi prod | Dự án Firebase staging | `staging` · `<gói>.staging`, phân phối qua Firebase App Distribution cho đội; thêm APK `release` ký bằng khoá staging riêng, gửi file/link cho người thử ngoài Google Play (mục 7) | real (khoá staging), bật mock từng dịch vụ khi QA cần | 6 điểm đến; tài khoản thử; eval, đo p95 (OQ-15) |
+| prod | **Không dựng ở GĐ1** (Bình chốt 03/12/2026, chờ Sang duyệt; CR-001). Khi cần: VPS + Docker Compose | Dự án Firebase prod | `prod` · `<gói>` — internal, closed testing, production | real; khởi động lỗi nếu có mock | Người dùng thật; không sao ra môi trường khác |
 
 Người thử closed testing trên Google Play dùng **bản prod** trỏ backend prod, để thử đúng bản sẽ phát hành. Người thử ngoài Play (APK, sau này TestFlight) dùng **bản staging** trỏ backend staging (Sang chốt 26/10/2026). `<gói>` là tên gói chốt ở ADR-E08.
 
@@ -47,7 +47,7 @@ Người thử closed testing trên Google Play dùng **bản prod** trỏ backe
 | Kích hoạt | Bước |
 |---|---|
 | PR | cài đặt → lint + kiểm kiểu → unit test → integration test với Postgres + PostGIS dựng trong CI → eval tất định (rule 07) → build image |
-| Merge `main` | build image một lần, gắn digest → chạy migration staging (job riêng, forward-only) → deploy staging → `/healthz` |
+| Merge `main` | Staging (sửa 03/12/2026): Railway tự build từ `Dockerfile` khi `main` có commit mới; Flyway chạy lúc khởi động (một instance, forward-only); chỉ chuyển bản khi `/healthz` trả 200. Prod không dùng lại image staging: dòng dưới build image từ commit của tag (thay cho "cùng digest đã chạy staging") |
 | Tag `be-vX.Y.Z` | cùng digest đã chạy staging → duyệt tay (GitHub environment `prod`, người duyệt P2 hoặc P1) → chạy `pg_dump` ngay trước migration prod → migration prod → deploy prod → `/healthz` |
 
 "Deploy" nghĩa là CI đẩy image (kèm digest) lên registry (GitHub Container Registry), rồi vào VPS qua SSH chạy `docker compose pull && docker compose up -d`. CI dùng một khoá SSH riêng cho việc deploy (quyền tối thiểu, chỉ chạy lệnh deploy), cất trong GitHub environment secret của `staging`/`prod`. Bí mật runtime (khoá AI, Routes, email) nằm trong file `.env` trên VPS, quyền đọc chỉ cho tài khoản chạy Compose, không commit. Firebase Admin trên VPS cần **khoá service account** dạng file (không có danh tính dịch vụ như Cloud Run): giữ file ngoài image, gắn vào container dạng read-only, xoay vòng định kỳ. Khi chuyển sang Google Cloud (ADR mới) thì thay bằng Workload Identity Federation và Secret Manager.
