@@ -49,9 +49,9 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | trip | `destination` | GĐ1 | ✅ V5 | #12 |
 | trip | `trip` | GĐ1 | ✅ V5 | #11 + #14 `trip_preference` |
 | trip | `trip_destination` | GĐ1 | ✅ V5 | #13 |
-| place | `place` | GĐ1 | ⏳ ADR-E04 (TASK-008 đang chạy dữ liệu mock trong code) | #19 |
-| place | `place_opening_period` | GĐ1 | ⏳ ADR-E04 | phần `opening_hours` của #19 |
-| place | `place_closed_date` | GĐ1 | ⏳ ADR-E04 · CQ-PL-02 | — |
+| place | `place` | GĐ1 | 📝 TASK-020 (V10) | #19 |
+| place | `place_opening_period` | GĐ1 | 📝 TASK-020 (V10) | phần `opening_hours` của #19 |
+| place | `place_closed_date` | GĐ1 | 📝 TASK-020 (V10) · ⏳ CQ-PL-02 | — |
 | planner | `plan_job` | GĐ1 | 📝 TASK-011 (V6) | #39 |
 | planner | `plan_option` | GĐ1 | 📝 TASK-011 | phương án chờ chọn của #17 |
 | planner | `generation_run` | GĐ1 | 📝 TASK-011 ⏳ ADR-E03 | #40 |
@@ -95,14 +95,14 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 
 ## 4. GĐ1 — bảng đề xuất (chốt cột ở §5b của TASK ghi kèm)
 
-### 4.1 `place` và giờ mở cửa (module `place`) ⏳ ADR-E04
+### 4.1 `place` và giờ mở cửa (module `place`) 📝 TASK-020 (V10)
 
 Bám `place-api.md` §3.1–3.4. Tạo bảng **ngay khi bắt đầu tích hợp nghiệp vụ địa điểm** — task đầu tiên thay dữ liệu mock bằng dữ liệu thật (Q-DB-04); tới lúc đó dữ liệu mock nằm trong `integrations/places` (TASK-008).
 
-**`place`** — `id uuid PK` · `destination_id → destination` · `type varchar(16)` ∈ `attraction·lodging·dining` · `name` · `location geography(Point,4326)` (NULL = không định vị được) · `interest_tags varchar(32)[]` · `dishes text[]` (chỉ `dining`) · `visit_minutes integer` (NULL = thiếu, **không mặc định**) · `visit_source`, `visit_updated_at` · `price_amount_vnd bigint` (NULL = thiếu giá) · `price_unit varchar(16)` ∈ `per_person·per_room_night` · `price_source`, `price_updated_at` · `rating numeric(2,1)` · `rating_count integer` · `provider_url varchar(1024)` · `opening_hours_status varchar(8)` ∈ `known·unknown` · `opening_hours_source`, `opening_hours_updated_at` · `source varchar(64) NOT NULL` · `source_updated_at` · `created_at`, `updated_at`. Index GiST `location`, `(destination_id, type)`.
+**`place`** — `id uuid PK` · `destination_id → destination` · `source_ref varchar(64) UNIQUE` (khoá ổn định khi nạp lại, AC-BE-44.6) · `type varchar(16)` ∈ `attraction·lodging·dining` · `name` · `location geography(Point,4326)` (NULL = không định vị được) · `interest_tags varchar(32)[]` · `dishes text[]` (chỉ `dining`) · `visit_minutes integer` (NULL = thiếu, **không mặc định**) · `visit_source`, `visit_updated_at` · `price_amount_vnd bigint` (NULL = thiếu giá) · `price_unit varchar(16)` ∈ `per_person·per_room_night` · `price_source`, `price_updated_at` · `rating numeric(2,1)` · `rating_count integer` · `provider_url varchar(1024)` · `opening_hours_status varchar(8)` ∈ `known·unknown` · `opening_hours_source`, `opening_hours_updated_at` · `source varchar(64) NOT NULL` · `source_updated_at` · `created_at`, `updated_at`. Index GiST `location`, `(destination_id, type)`.
 Ghi chú so với v1: bỏ `google_place_id` (Mapbox — ADR-E05), bỏ `status/suggested_by` (người dùng đề xuất địa điểm không có ở GĐ1 — Q-DB-02 chốt: không có vai trò quản trị, không kiểm duyệt), nguồn ghi **theo từng nhóm trường** để gắn nhãn ước tính (NFR-ATP-05, AC-F34.3).
 
-**`place_opening_period`** — nhiều ca mỗi ngày (nghỉ trưa): `place_id → place ON DELETE CASCADE` · `day_of_week smallint 1–7` (ISO) · `is_closed boolean` · `open_time`, `close_time time`. Thay cột `opening_hours jsonb` của v1 để bộ xếp giờ truy vấn được.
+**`place_opening_period`** — nhiều ca mỗi ngày (nghỉ trưa): `id uuid PK` · `place_id → place ON DELETE CASCADE` · `day_of_week smallint 1–7` (ISO) · `is_closed boolean` · `open_time`, `close_time time`. Thay cột `opening_hours jsonb` của v1 để bộ xếp giờ truy vấn được.
 
 **`place_closed_date`** ⏳ CQ-PL-02 — `place_id` · `closed_on date`, PK `(place_id, closed_on)`.
 

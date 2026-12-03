@@ -4,6 +4,8 @@
 **Dependencies**: none — dùng `DestinationService` + 6 id điểm đến cố định của TASK-005 (V5, đã xong); không phụ thuộc task nào trong chain
 **Parallel**: no — đụng `ErrorCode.java`, `ApiPaths.java` với TASK-011, TASK-012 và `application.yaml` với TASK-011 (đã kiểm bằng task-collision.sh, xem §11); cả hai đã `blocks` bởi task này nên trùng chỉ là thứ tự. Với TASK-009, TASK-010 §12 rời hoàn toàn ⇒ chạy song song được
 
+> ➡️ **Con trỏ 03/12/2026 → TASK-021** (phiếu này đã ship, đóng băng). Bị thay khi TASK-021 ship: phần "`INTEGRATION_PLACES = real` ⇒ không khởi động" ở §1, FR-T008-6, AC §9 và §10 `PlaceSourceConfigTest`. **Vẫn đúng:** `mock` + profile `prod` ⇒ không khởi động, dữ liệu mock, endpoint tìm địa điểm, mọi AC còn lại.
+
 ## 1. Mục đích & Phạm vi
 Dựng nguồn dữ liệu địa điểm đầu tiên của hệ: mỗi điểm đến trong 6 điểm đến có 10 địa điểm mẫu (tham quan, lưu trú, ăn uống), gồm đủ các ca dữ liệu thiếu (giờ mở cửa, thời lượng, giá, toạ độ, đóng cả ngày). Bộ lập lịch (TASK-011) lấy ứng viên từ đây; App tìm được địa điểm để thêm hoạt động (`activity-add`). Dữ liệu thật chờ ADR-E04 nên task này chỉ có **bản mock** sau adapter `PlaceSource` (ADR-E07 mock-first) — đây là phần "seed" mà chain cần trước khi job tạo phương án có thể chạy thật (Bước 0: phụ thuộc `data` ⇒ tách thành task đầu chain).
 

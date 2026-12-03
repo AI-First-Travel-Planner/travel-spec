@@ -1,0 +1,31 @@
+osm_type,osm_id,group,name,name_vi,lat,lng,opening_hours,website,tags_type
+node,445345255,tham quan,Nhà 48 phố Hàng Ngang,,21.034328,105.850439,,,tourism=museum
+node,6605457432,tham quan,В.И. Ленину,,21.031696,105.839388,,,historic=memorial
+relation,16640104,tham quan,Đền Bà Kiệu,,21.031107,105.853457,,,amenity=place_of_worship
+relation,19179452,tham quan,Đền Hai Bà Trưng,Đền Hai Bà Trưng,21.012188,105.85509,,,amenity=place_of_worship
+relation,21843768,tham quan,Phố đường tàu Hà Nội,,21.029974,105.843128,,,tourism=attraction
+way,9566542,tham quan,Cầu Thê Húc,Cầu Thê Húc,21.030769,105.852782,,,tourism=attraction
+way,28912942,tham quan,Nhà thờ Lớn,Nhà thờ Lớn,21.028659,105.848851,,,amenity=place_of_worship
+way,28945667,tham quan,Công viên Thủ Lệ,,21.030741,105.80664,Mo-Su 06:00-18:00,https://hanoizoo.com/,tourism=zoo
+way,37625751,tham quan,Lăng Chủ tịch Hồ Chí Minh,Lăng Chủ tịch Hồ Chí Minh,21.036762,105.834692,"Tu-Th 07:30-10:30; Sa,Su 07:30-11:00",,tourism=attraction; historic=monument
+way,37629143,tham quan,Bảo tàng Hồ Chí Minh,Bảo tàng Hồ Chí Minh,21.035618,105.832625,Tu-Th 08:00-11:30; Sa-Su 14:00-16:30,https://baotanghochiminh.vn/,tourism=museum
+way,37629570,tham quan,Phủ Chủ Tịch,Phủ Chủ Tịch,21.039302,105.834441,,,tourism=attraction; historic=castle
+way,37933050,tham quan,Nhà hát Lớn,Nhà hát Lớn,21.024192,105.857825,,,tourism=attraction; amenity=theatre
+node,8939472327,ăn uống,TAYTA Coffee,,21.060083,105.830565,,,amenity=cafe
+node,11521920518,ăn uống,AHA Cafe,,21.034792,105.811193,,,amenity=cafe
+node,10114776452,ăn uống,Skyline Coffee,,21.016724,105.821196,Mo-Su 07:00-23:00,http://skylinecoffee.vn/,amenity=cafe
+node,2399239576,ăn uống,Ofukuro,,21.028511,105.806208,,,amenity=restaurant
+node,11883463169,ăn uống,Thích nhất mỳ,,21.06152,105.826722,Mo-Fr 10:30-20:30,,amenity=restaurant
+node,11254919076,ăn uống,Bún Ốc Chuối Đậu,,21.005957,105.845838,,,amenity=restaurant
+node,13884420696,ăn uống,Highlands Coffee,,21.073197,105.816008,,,amenity=cafe
+node,11649543053,ăn uống,Cafe Bánh Mỳ,,21.015332,105.850503,,,amenity=cafe
+node,6142520285,ăn uống,Nhà Hàng Garden House 2,,21.036102,105.852481,,,amenity=restaurant
+node,11591740420,ăn uống,Sushila,,21.015392,105.849808,"Mo-Su 09:30-14:00,17:00-22:00",https://sushila.vn/,amenity=restaurant
+way,1331658942,ăn uống,KPub,,20.996392,105.869318,,,amenity=restaurant
+node,995391083,ăn uống,Cà Phê Cosa Nostra,,21.025509,105.857987,08:00-12:00,,amenity=cafe
+node,13536421742,lưu trú,D'Lux Hotel,,21.049417,105.865499,,https://dluxhotel.com/,tourism=hotel
+node,5713788598,lưu trú,The Artisan Lakeview Hotel,,21.031496,105.850543,,,tourism=hotel
+node,11564316621,lưu trú,Nhà nghỉ Sao Mai,,21.045036,105.78461,,,tourism=hostel
+node,708488386,lưu trú,Khách Sạn Hanoi Youth,,21.033115,105.850488,,,tourism=hotel
+way,1238050541,lưu trú,Camellia Residence Hanoi,,21.014521,105.850595,,,tourism=apartment
+node,7216005385,lưu trú,RedDoorz @ Tong Duy Tan,,21.029287,105.84367,,,tourism=hostel

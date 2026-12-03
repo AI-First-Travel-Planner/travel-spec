@@ -1,6 +1,6 @@
 # ADR-E04: Nguồn dữ liệu địa điểm 6 điểm đến và quy trình xác minh
 
-**Status**: Proposed · **Scope**: afp-backend (`place`, `integrations`, lệnh nạp dữ liệu) · contract `place-api.md` (chưa có) · chính sách quyền riêng tư (ghi công nguồn)
+**Status**: Accepted (khi PR này merge — Sang duyệt) · **Scope**: afp-backend (`place`, `integrations`, lệnh nạp dữ liệu) · contract `place-api.md` (chưa có) · chính sách quyền riêng tư (ghi công nguồn)
 **Người quyết**: Sang (P1) + Bình (P2) · **Đối trọng**: Bichla (P4) + agent `Data Engineer` · **Chặn**: F-GD1-10 (danh mục điểm đến), 18, 19, 21, 22, 23, 24, 25, 34, 38 · INT-02 · OQ-01 (phần dữ liệu), OQ-03, OQ-04
 
 > Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E02 (lưu trữ), E03 (AI chỉ chọn từ dữ liệu này), E05 (toạ độ, tuyến).
@@ -68,6 +68,23 @@ Chọn **C — kho địa điểm riêng trên Postgres/PostGIS (ADR-E02) là ng
 **5. Thứ tự:** điểm đến mẫu đầu tiên xong bước 1–8 trước khi mở closed testing (AC-F34.4) — đề xuất **Hà Nội** (khớp kịch bản tài khoản người duyệt Google ở `.scratch/sprint-plan/04-release-plan.md` §9.1), P4 đề xuất, Sang chốt. 5 điểm đến còn lại xong trước khi nộp xin production; độ phủ báo cáo đều đặn trong nhóm Must còn lại và Hoàn thiện.
 
 **6. Tệp dữ liệu** để ở `afp-backend/data/places/<điểm-đến>.json` (do Backend TL chốt đường dẫn). Chỉ commit trường đội dự án sở hữu hoặc nguồn cho phép lưu; trường bị hạn chế (nếu có) không vào repo.
+
+## Nguồn đã chọn (bổ sung 03/12/2026, chờ Sang duyệt bằng PR này)
+
+Giữ Decision C. Hướng OSM chốt 17/11/2026 (ghi ở TASK-014 dòng 8, PR travel-spec#23); số đo ở `afp-backend/spikes/SPIKE-013-place-map.md` SP-A2. Mục này thắng bảng Decision 1 ở các dòng dưới:
+
+| Trường | Nguồn dùng | Thiếu thì |
+|---|---|---|
+| Danh tính, toạ độ | **OSM** (ODbL, có ghi công); không dùng API địa điểm thương mại | Vẫn lưu, `coordinates = null` (PRD backend M-03) |
+| Giờ mở cửa, ngày đóng cửa | Trang chính thức (nhập tay, có URL và ngày), rồi OSM | `unknown` |
+| Thời lượng | Nhập tay từ nguồn tham khảo, `nhập tay` | `unknown` |
+| Giá | Trang chính thức (nhập tay, có URL và ngày) | `NULL` |
+| Đánh giá, số lượt | **Để `NULL`** tới khi có nguồn cho lưu | `NULL` |
+| Đường dẫn nhà cung cấp | Trang chính thức; thẻ `website` của OSM | Ẩn nút |
+
+- **Số đo Hà Nội:** 3.305 địa điểm sau khử trùng (198 tham quan, 2.418 ăn uống, 689 lưu trú), đủ số lượng bước 1; giờ mở cửa 12% · 19% · 5% ⇒ phần lớn nhập tay.
+- **Hệ quả phải chấp nhận khi duyệt:** chưa có nguồn đánh giá thì BRULE-ATP-28 (vế đánh giá) và BRULE-ATP-29 chưa đáp ứng được; các địa điểm cùng mức phù hợp xếp theo thứ tự ổn định, không phản ánh độ phổ biến. Decision 2 chưa hoàn tất: điều khoản Google đã đọc (không lưu được đánh giá, TASK-013 §11), Foursquare và Tripadvisor chưa đọc (SP-A1). Nếu SP-A1 không ra nguồn hợp lệ thì vẫn phải mở CR cho BRULE-ATP-29.
+- **Điểm đến đầu tiên:** Hà Nội (OQ-03).
 
 ## Consequences
 
