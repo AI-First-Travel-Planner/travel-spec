@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 03/12/2026 | Báo phương án (F-GD1-40): đã có báo cáo cho phương án ⇒ `200` kèm báo cáo cũ, kể cả khi phương án đã bị bỏ; báo lần đầu khi đã bị bỏ ⇒ `410`. Báo cáo giữ bản chụp phương án, không FK tới `plan_option`. Tạm áp lý do ≤ 1.000 ký tự (CQ-IT-01) và xoá chuyến đi xoá báo cáo (CQ-TR-05, còn chờ chủ dự án). Tạo lại lịch trình tách sang TASK-023, phụ thuộc API ghim/sửa tay hoạt động (F-GD1-28, 29) | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | itinerary-api v0.4 · CASC-E-011 |
 | 03/12/2026 | GĐ1 không dựng backend prod: không phát hành cửa hàng (CR-001), người thử cài APK qua Firebase App Distribution trỏ vào staging trên Railway. Ghi ở ADR-E02 Decision 4, ADR-E10 §1 | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | ADR-E02, E10 |
 | 03/12/2026 | Backend staging chạy trên Railway thay VPS + Docker Compose, để người thử cài APK qua Firebase App Distribution. Chỉ áp cho staging. Sửa ADR-E02 Decision 4, ADR-E10 §1 và §3 cùng phiếu staging | Sang (đồng ý, Bình thuật lại) | Thread backend 03/12 | ADR-E02, E10 |
 | 03/12/2026 | Địa điểm: OSM (tên, toạ độ) + nhập tay có nguồn (giờ, giá, thời lượng); đánh giá để `NULL`, BRULE-ATP-29 chưa đáp ứng. Làm Hà Nội trước. OSM chốt 17/11 (TASK-014) | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | ADR-E04 |

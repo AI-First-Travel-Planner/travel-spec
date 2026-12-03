@@ -55,7 +55,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | planner | `plan_job` | GĐ1 | 📝 TASK-011 (V6) | #39 |
 | planner | `plan_option` | GĐ1 | 📝 TASK-011 | phương án chờ chọn của #17 |
 | planner | `generation_run` | GĐ1 | 📝 TASK-011 ⏳ ADR-E03 | #40 |
-| planner | `plan_option_report` | GĐ1 | 📝 task báo phương án (F-GD1-40) | thay #38 `recommendation_log` |
+| planner | `plan_option_report` | GĐ1 | 📝 TASK-019 (F-GD1-40) | thay #38 `recommendation_log` |
 | itinerary | `itinerary` | GĐ1 | 📝 TASK-016 (`itinerary-api.md` §2.6) | lịch trình đã chọn của #17 |
 | itinerary | `itinerary_day` | GĐ1 | 📝 cùng task trên | #18 |
 | itinerary | `itinerary_activity` | GĐ1 | 📝 cùng task trên | #21 |
@@ -118,7 +118,7 @@ So với v1 `planning_job`: không giữ `idempotency_key/request_hash` (đã c�
 **`generation_run`** ⏳ ADR-E03 — một lần gọi mô hình AI: `id` · `job_id → plan_job ON DELETE CASCADE` · `attempt smallint ≥ 1` · `prompt_version varchar(32)` · `model_id varchar(64)` (ghim phiên bản) · `candidate_place_ids uuid[]` · `raw_output jsonb` · `violations jsonb` · `latency_ms jsonb` (theo bước) · `status varchar(16)` ∈ `succeeded·failed` · `created_at`. `UNIQUE (job_id, attempt)`. Xoá sau ≤ 30 ngày và xoá cùng tài khoản (ADR-E03 §3). Không lưu dữ liệu cá nhân trong prompt (NFR-AI-02).
 So với v1 `planning_run`: thêm prompt version, model ghim, ID ứng viên, đầu ra thô, vi phạm — bắt buộc để chạy eval và truy lỗi (rule 07). Không ghi cứng tên nhà cung cấp.
 
-**`plan_option_report`** — báo phương án không phù hợp (F-GD1-40, `itinerary-api.md` §2.5): `id` · `option_id → plan_option ON DELETE CASCADE` · `account_id → account ON DELETE CASCADE` · `reason varchar(1000)` · `created_at`. `UNIQUE (option_id, account_id)` — không trùng báo cáo. ⏳ CQ-TR-05: xoá cùng chuyến đi. Thay `recommendation_log` dạng JSONB của v1 (không ràng buộc được chống trùng).
+**`plan_option_report`** (V11, TASK-019) — báo phương án không phù hợp (F-GD1-40, `itinerary-api.md` §2.5): `id` · `account_id → account ON DELETE CASCADE` · `trip_id → trip ON DELETE CASCADE` (⏳ CQ-TR-05: tạm xoá cùng chuyến đi) · `job_id` (không FK) · `option_id` (**không FK**: `plan_option` bị xoá khi chọn hoặc tạo job mới, báo cáo phải còn) · `option_snapshot jsonb` (`PlanOption` §3.2 lúc báo) · `reason varchar(1000)` NULL · `created_at`. `UNIQUE (account_id, option_id)` — không trùng báo cáo. Index `(created_at)`. Thay `recommendation_log` dạng JSONB của v1 (không ràng buộc được chống trùng). Sửa 03/12/2026: bản trước để `option_id → plan_option ON DELETE CASCADE`, sẽ xoá báo cáo ngay khi người dùng chọn phương án, trái §2.5.
 
 ### 4.3 Lịch trình đã lưu (module `itinerary`) 📝 task chọn phương án + sửa tay
 
