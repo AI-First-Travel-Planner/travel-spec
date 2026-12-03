@@ -19,7 +19,7 @@
 | Dịch vụ | Nhà cung cấp | Gói/SDK (ghim) | Mock | ADR |
 |---|---|---|---|---|
 | AI sinh phương án | **Google Gemini** (dòng Flash, gói trả phí); dự phòng OpenAI — chưa dựng | gọi REST `generateContent` bằng HTTP client của Spring, không thêm thư viện; mã mô hình stable ghim ở PR adapter | ✅ | E03 |
-| Dữ liệu địa điểm | `<điền>` | | ✅ | E04 |
+| Dữ liệu địa điểm | **OSM** (bản trích Geofabrik, ODbL) + nhập tay có nguồn | không gọi dịch vụ lúc chạy, không thêm thư viện; nạp từ tệp JSON | ✅ | E04 |
 | Bản đồ / tuyến | `<điền>` | | ✅ | E05 |
 | Email | `<điền>` | | ✅ | E06 |
 | Đăng nhập Google | `<điền>` | | — | E06 |
