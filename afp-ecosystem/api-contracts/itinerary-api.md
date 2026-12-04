@@ -1,5 +1,5 @@
 ---
-version: v0.3
+version: v0.4
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -196,6 +196,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 - **Quy tắc:** Backend lưu báo cáo kèm chuyến đi và **bản chụp phương án** tại thời điểm báo (để đội dự án xem lại sau khi phương án chờ chọn bị bỏ — AC-F40.1). Báo không làm đổi phương án hay lịch trình (AC-F40.2). `reason` không gửi cho nhà cung cấp AI. Báo cáo bị xoá khi xoá tài khoản (`account-api.md` §2.9).
 - **Lỗi:** `404 PLANNER_OPTION_NOT_FOUND` · `410 PLANNER_OPTIONS_DISCARDED` · `422 PLANNER_REPORT_INVALID` (fieldError `PLANNER_REPORT_REASON_TOO_LONG`).
 - **Idempotency:** theo `Idempotency-Key` và theo cặp (tài khoản, `optionId`).
+- **Thứ tự khi phương án đã bị bỏ:** tài khoản đã có báo cáo cho `optionId` ⇒ `200` kèm báo cáo cũ (`reportId`, `createdAt` cũ, không ghi đè `reason`), kể cả khi phương án đã bị bỏ sau lần báo đầu. Báo **lần đầu** khi phương án đã bị bỏ ⇒ `410 PLANNER_OPTIONS_DISCARDED` (v0.4).
 
 ### 2.6 `POST /api/app/v1/itinerary/trips/{tripId}/itinerary/selection` — chọn phương án làm lịch trình
 
@@ -508,6 +509,7 @@ Khác:
 | v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint — job tạo phương án (tạo, trạng thái + giai đoạn, huỷ chờ DX-03), danh sách phương án, báo phương án không phù hợp, chọn phương án, xem lịch trình, lưu sửa tay, đánh dấu cố định; kiểu `PlanOption`, `Itinerary`, `Leg`, `CostEstimate`; dữ liệu gửi AI. Áp mặc định ⏳ của `_conventions.md` §6 (202 + `jobId` + hỏi trạng thái; ADR-E03 còn *Proposed*). Nguồn: PRD-GD1 v2.0 | CASC-E-005 |
 | v0.2 | 01/12/2026 | Đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026). §3.2 "Phương án hợp lệ": miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi, giờ về (AC-F14.9, BRULE-ATP-45). §3.8 công thức: lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46). Không đổi endpoint, field, kiểu hay mã lỗi; ví dụ 6.237.000 giữ nguyên | CASC-E-009 |
 | v0.3 | 01/12/2026 | §3.6 `Leg.transportMode` cho phép `null` với chặng `intercity` khi chưa đề xuất được phương tiện (FR-BE-29 chưa có) — ngày liên tỉnh vẫn có chặng liên tỉnh với thời lượng, khoảng cách, chi phí `unknown` (Bình chốt 01/12/2026, TASK-012). Không đổi endpoint, mã lỗi | CASC-E-010 |
+| v0.4 | 03/12/2026 | §2.5 làm rõ: đã có báo cáo cho `optionId` ⇒ `200` kèm báo cáo cũ, kể cả khi phương án đã bị bỏ; báo lần đầu khi phương án đã bị bỏ ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự), CQ-TR-05 (xoá chuyến đi xoá báo cáo) (Bình chốt 03/12/2026, TASK-019). Không đổi endpoint, field, mã lỗi | CASC-E-011 |
 
 ## 7. Câu hỏi mở
 

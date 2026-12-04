@@ -1,9 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.1 · Ngày: 01/12/2026 (thay v1.0)
+> Schema: DEV-PRD-1.1 · Version: v1.2 · Ngày: 03/12/2026 (thay v1.1)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
-> Change log: v1.1 — 01/12/2026 — đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026): AC-BE-24.4 miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45); AC-BE-30.1, 30.2 lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46); đóng OQ-BE-07; `itinerary-api.md` v0.2 (CASC-E-009). v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
+> Change log: v1.2 — 03/12/2026 — AC-BE-34.3, 34.6 làm rõ thứ tự khi phương án đã bị bỏ: đã có báo cáo ⇒ `200` kèm báo cáo cũ; báo lần đầu ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự) và CQ-TR-05 (xoá chuyến đi xoá báo cáo); `itinerary-api.md` v0.4 (CASC-E-011, TASK-019). v1.1 — 01/12/2026 — đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026): AC-BE-24.4 miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45); AC-BE-30.1, 30.2 lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46); đóng OQ-BE-07; `itinerary-api.md` v0.2 (CASC-E-009). v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
 > Phạm vi: **chỉ Giai đoạn 1** (cổng M1). Phần GĐ2, GĐ3 nối ở cuối file dạng `# PHẦN GĐn — Δ`, không sửa phần GĐ1.
 
 **Quy ước mã trong file này**
@@ -697,10 +697,10 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **AC:**
   - AC-BE-34.1 — Given đang xem phương án When báo Then `201`, báo cáo lưu kèm `tripId` và bản chụp phương án tại thời điểm báo (AC-F40.1).
   - AC-BE-34.2 — Given đã báo Then phương án và lịch trình không đổi (AC-F40.2, BRULE-ATP-01).
-  - AC-BE-34.3 — Given báo lại cùng `optionId` (key khác) Then `200` cùng `reportId`, không tạo bản trùng (AC-F40.3).
+  - AC-BE-34.3 — Given báo lại cùng `optionId` (key khác) Then `200` cùng `reportId`, không tạo bản trùng (AC-F40.3). Áp cả khi phương án đã bị bỏ sau lần báo đầu: trả báo cáo cũ (`itinerary-api.md` v0.4 §2.5).
   - AC-BE-34.4 — Given `reason` dài hơn ⏳ 1.000 ký tự Then `422 PLANNER_REPORT_INVALID` với fieldError `PLANNER_REPORT_REASON_TOO_LONG` `[chờ xác nhận — CQ-IT-01]`.
   - AC-BE-34.5 — Given `reason` Then không gửi cho nhà cung cấp AI; báo cáo bị xoá khi xoá tài khoản (`itinerary-api.md` §2.5, §3.11).
-  - AC-BE-34.6 — Given phương án đã bị bỏ ⇒ `410 PLANNER_OPTIONS_DISCARDED`; `optionId` không thuộc người gọi ⇒ `404 PLANNER_OPTION_NOT_FOUND`.
+  - AC-BE-34.6 — Given phương án đã bị bỏ và tài khoản chưa báo phương án đó ⇒ `410 PLANNER_OPTIONS_DISCARDED`; `optionId` không thuộc người gọi ⇒ `404 PLANNER_OPTION_NOT_FOUND`.
 - **Business rules áp dụng:** BRULE-ATP-01 · R-BE-02.
 - **Phụ thuộc:** FR-BE-33.
 - **Priority:** Must · Must còn lại.
