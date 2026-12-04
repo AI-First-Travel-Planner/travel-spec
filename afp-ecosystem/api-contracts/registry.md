@@ -7,14 +7,14 @@
 
 | Method | Path | File domain | Status | GĐ | Feature | Màn (App) | Ghi chú |
 |---|---|---|---|---|---|---|---|
-| GET | `/api/app/v1/account/legal` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-39, 36 | Đăng ký · Cài đặt | Không cần đăng nhập |
-| POST | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-01, 04, 39, 02 | Đồng ý 18+ khi đăng ký | `Idempotency-Key`; tạo tài khoản ATP sau IdP |
-| GET | `/api/app/v1/account/me` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý |
+| GET | `/api/app/v1/account/legal` | `account-api.md` v0.1 | impl | 1 | F-GD1-39, 36 | Đăng ký · Cài đặt | Không cần đăng nhập (TASK-003) |
+| POST | `/api/app/v1/account/me` | `account-api.md` v0.1 | impl | 1 | F-GD1-01, 04, 39, 02 | Đồng ý 18+ khi đăng ký | `Idempotency-Key`; tạo tài khoản ATP sau IdP (TASK-003) |
+| GET | `/api/app/v1/account/me` | `account-api.md` v0.1 | impl | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý (TASK-003) |
 | POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-02 | Lời nhắc xác minh email | Should · Hoàn thiện; thời hạn liên kết OQ-20 |
 | POST | `/api/app/v1/account/password-reset-requests` | `account-api.md` v0.2 | scaffold | 1 | F-GD1-05 | Quên mật khẩu | Không cần đăng nhập; `409` báo rõ lý do (v0.2) |
 | POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.2 | impl | 1 | F-GD1-06 | Tài khoản | Thu hồi theo dấu băm token tới hết hạn; thiết bị khác không bị ảnh hưởng (TASK-017) |
-| GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-07 | Hồ sơ du lịch | |
-| PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-07 | Hồ sơ du lịch | |
+| GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
+| PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | DELETE | `/api/app/v1/account/me` | `account-api.md` v0.2 | impl | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Xoá dữ liệu một giao dịch rồi xoá danh tính IdP; `503` gọi lại chạy tiếp (TASK-017); ⏳ xác thực lại CQ-AC-04 (đường 1: không) |
 | POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; Nền; email không có tài khoản ⇒ `404` (v0.2) |
 | POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
@@ -24,14 +24,14 @@
 | GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
 | PATCH | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 33, 13, 28 | Sửa chuyến đi · Nhắc số người | `version` chống ghi đè |
 | DELETE | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27 | Danh sách / chi tiết chuyến đi | |
-| GET | `/api/app/v1/place/destinations/{destinationId}/places` | `place-api.md` v0.1 | mock | 1 | F-GD1-28 | Thêm hoạt động | Phân trang; code thật trên dữ liệu mock 60 địa điểm (TASK-008) — nguồn thật chờ ADR-E04 |
-| POST | `/api/app/v1/planner/trips/{tripId}/plan-jobs` | `itinerary-api.md` v0.2 | mock | 1 | F-GD1-14, 30 | Chi tiết chuyến đi → Chờ tạo lịch trình | `202` + job; 1 job đang chạy / chuyến; code thật, AI chỉ có bản mock (TASK-011, TASK-015) — bản thật chờ ADR-E03; `regenerate` chưa có |
-| GET | `/api/app/v1/planner/plan-jobs/{jobId}` | `itinerary-api.md` v0.2 | mock | 1 | F-GD1-14 | Chờ tạo lịch trình | Hỏi trạng thái ⏳ 2 giây; ngưỡng 55 giây (OQ-22, TASK-015); AI mock |
+| GET | `/api/app/v1/place/destinations/{destinationId}/places` | `place-api.md` v0.1 | impl | 1 | F-GD1-28 | Thêm hoạt động | Phân trang (TASK-008); `INTEGRATION_PLACES=real` đọc CSDL đã nạp theo ADR-E04 (TASK-020, 021), `mock` là 60 địa điểm mẫu; staging đang chạy `mock` |
+| POST | `/api/app/v1/planner/trips/{tripId}/plan-jobs` | `itinerary-api.md` v0.2 | impl | 1 | F-GD1-14, 30 | Chi tiết chuyến đi → Chờ tạo lịch trình | `202` + job; 1 job đang chạy / chuyến (TASK-011, TASK-015); `INTEGRATION_AI=real` gọi Gemini (ADR-E03, TASK-018), staging đang chạy `mock`; `regenerate` chưa có |
+| GET | `/api/app/v1/planner/plan-jobs/{jobId}` | `itinerary-api.md` v0.2 | impl | 1 | F-GD1-14 | Chờ tạo lịch trình | Hỏi trạng thái ⏳ 2 giây; ngưỡng 55 giây (OQ-22, TASK-015) |
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/cancel` | `itinerary-api.md` v0.2 | scaffold | 1 | DX-03 | Chờ tạo lịch trình | Chờ quyết DX-03 — App chưa dựng nút huỷ |
-| GET | `/api/app/v1/planner/plan-jobs/{jobId}/options` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-14 → 24 | So sánh phương án | ≤ 3 phương án; code thật trên dữ liệu và AI mock (TASK-012); chưa có lưu trú, ăn uống, chặng nội thành |
+| GET | `/api/app/v1/planner/plan-jobs/{jobId}/options` | `itinerary-api.md` v0.3 | impl | 1 | F-GD1-14 → 24 | So sánh phương án | ≤ 3 phương án (TASK-012); AI và địa điểm theo `INTEGRATION_AI`, `INTEGRATION_PLACES`; chưa có lưu trú, ăn uống, chặng nội thành |
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-40 | So sánh phương án | `Idempotency-Key`; không trùng báo cáo |
-| POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key`; `201` chọn mới/thay, `200` đã chọn; code thật, phương án từ AI mock (TASK-016) |
-| GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.3 | mock | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí, cảnh báo tính khi đọc theo ngân sách, số người hiện tại; code thật, phương án từ AI mock (TASK-016) |
+| POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.3 | impl | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key`; `201` chọn mới/thay, `200` đã chọn (TASK-016) |
+| GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.3 | impl | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí, cảnh báo tính khi đọc theo ngân sách, số người hiện tại (TASK-016) |
 | PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-28, 29 | Sửa lịch trình | `version`; cảnh báo không chặn |
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.2 | scaffold | 1 | F-GD1-29 | Lịch trình | Could · Hoàn thiện |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | scaffold | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ ⏳ polyline5 |
