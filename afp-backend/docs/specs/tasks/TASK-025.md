@@ -157,7 +157,7 @@ n/a — không đổi schema. Module `itinerary` sở hữu `itinerary`, `itiner
 | # | Tình huống | Kỳ vọng | AC |
 |---|---|---|---|
 | TC-13 | Đổi giờ một hoạt động, `version` đúng ⇒ `GET` | `200`, `version` + 1; `GET` thấy giờ mới | T025-1 |
-| TC-14 | Đổi giờ để hai hoạt động giao nhau | `200`, cả hai có `time_overlap` trỏ nhau | T025-2 |
+| TC-14 | Đổi giờ để hai hoạt động giao nhau | `200`; hoạt động bắt đầu sau có `time_overlap` với `relatedActivityId` = hoạt động bắt đầu trước (`itinerary-api.md` §2.8; sửa 06/12/2026, bản trước ghi "cả hai trỏ nhau", trái contract) | T025-2 |
 | TC-15 | Xếp hoạt động có giờ mở cửa đã biết ra ngoài giờ mở cửa | `200`, `outside_opening_hours` | T025-2 |
 | TC-16 | Một hoạt động `startTime` sau `endTime`, hoạt động khác đổi giờ hợp lệ | `422` `ITINERARY_VALIDATION_FAILED`; `GET` y như trước, `version` không đổi | T025-3 |
 | TC-17 | `version` cũ · hai `PUT` liên tiếp cùng `version` | `409`, `details.currentVersion` = bản hiện tại · lần hai `409`, không ghi đè | T025-4 |
