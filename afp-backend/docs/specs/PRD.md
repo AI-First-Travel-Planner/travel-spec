@@ -885,7 +885,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-44.3 — Given chạy `validate` Then báo cáo % giờ mở cửa, % thời lượng điểm tham quan, % giá, % đánh giá, % nhãn theo điểm đến; trước khi nộp xin production mỗi điểm đến ≥80% điểm tham quan có thời lượng (AC-F34.5; ADR-E04 ⏳ bước 5).
   - AC-BE-44.4 — Given điểm tham quan hoặc nơi ăn uống không có nhãn sở thích Then `validate` báo, và địa điểm đó có mức phù hợp = 0 (AC-F34.6).
   - AC-BE-44.5 — Given tệp hợp lệ When chạy `load` Then dữ liệu điểm đến đó được thay trong một giao dịch, giữ nguồn và thời điểm; tệp lỗi định dạng ⇒ không nạp phần nào (AC-F34.7).
-  - AC-BE-44.6 — Given nạp lại một điểm đến Then địa điểm đã có giữ nguyên `id` (khoá ổn định theo mã nguồn của địa điểm), để lịch trình đã lưu không mất tham chiếu. `[derived]` — địa điểm bị bỏ khỏi dữ liệu khi lịch trình còn dùng `[chờ xác nhận — OQ-BE-12]`
+  - AC-BE-44.6 — Given nạp lại một điểm đến Then địa điểm đã có giữ nguyên `id` (khoá ổn định theo mã nguồn của địa điểm), để lịch trình đã lưu không mất tham chiếu. `[derived]` — địa điểm bị bỏ khỏi dữ liệu khi lịch trình đã lưu hoặc phương án chờ chọn còn tham chiếu: giữ dòng và `id`, ẩn khỏi tìm kiếm và tập ứng viên mới (OQ-BE-12, Bình chốt 08/12/2026; TASK-029)
   - AC-BE-44.7 — Given dữ liệu mẫu 1 điểm đến (⏳ Hà Nội — OQ-03) Then có trên staging trước khi mở closed testing; đủ 6 điểm đến trước khi nộp xin production (AC-F34.4).
 - **Business rules áp dụng:** BRULE-ATP-08, 14, 19 · R-05 · R-BE-01.
 - **Phụ thuộc:** INT-02 · ⏳ ADR-E04 · điều khoản lưu đánh giá `[chờ xác nhận — OQ-BE-05]` · địa điểm thiếu toạ độ vẫn được lưu (§11.4 M-03).
@@ -1120,7 +1120,7 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 - Hai thiết bị cùng chọn hai phương án khác nhau của một job: thiết bị sau nhận `410` (`itinerary-api.md` §2.6).
 - Đổi ngày khi đang có job: huỷ job, bỏ phương án (AC-BE-18.5).
 - Xoá tài khoản khi đang có yêu cầu xoá qua web chờ xử lý: FR-BE-12 đóng yêu cầu, vẫn gửi email (AC-BE-12.3).
-- Lịch trình tham chiếu địa điểm bị bỏ ở lần nạp dữ liệu mới: giữ bản ghi và `id`, ẩn khỏi tìm kiếm và tập ứng viên lập lịch mới (OQ-BE-12, chốt 08/12/2026, Bình; cần phiếu riêng — `load` hiện từ chối cả lượt nạp).
+- Lịch trình tham chiếu địa điểm bị bỏ ở lần nạp dữ liệu mới: giữ bản ghi và `id`, ẩn khỏi tìm kiếm và tập ứng viên lập lịch mới (OQ-BE-12, chốt 08/12/2026, Bình; triển khai ở TASK-029).
 - Tạo phương án cho chuyến đi đã qua ngày đi: `[chờ xác nhận — CQ-IT-07]`.
 
 ## 8. Scope & Phasing

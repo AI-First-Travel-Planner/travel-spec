@@ -4,6 +4,8 @@
 **Dependencies**: TASK-005 (data, đã xong) — bảng `destination` · TASK-008 (contract, đã xong) — record `Place` · TASK-016 (data, đã xong) — `itinerary_activity.place_id` · ADR-E04 `Accepted` (mục "Nguồn đã chọn")
 **Parallel**: no — đã kiểm bằng task-collision.sh 03/12/2026: trùng TASK-012, TASK-015 (`PlanOptionRepository.java`; cả hai đã ship) và TASK-021 (`PlaceStore.java`, `ha_noi-sample.json`; chờ phiếu này). Trùng chỉ là thứ tự.
 
+> ⚠️ **Đã thay một phần bởi [TASK-029](TASK-029.md) (08/12/2026, OQ-BE-12):** FR-T020-5 — địa điểm đang dùng không còn làm `load` từ chối; được ẩn (`retired_at`) thay vì xoá.
+
 ## 1. Mục đích & Phạm vi
 Đưa dữ liệu thật của một điểm đến vào CSDL: kiểm tệp, báo độ phủ, rồi thay dữ liệu điểm đến trong một giao dịch. Máy chủ vẫn phục vụ dữ liệu mock tới TASK-021.
 
