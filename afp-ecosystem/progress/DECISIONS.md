@@ -5,7 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
-| 08/12/2026 | Lưu trú, ăn uống do code chọn top 3 (lưu trú theo điểm đến, ăn uống theo ngày; sở thích rồi đánh giá; thiếu dữ liệu ⇒ theo `sourceRef`), AI không chọn — đổi ADR-E03 mục 1.3 (OQ-BE-10). Cùng lượt chốt OQ-BE-03, 06, 08, 12, CQ-IT-02, 06 | Bình | Thread backend 08/12 | ADR-E03 |
+| 08/12/2026 | Lưu trú, ăn uống do code chọn top 3 (lưu trú theo điểm đến, ăn uống theo ngày; sở thích rồi đánh giá; thiếu dữ liệu ⇒ theo `place.id`), AI không chọn — đổi ADR-E03 mục 1.3 (OQ-BE-10). Cùng lượt chốt OQ-BE-03, 06, 08, 12, CQ-IT-02, 06 | Bình | Thread backend 08/12 | ADR-E03 |
 | 08/12/2026 | Bình (Backend TL) được chốt tại chỗ nghiệp vụ backend (§A `00-authority.md` trong `afp-backend`), theo lời Bình 08/12/2026; Sang xác nhận khi duyệt PR | Bình · chờ Sang xác nhận | Thread backend 08/12 | — |
 | 03/12/2026 | Báo phương án (F-GD1-40): đã có báo cáo cho phương án ⇒ `200` kèm báo cáo cũ, kể cả khi phương án đã bị bỏ; báo lần đầu khi đã bị bỏ ⇒ `410`. Báo cáo giữ bản chụp phương án, không FK tới `plan_option`. Tạm áp lý do ≤ 1.000 ký tự (CQ-IT-01) và xoá chuyến đi xoá báo cáo (CQ-TR-05, còn chờ chủ dự án). Tạo lại lịch trình tách sang TASK-023, phụ thuộc API ghim/sửa tay hoạt động (F-GD1-28, 29) | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | itinerary-api v0.4 · CASC-E-011 |
 | 03/12/2026 | GĐ1 không dựng backend prod: không phát hành cửa hàng (CR-001), người thử cài APK qua Firebase App Distribution trỏ vào staging trên Railway. Ghi ở ADR-E02 Decision 4, ADR-E10 §1 | Bình chốt · Sang duyệt (PR này) | Thread backend 03/12 | ADR-E02, E10 |

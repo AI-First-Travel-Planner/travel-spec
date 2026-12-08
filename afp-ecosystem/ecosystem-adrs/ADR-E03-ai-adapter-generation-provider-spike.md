@@ -55,7 +55,7 @@
 
 ### Lưu trú, ăn uống do code chọn (bổ sung 08/12/2026)
 
-Bình chốt 08/12/2026 (OQ-BE-10, PRD hệ backend §10b), thay phần "lựa chọn lưu trú, ăn uống" trong mục 1.3: AI không chọn lưu trú, ăn uống. Code chọn top 3 — lưu trú theo điểm đến, ăn uống theo ngày — xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ (BRULE-ATP-28); thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `sourceRef` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có. Lý do: tất định, test được, không tốn lượt gọi AI. Contract không đổi.
+Bình chốt 08/12/2026 (OQ-BE-10, PRD hệ backend §10b), thay phần "lựa chọn lưu trú, ăn uống" trong mục 1.3: AI không chọn lưu trú, ăn uống. Code chọn top 3 — lưu trú theo điểm đến, ăn uống theo ngày — xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ (BRULE-ATP-28); thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `place.id` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có. Lý do: tất định, test được, không tốn lượt gọi AI. Contract không đổi.
 
 ### Nhà cung cấp đã chọn (bổ sung 02/12/2026)
 
