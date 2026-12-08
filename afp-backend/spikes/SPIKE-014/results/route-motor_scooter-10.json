@@ -1,0 +1,60 @@
+{
+ "trip": {
+  "locations": [
+   {
+    "type": "break",
+    "lat": 21.030741,
+    "lon": 105.80664,
+    "original_index": 0
+   },
+   {
+    "type": "break",
+    "lat": 21.029974,
+    "lon": 105.843128,
+    "side_of_street": "right",
+    "original_index": 1
+   }
+  ],
+  "legs": [
+   {
+    "summary": {
+     "has_time_restrictions": false,
+     "has_toll": false,
+     "has_highway": false,
+     "has_ferry": false,
+     "min_lat": 21.029743,
+     "min_lon": 105.805664,
+     "max_lat": 21.033389,
+     "max_lon": 105.843202,
+     "time": 741.585,
+     "length": 4.677,
+     "cost": 1673.308
+    },
+    "shape": "}|tbg@oa|xhEkPnk@}YqL{GqFz@yBm@iBsNaEkTmJcBq@zA}BhLySjIeRxFoQtBsId@kBvBsJvGib@r@{CfGs_@|Gy`@`QwbAdBsIrH}`@`@qBjDgR|Juj@VqA`@}B|DqTxHkC~HsDzPbD|@m@x@eARaCmA{FaSqDaGkEw@kClTanAhBiKtEag@r@uYbE{EhGmHAeCAeCmEwp@[sEyF{{@SiCoK}uAY}DgEun@iCw\\u@_Lm@qIe@kHm@_GgAkJ_@{D_AoJkAkKwAeNgBcVgCc\\mAaRa@oGgA{OaB}VuBwXyCg]o@oHIq@Gg@QqAw@oGGi@G_@K}@i@mEuIcu@Gs@e@mFu@iIiH{h@aBmN_AsHsCoUGi@}@oIYyDK_HZyF`AuGD]|Iic@RuAt@cEv@kErAwH^uBfBcK~EwXjBsKdDcRbK}k@vG_]DWjAuFvA_H`FaVvJgf@F[fAmGlBuKF[`R_cAnBkJjC_LZmApAuFNm@j@aCh@mCZaBP{@DUdJsi@\\mBp@yDr@gEFYPcA`RifAXaBz@eFVsAZmBsDe@a@GuXoBm@EqFc@aCUw@G{^}Bi@EyF_@mEYg@C{\\{Bwr@yEkBu@]cAg@uA?_B\\oElh@_g@n@o@j@i@fJwI|HqHtIoIjEiDpHwH`F}AbD{CvBsBfCgCKqA~DkE|BeCf@}Dn@{Fb@wDXiCx@iBtEid@hF}g@\\gDf@oEF_@~@wHj@uE"
+   }
+  ],
+  "summary": {
+   "has_time_restrictions": false,
+   "has_toll": false,
+   "has_highway": false,
+   "has_ferry": false,
+   "min_lat": 21.029743,
+   "min_lon": 105.805664,
+   "max_lat": 21.033389,
+   "max_lon": 105.843202,
+   "time": 741.585,
+   "length": 4.677,
+   "cost": 1673.308
+  },
+  "status_message": "Found route between points",
+  "status": 0,
+  "units": "kilometers",
+  "language": "en-US",
+  "warnings": [
+   {
+    "code": 401,
+    "text": "Routing failed on first pass, retrying with relaxed restrictions"
+   }
+  ]
+ }
+}
