@@ -60,7 +60,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | itinerary | `itinerary_day` | GĐ1 | 📝 cùng task trên | #18 |
 | itinerary | `itinerary_activity` | GĐ1 | 📝 cùng task trên | #21 |
 | itinerary | `itinerary_leg` | GĐ1 | 📝 cùng task trên | phần di chuyển của #21 |
-| routing | `route_cache` | GĐ1 | ⏳ spike ADR-E05 (điều khoản lưu đệm Mapbox) | — |
+| routing | `route_cache` | GĐ1 | ⏳ cột chốt ở phiếu adapter (ADR-E05 sửa 08/12/2026 S4) | — |
 | — | `refresh_token`, `verification_token` | — | **bỏ** — Firebase giữ | #2, #3 |
 | — | `interest`, `user_interest` | — | **bỏ** — enum mảng (DB-08) | #5, #6 |
 | — | `trip_preference` | — | **bỏ** — cột trên `trip` | #14 |
@@ -145,7 +145,7 @@ Bám `web-account-deletion.md`.
 ### 4.5 Vận hành ⏳
 
 **`rate_limit_counter`** ⏳ OQ-16 — `bucket varchar(160)` (tài khoản hoặc IP + hành động) · `window_start timestamptz` · `count integer`; PK `(bucket, window_start)`.
-**`route_cache`** ⏳ spike ADR-E05 — cache kết quả Mapbox theo cặp toạ độ + phương tiện, có `expires_at` theo điều khoản lưu đệm.
+**`route_cache`** ⏳ phiếu adapter — cache kết quả Valhalla theo (địa điểm đi, địa điểm đến, profile), không hạn; mỗi dòng kèm phiên bản Valhalla + mốc bản trích OSM, đổi ⇒ bỏ cache (ADR-E05 sửa 08/12/2026 S4). Lưu thời gian thô, hệ số hiệu chỉnh áp khi đọc.
 
 ---
 
