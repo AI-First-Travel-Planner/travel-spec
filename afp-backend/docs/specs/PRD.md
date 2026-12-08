@@ -610,7 +610,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-29.3 — Given phương tiện hiệu lực hợp lệ cho `scope` của chặng Then chặng dùng phương tiện đó (AC-F20.3, F13.3; BRULE-ATP-07).
   - AC-BE-29.4 — Given số liệu chặng từ nguồn ngoài Then `source = { name, isEstimate, updatedAt }` (AC-F20.4, NFR-ATP-05).
   - AC-BE-29.5 — Given chặng nội thành Then đường vẽ, thời gian, khoảng cách lấy từ cùng một lần gọi INT-03 và lưu cùng nhau; INT-03 lỗi ⇒ chặng `unknown`, `routeStatus = unavailable` (AC-F32.4, F32.2).
-  - AC-BE-29.6 — Given không có phương tiện hiệu lực Then hệ thống đề xuất một phương tiện cho chặng (AC-F13.4) — ai chọn (⏳ đường 1 AI chọn trong danh sách, code kiểm; đường 2 quy tắc tất định) `[chờ xác nhận — OQ-BE-11]`; chặng xe máy khi INT-03 không hỗ trợ `[chờ xác nhận — OQ-BE-04]`.
+  - AC-BE-29.6 — Given không có phương tiện hiệu lực nội thành (trống hoặc chỉ phương tiện liên tỉnh) Then chặng nội thành theo quy tắc tất định: tuyến đi bộ < 1.000 m ⇒ `walking`, còn lại ⇒ `taxi_ride_hailing` (AC-F13.4; OQ-BE-11(b) chốt 08/12/2026, TASK-030). Xe máy dùng profile `motor_scooter` của Valhalla (OQ-BE-04 đóng theo ADR-E05 sửa 08/12/2026).
   - AC-BE-29.7 — Given chặng liên tỉnh bằng máy bay, tàu hoả, xe khách Then thời gian lấy từ bảng chặng liên tỉnh có nguồn; không có ⇒ `unknown` (ADR-E04, E05 ⏳); cách tính chi phí liên tỉnh `[chờ xác nhận — CQ-IT-04]`.
 - **Business rules áp dụng:** BRULE-ATP-07, 32, 33 · R-BE-01, R-BE-07.
 - **Phụ thuộc:** INT-03 · ⏳ ADR-E05 · FR-BE-44 (bảng chặng liên tỉnh).
@@ -1155,14 +1155,14 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-10 | App + Backend | F10.1 → F10.8 | FR-BE-14, 15, 23 | Đã cover |
 | F-GD1-11 | App + Backend | F11.1 → F11.4 | FR-BE-16, 20 | Đã cover |
 | F-GD1-12 | Backend | F12.1 → F12.3 | FR-BE-20 | Đã cover |
-| F-GD1-13 | Backend + App | F13.1 → F13.4 | FR-BE-18, 20, 26, 29, 31 | Đã cover · chờ OQ-BE-11 |
+| F-GD1-13 | Backend + App | F13.1 → F13.4 | FR-BE-18, 20, 26, 29, 31 | Đã cover |
 | F-GD1-14 | Backend + App | F14.1 → F14.9 | FR-BE-17, 21 → 24, 33 · FR-AI-01 → 04 | Đã cover · chờ OQ-22, OQ-BE-06 |
 | F-GD1-15 | Backend | F15.1 → F15.5 | FR-BE-32 | Đã cover |
 | F-GD1-16 | App + Backend | F16.1 → F16.5 | FR-BE-33, 36 | Đã cover |
 | F-GD1-17 | Backend + App | F17.1 → F17.4 | FR-BE-25 | Đã cover |
 | F-GD1-18 | Backend + App | F18.1 → F18.4 | FR-BE-23, 24 | Đã cover |
 | F-GD1-19 | Backend + App | F19.1 → F19.3 | FR-BE-23, 24 | Đã cover |
-| F-GD1-20 | Backend + App | F20.1 → F20.4 | FR-BE-29 | Đã cover · chờ OQ-BE-04, CQ-IT-04 |
+| F-GD1-20 | Backend + App | F20.1 → F20.4 | FR-BE-29 | Đã cover · chờ CQ-IT-04 |
 | F-GD1-21 | Backend + App | F21.1 → F21.4 | FR-BE-26 | Đã cover |
 | F-GD1-22 | Backend + App | F22.1 → F22.4 | FR-BE-27 | Đã cover · chờ OQ-BE-10, CQ-IT-05 |
 | F-GD1-23 | Backend + App | F23.1 → F23.4 | FR-BE-28 | Đã cover · chờ OQ-BE-10 |
@@ -1258,14 +1258,14 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 | OQ-BE-01 | Tên miền chính thức cho trang web (chính sách, xoá tài khoản, xác minh, đặt lại) và địa chỉ gửi thư? | FR-BE-02, 04, 05, 09 → 13 | ADR-E06, E10 "Cần OQ mới" | Sang · tạm tên miền phụ do nhà cung cấp VPS/DNS động cấp, cần để có HTTPS (ADR-E10 ⏳ mục 6) — hạn trước khi mở closed testing |
 | OQ-BE-02 | Có phải lưu dữ liệu người dùng tại Việt Nam / lập hồ sơ chuyển dữ liệu ra nước ngoài khi máy chủ, AI, log đặt ngoài Việt Nam? | NFR-BE-14 · FR-AI-01 · hạ tầng (ADR-E02 Decision 4) | ADR-E02, E03, E09 "Cần OQ mới" | Sang · hạn trước khi nộp production |
 | OQ-BE-03 | **Đã chốt 08/12/2026 (Bình):** giữ đệm 15 phút (`app.planner.unknown-leg-buffer-minutes`) khi chưa biết thời gian chặng; chặng vẫn `unknown`; có thời gian chặng thì dùng giá trị đó. Câu hỏi gốc: Chặng chưa có thời gian di chuyển: bộ xếp giờ chừa khoảng đệm bao nhiêu phút giữa hai hoạt động? | FR-BE-23 (AC-BE-23.7) | ADR-E04, E05 "Cần OQ mới" · BRULE-ATP-33 | Sang + Bình · hạn trước khi viết bộ xếp giờ |
-| OQ-BE-04 | Chặng xe máy khi dịch vụ tuyến không hỗ trợ xe máy ở Việt Nam: giữ "chưa xác định" hay dùng thời gian ô tô kèm nhãn ước tính? | FR-BE-29 | ADR-E05 "Cần OQ mới" | Sang |
+| OQ-BE-04 | **Đã đóng 08/12/2026:** tuyến chuyển sang Valhalla tự dựng có profile `motor_scooter` (ADR-E05 sửa 08/12/2026 S2, TASK-030). Câu hỏi cũ: chặng xe máy khi dịch vụ tuyến không hỗ trợ xe máy | FR-BE-29 | ADR-E05 "Cần OQ mới" | Sang |
 | OQ-BE-05 | Điều khoản nguồn chỉ cho dùng đánh giá lúc gọi (không lưu): chấp nhận lệch SOW §9.1 cho riêng trường đánh giá? | FR-BE-26, 44 | ADR-E04 "Cần OQ mới" | Sang · hạn trước khi dựng nguồn dữ liệu địa điểm |
 | OQ-BE-06 | **Đã chốt 08/12/2026 (Bình):** ngày liên tỉnh = ngày có chặng `intercity` với điểm đi khác điểm tới và điểm tới trùng điểm đến của ngày (như code hiện tại); ngày đó miễn ≥1 hoạt động có giờ. Câu hỏi gốc: Tiêu chí một ngày là "ngày di chuyển liên tỉnh" (được miễn ≥1 hoạt động có giờ): ngày có chặng liên tỉnh bất kỳ, hay chỉ khi chặng chiếm quá ngưỡng thời gian, hay khi thời gian chặng chưa xác định? Không chốt thì bộ xếp giờ có thể đánh dấu tuỳ ý để lách AC-F14.9 | FR-BE-23, 24 · EVAL-02 | PRD-GD1 §2 định nghĩa "phương án hợp lệ" không nêu tiêu chí | Sang · hạn trước khi viết bộ xếp giờ |
 | OQ-BE-07 | **Đã đóng 26/10/2026** theo AC-F24.7 (PRD-GD1 v2.2 hiệu chỉnh): số đêm tính theo từng điểm đến — xem AC-BE-30.1. Câu hỏi gốc: chuyến nhiều điểm đến: số đêm lưu trú tính theo từng điểm đến (đêm thuộc điểm đến của ngày đó) hay một lựa chọn cho cả chuyến? Công thức AC-F24.7 chỉ nêu "số đêm = ngày lịch − 1" | FR-BE-30 | AC-F24.7 · BRULE-ATP-46 | Sang |
 | OQ-BE-08 | **Đã chốt 08/12/2026 (Bình):** dùng xe máy/ô tô cá nhân và thiếu giá ⇒ ghi "chưa gồm: gửi xe"; phương án khác ⇒ `not_applicable` (AC-BE-30.5). Câu hỏi gốc: Khoản gửi xe khi phương án dùng xe máy/ô tô cá nhân lấy giá từ đâu (dữ liệu `Place` không có giá gửi xe)? Không có nguồn thì luôn "chưa gồm: gửi xe"? | FR-BE-30, 31 | AC-F24.9 chỉ nêu ca không áp dụng · `place-api.md` §3.4 | Sang |
 | OQ-BE-09 | EVAL-01 chấm "≥2/3 phù hợp" trên lần chạy nào trong 3 lần nghiệm thu (lần 1, cả 3 lấy trung bình, hay lần thấp nhất)? AC-F38.6 chỉ buộc 3 lần đạt AC-F38.4 | FR-BE-45 | AC-F38.3, F38.6 | Sang · tạm đề xuất: chấm lần 1 |
 | OQ-BE-10 | **Đã chốt 08/12/2026 (Bình):** code chọn top 3 (không giao AI): lưu trú theo điểm đến, ăn uống theo ngày; xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ; thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `place.id` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có. Lệch ADR-E03 Decision 1.3, đã ghi bổ sung ở ADR và `DECISIONS.md`. Câu hỏi gốc: 3 lựa chọn lưu trú / ăn uống do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1 — tất định, test được) hay AI chọn tập rồi code sắp lại (đường 2 — theo ADR-E03 Decision 1.3)? | FR-BE-27, 28 · FR-AI-02 | BRULE-ATP-28 ↔ ADR-E03 | Bình + Sang · hạn trước khi viết `planner` |
-| OQ-BE-11 | (a) Mô hình xác thực: Backend chỉ kiểm ID token IdP (contract `account-api.md` §1.1) hay Backend là cổng đăng ký/đăng nhập, đếm sai, phát custom token (ADR-E06 Decision 1)? (b) Không có phương tiện hiệu lực: AI chọn phương tiện chặng trong danh sách hay quy tắc tất định? | (a) FR-BE-01, 03, 06 · AC-F03.4, F04.5 · (b) FR-BE-29 | (a) contract ↔ ADR-E06 (§11.4 M-01) · (b) AC-F13.4 | (a) Bình khi chốt ADR-E06 — đổi thì contract bump minor + `CASC-E` · (b) Sang |
+| OQ-BE-11 | (a) Mô hình xác thực: Backend chỉ kiểm ID token IdP (contract `account-api.md` §1.1) hay Backend là cổng đăng ký/đăng nhập, đếm sai, phát custom token (ADR-E06 Decision 1)? (b) **Đã chốt 08/12/2026 (Bình):** quy tắc tất định — đi bộ < 1.000 m ⇒ `walking`, còn lại ⇒ `taxi_ride_hailing` (TASK-030) | (a) FR-BE-01, 03, 06 · AC-F03.4, F04.5 · (b) FR-BE-29 | (a) contract ↔ ADR-E06 (§11.4 M-01) · (b) AC-F13.4 | (a) Bình khi chốt ADR-E06 — đổi thì contract bump minor + `CASC-E` · (b) Sang |
 | OQ-BE-12 | **Đã chốt 08/12/2026 (Bình):** giữ bản ghi và `id` khi địa điểm còn được lịch trình đã lưu hoặc phương án chờ chọn tham chiếu; ẩn khỏi tìm kiếm và tập ứng viên mới. Cần phiếu triển khai riêng trước khi nạp 5 điểm đến còn lại. Câu hỏi gốc: Lần nạp dữ liệu mới bỏ một địa điểm đang có trong lịch trình đã lưu: giữ bản ghi địa điểm ẩn khỏi tìm kiếm, hay xoá và gắn cảnh báo trên hoạt động? | FR-BE-44 · FR-BE-37 | AC-F34.7 "thay thế dữ liệu" ↔ lịch trình lưu tới khi người dùng xoá (BRULE-ATP-36) | Bình + Sang · hạn trước khi nạp 5 điểm đến còn lại |
 
 ## 11. Các mục điều kiện
