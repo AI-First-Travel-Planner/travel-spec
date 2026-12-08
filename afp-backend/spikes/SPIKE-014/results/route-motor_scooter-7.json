@@ -1,0 +1,55 @@
+{
+ "trip": {
+  "locations": [
+   {
+    "type": "break",
+    "lat": 21.036102,
+    "lon": 105.852481,
+    "side_of_street": "right",
+    "original_index": 0
+   },
+   {
+    "type": "break",
+    "lat": 21.015392,
+    "lon": 105.849808,
+    "side_of_street": "left",
+    "original_index": 1
+   }
+  ],
+  "legs": [
+   {
+    "summary": {
+     "has_time_restrictions": false,
+     "has_toll": false,
+     "has_highway": false,
+     "has_ferry": false,
+     "min_lat": 21.0152,
+     "min_lon": 105.849198,
+     "max_lat": 21.036052,
+     "max_lon": 105.852481,
+     "time": 472.38,
+     "length": 2.754,
+     "cost": 909.592
+    },
+    "shape": "i`}bg@acv{hE@jCTxEt@vFvFtVpOdt@`Ovp@xA~FzA`FAzCcAjZjqAy`@pv@iSfCmApc@mSr@[bFwB~CkARGREpWkFtBc@jDy@f@QZMnEqA`Dk@dBk@zCd@zCjA~Ed@xBDzBM`HcApB_@jCe@|GiA~FaA|H}@x@Mb~@gNdFk@d@GdDSxDGfD?xDJ~NdBlIvAvEdAzA`@dAVj@PxGpA`Fn@nAyBvB_AjAUpUcEdg@sIxc@qHJAdEU`BFdC^pC_@jCj@nh@bLlQxDtBd@fCl@|InBTFZHnq@~ObRzEr@RjHdBvIlB\\HfR~Dhr@xOdFlAfGpAjEdAdGpAn@Nzo@hOjNjDlCl@fl@nNtDx@b^~H|EfAhG|AzI|AjIPjy@n@fWLrDBlH@~~AfBlE@DsEDq^@}CqEJoDD"
+   }
+  ],
+  "summary": {
+   "has_time_restrictions": true,
+   "has_toll": false,
+   "has_highway": false,
+   "has_ferry": false,
+   "min_lat": 21.0152,
+   "min_lon": 105.849198,
+   "max_lat": 21.036052,
+   "max_lon": 105.852481,
+   "time": 472.38,
+   "length": 2.754,
+   "cost": 909.592
+  },
+  "status_message": "Found route between points",
+  "status": 0,
+  "units": "kilometers",
+  "language": "en-US"
+ }
+}

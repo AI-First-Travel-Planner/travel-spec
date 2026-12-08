@@ -1,0 +1,55 @@
+{
+ "trip": {
+  "locations": [
+   {
+    "type": "break",
+    "lat": 21.073197,
+    "lon": 105.816008,
+    "side_of_street": "left",
+    "original_index": 0
+   },
+   {
+    "type": "break",
+    "lat": 21.015332,
+    "lon": 105.850503,
+    "side_of_street": "left",
+    "original_index": 1
+   }
+  ],
+  "legs": [
+   {
+    "summary": {
+     "has_time_restrictions": false,
+     "has_toll": false,
+     "has_highway": false,
+     "has_ferry": false,
+     "min_lat": 21.015329,
+     "min_lon": 105.81594,
+     "max_lat": 21.074094,
+     "max_lon": 105.859253,
+     "time": 1405.131,
+     "length": 9.369,
+     "cost": 2070.234
+    },
+    "shape": "qneeg@gwnyhEfs@gm@rO_Kh@m@Xs@XaC@cCAw@I}@K{@U}@m@gAu@iA}BgCcJwGq@_Ay@kAm@}@wd@en@u]}d@ie@yp@dDwEx`A}m@vEaJfEu^ReDa@}ElGoA~cAo^rSsQpm@ej@lp@qm@zBoBfC}BlC}AzAu@|@_@l@WfGsCnGuDhSaGnHwHlKoOvC{FzCmHb@aA~EiMxCaLdAeIpCiTNyGvn@aJ`B[nUkF`IwBnFuC~C}AlFqDbHiHpIcItVoTdVqNvIcF@?tBqAj[gR|GcEdBcArG{EdQuMfa@yZpMeLvF_FpFmGzBaC|d@om@fT_]vPy`@bJ{TzCaIhCiGbAsCx@_Cn@eBtCqKvDcN^oAz@_D|AcGnAeEhGuDtAaAdc@w]fQ_KhGuDr[kOxJqFhEu@tEOtEQtFi@fEWpI_CzJ{BjZyJvMaGd_Aq_@jcAua@`LuDhHeCvHkDxAs@dFkBx@[xN}FdAa@fFsBzEiCtGgD`FiCzGmDfE{BjGeDfEaDrDqCpKiIfBuA|EcFzD{D`RmR|CgDr@q@fE{DxEmEjG_Gx@u@fIuHzFoFtAoA^e@fAoAj@q@vCkDzCsDdF}FpCiDtFyFjB{BnCuCdDeEnP}RJO|E_FdCiC|DwGdB{Bf@k@pPwS`KeNbKeKhAiAjOiPpY_[rJsJfGcGdDcDn_@w[rg@cd@jOmNHWhAeEjSsR\\[jAmAjE{AdDaAbC{B\\YrYa\\nc@ag@na@mo@fLuPlBuC`I{LnByC|Su\\tGuIdIoGj@c@tEoDdD{B\\UpNoK|v@km@p]kWpCmBvAmAdFmEdGsFl@q@fg@_k@dC{CVYtBkCpBqCbBoBpAgB`J_L\\]hGwG|MwNb@g@zHyHdFiGtAkAvEqCtEaElEyDbE}ClNsKdC{BvFsEfCeCrBgBfHoGng@_b@dYuUnO_LbQqNpJmIxFwEdHgEjJwH`McJzM}HpGeCxHqBrIiAhBIbBY~Bo@jC_AxBwA~@aA|DmE|CqDfDsDfDkCxEiCpF}BrMuFrUoLlhAeb@xAm@zcAi^`Bk@zJaDt[eMxCgAzw@_Y|EeBrPmGpAg@`Cq@nNwEj\\cOvDuAfd@mPfA]v[cM~_@_O|UyJ~EoBn[mO~QkDhNaA|DM~CGjFApD@|GTdAdHv@pFl@vDBRtBlN`CtODTCpDHzA\\|CnEf]Jn@Jj@d@`CnB|KnAjDq@dAa@nAKnA@pA\\bBv@rAz@r@RJv@VdALlAChAW`Ai@v@y@pA`@fFxAzH|BnA^x@RjFpApCp@zSfFXFbItBjHhB`Bb@f^zI`AVnB`@hb@rIf@J~D~@dIjBp@N`Dp@lJpBpAXfAV~NhDxEfAnAZ`ATl]`IpCn@hIpBnCl@bDr@xRpEdAV`AT~v@~QbA`@~HbCjDrINb@xSvf@Pb@NfBGxAg@dF{Flx@CX_@dGtHVtKY~o@cB`GM`@zFM`b@A`KEp_@i@bHOhDMdVMjEG|CmA|RY|DpGAz}@cAjHWbQU"
+   }
+  ],
+  "summary": {
+   "has_time_restrictions": false,
+   "has_toll": false,
+   "has_highway": false,
+   "has_ferry": false,
+   "min_lat": 21.015329,
+   "min_lon": 105.81594,
+   "max_lat": 21.074094,
+   "max_lon": 105.859253,
+   "time": 1405.131,
+   "length": 9.369,
+   "cost": 2070.234
+  },
+  "status_message": "Found route between points",
+  "status": 0,
+  "units": "kilometers",
+  "language": "en-US"
+ }
+}

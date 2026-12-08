@@ -1,0 +1,55 @@
+{
+ "trip": {
+  "locations": [
+   {
+    "type": "break",
+    "lat": 21.016724,
+    "lon": 105.821196,
+    "side_of_street": "left",
+    "original_index": 0
+   },
+   {
+    "type": "break",
+    "lat": 21.028511,
+    "lon": 105.806208,
+    "side_of_street": "right",
+    "original_index": 1
+   }
+  ],
+  "legs": [
+   {
+    "summary": {
+     "has_time_restrictions": false,
+     "has_toll": false,
+     "has_highway": false,
+     "has_ferry": false,
+     "min_lat": 21.013901,
+     "min_lon": 105.806163,
+     "max_lat": 21.02835,
+     "max_lon": 105.821228,
+     "time": 493.459,
+     "length": 3.347,
+     "cost": 858.825
+    },
+    "shape": "udwag@gyxyhEhIoEhBaAt@vBpAnCpB~BdEhEbIzHdNlNxZtYdB~Arn@`l@lQlP~KlJ`DpCvCfCmEvGcGbJaKlOsQ~Xy\\~h@mAfBuK`QmJzNqArBsNjU_@l@oG|KqA~BsJjNqFhBgFnIqExHmA`DgDjJiAvDeHpQsAbDu@|FGLcGtO{@vB}EzM_CjGmDbJmEzG}K|YuKhZcLhYaDzH[xC_A~BcG`Q[`A[x@sPrc@uChH{@zBePvb@gKrXiAlCoAxC}JpW}@hCy@bCsB~FMb@}At@sAbAsMvCoMfCqAi@o_@yQwCsAaWgMqe@aU}M{GgOmG{H{DgCoAcFeC_EsBqEwBao@uZmB_AsU_L_Bs@kBw@qLaLwDmEmMiPe@c@yDgC{O_HsDe@cMkAsGw@aG_AoH{Aom@_MuDu@qAWYGaC~E`B^lCh@tBb@bLlClJbBpIjBpIlBxD`CtCnDdAlKRpFE`Gg@jKyApHgN~IoPpLsHpGgLpI{BbAmEfCqLfIuJrGaKbIqDvGoO`]wCjJcCjJ}CvPyAvLeCzSeB|KiA|H}G`e@}@vGaAfHmA~H"
+   }
+  ],
+  "summary": {
+   "has_time_restrictions": false,
+   "has_toll": false,
+   "has_highway": false,
+   "has_ferry": false,
+   "min_lat": 21.013901,
+   "min_lon": 105.806163,
+   "max_lat": 21.02835,
+   "max_lon": 105.821228,
+   "time": 493.459,
+   "length": 3.347,
+   "cost": 858.825
+  },
+  "status_message": "Found route between points",
+  "status": 0,
+  "units": "kilometers",
+  "language": "en-US"
+ }
+}

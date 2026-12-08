@@ -1,0 +1,11 @@
+pair,from_ref,from_name,from_lat,from_lng,to_ref,to_name,to_lat,to_lng
+1,osm:node/13536421742,D'Lux Hotel,21.049417,105.865499,osm:node/8939472327,TAYTA Coffee,21.060083,105.830565
+2,osm:node/5713788598,The Artisan Lakeview Hotel,21.031496,105.850543,osm:node/11521920518,AHA Cafe,21.034792,105.811193
+3,osm:node/10114776452,Skyline Coffee,21.016724,105.821196,osm:node/2399239576,Ofukuro,21.028511,105.806208
+4,osm:node/11883463169,Thích nhất mỳ,21.06152,105.826722,osm:node/11254919076,Bún Ốc Chuối Đậu,21.005957,105.845838
+5,osm:node/13884420696,Highlands Coffee,21.073197,105.816008,osm:node/11649543053,Cafe Bánh Mỳ,21.015332,105.850503
+6,osm:node/11564316621,Nhà nghỉ Sao Mai,21.045036,105.78461,osm:node/708488386,Khách Sạn Hanoi Youth,21.033115,105.850488
+7,osm:node/6142520285,Nhà Hàng Garden House 2,21.036102,105.852481,osm:node/11591740420,Sushila,21.015392,105.849808
+8,osm:way/1331658942,KPub,20.996392,105.869318,osm:node/995391083,Cà Phê Cosa Nostra,21.025509,105.857987
+9,osm:way/1238050541,Camellia Residence Hanoi,21.014521,105.850595,osm:node/7216005385,RedDoorz @ Tong Duy Tan,21.029287,105.84367
+10,osm:way/28945667,Công viên Thủ Lệ,21.030741,105.80664,osm:relation/21843768,Phố đường tàu Hà Nội,21.029974,105.843128

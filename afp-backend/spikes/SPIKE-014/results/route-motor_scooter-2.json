@@ -1,0 +1,55 @@
+{
+ "trip": {
+  "locations": [
+   {
+    "type": "break",
+    "lat": 21.031496,
+    "lon": 105.850543,
+    "side_of_street": "left",
+    "original_index": 0
+   },
+   {
+    "type": "break",
+    "lat": 21.034792,
+    "lon": 105.811193,
+    "side_of_street": "right",
+    "original_index": 1
+   }
+  ],
+  "legs": [
+   {
+    "summary": {
+     "has_time_restrictions": false,
+     "has_toll": false,
+     "has_highway": false,
+     "has_ferry": false,
+     "min_lat": 21.025945,
+     "min_lon": 105.811148,
+     "max_lat": 21.034649,
+     "max_lon": 105.851699,
+     "time": 825.536,
+     "length": 5.539,
+     "cost": 1569.855
+    },
+    "shape": "iftbg@_hr{hExOpZnAPjAKbBy@nDi@rCBjFaAfQwN`TaQi@u@cHwLy@aBa@u@Qs@YoA|H}@x@Mb~@gNdFk@d@GdDSxDGfD?xDJ~NdBlIvAvEdAzA`@dAVj@PxGpA`Fn@nAyBvB_AjAUpUcEdg@sIxc@qHJAdEU`BFdC^sC~MCLQbAsKdl@GXi@nCG`@y@hEmCjNKl@y@nEiAfGKj@eHx_@iKxk@Q|@Kl@aClMQ~@Q~@mErUS`AcBpIeArFg@fCiIpb@uMfu@WjAgAnGaAvF[~A_Qr_A_@pBg@~BuDnQsBdIoEjN_C`Ji@~Bi@|BgAlE_A~CcAvC_B`CmS~RyBxB_QrPaE|DkP`PkChCqIhIcJ|ImArCsLnLmLhLaG~FyCxCmGfGm@nFq@rFEZaA~Ha@lDe@nD_@`Da@hDw@jHaDbZ{@bIiEv`@}@jIIp@Q~AQnAg@~Ei@|EGf@mNhoA_@bD[nC}Fdh@EXe@fEy@`FEXERkBdQuB|QS|AcBzNoAjMQ`BkAvMsBtSK~@s@vHw@|Gc@zDu@rHGj@_DvWOnA_@pCaAhJ[jCGb@YlBU|AoDx[yDt]cCdVOfAe@zEq@~GIl@c@xE_Ihx@c@|ILtBx@pKdC|QdA|JD^f@nDNrA`@xBfCzPZlDXtCp@rFf@pEdBhOzDvZtDj\\`AtIl@dFJ|@r@vFJp@Fb@tKb{@Hl@Fb@Fh@r@jGNnADd@Ht@tCp]XbD`IdiA|FxhAcDjFXvE~Cva@?ZMlLBrF^~EnEnj@nAtO\\dEpDpe@pAnOjApNbH~|@\\lETxBzDzg@b@vFd@bHlE~k@T|If@xCd@`FHbAcF|U}CrQeD|Wq@rDgIjd@aArFcG|\\cDnBqCpAgCn@uGl@kHwAiB_@kWgFsScEqGkAkLs@oFkAoFkAaDq@_S{EsJ{CsE_AaApEy@xD_AxEwQbkAi@`DqFbZmDvRg@pDcHh`@"
+   }
+  ],
+  "summary": {
+   "has_time_restrictions": true,
+   "has_toll": false,
+   "has_highway": false,
+   "has_ferry": false,
+   "min_lat": 21.025945,
+   "min_lon": 105.811148,
+   "max_lat": 21.034649,
+   "max_lon": 105.851699,
+   "time": 825.536,
+   "length": 5.539,
+   "cost": 1569.855
+  },
+  "status_message": "Found route between points",
+  "status": 0,
+  "units": "kilometers",
+  "language": "en-US"
+ }
+}
