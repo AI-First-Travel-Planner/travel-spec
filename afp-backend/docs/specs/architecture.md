@@ -20,7 +20,7 @@ Tóm tắt từ ADR-E02; bản ghim chi tiết sẽ ở `.claude/rules/02-tech-s
 | API | REST + JSON, `/api/{surface}/v1/{domain}/{resource}`, `/internal/**`, `/healthz` | E02 §5, `_conventions.md` §2–3 |
 | Danh tính | Firebase Authentication làm kho danh tính; backend là cổng duy nhất (Firebase Admin SDK for Java) | E06 ⏳ chờ spike; kiểm SDK Java hỗ trợ đủ 6 điểm của spike |
 | AI | Qua adapter `PlannerModel`; **nhà cung cấp chưa chọn** (chờ spike chọn nhà cung cấp) | E03 |
-| Bản đồ, tuyến | Tuyến: Valhalla tự dựng trên OSM (`/route`, `/sources_to_targets`) gọi từ backend; app hiển thị bằng `mapbox_maps_flutter` | E05 (sửa 08/12/2026) |
+| Bản đồ, tuyến | Tuyến xe: Vietmap Route v4; đi bộ: Valhalla tự dựng trên OSM hoặc ước lượng; gọi từ backend; app hiển thị bằng `mapbox_maps_flutter` | E05 (sửa 08/12/2026, 09/12/2026) |
 | Email | Adapter `Mailer`; dịch vụ chưa chọn | E06 §2 |
 | Hạ tầng | Một VPS + Docker Compose (reverse proxy HTTPS, `api`, Postgres + PostGIS, sao lưu `pg_dump`); chuyển sang Google Cloud (Cloud Run + Cloud SQL) sau bằng ADR mới | E02 §4 (Sang chốt 26/10/2026); nhà cung cấp VPS ⏳; vị trí tự do chọn |
 | CI/CD | GitHub Actions → build image → deploy lên VPS (SSH + `docker compose pull/up`) | E10 §3 (sửa 26/10/2026) |
@@ -55,7 +55,7 @@ flowchart LR
     Exec -. cập nhật .-> Q
   end
   account & planner & place & routing & web --> INT[integrations: interface + thật/mock]
-  INT --> Firebase[Firebase Auth] & AI[Nhà cung cấp AI] & VAL[Valhalla tự dựng] & Mail[Dịch vụ email]
+  INT --> Firebase[Firebase Auth] & AI[Nhà cung cấp AI] & VM[Vietmap] & VAL[Valhalla tự dựng] & Mail[Dịch vụ email]
   Backend --> PG[(PostgreSQL + PostGIS)]
 ```
 
@@ -126,7 +126,7 @@ Chọn bằng biến môi trường theo từng dịch vụ. dev và CI: tất c
 |---|---|---|---|---|
 | AI sinh phương án | `PlannerModel` | ⏳ chọn sau spike | Đọc kịch bản từ `evals/fixtures/`; magic value: sai schema, hết thời gian, không có phương án hợp lệ — ⏳ đối chiếu `itinerary-api.md` §5 | `INTEGRATION_AI=real` |
 | Dữ liệu địa điểm | `PlaceSource` | ⏳ spike điều khoản (E04) | ⏳ đối chiếu `place-api.md` §5 | `INTEGRATION_PLACES=real` |
-| Tuyến đường | `RouteProvider` | Valhalla tự dựng (`/route`, `/sources_to_targets`) | Cặp địa điểm đặc biệt ⇒ không có tuyến — ⏳ đối chiếu `route-api.md` §5 | `INTEGRATION_ROUTES=real` |
+| Tuyến đường | `RouteProvider` | Vietmap Route v4 (xe) · Valhalla tự dựng (`/route`, `/sources_to_targets`) hoặc ước lượng (đi bộ) | Cặp địa điểm đặc biệt ⇒ không có tuyến — ⏳ đối chiếu `route-api.md` §5 | `INTEGRATION_ROUTES=real` · `vietmap` |
 | Email | `Mailer` | ⏳ dịch vụ chưa chọn (hạn trước khi dựng khung gửi thư) | Email có hậu tố đặc biệt ⇒ gửi lỗi — ⏳ đối chiếu `account-api.md` §5 | `INTEGRATION_MAIL=real` |
 | Danh tính | `IdentityProvider` | Firebase Admin SDK | Token `mock:user-a`, `mock:user-b`, `mock:google-new`, `mock:expired`… (PRD hệ, INT-05) | `INTEGRATION_IDENTITY=real` |
 
