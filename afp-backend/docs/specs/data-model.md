@@ -60,7 +60,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | itinerary | `itinerary_day` | GĐ1 | 📝 cùng task trên | #18 |
 | itinerary | `itinerary_activity` | GĐ1 | 📝 cùng task trên | #21 |
 | itinerary | `itinerary_leg` | GĐ1 | 📝 cùng task trên | phần di chuyển của #21 |
-| routing | `route_cache` | GĐ1 | ⏳ cột chốt ở phiếu adapter (ADR-E05 sửa 08/12/2026 S4) | — |
+| routing | `route_cache` | GĐ1 | 📝 TASK-030 (V13) | — |
 | — | `refresh_token`, `verification_token` | — | **bỏ** — Firebase giữ | #2, #3 |
 | — | `interest`, `user_interest` | — | **bỏ** — enum mảng (DB-08) | #5, #6 |
 | — | `trip_preference` | — | **bỏ** — cột trên `trip` | #14 |
@@ -145,7 +145,7 @@ Bám `web-account-deletion.md`.
 ### 4.5 Vận hành ⏳
 
 **`rate_limit_counter`** ⏳ OQ-16 — `bucket varchar(160)` (tài khoản hoặc IP + hành động) · `window_start timestamptz` · `count integer`; PK `(bucket, window_start)`.
-**`route_cache`** ⏳ phiếu adapter — cache kết quả Valhalla theo (địa điểm đi, địa điểm đến, profile), không hạn; mỗi dòng kèm phiên bản Valhalla + mốc bản trích OSM, đổi ⇒ bỏ cache (ADR-E05 sửa 08/12/2026 S4). Lưu thời gian thô, hệ số hiệu chỉnh áp khi đọc.
+**`route_cache`** 📝 TASK-030 (V13) — PK `(from_place_id, to_place_id, profile, data_version)` · `from_lat`, `from_lng`, `to_lat`, `to_lng` (toạ độ khác ⇒ coi như không có) · `status` (`available` · `no_route`) · `duration_seconds`, `distance_meters`, `encoded_polyline` (polyline5; bắt buộc khi `available`) · `created_at`. Không FK tới `place`, không hạn (ADR-E05 sửa 08/12/2026 S4). Lưu thời gian thô, hệ số hiệu chỉnh áp khi đọc.
 
 ---
 
