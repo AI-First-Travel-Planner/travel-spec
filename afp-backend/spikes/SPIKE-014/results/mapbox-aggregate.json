@@ -1,0 +1,47 @@
+{
+ "measuredAt": "2026-12-08T11:20:40Z",
+ "runsPerRequest": 10,
+ "note": "Chỉ số tổng hợp; không lưu kết quả từng tuyến (Mapbox Product Terms §2.10.1)",
+ "profiles": {
+  "driving": {
+   "comparedWithValhalla": "auto",
+   "routed": "10/10",
+   "latencyP50Ms": 102.8,
+   "latencyP95Ms": 1323.8,
+   "timeRatioMapboxOverValhalla": {
+    "median": 1.5,
+    "min": 1.26,
+    "max": 1.87
+   },
+   "distanceRatioMapboxOverValhalla": {
+    "median": 1.0,
+    "min": 0.88,
+    "max": 1.05
+   },
+   "errors": []
+  },
+  "walking": {
+   "comparedWithValhalla": "pedestrian",
+   "routed": "10/10",
+   "latencyP50Ms": 92.7,
+   "latencyP95Ms": 115.0,
+   "timeRatioMapboxOverValhalla": {
+    "median": 1.03,
+    "min": 1.01,
+    "max": 1.07
+   },
+   "distanceRatioMapboxOverValhalla": {
+    "median": 1.02,
+    "min": 1.0,
+    "max": 1.06
+   },
+   "errors": []
+  }
+ },
+ "matrix6x6Driving": {
+  "status": 200,
+  "cellsWithResult": "36/36",
+  "latencyP50Ms": 92.6,
+  "latencyP95Ms": 116.0
+ }
+}

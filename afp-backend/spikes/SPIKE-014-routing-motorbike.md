@@ -8,11 +8,11 @@ Theo `afp-backend/docs/specs/tasks/TASK-014.md`. Đo 08/12/2026 trên máy dev. 
 | SP-D2 `route` 10 cặp × 3 profile | xong — 30/30 có tuyến |
 | SP-D3 `sources_to_targets` | xong — 6 điểm đến × `auto` (phiếu ghi 5; đo đủ 6) |
 | SP-D4 Giấy phép ODbL | xong |
-| SP-F So sánh Mapbox · Valhalla | xong phần Valhalla; **cột Mapbox chỉ có số từ tài liệu**, vì TASK-013 SP-B1, SP-B3 chưa làm |
+| SP-F So sánh Mapbox · Valhalla | xong — Mapbox đo 08/12 trên cùng 10 cặp (thay TASK-013 SP-B1, SP-B3), chỉ ghi số tổng hợp |
 | SP-C Đề xuất ADR-E05 | xong (đề xuất, Sang quyết) |
 
 **Khác phiếu.**
-1. `pairs-ha-noi.csv` (SP-B0 của TASK-013) chưa có ⇒ lập 10 cặp tất định từ mẫu 30 của SPIKE-013 (`SPIKE-014/pairs.py`: sắp theo SHA-256 của `loại/id`, ghép 0-1, 2-3, …). Khi TASK-013 làm SP-B1, Mapbox phải đo trên **chính tệp này** để so cùng cặp.
+1. `pairs-ha-noi.csv` (SP-B0 của TASK-013) chưa có ⇒ lập 10 cặp tất định từ mẫu 30 của SPIKE-013 (`SPIKE-014/pairs.py`: sắp theo SHA-256 của `loại/id`, ghép 0-1, 2-3, …). Mapbox đo trên chính tệp này (`measure-mapbox.py`), làm luôn phần SP-B1, SP-B3 của TASK-013.
 2. Ma trận đo 6 điểm đến (phiếu ghi 5).
 3. Giới hạn mặc định của Valhalla cho ma trận `auto` là 400 km (`service_limits.auto.max_matrix_distance`); nâng lên 2.000 km trong `valhalla.json` để đo được liên tỉnh.
 
@@ -61,23 +61,30 @@ Ma trận 6×6 (36 ô) một lần gọi: **p50 658 ms, p95 1.039 ms**, 36/36 ô
 |---|---|---|
 | Có xe máy | **Không** — chỉ `driving-traffic`, `driving`, `walking`, `cycling` (https://docs.mapbox.com/api/navigation/directions/, đọc 08/12) | Có — `motor_scooter` |
 | Có đi bộ | Có (`walking`) | Có (`pedestrian`) |
-| Tỷ lệ có tuyến theo profile (10 cặp) | chưa đo (TASK-013 SP-B1) | 10/10 cả 3 profile |
-| Độ trễ p95 | chưa đo | ≤127 ms cục bộ; ma trận 6×6 ≈1 s |
-| Thời gian xe máy hợp lý | không có profile ⇒ "chưa xác định" (ADR-E05 §3) | 20,8–26,7 km/h; 6/10 cặp trùng ô tô |
-| Được lưu kết quả bao lâu | chưa đọc — Product Terms là PDF (bản 20/10/2026), TASK-013 SP-B3 | Không giới hạn (ODbL, SP-D4) |
+| Tỷ lệ có tuyến theo profile (10 cặp) | `driving` 10/10 · `walking` 10/10 | 10/10 cả 3 profile |
+| Độ trễ (qua Internet từ máy dev) | `driving` p50 103 ms, p95 1.324 ms · `walking` p50 93 ms, p95 115 ms · Matrix 6×6 p50 93 ms, 36/36 ô | p95 ≤127 ms cục bộ; ma trận 6×6 p50 658 ms |
+| Thời gian xe máy hợp lý | không có profile ⇒ "chưa xác định" (ADR-E05 §3) | 20,8–26,7 km/h; 6/10 cặp trùng ô tô; **có thể lạc quan** — xem dưới |
+| Được lưu kết quả bao lâu | **Không được lưu** — Mapbox Product Terms (20/10/2026) §2.10.1: Navigation API cấm "export, download, cache or store results" | Không giới hạn (ODbL, SP-D4) |
 | Hạn mức | Directions 300 yêu cầu/phút, 100.000 yêu cầu/tháng miễn phí; Matrix tối đa 25 toạ độ, 60 yêu cầu/phút (https://docs.mapbox.com/api/navigation/matrix/, https://www.mapbox.com/pricing) | Không — giới hạn bởi máy |
 | Công vận hành | Không (dịch vụ ngoài, cần token) | Dựng tile ≈18 phút, ổ ≈2,2 GB (tile + `.tar`), RAM build ≈3,3 GB, chạy ≈0,2–0,7 GB; cập nhật OSM = build lại |
 
+**Đối chiếu Mapbox (số tổng hợp, `results/mapbox-aggregate.json`).** Cùng 10 cặp, cùng chiều:
+- Đi bộ: Mapbox `walking` / Valhalla `pedestrian` — thời gian trung vị **1,03×** (1,01–1,07), khoảng cách 1,02× ⇒ hai bên gần như trùng.
+- Ô tô: Mapbox `driving` / Valhalla `auto` — khoảng cách trung vị **1,00×** (0,88–1,05) nhưng thời gian **1,50×** (1,26–1,87). Cùng tuyến, nhưng Mapbox tính chậm hơn rõ: `driving` của Mapbox dùng tốc độ điển hình từ dữ liệu thật, Valhalla dùng tốc độ mặc định theo loại đường. Tương đương ô tô nội thành ≈16 km/h theo Mapbox so với ≈24 km/h theo Valhalla.
+- Hệ quả: thời gian xe máy, ô tô của Valhalla **có thể ngắn hơn thực tế khoảng một phần ba** ở nội thành. Với lịch trình, chặng ngắn quá làm lịch dày hơn mức đi được. Cách giảm: hệ số hiệu chỉnh ở adapter (ví dụ ×1,5 cho `auto`, `motor_scooter` nội thành) hoặc chỉnh tham số tốc độ của profile; cần đo thêm trước khi chốt con số (suy luận, mới có 10 cặp).
+
 NFR-ATP-11: một lịch trình ~10–20 chặng/ngày × p95 ≤ 127 ms ⇒ < 3 giây mỗi ngày nếu gọi tuần tự; cộng bộ đệm `route_cache` thì không đáng kể so với 60 giây.
+
+**Điều khoản Mapbox (thay TASK-013 SP-B3).** Mapbox Product Terms bản 20/10/2026, liên kết từ https://www.mapbox.com/legal/product-terms (PDF), đọc 08/12/2026: §2.10.1 cấm xuất, tải, cache hay lưu kết quả của mọi Navigation API (Directions, Matrix). Như vậy bảng `route_cache` (ADR-E05 §4, `data-model.md` §4.5) **không dùng được với Mapbox** — mỗi lần mở lịch trình phải gọi lại, tốn hạn mức và không tất định theo thời gian. Đây là lý do thứ hai, độc lập với xe máy, để chuyển tuyến sang Valhalla.
 
 ## SP-C. Đề xuất sửa ADR-E05 (Sang quyết — hard rule #6)
 
-> `RouteProvider` thật dùng **Valhalla tự dựng** (ảnh ghim theo digest + bản trích OSM ghi ngày); Mapbox chỉ còn hiển thị bản đồ. Ánh xạ: xe máy → `motor_scooter`, đi bộ → `pedestrian`, ô tô/taxi → `auto`; thời gian là ước tính theo profile, không giao thông thời gian thực. `route_cache` lưu không giới hạn thời gian, khoá gồm phiên bản Valhalla + mốc bản trích; đổi bản trích ⇒ bỏ cache. Đường vẽ đổi polyline6 → `polyline5` ở adapter. Ghi công OSM theo ODbL §4.3.
+> `RouteProvider` thật dùng **Valhalla tự dựng** (ảnh ghim theo digest + bản trích OSM ghi ngày); Mapbox chỉ còn hiển thị bản đồ. Ánh xạ: xe máy → `motor_scooter`, đi bộ → `pedestrian`, ô tô/taxi → `auto`; thời gian là ước tính theo profile, không giao thông thời gian thực. `route_cache` lưu không giới hạn thời gian, khoá gồm phiên bản Valhalla + mốc bản trích; đổi bản trích ⇒ bỏ cache. Đường vẽ đổi polyline6 → `polyline5` ở adapter. Ghi công OSM theo ODbL §4.3. Thời gian `auto`, `motor_scooter` nội thành nhân hệ số hiệu chỉnh (mặc định đề xuất 1,5 theo đối chiếu Mapbox `driving`; chốt sau khi đo thêm).
 
 Việc kéo theo (phiếu riêng sau khi ADR sửa): dựng Valhalla trên hạ tầng staging (RAM ≥4 GB lúc build hoặc build sẵn tile rồi chép lên), adapter `RouteProvider` + `route_cache`, FR-BE-29 (chặng), FR-BE-42 (bản đồ), FR-BE-43 (thứ tự điểm đến).
 
 ## Việc còn lại
 
-- TASK-013 SP-B1, SP-B3: đo Mapbox trên `SPIKE-014/pairs-ha-noi.csv` và đọc điều khoản lưu đệm — cần token Mapbox. Không chặn đề xuất SP-C vì Mapbox không có xe máy.
+- Đo thêm cặp (nhiều giờ trong ngày, nhiều thành phố) để chốt hệ số hiệu chỉnh thời gian `auto`, `motor_scooter`. Đo Mapbox lại bằng `SPIKE-014/measure-mapbox.ps1` (token nhập ẩn; chỉ ghi số tổng hợp theo §2.10.1).
 - Soát bằng mắt đường vẽ cặp 1, 3 trên bản đồ.
 - §10 mục "người duyệt dựng lại và gọi lại 1 cặp": Bình chạy theo `SPIKE-014/valhalla/README.md`.
