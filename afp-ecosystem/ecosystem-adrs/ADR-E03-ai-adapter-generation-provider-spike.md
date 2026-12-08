@@ -53,6 +53,10 @@
 5. **Hỏi trạng thái:** app hỏi trạng thái job mỗi 2 giây (ADR-E01); job lưu bền trong Postgres.
 6. **Nội dung AI:** bật bộ lọc an toàn của nhà cung cấp ở mức chặn nội dung có hại; câu lý do qua bộ lọc độ dài và ký tự; dữ liệu địa điểm đưa vào prompt được đóng khung là dữ liệu (chống chèn lệnh). Báo cáo F-GD1-40 lưu ở máy chủ cho đội dự án xem hằng tuần.
 
+### Lưu trú, ăn uống do code chọn (bổ sung 08/12/2026)
+
+Bình chốt 08/12/2026 (OQ-BE-10, PRD hệ backend §10b), thay phần "lựa chọn lưu trú, ăn uống" trong mục 1.3: AI không chọn lưu trú, ăn uống. Code chọn top 3 — lưu trú theo điểm đến, ăn uống theo ngày — xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ (BRULE-ATP-28); thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `sourceRef` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có. Lý do: tất định, test được, không tốn lượt gọi AI. Contract không đổi.
+
 ### Nhà cung cấp đã chọn (bổ sung 02/12/2026)
 
 Bình (P2) chốt 01/12/2026; Sang (P1) duyệt bằng PR bổ sung này. Không chạy spike so sánh nhiều ứng viên như kế hoạch dưới — lý do: chi phí và thời gian còn lại tới cổng M3 (10/12/2026); thay bằng chạy eval tất định + bộ chuyến mẫu trên nhà cung cấp đã chọn ngay sau khi có adapter thật (rule 07).

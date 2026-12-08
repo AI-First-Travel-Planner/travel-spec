@@ -524,7 +524,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-24.6 — Given hoạt động có giờ do hệ thống xếp Then địa điểm của nó có `visitDuration.status = known` (AC-F19.2).
   - AC-BE-24.7 — Given phương án vi phạm bất kỳ điều kiện trên Then không bao giờ được trả với `kind = valid` (R-02) — EVAL-02 đo 100%.
 - **Business rules áp dụng:** R-02, R-06 · BRULE-ATP-03, 13, 19 · R-BE-08.
-- **Phụ thuộc:** FR-BE-23 · tiêu chí ngày di chuyển liên tỉnh `[chờ xác nhận — OQ-BE-06]`.
+- **Phụ thuộc:** FR-BE-23 · tiêu chí ngày di chuyển liên tỉnh theo OQ-BE-06 (chốt 08/12/2026, Bình).
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14, 18, 19 · R-06 · ECOSYSTEM-PRD §2 FL-14.
 
@@ -574,7 +574,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-27.2 — Given dữ liệu lưu trú của điểm đến ít hơn 3 Then chỉ trả số thực có (AC-F22.3).
   - AC-BE-27.3 — Given lựa chọn thiếu giá, toạ độ, đánh giá hoặc khoảng cách Then field là `null` kèm `status = unknown` (AC-F22.2); mốc đo khoảng cách `[chờ xác nhận — CQ-IT-05]`.
   - AC-BE-27.4 — Given 3 lựa chọn Then chỉ `rank = 1` có `isUsedForCost = true` (AC-F22.4, OQ-18).
-  - AC-BE-27.5 — Tập lựa chọn do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1) hay AI chọn rồi code sắp lại (đường 2) `[chờ xác nhận — OQ-BE-10]`.
+  - AC-BE-27.5 — Tập lựa chọn do code chọn top 3 (không giao AI): lưu trú theo điểm đến, ăn uống theo ngày; xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ; thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `sourceRef` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có (OQ-BE-10, chốt 08/12/2026, Bình).
 - **Business rules áp dụng:** BRULE-ATP-28 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
 - **Priority:** Should · Luồng AI (Backend).
@@ -592,7 +592,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-28.3 — Given giá không có dữ liệu Then `price.amountVnd = null`, `status = unknown` — không bao giờ 0 (AC-F23.2).
   - AC-BE-28.4 — Given 3 lựa chọn Then chỉ `rank = 1` có `isUsedForCost = true` (AC-F23.4).
   - AC-BE-28.5 — Given ngày thuộc điểm đến X Then mọi lựa chọn ăn uống của ngày thuộc dữ liệu điểm đến X. `[derived]` — R-01
-  - AC-BE-28.6 — Cách chọn tập lựa chọn `[chờ xác nhận — OQ-BE-10]` (như AC-BE-27.5).
+  - AC-BE-28.6 — Cách chọn tập lựa chọn như AC-BE-27.5, mỗi ngày một tập (OQ-BE-10, chốt 08/12/2026, Bình).
 - **Business rules áp dụng:** BRULE-ATP-28 · R-01 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
 - **Priority:** Should · Luồng AI (Backend).
@@ -719,7 +719,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-35.4 — Given phương án mới Then tuân thủ FR-BE-22 → 32 (AC-F30.4).
   - AC-BE-35.5 — Given chuyến đi đang lệch (đổi thứ tự điểm đến) When tạo lại Then phương án mới theo thông tin chuyến đi hiện tại, kể cả thứ tự mới (AC-F33.5).
   - AC-BE-35.6 — Given hoạt động đã bỏ cố định và chưa sửa tay When tạo lại Then được tạo lại như phần còn lại (AC-F29.2).
-  - AC-BE-35.7 — Hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi `[chờ xác nhận — CQ-IT-06]`.
+  - AC-BE-35.7 — Given hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi Then dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên (CQ-IT-06 đường (a), chốt 08/12/2026, Bình).
 - **Business rules áp dụng:** BRULE-ATP-01, 12, 15.
 - **Phụ thuộc:** FR-BE-21, 22, 36, 41 · INT-01.
 - **Priority:** Could · Hoàn thiện.
@@ -772,7 +772,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-38.1 — Given đổi giờ một hoạt động When lưu rồi `GET` lại Then giờ mới còn (AC-F28.1, AC-ATP-30).
   - AC-BE-38.2 — Given đổi giờ sang khung đang có hoạt động khác When lưu Then `200`, hoạt động có cảnh báo `time_overlap` với `relatedActivityId` (AC-F28.2, AC-ATP-32).
   - AC-BE-38.3 — Given xếp hoạt động ngoài giờ mở cửa đã biết hoặc vào ngày đóng cửa When lưu Then `200` kèm cảnh báo `outside_opening_hours` (AC-F28.3, BRULE-ATP-35).
-  - AC-BE-38.4 — Given `startTime` sau `endTime` When lưu Then `422 ITINERARY_VALIDATION_FAILED` fieldError `ITINERARY_ACTIVITY_TIME_INVALID`, không lưu phần nào (AC-F28.4); `startTime` bằng `endTime` `[chờ xác nhận — CQ-IT-02]`.
+  - AC-BE-38.4 — Given `startTime` sau `endTime` When lưu Then `422 ITINERARY_VALIDATION_FAILED` fieldError `ITINERARY_ACTIVITY_TIME_INVALID`, không lưu phần nào (AC-F28.4); `startTime` bằng `endTime` cũng bị chặn như trên, điều kiện lưu là `endTime > startTime` (CQ-IT-02, chốt 08/12/2026, Bình).
   - AC-BE-38.5 — Given `version` cũ hơn bản hiện tại When lưu Then `409 ITINERARY_VERSION_CONFLICT` có `details.currentVersion`, không ghi đè (AC-F28.9, OQ-25).
   - AC-BE-38.6 — Given sửa một hoạt động Then mọi hoạt động khác giữ nguyên; chỉ chặng liền kề và chi phí được tính lại (AC-F28.6, BRULE-ATP-01).
   - AC-BE-38.7 — Given thiếu/thừa/trùng `date` ⇒ fieldError `ITINERARY_DAYS_MISMATCH`; `id` không thuộc lịch trình ⇒ `ITINERARY_ACTIVITY_NOT_FOUND`; `id` lặp ⇒ `ITINERARY_ACTIVITY_DUPLICATED`; sai `HH:mm` ⇒ `ITINERARY_TIME_FORMAT_INVALID` (`itinerary-api.md` §2.8). Thứ tự hoạt động ⏳ theo `startTime` `[chờ xác nhận — CQ-IT-03]`.
@@ -1120,7 +1120,7 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 - Hai thiết bị cùng chọn hai phương án khác nhau của một job: thiết bị sau nhận `410` (`itinerary-api.md` §2.6).
 - Đổi ngày khi đang có job: huỷ job, bỏ phương án (AC-BE-18.5).
 - Xoá tài khoản khi đang có yêu cầu xoá qua web chờ xử lý: FR-BE-12 đóng yêu cầu, vẫn gửi email (AC-BE-12.3).
-- Lịch trình tham chiếu địa điểm bị bỏ ở lần nạp dữ liệu mới: `[chờ xác nhận — OQ-BE-12]`.
+- Lịch trình tham chiếu địa điểm bị bỏ ở lần nạp dữ liệu mới: giữ bản ghi và `id`, ẩn khỏi tìm kiếm và tập ứng viên lập lịch mới (OQ-BE-12, chốt 08/12/2026, Bình; cần phiếu riêng — `load` hiện từ chối cả lượt nạp).
 - Tạo phương án cho chuyến đi đã qua ngày đi: `[chờ xác nhận — CQ-IT-07]`.
 
 ## 8. Scope & Phasing
@@ -1257,16 +1257,16 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 |---|---|---|---|---|
 | OQ-BE-01 | Tên miền chính thức cho trang web (chính sách, xoá tài khoản, xác minh, đặt lại) và địa chỉ gửi thư? | FR-BE-02, 04, 05, 09 → 13 | ADR-E06, E10 "Cần OQ mới" | Sang · tạm tên miền phụ do nhà cung cấp VPS/DNS động cấp, cần để có HTTPS (ADR-E10 ⏳ mục 6) — hạn trước khi mở closed testing |
 | OQ-BE-02 | Có phải lưu dữ liệu người dùng tại Việt Nam / lập hồ sơ chuyển dữ liệu ra nước ngoài khi máy chủ, AI, log đặt ngoài Việt Nam? | NFR-BE-14 · FR-AI-01 · hạ tầng (ADR-E02 Decision 4) | ADR-E02, E03, E09 "Cần OQ mới" | Sang · hạn trước khi nộp production |
-| OQ-BE-03 | Chặng chưa có thời gian di chuyển: bộ xếp giờ chừa khoảng đệm bao nhiêu phút giữa hai hoạt động? | FR-BE-23 (AC-BE-23.7) | ADR-E04, E05 "Cần OQ mới" · BRULE-ATP-33 | Sang + Bình · hạn trước khi viết bộ xếp giờ |
+| OQ-BE-03 | **Đã chốt 08/12/2026 (Bình):** giữ đệm 15 phút (`app.planner.unknown-leg-buffer-minutes`) khi chưa biết thời gian chặng; chặng vẫn `unknown`; có thời gian chặng thì dùng giá trị đó. Câu hỏi gốc: Chặng chưa có thời gian di chuyển: bộ xếp giờ chừa khoảng đệm bao nhiêu phút giữa hai hoạt động? | FR-BE-23 (AC-BE-23.7) | ADR-E04, E05 "Cần OQ mới" · BRULE-ATP-33 | Sang + Bình · hạn trước khi viết bộ xếp giờ |
 | OQ-BE-04 | Chặng xe máy khi dịch vụ tuyến không hỗ trợ xe máy ở Việt Nam: giữ "chưa xác định" hay dùng thời gian ô tô kèm nhãn ước tính? | FR-BE-29 | ADR-E05 "Cần OQ mới" | Sang |
 | OQ-BE-05 | Điều khoản nguồn chỉ cho dùng đánh giá lúc gọi (không lưu): chấp nhận lệch SOW §9.1 cho riêng trường đánh giá? | FR-BE-26, 44 | ADR-E04 "Cần OQ mới" | Sang · hạn trước khi dựng nguồn dữ liệu địa điểm |
-| OQ-BE-06 | Tiêu chí một ngày là "ngày di chuyển liên tỉnh" (được miễn ≥1 hoạt động có giờ): ngày có chặng liên tỉnh bất kỳ, hay chỉ khi chặng chiếm quá ngưỡng thời gian, hay khi thời gian chặng chưa xác định? Không chốt thì bộ xếp giờ có thể đánh dấu tuỳ ý để lách AC-F14.9 | FR-BE-23, 24 · EVAL-02 | PRD-GD1 §2 định nghĩa "phương án hợp lệ" không nêu tiêu chí | Sang · hạn trước khi viết bộ xếp giờ |
+| OQ-BE-06 | **Đã chốt 08/12/2026 (Bình):** ngày liên tỉnh = ngày có chặng `intercity` với điểm đi khác điểm tới và điểm tới trùng điểm đến của ngày (như code hiện tại); ngày đó miễn ≥1 hoạt động có giờ. Câu hỏi gốc: Tiêu chí một ngày là "ngày di chuyển liên tỉnh" (được miễn ≥1 hoạt động có giờ): ngày có chặng liên tỉnh bất kỳ, hay chỉ khi chặng chiếm quá ngưỡng thời gian, hay khi thời gian chặng chưa xác định? Không chốt thì bộ xếp giờ có thể đánh dấu tuỳ ý để lách AC-F14.9 | FR-BE-23, 24 · EVAL-02 | PRD-GD1 §2 định nghĩa "phương án hợp lệ" không nêu tiêu chí | Sang · hạn trước khi viết bộ xếp giờ |
 | OQ-BE-07 | **Đã đóng 26/10/2026** theo AC-F24.7 (PRD-GD1 v2.2 hiệu chỉnh): số đêm tính theo từng điểm đến — xem AC-BE-30.1. Câu hỏi gốc: chuyến nhiều điểm đến: số đêm lưu trú tính theo từng điểm đến (đêm thuộc điểm đến của ngày đó) hay một lựa chọn cho cả chuyến? Công thức AC-F24.7 chỉ nêu "số đêm = ngày lịch − 1" | FR-BE-30 | AC-F24.7 · BRULE-ATP-46 | Sang |
-| OQ-BE-08 | Khoản gửi xe khi phương án dùng xe máy/ô tô cá nhân lấy giá từ đâu (dữ liệu `Place` không có giá gửi xe)? Không có nguồn thì luôn "chưa gồm: gửi xe"? | FR-BE-30, 31 | AC-F24.9 chỉ nêu ca không áp dụng · `place-api.md` §3.4 | Sang |
+| OQ-BE-08 | **Đã chốt 08/12/2026 (Bình):** dùng xe máy/ô tô cá nhân và thiếu giá ⇒ ghi "chưa gồm: gửi xe"; phương án khác ⇒ `not_applicable` (AC-BE-30.5). Câu hỏi gốc: Khoản gửi xe khi phương án dùng xe máy/ô tô cá nhân lấy giá từ đâu (dữ liệu `Place` không có giá gửi xe)? Không có nguồn thì luôn "chưa gồm: gửi xe"? | FR-BE-30, 31 | AC-F24.9 chỉ nêu ca không áp dụng · `place-api.md` §3.4 | Sang |
 | OQ-BE-09 | EVAL-01 chấm "≥2/3 phù hợp" trên lần chạy nào trong 3 lần nghiệm thu (lần 1, cả 3 lấy trung bình, hay lần thấp nhất)? AC-F38.6 chỉ buộc 3 lần đạt AC-F38.4 | FR-BE-45 | AC-F38.3, F38.6 | Sang · tạm đề xuất: chấm lần 1 |
-| OQ-BE-10 | 3 lựa chọn lưu trú / ăn uống do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1 — tất định, test được) hay AI chọn tập rồi code sắp lại (đường 2 — theo ADR-E03 Decision 1.3)? | FR-BE-27, 28 · FR-AI-02 | BRULE-ATP-28 ↔ ADR-E03 | Bình + Sang · hạn trước khi viết `planner` |
+| OQ-BE-10 | **Đã chốt 08/12/2026 (Bình):** code chọn top 3 (không giao AI): lưu trú theo điểm đến, ăn uống theo ngày; xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ; thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `sourceRef` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có. Lệch ADR-E03 Decision 1.3, đã ghi bổ sung ở ADR và `DECISIONS.md`. Câu hỏi gốc: 3 lựa chọn lưu trú / ăn uống do code chọn top 3 theo BRULE-ATP-28 (⏳ đường 1 — tất định, test được) hay AI chọn tập rồi code sắp lại (đường 2 — theo ADR-E03 Decision 1.3)? | FR-BE-27, 28 · FR-AI-02 | BRULE-ATP-28 ↔ ADR-E03 | Bình + Sang · hạn trước khi viết `planner` |
 | OQ-BE-11 | (a) Mô hình xác thực: Backend chỉ kiểm ID token IdP (contract `account-api.md` §1.1) hay Backend là cổng đăng ký/đăng nhập, đếm sai, phát custom token (ADR-E06 Decision 1)? (b) Không có phương tiện hiệu lực: AI chọn phương tiện chặng trong danh sách hay quy tắc tất định? | (a) FR-BE-01, 03, 06 · AC-F03.4, F04.5 · (b) FR-BE-29 | (a) contract ↔ ADR-E06 (§11.4 M-01) · (b) AC-F13.4 | (a) Bình khi chốt ADR-E06 — đổi thì contract bump minor + `CASC-E` · (b) Sang |
-| OQ-BE-12 | Lần nạp dữ liệu mới bỏ một địa điểm đang có trong lịch trình đã lưu: giữ bản ghi địa điểm ẩn khỏi tìm kiếm, hay xoá và gắn cảnh báo trên hoạt động? | FR-BE-44 · FR-BE-37 | AC-F34.7 "thay thế dữ liệu" ↔ lịch trình lưu tới khi người dùng xoá (BRULE-ATP-36) | Bình + Sang · hạn trước khi nạp 5 điểm đến còn lại |
+| OQ-BE-12 | **Đã chốt 08/12/2026 (Bình):** giữ bản ghi và `id` khi địa điểm còn được lịch trình đã lưu hoặc phương án chờ chọn tham chiếu; ẩn khỏi tìm kiếm và tập ứng viên mới. Cần phiếu triển khai riêng trước khi nạp 5 điểm đến còn lại. Câu hỏi gốc: Lần nạp dữ liệu mới bỏ một địa điểm đang có trong lịch trình đã lưu: giữ bản ghi địa điểm ẩn khỏi tìm kiếm, hay xoá và gắn cảnh báo trên hoạt động? | FR-BE-44 · FR-BE-37 | AC-F34.7 "thay thế dữ liệu" ↔ lịch trình lưu tới khi người dùng xoá (BRULE-ATP-36) | Bình + Sang · hạn trước khi nạp 5 điểm đến còn lại |
 
 ## 11. Các mục điều kiện
 
@@ -1301,7 +1301,7 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 | M-04 | ADR-E02 job nền "dọn phương án chờ chọn" ↔ `itinerary-api.md` §1.1 "không có hạn tự xoá", AC-F16.5 | Không tự xoá phương án chờ chọn (R-BE-05) | Contract + PRD-GD1 |
 | M-05 | ADR-E03 Decision 3, Consequences: gửi nhóm tuổi / "trường hồ sơ dùng cho lập lịch" cho AI ↔ `itinerary-api.md` §3.11 "không gửi tuổi và phong cách" | Không gửi tuổi, phong cách (AC-AI-02.1) | Contract; Data safety phải khai đúng |
 | M-06 | ADR-E03: AI trả "một câu lý do" ↔ `PlanOption` không có field lý do | Chỉ lưu ở bản ghi chạy AI (AC-AI-02.5) | Rule 09: field không có trong contract thì không trả |
-| M-07 | ADR-E03 Decision 1.3: AI chọn lưu trú, ăn uống ↔ BRULE-ATP-28 thứ tự tất định theo mức phù hợp + đánh giá | ⏳ OQ-BE-10 đường 1 | Hai cách đều đứng được; cần người quyết |
+| M-07 | ADR-E03 Decision 1.3: AI chọn lưu trú, ăn uống ↔ BRULE-ATP-28 thứ tự tất định theo mức phù hợp + đánh giá | Code chọn (OQ-BE-10 chốt 08/12/2026) | Tất định, test được; ADR-E03 ghi bổ sung |
 | M-08 | Rule 07 + `evals/README.md` v0.1: "phiếu chấm của 2 người đánh giá", "người soạn bộ chuyến khác người chấm" ↔ AC-F38.2: đa số **3** người chấm (chủ dự án + 2), AC-F38.6: Sang chốt bộ | Theo PRD-GD1: 3 người chấm, Sang vừa chốt bộ vừa chấm; 2 người chấm còn lại không soạn bộ (khuyến nghị) | PRD-GD1 > rule hệ. Đề nghị TL sửa câu chữ rule 07 (file này không sửa `.claude/`) |
 | M-09 | `registry.md` liệt kê 29 endpoint gồm `cancel` (DX-03 chưa duyệt) | 28 endpoint có FR; `cancel` hoãn | PRD-GD1 §16 |
 | M-10 | `afp-design/app/MASTER.md` DQ-04 ↔ `account-api.md` §2.5: **đã đóng 26/10/2026** — bỏ AC-F05.3 che email, contract v0.2 theo AC-F05.5 (báo rõ lý do) | Theo contract v0.2 (R-BE-12) | Chủ dự án chốt |

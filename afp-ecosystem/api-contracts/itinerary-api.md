@@ -1,5 +1,5 @@
 ---
-version: v0.4
+version: v0.5
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -252,7 +252,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 - **Response `200`:** `Itinerary` mới, `version` tăng 1, cảnh báo đã tính lại. Ví dụ trên trả hoạt động thứ hai có `warnings: [{ "type": "time_overlap", "relatedActivityId": "…a1001" }]` và vẫn được lưu (AC-F28.2).
 - **Quy tắc:**
   - **Cảnh báo, không chặn:** chồng giờ (`time_overlap`), ngoài giờ mở cửa đã biết hoặc ngày đóng cửa (`outside_opening_hours`), thiếu giờ mở cửa (`opening_hours_unknown`) — AC-F28.2, F28.3, BRULE-ATP-35.
-  - **Chặn:** giờ bắt đầu sau giờ kết thúc (AC-F28.4). Giờ bắt đầu bằng giờ kết thúc: CQ-IT-02.
+  - **Chặn:** giờ bắt đầu sau giờ kết thúc (AC-F28.4). Giờ bắt đầu bằng giờ kết thúc cũng bị chặn (CQ-IT-02 đã chốt 08/12/2026).
   - ⏳ Thứ tự hoạt động trong ngày = thứ tự `startTime`; "đổi thứ tự" trên App gửi lên dưới dạng đổi giờ. Đường 2: thứ tự theo mảng, độc lập với giờ — CQ-IT-03.
   - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
   - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
@@ -510,6 +510,7 @@ Khác:
 | v0.2 | 01/12/2026 | Đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026). §3.2 "Phương án hợp lệ": miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi, giờ về (AC-F14.9, BRULE-ATP-45). §3.8 công thức: lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46). Không đổi endpoint, field, kiểu hay mã lỗi; ví dụ 6.237.000 giữ nguyên | CASC-E-009 |
 | v0.3 | 01/12/2026 | §3.6 `Leg.transportMode` cho phép `null` với chặng `intercity` khi chưa đề xuất được phương tiện (FR-BE-29 chưa có) — ngày liên tỉnh vẫn có chặng liên tỉnh với thời lượng, khoảng cách, chi phí `unknown` (Bình chốt 01/12/2026, TASK-012). Không đổi endpoint, mã lỗi | CASC-E-010 |
 | v0.4 | 03/12/2026 | §2.5 làm rõ: đã có báo cáo cho `optionId` ⇒ `200` kèm báo cáo cũ, kể cả khi phương án đã bị bỏ; báo lần đầu khi phương án đã bị bỏ ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự), CQ-TR-05 (xoá chuyến đi xoá báo cáo) (Bình chốt 03/12/2026, TASK-019). Không đổi endpoint, field, mã lỗi | CASC-E-011 |
+| v0.5 | 08/12/2026 | Chốt CQ-IT-02 (giờ bắt đầu bằng giờ kết thúc ⇒ chặn, `422` như hiện có) và CQ-IT-06 (hoạt động giữ lại rơi ngoài ngày mới ⇒ job `failed` `PLANNER_NO_OPTION`, giữ lịch trình cũ). Không đổi shape, không mã mới (Bình chốt 08/12/2026) | CASC-E-012 |
 
 ## 7. Câu hỏi mở
 
@@ -520,9 +521,9 @@ Khác:
 | OQ-16 | Giới hạn số lần tạo phương án mỗi người | §2.1 | Backend TL |
 | OQ-27 | Nhà cung cấp AI giữ dữ liệu gửi đi bao lâu | §3.11 | Backend TL + chủ dự án |
 | CQ-IT-01 | Độ dài tối đa lý do báo phương án (tạm 1.000 ký tự) | §2.5 | Backend TL |
-| CQ-IT-02 | Hoạt động có giờ bắt đầu bằng giờ kết thúc: chặn hay cho qua? BRULE-ATP-35 chỉ chặn "bắt đầu sau kết thúc" | §2.8 | Chủ dự án |
+| CQ-IT-02 | **Đã chốt 08/12/2026 (Bình):** chặn, điều kiện lưu `endTime > startTime`, trả `422` như §2.8. Câu hỏi gốc: Hoạt động có giờ bắt đầu bằng giờ kết thúc: chặn hay cho qua? BRULE-ATP-35 chỉ chặn "bắt đầu sau kết thúc" | §2.8 | Chủ dự án |
 | CQ-IT-03 | "Đổi thứ tự" hoạt động: suy từ giờ (tạm) hay là thứ tự riêng độc lập với giờ? | §2.8 | Chủ dự án + designer |
 | CQ-IT-04 | Chi phí chặng liên tỉnh tính theo người hay theo xe? AC-F24.7 chỉ nêu nội thành theo xe | §3.6, §3.8 | Chủ dự án |
 | CQ-IT-05 | "Khoảng cách" của lựa chọn lưu trú (AC-F22.2) đo tới đâu (trung tâm điểm đến, địa điểm tham quan đầu ngày…)? | §3.7 | Chủ dự án |
-| CQ-IT-06 | Tạo lại sau khi đổi ngày: hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi thì xử lý thế nào? | §2.1 · F-GD1-29, 30 | Chủ dự án |
+| CQ-IT-06 | **Đã chốt 08/12/2026 (Bình):** dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên; không thêm mã lỗi. Câu hỏi gốc: Tạo lại sau khi đổi ngày: hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi thì xử lý thế nào? | §2.1 · F-GD1-29, 30 | Chủ dự án |
 | CQ-IT-07 | Tạo phương án cho chuyến đi đã lưu nhưng ngày đi đã qua: chặn hay cho chạy? BRULE-ATP-25 chỉ áp lúc tạo chuyến đi | §2.1 | Chủ dự án |
