@@ -1,11 +1,13 @@
 # ADR-E05: Bản đồ và tuyến đường
 
-**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety
+**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety
 **Người quyết**: Nhi (P3) · **Đối trọng**: Bình (P2) + agent `Mobile App Builder` · **Chặn**: F-GD1-20, 31, 32, 33 · INT-03 · OQ-01 (phần bản đồ)
 
 > Soạn 24/10/2026 · sửa 26/10/2026: đổi từ Google Maps/Routes sang **Mapbox** theo `AI_Travel_Planner_TechStack_v1.1.docx` (Sang chốt, DECISIONS 26/10). Sửa tại chỗ vì ADR còn `Proposed`. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (app), E02 (cache Postgres), E03 (bộ xếp giờ dùng thời gian chặng), E04 (toạ độ, bảng liên tỉnh), E10 (token theo môi trường).
 
 > Sửa 08/12/2026 (Bình đề xuất theo SPIKE-014, Sang duyệt ở PR này): tuyến và chặng chuyển sang **Valhalla tự dựng** trên dữ liệu OSM; Mapbox chỉ còn hiển thị bản đồ trên App. ADR đã `Accepted` nên giữ nguyên văn cũ, phần thay thế ở mục "Sửa 08/12/2026".
+
+> Sửa 09/12/2026 (Bình chốt theo đề nghị của nhóm trưởng, Sang duyệt ở PR này): tuyến **xe máy, taxi/xe công nghệ, ô tô** gọi **Vietmap Route v4**; chặng đi bộ dùng Valhalla khi có, không có thì ước lượng. Phần thay thế ở mục "Sửa 09/12/2026".
 
 ## Context
 
@@ -76,6 +78,27 @@ Bình đề xuất, Sang duyệt ở PR này (hard rule #6). Thay phần tuyến
 
 **S8. Ghi công.** App giữ ghi công Mapbox + OpenStreetMap của SDK bản đồ. Thời gian, khoảng cách, đường vẽ dẫn xuất từ OSM ⇒ kèm thông báo ODbL §4.3 ("© OpenStreetMap contributors") nơi App hiển thị chặng, tuyến (soát ở task App).
 
+## Sửa 09/12/2026 — Vietmap cho tuyến xe (TASK-031)
+
+Bình chốt 09/12/2026 ("chốt vietmap", "làm"), Sang duyệt ở PR này (hard rule #6). Thay S1, S2 cho chặng xe; S3–S5, S8 giữ, kèm chú thích dưới đây. Mục 1, 2 (App hiển thị bằng Mapbox) **chưa đổi**.
+
+**Vì sao đổi.**
+- Nhóm trưởng đề nghị dùng Vietmap. Route v4 có profile `motorcycle` riêng: cặp Hồ Gươm → Lăng Bác (09/12/2026) xe máy 2.864 m / 6,2 phút, ô tô 3.128 m / 6,4 phút — tuyến xe máy khác tuyến ô tô; Valhalla `motor_scooter` ở SPIKE-014 trùng `auto` 6/10 cặp. Mới đo một cặp, chưa so có hệ thống với Valhalla.
+- Không phải dựng, vận hành máy chủ Valhalla trên staging (RAM ≥ 4 GB lúc dựng tile, S7) — đồ án không phục vụ người dùng thật, chi phí ưu tiên.
+- Tài khoản Trial không gắn phương thức thanh toán ⇒ không phát sinh phí; hết hạn mức thì dịch vụ tạm dừng (https://maps.vietmap.vn/docs/map-api/console/usage-limitation/, đọc 09/12/2026).
+
+**S9. Nguồn tuyến xe.** `GET https://maps.vietmap.vn/api/route/v4?point=lat,lng&point=lat,lng&vehicle=…&points_encoded=true` từ backend bằng HTTP client của Spring, không thêm thư viện. Xe máy → `motorcycle`; taxi/xe công nghệ, ô tô cá nhân → `car`. Đọc `paths[0].distance` (m), `paths[0].time` (ms), `paths[0].points` (đã là `polyline5`, S5 không phải đổi). `code = ZERO_RESULTS` ⇒ không có tuyến; mã khác `OK` (`OVER_DAILY_LIMIT`, `INVALID_REQUEST`, `ERROR_UNKNOWN`, …), HTTP 4xx/5xx, quá thời gian ⇒ dịch vụ lỗi. Khoá `default` (gọi API) chỉ ở backend, qua biến bí mật; không log URL có khoá.
+
+**S10. Chặng đi bộ.** Route v4 không có đi bộ (`vehicle` ∈ `car`, `motorcycle`, `truck`, `container`). Có `VALHALLA_URL` ⇒ Valhalla `pedestrian` như S1. Không có (staging) ⇒ **ước lượng**: đường chim bay × 1,3, 5 km/h; có thời gian, khoảng cách, `isEstimate = true`, nguồn "Ước lượng theo đường chim bay", **không có đường vẽ** (`routeStatus = unavailable`, không vẽ đường thẳng — AC-F32.2); không lưu `route_cache`. Bình chốt 09/12/2026: chặng đi bộ < 1.000 m nên sai số nhỏ, ghi rõ là ước lượng.
+
+**S11. Hạn mức.** Trial: Route 500 request/ngày, 200/phút. Backend tự ngừng gọi Vietmap khi đã gọi **450** lần trong ngày (theo giờ Việt Nam, cấu hình được), coi như dịch vụ lỗi. Bộ đếm trong bộ nhớ, khởi động lại thì đếm lại — chấp nhận cho đồ án; vượt thật thì Vietmap trả `OVER_DAILY_LIMIT`, vẫn không mất phí. Dịch vụ lỗi ⇒ như S7: chặng "chưa xác định", lần lỗi đầu trong job thì không gọi tiếp.
+
+**S12. Lưu đệm.** `route_cache` giữ kết quả Vietmap không hạn, `data_version` riêng (mặc định `vietmap-route-v4`). Vietmap chưa công bố điều khoản lưu kết quả; chấp nhận vì đồ án không phục vụ người dùng thật (Bình 09/12/2026). Hệ số S3 giữ 1,5 cho xe (Vietmap cũng nhanh hơn thực tế: 2,9 km / 6,2 phút ≈ 28 km/h ở phố cổ) — ⏳ như S3.
+
+**S13. Chế độ.** `INTEGRATION_ROUTES`: `mock` (local, CI, test) · `real` (Valhalla mọi profile, như 08/12) · `vietmap` (S9–S12). Test và CI không gọi Vietmap.
+
+**S14. Data safety.** Backend gửi **toạ độ địa điểm** (không phải vị trí người dùng) tới Vietmap. Nguồn chặng ghi "Vietmap".
+
 ## Consequences
 
 - Tốt: token bí mật không lộ trên app; một lần gọi cho cả chặng và tuyến nên hai màn không lệch số; lưu đệm (nếu điều khoản cho phép) giảm độ trễ cho bộ xếp giờ (NFR-ATP-11).
@@ -89,9 +112,10 @@ Bình đề xuất, Sang duyệt ở PR này (hard rule #6). Thay phần tuyến
 | App | Feature `map`; seam bản đồ trong `core`; rule 02 app bảng "Dịch vụ phía app" dòng bản đồ (`mapbox_maps_flutter`); kiểm merged manifest không có quyền vị trí (ADR-E10) |
 | Backend | Module `routing`, `route_cache`, adapter Valhalla + mock; dịch vụ Valhalla tự dựng chạy cạnh backend, không token (sửa 08/12/2026 — trước: adapter Mapbox + token bí mật) |
 | Contract | `itinerary-api.md`: mỗi chặng có `mode`, `durationMin`/`distanceM` (null + trạng thái khi thiếu), `polyline` (null khi không có tuyến), `source`, `isEstimate` — không đổi |
-| Data safety | App: dữ liệu SDK bản đồ thu theo công bố của Mapbox (đối chiếu khi khai). Backend: tính tuyến bằng Valhalla tự dựng, không gửi toạ độ ra ngoài (sửa 08/12/2026 — trước: gửi toạ độ tới Mapbox) |
+| Data safety | App: dữ liệu SDK bản đồ thu theo công bố của Mapbox (đối chiếu khi khai). Backend: chế độ `vietmap` gửi toạ độ địa điểm tới Vietmap (sửa 09/12/2026 S14); chế độ `real` tính bằng Valhalla tự dựng, không gửi ra ngoài |
 
 - Việc phát sinh sau sửa 08/12/2026: dựng Valhalla trên staging; adapter `RouteProvider` + `route_cache` (FR-BE-29); FR-BE-42 (bản đồ), FR-BE-43 (thứ tự điểm đến); sửa dòng "Bản đồ / tuyến" ở rule 02 backend; đo thêm để chốt hệ số S3.
+- Việc phát sinh sau sửa 09/12/2026: TASK-031 (adapter Vietmap, đi bộ ước lượng, ngưỡng 450 lượt/ngày); App thử bản đồ Vietmap (khoá `public tile`) rồi quyết có đổi mục 1, 2; so Vietmap với Valhalla trên các cặp có ngõ, đường một chiều.
 - Việc phát sinh: TASK `spike` bản đồ/tuyến; mục token trong ADR-E10 (bỏ SHA-1 cho bản đồ); rule 02 app + backend; cập nhật `architecture.md`, PRD INT-03, ADR-E01 dòng plugin.
 
 ## Câu hỏi mở
@@ -108,4 +132,5 @@ Bình đề xuất, Sang duyệt ở PR này (hard rule #6). Thay phần tuyến
 - Điều khoản Mapbox không cho lưu đệm đủ lâu để giữ p95 < 60 giây.
 - Đo thêm cho hệ số S3 lệch nhiều giữa giờ trong ngày hoặc giữa thành phố ⇒ chuyển sang chỉnh tốc độ profile Valhalla thay cho một hệ số.
 - Hạ tầng staging không chạy nổi Valhalla (RAM, ổ) ⇒ cân nhắc tuyến `auto`, `pedestrian` bằng Mapbox gọi mỗi lần không lưu đệm, xe máy "chưa xác định".
+- Vietmap đổi hạn mức Trial, đòi trả phí, hoặc cấm lưu kết quả ⇒ quay lại `INTEGRATION_ROUTES=real` (Valhalla), không phải sửa code.
 - GĐ2 (FL-37 tối ưu mọi điểm dừng) hoặc GĐ3 (FL-23 giờ đến dự kiến) ⇒ đánh giá nhà cung cấp dự phòng thật.

@@ -145,7 +145,7 @@ Bám `web-account-deletion.md`.
 ### 4.5 Vận hành ⏳
 
 **`rate_limit_counter`** ⏳ OQ-16 — `bucket varchar(160)` (tài khoản hoặc IP + hành động) · `window_start timestamptz` · `count integer`; PK `(bucket, window_start)`.
-**`route_cache`** 📝 TASK-030 (V13) — PK `(from_place_id, to_place_id, profile, data_version)` · `from_lat`, `from_lng`, `to_lat`, `to_lng` (toạ độ khác ⇒ coi như không có) · `status` (`available` · `no_route`) · `duration_seconds`, `distance_meters`, `encoded_polyline` (polyline5; bắt buộc khi `available`) · `created_at`. Không FK tới `place`, không hạn (ADR-E05 sửa 08/12/2026 S4). Lưu thời gian thô, hệ số hiệu chỉnh áp khi đọc.
+**`route_cache`** 📝 TASK-030 (V13) — PK `(from_place_id, to_place_id, profile, data_version)` · `from_lat`, `from_lng`, `to_lat`, `to_lng` (toạ độ khác ⇒ coi như không có) · `status` (`available` · `no_route`) · `duration_seconds`, `distance_meters`, `encoded_polyline` (polyline5; bắt buộc khi `available`) · `created_at`. Không FK tới `place`, không hạn (ADR-E05 sửa 08/12/2026 S4). Lưu thời gian thô, hệ số hiệu chỉnh áp khi đọc. Từ TASK-031: kết quả Vietmap cùng bảng, `data_version` riêng (`vietmap-route-v4`), `profile` giữ tên nội bộ (`motor_scooter`, `auto`); chặng đi bộ ước lượng không lưu (ADR-E05 sửa 09/12/2026 S10, S12).
 
 ---
 
