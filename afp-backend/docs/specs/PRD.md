@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.4 · Ngày: 09/12/2026 (thay v1.3)
+> Schema: DEV-PRD-1.1 · Version: v1.5 · Ngày: 10/12/2026 (thay v1.4)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v1.5 — 10/12/2026 — AC-BE-29.7 bỏ "chờ CQ-IT-04": chi phí chặng liên tỉnh giữ `unknown`; thêm AC-BE-31.6 cờ `excludesIntercityTransport` ép `isIncomplete = true`, tổng và xếp hạng giữ nguyên (CQ-IT-04 đóng, Bình chốt 09/12/2026; `itinerary-api.md` v0.7, CASC-E-018, TASK-038).
 > Change log: v1.4 — 09/12/2026 — FR-BE-16 thêm `intercityTransport` (CQ-TR-07 đóng, `trip-api.md` v0.2); AC-BE-29.7 chặng liên tỉnh đọc bảng `intercity_leg` theo phương tiện liên tỉnh của chuyến đi; FR-BE-43 nhận `intercityTransport`, thiếu dữ liệu ⇒ `insufficient_data`, không thay phương tiện (OQ-12 đóng, `route-api.md` v0.2, ADR-E05 sửa 09/12/2026 lần 2).
 > Change log: v1.3 — 09/12/2026 — FR-BE-04, 05, 09, 10: thư xác minh, đặt lại mật khẩu do Firebase gửi, liên kết mở trang hành động của Firebase thay trang của module `web` (ADR-E06 sửa 09/12/2026, `account-api.md` v0.3, TASK-034); OQ-20 đóng theo hạn của Firebase.
 > Change log: v1.2 — 03/12/2026 — AC-BE-34.3, 34.6 làm rõ thứ tự khi phương án đã bị bỏ: đã có báo cáo ⇒ `200` kèm báo cáo cũ; báo lần đầu ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự) và CQ-TR-05 (xoá chuyến đi xoá báo cáo); `itinerary-api.md` v0.4 (CASC-E-011, TASK-019). v1.1 — 01/12/2026 — đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026): AC-BE-24.4 miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45); AC-BE-30.1, 30.2 lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46); đóng OQ-BE-07; `itinerary-api.md` v0.2 (CASC-E-009). v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
@@ -621,7 +622,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-29.4 — Given số liệu chặng từ nguồn ngoài Then `source = { name, isEstimate, updatedAt }` (AC-F20.4, NFR-ATP-05).
   - AC-BE-29.5 — Given chặng nội thành Then đường vẽ, thời gian, khoảng cách lấy từ cùng một lần gọi INT-03 và lưu cùng nhau; INT-03 lỗi ⇒ chặng `unknown`, `routeStatus = unavailable` (AC-F32.4, F32.2).
   - AC-BE-29.6 — Given không có phương tiện hiệu lực nội thành (trống hoặc chỉ phương tiện liên tỉnh) Then chặng nội thành theo quy tắc tất định: tuyến đi bộ < 1.000 m ⇒ `walking`, còn lại ⇒ `taxi_ride_hailing` (AC-F13.4; OQ-BE-11(b) chốt 08/12/2026, TASK-030). Xe máy dùng profile `motor_scooter` của Valhalla (OQ-BE-04 đóng theo ADR-E05 sửa 08/12/2026); từ 09/12/2026 chế độ `vietmap` dùng `motorcycle` của Vietmap (TASK-031). Không có Valhalla ⇒ độ dài tuyến đi bộ để so ngưỡng là ước lượng (ADR-E05 S10).
-  - AC-BE-29.7 — Given chặng liên tỉnh Then phương tiện = `intercityTransport` của chuyến đi, thời gian lấy từ bảng `intercity_leg` theo (điểm đến đi, điểm đến tới, phương tiện), cùng nguồn với FR-BE-43; `intercityTransport = null` hoặc không có dòng ⇒ `unknown`, không thay bằng phương tiện khác (ADR-E05 sửa 09/12/2026 lần 2 S15–S17); cách tính chi phí liên tỉnh `[chờ xác nhận — CQ-IT-04]`.
+  - AC-BE-29.7 — Given chặng liên tỉnh Then phương tiện = `intercityTransport` của chuyến đi, thời gian lấy từ bảng `intercity_leg` theo (điểm đến đi, điểm đến tới, phương tiện), cùng nguồn với FR-BE-43; `intercityTransport = null` hoặc không có dòng ⇒ `unknown`, không thay bằng phương tiện khác (ADR-E05 sửa 09/12/2026 lần 2 S15–S17); chi phí chặng liên tỉnh GĐ1 chưa tính: `cost = null` + `unknown`, `CostEstimate` báo qua `excludesIntercityTransport` (AC-BE-31.6; CQ-IT-04 chốt 09/12/2026).
 - **Business rules áp dụng:** BRULE-ATP-07, 32, 33 · R-BE-01, R-BE-07.
 - **Phụ thuộc:** INT-03 · ⏳ ADR-E05 · FR-BE-44 (bảng chặng liên tỉnh).
 - **Priority:** Must · Luồng AI (Backend).
@@ -657,6 +658,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-31.3 — Given số người dùng để tính là tạm tính Then `travelerCountUsed = 1`, `isTravelerCountAssumed = true` (AC-F24.4, F13.1; BRULE-ATP-05).
   - AC-BE-31.4 — Given nhóm không biết khoản nào Then `amountVnd = null` (không phải 0), `status = unknown` (`_conventions.md` §4; `itinerary-api.md` §3.8).
   - AC-BE-31.5 — Given lịch trình đã lưu When đọc Then chi phí tính theo `budgetVnd`, `travelerCount` **hiện tại** của chuyến đi (AC-F28.8).
+  - AC-BE-31.6 — Given phương án hoặc lịch trình có ít nhất một chặng `intercity` với `cost.amountVnd = null` When đọc Then `excludesIntercityTransport = true` và `isIncomplete = true`; `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` như khi không có cờ; không có chặng như vậy ⇒ `false`. Cờ tính lúc đọc, áp cả phương án tạo trước v0.7 (CQ-IT-04 chốt 09/12/2026; `itinerary-api.md` v0.7 §3.8).
 - **Business rules áp dụng:** BRULE-ATP-05, 11, 37 · R-BE-01.
 - **Phụ thuộc:** FR-BE-30.
 - **Priority:** Must · Luồng AI.
@@ -1173,7 +1175,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-17 | Backend + App | F17.1 → F17.4 | FR-BE-25 | Đã cover |
 | F-GD1-18 | Backend + App | F18.1 → F18.4 | FR-BE-23, 24 | Đã cover |
 | F-GD1-19 | Backend + App | F19.1 → F19.3 | FR-BE-23, 24 | Đã cover |
-| F-GD1-20 | Backend + App | F20.1 → F20.4 | FR-BE-29 | Đã cover · chờ CQ-IT-04 |
+| F-GD1-20 | Backend + App | F20.1 → F20.4 | FR-BE-29 · FR-BE-31 (AC-BE-31.6) | Đã cover (CQ-IT-04 chốt 09/12/2026: chi phí liên tỉnh `unknown` + cờ `excludesIntercityTransport`) |
 | F-GD1-21 | Backend + App | F21.1 → F21.4 | FR-BE-26 | Đã cover |
 | F-GD1-22 | Backend + App | F22.1 → F22.4 | FR-BE-27 | Đã cover · chờ OQ-BE-10, CQ-IT-05 |
 | F-GD1-23 | Backend + App | F23.1 → F23.4 | FR-BE-28 | Đã cover · chờ OQ-BE-10 |
