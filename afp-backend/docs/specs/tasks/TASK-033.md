@@ -4,7 +4,7 @@
 **Dependencies**: TASK-032 (travel-backend PR #56, đã merge)
 **Parallel**: yes — không task nào đang mở
 
-> Viết 09/12/2026. Bình chốt 09/12/2026: làm phần tính lại chặng khi sửa tay ("làm đi"). Thay hành vi FR-T030-10 (TASK-030 đã ship, không sửa phiếu đó): ngày bị sửa không còn mất chặng nội thành mà được tính lại.
+> Viết 09/12/2026. Bình chốt 09/12/2026: làm phần tính lại chặng khi sửa tay. Thay hành vi FR-T030-10 (TASK-030 đã ship, không sửa phiếu đó): ngày bị sửa không còn mất chặng nội thành mà được tính lại.
 
 ## 1. Mục đích & Phạm vi
 Hiện `PUT …/activities` xoá chặng nội thành của ngày bị sửa và không tính lại (FR-T030-10), nên ngày đó mất thời gian, khoảng cách và đường vẽ trên bản đồ. Phiếu này thực hiện AC-BE-39.5: sau khi lưu, lấy lại chặng cho các hoạt động liền kề của ngày bị sửa qua `RouteService` (có `route_cache`), lưu kèm đường vẽ như TASK-032.
