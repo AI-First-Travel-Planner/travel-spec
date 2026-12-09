@@ -128,7 +128,7 @@ Eval: không có AI — không cần eval case (rule 07).
 
 ## 11. Giả định & Câu hỏi mở
 1. **Dữ liệu `plane`, `train`, `coach`** do chủ dữ liệu (Bình) duyệt trước khi merge: thời gian lấy từ lịch công khai của hãng, có URL. Cặp không có dịch vụ thì không ghi dòng.
-2. Hội An, Vũng Tàu không có sân bay: dòng `plane` gộp bay tới sân bay gần nhất (Đà Nẵng, Tân Sơn Nhất) và đoạn đường bộ, `note` ghi tuyến gộp (ADR-E05 S15).
+2. Hội An, Vũng Tàu không có sân bay: dòng `plane` gộp bay tới sân bay gần nhất (Đà Nẵng, Tân Sơn Nhất) và đoạn đường bộ, `note` ghi tuyến gộp (ADR-E05 S15). Đà Nẵng ↔ Hội An, TP.HCM ↔ Vũng Tàu dùng chung sân bay: 4 dòng `plane` lấy số phút đường bộ (45, 150), `note` "không bay, đi đường bộ".
 3. Điểm đại diện mỗi điểm đến chọn ở trung tâm (ví dụ Hồ Hoàn Kiếm, chợ Bến Thành); chỉ dùng cho dòng `private_car`.
 4. Matrix v4 chưa kiểm có tham số phương tiện và có trong gói Trial; phiếu dùng Route v4 từng cặp (tối đa 30 lời gọi một lần nạp, dưới ngưỡng 450/ngày của S11).
 5. Thời gian `durationMinutes` là thời gian di chuyển, không cộng giờ chờ; muốn cộng giờ ra sân bay thì sửa tệp, không đổi code.
