@@ -80,7 +80,7 @@ Bình đề xuất, Sang duyệt ở PR này (hard rule #6). Thay phần tuyến
 
 ## Sửa 09/12/2026 — Vietmap cho tuyến xe (TASK-031)
 
-Bình chốt 09/12/2026 ("chốt vietmap", "làm"), Sang duyệt ở PR này (hard rule #6). Thay S1, S2 cho chặng xe; S3–S5, S8 giữ, kèm chú thích dưới đây. Mục 1, 2 (App hiển thị bằng Mapbox) **chưa đổi**.
+Bình chốt 09/12/2026, Sang duyệt ở PR này (hard rule #6). Thay S1, S2 cho chặng xe; S3–S5, S8 giữ, kèm chú thích dưới đây. Mục 1, 2 (App hiển thị bằng Mapbox) **chưa đổi**.
 
 **Vì sao đổi.**
 - Nhóm trưởng đề nghị dùng Vietmap. Route v4 có profile `motorcycle` riêng: cặp Hồ Gươm → Lăng Bác (09/12/2026) xe máy 2.864 m / 6,2 phút, ô tô 3.128 m / 6,4 phút — tuyến xe máy khác tuyến ô tô; Valhalla `motor_scooter` ở SPIKE-014 trùng `auto` 6/10 cặp. Mới đo một cặp, chưa so có hệ thống với Valhalla.

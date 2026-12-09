@@ -4,7 +4,7 @@
 **Dependencies**: TASK-030 (travel-backend PR #53, đã merge) · ADR-E05 sửa 09/12/2026 (PR spec này)
 **Parallel**: yes — không task nào đang mở
 
-> Viết 09/12/2026 theo ADR-E05 "Sửa 09/12/2026" S9–S14. Bình chốt 09/12/2026: dùng Vietmap cho tuyến xe ("chốt vietmap"); đi bộ dùng Valhalla khi có, không có thì ước lượng; làm ("làm").
+> Viết 09/12/2026 theo ADR-E05 "Sửa 09/12/2026" S9–S14. Bình chốt 09/12/2026: dùng Vietmap cho tuyến xe; đi bộ dùng Valhalla khi có, không có thì ước lượng.
 
 ## 1. Mục đích & Phạm vi
 TASK-030 gọi Valhalla cho mọi chặng nội thành, nhưng staging chưa có Valhalla (cần máy chủ riêng, tốn tiền). Phiếu này thêm chế độ `vietmap`: chặng xe máy, taxi, ô tô gọi Vietmap Route v4 (có profile xe máy riêng, gói Trial miễn phí); chặng đi bộ gọi Valhalla nếu có `VALHALLA_URL`, không có thì ước lượng theo đường chim bay. Backend tự ngừng gọi Vietmap trước hạn mức ngày để không bị chặn giữa buổi demo. Phần xếp giờ, `route_cache`, chọn phương tiện, sửa tay giữ như TASK-030.

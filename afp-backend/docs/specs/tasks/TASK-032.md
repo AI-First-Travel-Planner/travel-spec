@@ -4,7 +4,7 @@
 **Dependencies**: TASK-031 (travel-backend PR #54, đã merge)
 **Parallel**: yes — không task nào đang mở
 
-> Viết 09/12/2026. Bình chốt 09/12/2026: làm bản đồ ("làm"); đường vẽ lưu vào chặng đã lưu, không đọc từ `route_cache` (đường (b): "Mình chốt (b) cho TASK-032. Endpoint bản đồ đọc `encoded_polyline` từ chặng đã lưu trong `itinerary_leg`").
+> Viết 09/12/2026. Bình chốt 09/12/2026: làm bản đồ; đường vẽ lưu vào chặng đã lưu (`itinerary_leg.encoded_polyline`), không đọc từ `route_cache` (đường (b)).
 > Lý do không đọc `route_cache`: dòng cache cùng khoá bị ghi đè khi toạ độ địa điểm đổi (`RouteService`), bản đồ sẽ vẽ đường mới trong khi chặng giữ phút, mét cũ — trái AC-BE-29.5.
 
 ## 1. Mục đích & Phạm vi
