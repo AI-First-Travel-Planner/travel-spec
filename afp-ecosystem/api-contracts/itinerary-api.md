@@ -1,5 +1,5 @@
 ---
-version: v0.5
+version: v0.6
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -352,12 +352,12 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `scope` | enum | — | `intracity` nội thành · `intercity` liên tỉnh |
 | `fromActivityId`, `toActivityId` | UUIDv7 | ✔ | Chặng liên tỉnh có thể không gắn hoạt động |
 | `fromDestinationId`, `toDestinationId` | UUIDv7 | — | Bằng nhau khi `intracity` |
-| `transportMode` | `TransportMode` | ✔ | Đúng một phương tiện, đúng danh sách liên tỉnh/nội thành BRULE-ATP-32 (AC-F20.1); ưu tiên phương tiện hiệu lực (AC-F20.3). `null` chỉ với chặng `intercity` khi hệ thống chưa đề xuất được phương tiện (FR-BE-29 chưa có) — App hiển thị "chưa xác định" như `duration` (AC-F20.2) |
+| `transportMode` | `TransportMode` | ✔ | Đúng một phương tiện, đúng danh sách liên tỉnh/nội thành BRULE-ATP-32 (AC-F20.1); ưu tiên phương tiện hiệu lực (AC-F20.3). Chặng `intercity` mang `intercityTransport` của chuyến đi (`trip-api.md` v0.2); `null` chỉ khi chuyến đi chưa chọn phương tiện liên tỉnh — App hiển thị "chưa xác định" như `duration` (AC-F20.2). Thời lượng, khoảng cách, nguồn của chặng `intercity` lấy từ bảng chặng liên tỉnh theo (điểm đến đi, điểm đến tới, phương tiện); không có dòng ⇒ `unknown`, vẫn giữ phương tiện đã chọn, không thay phương tiện khác (ADR-E05 sửa 09/12/2026 lần 2 S15–S17) |
 | `duration` | `{ minutes, status }` | — | `minutes = null`, `status = unknown` ⇒ hiển thị "chưa xác định" (AC-F20.2) |
 | `distance` | `{ meters, status }` | — | Như trên |
 | `cost` | `{ amountVnd, status }` | — | Chi phí chặng cho cả nhóm: nội thành tính theo xe (AC-F24.7); liên tỉnh: cách tính Chờ quyết CQ-IT-04. Thiếu ⇒ `null` + `unknown` |
 | `source` | `{ name, isEstimate, updatedAt }` | — | Nhãn nguồn hoặc ước tính (AC-F20.4, NFR-ATP-05) |
-| `routeStatus` | enum | — | `available` · `unavailable` — có đường vẽ tuyến hay không (đường vẽ: `route-api.md` §2.1) |
+| `routeStatus` | enum | — | `available` · `unavailable` — có đường vẽ tuyến hay không (đường vẽ: `route-api.md` §2.1); chặng `intercity` luôn `unavailable` |
 
 Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE-ATP-33).
 
@@ -511,6 +511,7 @@ Khác:
 | v0.3 | 01/12/2026 | §3.6 `Leg.transportMode` cho phép `null` với chặng `intercity` khi chưa đề xuất được phương tiện (FR-BE-29 chưa có) — ngày liên tỉnh vẫn có chặng liên tỉnh với thời lượng, khoảng cách, chi phí `unknown` (Bình chốt 01/12/2026, TASK-012). Không đổi endpoint, mã lỗi | CASC-E-010 |
 | v0.4 | 03/12/2026 | §2.5 làm rõ: đã có báo cáo cho `optionId` ⇒ `200` kèm báo cáo cũ, kể cả khi phương án đã bị bỏ; báo lần đầu khi phương án đã bị bỏ ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự), CQ-TR-05 (xoá chuyến đi xoá báo cáo) (Bình chốt 03/12/2026, TASK-019). Không đổi endpoint, field, mã lỗi | CASC-E-011 |
 | v0.5 | 08/12/2026 | Chốt CQ-IT-02 (giờ bắt đầu bằng giờ kết thúc ⇒ chặn, `422` như hiện có) và CQ-IT-06 (hoạt động giữ lại rơi ngoài ngày mới ⇒ job `failed` `PLANNER_NO_OPTION`, giữ lịch trình cũ). Không đổi shape, không mã mới (Bình chốt 08/12/2026) | CASC-E-012 |
+| v0.6 | 09/12/2026 | §3.6 chặng `intercity`: `transportMode` = `intercityTransport` của chuyến đi; thời lượng, khoảng cách, nguồn từ bảng chặng liên tỉnh; thiếu dòng ⇒ `unknown`, giữ phương tiện; `routeStatus` luôn `unavailable`. Chi phí vẫn chờ CQ-IT-04. Không đổi field, kiểu, mã lỗi (Bình chốt 09/12/2026, TASK-036) | CASC-E-016 |
 
 ## 7. Câu hỏi mở
 
