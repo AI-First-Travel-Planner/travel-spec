@@ -86,6 +86,10 @@ Giữ Decision C. Hướng OSM chốt 17/11/2026 (ghi ở TASK-014 dòng 8, PR t
 - **Hệ quả phải chấp nhận khi duyệt:** chưa có nguồn đánh giá thì BRULE-ATP-28 (vế đánh giá) và BRULE-ATP-29 chưa đáp ứng được; các địa điểm cùng mức phù hợp xếp theo thứ tự ổn định, không phản ánh độ phổ biến. Decision 2 chưa hoàn tất: điều khoản Google đã đọc (không lưu được đánh giá, TASK-013 §11), Foursquare và Tripadvisor chưa đọc (SP-A1). Nếu SP-A1 không ra nguồn hợp lệ thì vẫn phải mở CR cho BRULE-ATP-29.
 - **Điểm đến đầu tiên:** Hà Nội (OQ-03).
 
+## Bổ sung 09/12/2026 — bảng chặng liên tỉnh (chờ Sang duyệt bằng PR này)
+
+Bảng `intercity_leg` (mục 3) dùng chung cho gợi ý thứ tự điểm đến và chặng liên tỉnh trong lịch trình, khoá (điểm đến đi, điểm đến tới, phương tiện), có chiều. Cách lấy từng phương tiện, dòng gộp cho Hội An, Vũng Tàu và quy tắc khi thiếu: ADR-E05 "Sửa 09/12/2026 lần 2" S15–S17.
+
 ## Consequences
 
 - Tốt: lập lịch không phụ thuộc thời gian thực vào nhà cung cấp (trừ đánh giá nếu điều khoản buộc); mỗi số liệu truy được nguồn (NFR-ATP-05); đổi nguồn từng trường không đổi kiến trúc.
@@ -108,7 +112,7 @@ Giữ Decision C. Hướng OSM chốt 17/11/2026 (ghi ở TASK-014 dòng 8, PR t
 - OQ-04 (mở): nguồn đủ giờ mở cửa, thời lượng, giá cho 6 điểm đến — ADR trả lời bằng cách nguồn hỗn hợp; độ phủ thực tế xác nhận ở bước 5.
 - **Cần OQ mới:** nếu điều khoản chỉ cho dùng đánh giá lúc gọi (không lưu), chủ dự án có chấp nhận lệch một phần SOW §9.1 "chuẩn bị trước, lưu trên máy chủ" cho riêng trường đánh giá không? Hạn trước khi dựng nguồn dữ liệu, chủ: P1.
 - **Cần OQ mới:** khi chặng thiếu thời gian di chuyển, bộ xếp giờ chừa khoảng đệm bao nhiêu giữa hai hoạt động (khoảng đệm nội bộ, chặng vẫn hiển thị "chưa xác định")? Liên quan BRULE-ATP-33; ảnh hưởng ADR-E03, E05.
-- OQ-12 (mở): thứ tự điểm đến khi thiếu thời gian liên tỉnh — bảng `intercity_leg` là đầu vào.
+- ~~OQ-12: thứ tự điểm đến khi thiếu thời gian liên tỉnh~~ — đóng 09/12/2026 (ADR-E05 sửa 09/12/2026 lần 2 S17); bảng `intercity_leg` là đầu vào.
 
 ## Revisit khi
 

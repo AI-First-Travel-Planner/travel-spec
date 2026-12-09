@@ -87,7 +87,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 `id uuid PK` · `code varchar(16) UNIQUE` · `name` · `timezone` · `sort_order smallint UNIQUE`.
 
 **`trip`** (V5, `trip`) — chuyến đi; thông tin tuỳ chọn nằm ngay trên bảng (không tách `trip_preference`).
-`id` · `account_id → account ON DELETE CASCADE` · `version integer ≥ 1` · `start_date`, `end_date` (≤ 14 ngày) · `budget_vnd bigint > 0` · `departure_time`, `return_time time` · `traveler_count smallint 1–20` · `interests varchar(32)[]` · `preferred_transport varchar(32)` · `timezone` · `itinerary_mismatch boolean` · `itinerary_mismatch_reasons varchar(32)[]` · `created_at`, `updated_at`. Index `(account_id, updated_at DESC)`.
+`id` · `account_id → account ON DELETE CASCADE` · `version integer ≥ 1` · `start_date`, `end_date` (≤ 14 ngày) · `budget_vnd bigint > 0` · `departure_time`, `return_time time` · `traveler_count smallint 1–20` · `interests varchar(32)[]` · `preferred_transport varchar(32)` · `intercity_transport varchar(32)` (📝 TASK-035, `plane·train·coach·private_car`, null được) · `timezone` · `itinerary_mismatch boolean` · `itinerary_mismatch_reasons varchar(32)[]` · `created_at`, `updated_at`. Index `(account_id, updated_at DESC)`.
 
 **`trip_destination`** (V5) — điểm đến theo thứ tự. PK `(trip_id, position)`, `position` 1–5, `trip_id → trip ON DELETE CASCADE`, `destination_id → destination`, `UNIQUE (trip_id, destination_id)` (⏳ CQ-TR-01).
 
@@ -146,6 +146,10 @@ Bám `web-account-deletion.md`.
 
 **`rate_limit_counter`** ⏳ OQ-16 — `bucket varchar(160)` (tài khoản hoặc IP + hành động) · `window_start timestamptz` · `count integer`; PK `(bucket, window_start)`.
 **`route_cache`** 📝 TASK-030 (V13) — PK `(from_place_id, to_place_id, profile, data_version)` · `from_lat`, `from_lng`, `to_lat`, `to_lng` (toạ độ khác ⇒ coi như không có) · `status` (`available` · `no_route`) · `duration_seconds`, `distance_meters`, `encoded_polyline` (polyline5; bắt buộc khi `available`) · `created_at`. Không FK tới `place`, không hạn (ADR-E05 sửa 08/12/2026 S4). Lưu thời gian thô, hệ số hiệu chỉnh áp khi đọc. Từ TASK-031: kết quả Vietmap cùng bảng, `data_version` riêng (`vietmap-route-v4`), `profile` giữ tên nội bộ (`motor_scooter`, `auto`); chặng đi bộ ước lượng không lưu (ADR-E05 sửa 09/12/2026 S10, S12).
+
+### 4.6 Chặng liên tỉnh (module `routing`) 📝 TASK-035
+
+**`intercity_leg`** — thời gian giữa hai điểm đến theo phương tiện, dùng chung cho gợi ý thứ tự (FR-BE-43) và chặng `intercity` của lịch trình (FR-BE-29). PK `(from_destination_id, to_destination_id, transport_mode)`, có chiều · `from_destination_id`, `to_destination_id → destination` (khác nhau) · `transport_mode varchar(32)` ∈ `plane·train·coach·private_car` · `duration_minutes integer > 0` · `distance_meters integer` (null được) · `source_name`, `source_url` · `note` (tuyến gộp, ví dụ bay tới Đà Nẵng rồi xe tới Hội An) · `updated_at`. Không có dòng = thiếu dữ liệu. Dòng `private_car` do lệnh nạp tính bằng Vietmap (ADR-E05 sửa 09/12/2026 lần 2 S15).
 
 ---
 
