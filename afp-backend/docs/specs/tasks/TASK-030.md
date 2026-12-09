@@ -4,7 +4,7 @@
 **Dependencies**: none — ADR-E05 sửa 08/12/2026 (travel-spec PR #48), SPIKE-014 (PR #47), bộ xếp giờ (TASK-011), lịch trình đã lưu (TASK-016), lựa chọn lưu trú/ăn uống (TASK-028) đã merge
 **Parallel**: yes — không task nào đang mở
 
-> Viết 08/12/2026 theo ADR-E05 "Sửa 08/12/2026" S1–S5, S7. Phạm vi (đường a) và quy tắc chọn phương tiện (OQ-BE-11(b)): Bình chốt 08/12/2026 ("ok" cho cả hai đề xuất).
+> Viết 08/12/2026 theo ADR-E05 "Sửa 08/12/2026" S1–S5, S7. Phạm vi (đường a) và quy tắc chọn phương tiện (OQ-BE-11(b)): Bình chốt 08/12/2026 cả hai đề xuất.
 
 ## 1. Mục đích & Phạm vi
 Hiện phương án chỉ có chặng liên tỉnh (mọi trường "chưa xác định"), không có chặng nội thành; bộ xếp giờ chèn cố định 15 phút giữa hai hoạt động. Phiếu này gọi Valhalla tự dựng cho từng cặp hoạt động liền nhau trong ngày: thời gian thật đi vào bộ xếp giờ, phương án và lịch trình có chặng nội thành đủ phương tiện, thời gian, khoảng cách, trạng thái tuyến. Kết quả lưu ở `route_cache` để lần sau không gọi lại.
