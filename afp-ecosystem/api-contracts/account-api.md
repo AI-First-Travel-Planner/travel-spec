@@ -1,5 +1,5 @@
 ---
-version: v0.3
+version: v0.3.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -8,7 +8,7 @@ consumers: [afp-app]
 
 > Contract L3a giữa App và Backend cho tài khoản, đồng ý 18+, hồ sơ du lịch, đăng xuất, xoá tài khoản trong ứng dụng.
 > Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. Danh mục endpoint: [`registry.md`](./registry.md).
-> **§4.1 của file này chứa mã lỗi và hành vi dùng chung** cho mọi contract GĐ1 (trip, itinerary, place, route, web-account-deletion).
+> **§4.1 của file này chứa mã lỗi và hành vi dùng chung** cho mọi contract GĐ1 (trip, itinerary, place, route; `web-account-deletion` đã Withdrawn).
 
 ## 1. Phạm vi
 
@@ -25,7 +25,7 @@ consumers: [afp-app]
 | F-GD1-36 | Chính sách quyền riêng tư | Trả đường dẫn công khai cho App | Trang chính sách do module `web` phục vụ |
 | F-GD1-39 | Đồng ý 18+ khi đăng ký | Phiên bản điều khoản hiện hành; lưu thời điểm + phiên bản đã đồng ý | Ô đồng ý trên màn đăng ký |
 
-Xoá qua trang web (F-GD1-09) ở [`web-account-deletion.md`](./web-account-deletion.md).
+~~Xoá qua trang web (F-GD1-09) ở [`web-account-deletion.md`](./web-account-deletion.md).~~ Withdrawn 09/12/2026 theo CR-001 Q2; chỉ còn xoá trong ứng dụng.
 
 ### 1.1 Mô hình xác thực — provider-agnostic
 
@@ -332,6 +332,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint app (legal, tạo/đọc tài khoản, gửi lại xác minh, yêu cầu đặt lại mật khẩu, đăng xuất, đọc/lưu hồ sơ, xoá tài khoản); mã lỗi và hành vi dùng chung §4.1; enum dùng chung §3.3. Nguồn: PRD-GD1 v2.0 | CASC-E-001 |
 | v0.2 | 26/10/2026 | `POST /account/password-reset-requests`: bỏ "luôn giống nhau"; email chưa đăng ký, chỉ Google, chưa xác minh trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `not_found` · `google_only` · `email_unverified`; thêm mã lỗi vào §4. Đóng CQ-AC-03. Nguồn: PRD-GD1 v2.2 | CASC-E-008 |
 | v0.3 | 09/12/2026 | Thư xác minh, đặt lại mật khẩu do Firebase gửi; liên kết mở trang hành động của Firebase (§2.10), không phải trang của module `web`; liên kết cũ còn hạn vẫn xác minh được (§2.4); `429` khi Firebase báo vượt hạn mức; mock §2.5 theo quy tắc, thêm `mock:email-new`; thời hạn liên kết theo Firebase. Không đổi shape, không mã lỗi mới. Nguồn: ADR-E06 sửa 09/12/2026 | CASC-E-013 |
+| v0.3.1 | 09/12/2026 | Bỏ dẫn tới trang web xoá tài khoản (`web-account-deletion.md` Withdrawn theo CR-001 Q2). Không đổi endpoint, shape, mã lỗi | CASC-E-017 |
 
 ## 7. Câu hỏi mở
 

@@ -107,7 +107,7 @@ Danh sách thực thể mức khái niệm, **chốt khi viết task**. Bản đ
 
 | Nhóm | Thực thể | Ghi chú |
 |---|---|---|
-| Tài khoản | `account` (`firebaseUid`, trạng thái xác minh, `sessionsValidAfter`, bộ đếm sai + khoá đến), `consent` (phiên bản điều khoản, thời điểm), `user_profile`, `deletion_request`, `deletion_log` (mã băm, không PII, ≤30 ngày) | E06 |
+| Tài khoản | `account` (`firebaseUid`, trạng thái xác minh, `sessionsValidAfter`, bộ đếm sai + khoá đến), `consent` (phiên bản điều khoản, thời điểm), `user_profile`, `deletion_log`; ~~`deletion_request`~~ bỏ theo CR-001 Q2 (mã băm, không PII, ≤30 ngày) | E06 |
 | Chuyến đi | `trip`, `trip_destination` (có thứ tự), `destination` (6 bản ghi) | `trip.version` cho khoá lạc quan, lệch ⇒ 409 (AC-F28.9) |
 | Sinh lịch trình | `plan_job` (bảng job), `itinerary_option` (chờ chọn), `generation_run` (version prompt, mã mô hình ghim, ID ứng viên, đầu ra thô, vi phạm, độ trễ từng bước) | `generation_run` xoá cùng tài khoản, ≤30 ngày (E03 §3) |
 | Lịch trình | `itinerary`, `itinerary_day`, `activity` (giờ bắt đầu/kết thúc `NULL` nếu chưa xếp giờ, cờ cố định), `leg` (mode, `durationMin`, `distanceM`, `polyline`, `source`, `isEstimate`) | Thiếu dữ liệu = `NULL` + trạng thái, không dùng 0 |
