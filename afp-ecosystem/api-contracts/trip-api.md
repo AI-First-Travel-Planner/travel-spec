@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -134,7 +134,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 |---|---|---|---|
 | `startDate`, `endDate`, `destinationIds` (gồm đổi thứ tự) | Lịch trình giữ nguyên; `itineraryMismatch = true`, ghi lý do; App gợi ý tạo lại. Hệ thống **không** tự sửa lịch trình | Lượt tạo đang chạy bị huỷ (`cancelReason = trip_changed`), phương án chờ chọn bị bỏ | AC-F27.4, F33.5 · lifecycle §9 |
 | `budgetVnd`, `travelerCount` | Hoạt động giữ nguyên; chi phí ước tính và số tiền vượt tính lại khi đọc lịch trình | Như trên | AC-F28.8 · lifecycle §9 |
-| `departureTime`, `returnTime`, `interests`, `preferredTransport` | Không đổi lịch trình | Không huỷ lượt đang chạy (lifecycle §9 không liệt kê) — CQ-TR-04 | — |
+| `departureTime`, `returnTime`, `interests`, `preferredTransport`, `intercityTransport` | Không đổi lịch trình | Không huỷ lượt đang chạy (lifecycle §9 không liệt kê) — CQ-TR-04 | — |
 
 - **Lỗi:** `422 TRIP_VALIDATION_FAILED` · `404 TRIP_NOT_FOUND` · `409 TRIP_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App tải lại, không ghi đè — OQ-25) · `422 COMMON_VALIDATION_FAILED` (thiếu `version`).
 - **Idempotency:** gửi lại cùng body với `version` cũ ⇒ `409 TRIP_VERSION_CONFLICT`; App `GET` lại và so — không cần `Idempotency-Key`.
@@ -172,6 +172,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 | `travelerCount` | integer \| null | — | 1–20 |
 | `interests` | `Interest[]` \| null | — | 1–8, không trùng (`account-api.md` §3.3) |
 | `preferredTransport` | `TransportMode` \| null | — | Phương tiện mong muốn, một giá trị (CQ-TR-07) |
+| `intercityTransport` | `TransportMode` \| null | — | Phương tiện đi giữa các điểm đến, chọn riêng với `preferredTransport`: chỉ `plane` · `train` · `coach` · `private_car` (BRULE-ATP-32), giá trị khác ⇒ `TRIP_ENUM_INVALID`. `null` ⇒ chặng liên tỉnh "chưa xác định". Từ v0.2 |
 
 ### 3.3 Giá trị hiệu lực khi tạo phương án (F-GD1-12, F-GD1-13 — xử lý ở Backend, không có field riêng)
 
@@ -261,6 +262,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.2 | 09/12/2026 | §3.2: thêm `intercityTransport` (nullable) — phương tiện liên tỉnh chọn riêng với `preferredTransport`; §2.5 sửa không đổi lịch trình. Đóng CQ-TR-07. Thêm field optional, App cũ bỏ qua được | CASC-E-015 |
 | v0.1 | 24/10/2026 | Khởi tạo: 6 endpoint (danh mục điểm đến, tạo, danh sách, chi tiết, sửa có `version`, xoá); bảng hiệu ứng sửa chuyến đi theo lifecycle PRD-GD1 §9. Nguồn: PRD-GD1 v2.0 | CASC-E-003 |
 
 ## 7. Câu hỏi mở
@@ -273,4 +275,4 @@ Mã chung: `account-api.md` §4.1.
 | CQ-TR-04 | Đổi giờ đi/giờ về, sở thích, phương tiện khi đang tạo phương án có huỷ lượt đang chạy không? Lifecycle §9 chỉ nêu ngày, điểm đến, ngân sách, số người | §2.5 | Chủ dự án |
 | CQ-TR-05 | Xoá chuyến đi có xoá báo cáo phương án không phù hợp (F-GD1-40) của chuyến đó? Tạm xoá (tối thiểu dữ liệu) | §2.6 · F-GD1-40 | Chủ dự án |
 | CQ-TR-06 | Chuyến đi trong ngày có giờ về trước giờ đi: chặn hay cho qua? | §3.2 | Chủ dự án |
-| CQ-TR-07 | "Phương tiện mong muốn" là một giá trị hay một danh sách (liên tỉnh và nội thành khác nhau — BRULE-ATP-32)? Tạm một giá trị, giống hồ sơ | §3.2 · F-GD1-20 | Chủ dự án |
+| ~~CQ-TR-07~~ | "Phương tiện mong muốn" là một giá trị hay một danh sách (liên tỉnh và nội thành khác nhau — BRULE-ATP-32)? Tạm một giá trị, giống hồ sơ — **đóng 09/12/2026:** `preferredTransport` giữ một giá trị; thêm `intercityTransport` riêng cho chặng liên tỉnh (v0.2) | §3.2 · F-GD1-20 | Chủ dự án |

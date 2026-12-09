@@ -1,0 +1,6 @@
+# 2026-12-09 · routing · Thời gian liên tỉnh theo phương tiện, đóng OQ-12
+- Ghi nhận: Bình chốt gợi ý thứ tự điểm đến theo phương tiện liên tỉnh người dùng chọn (`intercityTransport`, riêng với phương tiện nội thành); máy bay, tàu hoả, xe khách tra bảng `intercity_leg` theo chiều và phương tiện; ô tô lấy Vietmap `car`; thiếu dữ liệu ⇒ `insufficient_data` ở gợi ý, "chưa xác định" ở chặng, không thay bằng giờ phương tiện khác. Cùng lượt chốt: thêm `intercityTransport` vào chuyến đi; dòng `plane` gộp bay + đường bộ cho Hội An, Vũng Tàu; giờ ô tô tính một lần lúc nạp bảng; `route-api` lên v0.2.
+- Việc đã làm: ADR-E05 sửa 09/12/2026 lần 2 (S15–S18, thay S6); ADR-E04 bổ sung bảng chặng liên tỉnh; `route-api.md` v0.2 (CASC-E-014), `trip-api.md` v0.2 (CASC-E-015); PRD v1.4 (FR-BE-16, AC-BE-29.7, FR-BE-43); PRD-GD1 AC-F33.4; `data-model.md` §4.6; registry; DECISIONS; OQ tracker; phiếu TASK-035.
+- Luật bị treo: không. Thay đổi contract đi qua `CASC-E`; `route-api` v0.2 thêm tham số bắt buộc ⇒ cần Mobile TL ACK trước merge (endpoint còn `scaffold`, App chưa dựng màn).
+- Vướng: dữ liệu `plane`, `train`, `coach` cho bảng cần Bình duyệt trước khi merge TASK-035. Chưa kiểm Matrix v4 có tham số phương tiện, có trong gói Trial; TASK-035 dùng Route v4 từng cặp.
+- Bằng chứng: nhánh `backend/spec/intercity-transport-destination-order`.

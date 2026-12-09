@@ -18,7 +18,6 @@
 
 | ID | Việc (tóm tắt) | Chặn | Chủ | Cần xong trước |
 |---|---|---|---|---|
-| OQ-12 | Thứ tự điểm đến khi thiếu thời gian di chuyển liên tỉnh | F-GD1-33 | Sang | Nhóm Hoàn thiện |
 | OQ-15 | Bộ đo p95 + môi trường demo | NFR-ATP-10, 11 | Bình | Nhóm Hoàn thiện |
 | OQ-16 | Audit trail · RPO/RTO · giới hạn tải | cắt ngang | Bình | Nhóm Must còn lại |
 | OQ-20 | Thời hạn liên kết xác minh / đặt lại mật khẩu | F-GD1-02, 05 | Bình | Nhóm Must còn lại |
@@ -32,6 +31,7 @@ Thời điểm cần xong lấy theo nhóm việc dùng tới feature (`PRD-GD1.
 
 | ID | Kết luận | Ngày | Nguồn |
 |---|---|---|---|
+| OQ-12 | Thứ tự điểm đến theo phương tiện liên tỉnh người dùng chọn; thiếu thời gian cho phương tiện đó ⇒ `insufficient_data`, giữ thứ tự nhập, không thay phương tiện khác | 09/12/2026 | Bình chốt · Sang duyệt — ADR-E05 sửa 09/12/2026 lần 2, `route-api.md` v0.2 |
 | OQ-05 | Đăng nhập trên mọi thiết bị đều thấy chuyến đi đã lưu; "không đồng bộ nhiều thiết bị" = không đồng bộ offline/thời gian thực | 23/10/2026 | Sang — checkpoint PRD-GD1 |
 | OQ-06 | Đổi ngày, điểm đến hoặc thứ tự khi đã có lịch trình: giữ lịch trình cũ + cảnh báo lệch, gợi ý tạo lại | 23/10/2026 | Sang — checkpoint PRD-GD1 |
 | OQ-09 | Tài khoản chưa xác minh dùng đầy đủ, có nhắc; chưa xác minh không đặt lại mật khẩu được | 23/10/2026 | Sang — PRD-GD1 v1.6 |

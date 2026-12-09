@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.3 · Ngày: 09/12/2026 (thay v1.2)
+> Schema: DEV-PRD-1.1 · Version: v1.4 · Ngày: 09/12/2026 (thay v1.3)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v1.4 — 09/12/2026 — FR-BE-16 thêm `intercityTransport` (CQ-TR-07 đóng, `trip-api.md` v0.2); AC-BE-29.7 chặng liên tỉnh đọc bảng `intercity_leg` theo phương tiện liên tỉnh của chuyến đi; FR-BE-43 nhận `intercityTransport`, thiếu dữ liệu ⇒ `insufficient_data`, không thay phương tiện (OQ-12 đóng, `route-api.md` v0.2, ADR-E05 sửa 09/12/2026 lần 2).
 > Change log: v1.3 — 09/12/2026 — FR-BE-04, 05, 09, 10: thư xác minh, đặt lại mật khẩu do Firebase gửi, liên kết mở trang hành động của Firebase thay trang của module `web` (ADR-E06 sửa 09/12/2026, `account-api.md` v0.3, TASK-034); OQ-20 đóng theo hạn của Firebase.
 > Change log: v1.2 — 03/12/2026 — AC-BE-34.3, 34.6 làm rõ thứ tự khi phương án đã bị bỏ: đã có báo cáo ⇒ `200` kèm báo cáo cũ; báo lần đầu ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự) và CQ-TR-05 (xoá chuyến đi xoá báo cáo); `itinerary-api.md` v0.4 (CASC-E-011, TASK-019). v1.1 — 01/12/2026 — đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026): AC-BE-24.4 miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45); AC-BE-30.1, 30.2 lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46); đóng OQ-BE-07; `itinerary-api.md` v0.2 (CASC-E-009). v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
 > Phạm vi: **chỉ Giai đoạn 1** (cổng M1). Phần GĐ2, GĐ3 nối ở cuối file dạng `# PHẦN GĐn — Δ`, không sửa phần GĐ1.
@@ -375,13 +376,13 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Mô tả:** Lưu giờ đi, giờ về, số người (1–20), sở thích, phương tiện mong muốn cùng chuyến đi; bỏ trống không chặn tạo.
 - **Actor:** ND.
 - **Module · Endpoint:** `trip` · `POST /trip/trips`, `PATCH /trip/trips/{tripId}` (`trip-api.md` §2.2, §2.5, §3.2).
-- **Input/Output:** `departureTime`, `returnTime`, `travelerCount`, `interests`, `preferredTransport` (đều nullable) → lưu cùng `Trip`.
+- **Input/Output:** `departureTime`, `returnTime`, `travelerCount`, `interests`, `preferredTransport`, `intercityTransport` (đều nullable) → lưu cùng `Trip`.
 - **AC:**
   - AC-BE-16.1 — Given nhập giá trị tuỳ chọn hợp lệ When tạo Then giá trị trả lại đúng trong `Trip` và còn khi `GET` lại (AC-F11.1).
   - AC-BE-16.2 — Given mọi trường tuỳ chọn `null` và hồ sơ trống When tạo Then chuyến đi vẫn được tạo (AC-F11.2, F07.2).
   - AC-BE-16.3 — Given `travelerCount` ngoài 1–20 When tạo Then fieldError `TRIP_TRAVELER_COUNT_OUT_OF_RANGE` (AC-F11.3, BRULE-ATP-26).
   - AC-BE-16.4 — Given `interests = []` ⇒ `TRIP_INTERESTS_EMPTY`; giá trị enum ngoài AC-F07.6 hoặc BRULE-ATP-32 ⇒ `TRIP_ENUM_INVALID` (`trip-api.md` §2.2).
-  - AC-BE-16.5 — Chuyến 1 ngày có `returnTime` trước `departureTime` `[chờ xác nhận — CQ-TR-06]`; `preferredTransport` ⏳ một giá trị `[chờ xác nhận — CQ-TR-07]`.
+  - AC-BE-16.5 — Chuyến 1 ngày có `returnTime` trước `departureTime` `[chờ xác nhận — CQ-TR-06]`; `preferredTransport` một giá trị; phương tiện liên tỉnh lưu riêng ở `intercityTransport`, chỉ nhận `plane`, `train`, `coach`, `private_car`, giá trị khác ⇒ `TRIP_ENUM_INVALID` (CQ-TR-07 đóng 09/12/2026, `trip-api.md` v0.2).
 - **Business rules áp dụng:** BRULE-ATP-26, 27.
 - **Phụ thuộc:** FR-BE-15.
 - **Priority:** Must · Luồng AI.
@@ -620,7 +621,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-29.4 — Given số liệu chặng từ nguồn ngoài Then `source = { name, isEstimate, updatedAt }` (AC-F20.4, NFR-ATP-05).
   - AC-BE-29.5 — Given chặng nội thành Then đường vẽ, thời gian, khoảng cách lấy từ cùng một lần gọi INT-03 và lưu cùng nhau; INT-03 lỗi ⇒ chặng `unknown`, `routeStatus = unavailable` (AC-F32.4, F32.2).
   - AC-BE-29.6 — Given không có phương tiện hiệu lực nội thành (trống hoặc chỉ phương tiện liên tỉnh) Then chặng nội thành theo quy tắc tất định: tuyến đi bộ < 1.000 m ⇒ `walking`, còn lại ⇒ `taxi_ride_hailing` (AC-F13.4; OQ-BE-11(b) chốt 08/12/2026, TASK-030). Xe máy dùng profile `motor_scooter` của Valhalla (OQ-BE-04 đóng theo ADR-E05 sửa 08/12/2026); từ 09/12/2026 chế độ `vietmap` dùng `motorcycle` của Vietmap (TASK-031). Không có Valhalla ⇒ độ dài tuyến đi bộ để so ngưỡng là ước lượng (ADR-E05 S10).
-  - AC-BE-29.7 — Given chặng liên tỉnh bằng máy bay, tàu hoả, xe khách Then thời gian lấy từ bảng chặng liên tỉnh có nguồn; không có ⇒ `unknown` (ADR-E04, E05 ⏳); cách tính chi phí liên tỉnh `[chờ xác nhận — CQ-IT-04]`.
+  - AC-BE-29.7 — Given chặng liên tỉnh Then phương tiện = `intercityTransport` của chuyến đi, thời gian lấy từ bảng `intercity_leg` theo (điểm đến đi, điểm đến tới, phương tiện), cùng nguồn với FR-BE-43; `intercityTransport = null` hoặc không có dòng ⇒ `unknown`, không thay bằng phương tiện khác (ADR-E05 sửa 09/12/2026 lần 2 S15–S17); cách tính chi phí liên tỉnh `[chờ xác nhận — CQ-IT-04]`.
 - **Business rules áp dụng:** BRULE-ATP-07, 32, 33 · R-BE-01, R-BE-07.
 - **Phụ thuộc:** INT-03 · ⏳ ADR-E05 · FR-BE-44 (bảng chặng liên tỉnh).
 - **Priority:** Must · Luồng AI (Backend).
@@ -864,19 +865,20 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 
 ### FR-BE-43 — Đề xuất thứ tự điểm đến `[AT-RISK — INT-01, INT-03]`
 
-- **Mô tả:** Với 2–5 điểm đến, đề xuất thứ tự có tổng thời gian di chuyển không dài hơn thứ tự người dùng nhập. Đề xuất không tự đổi chuyến đi.
+- **Mô tả:** Với 2–5 điểm đến và phương tiện liên tỉnh người dùng chọn, đề xuất thứ tự có tổng thời gian di chuyển bằng phương tiện đó không dài hơn thứ tự người dùng nhập. Tất định, không gọi AI. Đề xuất không tự đổi chuyến đi.
 - **Actor:** ND.
 - **Module · Endpoint:** `routing` · `GET /routing/destination-order` (`route-api.md` §2.2).
-- **Input/Output:** `destinationIds` (2–5, theo thứ tự nhập) → `DestinationOrderSuggestion`.
+- **Input/Output:** `destinationIds` (2–5, theo thứ tự nhập), `intercityTransport` (`plane` · `train` · `coach` · `private_car`) → `DestinationOrderSuggestion`.
 - **AC:**
-  - AC-BE-43.1 — Given Hà Nội, TP.HCM, Đà Nẵng có đủ dữ liệu thời gian liên tỉnh When đề xuất Then `suggestedTotalTravelMinutes ≤ inputTotalTravelMinutes` (AC-F33.1, FR-ATP-45).
-  - AC-BE-43.2 — Given thứ tự nhập đã tối ưu Then `suggestedOrder` = `inputOrder` (`route-api.md` §2.2).
+  - AC-BE-43.1 — Given Hà Nội, TP.HCM, Đà Nẵng có đủ dữ liệu thời gian liên tỉnh cho phương tiện đã chọn When đề xuất Then `suggestedTotalTravelMinutes ≤ inputTotalTravelMinutes` (AC-F33.1, FR-ATP-45).
+  - AC-BE-43.2 — Given thứ tự nhập đã tối ưu, hoặc thứ tự khác chỉ bằng tổng Then `suggestedOrder` = `inputOrder`; nhiều thứ tự khác cùng tổng nhỏ nhất ⇒ lấy thứ tự gặp trước khi liệt kê hoán vị theo thứ tự nhập (`route-api.md` §2.2, ADR-E05 S18).
   - AC-BE-43.3 — Given 1 điểm đến Then `422 ROUTING_ORDER_NOT_APPLICABLE` (AC-F33.3).
-  - AC-BE-43.4 — Given thiếu thời gian di chuyển giữa một cặp điểm đến Then `status = insufficient_data`, `suggestedOrder = null`; hành vi nghiệp vụ khi thiếu `[chờ xác nhận — OQ-12]` (AC-F33.4).
+  - AC-BE-43.4 — Given thứ tự nhập thiếu thời gian của một cặp với phương tiện đã chọn Then `status = insufficient_data`, `suggestedOrder = null`, hai tổng `null`; không dùng thời gian phương tiện khác (AC-F33.4, OQ-12 đóng 09/12/2026). Hoán vị có cặp thiếu bị bỏ qua.
   - AC-BE-43.5 — Given gọi đề xuất Then chuyến đi không đổi (BRULE-ATP-01).
-  - AC-BE-43.6 — Given id lạ, trùng hoặc >5 Then `422 ROUTING_QUERY_INVALID`.
+  - AC-BE-43.6 — Given id lạ, trùng hoặc >5, hoặc thiếu, sai `intercityTransport` Then `422 ROUTING_QUERY_INVALID`.
+  - AC-BE-43.7 — Given gọi đề xuất Then không có lời gọi AI hay dịch vụ tuyến đường nào (giờ ô tô đã có trong bảng từ lúc nạp — ADR-E05 S15).
 - **Business rules áp dụng:** BRULE-ATP-01 · R-BE-08.
-- **Phụ thuộc:** FR-BE-44 (bảng chặng liên tỉnh) · ⏳ ADR-E05 (vét cạn hoán vị ≤5).
+- **Phụ thuộc:** FR-BE-44 (bảng chặng liên tỉnh `intercity_leg`) · ADR-E05 sửa 09/12/2026 lần 2 S15–S18.
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** F-GD1-33 · FR-ATP-45 · `route-api.md` §2.2.
 
@@ -1184,7 +1186,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-30 | Backend + App | F30.1 → F30.4 | FR-BE-35, 36 | Đã cover · chờ CQ-IT-06 |
 | F-GD1-31 | App | F31.1, F31.2 (dữ liệu bản đồ) · F31.3 phía App | FR-BE-42 | Một phần — bề mặt App |
 | F-GD1-32 | Backend + App | F32.1 → F32.4 | FR-BE-29, 42 | Đã cover |
-| F-GD1-33 | Backend + App | F33.1 → F33.5 | FR-BE-18, 35, 43 | Đã cover · chờ OQ-12 |
+| F-GD1-33 | Backend + App | F33.1 → F33.5 | FR-BE-18, 35, 43 | Đã cover |
 | F-GD1-34 | Backend | F34.1 → F34.7 | FR-BE-14, 44 | Đã cover · chờ OQ-BE-05, 12 |
 | F-GD1-35 | App | — | — | Không cover — không có phần Backend (PRD-GD1 §7.10) |
 | F-GD1-36 | Backend + App | F36.1 → F36.3 | FR-BE-02, 13 | Đã cover · chờ Q-19, OQ-27 |
@@ -1243,7 +1245,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 
 | Mã | Ở đâu | Block FR | Trạng thái |
 |---|---|---|---|
-| OQ-12 | PRD-GD1 §14 | FR-BE-43 | mở · hạn trước nhóm Hoàn thiện |
+| OQ-12 | PRD-GD1 §14 | FR-BE-43 | đóng 09/12/2026 — AC-BE-43.4 |
 | OQ-15 | PRD-GD1 §14 | NFR-BE-01, 02 | mở · hạn trước nhóm Hoàn thiện |
 | OQ-16 | PRD-GD1 §14 | NFR-BE-11, 12, 13 · FR-BE-04, 05, 11, 12, 21 (ngưỡng `429`) | mở · hạn trước nhóm Must còn lại |
 | OQ-20 | PRD-GD1 §14 | FR-BE-04, 05, 09, 10 | mở · hạn trước nhóm Must còn lại |

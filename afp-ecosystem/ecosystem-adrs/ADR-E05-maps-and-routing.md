@@ -1,6 +1,6 @@
 # ADR-E05: Bản đồ và tuyến đường
 
-**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety
+**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe · sửa 09/12/2026 (lần 2): chặng liên tỉnh và thứ tự điểm đến theo phương tiện, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety
 **Người quyết**: Nhi (P3) · **Đối trọng**: Bình (P2) + agent `Mobile App Builder` · **Chặn**: F-GD1-20, 31, 32, 33 · INT-03 · OQ-01 (phần bản đồ)
 
 > Soạn 24/10/2026 · sửa 26/10/2026: đổi từ Google Maps/Routes sang **Mapbox** theo `AI_Travel_Planner_TechStack_v1.1.docx` (Sang chốt, DECISIONS 26/10). Sửa tại chỗ vì ADR còn `Proposed`. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (app), E02 (cache Postgres), E03 (bộ xếp giờ dùng thời gian chặng), E04 (toạ độ, bảng liên tỉnh), E10 (token theo môi trường).
@@ -8,6 +8,8 @@
 > Sửa 08/12/2026 (Bình đề xuất theo SPIKE-014, Sang duyệt ở PR này): tuyến và chặng chuyển sang **Valhalla tự dựng** trên dữ liệu OSM; Mapbox chỉ còn hiển thị bản đồ trên App. ADR đã `Accepted` nên giữ nguyên văn cũ, phần thay thế ở mục "Sửa 08/12/2026".
 
 > Sửa 09/12/2026 (Bình chốt theo đề nghị của nhóm trưởng, Sang duyệt ở PR này): tuyến **xe máy, taxi/xe công nghệ, ô tô** gọi **Vietmap Route v4**; chặng đi bộ dùng Valhalla khi có, không có thì ước lượng. Phần thay thế ở mục "Sửa 09/12/2026".
+
+> Sửa 09/12/2026 lần 2 (Bình chốt, Sang duyệt ở PR này): thời gian liên tỉnh lấy theo **phương tiện liên tỉnh người dùng chọn**, một nguồn cho cả gợi ý thứ tự điểm đến và chặng trong lịch trình; thay S6. Phần thay thế ở mục "Sửa 09/12/2026 lần 2".
 
 ## Context
 
@@ -43,7 +45,7 @@ Chọn **B — Mapbox** (Sang chốt 26/10/2026, theo doc v1.1), với ranh gi�
    - Ánh xạ phương tiện: đi bộ → `walking`; taxi/xe công nghệ, ô tô cá nhân → `driving`; xe máy: Mapbox không có profile xe máy (theo hiểu biết, cần kiểm tra tài liệu hiện hành) ⇒ "chưa xác định" cho chặng xe máy, không đổi sang ô tô âm thầm (xem OQ mới). Chặng liên tỉnh máy bay, tàu hoả, xe khách: không gọi Mapbox; lấy bảng `intercity_leg` (ADR-E04), thiếu ⇒ "chưa xác định". Ô tô cá nhân liên tỉnh → `driving`.
    - Không dùng giao thông thời gian thực (không dùng `driving-traffic`) để kết quả ổn định, lưu đệm được và tất định cho eval.
    - Chi phí chặng: Mapbox không cung cấp giá taxi/xe công nghệ ⇒ "chưa xác định" trừ khi có bảng giá có nguồn (ADR-E04).
-   - Thứ tự điểm đến (F-GD1-33): dùng Matrix API lấy ma trận thời gian giữa các thành phố rồi vét cạn hoán vị khi ≤5 điểm đến; Matrix có giới hạn số điểm mỗi request (kiểm tra ở spike); thiếu dữ liệu ⇒ theo OQ-12.
+   - *(thay bởi "Sửa 09/12/2026 lần 2" S15–S18)* Thứ tự điểm đến (F-GD1-33): dùng Matrix API lấy ma trận thời gian giữa các thành phố rồi vét cạn hoán vị khi ≤5 điểm đến; Matrix có giới hạn số điểm mỗi request (kiểm tra ở spike); thiếu dữ liệu ⇒ theo OQ-12.
    - Geocoding/Search: xác minh địa điểm và bổ sung toạ độ; **không** coi mọi địa điểm do AI đề xuất là có thật (doc v1.1 mục 6.5, ADR-E04).
    - Gọi REST Mapbox bằng HTTP client của Spring; không thêm thư viện (ADR-E02 Decision 8).
 4. **Lưu đệm:** *(thay bởi "Sửa 08/12/2026" S4)* bảng `route_cache` trong Postgres theo (địa điểm đi, địa điểm đến, profile); thời hạn đặt **trong giới hạn điều khoản Mapbox về lưu kết quả** — spike đọc điều khoản và ghi thời hạn vào rule 02 backend; không đọc được điều khoản rõ ⇒ chỉ lưu đệm trong phạm vi một job và không bật `route_cache` (doc v1.1 mục 5.7, 17-12).
@@ -72,7 +74,7 @@ Bình đề xuất, Sang duyệt ở PR này (hard rule #6). Thay phần tuyến
 
 **S5. Đường vẽ.** Valhalla trả polyline độ chính xác 1e-6; adapter đổi sang `polyline5` của `route-api.md` §3.1. Contract không đổi.
 
-**S6. Thứ tự điểm đến (F-GD1-33).** Ma trận thời gian bằng `sources_to_targets` profile `auto` (6×6: p50 658 ms, 36/36 ô). Cấu hình `service_limits.auto.max_matrix_distance` nâng lên 2.000 km (mặc định 400 km không đủ cho liên tỉnh).
+**S6. Thứ tự điểm đến (F-GD1-33).** *(thay bởi "Sửa 09/12/2026 lần 2" S15–S18: giờ ô tô không phản ánh chặng thường đi máy bay hay tàu)* Ma trận thời gian bằng `sources_to_targets` profile `auto` (6×6: p50 658 ms, 36/36 ô). Cấu hình `service_limits.auto.max_matrix_distance` nâng lên 2.000 km (mặc định 400 km không đủ cho liên tỉnh).
 
 **S7. Vận hành và lỗi.** Dựng tile cần RAM ≈3,3 GB, ổ ≈1,1 GB tile; chạy ≈0,2–0,7 GB RAM. Staging: dựng sẵn tile rồi chép lên, hoặc dựng trên máy có ≥4 GB RAM (phiếu hạ tầng riêng). Cập nhật OSM = dựng lại tile + bỏ cache (S4). Valhalla lỗi hoặc không có tuyến ⇒ chặng "chưa xác định", đoạn bản đồ "không có dữ liệu tuyến" như mục 5 cũ; GĐ1 vẫn chưa có nhà cung cấp dự phòng thật.
 
@@ -99,6 +101,23 @@ Bình chốt 09/12/2026, Sang duyệt ở PR này (hard rule #6). Thay S1, S2 ch
 
 **S14. Data safety.** Backend gửi **toạ độ địa điểm** (không phải vị trí người dùng) tới Vietmap. Nguồn chặng ghi "Vietmap".
 
+## Sửa 09/12/2026 lần 2 — chặng liên tỉnh và thứ tự điểm đến theo phương tiện (FR-BE-43)
+
+Bình chốt, Sang duyệt ở PR này. Thay S6; bổ sung Decision mục 3 cho chặng `intercity`. Các mục S1–S5, S7–S14 giữ nguyên.
+
+**Vì sao đổi.** S6 so các thứ tự bằng giờ ô tô (Valhalla `auto`). Hà Nội → TP.HCM bằng ô tô khoảng 30 giờ, trong khi người đi thường bay; thứ tự "tốt nhất" theo ô tô có thể khác thứ tự tốt nhất theo máy bay hay tàu. Bảng `intercity_leg` của ADR-E04 đã định nghĩa từ đầu nhưng chưa dựng, nên mọi chặng liên tỉnh trong lịch trình đang "chưa xác định".
+
+**S15. Một nguồn thời gian liên tỉnh.** Gợi ý thứ tự (FR-BE-43) và chặng `intercity` trong lịch trình (FR-BE-29) cùng đọc bảng `intercity_leg` (ADR-E04 mục 3), khoá **(điểm đến đi, điểm đến tới, phương tiện)**, có chiều.
+- `plane`, `train`, `coach`: nhập tay từ lịch công khai của hãng bay, đường sắt, nhà xe, có URL nguồn, nhãn ước tính (NFR-ATP-05).
+- Điểm đến không có sân bay (Hội An, Vũng Tàu): được ghi dòng `plane` gộp chặng bay tới sân bay gần nhất và đoạn đường bộ, ghi chú rõ tuyến gộp trong cột nguồn. Hai điểm đến dùng chung sân bay (Đà Nẵng ↔ Hội An, TP.HCM ↔ Vũng Tàu): dòng `plane` lấy số phút đoạn đường bộ, ghi chú "không bay, đi đường bộ" — để chuyến chọn máy bay vẫn có gợi ý (Bình chốt 09/12/2026).
+- `private_car`: lệnh nạp bảng gọi Vietmap (`car`, S9) giữa điểm đại diện của hai điểm đến **một lần lúc nạp**, lưu vào bảng với nguồn "Vietmap". Lúc người dùng gọi API, Backend không gọi Vietmap cho chặng liên tỉnh (không tốn hạn mức S11). Matrix v4 hay Route v4 từng cặp do TASK chọn: chưa kiểm Matrix v4 có tham số phương tiện và có trong gói Trial không (https://maps.vietmap.vn/docs/map-api/matrix-version/matrix-v4/, đọc 09/12/2026).
+
+**S16. Phương tiện liên tỉnh chọn riêng.** Người dùng chọn phương tiện giữa các thành phố (`plane` · `train` · `coach` · `private_car`, BRULE-ATP-32) riêng với phương tiện đi trong thành phố; ví dụ bay giữa các thành phố và thuê xe máy khi đến nơi. Chuyến đi lưu ở `intercityTransport` (`trip-api.md` v0.2); gợi ý thứ tự nhận qua tham số cùng tên (`route-api.md` v0.2) vì dùng được trước khi lưu chuyến đi.
+
+**S17. Thiếu dữ liệu.** Không có dòng cho (đi, tới, phương tiện đã chọn) ⇒ gợi ý thứ tự trả `insufficient_data`, chặng trong lịch trình ghi "chưa xác định" (BRULE-ATP-33). Backend **không** lấy giờ ô tô hay phương tiện khác để thay. Người dùng vẫn giữ thứ tự đã nhập. Đóng OQ-12.
+
+**S18. Cách chọn thứ tự.** Tất định, không gọi AI. Vét cạn mọi hoán vị (≤ 120 với 5 điểm đến), không cố định điểm đầu. Tổng = cộng thời gian các cặp liên tiếp theo chiều đi, không tính chặng quay về. Thứ tự nhập thiếu bất kỳ cặp nào ⇒ `insufficient_data`; hoán vị có cặp thiếu bị bỏ qua. Chỉ đề xuất thứ tự khác khi tổng ngắn hơn hẳn thứ tự nhập; nhiều thứ tự cùng tổng nhỏ nhất ⇒ lấy thứ tự gặp trước khi liệt kê hoán vị theo thứ tự nhập.
+
 ## Consequences
 
 - Tốt: token bí mật không lộ trên app; một lần gọi cho cả chặng và tuyến nên hai màn không lệch số; lưu đệm (nếu điều khoản cho phép) giảm độ trễ cho bộ xếp giờ (NFR-ATP-11).
@@ -115,12 +134,13 @@ Bình chốt 09/12/2026, Sang duyệt ở PR này (hard rule #6). Thay S1, S2 ch
 | Data safety | App: dữ liệu SDK bản đồ thu theo công bố của Mapbox (đối chiếu khi khai). Backend: chế độ `vietmap` gửi toạ độ địa điểm tới Vietmap (sửa 09/12/2026 S14); chế độ `real` tính bằng Valhalla tự dựng, không gửi ra ngoài |
 
 - Việc phát sinh sau sửa 08/12/2026: dựng Valhalla trên staging; adapter `RouteProvider` + `route_cache` (FR-BE-29); FR-BE-42 (bản đồ), FR-BE-43 (thứ tự điểm đến); sửa dòng "Bản đồ / tuyến" ở rule 02 backend; đo thêm để chốt hệ số S3.
+- Việc phát sinh sau sửa 09/12/2026 lần 2: TASK-035 (bảng `intercity_leg`, lệnh nạp, `GET /routing/destination-order`, `trip.intercity_transport`); phiếu sau: chặng `intercity` trong lịch trình đọc bảng (FR-BE-29); App thêm chọn phương tiện liên tỉnh ở màn tạo, sửa chuyến đi.
 - Việc phát sinh sau sửa 09/12/2026: TASK-031 (adapter Vietmap, đi bộ ước lượng, ngưỡng 450 lượt/ngày); App thử bản đồ Vietmap (khoá `public tile`) rồi quyết có đổi mục 1, 2; so Vietmap với Valhalla trên các cặp có ngõ, đường một chiều.
 - Việc phát sinh: TASK `spike` bản đồ/tuyến; mục token trong ADR-E10 (bỏ SHA-1 cho bản đồ); rule 02 app + backend; cập nhật `architecture.md`, PRD INT-03, ADR-E01 dòng plugin.
 
 ## Câu hỏi mở
 
-- OQ-12 (mở): thứ tự điểm đến khi thiếu thời gian liên tỉnh.
+- ~~OQ-12: thứ tự điểm đến khi thiếu thời gian liên tỉnh~~ — đóng 09/12/2026: `insufficient_data`, không thay bằng phương tiện khác (Sửa 09/12/2026 lần 2 S17).
 - **Cần OQ mới** (đã nêu ở ADR-E04): khoảng đệm xếp giờ khi chặng thiếu thời gian di chuyển.
 - ~~**Cần OQ mới:** chặng xe máy khi Mapbox không có profile xe máy~~ — đóng 08/12/2026: Valhalla `motor_scooter` (Sửa 08/12/2026 S2).
 - ~~**Cần OQ mới:** giá, quota, giới hạn Matrix và điều khoản lưu đệm của Mapbox~~ — đóng 08/12/2026: §2.10.1 cấm lưu ⇒ tuyến chuyển sang Valhalla, `route_cache` không hạn (S4). Hạn mức Mapbox còn áp cho phần hiển thị trên App.

@@ -35,6 +35,6 @@
 | PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-28, 29 | Sửa lịch trình | `version` (lệch ⇒ `409` + `currentVersion`); cảnh báo không chặn; thêm, sửa, xoá trong một lần lưu (TASK-025); nhận địa điểm từ gợi ý chưa xếp giờ rồi bỏ khỏi danh sách gợi ý (TASK-026); ⏳ CQ-IT-02 giờ bắt đầu bằng giờ kết thúc bị chặn |
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-29 | Lịch trình | Ghim/bỏ ghim, không tính là sửa tay; `version` + 1 (TASK-027) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
-| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.1 | scaffold | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; thiếu dữ liệu OQ-12 |
+| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | scaffold | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
