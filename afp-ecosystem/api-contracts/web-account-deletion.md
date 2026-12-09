@@ -1,10 +1,12 @@
 ---
-version: v0.2
-status: signed
+version: v0.3
+status: withdrawn
 provider: afp-backend
 consumers: [web]
 ---
 # web-account-deletion.md
+
+> ⛔ **Withdrawn 09/12/2026** theo CR-001 Q2 (Sang chốt 17/11/2026): bỏ phát hành Google Play ⇒ bỏ trang web xoá tài khoản (FR-ATP-110 Withdrawn, F-GD1-09). Xoá tài khoản trong ứng dụng giữ nguyên (`account-api.md`, FR-ATP-09). Nội dung dưới đây giữ làm lịch sử; không thi công, không có trong `registry.md`.
 
 > Contract L3a cho trang web công khai yêu cầu xoá tài khoản (bề mặt `web`, module `web` của Backend).
 > Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. Mã lỗi và hành vi dùng chung: [`account-api.md`](./account-api.md) §4.1.
@@ -151,6 +153,7 @@ Mã chung: `account-api.md` §4.1.
 | v0.1 | 24/10/2026 | Khởi tạo: 2 endpoint web (gửi yêu cầu + mã email, xác minh mã); lifecycle yêu cầu; xử lý thủ công ≤ 7 ngày ngoài contract. Nguồn: PRD-GD1 v2.0, OQ-10 | CASC-E-002 |
 | v0.1.1 | 26/10/2026 | Sửa chú thích nội dung trang web theo AC-F09.4 của PRD-GD1 v2.2 (xoá trong ≤ 7 ngày sau xác minh). Không đổi endpoint, kiểu hay mã lỗi | CASC-E-007 |
 | v0.2 | 26/10/2026 | `POST /deletion-requests`: email không có tài khoản trả `404 ACCOUNT_DELETION_EMAIL_NOT_FOUND`, không gửi mã (bỏ "luôn giống nhau"). Đóng CQ-WD-01. Nguồn: PRD-GD1 v2.2 | CASC-E-008 |
+| v0.3 | 09/12/2026 | Withdrawn theo CR-001 Q2: bỏ 2 endpoint web, gỡ khỏi `registry.md`; CQ-WD-02 không còn hiệu lực. Chưa có code, không có consumer đang dùng | CASC-E-017 |
 
 ## 7. Câu hỏi mở
 

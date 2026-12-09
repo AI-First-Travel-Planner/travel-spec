@@ -3,6 +3,7 @@
 > Chỗ sửa DUY NHẤT cho trạng thái của endpoint. Shape nằm ở file domain.
 > **Status:** `planned` (chưa có contract) · `scaffold` (contract có, chưa build) · `mock` (chạy bằng magic value) · `impl` (code thật).
 > Đóng task backend ⇒ đổi status tại đây **trong cùng PR**. Mọi path trong file domain phải có ở đây và ngược lại.
+> 09/12/2026: gỡ 2 endpoint `/api/web/v1/account/deletion-requests…` — `web-account-deletion.md` Withdrawn theo CR-001 Q2 (CASC-E-017).
 > Cột "Màn (App)" là tên màn tạm theo PRD-GD1 — `afp-design/app/pages/` chưa có page spec (24/10/2026); đổi theo tên page spec khi có.
 
 | Method | Path | File domain | Status | GĐ | Feature | Màn (App) | Ghi chú |
@@ -16,8 +17,6 @@
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | DELETE | `/api/app/v1/account/me` | `account-api.md` v0.2 | impl | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Xoá dữ liệu một giao dịch rồi xoá danh tính IdP; `503` gọi lại chạy tiếp (TASK-017); ⏳ xác thực lại CQ-AC-04 (đường 1: không) |
-| POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; Nền; email không có tài khoản ⇒ `404` (v0.2) |
-| POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.2 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key`; `intercityTransport` (v0.2, TASK-035) |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |

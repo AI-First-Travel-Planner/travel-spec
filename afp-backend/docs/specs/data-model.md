@@ -41,7 +41,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | account | `account` | GĐ1 | ✅ V2 | #1 |
 | account | `consent` | GĐ1 | ✅ V2 | — (thiếu ở v1) |
 | account | `travel_profile` | GĐ1 | ✅ V4 | #4 `user_profile`, #5, #6 |
-| account | `deletion_request` | GĐ1 | 📝 task xoá tài khoản qua web (F-GD1-09) | — (thiếu ở v1) |
+| account | ~~`deletion_request`~~ | — | ⛔ bỏ theo CR-001 Q2 (trang web xoá tài khoản Withdrawn 09/12/2026) | — |
 | account | `deletion_log` | GĐ1 | 📝 TASK-017 (V9) | — (thiếu ở v1) |
 | account | `revoked_token` | GĐ1 | 📝 TASK-017 (V9) | — |
 | common | `idempotency_key` | GĐ1 | ✅ V3 | thay cột idempotency của #39 |
@@ -136,7 +136,7 @@ Bám `itinerary-api.md` §3.3–3.6, §3.9. **Mỗi chuyến đi tối đa một
 
 Bám `web-account-deletion.md`.
 
-**`deletion_request`** — `id` · `email varchar(254)` · `account_id → account ON DELETE CASCADE` · `code_hash varchar(128)` (không lưu mã gốc) · `attempts smallint` · `status varchar(16)` ∈ `pending·verified·expired·completed` · `expires_at` · `verified_at` · `complete_by date` · `created_at`.
+**~~`deletion_request`~~** (⛔ bỏ theo CR-001 Q2, không tạo bảng) — `id` · `email varchar(254)` · `account_id → account ON DELETE CASCADE` · `code_hash varchar(128)` (không lưu mã gốc) · `attempts smallint` · `status varchar(16)` ∈ `pending·verified·expired·completed` · `expires_at` · `verified_at` · `complete_by date` · `created_at`.
 
 **`deletion_log`** (V9, TASK-017) — **không FK** (phải còn sau khi tài khoản bị xoá): `id` · `account_hash varchar(128) UNIQUE` (SHA-256 của `sub`, không PII) · `requested_via varchar(8)` ∈ `app·web` · `deleted_at` · `idp_deleted_at timestamptz` (NULL = bước xoá danh tính IdP chưa xong — gọi lại chạy tiếp, `account-api.md` §2.9) · `purge_after timestamptz` (≤ 30 ngày, AC-F09.4).
 
