@@ -847,7 +847,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-42.3 — Given chặng có tuyến Then `segments[].status = available` kèm `encodedPolyline` (AC-F32.1).
   - AC-BE-42.4 — Given chặng không lấy được tuyến Then `status = unavailable`, `encodedPolyline = null`, không có tuyến thay thế; các đoạn khác vẫn trả (AC-F32.2, F32.3; FR-ATP-41).
   - AC-BE-42.5 — Given gọi `GET map` Then không có lời gọi INT-03 nào phát sinh; `itineraryVersion` = `Itinerary.version` hiện tại (`route-api.md` §1, §2.1).
-  - AC-BE-42.6 — Given `date` không có trong lịch trình ⇒ `422 ROUTING_DATE_NOT_IN_ITINERARY`; chưa có lịch trình ⇒ `404 ITINERARY_NOT_FOUND`. Định dạng đường vẽ ⏳ `polyline5` `[chờ xác nhận — CQ-RT-02]`; hiện lựa chọn lưu trú/ăn uống chưa xếp lịch `[chờ xác nhận — CQ-RT-01]`.
+  - AC-BE-42.6 — Given `date` không có trong lịch trình ⇒ `422 ROUTING_DATE_NOT_IN_ITINERARY`; chưa có lịch trình ⇒ `404 ITINERARY_NOT_FOUND`. Đường vẽ `polyline5`, lưu ở chặng cùng phút, mét, không đọc `route_cache` (Bình chốt 09/12/2026, TASK-032); hiện lựa chọn lưu trú/ăn uống chưa xếp lịch `[chờ xác nhận — CQ-RT-01]`.
 - **Business rules áp dụng:** R-BE-01.
 - **Phụ thuộc:** FR-BE-29, FR-BE-37 · ⏳ ADR-E05.
 - **Priority:** Must · Must còn lại.
