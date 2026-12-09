@@ -60,11 +60,11 @@ Email giao dịch:
 | Phiên trên app | App dùng Firebase Auth SDK (plugin `firebase_auth`) **chỉ** để `signInWithCustomToken` và làm mới ID token; gửi ID token trong `Authorization` | Spike kiểm nơi SDK lưu phiên so với rule 02 app (mục 4) |
 | Kiểm mỗi request | Backend xác minh ID token (Admin SDK); từ chối token có `sign_in_provider` khác `custom`; từ chối token cấp trước `sessionsValidAfter` hoặc của tài khoản đang khoá/đã xoá | Chặn đường vòng gọi thẳng Firebase |
 | Đăng xuất | Backend đặt `sessionsValidAfter = now` + thu hồi refresh token ở Firebase; app xoá phiên | AC-F06.2 |
-| Xác minh email, đặt lại mật khẩu | Backend sinh liên kết bằng Admin SDK, URL hành động trỏ về trang web của Backend (`/api/web/v1/account/...`); trang web áp mã qua Identity Toolkit REST; trang đặt lại kiểm ≥8 ký tự; thư gửi qua E2 | AC-F02.7, 05.6; chưa xác minh không đặt lại được (AC-F02.6, 05.5) |
+| Xác minh email, đặt lại mật khẩu | ~~Backend sinh liên kết bằng Admin SDK, URL hành động trỏ về trang web của Backend; thư gửi qua E2~~ — thay bằng mục "Sửa 09/12/2026": Backend kiểm điều kiện, Firebase gửi thư, liên kết mở trang hành động của Firebase | AC-F02.7, 05.6; chưa xác minh không đặt lại được (AC-F02.6, 05.5) |
 | Xoá trong app | Xác thực lại → một giao dịch xoá dữ liệu (cascade) → xoá user Firebase → ghi nhật ký xoá không PII | AC-F08.1, BRULE-ATP-42 |
 | Xoá qua web | Form email → Backend tự sinh **mã 6 số**, lưu dạng băm, hạn ngắn, giới hạn lần nhập → yêu cầu `Đã xác minh` → Sang hoặc Bichla chạy lệnh xử lý (cùng luồng xoá trong app) ≤7 ngày → thư báo kết quả | AC-F09.3, 09.5; lifecycle PRD-GD1 §9 |
 
-**2. Email: E2 — dịch vụ email giao dịch sau adapter `Mailer`** (thật + mock, ADR-E07). Bốn loại thư: xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá. Gửi từ tên miền riêng có SPF, DKIM, DMARC; mẫu tiếng Việt; gửi qua job nền của backend (thread pool trong tiến trình, ADR-E02) có thử lại. **Tên dịch vụ chưa chốt** (nguồn chưa chốt): ứng viên Amazon SES, SendGrid, Postmark, Mailgun, Brevo, Resend. Tiêu chí: (a) gửi được ngay trong 1 ngày (không chờ duyệt tài khoản kéo dài); (b) hỗ trợ xác thực tên miền SPF/DKIM; (c) API/SDK dùng từ Java (ADR-E02); (d) có nhật ký giao nhận và báo thư bị trả; (e) điều khoản nêu thời gian lưu nội dung thư và vùng xử lý (đầu vào OQ-27); (f) hạn mức gửi đủ cho closed testing và người duyệt Google. Bình chọn sau thử ≤2h, trước khi dựng khung gửi thư, ghi DECISIONS + rule 02 backend.
+**2. Email: E2 — dịch vụ email giao dịch sau adapter `Mailer`** (thư xác minh, đặt lại mật khẩu: thay bằng E1 ở mục "Sửa 09/12/2026"; E2 chỉ còn cho mã xoá qua web, kết quả xoá — hoãn) (thật + mock, ADR-E07). Bốn loại thư: xác minh, đặt lại mật khẩu, mã xoá qua web, kết quả xoá. Gửi từ tên miền riêng có SPF, DKIM, DMARC; mẫu tiếng Việt; gửi qua job nền của backend (thread pool trong tiến trình, ADR-E02) có thử lại. **Tên dịch vụ chưa chốt** (nguồn chưa chốt): ứng viên Amazon SES, SendGrid, Postmark, Mailgun, Brevo, Resend. Tiêu chí: (a) gửi được ngay trong 1 ngày (không chờ duyệt tài khoản kéo dài); (b) hỗ trợ xác thực tên miền SPF/DKIM; (c) API/SDK dùng từ Java (ADR-E02); (d) có nhật ký giao nhận và báo thư bị trả; (e) điều khoản nêu thời gian lưu nội dung thư và vùng xử lý (đầu vào OQ-27); (f) hạn mức gửi đủ cho closed testing và người duyệt Google. Bình chọn sau thử ≤2h, trước khi dựng khung gửi thư, ghi DECISIONS + rule 02 backend.
 
 **3. Không che email (chủ dự án chốt 26/10/2026):** endpoint quên mật khẩu báo rõ khi email không có tài khoản, tài khoản chỉ Google hoặc chưa xác minh (AC-F05.3, F05.5); form xoá qua web báo không tìm thấy tài khoản và không gửi mã (AC-F09.3). Hệ quả: chấp nhận việc người ngoài dò được email nào có tài khoản; bù bằng giới hạn tần suất theo email và địa chỉ IP (OQ-16).
 
@@ -76,6 +76,32 @@ Email giao dịch:
    5. Liên kết xác minh, đặt lại mở trên trình duyệt máy tính, áp mã thành công; ghi lại thời hạn mã của Firebase (đầu vào OQ-20);
    6. Nơi Firebase Auth SDK lưu phiên trên máy, đối chiếu MASVS-STORAGE và rule 02 app.
    Điểm 1–5 không đạt mà không cần bật thêm sản phẩm (Identity Platform, blocking functions), **hoặc** điểm 6 không chấp nhận được và không có cách lưu thay ⇒ chuyển **B** bằng ADR mới trước khi mở closed testing. Điểm 6 đạt có điều kiện (bộ nhớ riêng của app, tắt sao lưu) ⇒ Mobile TL sửa rule 02 app ghi rõ ngoại lệ, chủ dự án duyệt.
+
+## Sửa 09/12/2026 — thư xác minh, đặt lại mật khẩu do Firebase gửi (TASK-034)
+
+Bình chốt 09/12/2026, Sang duyệt ở PR này (hard rule #6). Thay hàng "Xác minh email, đặt lại mật khẩu" của Decision 1 và phần thư xác minh, đặt lại của Decision 2. Decision 3 (không che email) **giữ**.
+
+**Vì sao đổi.**
+- E2 cần tên miền riêng có SPF, DKIM, DMARC và chọn nhà cung cấp — chưa có tên miền, việc treo từ 24/10/2026. Đồ án không phát hành Google Play (17/11/2026), không cần thư từ tên miền riêng.
+- Firebase đã là IdP; trình gửi thư có sẵn của Firebase (E1) gửi được thư xác minh, đặt lại, có trang hành động trên trình duyệt, không tốn phí, không thêm bên xử lý dữ liệu mới.
+- E1 không gửi được thư tuỳ ý (mã xoá qua web, kết quả xoá) — hai thư này thuộc trang xoá qua web, không còn bắt buộc khi bỏ Play; hoãn, quay lại E2 khi cần.
+
+**S1. Ai gửi.** Backend giữ hai endpoint của `account-api.md` (§2.4, §2.5) và quy tắc Decision 3; sau khi kiểm điều kiện, Backend gọi `POST https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=<khoá web API>` bằng HTTP client của Spring, không thêm thư viện:
+- đặt lại: `{"requestType":"PASSWORD_RESET","email":…}`;
+- xác minh: `{"requestType":"VERIFY_EMAIL","idToken":…}` — ID token người dùng đang trình (khi tạo tài khoản, khi gửi lại).
+Header `X-Firebase-Locale: vi` để Firebase dùng mẫu tiếng Việt (https://firebase.google.com/docs/reference/rest/auth, đọc 09/12/2026).
+
+**S2. Trang mở từ liên kết.** Trang hành động có sẵn của Firebase (`https://<project>.firebaseapp.com/__/auth/action`), không dựng trang ở module `web`. Độ dài mật khẩu tối thiểu 8 (AC-F01.5) đặt ở chính sách mật khẩu của dự án Firebase (bảng điều khiển Authentication → Settings → Password policy); chưa đặt được ⇒ ghi ở journal TASK-034, trang của Firebase nhận theo mặc định của Firebase.
+
+**S3. Khoá.** Khoá web API của dự án Firebase qua biến `FIREBASE_WEB_API_KEY` (không commit). Firebase Auth Emulator: gọi `http://<FIREBASE_AUTH_EMULATOR_HOST>/identitytoolkit.googleapis.com/v1/…`, thư không gửi thật, liên kết hiện ở nhật ký emulator.
+
+**S4. Lỗi.** Lỗi mạng, 5xx ⇒ `503 ACCOUNT_EMAIL_SEND_FAILED`. Firebase báo vượt hạn mức (`TOO_MANY_ATTEMPTS_TRY_LATER`, `RESET_PASSWORD_EXCEED_LIMIT`, `QUOTA_EXCEEDED`) ⇒ `429 COMMON_RATE_LIMITED`. `EMAIL_NOT_FOUND` (danh tính đã mất ở Firebase) ⇒ `409 … not_found`. Không log email, token, khoá.
+
+**S5. Hệ quả nhận.**
+- Thời hạn liên kết theo Firebase ⇒ OQ-20 đóng theo hạn của IdP.
+- Firebase không huỷ mã xác minh cũ khi phát mã mới ⇒ liên kết cũ còn hạn vẫn xác minh được (khác AC-F02.5 "liên kết mới thay liên kết cũ"); cùng một email nên không có hại.
+- Thư gửi từ tên miền của Firebase (`noreply@<project>.firebaseapp.com`), có thể vào hộp thư rác.
+- Mã xoá qua web, thư kết quả xoá (Decision 1 hàng "Xoá qua web") hoãn tới khi cần trang xoá; khi đó chọn dịch vụ E2.
 
 ## Consequences
 
@@ -98,7 +124,7 @@ Email giao dịch:
 
 ## Câu hỏi mở
 
-- OQ-20 (mở): thời hạn liên kết xác minh / đặt lại — bị giới hạn bởi Firebase nếu giữ A'.
+- OQ-20 (đóng 09/12/2026): thời hạn liên kết theo Firebase — mục "Sửa 09/12/2026" S5.
 - OQ-16 (mở): giới hạn tải đăng ký, đặt lại mật khẩu, trang xoá; audit trail cho xoá tài khoản, đặt lại mật khẩu.
 - OQ-27 (mở): thời gian dịch vụ email lưu dữ liệu — từ tiêu chí (e).
 - Đã đóng 26/10/2026: bỏ đề xuất che email (AC-F03.2, F05.3), xem Decision 3.

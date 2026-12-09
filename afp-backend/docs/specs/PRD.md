@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.2 · Ngày: 03/12/2026 (thay v1.1)
+> Schema: DEV-PRD-1.1 · Version: v1.3 · Ngày: 09/12/2026 (thay v1.2)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v1.3 — 09/12/2026 — FR-BE-04, 05, 09, 10: thư xác minh, đặt lại mật khẩu do Firebase gửi, liên kết mở trang hành động của Firebase thay trang của module `web` (ADR-E06 sửa 09/12/2026, `account-api.md` v0.3, TASK-034); OQ-20 đóng theo hạn của Firebase.
 > Change log: v1.2 — 03/12/2026 — AC-BE-34.3, 34.6 làm rõ thứ tự khi phương án đã bị bỏ: đã có báo cáo ⇒ `200` kèm báo cáo cũ; báo lần đầu ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự) và CQ-TR-05 (xoá chuyến đi xoá báo cáo); `itinerary-api.md` v0.4 (CASC-E-011, TASK-019). v1.1 — 01/12/2026 — đồng bộ PRD-GD1 v2.2 (hiệu chỉnh 26/10/2026): AC-BE-24.4 miễn thêm ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45); AC-BE-30.1, 30.2 lưu trú theo số đêm từng điểm đến, ăn uống cộng theo từng ngày với giá lựa chọn 1 dùng cho cả 3 bữa (AC-F24.7, BRULE-ATP-46); đóng OQ-BE-07; `itinerary-api.md` v0.2 (CASC-E-009). v1.0 — 24/10/2026 — viết lại toàn bộ từ khung v0.1 "7 mục" sang DEV-PRD-1.1 theo DECISIONS 24/10/2026; 46 FR-BE + 4 FR-AI, 16 NFR-BE + 4 NFR-AI, 12 câu hỏi mở mới `OQ-BE-01`…`12`, 18 điểm vênh nguồn (§11.4). Danh sách TASK đề xuất ở `sprints/SPRINT-0.md` §Backlog.
 > Phạm vi: **chỉ Giai đoạn 1** (cổng M1). Phần GĐ2, GĐ3 nối ở cuối file dạng `# PHẦN GĐn — Δ`, không sửa phần GĐ1.
 
@@ -145,7 +146,9 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 
 ### FR-BE-04 — Gửi email xác minh và gửi lại `[AT-RISK — INT-04]`
 
-- **Mô tả:** Tài khoản email/mật khẩu chưa xác minh nhận email chứa liên kết mở trang web FR-BE-09. Người dùng yêu cầu gửi lại được; liên kết mới thay liên kết cũ.
+> v1.3 (09/12/2026): thư do Firebase gửi, liên kết mở trang hành động của Firebase (ADR-E06 sửa 09/12/2026); liên kết cũ còn hạn vẫn xác minh được — thay vế "liên kết cũ hết hiệu lực" của AC-BE-04.1; thời hạn liên kết theo Firebase (AC-BE-04.6). Thực hiện ở TASK-034.
+
+- **Mô tả:** Tài khoản email/mật khẩu chưa xác minh nhận email chứa liên kết mở trang xác minh (FR-BE-09). Người dùng yêu cầu gửi lại được.
 - **Actor:** ND (tài khoản email chưa xác minh) · HT (gửi ngay sau FR-BE-03).
 - **Module · Endpoint:** `account` + `integrations` (`Mailer`) · `POST /account/me/email-verification` (`account-api.md` §2.4), header `Idempotency-Key`.
 - **Input/Output:** `{}` → `202 { sentAt }`.
@@ -162,6 +165,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-02 · FR-ATP-07 · `account-api.md` §2.4.
 
 ### FR-BE-05 — Yêu cầu đặt lại mật khẩu `[AT-RISK — INT-04]`
+
+> v1.3 (09/12/2026): thư do Firebase gửi, liên kết mở trang đặt mật khẩu mới của Firebase thay trang do Backend phục vụ (AC-BE-05.1); `429` khi Firebase báo vượt hạn mức. Thực hiện ở TASK-034.
 
 - **Mô tả:** Khách nhập email; Backend báo rõ kết quả. Email có phương thức mật khẩu và đã xác minh nhận liên kết mở trang FR-BE-10; email chưa đăng ký, chỉ Google hoặc chưa xác minh nhận `409` kèm lý do.
 - **Actor:** KH.
@@ -237,6 +242,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 
 ### FR-BE-09 — Trang web xác minh email `[AT-RISK — INT-04]`
 
+> v1.3 (09/12/2026): **không dựng ở Backend** — liên kết mở trang hành động có sẵn của Firebase (ADR-E06 sửa 09/12/2026 S2, `account-api.md` v0.3 §2.10). AC-BE-09.1, 09.2, 09.5 do trang của Firebase đáp ứng; nội dung chữ theo Firebase, không theo `web/pages/email-verify.md` (AC-BE-09.3, 09.4, 09.6 không áp).
+
 - **Mô tả:** Liên kết trong email xác minh mở trang HTML do Backend phục vụ, dùng được trên máy không cài app. Trang áp mã xác minh với IdP và hiện kết quả.
 - **Actor:** ND.
 - **Module · Endpoint:** `web` + `integrations` (`IdentityProvider`) · **không có JSON API** (`account-api.md` §2.10) · page spec `afp-design/web/pages/email-verify.md`.
@@ -254,6 +261,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Nguồn:** F-GD1-02 · AC-F02.2, F02.5, F02.7 · DECISIONS 23/10/2026 (v1.3) · `account-api.md` §2.10.
 
 ### FR-BE-10 — Trang web đặt mật khẩu mới `[AT-RISK — INT-04]`
+
+> v1.3 (09/12/2026): **không dựng ở Backend** — liên kết mở trang hành động có sẵn của Firebase (ADR-E06 sửa 09/12/2026 S2). Độ dài tối thiểu 8 đặt ở chính sách mật khẩu của dự án Firebase; mật khẩu không qua Backend (AC-BE-10.4 đáp ứng sẵn). Nội dung chữ theo Firebase.
 
 - **Mô tả:** Liên kết đặt lại mở trang HTML cho nhập mật khẩu mới ≥8 ký tự; Backend chuyển mật khẩu cho IdP, không lưu, không ghi log.
 - **Actor:** KH.
