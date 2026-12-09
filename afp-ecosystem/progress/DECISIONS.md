@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 09/12/2026 | Thư xác minh email, đặt lại mật khẩu do Firebase gửi (`sendOobCode`, mẫu tiếng Việt), liên kết mở trang hành động của Firebase; Backend giữ §2.4, §2.5 và quy tắc không che email; mã xoá qua web, thư kết quả xoá hoãn | Bình · Sang duyệt ở PR | TASK-034 | ADR-E06 sửa 09/12/2026 |
 | 09/12/2026 | Tuyến xe máy, taxi, ô tô gọi Vietmap Route v4 (Trial, không gắn thanh toán; tự ngừng ở 450 lượt/ngày); đi bộ: Valhalla nếu có, không thì ước lượng chim bay ×1,3, không đường vẽ; `route_cache` giữ kết quả Vietmap. App hiển thị chưa đổi | Bình chốt · Sang duyệt (PR này) | Thread backend 09/12 | ADR-E05 |
 | 08/12/2026 | Tuyến, chặng chuyển từ Mapbox sang Valhalla tự dựng (OSM); Mapbox chỉ hiển thị bản đồ App. Xe máy → `motor_scooter`; thời gian ô tô, xe máy nội thành ×1,5 (tạm); `route_cache` không hạn. Lý do: Mapbox không có xe máy, cấm lưu kết quả | Bình đề xuất · Sang duyệt (PR này) | SPIKE-014 · thread backend 08/12 | ADR-E05 |
 | 08/12/2026 | Lưu trú, ăn uống do code chọn top 3 (lưu trú theo điểm đến, ăn uống theo ngày; sở thích rồi đánh giá; thiếu dữ liệu ⇒ theo `place.id`), AI không chọn — đổi ADR-E03 mục 1.3 (OQ-BE-10). Cùng lượt chốt OQ-BE-03, 06, 08, 12, CQ-IT-02, 06 | Bình | Thread backend 08/12 | ADR-E03 |

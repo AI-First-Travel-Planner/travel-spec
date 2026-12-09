@@ -1,5 +1,5 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -15,10 +15,10 @@ consumers: [afp-app]
 | Feature | Tên | Phần nằm trong contract này | Phần KHÔNG qua Backend |
 |---|---|---|---|
 | F-GD1-01 | Đăng ký bằng email | Tạo tài khoản ATP sau khi đã có danh tính (`POST /me`), chống tạo trùng | Tạo danh tính email + mật khẩu, kiểm email trùng, độ dài mật khẩu: App ↔ nhà cung cấp danh tính (IdP) |
-| F-GD1-02 | Xác minh email | Gửi lại email xác minh; trang web mở từ liên kết (§2.10) | — |
+| F-GD1-02 | Xác minh email | Gửi email xác minh khi tạo tài khoản, gửi lại (§2.4) | Trang mở từ liên kết: trang hành động của Firebase (§2.10) |
 | F-GD1-03 | Đăng nhập email | Kiểm token trên mọi endpoint, hết phiên | Đăng nhập, khoá 15' sau 5 lần sai: App ↔ IdP (xem CQ-AC-01) |
 | F-GD1-04 | Đăng nhập Google | Tạo tài khoản ATP lần đầu, không cần xác minh email | Luồng Google Sign-In: App ↔ Google ↔ IdP |
-| F-GD1-05 | Đặt lại mật khẩu | Yêu cầu gửi liên kết; trang web đặt mật khẩu mới (§2.10) | — |
+| F-GD1-05 | Đặt lại mật khẩu | Kiểm điều kiện, yêu cầu gửi liên kết (§2.5) | Trang đặt mật khẩu mới: trang hành động của Firebase (§2.10) |
 | F-GD1-06 | Đăng xuất | Thu hồi phiên ở máy chủ | Xoá phiên IdP trên máy |
 | F-GD1-07 | Hồ sơ du lịch | Đọc, lưu | — |
 | F-GD1-08 | Xoá tài khoản trong ứng dụng | `DELETE /me` | Màn xác nhận (nội dung AC-F08.2) |
@@ -96,7 +96,7 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 
 - **Quy tắc nghiệp vụ:**
   - Lưu thời điểm và phiên bản điều khoản đã đồng ý (AC-F39.2).
-  - Tài khoản đăng nhập bằng email/mật khẩu, chưa xác minh ⇒ Backend gửi email xác minh ngay sau khi tạo (AC-F02.1, INT-04). Gửi email lỗi không làm hỏng việc tạo tài khoản; người dùng gửi lại bằng §2.4.
+  - Tài khoản đăng nhập bằng email/mật khẩu, chưa xác minh ⇒ Backend gửi email xác minh ngay sau khi tạo (AC-F02.1, INT-04), thư do Firebase gửi (ADR-E06 sửa 09/12/2026). Gửi email lỗi không làm hỏng việc tạo tài khoản; người dùng gửi lại bằng §2.4. Gọi lại cùng `Idempotency-Key` không gửi lần hai.
   - Tài khoản Google ⇒ `emailVerification = not_required`, không gửi email (BRULE-ATP-41, AC-F02.3).
   - Email đã có danh tính khác ở IdP (AC-F01.2) bị IdP chặn **trước** bước này; App hiện lỗi tại trường email theo mã của IdP.
   - Khách bỏ ô đồng ý ⇒ App không gọi endpoint này và xoá danh tính IdP vừa tạo trên máy (AC-F39.1). Bản ghi IdP mồ côi: CQ-AC-02.
@@ -117,10 +117,11 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 - **Phủ:** F-GD1-02 (AC-F02.4) · FR-ATP-07 · SOW §9.2.
 - **Auth:** Bearer. **Header:** `Idempotency-Key` bắt buộc.
 - **Request body:** không có (`{}`).
-- **Response `202`:** `{ "sentAt": "<ISO UTC>" }`. Liên kết mới thay liên kết cũ; liên kết cũ mở ra thì không đổi trạng thái (AC-F02.5).
-- **Lỗi:** `409 ACCOUNT_EMAIL_ALREADY_VERIFIED` · `409 ACCOUNT_EMAIL_VERIFICATION_NOT_REQUIRED` (tài khoản Google) · `503 ACCOUNT_EMAIL_SEND_FAILED` (INT-04 lỗi — cho gửi lại) · `429 COMMON_RATE_LIMITED` (ngưỡng: Chờ quyết OQ-16).
+- **Response `202`:** `{ "sentAt": "<ISO UTC>" }`. Thư do Firebase gửi, mẫu tiếng Việt (ADR-E06 sửa 09/12/2026). Liên kết cũ còn hạn vẫn xác minh được cùng email đó — Firebase không huỷ mã cũ khi phát mã mới; không có hại vì cùng một email (thay AC-F02.5 "liên kết mới thay liên kết cũ", ghi ở ADR-E06 sửa 09/12/2026).
+- **Quy tắc:** trạng thái xác minh đọc lại từ IdP trước khi gửi — IdP báo đã xác minh ⇒ cập nhật tài khoản, trả `409 ACCOUNT_EMAIL_ALREADY_VERIFIED`, không gửi.
+- **Lỗi:** `409 ACCOUNT_EMAIL_ALREADY_VERIFIED` · `409 ACCOUNT_EMAIL_VERIFICATION_NOT_REQUIRED` (tài khoản Google) · `503 ACCOUNT_EMAIL_SEND_FAILED` (INT-04 lỗi — cho gửi lại) · `429 COMMON_RATE_LIMITED` (Firebase báo vượt hạn mức gửi; ngưỡng riêng của Backend: Chờ quyết OQ-16).
 - **Idempotency:** cùng key ⇒ không gửi email lần hai, trả lại response cũ.
-- Thời hạn liên kết: **Chờ quyết (OQ-20)**.
+- Thời hạn liên kết: theo Firebase (OQ-20 đóng theo hạn của IdP, ADR-E06 sửa 09/12/2026).
 
 ### 2.5 `POST /api/app/v1/account/password-reset-requests` — yêu cầu đặt lại mật khẩu
 
@@ -134,12 +135,14 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 
 - **Response `202`** — khi email có tài khoản, có phương thức mật khẩu, đã xác minh và thư được xếp hàng gửi: `{ "accepted": true }`. Các trường hợp còn lại: xem Quy tắc (`409`).
 - **Quy tắc:**
-  - Email có tài khoản, có phương thức mật khẩu, **đã xác minh** ⇒ gửi email chứa liên kết mở trang web đặt mật khẩu mới do Backend phục vụ (AC-F05.1, F05.6).
+  - Email có tài khoản, có phương thức mật khẩu, **đã xác minh** ⇒ gửi email chứa liên kết mở trang đặt mật khẩu mới (§2.10; AC-F05.1, F05.6). Thư do Firebase gửi, mẫu tiếng Việt (ADR-E06 sửa 09/12/2026).
+  - So email không phân biệt hoa thường. Trạng thái xác minh: tài khoản ghi "chưa xác minh" thì đọc lại từ IdP trước khi trả `email_unverified` (người dùng có thể vừa xác minh trên trình duyệt).
   - Tài khoản chỉ có Google hoặc email chưa xác minh (AC-F05.5, F02.6): không gửi thư, trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `google_only` · `email_unverified`. App hiện hướng dẫn tương ứng (chủ dự án chốt 26/10/2026: bỏ AC-F05.3 che email, đóng CQ-AC-03).
   - Email chưa đăng ký ⇒ không gửi thư, trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` với `details.reason = not_found` (AC-F05.3).
   - Vì response tiết lộ trạng thái tài khoản, ngưỡng giới hạn tần suất theo email và địa chỉ IP là bắt buộc (OQ-16).
-- **Lỗi:** `422 ACCOUNT_EMAIL_INVALID` · `429 COMMON_RATE_LIMITED` (Chờ quyết OQ-16) · `503 ACCOUNT_EMAIL_SEND_FAILED` chỉ khi Backend không đưa được email vào hàng gửi.
-- Thời hạn liên kết: **Chờ quyết (OQ-20)**.
+- **Lỗi:** `422 ACCOUNT_EMAIL_INVALID` · `429 COMMON_RATE_LIMITED` (Firebase báo vượt hạn mức gửi; ngưỡng riêng của Backend: Chờ quyết OQ-16) · `503 ACCOUNT_EMAIL_SEND_FAILED` khi không gọi được Firebase gửi thư.
+- **Idempotency:** cùng key ⇒ không gửi email lần hai, trả lại response cũ.
+- Thời hạn liên kết: theo Firebase (OQ-20 đóng theo hạn của IdP).
 
 ### 2.6 `POST /api/app/v1/account/sign-out` — đăng xuất
 
@@ -190,16 +193,16 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 - **Lỗi:** `401 AUTH_*` · `503 COMMON_SERVICE_UNAVAILABLE` (bước 3 lỗi — dữ liệu ở bước 2 có thể đã xoá; App gọi lại cùng request).
 - **Idempotency:** gọi lại sau khi bước 2 đã xong ⇒ Backend nhận ra qua nhật ký xoá và chạy tiếp bước 3, trả `200`. Mất kết nối rồi gọi lại nhận `401` (danh tính đã xoá) ⇒ App coi là đã xoá, đăng xuất trên máy.
 
-### 2.10 Trang web mở từ liên kết email (không phải JSON API)
+### 2.10 Trang mở từ liên kết email (không phải JSON API)
 
-Liên kết xác minh email và đặt lại mật khẩu mở **trang web do module `web` của Backend phục vụ** (DECISIONS 23/10/2026, PRD-GD1 v1.3), dùng được trên máy không cài ứng dụng (AC-F02.7, F05.6). Cách trang này nói chuyện với IdP là nội bộ Backend, không thuộc contract; App không gọi. Hành vi bắt buộc:
+Từ v0.3 (ADR-E06 sửa 09/12/2026): liên kết xác minh email và đặt lại mật khẩu mở **trang hành động có sẵn của Firebase** (`https://<project>.firebaseapp.com/__/auth/action`), không phải trang của module `web`. Trang chạy trên trình duyệt, dùng được trên máy không cài ứng dụng (AC-F02.7, F05.6). App không gọi trang này. Hành vi:
 
 | Trang | Hành vi | AC |
 |---|---|---|
-| Xác minh email | Liên kết hợp lệ ⇒ tài khoản "đã xác minh"; hết hạn hoặc đã dùng ⇒ không đổi trạng thái, chỉ cách gửi lại | AC-F02.2, F02.5, F02.7 |
-| Đặt mật khẩu mới | Mật khẩu ≥ 8 ký tự (AC-F01.5); đặt xong mật khẩu cũ hết hiệu lực; hết hạn hoặc đã dùng ⇒ không đặt được, cho yêu cầu lại | AC-F05.2, F05.4, F05.6, F01.5 |
+| Xác minh email | Liên kết hợp lệ ⇒ danh tính ở IdP "đã xác minh"; hết hạn hoặc đã dùng ⇒ không đổi trạng thái, báo lỗi | AC-F02.2, F02.7 |
+| Đặt mật khẩu mới | Độ dài tối thiểu theo chính sách mật khẩu của dự án Firebase (đặt 8 ký tự, AC-F01.5); đặt xong mật khẩu cũ hết hiệu lực; hết hạn hoặc đã dùng ⇒ không đặt được | AC-F05.2, F05.4, F05.6, F01.5 |
 
-URL trang chọn khi triển khai (ADR-E02). Sau khi xác minh trên web, App thấy trạng thái mới ở lần `GET /me` kế tiếp (sau khi làm mới token).
+Sau khi xác minh trên web, App thấy trạng thái mới ở lần `GET /me` kế tiếp (sau khi làm mới token).
 
 ## 3. Mô hình dữ liệu
 
@@ -312,14 +315,15 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 |---|---|
 | `Authorization: Bearer mock:user-a` | Tài khoản đã đăng ký, email đã xác minh, `id = 01900000-0000-7000-8000-0000000a0001` |
 | `Bearer mock:user-b` | Tài khoản thứ hai (`…0000000a0002`) — dùng thử kiểm quyền: đọc chuyến đi của `user-a` ⇒ `404` |
-| `Bearer mock:user-unverified` | Email chưa xác minh — §2.4 trả `202`; §2.5 với email này rơi vào nhánh hướng dẫn |
+| `Bearer mock:user-unverified` | Email chưa xác minh — §2.4 trả `202`; §2.5 với email này trả `409` `email_unverified` |
 | `Bearer mock:google-new` | Danh tính Google hợp lệ, chưa có tài khoản ATP ⇒ `GET /me` trả `403 ACCOUNT_NOT_REGISTERED`; `POST /me` trả `201`, `signInMethods = ["google"]`, `emailVerification = not_required` |
+| `Bearer mock:email-new` | Danh tính email/mật khẩu chưa xác minh, chưa có tài khoản ATP ⇒ `POST /me` trả `201`, `emailVerification = unverified`, gửi thư xác minh (mock không gửi thật) — từ v0.3 |
 | `Bearer mock:expired` | `401 AUTH_TOKEN_EXPIRED` ở mọi endpoint |
 | `Bearer mock:mail-down` | §2.4 trả `503 ACCOUNT_EMAIL_SEND_FAILED` |
 | `POST /me` với `consent.termsVersion = "old"` | `409 ACCOUNT_TERMS_VERSION_OUTDATED` |
 | `PUT /travel-profile` với `usualBudgetVnd = 0` | `422 ACCOUNT_PROFILE_INVALID` + fieldError `ACCOUNT_PROFILE_BUDGET_NOT_POSITIVE` |
 | `GET /legal` | `termsVersion = "mock-1"`, URL trỏ trang mẫu |
-| Mọi email ở §2.5 | `202 { "accepted": true }` |
+| §2.5 | Theo quy tắc §2.5 trên các tài khoản mock; mock không gửi thư thật, `202 { "accepted": true }` khi đủ điều kiện (từ v0.3; v0.2 trả `202` cho mọi email) |
 
 ## 6. Changelog
 
@@ -327,6 +331,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 9 endpoint app (legal, tạo/đọc tài khoản, gửi lại xác minh, yêu cầu đặt lại mật khẩu, đăng xuất, đọc/lưu hồ sơ, xoá tài khoản); mã lỗi và hành vi dùng chung §4.1; enum dùng chung §3.3. Nguồn: PRD-GD1 v2.0 | CASC-E-001 |
 | v0.2 | 26/10/2026 | `POST /account/password-reset-requests`: bỏ "luôn giống nhau"; email chưa đăng ký, chỉ Google, chưa xác minh trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `not_found` · `google_only` · `email_unverified`; thêm mã lỗi vào §4. Đóng CQ-AC-03. Nguồn: PRD-GD1 v2.2 | CASC-E-008 |
+| v0.3 | 09/12/2026 | Thư xác minh, đặt lại mật khẩu do Firebase gửi; liên kết mở trang hành động của Firebase (§2.10), không phải trang của module `web`; liên kết cũ còn hạn vẫn xác minh được (§2.4); `429` khi Firebase báo vượt hạn mức; mock §2.5 theo quy tắc, thêm `mock:email-new`; thời hạn liên kết theo Firebase. Không đổi shape, không mã lỗi mới. Nguồn: ADR-E06 sửa 09/12/2026 | CASC-E-013 |
 
 ## 7. Câu hỏi mở
 
