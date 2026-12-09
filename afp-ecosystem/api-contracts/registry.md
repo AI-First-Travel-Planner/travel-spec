@@ -10,8 +10,8 @@
 | GET | `/api/app/v1/account/legal` | `account-api.md` v0.1 | impl | 1 | F-GD1-39, 36 | Đăng ký · Cài đặt | Không cần đăng nhập (TASK-003) |
 | POST | `/api/app/v1/account/me` | `account-api.md` v0.1 | impl | 1 | F-GD1-01, 04, 39, 02 | Đồng ý 18+ khi đăng ký | `Idempotency-Key`; tạo tài khoản ATP sau IdP (TASK-003) |
 | GET | `/api/app/v1/account/me` | `account-api.md` v0.1 | impl | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý (TASK-003) |
-| POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.1 | scaffold | 1 | F-GD1-02 | Lời nhắc xác minh email | Should · Hoàn thiện; thời hạn liên kết OQ-20 |
-| POST | `/api/app/v1/account/password-reset-requests` | `account-api.md` v0.2 | scaffold | 1 | F-GD1-05 | Quên mật khẩu | Không cần đăng nhập; `409` báo rõ lý do (v0.2) |
+| POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.3 | impl | 1 | F-GD1-02 | Lời nhắc xác minh email | Thư do Firebase gửi, liên kết mở trang hành động của Firebase; thời hạn liên kết theo Firebase; `429` khi Firebase báo vượt hạn mức (TASK-034, travel-backend #60) |
+| POST | `/api/app/v1/account/password-reset-requests` | `account-api.md` v0.3 | impl | 1 | F-GD1-05 | Quên mật khẩu | Không cần đăng nhập; `409` báo rõ lý do (v0.2); thư do Firebase gửi, đặt mật khẩu mới trên trang hành động của Firebase (TASK-034, travel-backend #60) |
 | POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.2 | impl | 1 | F-GD1-06 | Tài khoản | Thu hồi theo dấu băm token tới hết hạn; thiết bị khác không bị ảnh hưởng (TASK-017) |
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
