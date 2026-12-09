@@ -19,10 +19,10 @@
 | POST | `/api/web/v1/account/deletion-requests` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Consumer `web`; `Idempotency-Key`; Nền; email không có tài khoản ⇒ `404` (v0.2) |
 | POST | `/api/web/v1/account/deletion-requests/{requestId}/verification` | `web-account-deletion.md` v0.2 | scaffold | 1 | F-GD1-09 | — (trang web) | Xử lý thủ công ≤ 7 ngày ngoài contract |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
-| POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key` |
+| POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.2 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key`; `intercityTransport` (v0.2, TASK-035) |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
-| GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
-| PATCH | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 33, 13, 28 | Sửa chuyến đi · Nhắc số người | `version` chống ghi đè |
+| GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.2 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
+| PATCH | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.2 | impl | 1 | F-GD1-27, 33, 13, 28 | Sửa chuyến đi · Nhắc số người | `version` chống ghi đè; `intercityTransport` không làm lệch lịch (v0.2) |
 | DELETE | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27 | Danh sách / chi tiết chuyến đi | |
 | GET | `/api/app/v1/place/destinations/{destinationId}/places` | `place-api.md` v0.1 | impl | 1 | F-GD1-28 | Thêm hoạt động | Phân trang (TASK-008); `INTEGRATION_PLACES=real` đọc CSDL đã nạp theo ADR-E04 (TASK-020, 021), `mock` là 60 địa điểm mẫu; staging đang chạy `mock` |
 | POST | `/api/app/v1/planner/trips/{tripId}/plan-jobs` | `itinerary-api.md` v0.2 | impl | 1 | F-GD1-14, 30 | Chi tiết chuyến đi → Chờ tạo lịch trình | `202` + job; 1 job đang chạy / chuyến (TASK-011, TASK-015); `INTEGRATION_AI=real` gọi Gemini (ADR-E03, TASK-018), staging chạy `real` từ 07/12 (khoá gói miễn phí, travel-backend #45); `kind = regenerate` giữ hoạt động ghim/sửa tay (TASK-023), AI nhận hoạt động giữ lại qua prompt v5 (TASK-024); hoạt động giữ lại không còn chỗ ⇒ `failed` + `PLANNER_NO_OPTION` (⏳ CQ-IT-06 tạm đường (a)) |
@@ -35,6 +35,6 @@
 | PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-28, 29 | Sửa lịch trình | `version` (lệch ⇒ `409` + `currentVersion`); cảnh báo không chặn; thêm, sửa, xoá trong một lần lưu (TASK-025); nhận địa điểm từ gợi ý chưa xếp giờ rồi bỏ khỏi danh sách gợi ý (TASK-026); ⏳ CQ-IT-02 giờ bắt đầu bằng giờ kết thúc bị chặn |
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-29 | Lịch trình | Ghim/bỏ ghim, không tính là sửa tay; `version` + 1 (TASK-027) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
-| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | scaffold | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035 |
+| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; staging đã nạp bảng 09/12/2026 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
