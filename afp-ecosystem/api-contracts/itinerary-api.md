@@ -1,5 +1,5 @@
 ---
-version: v0.6
+version: v0.7
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -355,7 +355,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `transportMode` | `TransportMode` | ✔ | Đúng một phương tiện, đúng danh sách liên tỉnh/nội thành BRULE-ATP-32 (AC-F20.1); ưu tiên phương tiện hiệu lực (AC-F20.3). Chặng `intercity` mang `intercityTransport` của chuyến đi (`trip-api.md` v0.2); `null` chỉ khi chuyến đi chưa chọn phương tiện liên tỉnh — App hiển thị "chưa xác định" như `duration` (AC-F20.2). Thời lượng, khoảng cách, nguồn của chặng `intercity` lấy từ bảng chặng liên tỉnh theo (điểm đến đi, điểm đến tới, phương tiện); không có dòng ⇒ `unknown`, vẫn giữ phương tiện đã chọn, không thay phương tiện khác (ADR-E05 sửa 09/12/2026 lần 2 S15–S17) |
 | `duration` | `{ minutes, status }` | — | `minutes = null`, `status = unknown` ⇒ hiển thị "chưa xác định" (AC-F20.2) |
 | `distance` | `{ meters, status }` | — | Như trên |
-| `cost` | `{ amountVnd, status }` | — | Chi phí chặng cho cả nhóm: nội thành tính theo xe (AC-F24.7); liên tỉnh: cách tính Chờ quyết CQ-IT-04. Thiếu ⇒ `null` + `unknown` |
+| `cost` | `{ amountVnd, status }` | — | Chi phí chặng cho cả nhóm: nội thành tính theo xe (AC-F24.7); liên tỉnh: chưa tính, luôn `null` + `unknown` và bật `CostEstimate.excludesIntercityTransport` (§3.8; CQ-IT-04 chốt 09/12/2026). Thiếu ⇒ `null` + `unknown` |
 | `source` | `{ name, isEstimate, updatedAt }` | — | Nhãn nguồn hoặc ước tính (AC-F20.4, NFR-ATP-05) |
 | `routeStatus` | enum | — | `available` · `unavailable` — có đường vẽ tuyến hay không (đường vẽ: `route-api.md` §2.1); chặng `intercity` luôn `unavailable` |
 
@@ -378,12 +378,15 @@ Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE
 | `budgetVnd` | integer | Ngân sách chuyến đi tại lúc tính |
 | `isOverBudget` | boolean | |
 | `overBudgetVnd` | integer | `totalVnd − budgetVnd` khi vượt, `0` khi không vượt (AC-F15.1, F24.3) |
-| `isIncomplete` | boolean | Nhãn "ước tính chưa đủ" (AC-F24.1, BRULE-ATP-37) |
+| `isIncomplete` | boolean | Nhãn "ước tính chưa đủ" (AC-F24.1, BRULE-ATP-37). Luôn `true` khi `excludesIntercityTransport = true` |
+| `excludesIntercityTransport` | boolean | `true` khi phương án hoặc lịch trình có ít nhất một chặng `intercity` mà chi phí chặng chưa tính vào `totalVnd` (`cost.amountVnd = null`). Không đổi `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` (không thêm `transport`). Tính lúc đọc, áp cả phương án tạo trước v0.7 (v0.7, CQ-IT-04) |
 | `notIncluded` | `CostCategory[]` | Dòng "chưa gồm" — nhóm có khoản thiếu giá. `parking` không tính khi không áp dụng (AC-F24.9) |
 | `travelerCountUsed` | integer | Số người dùng để tính |
 | `isTravelerCountAssumed` | boolean | `true` ⇒ khoản theo đầu người ghi "tạm tính 1 người" (AC-F13.1, F24.4) |
 | `categories[]` | `{ category, amountVnd, status, basedOnTopChoice, sources[] }` | `category` ∈ `CostCategory`; `amountVnd` = phần đã biết (`null` nếu không biết gì); `status` ∈ `known` · `partial` · `unknown` · `not_applicable`; `basedOnTopChoice = true` với `lodging`, `dining` (AC-F22.4, F23.4); `sources[] = { name, updatedAt }` (AC-F24.5) |
 | `calculatedAt` | ISO UTC | |
+
+Hiển thị khi `excludesIntercityTransport = true` (App): ghi "Chưa gồm chi phí di chuyển liên tỉnh" cạnh tổng tiền và cạnh dòng ngân sách; nếu `isOverBudget = false` thì ghi "Phần đã tính nằm trong ngân sách" thay cho câu khẳng định cả chuyến nằm trong ngân sách.
 
 `CostCategory`: `transport` di chuyển · `lodging` lưu trú · `dining` ăn uống · `attraction_tickets` vé tham quan · `parking` gửi xe · `contingency` dự phòng.
 
@@ -396,7 +399,7 @@ Ví dụ — một điểm đến, 3 người, 3 ngày lịch (2 đêm), phòng 
   "isEstimate": true,
   "totalVnd": 6237000, "budgetVnd": 10000000,
   "isOverBudget": false, "overBudgetVnd": 0,
-  "isIncomplete": true, "notIncluded": ["attraction_tickets"],
+  "isIncomplete": true, "excludesIntercityTransport": false, "notIncluded": ["attraction_tickets"],
   "travelerCountUsed": 3, "isTravelerCountAssumed": false,
   "categories": [
     { "category": "lodging", "amountVnd": 2400000, "status": "known", "basedOnTopChoice": true,
@@ -512,6 +515,7 @@ Khác:
 | v0.4 | 03/12/2026 | §2.5 làm rõ: đã có báo cáo cho `optionId` ⇒ `200` kèm báo cáo cũ, kể cả khi phương án đã bị bỏ; báo lần đầu khi phương án đã bị bỏ ⇒ `410`. Tạm áp CQ-IT-01 (1.000 ký tự), CQ-TR-05 (xoá chuyến đi xoá báo cáo) (Bình chốt 03/12/2026, TASK-019). Không đổi endpoint, field, mã lỗi | CASC-E-011 |
 | v0.5 | 08/12/2026 | Chốt CQ-IT-02 (giờ bắt đầu bằng giờ kết thúc ⇒ chặn, `422` như hiện có) và CQ-IT-06 (hoạt động giữ lại rơi ngoài ngày mới ⇒ job `failed` `PLANNER_NO_OPTION`, giữ lịch trình cũ). Không đổi shape, không mã mới (Bình chốt 08/12/2026) | CASC-E-012 |
 | v0.6 | 09/12/2026 | §3.6 chặng `intercity`: `transportMode` = `intercityTransport` của chuyến đi; thời lượng, khoảng cách, nguồn từ bảng chặng liên tỉnh; thiếu dòng ⇒ `unknown`, giữ phương tiện; `routeStatus` luôn `unavailable`. Chi phí vẫn chờ CQ-IT-04. Không đổi field, kiểu, mã lỗi (Bình chốt 09/12/2026, TASK-036) | CASC-E-016 |
+| v0.7 | 10/12/2026 | §3.8 thêm `excludesIntercityTransport` (boolean, luôn có): `true` khi có chặng `intercity` chưa tính tiền ⇒ `isIncomplete = true`; tính lúc đọc cho cả phương án, lịch trình cũ. `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` giữ nguyên. §3.6 chi phí chặng liên tỉnh giữ `unknown`. Đóng CQ-IT-04 (Bình chốt 09/12/2026, TASK-038) | CASC-E-018 |
 
 ## 7. Câu hỏi mở
 
@@ -524,7 +528,7 @@ Khác:
 | CQ-IT-01 | Độ dài tối đa lý do báo phương án (tạm 1.000 ký tự) | §2.5 | Backend TL |
 | CQ-IT-02 | **Đã chốt 08/12/2026 (Bình):** chặn, điều kiện lưu `endTime > startTime`, trả `422` như §2.8. Câu hỏi gốc: Hoạt động có giờ bắt đầu bằng giờ kết thúc: chặn hay cho qua? BRULE-ATP-35 chỉ chặn "bắt đầu sau kết thúc" | §2.8 | Chủ dự án |
 | CQ-IT-03 | "Đổi thứ tự" hoạt động: suy từ giờ (tạm) hay là thứ tự riêng độc lập với giờ? | §2.8 | Chủ dự án + designer |
-| CQ-IT-04 | Chi phí chặng liên tỉnh tính theo người hay theo xe? AC-F24.7 chỉ nêu nội thành theo xe | §3.6, §3.8 | Chủ dự án |
+| CQ-IT-04 | **Đã chốt 09/12/2026 (Bình):** GĐ1 chưa tính tiền chặng liên tỉnh (`unknown`); thêm cờ `excludesIntercityTransport`, ép `isIncomplete = true`; không thêm `transport` vào `notIncluded`, không thêm enum (v0.7). Câu hỏi gốc: Chi phí chặng liên tỉnh tính theo người hay theo xe? AC-F24.7 chỉ nêu nội thành theo xe | §3.6, §3.8 | Chủ dự án |
 | CQ-IT-05 | "Khoảng cách" của lựa chọn lưu trú (AC-F22.2) đo tới đâu (trung tâm điểm đến, địa điểm tham quan đầu ngày…)? | §3.7 | Chủ dự án |
 | CQ-IT-06 | **Đã chốt 08/12/2026 (Bình):** dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên; không thêm mã lỗi. Câu hỏi gốc: Tạo lại sau khi đổi ngày: hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi thì xử lý thế nào? | §2.1 · F-GD1-29, 30 | Chủ dự án |
 | CQ-IT-07 | Tạo phương án cho chuyến đi đã lưu nhưng ngày đi đã qua: chặn hay cho chạy? BRULE-ATP-25 chỉ áp lúc tạo chuyến đi | §2.1 | Chủ dự án |
