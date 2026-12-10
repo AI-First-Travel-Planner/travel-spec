@@ -1,4 +1,4 @@
-# Design System — AI Travel Planner (app) · v0.2 · 24/10/2026
+# Design System — AI Travel Planner (app) · v0.3 · 10/12/2026
 
 > Nguồn token, component, mẫu tương tác và sitemap cho `afp-app` (tầng L2, `docs/specflow/WORKFLOW.md`).
 > Đổi **giá trị** token = `CASC-E` (ảnh hưởng mọi màn). v0.2 chỉ thêm tên token, component, sitemap, trạng thái chung; chưa có giá trị màu nào nên chưa phát sinh cascade.
@@ -8,6 +8,7 @@
 
 | Ngày | Version | Thay đổi |
 |---|---|---|
+| 10/12/2026 | v0.3 | §3.1 thêm tên token `color.warning-container` (nền khối cảnh báo; chưa có giá trị ⇒ không phát sinh `CASC-E`). §8 sửa ví dụ ngày `T7, 01/12/2026` → `T3, 01/12/2026` (01/12/2026 là thứ Ba). Nguồn: chốt tại phiên 10/12/2026 khi review TASK-001 (afp-app) |
 | 24/10/2026 | v0.2 | Thêm §1 nguyên tắc, §2 điều hướng + sitemap GĐ1 (27 màn app, 4 trang web), §3 token có tên (giá trị màu chờ brand), §4 component, §5 mẫu tương tác, §6 trạng thái chung, §7 nhãn cố định, §8 ngôn ngữ và định dạng, §9 trợ năng, §10 truy vết F-GD1 → màn, §11 câu hỏi mở, §12 mâu thuẫn nguồn. Bỏ "huỷ" khỏi mẫu chờ AI (DX-03 chưa duyệt — DQ-01) |
 | 23/10/2026 | v0.1 | Khung |
 
@@ -134,6 +135,7 @@ flowchart TD
 | `color.text.secondary` | ⏳ chờ brand | Chữ phụ, nhãn trường | ≥4.5:1 |
 | `color.text.muted` | ⏳ chờ brand | Nhãn dữ liệu thiếu (§7) | **≥4.5:1** — nhãn thiếu là thông tin, không được mờ quá |
 | `color.warning` / `color.on-warning-container` | ⏳ chờ brand | Chồng giờ, ngoài giờ mở cửa, thiếu giờ mở cửa, vượt ngân sách, lịch trình lệch, phương án thay thế | Luôn kèm icon + chữ |
+| `color.warning-container` | ⏳ chờ brand | Nền khối cảnh báo (dòng hoạt động, banner warning) chứa chữ `on-warning-container` | `on-warning-container` trên nền này ≥4.5:1 |
 | `color.error` | ⏳ chờ brand | Lỗi tại trường, hành động xoá | Luôn kèm icon + chữ |
 | `color.success` | ⏳ chờ brand | Đã lưu, đã xác minh | |
 | `color.info` | ⏳ chờ brand | Nhãn "Ước tính", banner nhắc xác minh | |
@@ -275,7 +277,7 @@ Quy tắc chữ: giữ nguyên từ; chỉ viết hoa chữ cái đầu khi nhã
 |---|---|
 | Ngôn ngữ | Tiếng Việt toàn bộ giao diện GĐ1 (NFR-GD1-09) |
 | Số tiền | VND số nguyên, dấu chấm phân nghìn, hậu tố " đ": `7.000.000 đ`. Không làm tròn thành "triệu" để tránh lệch với số máy chủ |
-| Ngày | `dd/MM/yyyy`; trong lịch trình kèm thứ: `T7, 01/12/2026` |
+| Ngày | `dd/MM/yyyy`; trong lịch trình kèm thứ: `T3, 01/12/2026` |
 | Giờ | `HH:mm` 24 giờ, giờ địa phương tại điểm đến (BRULE-ATP-04) |
 | Số ngày | "{N} ngày" tính cả ngày đi và ngày về (BRULE-ATP-03) |
 | Xưng hô | "bạn"; câu ngắn; không thuật ngữ kỹ thuật, không mã lỗi ở nội dung chính |
