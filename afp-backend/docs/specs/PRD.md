@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.5 · Ngày: 10/12/2026 (thay v1.4)
+> Schema: DEV-PRD-1.1 · Version: v1.6 · Ngày: 11/12/2026 (thay v1.5)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v1.6 — 11/12/2026 — FR-BE-23 xếp giờ theo buổi; thứ tự trong buổi do code sắp theo khoảng cách (TASK-040). Thêm AC-BE-23.8 mốc buổi chiều 12:00, tối 17:00 là cận dưới (Bình chốt 11/12/2026, TASK-039) và AC-BE-23.9 sắp thứ tự trong buổi không làm giảm số hoạt động có giờ (TASK-040). Không đổi contract.
 > Change log: v1.5 — 10/12/2026 — AC-BE-29.7 bỏ "chờ CQ-IT-04": chi phí chặng liên tỉnh giữ `unknown`; thêm AC-BE-31.6 cờ `excludesIntercityTransport` ép `isIncomplete = true`, tổng và xếp hạng giữ nguyên (CQ-IT-04 đóng, Bình chốt 09/12/2026; `itinerary-api.md` v0.7, CASC-E-018, TASK-038).
 > Change log: v1.4 — 09/12/2026 — FR-BE-16 thêm `intercityTransport` (CQ-TR-07 đóng, `trip-api.md` v0.2); AC-BE-29.7 chặng liên tỉnh đọc bảng `intercity_leg` theo phương tiện liên tỉnh của chuyến đi; FR-BE-43 nhận `intercityTransport`, thiếu dữ liệu ⇒ `insufficient_data`, không thay phương tiện (OQ-12 đóng, `route-api.md` v0.2, ADR-E05 sửa 09/12/2026 lần 2).
 > Change log: v1.3 — 09/12/2026 — FR-BE-04, 05, 09, 10: thư xác minh, đặt lại mật khẩu do Firebase gửi, liên kết mở trang hành động của Firebase thay trang của module `web` (ADR-E06 sửa 09/12/2026, `account-api.md` v0.3, TASK-034); OQ-20 đóng theo hạn của Firebase.
@@ -503,7 +504,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 
 ### FR-BE-23 — Bộ xếp giờ tất định `[AT-RISK — INT-02]`
 
-- **Mô tả:** Hàm thuần gán giờ bắt đầu/kết thúc cho các địa điểm AI đã chọn theo thứ tự của buổi, dựa trên khung giờ ngày, giờ mở cửa, ngày đóng cửa, thời lượng tham quan và thời gian chặng; chia ngày giữa các điểm đến; địa điểm không xếp được vào lịch có giờ thì đưa vào "gợi ý chưa xếp giờ".
+- **Mô tả:** Hàm thuần gán giờ bắt đầu/kết thúc cho các địa điểm AI đã chọn theo buổi (thứ tự trong buổi do code sắp theo khoảng cách — TASK-040), dựa trên khung giờ ngày, giờ mở cửa, ngày đóng cửa, thời lượng tham quan và thời gian chặng; chia ngày giữa các điểm đến; địa điểm không xếp được vào lịch có giờ thì đưa vào "gợi ý chưa xếp giờ".
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (hàm thuần, không I/O — rule 03 luật 2) · không có endpoint.
 - **Input/Output:** ID đã chọn theo ngày/buổi + dữ liệu địa điểm + chặng + đầu vào lập lịch → `Day[]` có `activities` (giờ địa phương) + `unscheduledSuggestions`.
@@ -515,6 +516,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.5 — Given địa điểm thiếu thời lượng (`visitDuration.status = unknown`) Then không vào lịch có giờ, nằm trong `unscheduledSuggestions` với `reason = visit_duration_unknown`; không gán thời lượng mặc định hay ước tính (AC-F19.1, F19.3; BRULE-ATP-19, 39).
   - AC-BE-23.6 — Given chuyến nhiều điểm đến Then mỗi điểm đến có ≥1 ngày và tổng ngày = số ngày lịch (AC-F10.7, BRULE-ATP-44); tiêu chí đánh dấu "ngày di chuyển liên tỉnh" `[chờ xác nhận — OQ-BE-06]`.
   - AC-BE-23.7 — Given hai hoạt động liên tiếp Then giờ bắt đầu hoạt động sau ≥ giờ kết thúc hoạt động trước + thời gian chặng khi đã biết; chặng chưa xác định thì khoảng đệm `[chờ xác nhận — OQ-BE-03]`.
+  - AC-BE-23.8 — Given AI đặt địa điểm vào buổi chiều/tối Then hoạt động bắt đầu không sớm hơn 12:00/17:00 giờ địa phương; mốc buổi là cận dưới, địa điểm buổi trước được tràn sang giờ của buổi sau (Bình chốt 11/12/2026, TASK-039).
+  - AC-BE-23.9 — Given các địa điểm AI chọn trong một buổi có đủ toạ độ Then thứ tự đi trong buổi do code sắp theo khoảng cách, không làm giảm số hoạt động có giờ so với thứ tự AI; không chuyển địa điểm sang buổi hay ngày khác (TASK-040).
 - **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
 - **Priority:** Must · Luồng AI.
