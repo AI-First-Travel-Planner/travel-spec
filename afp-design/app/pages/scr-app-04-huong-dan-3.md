@@ -16,7 +16,7 @@
 ## Bố cục
 Từ trên xuống:
 - Cùng bố cục Hướng dẫn 1.
-- Hình lịch một ngày viền liền, không bấm được. Tiêu đề: "Bạn chọn, bạn sửa". Một câu: "Đổi giờ, đổi nơi, đổi quán lúc nào cũng được."
+- Hình lịch Ngày 1 nền liền, không nón lá, không bấm được; dòng giữa nhấc lên, giờ cũ gạch ngang, giờ mới in đậm, có biểu tượng cây bút. Không vẽ kéo thả. Tiêu đề: "Bạn chọn, bạn sửa". Một câu: "Đổi giờ, đổi nơi, đổi quán lúc nào cũng được."
 - Nút chính "Bắt đầu".
 
 ## Component
