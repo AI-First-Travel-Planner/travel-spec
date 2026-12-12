@@ -1,0 +1,35 @@
+# SCR-APP-04 · Hướng dẫn 3
+
+| | |
+|---|---|
+| Loại | Màn (page) |
+| Mốc có mặt | M1 |
+| Mã BRD | [HỆ THỐNG]; FR-ATP2-05 |
+| Tính năng | FL2-04 |
+| Export | chưa có |
+
+## Đi vào và đi ra
+- Vào: Hướng dẫn 2.
+- Ra: Bắt đầu: Đăng nhập. Back: Hướng dẫn 2.
+
+## Bố cục
+Từ trên xuống:
+- Cùng bố cục Hướng dẫn 1.
+- Hình lịch một ngày viền liền, không bấm được. Tiêu đề: "Bạn chọn, bạn sửa". Một câu: "Đổi giờ, đổi nơi, đổi quán lúc nào cũng được."
+- Nút chính "Bắt đầu". Không còn "Bỏ qua".
+
+## Component
+`Button`, `ActivityRow`. Định nghĩa ở `MASTER.md` §4.
+
+## Trạng thái
+| Trạng thái | Hiển thị | Hành động |
+|---|---|---|
+| Mất mạng | Dùng được bình thường | Không có |
+
+## Dữ liệu hiển thị
+| Vùng | Lấy từ đâu | Khi thiếu |
+|---|---|---|
+| Cờ đã xem hướng dẫn | Lưu trên máy (không nhạy cảm) | Không có thì coi như chưa xem |
+
+## Tiêu chí hiển thị
+- Người dùng bấm "Bắt đầu" → sang Đăng nhập và app ghi nhớ đã xem.
