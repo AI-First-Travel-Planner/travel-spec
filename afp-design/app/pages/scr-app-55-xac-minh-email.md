@@ -15,7 +15,8 @@
 
 ## Bố cục
 Từ trên xuống:
-- Nhân vật nón lá, tiêu đề "Kiểm tra hộp thư", câu "Chúng tôi đã gửi liên kết xác minh tới {email}."
+- Vào từ Đăng ký thì không có nút quay lại; mở từ Tài khoản thì có.
+- Lá thư và nhân vật nón lá như màn Quên mật khẩu, tiêu đề "Kiểm tra hộp thư", câu "Chúng tôi đã gửi liên kết xác minh tới {email}."
 - Dòng lý do: "Xác minh để đặt lại được mật khẩu khi quên."
 - Nút chính "Tôi đã xác minh", nút phụ "Gửi lại thư", nút chữ "Để sau".
 

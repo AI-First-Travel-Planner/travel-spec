@@ -26,7 +26,7 @@ Từ trên xuống:
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Đang tải | Nút quay vòng | Không có |
-| Đã gửi lại | Snackbar "Đã gửi lại email." | Không có |
+| Đã gửi lại | Snackbar "Đã gửi lại thư." | Không có |
 | Email sai định dạng | Dưới ô: "Email không đúng định dạng." | Sửa ô |
 | Email chưa đăng ký | Dưới ô: "Email này chưa có tài khoản." | Tạo tài khoản |
 | Chỉ dùng Google | Dải thông tin "Tài khoản này đăng nhập bằng Google, không có mật khẩu." Nút chính đổi thành nút Google | Tiếp tục bằng Google |
