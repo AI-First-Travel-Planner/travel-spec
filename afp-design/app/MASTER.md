@@ -208,7 +208,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Nút AI mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51, 52, 11, 42 |
 | `DayTabs` | Điều hướng | M1 | Trượt ngang khi chuyến dài hơn màn. | 20, 21, 38 |
 | `Tabs` | Điều hướng | M1 | M3 thêm tab Chi tiêu. | 09, 11, 20, 21, 22, 23 |
-| `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 21, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
+| `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 17, 21, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
 | `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
 | `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
 | `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
