@@ -78,5 +78,6 @@ Từ trên xuống:
 - Lưu lịch là gửi đủ mọi ngày kèm `version`; hoạt động mới có `id` rỗng.
 - Bản đồ trong mockup là hình minh hoạ, không phải bản đồ thật.
 - App không lưu từ khoá tìm kiếm.
+- Điểm đến mở rộng ra cả nước (CR-006). Hàng điểm đến vẫn là các nơi gợi ý; lối mở nơi ngoài hàng này chờ DQ-36.
 - Contract xếp theo đánh giá, nhưng dữ liệu hiện tại chưa có đánh giá nào nên thứ tự chưa có nghĩa (DQ-35).
 - Chọn trước các nơi muốn ghé rồi để AI xếp lịch cần backend nhận danh sách nơi khi tạo chuyến, chưa thuộc màn này.

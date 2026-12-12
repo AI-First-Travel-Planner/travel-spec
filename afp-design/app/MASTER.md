@@ -1,4 +1,4 @@
-# Design system Travel Connect (app) · v1.3 · 12/12/2026
+# Design system Travel Connect (app) · v1.4 · 12/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
 > Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
@@ -9,6 +9,7 @@
 | 12/12/2026 | v1.1 | Theo backend: đăng nhập email và Google, chuyến tối đa 14 ngày, 1 đến 5 trong sáu điểm đến của backend, sáu nhóm chi phí, nhãn thiếu dữ liệu, bỏ giới hạn 10 lượt. 53 màn |
 | 12/12/2026 | v1.2 | Rút SCR-APP-08 Đồng ý điều khoản; người vào bằng Google lần đầu đồng ý ngay ở Đăng ký. 52 màn |
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
+| 12/12/2026 | v1.4 | Chọn được nơi bất kỳ ở Việt Nam, không chỉ sáu điểm đến (CR-006). SCR-APP-12 theo dạng tấm vé, có Tìm nơi đến. Nơi chưa có ảnh dùng nền xanh và nhân vật. SCR-APP-42 chỉ hiện nơi đã đi |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -178,7 +179,7 @@ Máy bật giảm chuyển động thì mọi hiệu ứng tắt, nội dung kh�
 ### 3.5 Icon, ảnh, nhân vật
 
 - Icon Phosphor (MIT): nét thường cho phần lớn màn, nét đậm ở cỡ 18, bản hai màu cho loại địa điểm và mục cài đặt.
-- Ảnh chỉ dùng cho sáu điểm đến, đóng gói sẵn trong app. Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
+- Ảnh điểm đến đóng gói sẵn trong app, trước hết cho các nơi gợi ý. Nơi chưa có ảnh: nền xanh và nhân vật, không mượn ảnh nơi khác. Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
 - Từng địa điểm chưa có ảnh từ backend: hiện khung theo loại (tham quan, ăn uống, nơi ở), không mượn ảnh nơi khác.
 - Nhân vật là ghim bản đồ đội nón lá, năm tâm trạng: chào, đang nghĩ, xong việc, có lỗi, mất mạng.
 
@@ -197,12 +198,12 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `TimeField` | Nhập liệu | M1 | Bấm mở bảng chọn giờ của Material. | 12, 25 |
 | `NumberStepper` | Nhập liệu | M1 | Từ 1 đến 20. Không điền sẵn khi tạo chuyến mới; để trống thì chi phí ghi "Tạm tính 1 người". | 12 |
 | `ChipGroup` | Nhập liệu | M1 | Đang chọn có cả viền đậm và dấu tích. | 52, 12, 13, 15, 26, 30, 33, 36, 37, 44, 50 |
-| `DestinationCard` | Nhập liệu | M1 | Sáu điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 52, 12 |
+| `DestinationCard` | Nhập liệu | M1 | Điểm đến bất kỳ ở Việt Nam. Nơi chưa có ảnh thì nền xanh và nhân vật. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 52, 12 |
 | `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 53, 10, 41 |
 | `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42 |
-| `SearchField` | Nhập liệu | M1 | Dùng ở Chọn địa điểm và trang quản trị. | 52, 14, 26 |
+| `SearchField` | Nhập liệu | M1 | Dùng ở Tìm nơi đến, Chọn địa điểm và trang quản trị. | 52, 12, 14, 26 |
 | `RatingInput` | Nhập liệu | M3 | Chỉ mình người dùng thấy. Chờ backend. | 24, 38 |
-| `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Ảnh là ảnh điểm đến có sẵn trong app. | 53, 54, 55, 09, 10, 12, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
+| `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Ảnh là ảnh điểm đến có sẵn trong app. | 53, 54, 55, 09, 10, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
 | `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Nút AI mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51, 52, 11, 42 |
 | `DayTabs` | Điều hướng | M1 | Trượt ngang khi chuyến dài hơn màn. | 20, 21, 38 |
 | `Tabs` | Điều hướng | M1 | M3 thêm tab Chi tiêu. | 09, 11, 20, 21, 22, 23 |
@@ -329,6 +330,7 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | DQ-33 | Banner chiến dịch marketing ở Trang chủ: nội dung từ máy chủ, cần màn quản trị để đăng và đặt ngày; chưa có trong BRD và backend | 51 | Vẽ bằng tấm mẫu; cần phiếu CR và backend. Chưa có thì chỉ dùng ba tấm đặt sẵn cho người mới |
 | DQ-34 | Mở lại Trò chuyện với AI thì thấy cuộc cũ hay bắt đầu mới; lưu bao lâu, xoá ở đâu | 15 | Bắt đầu mới mỗi lần, không lưu lịch sử trò chuyện; chuyến đã tạo vẫn ở Hành trình |
 | DQ-35 | Địa điểm ở Khám phá xếp theo gì khi chưa nơi nào có đánh giá | 52, 26 | Backend xếp nơi có đủ giờ, giá, thời lượng lên trước; có đánh giá thì xếp theo đánh giá |
+| DQ-36 | Khám phá mở điểm đến ngoài hàng gợi ý bằng cách nào khi danh mục là cả nước | 52 | Thêm ô "Nơi khác" ở cuối hàng điểm đến, mở cùng màn Tìm nơi đến của Biểu mẫu chuyến đi |
 
 ## 12. Chỗ BRD và backend khác nhau
 
@@ -340,7 +342,7 @@ Trang màn theo cột Backend. BRD v1.3 cần sửa theo qua phiếu CR, hoặc 
 | Tự liên kết hai tài khoản (FR-ATP2-77) | Google cùng email đã xác minh thì vào chung tài khoản | 45 |
 | Ba ô đồng ý, có ô giữ chuyến ẩn danh (FR-ATP2-08, 85) | Một ô đồng ý; xoá tài khoản là xoá hết | 10, 46, 47, 53 |
 | Bản sao lưu mất sau 7 ngày | Tối đa 30 ngày | 47 |
-| Điểm đến: Vũng Tàu, Hà Tiên, Nha Trang, TP.HCM, Đà Nẵng, Huế; M1 chỉ mở Vũng Tàu | Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu, mở cả sáu | 12, 51, 52 |
+| Điểm đến: Vũng Tàu, Hà Tiên, Nha Trang, TP.HCM, Đà Nẵng, Huế; M1 chỉ mở Vũng Tàu | Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu, mở cả sáu. Design theo quyết định ngày 12/12/2026: nơi bất kỳ ở Việt Nam, chờ CR-006 | 12, 51, 52 |
 | Một điểm đến ở M1, tối đa 3 ở M3 (FR-ATP2-13, 92) | 1 đến 5 điểm đến, không nhiều hơn số ngày | 12, 13 |
 | Sang chốt 7 ngày trước đó cùng ngày 12/12/2026 | Tối đa 14 ngày | 12 |
 | Số người bắt buộc (FR-ATP2-11) | Không bắt buộc, để trống thì tạm tính 1 người | 12, 22 |
