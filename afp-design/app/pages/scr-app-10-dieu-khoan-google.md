@@ -16,8 +16,7 @@
 ## Bố cục
 Từ trên xuống:
 - Thanh trên: nút quay lại, tên màn "Điều khoản và chính sách".
-- Một trang cuộn: dòng biểu tượng Google và email, "Điều khoản sử dụng" kèm phiên bản, rồi "Chính sách quyền riêng tư".
-- Nút nổi "Cuộn xuống để đồng ý" ở cuối khung nhìn; bấm thì nhảy xuống cuối, tới cuối thì tự ẩn.
+- Một trang cuộn: "Điều khoản sử dụng" kèm phiên bản, rồi "Chính sách quyền riêng tư".
 - Cuối trang: nhân vật, một ô đánh dấu, không đánh dấu sẵn, cùng câu chữ với màn Đăng ký, rồi nút chính "Đồng ý và tiếp tục".
 
 ## Component
