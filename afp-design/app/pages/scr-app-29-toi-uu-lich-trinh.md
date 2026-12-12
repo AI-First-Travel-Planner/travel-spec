@@ -6,20 +6,21 @@
 | Mốc có mặt | M2 |
 | Mã BRD | FR-ATP2-73 |
 | Tính năng | FL2-44 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra
 - Vào: Menu của Lịch trình.
-- Ra: Tối ưu: chờ ngay trong tấm. "Dùng lịch mới": Lịch trình mới. "Giữ lịch hiện tại": Lịch trình cũ. Hết lượt: Giới hạn tạo lịch trình.
+- Ra: Tối ưu: chờ ngay trong tấm. "Dùng lịch mới": Lịch trình mới. "Giữ lịch hiện tại": Lịch trình cũ.
 
 ## Bố cục
 Từ trên xuống:
-- Hai lựa chọn: "Gần hơn, ít giờ đi lại" và "Rẻ hơn, tổng chi phí thấp hơn". Dòng "Còn {n} lần hôm nay".
+- Hai lựa chọn: "Gần hơn, ít giờ đi lại" và "Rẻ hơn, tổng chi phí thấp hơn".
 - Xong: bảng so hai cột Hiện tại và Đề xuất: tổng chi phí, tổng giờ di chuyển, các hoạt động thay đổi.
 - Thanh quyết định: "Dùng lịch mới", "Giữ lịch hiện tại".
 
 ## Component
-`BottomSheet`, `OptimizeOptions`, `AiMark`, `GeneratingProgress`, `DecisionBar`, `GenerationLimit`. Định nghĩa ở `MASTER.md` §4.
+`BottomSheet`, `OptimizeOptions`, `AiMark`, `GeneratingProgress`, `DecisionBar`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |

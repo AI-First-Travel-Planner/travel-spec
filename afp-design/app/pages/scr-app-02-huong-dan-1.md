@@ -6,15 +6,15 @@
 | Mốc có mặt | M1 |
 | Mã BRD | [HỆ THỐNG]; FR-ATP2-05 |
 | Tính năng | FL2-04 |
+| Backend | Không cần |
 | Export | chưa có |
 
 ## Đi vào và đi ra
 - Vào: Lần mở app đầu tiên, sau Splash.
-- Ra: Tiếp: Hướng dẫn 2. Bỏ qua: Đăng nhập.
+- Ra: Tiếp: Hướng dẫn 2.
 
 ## Bố cục
 Từ trên xuống:
-- Nút chữ "Bỏ qua" ở góc phải trên.
 - Ảnh lớn Vũng Tàu chiếm nửa trên. Tiêu đề: "Kể chuyến đi bạn muốn". Một câu: "Chọn nơi đến, ngày đi, số người và ngân sách."
 - Ba chấm vị trí, nút chính "Tiếp".
 
@@ -33,7 +33,12 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng vuốt sang trái hoặc bấm "Tiếp" → sang Hướng dẫn 2.
-- Người dùng bấm "Bỏ qua" → sang Đăng nhập, lần sau mở app không thấy lại ba màn này.
+- Người dùng đi hết ba màn rồi mở lại app → không thấy lại ba màn này.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-02 | Khung chính |
 
 ## Ghi chú
 - Không hỏi sở thích ở ba màn hướng dẫn (FR-ATP2-05).

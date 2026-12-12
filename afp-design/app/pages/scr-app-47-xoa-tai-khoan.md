@@ -6,6 +6,7 @@
 | Mốc có mặt | M2 |
 | Mã BRD | BR-ATP2-80; FR-ATP2-80 |
 | Tính năng | FL2-49 |
+| Backend | Có. `DELETE /account/me` |
 | Export | chưa có |
 
 ## Đi vào và đi ra
@@ -15,9 +16,7 @@
 ## Bố cục
 Từ trên xuống:
 - Hộp thoại "Bạn chắc chắn?".
-- Nội dung: xoá thông tin cá nhân và mọi chuyến đi; xoá cả số điện thoại và Google đã liên kết; bản sao lưu mất sau tối đa 7 ngày; không lấy lại được.
-- Đã đồng ý giữ ẩn danh thì thêm "Chuyến đi được giữ ẩn danh tối đa 12 tháng."
-- M3: thêm "Bạn sẽ rời các chuyến nhóm."
+- Nội dung: xoá tài khoản, hồ sơ, mọi chuyến đi, lịch trình và báo cáo đã gửi; bản sao lưu mất sau tối đa 30 ngày; không lấy lại được.
 - Nút đỏ "Xoá tài khoản", nút "Không xoá" là nút nổi hơn.
 
 ## Component
@@ -33,10 +32,11 @@ Từ trên xuống:
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Nội dung cảnh báo | Phải trùng chữ với SCR-WEB-02 đến SCR-WEB-04 | Không có |
+| Nội dung cảnh báo | Viết sẵn trong app, khớp Chính sách quyền riêng tư | Không có |
 
 ## Tiêu chí hiển thị
-- Người dùng xác nhận xoá → không phải nhập mã hay đăng nhập lại.
+- Người dùng xác nhận xoá → không phải nhập mật khẩu hay đăng nhập lại.
+- Người dùng đăng ký lại cùng email → là tài khoản mới, không có dữ liệu cũ.
 
 ## Ghi chú
-- Cổng Google Play: xoá tài khoản phải có trong app. Hồ sơ để mốc M2, trước closed testing.
+- Google Play bắt buộc có xoá tài khoản trong app.
