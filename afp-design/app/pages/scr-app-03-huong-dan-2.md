@@ -16,7 +16,7 @@
 ## Bố cục
 Từ trên xuống:
 - Cùng bố cục Hướng dẫn 1.
-- Hình ba thẻ phương án viền nét đứt, không bấm được. Tiêu đề: "AI đề xuất ba phương án". Một câu: "Mỗi phương án có lịch từng ngày và chi phí."
+- Hình ba thẻ phương án viền nét đứt, không bấm được. Tiêu đề: "AI đề xuất, bạn so sánh". Một câu: "Tối đa ba phương án, có lịch từng ngày và chi phí."
 
 ## Component
 `Button`, `PlanCard`, `AiMark`. Định nghĩa ở `MASTER.md` §4.
