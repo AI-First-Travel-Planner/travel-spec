@@ -316,7 +316,7 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | Mã | Điểm cần chốt | Màn | Đang ghi |
 |---|---|---|---|
 | DQ-20 | Đưa Trang chủ, Khám phá và thanh năm mục vào phạm vi M1 | 51, 52, 11, 42 | Có, chờ phiếu CR |
-| DQ-30 | Thành viên, bài đăng cần tên người, backend chưa có tên hiển thị | 34, 35, 37, 38, 49 | Vẽ có tên, chờ backend |
+| DQ-30 | Trang chủ, thành viên, bài đăng cần tên người, backend chưa có tên hiển thị | 51, 34, 35, 37, 38, 49 | Vẽ có tên, chờ backend |
 | DQ-21 | Mức cảnh báo sắp hết ngân sách | 23 | 80% |
 | DQ-22 | Bán kính gợi ý gần đây | 33 | 2 km |
 | DQ-24 | Phần không đăng lên Cộng đồng | 39 | Email, ngân sách, thành viên, chi tiêu |
