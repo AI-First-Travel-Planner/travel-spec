@@ -45,5 +45,16 @@ Từ trên xuống:
 - Người dùng chưa đánh dấu ô đồng ý mà bấm tạo → thấy lỗi tại ô đó, tài khoản chưa được tạo.
 - Mạng chập chờn làm gửi hai lần → chỉ có một tài khoản được tạo.
 
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-53 | Khung chính |
+| SCR-APP-53b | Đang gõ mật khẩu |
+| SCR-APP-53c | Đang tải |
+| SCR-APP-53d | Lỗi nhập |
+| SCR-APP-53e | Email đã có tài khoản |
+| SCR-APP-53f | Chưa đánh dấu |
+| SCR-APP-53g | Điều khoản vừa đổi |
+
 ## Ghi chú
 - Không hỏi tên hiển thị vì tài khoản chỉ có email.

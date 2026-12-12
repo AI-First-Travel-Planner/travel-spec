@@ -48,5 +48,16 @@ Từ trên xuống:
 - Người dùng mở app vào ngày 2 của chuyến → thấy ngay điểm tiếp theo và giờ, không phải mở chuyến.
 - Người dùng có một bản nháp và một chuyến sắp đi → thấy chuyến sắp đi ở thẻ lớn, bản nháp là dòng nhỏ bên dưới.
 
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-51 | Khung chính |
+| SCR-APP-51b | Người mới |
+| SCR-APP-51c | Có phương án chờ chọn |
+| SCR-APP-51d | AI đang xếp lịch |
+| SCR-APP-51e | Đang đi |
+| SCR-APP-51f | Đang đi, hết lịch hôm nay |
+| SCR-APP-51g | Đang tải |
+
 ## Ghi chú
 - Không dùng GPS để tính điểm tiếp theo. Lời chào không có tên vì tài khoản chỉ có email.

@@ -30,6 +30,7 @@ Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút
 - Màn con có nút quay lại, không có thanh đáy. Nút chính nằm cố định ở chân màn.
 - Nút Back của điện thoại: đóng tấm trượt, rồi về màn trước, rồi về Trang chủ, rồi thoát app.
 - Mở app: Splash, rồi Trang chủ nếu còn phiên. Lần đầu: ba màn Hướng dẫn, Đăng nhập, rồi Đăng ký và Xác minh email. Vào bằng Google lần đầu thì qua màn Điều khoản, cuộn tới cuối để đồng ý.
+- Mỗi khung trong mockup có mã riêng: khung chính là mã màn (SCR-APP-51), các khung sau thêm chữ b, c, d (SCR-APP-51b). Mã đã đặt không dùng lại. Bảng mã nằm ở trang của từng màn.
 - Cột Backend: "Chưa có" là màn thiết kế trước, chưa dựng được.
 
 | Mã | Màn | Loại | Mốc | Backend |

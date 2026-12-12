@@ -34,3 +34,8 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng bấm "Bắt đầu" → sang Đăng nhập và app ghi nhớ đã xem.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-04 | Khung chính |

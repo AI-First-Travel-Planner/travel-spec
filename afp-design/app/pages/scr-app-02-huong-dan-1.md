@@ -35,5 +35,10 @@ Từ trên xuống:
 - Người dùng vuốt sang trái hoặc bấm "Tiếp" → sang Hướng dẫn 2.
 - Người dùng đi hết ba màn rồi mở lại app → không thấy lại ba màn này.
 
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-02 | Khung chính |
+
 ## Ghi chú
 - Không hỏi sở thích ở ba màn hướng dẫn (FR-ATP2-05).

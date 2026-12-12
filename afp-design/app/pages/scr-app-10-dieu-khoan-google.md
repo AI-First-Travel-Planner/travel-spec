@@ -43,5 +43,13 @@ Từ trên xuống:
 - Người vào bằng Google đã có tài khoản → vào thẳng Trang chủ, không thấy màn này.
 - Người dùng bấm quay lại → về Đăng nhập, chưa có tài khoản.
 
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-10 | Khung chính |
+| SCR-APP-10b | Cuối trang, đã đánh dấu |
+| SCR-APP-10c | Bấm nút khi chưa đánh dấu |
+| SCR-APP-10d | Đang tải |
+
 ## Ghi chú
 - Thay màn Đồng ý lại điều khoản. Khi điều khoản đổi với người đã có tài khoản (FR-ATP2-86, M2) thì mở lại màn này; chữ lỗi và nút quay lại cho trường hợp đó chốt khi làm M2.

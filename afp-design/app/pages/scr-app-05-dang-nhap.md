@@ -44,5 +44,16 @@ Từ trên xuống:
 - Người dùng đăng nhập Google đã có tài khoản → vào Trang chủ.
 - Người dùng có email đã xác minh rồi đăng nhập Google cùng email đó → vào đúng một tài khoản, thấy đủ chuyến cũ.
 
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-05 | Khung chính |
+| SCR-APP-05b | Đang gõ mật khẩu |
+| SCR-APP-05c | Bỏ trống email |
+| SCR-APP-05d | Đang tải |
+| SCR-APP-05e | Sai email hoặc mật khẩu |
+| SCR-APP-05f | Phiên hết hạn |
+| SCR-APP-05g | Sau khi xoá tài khoản |
+
 ## Ghi chú
 - Số phút khoá sau khi nhập sai do dịch vụ đăng nhập quyết định, nên không ghi số cụ thể trên màn.

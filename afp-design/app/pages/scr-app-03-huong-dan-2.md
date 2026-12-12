@@ -33,3 +33,8 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng xem màn này → hiểu nét đứt và nón lá nghĩa là AI đề xuất, chưa phải lịch đã chọn.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-03 | Khung chính |

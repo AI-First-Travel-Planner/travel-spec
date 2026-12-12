@@ -38,3 +38,10 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người chưa có tài khoản → đọc được cả hai văn bản ngay trong app.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-09 | Khung chính |
+| SCR-APP-09b | Tab Quyền riêng tư |
+| SCR-APP-09c | Đang tải |

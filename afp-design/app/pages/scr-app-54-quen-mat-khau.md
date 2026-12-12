@@ -42,3 +42,16 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng chỉ có tài khoản Google → được chỉ sang nút Google thay vì chờ một lá thư không tới.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-54 | Khung chính |
+| SCR-APP-54b | Gửi xong |
+| SCR-APP-54c | Đã gửi lại |
+| SCR-APP-54d | Đang gõ email |
+| SCR-APP-54e | Đang tải |
+| SCR-APP-54f | Email sai định dạng |
+| SCR-APP-54g | Email chưa đăng ký |
+| SCR-APP-54h | Chỉ dùng Google |
+| SCR-APP-54i | Email chưa xác minh |

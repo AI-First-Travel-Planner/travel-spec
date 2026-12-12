@@ -36,3 +36,9 @@ Từ trên xuống:
 ## Tiêu chí hiển thị
 - Người dùng còn phiên mở app → vào thẳng Trang chủ, không phải đăng nhập lại.
 - Người dùng bật giảm chuyển động → thấy logo đứng yên, không có hiệu ứng nón rơi.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-01 | Khung chính |
+| SCR-APP-01b | Chờ quá 3 giây |

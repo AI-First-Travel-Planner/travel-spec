@@ -41,3 +41,11 @@ Từ trên xuống:
 ## Tiêu chí hiển thị
 - Người dùng bấm "Để sau" → vẫn tạo và lưu chuyến đi bình thường.
 - Người dùng xác minh trên trình duyệt rồi quay lại app → bấm "Tôi đã xác minh" là vào Trang chủ.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-55 | Khung chính |
+| SCR-APP-55b | Đang tải |
+| SCR-APP-55c | Chưa xác minh |
+| SCR-APP-55d | Vừa gửi lại |
