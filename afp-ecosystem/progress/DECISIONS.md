@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 12/12/2026 | Sửa design spec theo backend đang chạy (`travel-backend` `main` 25b341f), thay mục "tối đa 7 ngày" cùng ngày: chuyến tối đa 14 ngày, 1 đến 5 điểm đến, email và Google thay OTP. Chỗ lệch BRD v1.3 ở `afp-design/app/MASTER.md` §12 | Sang | Phiên 12/12/2026 | CR chờ cấp số |
 | 12/12/2026 | Duyệt design system Travel Connect v1.0. Một chuyến tối đa 7 ngày (tính cả ngày đi, ngày về). Viết design spec một lượt cho M1 đến M3 (52 màn app), rồi dựng mockup từng màn; chưa làm phần backend | Sang | Phiên 12/12/2026 | CR chờ cấp số |
 | 09/12/2026 | CQ-IT-04: GĐ1 chưa tính tiền chặng liên tỉnh (`unknown`); `CostEstimate` thêm `excludesIntercityTransport`, bật thì `isIncomplete = true`; tổng, vượt ngân sách, `notIncluded`, xếp hạng giữ nguyên; tính lúc đọc, không migration. App ghi "Chưa gồm chi phí di chuyển liên tỉnh" | Bình chốt · Sang duyệt ở PR | Thread backend 09/12 · TASK-038 | `itinerary-api.md` v0.7 (CASC-E-018) |
 | 09/12/2026 | Thời gian liên tỉnh theo phương tiện liên tỉnh người dùng chọn (`intercityTransport`, riêng với nội thành), một bảng `intercity_leg` cho gợi ý thứ tự và chặng lịch trình; ô tô lấy Vietmap lúc nạp; thiếu ⇒ `insufficient_data`, không thay phương tiện. Đóng OQ-12, CQ-TR-07 | Bình chốt · Sang duyệt (PR này) | Thread backend 09/12 | ADR-E05 sửa 09/12 lần 2 |

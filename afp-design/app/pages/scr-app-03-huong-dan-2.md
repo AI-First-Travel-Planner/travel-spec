@@ -6,6 +6,7 @@
 | Mốc có mặt | M1 |
 | Mã BRD | [HỆ THỐNG]; FR-ATP2-05 |
 | Tính năng | FL2-04 |
+| Backend | Không cần |
 | Export | chưa có |
 
 ## Đi vào và đi ra

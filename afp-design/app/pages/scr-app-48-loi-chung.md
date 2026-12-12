@@ -6,6 +6,7 @@
 | Mốc có mặt | M1 |
 | Mã BRD | [HỆ THỐNG] |
 | Tính năng | Không có |
+| Backend | Không cần |
 | Export | chưa có |
 
 ## Đi vào và đi ra

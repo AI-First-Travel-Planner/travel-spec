@@ -1,11 +1,12 @@
-# Design system Travel Connect (app) · v1.0 · 12/12/2026
+# Design system Travel Connect (app) · v1.1 · 12/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
-> Nguồn nghiệp vụ: BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký (Sang chốt dùng làm căn cứ).
+> Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
 > Bản xem được: repo `travel-connect`, nhánh `spike/mockups`, `spikes/design-system/`. Bản trước: [MASTER-v0.3.md](MASTER-v0.3.md), chỉ dùng cho 27 màn GĐ1 cũ.
 
 | Ngày | Bản | Thay đổi |
 |---|---|---|
+| 12/12/2026 | v1.1 | Theo backend: đăng nhập email và Google, chuyến tối đa 14 ngày, 1 đến 5 trong sáu điểm đến của backend, sáu nhóm chi phí, nhãn thiếu dữ liệu, bỏ giới hạn 10 lượt. 53 màn |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -21,67 +22,69 @@
 
 ## 2. Điều hướng và sơ đồ màn
 
-Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút AI** (không có chữ, trình đọc màn hình đọc "Tạo với AI"), **Hành trình**, **Tài khoản**. Nút AI mở Biểu mẫu chuyến đi ở M1 và M2, mở Trò chuyện với AI từ M3.
+Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút AI** (không có chữ, trình đọc màn hình đọc "Tạo với AI"), **Hành trình**, **Tài khoản**. Nút AI mở Biểu mẫu chuyến đi; mở Trò chuyện với AI khi backend có phần trò chuyện.
 
 - Thanh đáy chỉ có ở bốn màn cấp đầu: SCR-APP-51, 52, 11, 42.
 - Màn con có nút quay lại, không có thanh đáy. Nút chính nằm cố định ở chân màn.
 - Nút Back của điện thoại: đóng tấm trượt, rồi về màn trước, rồi về Trang chủ, rồi thoát app.
-- Mở app: Splash, rồi Trang chủ nếu còn phiên. Lần đầu: ba màn Hướng dẫn, Đăng nhập, Tạo tài khoản.
+- Mở app: Splash, rồi Trang chủ nếu còn phiên. Lần đầu: ba màn Hướng dẫn, Đăng nhập, rồi Đăng ký và Xác minh email, hoặc Đồng ý điều khoản nếu dùng Google.
+- Cột Backend: "Chưa có" là màn thiết kế trước, chưa dựng được.
 
-| Mã | Màn | Loại | Mốc |
-|---|---|---|---|
-| SCR-APP-01 | [Splash](pages/scr-app-01-splash.md) | Màn | M1 |
-| SCR-APP-02 | [Hướng dẫn 1](pages/scr-app-02-huong-dan-1.md) | Màn | M1 |
-| SCR-APP-03 | [Hướng dẫn 2](pages/scr-app-03-huong-dan-2.md) | Màn | M1 |
-| SCR-APP-04 | [Hướng dẫn 3](pages/scr-app-04-huong-dan-3.md) | Màn | M1 |
-| SCR-APP-05 | [Đăng nhập](pages/scr-app-05-dang-nhap.md) | Màn | M1 |
-| SCR-APP-06 | [Số điện thoại](pages/scr-app-06-so-dien-thoai.md) | Màn | M1 |
-| SCR-APP-07 | [Mã OTP](pages/scr-app-07-ma-otp.md) | Màn | M1 |
-| SCR-APP-08 | [Tạo tài khoản](pages/scr-app-08-tao-tai-khoan.md) | Màn | M1 |
-| SCR-APP-09 | [Điều khoản và chính sách](pages/scr-app-09-dieu-khoan-va-chinh-sach.md) | Màn | M1 |
-| SCR-APP-10 | [Đồng ý lại điều khoản](pages/scr-app-10-dong-y-lai-dieu-khoan.md) | Màn | M2 |
-| SCR-APP-51 | [Trang chủ](pages/scr-app-51-trang-chu.md) | Màn | M1 |
-| SCR-APP-52 | [Khám phá](pages/scr-app-52-kham-pha.md) | Màn | M1 |
-| SCR-APP-11 | [Hành trình (Danh sách chuyến đi)](pages/scr-app-11-hanh-trinh.md) | Màn | M1 |
-| SCR-APP-12 | [Biểu mẫu chuyến đi](pages/scr-app-12-bieu-mau-chuyen-di.md) | Màn | M1 |
-| SCR-APP-13 | [Thứ tự điểm đến](pages/scr-app-13-thu-tu-diem-den.md) | Tấm trượt | M3 |
-| SCR-APP-14 | [Nơi ở đã đặt](pages/scr-app-14-noi-o-da-dat.md) | Tấm trượt | M1 |
-| SCR-APP-15 | [Trò chuyện với AI](pages/scr-app-15-tro-chuyen-voi-ai.md) | Màn | M3 |
-| SCR-APP-16 | [Chờ tạo lịch trình](pages/scr-app-16-cho-tao-lich-trinh.md) | Màn | M1 |
-| SCR-APP-17 | [Lỗi tạo lịch trình](pages/scr-app-17-loi-tao-lich-trinh.md) | Màn | M1 |
-| SCR-APP-18 | [Giới hạn tạo lịch trình](pages/scr-app-18-gioi-han-tao-lich-trinh.md) | Hộp thoại hoặc tấm ngắn | M1 |
-| SCR-APP-19 | [So sánh phương án](pages/scr-app-19-so-sanh-phuong-an.md) | Màn | M1 |
-| SCR-APP-20 | [Lịch trình](pages/scr-app-20-lich-trinh.md) | Màn | M1 |
-| SCR-APP-21 | [Bản đồ](pages/scr-app-21-ban-do.md) | Tab | M1 |
-| SCR-APP-22 | [Chi phí](pages/scr-app-22-chi-phi.md) | Tab | M1 |
-| SCR-APP-23 | [Chi tiêu](pages/scr-app-23-chi-tieu.md) | Tab | M3 |
-| SCR-APP-24 | [Chi tiết hoạt động](pages/scr-app-24-chi-tiet-hoat-dong.md) | Tấm trượt | M1 |
-| SCR-APP-25 | [Sửa hoạt động](pages/scr-app-25-sua-hoat-dong.md) | Hộp thoại hoặc tấm ngắn | M1 |
-| SCR-APP-26 | [Chọn địa điểm](pages/scr-app-26-chon-dia-diem.md) | Tấm trượt | M1 |
-| SCR-APP-27 | [Chặng di chuyển](pages/scr-app-27-chang-di-chuyen.md) | Tấm trượt | M1 |
-| SCR-APP-28 | [Đổi thông tin chuyến](pages/scr-app-28-doi-thong-tin-chuyen.md) | Hộp thoại hoặc tấm ngắn | M1 |
-| SCR-APP-29 | [Tối ưu lịch trình](pages/scr-app-29-toi-uu-lich-trinh.md) | Tấm trượt | M2 |
-| SCR-APP-30 | [Báo cáo nội dung](pages/scr-app-30-bao-cao-noi-dung.md) | Hộp thoại hoặc tấm ngắn | M2 |
-| SCR-APP-31 | [Hoạt động thay thế](pages/scr-app-31-hoat-dong-thay-the.md) | Tấm trượt | M3 |
-| SCR-APP-32 | [Thay địa điểm](pages/scr-app-32-thay-dia-diem.md) | Tấm trượt | M3 |
-| SCR-APP-33 | [Gợi ý gần đây](pages/scr-app-33-goi-y-gan-day.md) | Tấm trượt | M3 |
-| SCR-APP-34 | [Thành viên chuyến đi](pages/scr-app-34-thanh-vien-chuyen-di.md) | Tấm trượt | M3 |
-| SCR-APP-35 | [Chia chi phí](pages/scr-app-35-chia-chi-phi.md) | Tấm trượt | M3 |
-| SCR-APP-36 | [Địa điểm đã lưu](pages/scr-app-36-dia-diem-da-luu.md) | Màn | M3 |
-| SCR-APP-37 | [Cộng đồng](pages/scr-app-37-cong-dong.md) | Màn | M3 |
-| SCR-APP-38 | [Bài đăng](pages/scr-app-38-bai-dang.md) | Màn | M3 |
-| SCR-APP-39 | [Đăng chuyến đi](pages/scr-app-39-dang-chuyen-di.md) | Màn | M3 |
-| SCR-APP-40 | [Điều khoản đăng bài](pages/scr-app-40-dieu-khoan-dang-bai.md) | Hộp thoại hoặc tấm ngắn | M3 |
-| SCR-APP-41 | [Báo cáo bài đăng](pages/scr-app-41-bao-cao-bai-dang.md) | Hộp thoại hoặc tấm ngắn | M3 |
-| SCR-APP-42 | [Tài khoản](pages/scr-app-42-cai-dat.md) | Màn | M1 |
-| SCR-APP-43 | [Thông tin ứng dụng](pages/scr-app-43-thong-tin-ung-dung.md) | Màn | M1 |
-| SCR-APP-44 | [Hồ sơ](pages/scr-app-44-ho-so.md) | Màn | M2 |
-| SCR-APP-45 | [Liên kết tài khoản](pages/scr-app-45-lien-ket-tai-khoan.md) | Màn | M2 |
-| SCR-APP-46 | [Quyền riêng tư](pages/scr-app-46-quyen-rieng-tu.md) | Màn | M2 |
-| SCR-APP-47 | [Xoá tài khoản](pages/scr-app-47-xoa-tai-khoan.md) | Hộp thoại hoặc tấm ngắn | M2 |
-| SCR-APP-48 | [Lỗi chung](pages/scr-app-48-loi-chung.md) | Màn | M1 |
-| SCR-APP-49 | [Lời mời chuyến đi](pages/scr-app-49-loi-moi-chuyen-di.md) | Hộp thoại hoặc tấm ngắn | M3 |
-| SCR-APP-50 | [Khoản chi](pages/scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 |
+| Mã | Màn | Loại | Mốc | Backend |
+|---|---|---|---|---|
+| SCR-APP-01 | [Splash](pages/scr-app-01-splash.md) | Màn | M1 | Có |
+| SCR-APP-02 | [Hướng dẫn 1](pages/scr-app-02-huong-dan-1.md) | Màn | M1 | Không cần |
+| SCR-APP-03 | [Hướng dẫn 2](pages/scr-app-03-huong-dan-2.md) | Màn | M1 | Không cần |
+| SCR-APP-04 | [Hướng dẫn 3](pages/scr-app-04-huong-dan-3.md) | Màn | M1 | Không cần |
+| SCR-APP-05 | [Đăng nhập](pages/scr-app-05-dang-nhap.md) | Màn | M1 | Có |
+| SCR-APP-53 | [Đăng ký](pages/scr-app-53-dang-ky.md) | Màn | M1 | Có |
+| SCR-APP-54 | [Quên mật khẩu](pages/scr-app-54-quen-mat-khau.md) | Màn | M1 | Có |
+| SCR-APP-55 | [Xác minh email](pages/scr-app-55-xac-minh-email.md) | Màn | M1 | Có |
+| SCR-APP-08 | [Đồng ý điều khoản](pages/scr-app-08-tao-tai-khoan.md) | Màn | M1 | Có |
+| SCR-APP-09 | [Điều khoản và chính sách](pages/scr-app-09-dieu-khoan-va-chinh-sach.md) | Màn | M1 | Có |
+| SCR-APP-10 | [Đồng ý lại điều khoản](pages/scr-app-10-dong-y-lai-dieu-khoan.md) | Màn | M2 | Chưa có |
+| SCR-APP-51 | [Trang chủ](pages/scr-app-51-trang-chu.md) | Màn | M1 | Có |
+| SCR-APP-52 | [Khám phá](pages/scr-app-52-kham-pha.md) | Màn | M1 | Có |
+| SCR-APP-11 | [Hành trình (Danh sách chuyến đi)](pages/scr-app-11-hanh-trinh.md) | Màn | M1 | Có |
+| SCR-APP-12 | [Biểu mẫu chuyến đi](pages/scr-app-12-bieu-mau-chuyen-di.md) | Màn | M1 | Có |
+| SCR-APP-13 | [Thứ tự điểm đến](pages/scr-app-13-thu-tu-diem-den.md) | Tấm trượt | M3 | Có |
+| SCR-APP-14 | [Nơi ở đã đặt](pages/scr-app-14-noi-o-da-dat.md) | Tấm trượt | M1 | Chưa có |
+| SCR-APP-15 | [Trò chuyện với AI](pages/scr-app-15-tro-chuyen-voi-ai.md) | Màn | M3 | Chưa có |
+| SCR-APP-16 | [Chờ tạo lịch trình](pages/scr-app-16-cho-tao-lich-trinh.md) | Màn | M1 | Có |
+| SCR-APP-17 | [Lỗi tạo lịch trình](pages/scr-app-17-loi-tao-lich-trinh.md) | Màn | M1 | Có |
+| SCR-APP-18 | [Giới hạn tạo lịch trình](pages/scr-app-18-gioi-han-tao-lich-trinh.md) | Hộp thoại hoặc tấm ngắn | M1 | Chưa có |
+| SCR-APP-19 | [So sánh phương án](pages/scr-app-19-so-sanh-phuong-an.md) | Màn | M1 | Có |
+| SCR-APP-20 | [Lịch trình](pages/scr-app-20-lich-trinh.md) | Màn | M1 | Có |
+| SCR-APP-21 | [Bản đồ](pages/scr-app-21-ban-do.md) | Tab | M1 | Có |
+| SCR-APP-22 | [Chi phí](pages/scr-app-22-chi-phi.md) | Tab | M1 | Có |
+| SCR-APP-23 | [Chi tiêu](pages/scr-app-23-chi-tieu.md) | Tab | M3 | Chưa có |
+| SCR-APP-24 | [Chi tiết hoạt động](pages/scr-app-24-chi-tiet-hoat-dong.md) | Tấm trượt | M1 | Có |
+| SCR-APP-25 | [Sửa hoạt động](pages/scr-app-25-sua-hoat-dong.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
+| SCR-APP-26 | [Chọn địa điểm](pages/scr-app-26-chon-dia-diem.md) | Tấm trượt | M1 | Có |
+| SCR-APP-27 | [Chặng di chuyển](pages/scr-app-27-chang-di-chuyen.md) | Tấm trượt | M1 | Có |
+| SCR-APP-28 | [Đổi thông tin chuyến](pages/scr-app-28-doi-thong-tin-chuyen.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
+| SCR-APP-29 | [Tối ưu lịch trình](pages/scr-app-29-toi-uu-lich-trinh.md) | Tấm trượt | M2 | Chưa có |
+| SCR-APP-30 | [Báo cáo nội dung](pages/scr-app-30-bao-cao-noi-dung.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
+| SCR-APP-31 | [Hoạt động thay thế](pages/scr-app-31-hoat-dong-thay-the.md) | Tấm trượt | M3 | Chưa có |
+| SCR-APP-32 | [Thay địa điểm](pages/scr-app-32-thay-dia-diem.md) | Tấm trượt | M3 | Chưa có |
+| SCR-APP-33 | [Gợi ý gần đây](pages/scr-app-33-goi-y-gan-day.md) | Tấm trượt | M3 | Chưa có |
+| SCR-APP-34 | [Thành viên chuyến đi](pages/scr-app-34-thanh-vien-chuyen-di.md) | Tấm trượt | M3 | Chưa có |
+| SCR-APP-35 | [Chia chi phí](pages/scr-app-35-chia-chi-phi.md) | Tấm trượt | M3 | Chưa có |
+| SCR-APP-36 | [Địa điểm đã lưu](pages/scr-app-36-dia-diem-da-luu.md) | Màn | M3 | Chưa có |
+| SCR-APP-37 | [Cộng đồng](pages/scr-app-37-cong-dong.md) | Màn | M3 | Chưa có |
+| SCR-APP-38 | [Bài đăng](pages/scr-app-38-bai-dang.md) | Màn | M3 | Chưa có |
+| SCR-APP-39 | [Đăng chuyến đi](pages/scr-app-39-dang-chuyen-di.md) | Màn | M3 | Chưa có |
+| SCR-APP-40 | [Điều khoản đăng bài](pages/scr-app-40-dieu-khoan-dang-bai.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+| SCR-APP-41 | [Báo cáo bài đăng](pages/scr-app-41-bao-cao-bai-dang.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+| SCR-APP-42 | [Tài khoản](pages/scr-app-42-cai-dat.md) | Màn | M1 | Có |
+| SCR-APP-43 | [Thông tin ứng dụng](pages/scr-app-43-thong-tin-ung-dung.md) | Màn | M1 | Không cần |
+| SCR-APP-44 | [Hồ sơ](pages/scr-app-44-ho-so.md) | Màn | M2 | Có |
+| SCR-APP-45 | [Liên kết tài khoản](pages/scr-app-45-lien-ket-tai-khoan.md) | Màn | M2 | Có |
+| SCR-APP-46 | [Quyền riêng tư](pages/scr-app-46-quyen-rieng-tu.md) | Màn | M2 | Có |
+| SCR-APP-47 | [Xoá tài khoản](pages/scr-app-47-xoa-tai-khoan.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
+| SCR-APP-48 | [Lỗi chung](pages/scr-app-48-loi-chung.md) | Màn | M1 | Không cần |
+| SCR-APP-49 | [Lời mời chuyến đi](pages/scr-app-49-loi-moi-chuyen-di.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+| SCR-APP-50 | [Khoản chi](pages/scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
 
 ## 3. Token
 
@@ -128,6 +131,8 @@ Không viết mã màu hay cỡ chữ trực tiếp trong màn. Đổi giá tr�
 | `color.map-day-6` | #0B6576 |
 | `color.map-day-7` | #6B5200 |
 
+Bảy màu ngày dùng cho ngày 1 đến 7, ngày 8 đến 14 lặp lại từ đầu; ghim và đường luôn kèm số ngày nên không lẫn.
+
 Chữ đạt tương phản 4,5:1, viền và icon 3:1. Chưa làm chế độ tối.
 
 ### 3.2 Chữ
@@ -171,7 +176,8 @@ Máy bật giảm chuyển động thì mọi hiệu ứng tắt, nội dung kh�
 ### 3.5 Icon, ảnh, nhân vật
 
 - Icon Phosphor (MIT): nét thường cho phần lớn màn, nét đậm ở cỡ 18, bản hai màu cho loại địa điểm và mục cài đặt.
-- Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo. Chưa có ảnh thì hiện khung theo loại địa điểm, không mượn ảnh nơi khác.
+- Ảnh chỉ dùng cho sáu điểm đến, đóng gói sẵn trong app. Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
+- Từng địa điểm chưa có ảnh từ backend: hiện khung theo loại (tham quan, ăn uống, nơi ở), không mượn ảnh nơi khác.
 - Nhân vật là ghim bản đồ đội nón lá, năm tâm trạng: chào, đang nghĩ, xong việc, có lỗi, mất mạng.
 
 ## 4. Component
@@ -180,55 +186,54 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 
 | Tên | Nhóm | Mốc | Quy tắc chính | Màn app dùng |
 |---|---|---|---|---|
-| `Button` | Hành động | M1 | Mỗi màn một nút chính. Nút đỏ chỉ dùng cho việc xoá. | 02, 03, 04, 05, 06, 07, 08, 10, 51, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 27, 28, 30, 31, 32, 34, 37, 39, 40, 41, 44, 45, 46, 47, 48, 49, 50 |
+| `Button` | Hành động | M1 | Mỗi màn một nút chính. Nút đỏ chỉ dùng cho việc xoá. | 02, 03, 04, 05, 53, 54, 55, 08, 10, 51, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 27, 28, 30, 31, 32, 34, 37, 39, 40, 41, 44, 45, 46, 47, 48, 49, 50 |
 | `IconButton` | Hành động | M1 | Trên ảnh luôn có nền trắng. | 24 |
-| `TextField` | Nhập liệu | M1 | Thường, đang nhập, lỗi, khoá. Lỗi nằm ngay dưới trường, kèm icon. | 06, 08, 12, 14, 24, 25, 30, 39, 41, 44, 50 |
-| `MoneyField` | Nhập liệu | M1 | Tự chèn dấu chấm khi gõ. | 12, 14, 50 |
-| `OtpField` | Nhập liệu | M1 | Dán cả mã một lần được. | 07 |
-| `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. | 12 |
+| `TextField` | Nhập liệu | M1 | Thường, đang nhập, lỗi, khoá. Lỗi nằm ngay dưới trường, kèm icon. | 05, 53, 54, 14, 25, 30, 39, 41, 44, 50 |
+| `MoneyField` | Nhập liệu | M1 | Tự chèn dấu chấm khi gõ. | 12, 14, 44, 50 |
+| `OtpField` | Nhập liệu | M1 | Chỉ dùng cho trang web xoá tài khoản. App đăng nhập bằng email, không có OTP. | web, quản trị |
+| `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. Tối đa 14 ngày. | 12 |
 | `TimeField` | Nhập liệu | M1 | Bấm mở bảng chọn giờ của Material. | 12, 25 |
-| `NumberStepper` | Nhập liệu | M1 | Không điền sẵn số người khi tạo chuyến mới. | 12 |
-| `ChipGroup` | Nhập liệu | M1 | Đang chọn có cả viền đậm và dấu tích. | 52, 12, 15, 26, 33, 36, 37, 44, 50 |
-| `DestinationCard` | Nhập liệu | M1 | M1 chỉ mở Vũng Tàu, M2 đủ sáu điểm đến. | 52, 12 |
-| `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 08, 41 |
-| `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42, 46 |
+| `NumberStepper` | Nhập liệu | M1 | Từ 1 đến 20. Không điền sẵn khi tạo chuyến mới; để trống thì chi phí ghi "Tạm tính 1 người". | 12 |
+| `ChipGroup` | Nhập liệu | M1 | Đang chọn có cả viền đậm và dấu tích. | 52, 12, 13, 15, 26, 30, 33, 36, 37, 44, 50 |
+| `DestinationCard` | Nhập liệu | M1 | Sáu điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 52, 12 |
+| `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 53, 08, 41 |
+| `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42 |
 | `SearchField` | Nhập liệu | M1 | Dùng ở Chọn địa điểm và trang quản trị. | 52, 14, 26 |
-| `RatingInput` | Nhập liệu | M3 | Chỉ mình người dùng thấy. | 24, 38 |
-| `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Nơi chưa có ảnh thì dùng kiểu màn con. | 06, 07, 08, 09, 12, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
-| `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Từ M3 nút AI mở phần trò chuyện. | 51, 52, 11, 42 |
+| `RatingInput` | Nhập liệu | M3 | Chỉ mình người dùng thấy. Chờ backend. | 24, 38 |
+| `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Ảnh là ảnh điểm đến có sẵn trong app. | 53, 54, 55, 09, 12, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
+| `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Nút AI mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51, 52, 11, 42 |
 | `DayTabs` | Điều hướng | M1 | Trượt ngang khi chuyến dài hơn màn. | 20, 21, 38 |
 | `Tabs` | Điều hướng | M1 | M3 thêm tab Chi tiêu. | 09, 20, 21, 22, 23 |
-| `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 10, 11, 12, 13, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
-| `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 06, 07, 12, 15, 19, 20, 22, 23, 25, 27, 32, 39, 42, 45 |
-| `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 11, 20, 25, 30, 31, 32, 34, 36, 38, 41, 44, 45, 46, 50 |
-| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 05, 11, 18, 20, 25, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
+| `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 10, 11, 12, 13, 21, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
+| `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 08, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
+| `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
+| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 12, 18, 20, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
 | `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
-| `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 10, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 43, 44, 48, 49 |
-| `TripCard` | Chuyến đi | M1 | Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. Trang chủ thêm dòng điểm đầu tiên. | 51, 11, 49 |
-| `PlaceTile` | Chuyến đi | M1 | Ảnh thật của địa điểm. Chưa có ảnh thì hiện khung theo loại địa điểm, không mượn ảnh nơi khác. | 51, 52, 36 |
-| `Avatar` | Điều hướng | M1 | M1 dùng hình vẽ mặc định. M2 cho đổi ảnh (FL2-46). Chữ cái đầu tên chỉ dùng trong danh sách nhóm. | 51, 34, 35, 38, 42, 44, 49 |
+| `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 10, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
+| `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
+| `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 51, 52, 36 |
+| `Avatar` | Điều hướng | M1 | Hình vẽ mặc định cho mọi tài khoản vì backend chưa có ảnh đại diện và tên. Chữ cái đầu tên chỉ dùng trong danh sách nhóm, chờ backend. | 51, 34, 35, 38, 42, 49 |
 | `TripStatus` | Chuyến đi | M1 | Bốn trạng thái của chuyến, thêm hai trạng thái của lần tạo. | 11 |
-| `ActivityRow` | Chuyến đi | M1 | Nét liền vì đây là lịch đã chọn. Cảnh báo nằm ngay trong dòng. | 04, 51, 20, 21, 38 |
-| `LegRow` | Chuyến đi | M1 | Không lấy được tuyến thì gắn "ước tính" và không vẽ đường trên bản đồ. | 51, 13, 20, 27 |
-| `PlaceRow` | Chuyến đi | M1 | Thiếu ảnh thì hiện icon loại địa điểm, không để trống. | 14, 26, 31, 32, 33 |
-| `PlaceDetail` | Chuyến đi | M1 | Luôn ghi nguồn và tác giả ảnh. 0 đ chỉ khi nguồn xác nhận miễn phí. | 24 |
-| `CostSummary` | Chuyến đi | M1 | Ba nhóm: vé, ăn uống, nơi ở. Chỉ khoản ước tính mới gắn nhãn. | 19, 22, 23 |
-| `MapView` | Chuyến đi | M1 | Ghim đánh số, màu theo ngày. Hình mẫu, app dùng MapLibre với nền OSM. | 14, 21, 33 |
-| `WeatherDay` | Chuyến đi | M3 | App chỉ gợi ý, không tự đổi lịch. | 20, 31 |
+| `ActivityRow` | Chuyến đi | M1 | Nét liền vì đây là lịch đã chọn. Cảnh báo nằm ngay trong dòng. Thứ tự theo giờ bắt đầu. | 04, 51, 20, 21, 38 |
+| `LegRow` | Chuyến đi | M1 | Số tính gần đúng thì gắn "ước tính". Thiếu thời gian thì ghi "chưa xác định". Không có tuyến thì không vẽ đường trên bản đồ. Chỉ xem, không đổi được phương tiện từng chặng. | 51, 20, 27 |
+| `PlaceRow` | Chuyến đi | M1 | Icon theo loại địa điểm. Thiếu giá thì ghi "chưa xác định". | 14, 20, 26, 31, 32, 33 |
+| `PlaceDetail` | Chuyến đi | M1 | Luôn ghi nguồn và ngày cập nhật. 0 đ chỉ khi nguồn xác nhận miễn phí. Ảnh, mô tả, địa chỉ chờ backend. | 24 |
+| `CostSummary` | Chuyến đi | M1 | Sáu nhóm: di chuyển, nơi ở, ăn uống, vé tham quan, gửi xe, dự phòng. Nhóm thiếu giá ghi "chưa đủ" hoặc "chưa xác định" và có trong khối "Chưa gồm". | 19, 22, 23 |
+| `MapView` | Chuyến đi | M1 | Ghim đánh số, màu theo ngày, từ ngày 8 màu lặp lại. Chặng không có tuyến thì không vẽ đường. | 14, 21, 33 |
+| `WeatherDay` | Chuyến đi | M3 | App chỉ gợi ý, không tự đổi lịch. Chờ backend. | 20, 31 |
 | `ExpenseRow` | Chuyến đi | M3 | Vượt ngân sách thì thanh đổi màu kèm dòng cảnh báo. | 23, 35 |
 | `Members` | Chuyến đi | M3 | Thành viên là tài khoản đã tham gia chuyến. | 11, 20, 34, 49, 50 |
 | `PostCard` | Chuyến đi | M3 | Bài của người dùng không mang dấu AI. | 37 |
-| `AskBar` | AI | M1 | Lối vào AI ở đầu Trang chủ. M1 mở biểu mẫu chuyến đi, M3 mở phần trò chuyện. | 51 |
-| `AiMark` | AI | M1 | Chỉ gắn cho đề xuất đang chờ bạn quyết. | 03, 13, 15, 19, 20, 29, 31 |
-| `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 15, 16, 17, 48 |
-| `PlanCard` | AI | M1 | Nét đứt là đề xuất, nét liền là đã chọn. Ba ảnh là nơi có trong phương án, ưu tiên nơi khác nhau giữa ba thẻ. | 03, 19 |
-| `PlanOverBudget` | AI | M1 | Khi không có lịch nào vừa ngân sách. | 19 |
+| `AskBar` | AI | M1 | Lối vào AI ở đầu Trang chủ. Mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51 |
+| `AiMark` | AI | M1 | Chỉ gắn cho đề xuất đang chờ bạn quyết. | 03, 15, 19, 20, 29, 31 |
+| `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 54, 55, 08, 15, 16, 17, 48 |
+| `PlanCard` | AI | M1 | Một đến ba thẻ theo thứ hạng trả về. Nét đứt là đề xuất, nét liền là đã chọn. Mỗi thẻ có ba nơi tham quan đầu tiên, tổng tiền, nơi ở và nhãn thiếu dữ liệu. Không có tên mức, không có lý do. | 03, 19 |
+| `PlanOverBudget` | AI | M1 | Khi vượt ngân sách hoặc chỉ có phương án thay thế. Vẫn chọn được. | 19 |
 | `GeneratingProgress` | AI | M1 | Nhân vật nhún nhảy đi dọc tuyến đường. Máy tắt hiệu ứng thì đứng yên. | 16, 29 |
-| `GenerationLimit` | AI | M1 | Hiện trước khi bấm tạo, không đợi hết lượt mới báo. | 18, 28, 29 |
 | `DecisionBar` | AI | M1 | Hai nút ngang cỡ: giữ lịch cũ là lựa chọn bình thường. | 20, 29 |
-| `OptimizeOptions` | AI | M2 | Hai hướng tối ưu theo FL2-44. | 29 |
-| `ReportContent` | AI | M2 | Năm lý do cố định theo FL2-54. | 30, 41 |
-| `ChatMessage` | AI | M3 | AI hỏi lại khi thiếu thông tin, không tự đoán. | 15 |
+| `OptimizeOptions` | AI | M2 | Hai hướng tối ưu theo FL2-44. Chờ backend. | 29 |
+| `ReportContent` | AI | M2 | Một ô chữ không bắt buộc. Ba gợi ý bấm để điền vào ô. Báo theo từng phương án. | 30, 41 |
+| `ChatMessage` | AI | M3 | AI hỏi lại khi thiếu thông tin, không tự đoán. Chờ backend. | 15 |
 | `Composer` | AI | M3 | Ô nhập giãn theo nội dung, tối đa bốn dòng. | 15 |
 | `AdminTable` | Quản trị | M1 | Dày hơn app: chữ 14, nút cao 36. Chỉ chạy trên máy tính. | web, quản trị |
 
@@ -237,12 +242,14 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | Việc | Cách làm |
 |---|---|
 | Biểu mẫu thiếu ô | Nút chính mờ nhưng vẫn bấm được. Bấm thì cuộn tới ô thiếu đầu tiên và hiện lỗi dưới từng ô |
-| Chọn ngày | Một lịch cho cả ngày đi và ngày về. **Tối đa 7 ngày**, tính cả ngày đi và ngày về; ngày xa hơn bị khoá kèm dòng "Một chuyến dài tối đa 7 ngày." |
+| Chọn ngày | Một lịch cho cả ngày đi và ngày về. **Tối đa 14 ngày**, tính cả ngày đi và ngày về; ngày xa hơn bị khoá kèm dòng "Chuyến đi tối đa 14 ngày." |
 | Sửa lịch | Lưu ngay, hiện "Đang lưu…" rồi "Đã lưu". Lưu lỗi thì trả về như cũ và có "Thử lại" |
 | Xoá một hoạt động, một khoản chi | Xoá ngay, snackbar "Hoàn tác" trong 6 giây |
 | Xoá chuyến, xoá tài khoản, rời chuyến | Hộp thoại, nút nói đúng việc sẽ xảy ra. Nút an toàn luôn có |
 | So lịch cũ và mới | Hai nút ngang cỡ: giữ lịch cũ là lựa chọn bình thường |
-| Lượt tạo AI | Hiện "Còn {n} trên 10 lần tạo hôm nay" trước khi bấm. Lượt lỗi không bị trừ |
+| Lượt tạo AI | Mỗi chuyến một lượt chạy. Không hiện số lượt còn lại. Bị giới hạn tần suất thì mở Giới hạn tạo lịch trình |
+| Sửa từ hai máy | Không ghi đè. Báo "vừa được sửa ở thiết bị khác" và có nút Tải lại |
+| Đổi thứ tự trong ngày | Đổi giờ. Thứ tự luôn theo giờ bắt đầu |
 | Xin quyền | Chỉ xin khi người dùng bật đúng tính năng cần quyền. Từ chối thì phần khác vẫn chạy |
 | Liên kết ra ngoài | Có icon mũi tên ra, mở bằng trình duyệt |
 
@@ -265,15 +272,21 @@ Dùng đúng chữ, không diễn đạt lại.
 
 | Nhãn | Khi nào |
 |---|---|
-| ước tính | Giá, thời lượng, thời gian di chuyển lấy từ bảng mặc định hoặc tính theo khoảng cách thẳng |
+| ước tính | Mọi số tiền; thời gian và quãng đường có `isEstimate` |
+| chưa xác định | Giá trị `null` hoặc `status` là `unknown` |
+| Chưa gồm: {nhóm} | Nhóm chi phí thiếu giá (`notIncluded`) |
+| Chưa gồm chi phí di chuyển liên tỉnh | `excludesIntercityTransport` |
+| Ước tính chưa đủ | `isIncomplete` |
+| Tạm tính 1 người | Chưa nhập số người |
+| Gợi ý chưa xếp giờ | Nơi chưa có thời lượng hoặc chưa có khung giờ trống |
+| không có dữ liệu | Đoạn đường không có tuyến để vẽ |
+| Cố định | Hoạt động được giữ khi tạo lại |
 | chưa rõ giờ mở cửa, kiểm trước khi đi | Không có giờ mở cửa từ nguồn |
 | AI đề xuất | Nội dung AI đang chờ người dùng quyết |
 | Bạn đã chọn | Phương án đã chọn |
 | Nháp · Đã có lịch · Đang đi · Đã qua | Bốn trạng thái của chuyến |
 | Vượt ngân sách {X} đ | Tổng chi phí lớn hơn ngân sách |
-| Dữ liệu hạn chế | Điểm đến có 50 đến 99 địa điểm |
-| Sắp mở | Điểm đến chưa mở |
-| Không còn trong dữ liệu | Địa điểm đã bị gỡ |
+| Không còn trong dữ liệu | Địa điểm đã bị gỡ (khi backend có) |
 
 ## 8. Câu chữ và định dạng
 
@@ -281,7 +294,7 @@ Dùng đúng chữ, không diễn đạt lại.
 - Ngày: `T6, 18/12/2026`. Khoảng ngày: `T6, 18/12/2026 đến CN, 20/12/2026`. Giờ: `08:00`, theo giờ tại điểm đến.
 - Tiền: `3.900.000 đ`, không làm tròn lại. 0 đ chỉ khi nguồn xác nhận miễn phí.
 - Quãng đường: `2,1 km`. Thời gian: `9 phút`, `1 giờ 35`.
-- Số điện thoại che bớt ở Tài khoản: `090 *** 4567`.
+- Câu lỗi lấy từ `messageVi` của backend khi có; không tự viết lại.
 
 ## 9. Trợ năng
 
@@ -301,19 +314,42 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | Mã | Điểm cần chốt | Màn | Đang ghi |
 |---|---|---|---|
 | DQ-20 | Đưa Trang chủ, Khám phá và thanh năm mục vào phạm vi M1 | 51, 52, 11, 42 | Có, chờ phiếu CR |
+| DQ-30 | Thành viên, bài đăng cần tên người, backend chưa có tên hiển thị | 34, 35, 37, 38, 49 | Vẽ có tên, chờ backend |
 | DQ-21 | Mức cảnh báo sắp hết ngân sách | 23 | 80% |
 | DQ-22 | Bán kính gợi ý gần đây | 33 | 2 km |
-| DQ-23 | Giới hạn ảnh đại diện | 44 | JPG hoặc PNG, 5 MB |
-| DQ-24 | Phần không đăng lên Cộng đồng | 39 | Ghi chú, nơi ở tự nhập, điểm xuất phát, yêu cầu đặc biệt, thành viên, chi tiêu |
+| DQ-24 | Phần không đăng lên Cộng đồng | 39 | Email, ngân sách, thành viên, chi tiêu |
 | DQ-25 | Lời mời khi chuyến đã đủ người | 49 | Không cho tham gia, nhờ chủ chuyến tăng số người |
 | DQ-26 | Màn báo app quá cũ | 48 | Có |
 | DQ-27 | Lý do báo cáo bài đăng | 41 | Năm lý do |
-| DQ-28 | Cách chọn nơi cho dải "Nên ghé" | 51 | Danh sách do người quản trị chọn |
+| DQ-29 | Ghi công sáu ảnh điểm đến: năm ảnh CC BY hoặc CC BY-SA, một ảnh phạm vi công cộng, đều từ Wikimedia Commons | 12, 43, 51, 52 | Ghi tác giả và giấy phép ở Thông tin ứng dụng |
 
-## 12. Chỗ nguồn chưa khớp
+## 12. Chỗ BRD và backend khác nhau
 
-| Chỗ vênh | Trang màn chọn |
-|---|---|
-| FR-ATP2-11 cho nhập "số ngày"; Sang chốt chọn ngày trên lịch và tối đa 7 ngày | Chỉ có lịch, tối đa 7 ngày. Cần ghi vào BRD qua CR |
-| BRD chọn MapLibre, tài liệu kỹ thuật của app ghi Mapbox | Trang màn không phụ thuộc loại nào, chỉ cần có ghi công nền bản đồ |
-| Feature List đặt tên "Danh sách chuyến đi", "Cài đặt" | Nhãn trên app là "Hành trình", "Tài khoản" |
+Trang màn theo cột Backend. BRD v1.3 cần sửa theo qua phiếu CR, hoặc backend bổ sung sau.
+
+| BRD v1.3 | Backend | Màn |
+|---|---|---|
+| Đăng nhập số điện thoại và OTP (FR-ATP2-01, 04, 07) | Email và mật khẩu, Google | 05, 53, 54, 55; rút 06, 07 |
+| Tự liên kết hai tài khoản (FR-ATP2-77) | Google cùng email đã xác minh thì vào chung tài khoản | 45 |
+| Ba ô đồng ý, có ô giữ chuyến ẩn danh (FR-ATP2-08, 85) | Một ô đồng ý; xoá tài khoản là xoá hết | 08, 46, 47, 53 |
+| Bản sao lưu mất sau 7 ngày | Tối đa 30 ngày | 47 |
+| Điểm đến: Vũng Tàu, Hà Tiên, Nha Trang, TP.HCM, Đà Nẵng, Huế; M1 chỉ mở Vũng Tàu | Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu, mở cả sáu | 12, 51, 52 |
+| Một điểm đến ở M1, tối đa 3 ở M3 (FR-ATP2-13, 92) | 1 đến 5 điểm đến, không nhiều hơn số ngày | 12, 13 |
+| Sang chốt 7 ngày trước đó cùng ngày 12/12/2026 | Tối đa 14 ngày | 12 |
+| Số người bắt buộc (FR-ATP2-11) | Không bắt buộc, để trống thì tạm tính 1 người | 12, 22 |
+| Sáu nhóm sở thích | Tám nhóm | 12, 44 |
+| Nơi ở đã đặt, khung giờ mỗi ngày, mật độ, thành phần nhóm, yêu cầu đặc biệt (FR-ATP2-15, 16, 18, 52) | Chưa nhận. Có giờ đi và giờ về | 12, 14 |
+| Ba phương án Tiết kiệm, Vừa, Thoải mái, có dòng lý do (FR-ATP2-21, 28) | Tối đa ba phương án xếp theo thứ hạng, không có tên mức và lý do | 19 |
+| Ba bữa cố định mỗi ngày (FR-ATP2-22, 71) | Tối đa ba quán gợi ý cho mỗi ngày | 20 |
+| Đổi nơi ở (FR-ATP2-72) | Tối đa ba lựa chọn để xem, lựa chọn 1 dùng để tính tiền | 20, 22 |
+| 10 lượt tạo mỗi ngày (FR-ATP2-27) | Chưa giới hạn | 18 |
+| Ảnh, mô tả, địa chỉ của địa điểm (FR-ATP2-31, 60) | Chưa có trường | 24, 26, 52 |
+| Ghi chú cho hoạt động (FR-ATP2-31, 35) | Chưa có trường | 20, 25, 26 |
+| Đổi phương tiện từng chặng (FR-ATP2-44) | Một phương tiện mỗi chặng, chỉ xem | 27 |
+| Chặng luôn có số (FR-ATP2-42, 45) | Thiếu thì "chưa xác định" | 20, 21, 27 |
+| Ba nhóm chi phí, có tổng theo ngày (FR-ATP2-50) | Sáu nhóm, không có tổng theo ngày | 22 |
+| Năm lý do báo cáo lịch trình (FR-ATP2-82) | Một ô lý do tự nhập, báo theo phương án | 30 |
+| Tạo lại từng ngày (FR-ATP2-26) | Không có | 20 |
+| Bản đồ MapLibre (FR-ATP2-40) | Backend trả toạ độ và tuyến, không phụ thuộc loại bản đồ. ADR-E05 đang chọn Mapbox | 21 |
+
+Dữ liệu thật hiện chưa có điểm đánh giá nào và phần lớn địa điểm chưa có giá, nên "Ước tính chưa đủ" và "chưa xác định" là trạng thái thường gặp. Mockup phải vẽ cả hai.

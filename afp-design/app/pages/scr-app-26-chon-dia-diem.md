@@ -4,20 +4,21 @@
 |---|---|
 | Loại | Tấm trượt (panel) |
 | Mốc có mặt | M1 |
-| Mã BRD | FR-ATP2-35, 72, 94, 102 |
+| Mã BRD | FR-ATP2-35, 94, 102 |
 | Tính năng | FL2-12, 23, 66, 76 |
+| Backend | Có. `GET /place/destinations/{id}/places` |
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: "Thêm hoạt động", "Đổi địa điểm", "Đổi nơi ở".
-- Ra: Bấm địa điểm: Chi tiết hoạt động ở chế độ địa điểm. "Thêm ghi chú": Sửa hoạt động dạng ghi chú.
+- Vào: "Thêm hoạt động", "Đổi địa điểm".
+- Ra: Bấm địa điểm: Chi tiết hoạt động ở chế độ địa điểm.
 
 ## Bố cục
 Từ trên xuống:
-- Ô tìm, nhóm lọc theo loại. Đổi nơi ở thì khoá sẵn nhóm Nơi ở.
-- Danh sách: ảnh nhỏ, tên, loại, giá, khoảng cách từ hoạt động trước.
-- Dòng cuối "Thêm ghi chú thay vì địa điểm".
-- M3: thêm nhóm lọc "Đã lưu" và nhóm "Người khác hay đến".
+- Ô tìm, nhóm lọc theo loại: Tất cả, Tham quan, Ăn uống, Nơi ở.
+- Chuyến nhiều điểm đến: mặc định là điểm đến của ngày đang sửa, đổi được sang điểm khác trong chuyến.
+- Trước khi gõ: khối "Gợi ý chưa xếp giờ" của chuyến, rồi danh sách địa điểm theo thứ tự trả về.
+- Mỗi dòng: icon loại, tên, giá; có đánh giá thì hiện thêm.
 
 ## Component
 `BottomSheet`, `SearchField`, `ChipGroup`, `PlaceRow`, `StateView`. Định nghĩa ở `MASTER.md` §4.
@@ -25,16 +26,17 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Không tìm thấy | "Chưa có trong dữ liệu. Bạn có thể thêm thành ghi chú." | Thêm ghi chú |
+| Đang tải | Khung xương danh sách; cuộn tới cuối thì tải thêm 20 nơi | Không có |
+| Không tìm thấy | "Chưa có địa điểm nào khớp với '{từ khoá}'." | Xoá từ khoá |
 | Đã có trong lịch | Dòng ghi "Đã có ở Ngày 2", vẫn chọn được | Không có |
-| Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Khoảng cách | Tính từ toạ độ | Thiếu toạ độ thì ẩn |
+| Danh sách | Chỉ địa điểm của các điểm đến trong chuyến | Thiếu giá thì ghi "chưa xác định"; thiếu đánh giá thì ẩn |
 
 ## Tiêu chí hiển thị
-- Người dùng tìm nơi ngoài dữ liệu ở M1 → không thêm được như địa điểm, chỉ thêm được ghi chú.
+- Người dùng gõ một chữ → app chờ đủ 2 chữ mới tìm.
+- Người dùng tìm nơi không có trong dữ liệu → không thêm được, thấy câu không tìm thấy.

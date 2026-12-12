@@ -6,18 +6,19 @@
 | Mốc có mặt | M3 |
 | Mã BRD | FR-ATP2-93 |
 | Tính năng | FL2-65 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra
 - Vào: Nút AI ở thanh điều hướng và ô hỏi AI ở Trang chủ (từ M3).
-- Ra: AI ra lịch: Chờ tạo lịch trình, rồi So sánh phương án. "Điền biểu mẫu": Biểu mẫu chuyến đi. Hết lượt: Giới hạn tạo lịch trình. Báo cáo: Báo cáo nội dung.
+- Ra: AI ra lịch: Chờ tạo lịch trình, rồi So sánh phương án. "Điền biểu mẫu": Biểu mẫu chuyến đi. Báo cáo: Báo cáo nội dung.
 
 ## Bố cục
 Từ trên xuống:
 - Thanh trên "Trò chuyện với AI", nút "Điền biểu mẫu" bên phải.
 - Mở đầu: nhân vật nón lá, câu "Bạn muốn đi đâu?", ba gợi ý bấm được.
 - Tin của người dùng bên phải nền xanh nhạt. Tin của AI bên trái có nón lá.
-- Khi AI hiểu đủ: thẻ tóm tắt viền nét đứt gồm nơi đến, ngày, số người, ngân sách, mỗi dòng sửa được, và nút "Tạo lịch trình" kèm "Còn {n} lần".
+- Khi AI hiểu đủ: thẻ tóm tắt viền nét đứt gồm nơi đến, ngày, số người, ngân sách, mỗi dòng sửa được, và nút "Tạo lịch trình".
 - Thiếu mục bắt buộc thì AI hỏi đúng mục đó, không tự điền.
 - Ô nhập ở đáy, nút gửi. Nhấn giữ tin AI hoặc bấm "..." cạnh tin: "Báo cáo".
 
@@ -39,5 +40,5 @@ Từ trên xuống:
 | Tóm tắt chuyến | AI đọc từ câu chat, người dùng duyệt | Thiếu thì ghi "Chưa có", không đoán |
 
 ## Tiêu chí hiển thị
-- Người dùng gõ "Vũng Tàu cuối tuần này, 2 người, 5 triệu" → thấy thẻ tóm tắt đủ bốn mục và tự bấm tạo.
-- Người dùng chỉ trò chuyện mà chưa ra lịch → không bị trừ lượt.
+- Người dùng gõ "Vũng Tàu cuối tuần này, 2 người, 5 triệu" → thấy thẻ tóm tắt đủ nơi đến, ngày, số người, ngân sách và tự bấm tạo.
+- Người dùng chỉ trò chuyện mà chưa bấm "Tạo lịch trình" → chưa có chuyến nào được tạo.

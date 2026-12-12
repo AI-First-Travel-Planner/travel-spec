@@ -6,6 +6,7 @@
 | Mốc có mặt | M2 |
 | Mã BRD | FR-ATP2-86; NFR-ATP2-03 |
 | Tính năng | FL2-53, 69 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra

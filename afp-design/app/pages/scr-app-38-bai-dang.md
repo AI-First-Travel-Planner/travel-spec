@@ -6,6 +6,7 @@
 | Mốc có mặt | M3 |
 | Mã BRD | FR-ATP2-101, 103 |
 | Tính năng | FL2-75, 77 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra
@@ -15,7 +16,7 @@
 ## Bố cục
 Từ trên xuống:
 - Ảnh đầu màn, tên chuyến, người đăng, số ngày, chi phí.
-- Lịch theo ngày, chỉ xem. Chỉ có địa điểm và giờ, không có ghi chú riêng của người đăng.
+- Lịch theo ngày, chỉ xem. Chỉ có địa điểm và giờ.
 - Chấm 1 đến 5 sao cho bài.
 - Menu: Báo cáo bài, Chặn người này. Bài của mình: Gỡ bài.
 

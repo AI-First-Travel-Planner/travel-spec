@@ -6,6 +6,7 @@
 | Mốc có mặt | M1 |
 | Mã BRD | FR-ATP2-15, 52 |
 | Tính năng | FL2-08, 27 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra

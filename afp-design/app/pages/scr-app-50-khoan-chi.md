@@ -6,6 +6,7 @@
 | Mốc có mặt | M3 |
 | Mã BRD | FR-ATP2-99, 104; NFR-ATP2-01 |
 | Tính năng | FL2-72, 73 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra

@@ -6,6 +6,7 @@
 | Mốc có mặt | M3 |
 | Mã BRD | FR-ATP2-101 |
 | Tính năng | FL2-75 |
+| Backend | Chưa có. Thiết kế trước theo BRD, dựng khi backend có |
 | Export | chưa có |
 
 ## Đi vào và đi ra
@@ -15,8 +16,8 @@
 ## Bố cục
 Từ trên xuống:
 - Chọn một chuyến đã qua hoặc đã có lịch. Ô tên bài, ô giới thiệu ngắn 300 chữ.
-- Khối "Mọi người sẽ thấy": điểm đến, số ngày, địa điểm, giờ, chi phí ước tính, tên hiển thị của bạn.
-- Khối "Không đăng": ghi chú, nơi ở bạn tự nhập, điểm xuất phát, yêu cầu đặc biệt, thành viên, chi tiêu.
+- Khối "Mọi người sẽ thấy": điểm đến, số ngày, địa điểm, giờ, chi phí ước tính, tên bạn nhập khi đăng.
+- Khối "Không đăng": email, ngân sách, thành viên, chi tiêu.
 - Nút chính "Đăng".
 
 ## Component
@@ -36,7 +37,7 @@ Từ trên xuống:
 | Bản xem trước | Chuyến đã chọn | Không có |
 
 ## Tiêu chí hiển thị
-- Người dùng đăng chuyến có ghi chú riêng → ghi chú không xuất hiện trong bài.
+- Người dùng đăng chuyến có ghi chi tiêu → chi tiêu không xuất hiện trong bài.
 
 ## Ghi chú
-- Danh sách "Không đăng" là đề xuất, lấy theo phần bị bỏ khi ẩn danh của FR-ATP2-80. Cần chủ dự án xác nhận.
+- Danh sách "Không đăng" là đề xuất, Cần chủ dự án xác nhận.

@@ -6,32 +6,34 @@
 | Mốc có mặt | M1 |
 | Mã BRD | FR-ATP2-27, 73, 93 |
 | Tính năng | FL2-16, 44, 65 |
+| Backend | Chưa chạy. Contract có mã `COMMON_RATE_LIMITED`, nhưng số lượt chưa chốt (OQ-16) và mã nguồn chưa giới hạn lượt tạo |
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: Bấm tạo khi đã dùng đủ 10 lần trong ngày, ở mọi nơi tạo lịch.
+- Vào: Bấm tạo lịch trình mà bị giới hạn tần suất.
 - Ra: Đóng: màn trước, dữ liệu còn nguyên.
 
 ## Bố cục
 Từ trên xuống:
-- Hộp thoại "Bạn đã tạo 10 lần hôm nay", câu "Lượt mới có lúc 00:00. Thông tin chuyến đi đã được giữ."
+- Hộp thoại "Bạn thao tác quá nhanh", câu "Vui lòng thử lại sau. Thông tin chuyến đi đã được giữ."
+- Có thời gian chờ thì thay "Vui lòng thử lại sau." bằng "Thử lại sau {mm:ss}."
 - Nút chính "Đã hiểu". Có lịch rồi thì thêm "Sửa lịch bằng tay".
 
 ## Component
-`Dialog`, `GenerationLimit`, `Button`. Định nghĩa ở `MASTER.md` §4.
+`Dialog`, `Button`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Hết lượt | Hộp thoại hiện ngay, không gọi AI | Đã hiểu |
-| Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
-| Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
-| Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
+| Bị giới hạn | Hộp thoại hiện ngay | Đã hiểu |
 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Giờ có lượt mới | Hiện theo giờ Việt Nam | Không có thì ghi "ngày mai" |
+| Thời gian chờ | `Retry-After` | Không có thì không ghi số |
 
 ## Tiêu chí hiển thị
-- Người dùng hết lượt → vẫn xem và sửa tay lịch đã có.
+- Người dùng bị giới hạn → vẫn xem và sửa tay lịch đã có.
+
+## Ghi chú
+- Không hiện "Còn {n} trên 10 lần" ở bất kỳ màn nào vì backend không đếm lượt.
