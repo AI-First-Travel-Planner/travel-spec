@@ -15,12 +15,12 @@
 
 ## Bố cục
 Từ trên xuống:
-- Tiêu đề "Điều khoản đã thay đổi", ngày hiệu lực, danh sách tối đa 5 ý đã đổi.
+- Hình tờ điều khoản có vài dòng tô vàng, nhân vật đứng cạnh. Tiêu đề "Điều khoản đã thay đổi", ngày hiệu lực, danh sách tối đa 5 ý đã đổi.
 - Dòng "Đọc toàn văn" dẫn tới Điều khoản và chính sách.
 - Hai nút: "Đồng ý" (chính), "Đăng xuất" (phụ). Không có nút quay lại.
 
 ## Component
-`Button`, `ListRow`, `StateView`. Định nghĩa ở `MASTER.md` §4.
+`Mascot`, `Button`, `ListRow`, `StateView`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
