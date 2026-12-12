@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.6 · Ngày: 11/12/2026 (thay v1.5)
+> Schema: DEV-PRD-1.1 · Version: v1.7 · Ngày: 12/12/2026 (thay v1.6)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v1.7 — 12/12/2026 — FR-BE-22 thêm AC-BE-22.8: các phương án AI trả quá giống nhau thì gọi AI thêm tối đa một lần (Bình chốt 12/12/2026, TASK-041). `itinerary-api.md` v0.8 §3.11 (CASC-E-019).
 > Change log: v1.6 — 11/12/2026 — FR-BE-23 xếp giờ theo buổi; thứ tự trong buổi do code sắp theo khoảng cách (TASK-040). Thêm AC-BE-23.8 mốc buổi chiều 12:00, tối 17:00 là cận dưới (Bình chốt 11/12/2026, TASK-039) và AC-BE-23.9 sắp thứ tự trong buổi không làm giảm số hoạt động có giờ (TASK-040). Không đổi contract.
 > Change log: v1.5 — 10/12/2026 — AC-BE-29.7 bỏ "chờ CQ-IT-04": chi phí chặng liên tỉnh giữ `unknown`; thêm AC-BE-31.6 cờ `excludesIntercityTransport` ép `isIncomplete = true`, tổng và xếp hạng giữ nguyên (CQ-IT-04 đóng, Bình chốt 09/12/2026; `itinerary-api.md` v0.7, CASC-E-018, TASK-038).
 > Change log: v1.4 — 09/12/2026 — FR-BE-16 thêm `intercityTransport` (CQ-TR-07 đóng, `trip-api.md` v0.2); AC-BE-29.7 chặng liên tỉnh đọc bảng `intercity_leg` theo phương tiện liên tỉnh của chuyến đi; FR-BE-43 nhận `intercityTransport`, thiếu dữ liệu ⇒ `insufficient_data`, không thay phương tiện (OQ-12 đóng, `route-api.md` v0.2, ADR-E05 sửa 09/12/2026 lần 2).
@@ -497,6 +498,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-22.5 — Given ứng viên phương án không qua bộ kiểm và còn lượt sửa Then gọi AI một lần nữa kèm danh sách vi phạm; hết lượt ⇒ giữ làm ứng viên phương án thay thế cho FR-BE-25 (ADR-E03 ⏳ Decision 1.6; số lượt `[chờ xác nhận — OQ-22]`).
   - AC-BE-22.6 — Given danh sách ứng viên gửi AI Then chỉ gồm địa điểm thuộc các điểm đến của chuyến đi, sắp theo FR-BE-26 (R-01, AC-F21.1).
   - AC-BE-22.7 — Given cùng đầu vào lập lịch, cùng dữ liệu, cùng đầu ra AI (mock) When chạy lại Then các phương án trả về giống hệt (thứ tự, giờ, chi phí). `[derived]` — phần sau AI là hàm thuần; điều kiện để eval tất định chạy trong CI
+  - AC-BE-22.8 — Given các phương án AI trả quá giống nhau (có cặp khác nhau dưới 3 địa điểm) và dữ liệu đủ để làm khác Then hệ thống gọi AI thêm tối đa một lần và trả bộ phương án khác nhau hơn; không nhân bản, không tự thay địa điểm (TASK-041).
 - **Business rules áp dụng:** R-01, R-02, R-06 · BRULE-ATP-10 · R-BE-10.
 - **Phụ thuộc:** FR-BE-20, 23, 24, 26 → 32 · FR-AI-01 → 04 · INT-01, INT-02 · ⏳ ADR-E03, E04 · ba phương án sinh song song hay một lần gọi: theo spike ADR-E03.
 - **Priority:** Must · Luồng AI.
