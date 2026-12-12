@@ -11,15 +11,16 @@
 
 ## Đi vào và đi ra
 - Vào: Màn đầu tiên sau đăng nhập; mục 1 của thanh điều hướng.
-- Ra: Ô hỏi AI: Biểu mẫu chuyến đi. Ở dạng người mới, gợi ý bấm nhanh, thẻ lịch trình gợi ý và điểm đến đều mở Biểu mẫu chuyến đi với phần tương ứng đã điền sẵn, đổi được hết. Thẻ chuyến: Lịch trình. "Xem tất cả": Khám phá. Avatar: Tài khoản.
+- Ra: Ô hỏi AI: Biểu mẫu chuyến đi. Ở dạng người mới, kết quả tìm, gợi ý bấm nhanh, thẻ lịch trình gợi ý và nhóm sở thích đều mở Biểu mẫu chuyến đi với phần tương ứng đã điền sẵn, đổi được hết. Thẻ chuyến: Lịch trình. "Xem tất cả": Khám phá. Avatar: Tài khoản.
 
 ## Bố cục
 Từ trên xuống:
 - Đầu màn: lời chào theo buổi, câu hỏi lớn, avatar bên phải. Cuộn thì thu thành thanh nhỏ.
 - **Người mới** (không có chuyến nào): tiêu đề "Bạn muốn đi đâu?", rồi ba mục dưới đây.
-- Người mới, mục 1 Hỏi AI: ô "Lên chuyến đi cùng AI", dòng phụ "Tối đa ba phương án để bạn chọn", hàng gợi ý bấm nhanh trượt ngang ("Cuối tuần ở Đà Lạt", "Đi biển 3 ngày", "Ăn uống ở Hội An").
+- Người mới, mục 1 Ô tìm: ô nhập "Tìm nơi bạn muốn đi" có kính lúp và nhân vật, dưới là hàng gợi ý bấm nhanh trượt ngang ("Cuối tuần ở Đà Lạt", "Đi biển 3 ngày", "Ăn uống ở Hội An").
+- Người mới, đang tìm: chạm ô tìm thì mở trang tìm toàn màn, có nút quay lại, bàn phím, nút xoá chữ. Kết quả lọc ngay khi gõ, chia hai nhóm Điểm đến và Lịch trình gợi ý, phần chữ khớp tô màu chính. Gõ không dấu vẫn tìm được.
 - Người mới, mục 2 Lịch trình gợi ý: thẻ ảnh trượt ngang, mỗi thẻ có số ngày, nơi đi, hai sở thích. Không ghi giá, không nón lá, không nét đứt vì đây là ý tưởng đặt sẵn, không phải kết quả AI.
-- Người mới, mục 3 "Sáu điểm đến, từ Bắc vào Nam": ảnh tròn và tên trên một tuyến nét đứt, hàng trên từ trái sang phải, hàng dưới từ phải sang trái.
+- Người mới, mục 3 "Bạn thích kiểu đi nào?": tám nhóm sở thích, bốn cột hai hàng, mỗi nhóm một biểu tượng và tên: Biển, Thiên nhiên, Ẩm thực, Văn hoá, lịch sử, Chụp ảnh, Mua sắm, Vui chơi, Nghỉ dưỡng.
 - **Đang có bản nháp**: thẻ "Làm tiếp chuyến {điểm đến}" với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình". Có phương án chờ chọn thì thẻ viền nét đứt, có nón lá; không ghi số phương án vì danh sách chuyến không trả về.
 - **Sắp đi**: ô hỏi AI, thẻ ảnh lớn của chuyến gần nhất, ngày đi, "Còn {n} ngày", điểm đầu tiên kèm giờ; có bản nháp thì một dòng nhỏ bên dưới.
 - **Đang đi**: tiêu đề "Ngày {n} ở {điểm đến}", thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó" nối bằng nét liền. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
@@ -28,13 +29,14 @@ Từ trên xuống:
 - Cuối màn: dải "Nơi tham quan ở {điểm đến}" theo điểm đến của chuyến đang hiện, trừ khi đang đi và ở dạng người mới.
 
 ## Component
-`BottomNav`, `DestinationCard`, `ChipGroup`, `Mascot`, `Avatar`, `AskBar`, `TripCard`, `PlaceTile`, `LegRow`, `ActivityRow`, `Button`, `StateView`. Định nghĩa ở `MASTER.md` §4.
+`BottomNav`, `SearchField`, `ChipGroup`, `Mascot`, `Avatar`, `AskBar`, `TripCard`, `PlaceTile`, `LegRow`, `ActivityRow`, `Button`, `StateView`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Đang tải | Khung xương đúng hình thẻ lớn và dải địa điểm | Không có |
-| Rỗng | Dạng người mới, không phải màn trống | Chọn một điểm đến |
+| Rỗng | Dạng người mới, không phải màn trống | Tìm nơi đi hoặc chọn một gợi ý |
+| Tìm không có kết quả | "Chưa có nơi này. Hiện có sáu điểm đến:" và sáu điểm đến để chọn | Chọn một điểm đến |
 | AI đang tạo | Tiêu đề "Đang lên lịch cho bạn", thẻ viền nét đứt có "AI đang xếp lịch" và thanh bốn đoạn theo `stage`, bấm vào thì về Chờ tạo lịch trình | Mở |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
@@ -45,12 +47,16 @@ Từ trên xuống:
 | Chọn dạng | Ngày đi, ngày về so với hôm nay; `hasItinerary`; `planning` | Nhiều chuyến thì lấy chuyến đang đi, rồi chuyến có ngày đi gần nhất |
 | Điểm tiếp theo | Hoạt động đầu tiên hôm nay có giờ bắt đầu sau lúc này | Hết hoạt động trong ngày thì hiện "Hôm nay đã xong" |
 | Lịch trình gợi ý, gợi ý bấm nhanh | Đặt sẵn trong app: điểm đến, số ngày, sở thích (`Interest`) | Không áp dụng |
+| Ô tìm | Lọc trong app trên `GET /destinations` và các lịch trình gợi ý | Không tải được điểm đến thì chỉ tìm trong lịch trình gợi ý |
+| Kiểu đi | Tám giá trị `Interest` của backend | Không áp dụng |
 | Ảnh điểm đến | Có sẵn trong app | Không áp dụng |
 | Dải địa điểm | Địa điểm loại tham quan, theo thứ tự trả về | Không tải được thì ẩn dải, phần trên vẫn dùng được |
 
 ## Tiêu chí hiển thị
-- Người mới mở Trang chủ → thấy Hỏi AI và Lịch trình gợi ý mà không phải cuộn ở cỡ chữ thường.
+- Người mới mở Trang chủ → thấy ô tìm và Lịch trình gợi ý mà không phải cuộn ở cỡ chữ thường.
 - Người mới bấm thẻ "Đà Lạt 3 ngày" → mở biểu mẫu đã chọn Đà Lạt và hai sở thích, chọn ngày đi thì ngày về tự đề xuất đủ 3 ngày.
+- Người mới gõ "da" vào ô tìm → thấy Đà Nẵng và Đà Lạt, bấm Đà Lạt thì mở biểu mẫu đã chọn Đà Lạt.
+- Người mới bấm nhóm "Biển" → mở biểu mẫu đã chọn sở thích Biển, điểm đến còn trống.
 - Người dùng mở app vào ngày 2 của chuyến → thấy ngay điểm tiếp theo và giờ, không phải mở chuyến.
 - Người dùng có một bản nháp và một chuyến sắp đi → thấy chuyến sắp đi ở thẻ lớn, bản nháp là dòng nhỏ bên dưới.
 
@@ -64,8 +70,9 @@ Từ trên xuống:
 | SCR-APP-51e | Đang đi |
 | SCR-APP-51f | Đang đi, hết lịch hôm nay |
 | SCR-APP-51g | Đang tải |
+| SCR-APP-51h | Người mới, đang tìm nơi đi |
 
 ## Ghi chú
 - Chưa có mục Tin tức (BRD và backend chưa có), Nơi nổi bật (chưa có ảnh, điểm đánh giá), Cộng đồng và thời tiết (M3).
-- Sáu nơi là danh mục `GET /destinations`; thứ tự và vị trí trên tuyến đường đặt sẵn trong app. Tuyến đường là hình trang trí, không phải bản đồ. Thêm điểm đến mới thì kéo dài tuyến.
+- Ô tìm chỉ tìm nơi đi và gợi ý có sẵn, không hỏi đáp tự do với AI: backend chưa có phần đó (M3).
 - Không dùng GPS để tính điểm tiếp theo. Lời chào không có tên vì tài khoản chỉ có email.
