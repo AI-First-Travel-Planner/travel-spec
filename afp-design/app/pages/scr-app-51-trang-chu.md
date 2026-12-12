@@ -17,21 +17,22 @@
 Từ trên xuống:
 - Đầu màn: lời chào theo buổi, câu hỏi lớn, avatar bên phải. Cuộn thì thu thành thanh nhỏ.
 - **Người mới** (không có chuyến nào): ảnh lớn một điểm đến, một câu giải thích, nút "Tạo chuyến đầu tiên".
-- **Đang có bản nháp**: thẻ "Làm tiếp chuyến {điểm đến}" với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình".
-- **Sắp đi**: ô hỏi AI, thẻ ảnh lớn của chuyến gần nhất, ngày đi, "Còn {n} ngày".
-- **Đang đi**: tiêu đề "Ngày {n} ở {điểm đến}", thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó".
+- **Đang có bản nháp**: thẻ "Làm tiếp chuyến {điểm đến}" với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình". Có phương án chờ chọn thì thẻ viền nét đứt, có nón lá; không ghi số phương án vì danh sách chuyến không trả về.
+- **Sắp đi**: ô hỏi AI, thẻ ảnh lớn của chuyến gần nhất, ngày đi, "Còn {n} ngày", điểm đầu tiên kèm giờ; có bản nháp thì một dòng nhỏ bên dưới.
+- **Đang đi**: tiêu đề "Ngày {n} ở {điểm đến}", thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó" nối bằng nét liền. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
+- **Đang đi, hết lịch hôm nay**: tiêu đề "Hôm nay đã xong", thẻ điểm đầu tiên của ngày mai, nút "Xem lịch ngày mai". Ngày cuối thì không có thẻ này.
 - **Chỉ có chuyến đã qua**: như người mới, nút là "Tạo chuyến mới".
-- Cuối màn: dải "Nơi tham quan ở {điểm đến}", trừ khi đang đi.
+- Cuối màn: dải "Nơi tham quan ở {điểm đến}" theo điểm đến của chuyến đang hiện, trừ khi đang đi.
 
 ## Component
-`BottomNav`, `Avatar`, `AskBar`, `TripCard`, `PlaceTile`, `LegRow`, `ActivityRow`, `Button`, `StateView`. Định nghĩa ở `MASTER.md` §4.
+`BottomNav`, `Mascot`, `Avatar`, `AskBar`, `TripCard`, `PlaceTile`, `LegRow`, `ActivityRow`, `Button`, `StateView`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Đang tải | Khung xương đúng hình thẻ lớn và dải địa điểm | Không có |
 | Rỗng | Dạng người mới, không phải màn trống | Tạo chuyến đầu tiên |
-| AI đang tạo | Thẻ có thanh tiến độ và "AI đang xếp lịch", bấm vào thì về Chờ tạo lịch trình | Mở |
+| AI đang tạo | Tiêu đề "Đang lên lịch cho bạn", thẻ viền nét đứt có "AI đang xếp lịch" và thanh bốn đoạn theo `stage`, bấm vào thì về Chờ tạo lịch trình | Mở |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
