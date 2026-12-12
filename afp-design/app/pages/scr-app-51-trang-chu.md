@@ -20,7 +20,8 @@ Từ trên xuống:
 - **Tiêu đề** chỉ có hai câu: "Bạn muốn đi đâu?" cố định cho mọi dạng; riêng lúc đang đi (kể cả khi đã hết lịch hôm nay) là "Ngày {n} ở {điểm đến}". Trạng thái chuyến do thẻ chuyến nói, tiêu đề không lặp lại. Câu cố định để trong tệp chuỗi của app.
 - **Người mới** (không có chuyến nào): chỗ thẻ ảnh lớn là banner, không có mục "Chuyến của bạn".
 - Mục 1 Trợ lý AI: thanh xanh một hàng, cao 64, bo tròn hai đầu, nền chuyển từ blue-600 sang blue-700. Bên trái là nhân vật trong khung tròn trắng 46; giữa là "Hỏi trợ lý AI" và dòng phụ "Lên lịch, tư vấn địa điểm"; bên phải là mũi tên trong khung tròn mờ. Người mới thì cả thanh là một nút, mở Trò chuyện với AI. Nhân vật chỉ chào một lần khi mở màn.
-- Mục 2 Banner, chỉ ở dạng người mới: ba tấm tự chạy, 5 giây một tấm, hết tấm cuối thì về tấm đầu. Có chấm vị trí và nút dừng. Ba tấm, mỗi tấm mở biểu mẫu đã điền sẵn: "Cuối tuần đi biển?" (Vũng Tàu, 2 ngày), "Ăn gì ở Hội An?" (Hội An, Ẩm thực), "Hai ngày ở Hà Nội" (Hà Nội, 2 ngày, Văn hoá, lịch sử). Người dùng vuốt hoặc bấm dừng thì thôi tự chạy. Banner ra khỏi màn thì tạm nghỉ. Điện thoại tắt hiệu ứng thì không tự chạy, vẫn vuốt được.
+- Mục 2 Banner, chỉ ở dạng người mới: ba tấm đặt sẵn, thêm một tấm chiến dịch đứng đầu khi đang có chiến dịch; tự chạy, 5 giây một tấm, hết tấm cuối thì về tấm đầu. Có chấm vị trí và nút dừng. Ba tấm đặt sẵn, mỗi tấm mở biểu mẫu đã điền sẵn: "Cuối tuần đi biển?" (Vũng Tàu, 2 ngày), "Ăn gì ở Hội An?" (Hội An, Ẩm thực), "Hai ngày ở Hà Nội" (Hà Nội, 2 ngày, Văn hoá, lịch sử). Người dùng vuốt hoặc bấm dừng thì thôi tự chạy. Banner ra khỏi màn thì tạm nghỉ. Điện thoại tắt hiệu ứng thì không tự chạy, vẫn vuốt được.
+- **Banner chiến dịch** khi đã có chuyến mà chưa đi (51, 51c, 51d, 51j): nằm ngay dưới thẻ chuyến, trên "Bạn thích kiểu đi nào?", cao 96, đứng yên, một tấm, góc phải có nút đóng 48. Không có chiến dịch thì không có chỗ này, không để khoảng trống. Đã đóng thì không hiện lại trong chiến dịch đó. Đang đi (51e, 51f) thì không hiện.
 - Mục 3 "Bạn thích kiểu đi nào?": tám nhóm sở thích, bốn cột hai hàng, mỗi nhóm một biểu tượng và tên: Biển, Thiên nhiên, Ẩm thực, Văn hoá, lịch sử, Chụp ảnh, Mua sắm, Vui chơi, Nghỉ dưỡng.
 - Mục 4 Lịch trình gợi ý: thẻ ảnh trượt ngang, mỗi thẻ có số ngày, nơi đi, hai sở thích. Không ghi giá, không nón lá, không nét đứt vì đây là ý tưởng đặt sẵn, không phải kết quả AI.
 - **Đã có lịch sắp tới hoặc đang đi**: bên phải thanh Trợ lý AI, mũi tên sang phải thay bằng nút tròn 48 có mũi tên xuống, nền trắng mờ; khi mở thì nền trắng, mũi tên xanh quay lên. Không có chữ trên nút, trình đọc màn hình đọc "Lịch sắp tới". Phần còn lại của thanh vẫn mở Trò chuyện với AI. Chưa có lịch nào (người mới, chưa chọn phương án, AI đang xếp) thì giữ mũi tên như SCR-APP-51b.
@@ -50,7 +51,8 @@ Từ trên xuống:
 | Chọn dạng | Ngày đi, ngày về so với hôm nay; `hasItinerary`; `planning` | Nhiều chuyến thì lấy chuyến đang đi, rồi chuyến có ngày đi gần nhất |
 | Điểm tiếp theo | Hoạt động đầu tiên hôm nay có giờ bắt đầu sau lúc này | Hết hoạt động trong ngày thì hiện thẻ điểm đầu tiên của ngày mai |
 | Lịch trình gợi ý | Đặt sẵn trong app: điểm đến, số ngày, sở thích (`Interest`) | Không áp dụng |
-| Banner | Ba tấm đặt sẵn trong app, ảnh điểm đến có sẵn, không quảng cáo | Không áp dụng |
+| Banner đặt sẵn | Ba tấm trong app, ảnh điểm đến có sẵn | Không áp dụng |
+| Banner chiến dịch | Từ máy chủ: ảnh, tiêu đề, dòng phụ, nơi mở tới, ngày bắt đầu, ngày kết thúc. Backend chưa có (DQ-33) | Không tải được hoặc ngoài ngày chiến dịch thì ẩn |
 | Chuyến của bạn | Danh sách chuyến (`TripSummary`) đã dùng để chọn dạng Trang chủ | Không tải được thì ẩn mục này, phần còn lại vẫn dùng được |
 | Lịch sắp tới | Các hoạt động của ngày gần nhất chưa xong trong lịch trình đã chọn của chuyến đang đi hoặc sắp đi gần nhất | Hoạt động chưa có giờ thì ghi "chưa xác định"; không tải được lịch trình thì thanh trở về mũi tên như người mới |
 | Kiểu đi | Tám giá trị `Interest` của backend | Không áp dụng |
@@ -60,6 +62,8 @@ Từ trên xuống:
 - Người mới mở Trang chủ → thấy Trợ lý AI, banner và "Bạn thích kiểu đi nào?" mà không phải cuộn ở cỡ chữ thường.
 - Người mới để yên 5 giây → banner chuyển sang tấm kế.
 - Người mới bấm nút dừng trên banner → banner đứng yên, nút đổi thành chạy.
+- Người sắp đi mở Trang chủ khi đang có chiến dịch → thấy banner chiến dịch dưới thẻ chuyến; bấm nút đóng thì banner mất, mở lại app cũng không hiện lại.
+- Người đang đi mở Trang chủ khi đang có chiến dịch → không thấy banner chiến dịch.
 - Người mới bấm thẻ "Đà Lạt 3 ngày" → mở biểu mẫu đã chọn Đà Lạt và hai sở thích, chọn ngày đi thì ngày về tự đề xuất đủ 3 ngày.
 - Người mới bấm bất kỳ chỗ nào trên thanh Trợ lý AI → mở Trò chuyện với AI, con trỏ ở sẵn trong ô nhập.
 - Người mới bấm nhóm "Biển" → mở biểu mẫu đã chọn sở thích Biển, điểm đến còn trống.
@@ -85,6 +89,7 @@ Từ trên xuống:
 | SCR-APP-51k | Đang đi, mở lịch hôm nay |
 
 ## Ghi chú
+- Banner chiến dịch chỉ quảng bá chính app này. Nhận quảng cáo cho bên khác phải xét lại khai báo trên Google Play và quy định ghi nhãn quảng cáo. M1 không thu analytics nên app không đếm lượt xem, lượt bấm.
 - Chưa có mục Tin tức (BRD và backend chưa có), Nơi nổi bật (chưa có ảnh, điểm đánh giá), Cộng đồng và thời tiết (M3).
 - Màn Thông báo mở từ nút chuông chưa có trong danh sách màn và backend. Chưa chốt thì chuông không có chấm báo mới (DQ-31).
 - Trang chủ không có ô tìm. Tìm địa điểm ở Khám phá.

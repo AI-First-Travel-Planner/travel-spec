@@ -326,6 +326,7 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | DQ-29 | Ghi công sáu ảnh điểm đến: năm ảnh CC BY hoặc CC BY-SA, một ảnh phạm vi công cộng, đều từ Wikimedia Commons | 12, 43, 51, 52 | Ghi tác giả và giấy phép ở Thông tin ứng dụng |
 | DQ-31 | Nút chuông ở Trang chủ mở màn nào và có từ giai đoạn nào | 51 | Thêm màn Thông báo, gồm lịch trình tạo xong và nhắc trước giờ đi; cần phiếu CR và backend |
 | DQ-32 | Trợ lý AI tư vấn lên lịch và hỏi đáp địa điểm: BRD mới có chatbot sửa lịch trình | 51, 15 | Thêm vào phạm vi bằng phiếu CR; backend làm phần trò chuyện. Trong lúc chờ, mở Biểu mẫu chuyến đi |
+| DQ-33 | Banner chiến dịch marketing ở Trang chủ: nội dung từ máy chủ, cần màn quản trị để đăng và đặt ngày; chưa có trong BRD và backend | 51 | Vẽ bằng tấm mẫu; cần phiếu CR và backend. Chưa có thì chỉ dùng ba tấm đặt sẵn cho người mới |
 
 ## 12. Chỗ BRD và backend khác nhau
 
