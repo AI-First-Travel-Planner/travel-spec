@@ -17,7 +17,8 @@
 Từ trên xuống:
 - Thanh trên: nút quay lại, tên màn "Điều khoản và chính sách".
 - Một trang cuộn: "Điều khoản sử dụng" kèm phiên bản, rồi "Chính sách quyền riêng tư".
-- Cuối trang: nhân vật, một ô đánh dấu, không đánh dấu sẵn, cùng câu chữ với màn Đăng ký, rồi nút chính "Đồng ý và tiếp tục".
+- Cuối trang: nhân vật, một ô đánh dấu, không đánh dấu sẵn, cùng câu chữ với màn Đăng ký.
+- Ghim ở đáy màn: nút chính "Đồng ý và tiếp tục", luôn thấy mà không cần cuộn.
 
 ## Component
 `AppBar`, `Mascot`, `Checkbox`, `Button`. Định nghĩa ở `MASTER.md` §4.
@@ -26,7 +27,7 @@ Từ trên xuống:
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Đang tải | Nút quay vòng, gửi một lần | Không có |
-| Chưa đánh dấu | Chữ đỏ dưới ô: "Bạn cần xác nhận đủ 18 tuổi và đồng ý điều khoản để tạo tài khoản." | Đánh dấu |
+| Bấm nút khi chưa đánh dấu | Tự cuộn tới ô đồng ý, chữ đỏ dưới ô: "Bạn cần xác nhận đủ 18 tuổi và đồng ý điều khoản để tạo tài khoản." | Đánh dấu |
 | Điều khoản vừa đổi | Tải lại văn bản mới, về đầu trang, ô đánh dấu trở về trống. "Điều khoản đã được cập nhật, vui lòng xem lại." | Đọc lại, đánh dấu |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
