@@ -4,7 +4,7 @@
 **Dependencies**: TASK-040 (blocks) — cùng sửa `PlanPipeline.java`, đã merge 11/12/2026 (travel-backend#69)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-041` (12/12/2026): đụng TASK-023, 024, 036, 037, 039, 040 ở `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `PlannerModel.java`, `GeminiPlannerModel.java`, `GeminiPlannerModelTest.java`, `prompts/README.md`, `evals/README.md`; các task này đều đã merge
 
-> Viết 12/12/2026. Bình chốt Q1–Q4 ngày 12/12/2026 (§11). A3 còn ⏳.
+> Viết 12/12/2026. Bình chốt Q1–Q4 và giới hạn 20 giây (A3) ngày 12/12/2026 (§11).
 
 ## 1. Mục đích & Phạm vi
 Người dùng nhận 3 phương án để chọn, nhưng nhiều phương án có cùng bộ địa điểm, chỉ đổi ngày hoặc thứ tự. Prompt đã cấm việc này (quy tắc 13) mà đầu ra vẫn lặp. Phiếu này để code tự đo độ giống nhau; quá giống thì gọi AI thêm đúng một lần, rồi code chọn bộ phương án khác nhau hơn.
@@ -50,10 +50,11 @@ Cả 20 chuyến mẫu đều đủ địa điểm theo điều kiện của quy
 
 ## 3. Yêu cầu chức năng
 - **FR-T041-1 — Đo độ giống nhau.** `planner/domain/OptionDiversity` (hàm thuần, không I/O): nhận bộ địa điểm của từng phương án, trả số cặp quá giống. Bộ địa điểm là tập ID hợp lệ sau khi lọc (bỏ ID lạ, sai điểm đến, không phải ATTRACTION, trùng hoạt động giữ lại), không tính ngày, buổi, thứ tự. Cặp quá giống khi **số địa điểm chỉ nằm ở một trong hai phương án < 3** (Q1). Đo ngay sau khi AI trả và lọc ID, trước khi xếp giờ (Q2).
-- **FR-T041-2 — Điều kiện gọi thêm.** Gọi AI thêm một lần khi đủ cả ba:
+- **FR-T041-2 — Điều kiện gọi thêm.** Gọi AI thêm một lần khi đủ cả bốn:
   1. lần gọi 1 thành công và có ≥ 1 cặp quá giống, hoặc ít hơn 3 phương án khác nhau;
   2. mới dùng 1 lần gọi (lần 1 lỗi rồi thử lại thì không gọi thêm);
-  3. đủ địa điểm để làm khác: **với từng điểm đến**, số ATTRACTION có `visitDuration` đã biết, không nằm trong `retained`, ≥ 2 × (số ngày có khung giờ của điểm đến đó) + 2.
+  3. đủ địa điểm để làm khác: **với từng điểm đến**, số ATTRACTION có `visitDuration` đã biết, không nằm trong `retained`, ≥ 2 × (số ngày có khung giờ của điểm đến đó) + 2;
+  4. lần gọi 1 xong trong **20 giây** (đo riêng lời gọi AI, đúng 20 giây vẫn tính là kịp); chậm hơn ⇒ dùng kết quả lần 1. Hằng số đặt cạnh `MAX_ATTEMPTS`; thời gian lấy từ nguồn thay được trong test.
 - **FR-T041-3 — Nội dung lần gọi 2.** Gửi lại cùng yêu cầu, kèm bộ địa điểm của từng phương án lần 1 để AI tránh lặp (Q3). Không chờ `ai-retry-delay-ms` vì lần 1 không lỗi. Gọi `beforeModelCall` như mọi lần gọi khác, nên job đã bị dừng thì không gọi.
 - **FR-T041-4 — Chọn kết quả.** Xếp thử cả hai đầu ra bằng `LegTimes.UNKNOWN` (không gọi tuyến) và qua bộ kiểm. Dùng trọn lần 2 khi số phương án hợp lệ khác nhau **không ít hơn** lần 1, và một trong hai: số cặp quá giống **ít hơn**, hoặc lần 1 có dưới 3 phương án hợp lệ khác nhau và lần 2 có **nhiều hơn**; ngược lại giữ trọn lần 1. Chỉ đầu ra được chọn mới xếp giờ thật với tuyến.
 - **FR-T041-5 — Lần 2 hỏng.** Lần 2 lỗi, quá giờ hoặc sai schema ⇒ dùng lần 1, job vẫn `succeeded`.
@@ -72,7 +73,7 @@ n/a — `generation_run` đã cho nhiều dòng mỗi job (`UNIQUE (job_id, atte
 
 ## 6. Quy tắc nghiệp vụ & Biên
 - AI chọn địa điểm; code đo, quyết gọi thêm và chọn bộ kết quả (rule 07).
-- Thời gian: hai lần gọi tối đa 25 + 25 = 50 giây, còn khoảng 5 giây cho phần sau trong job 55 giây. Thực đo mỗi lần khoảng 2–10 giây. Xem A3.
+- Thời gian: lần 1 tối đa 20 giây thì mới có lần 2 (tối đa 25 giây), tức hai lần gọi ≤ 45 giây, còn khoảng 10 giây cho phần còn lại trong job 55 giây. EVAL-01 ngày 12/12: p95 cả job 8,8 giây.
 - Lần 1 chỉ có 1 phương án ⇒ không có cặp nào, vẫn gọi thêm theo điều kiện 1 nếu đủ địa điểm.
 - Tạo lại (`retained`): hoạt động giữ lại có ở mọi phương án nên không tính vào bộ địa điểm.
 - Hai lần bằng nhau ⇒ giữ lần 1, để kết quả tất định với cùng đầu ra AI (AC-BE-22.7).
@@ -92,6 +93,7 @@ Không thêm mã lỗi. Lần 1 lỗi ⇒ theo AC-AI-03.1 như hiện nay. Lần
 - **AC-T041-1** — WHEN lần gọi 1 có ít nhất một cặp quá giống và mọi điểm đến đủ địa điểm, THE SYSTEM SHALL gọi AI đúng một lần nữa.
 - **AC-T041-2** — WHEN không có cặp quá giống và có đủ 3 phương án khác nhau, THE SYSTEM SHALL không gọi thêm.
 - **AC-T041-3** — WHEN một điểm đến không đủ địa điểm theo FR-T041-2, THE SYSTEM SHALL không gọi thêm.
+- **AC-T041-3b** — WHEN lần gọi 1 thành công nhưng lâu hơn 20 giây, THE SYSTEM SHALL không gọi thêm và trả các phương án của lần 1.
 - **AC-T041-4** — WHEN lần 2 có ít cặp quá giống hơn và không ít phương án hợp lệ hơn, THE SYSTEM SHALL trả các phương án của lần 2; ngược lại trả của lần 1.
 - **AC-T041-4b** — WHEN lần 1 có dưới 3 phương án hợp lệ khác nhau và lần 2 có nhiều hơn, THE SYSTEM SHALL trả các phương án của lần 2.
 - **AC-T041-5** — WHEN lần 2 lỗi, quá giờ hoặc sai schema, THE SYSTEM SHALL trả các phương án của lần 1 và job `succeeded`.
@@ -107,6 +109,8 @@ Không thêm mã lỗi. Lần 1 lỗi ⇒ theo AC-AI-03.1 như hiện nay. Lần
 | TC-4 | Unit | Hai điểm đến, một điểm đến có 2 × D + 1 địa điểm | Không đủ điều kiện gọi thêm |
 | TC-5 | Pipeline `PlanPipelineDiversityTest` | Lần 1 ba phương án cùng bộ; lần 2 khác nhau | 2 lần gọi; trả phương án lần 2 |
 | TC-6 | Pipeline | Lần 1 đã đủ khác | 1 lần gọi |
+| TC-6b | Pipeline | Lần 1 ba phương án cùng bộ, mất 20,001 giây (đồng hồ giả) | 1 lần gọi; trả phương án lần 1 |
+| TC-6c | Pipeline | Như trên, mất đúng 20 giây | 2 lần gọi |
 | TC-7 | Pipeline | Lần 2 ném lỗi; và lần 2 sai schema | Trả phương án lần 1; `generation_run` dòng 2 `failed`; ID bị loại, vi phạm nằm ở dòng 1 |
 | TC-8 | Pipeline | Lần 2 khác hơn nhưng ít phương án hợp lệ hơn | Trả phương án lần 1 |
 | TC-8b | Pipeline | Lần 1 chỉ có 1 phương án; lần 2 có 3 phương án, 1 cặp quá giống | Trả 3 phương án lần 2 |
@@ -136,7 +140,7 @@ Sau khi deploy: chạy lại EVAL-01, so bảng §1. TEST_PLAN: Unit "Pipeline" 
   - **Đề xuất (b)**: đổi một thứ mỗi lần để số đo có nghĩa; rút gọn sau nếu EVAL cho thấy quy tắc 13 không giúp gì.
 - **A1** — Đây là lần gọi thứ hai trong giới hạn `MAX_ATTEMPTS = 2` sẵn có. AC-BE-22.5 (gọi sửa khi vi phạm) cũng định dùng lượt này và chưa làm; khi làm phải định thứ tự ưu tiên.
 - **A2** — `MockPlannerModel` sinh các phương án lệch nhau một vị trí, nên có thể bị coi là quá giống và kích hoạt lần gọi 2. Test có sẵn đếm số lần gọi hoặc số dòng `generation_run` có thể đỏ. Theo hard rule #3: liệt kê test đỏ và dừng hỏi Bình, không tự sửa expected. Test phiên bản prompt (`v6`) cũng cần Bình cho phép đổi sang `v7`.
-- **A3** — Trường hợp xấu nhất hai lần gọi đều gần 25 giây thì chỉ còn khoảng 5 giây cho tuyến và lưu. Nếu quá 55 giây, job `PLANNER_TIMEOUT` dù lần 1 đã có kết quả. ⏳ Hai đường: (a) chỉ gọi thêm khi lần 1 xong trong 20 giây; (b) luôn gọi thêm, chấp nhận rủi ro. Đề xuất (a), chốt trước khi code; p95 cả job đo được 8,8 giây nên hiếm khi chạm.
+- **A3 — Đã chốt 12/12/2026 (Bình): chỉ gọi thêm khi lần gọi 1 xong trong 20 giây.** Lý do: nếu hai lần gọi đều gần 25 giây thì chỉ còn khoảng 5 giây cho tuyến và lưu; quá 55 giây thì job `PLANNER_TIMEOUT` dù lần 1 đã có kết quả.
 
 ## 12. Files to Create/Modify
 - src/main/java/com/aitravelplanner/planner/domain/OptionDiversity.java — tạo mới
