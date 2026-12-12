@@ -208,9 +208,9 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `Tabs` | Điều hướng | M1 | M3 thêm tab Chi tiêu. | 09, 20, 21, 22, 23 |
 | `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 21, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
 | `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
-| `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
+| `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
 | `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 12, 18, 20, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
-| `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
+| `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
 | `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
@@ -221,7 +221,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `PlaceRow` | Chuyến đi | M1 | Icon theo loại địa điểm. Thiếu giá thì ghi "chưa xác định". | 52, 14, 20, 26, 31, 32, 33 |
 | `PlaceDetail` | Chuyến đi | M1 | Luôn ghi nguồn và ngày cập nhật. 0 đ chỉ khi nguồn xác nhận miễn phí. Ảnh, mô tả, địa chỉ chờ backend. | 24 |
 | `CostSummary` | Chuyến đi | M1 | Sáu nhóm: di chuyển, nơi ở, ăn uống, vé tham quan, gửi xe, dự phòng. Nhóm thiếu giá ghi "chưa đủ" hoặc "chưa xác định" và có trong khối "Chưa gồm". | 19, 22, 23 |
-| `MapView` | Chuyến đi | M1 | Ghim đánh số, màu theo ngày, từ ngày 8 màu lặp lại. Chặng không có tuyến thì không vẽ đường. | 14, 21, 33 |
+| `MapView` | Chuyến đi | M1 | Ghim đánh số, màu theo ngày, từ ngày 8 màu lặp lại. Chặng không có tuyến thì không vẽ đường. | 52, 14, 21, 33 |
 | `WeatherDay` | Chuyến đi | M3 | App chỉ gợi ý, không tự đổi lịch. Chờ backend. | 20, 31 |
 | `ExpenseRow` | Chuyến đi | M3 | Vượt ngân sách thì thanh đổi màu kèm dòng cảnh báo. | 23, 35 |
 | `Members` | Chuyến đi | M3 | Thành viên là tài khoản đã tham gia chuyến. | 11, 20, 34, 49, 50 |
