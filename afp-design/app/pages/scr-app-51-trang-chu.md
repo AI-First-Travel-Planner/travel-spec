@@ -17,7 +17,8 @@
 Từ trên xuống:
 - Đầu màn: avatar bên trái, cạnh đó là lời chào theo buổi và tên người dùng (đang đi thì dòng trên là ngày hôm nay), nút chuông Thông báo bên phải, câu hỏi lớn ở dòng dưới. Cuộn thì thu thành thanh nhỏ: avatar, tiêu đề, chuông.
 - **Bố cục chuẩn** là khung SCR-APP-51b, mọi dạng đều theo: đầu màn, thanh Trợ lý AI, một thẻ ảnh lớn, "Bạn thích kiểu đi nào?", "Lịch trình gợi ý". Người mới thì thẻ ảnh lớn là banner; đã có chuyến thì là thẻ chuyến, ảnh cao bằng banner.
-- **Người mới** (không có chuyến nào): tiêu đề "Bạn muốn đi đâu?".
+- **Tiêu đề** chỉ có hai câu: "Bạn muốn đi đâu?" cố định cho mọi dạng; riêng lúc đang đi (kể cả khi đã hết lịch hôm nay) là "Ngày {n} ở {điểm đến}". Trạng thái chuyến do thẻ chuyến nói, tiêu đề không lặp lại. Câu cố định để trong tệp chuỗi của app.
+- **Người mới** (không có chuyến nào): chỗ thẻ ảnh lớn là banner, không có mục "Chuyến của bạn".
 - Mục 1 Trợ lý AI: thanh xanh một hàng, cao 64, bo tròn hai đầu, nền chuyển từ blue-600 sang blue-700. Bên trái là nhân vật trong khung tròn trắng 46; giữa là "Hỏi trợ lý AI" và dòng phụ "Lên lịch, tư vấn địa điểm"; bên phải là mũi tên trong khung tròn mờ. Người mới thì cả thanh là một nút, mở Trò chuyện với AI. Nhân vật chỉ chào một lần khi mở màn.
 - Mục 2 Banner, chỉ ở dạng người mới: ba tấm tự chạy, 5 giây một tấm, hết tấm cuối thì về tấm đầu. Có chấm vị trí và nút dừng. Ba tấm, mỗi tấm mở biểu mẫu đã điền sẵn: "Cuối tuần đi biển?" (Vũng Tàu, 2 ngày), "Ăn gì ở Hội An?" (Hội An, Ẩm thực), "Hai ngày ở Hà Nội" (Hà Nội, 2 ngày, Văn hoá, lịch sử). Người dùng vuốt hoặc bấm dừng thì thôi tự chạy. Banner ra khỏi màn thì tạm nghỉ. Điện thoại tắt hiệu ứng thì không tự chạy, vẫn vuốt được.
 - Mục 3 "Bạn thích kiểu đi nào?": tám nhóm sở thích, bốn cột hai hàng, mỗi nhóm một biểu tượng và tên: Biển, Thiên nhiên, Ẩm thực, Văn hoá, lịch sử, Chụp ảnh, Mua sắm, Vui chơi, Nghỉ dưỡng.
@@ -25,11 +26,11 @@ Từ trên xuống:
 - **Đã có lịch sắp tới hoặc đang đi**: bên phải thanh Trợ lý AI, mũi tên sang phải thay bằng nút tròn 48 có mũi tên xuống, nền trắng mờ; khi mở thì nền trắng, mũi tên xanh quay lên. Không có chữ trên nút, trình đọc màn hình đọc "Lịch sắp tới". Phần còn lại của thanh vẫn mở Trò chuyện với AI. Chưa có lịch nào (người mới, chưa chọn phương án, AI đang xếp) thì giữ mũi tên như SCR-APP-51b.
 - **Đã có chuyến** (mọi dạng dưới đây): dưới thanh Trợ lý AI là tiêu đề "Chuyến của bạn", bên phải là "Xem tất cả"; dưới đó là thẻ chuyến.
 - Bấm mũi tên xuống thì sổ xuống bảng lịch sắp tới, nằm đè lên phần dưới: tên ngày ("Vũng Tàu, ngày 1", "Hôm nay, ngày 2 ở Vũng Tàu", "Ngày mai, ngày 3 ở Vũng Tàu"), ngày tháng, tối đa ba điểm (giờ, biểu tượng loại, tên) nối bằng nét liền, cuối bảng là nút "Theo dõi lịch trình". Đang đi thì bắt đầu từ điểm kế tiếp, có chữ "Tiếp theo". Bấm lần nữa, chạm ra ngoài hoặc nút Back thì đóng.
-- **Đang có bản nháp**: tiêu đề "Làm tiếp chuyến nhé", thẻ chuyến với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình". Có phương án chờ chọn thì thẻ viền nét đứt, có nón lá; không ghi số phương án vì danh sách chuyến không trả về.
+- **Đang có bản nháp**: thẻ chuyến với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình". Có phương án chờ chọn thì thẻ viền nét đứt, có nón lá; không ghi số phương án vì danh sách chuyến không trả về.
 - **Sắp đi**: thẻ ảnh lớn của chuyến gần nhất, ngày đi, "Còn {n} ngày", điểm đầu tiên kèm giờ. Không hiện bản nháp, xem bản nháp ở Hành trình qua "Xem tất cả".
-- **Đang đi**: tiêu đề "Ngày {n} ở {điểm đến}", thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó" nối bằng nét liền. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
-- **Đang đi, hết lịch hôm nay**: tiêu đề "Hôm nay đã xong", thẻ điểm đầu tiên của ngày mai, nút "Xem lịch ngày mai". Ngày cuối thì không có thẻ này.
-- **Chỉ có chuyến đã qua**: như người mới, tiêu đề là "Đi đâu tiếp?".
+- **Đang đi**: thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó" nối bằng nét liền. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
+- **Đang đi, hết lịch hôm nay**: thẻ điểm đầu tiên của ngày mai, nút "Xem lịch ngày mai". Ngày cuối thì không có thẻ này.
+- **Chỉ có chuyến đã qua**: như người mới.
 
 ## Component
 `BottomNav`, `Mascot`, `Avatar`, `TripCard`, `LegRow`, `ActivityRow`, `Button`, `StateView`. Định nghĩa ở `MASTER.md` §4.
@@ -39,7 +40,7 @@ Từ trên xuống:
 |---|---|---|
 | Đang tải | Khung xương theo bố cục chuẩn: thanh Trợ lý AI, thẻ ảnh lớn, tám ô sở thích | Không có |
 | Rỗng | Dạng người mới, không phải màn trống | Hỏi trợ lý AI hoặc chọn một gợi ý |
-| AI đang tạo | Tiêu đề "Đang lên lịch cho bạn", thẻ viền nét đứt có "AI đang xếp lịch" và thanh bốn đoạn theo `stage`, bấm vào thì về Chờ tạo lịch trình | Mở |
+| AI đang tạo | Thẻ viền nét đứt có "AI đang xếp lịch" và thanh bốn đoạn theo `stage`, bấm vào thì về Chờ tạo lịch trình | Mở |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
@@ -47,7 +48,7 @@ Từ trên xuống:
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Chọn dạng | Ngày đi, ngày về so với hôm nay; `hasItinerary`; `planning` | Nhiều chuyến thì lấy chuyến đang đi, rồi chuyến có ngày đi gần nhất |
-| Điểm tiếp theo | Hoạt động đầu tiên hôm nay có giờ bắt đầu sau lúc này | Hết hoạt động trong ngày thì hiện "Hôm nay đã xong" |
+| Điểm tiếp theo | Hoạt động đầu tiên hôm nay có giờ bắt đầu sau lúc này | Hết hoạt động trong ngày thì hiện thẻ điểm đầu tiên của ngày mai |
 | Lịch trình gợi ý | Đặt sẵn trong app: điểm đến, số ngày, sở thích (`Interest`) | Không áp dụng |
 | Banner | Ba tấm đặt sẵn trong app, ảnh điểm đến có sẵn, không quảng cáo | Không áp dụng |
 | Chuyến của bạn | Danh sách chuyến (`TripSummary`) đã dùng để chọn dạng Trang chủ | Không tải được thì ẩn mục này, phần còn lại vẫn dùng được |
