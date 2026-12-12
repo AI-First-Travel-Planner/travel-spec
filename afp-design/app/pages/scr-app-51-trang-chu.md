@@ -16,11 +16,12 @@
 ## Bố cục
 Từ trên xuống:
 - Đầu màn: avatar bên trái, cạnh đó là lời chào theo buổi và tên người dùng (đang đi thì dòng trên là ngày hôm nay), nút chuông Thông báo bên phải, câu hỏi lớn ở dòng dưới. Cuộn thì thu thành thanh nhỏ: avatar, tiêu đề, chuông.
-- **Người mới** (không có chuyến nào): tiêu đề "Bạn muốn đi đâu?", rồi ba mục dưới đây.
+- **Người mới** (không có chuyến nào): tiêu đề "Bạn muốn đi đâu?", rồi bốn mục dưới đây.
 - Người mới, mục 1 Ô tìm: ô nhập "Tìm nơi muốn đi" có kính lúp và nhân vật, dưới là hàng gợi ý bấm nhanh trượt ngang ("Cuối tuần ở Đà Lạt", "Đi biển 3 ngày", "Ăn uống ở Hội An").
 - Người mới, đang tìm: chạm ô tìm thì mở trang tìm toàn màn, có nút quay lại, bàn phím, nút xoá chữ. Kết quả lọc ngay khi gõ, chia hai nhóm Điểm đến và Lịch trình gợi ý, phần chữ khớp tô màu chính. Gõ không dấu vẫn tìm được.
-- Người mới, mục 2 Lịch trình gợi ý: thẻ ảnh trượt ngang, mỗi thẻ có số ngày, nơi đi, hai sở thích. Không ghi giá, không nón lá, không nét đứt vì đây là ý tưởng đặt sẵn, không phải kết quả AI.
+- Người mới, mục 2 Banner: ba tấm tự chạy, 5 giây một tấm, hết tấm cuối thì về tấm đầu. Có chấm vị trí và nút dừng. Ba tấm: "AI lên lịch, bạn chọn" (mở biểu mẫu trống), "Cuối tuần đi biển?" (Vũng Tàu, 2 ngày), "Ăn gì ở Hội An?" (Hội An, sở thích Ẩm thực). Người dùng vuốt hoặc bấm dừng thì thôi tự chạy. Banner ra khỏi màn thì tạm nghỉ. Điện thoại tắt hiệu ứng thì không tự chạy, vẫn vuốt được.
 - Người mới, mục 3 "Bạn thích kiểu đi nào?": tám nhóm sở thích, bốn cột hai hàng, mỗi nhóm một biểu tượng và tên: Biển, Thiên nhiên, Ẩm thực, Văn hoá, lịch sử, Chụp ảnh, Mua sắm, Vui chơi, Nghỉ dưỡng.
+- Người mới, mục 4 Lịch trình gợi ý: thẻ ảnh trượt ngang, mỗi thẻ có số ngày, nơi đi, hai sở thích. Không ghi giá, không nón lá, không nét đứt vì đây là ý tưởng đặt sẵn, không phải kết quả AI.
 - **Đang có bản nháp**: thẻ "Làm tiếp chuyến {điểm đến}" với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình". Có phương án chờ chọn thì thẻ viền nét đứt, có nón lá; không ghi số phương án vì danh sách chuyến không trả về.
 - **Sắp đi**: ô hỏi AI, thẻ ảnh lớn của chuyến gần nhất, ngày đi, "Còn {n} ngày", điểm đầu tiên kèm giờ; có bản nháp thì một dòng nhỏ bên dưới.
 - **Đang đi**: tiêu đề "Ngày {n} ở {điểm đến}", thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó" nối bằng nét liền. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
@@ -47,13 +48,16 @@ Từ trên xuống:
 | Chọn dạng | Ngày đi, ngày về so với hôm nay; `hasItinerary`; `planning` | Nhiều chuyến thì lấy chuyến đang đi, rồi chuyến có ngày đi gần nhất |
 | Điểm tiếp theo | Hoạt động đầu tiên hôm nay có giờ bắt đầu sau lúc này | Hết hoạt động trong ngày thì hiện "Hôm nay đã xong" |
 | Lịch trình gợi ý, gợi ý bấm nhanh | Đặt sẵn trong app: điểm đến, số ngày, sở thích (`Interest`) | Không áp dụng |
+| Banner | Ba tấm đặt sẵn trong app, ảnh điểm đến có sẵn, không quảng cáo | Không áp dụng |
 | Ô tìm | Lọc trong app trên `GET /destinations` và các lịch trình gợi ý | Không tải được điểm đến thì chỉ tìm trong lịch trình gợi ý |
 | Kiểu đi | Tám giá trị `Interest` của backend | Không áp dụng |
 | Ảnh điểm đến | Có sẵn trong app | Không áp dụng |
 | Dải địa điểm | Địa điểm loại tham quan, theo thứ tự trả về | Không tải được thì ẩn dải, phần trên vẫn dùng được |
 
 ## Tiêu chí hiển thị
-- Người mới mở Trang chủ → thấy ô tìm và Lịch trình gợi ý mà không phải cuộn ở cỡ chữ thường.
+- Người mới mở Trang chủ → thấy ô tìm, banner và "Bạn thích kiểu đi nào?" mà không phải cuộn ở cỡ chữ thường.
+- Người mới để yên 5 giây → banner chuyển sang tấm kế.
+- Người mới bấm nút dừng trên banner → banner đứng yên, nút đổi thành chạy.
 - Người mới bấm thẻ "Đà Lạt 3 ngày" → mở biểu mẫu đã chọn Đà Lạt và hai sở thích, chọn ngày đi thì ngày về tự đề xuất đủ 3 ngày.
 - Người mới gõ "da" vào ô tìm → thấy Đà Nẵng và Đà Lạt, bấm Đà Lạt thì mở biểu mẫu đã chọn Đà Lạt.
 - Người mới bấm nhóm "Biển" → mở biểu mẫu đã chọn sở thích Biển, điểm đến còn trống.
