@@ -15,11 +15,11 @@
 
 ## Bố cục
 Từ trên xuống:
-- Số lớn: tổng chi phí, luôn kèm chữ "ước tính". Dưới: "Còn lại 1.100.000 đ", hoặc "Vượt 300.000 đ" màu cảnh báo.
-- Sáu nhóm, mỗi nhóm một dòng có icon, chữ, số tiền: Di chuyển, Nơi ở, Ăn uống, Vé tham quan, Gửi xe, Dự phòng. Nhóm không áp dụng thì ẩn.
-- Nơi ở và Ăn uống có dòng phụ "Tính theo lựa chọn 1". Dự phòng có dòng phụ "10% các khoản đã biết".
-- Mở một nhóm thấy nguồn và ngày cập nhật.
-- Khối "Chưa gồm": liệt kê nhóm thiếu giá; chuyến nhiều điểm đến có "Chưa gồm chi phí di chuyển liên tỉnh".
+- Nổi ở trên: nút quay lại và nút gạt Theo ngày, Bản đồ, Chi phí, cùng chỗ với tab Bản đồ.
+- **Vòng tròn lớn**: "Ước tính", tổng chi phí, "trên {ngân sách}". Vòng đầy dần theo phần ngân sách đã dùng. Dưới vòng: "Còn lại 400.000 đ", hoặc "Vượt 300.000 đ" màu cảnh báo kèm icon.
+- **Từng khoản**: mỗi khoản một dòng có icon, tên, số tiền: Nơi ở, Ăn uống, Di chuyển, Vé tham quan, Gửi xe, Dự phòng. Khoản không áp dụng thì ẩn. Bấm một dòng thì mở cách tính ("Tính theo nơi ở đầu tiên", "Tính theo quán đầu tiên mỗi ngày", "10% các khoản đã biết"), nguồn và ngày cập nhật. Mỗi lúc mở một dòng.
+- Khối "Chưa gồm" nền vàng nhạt, khi có: "Một số vé tham quan chưa có giá", "Chi phí di chuyển liên tỉnh".
+- Chân màn cố định: nút "Sửa ngân sách"; vượt ngân sách thì là nút chính. Chữ cỡ thường và đủ chi phí thì cả màn vừa một màn 360 × 780.
 
 ## Component
 `Tabs`, `CostSummary`, `ListRow`, `Banner`, `StateView`. Định nghĩa ở `MASTER.md` §4.
@@ -27,10 +27,10 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Vượt ngân sách | Số vượt, icon và chữ. Không chặn gì | Sửa ngân sách |
-| Ước tính chưa đủ | Nhãn "Ước tính chưa đủ" cạnh tổng tiền, kèm khối "Chưa gồm" | Không có |
+| Vượt ngân sách | Vòng tròn đầy, màu cảnh báo; "Vượt {X} đ" có icon. Không chặn gì | "Sửa ngân sách" |
+| Ước tính chưa đủ | "Ước tính chưa đủ" thay cho dòng "Còn lại", kèm khối "Chưa gồm"; khoản thiếu giá ghi "Chưa đủ" dưới tên | Không có |
 | Chưa gồm liên tỉnh | Không viết "Còn lại {X} đ"; thay bằng "Phần đã tính nằm trong ngân sách" | Không có |
-| Chưa nhập số người | Dải "Tạm tính 1 người." | Nhập số người |
+| Chưa nhập số người | Thẻ ở đầu màn "Tạm tính 1 người", "Nhập số người để tính cho đúng." | "Nhập" |
 | Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
@@ -44,6 +44,15 @@ Từ trên xuống:
 ## Tiêu chí hiển thị
 - Người dùng đổi ngân sách hoặc số người → mở lại tab thấy chi phí tính lại, các hoạt động không đổi.
 - Một vé tham quan thiếu giá → nhóm Vé ghi "chưa đủ" và có trong khối "Chưa gồm".
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-22 | Khung chính |
+| SCR-APP-22b | Mở một khoản |
+| SCR-APP-22c | Vượt ngân sách |
+| SCR-APP-22d | Chưa đủ chi phí, chưa chọn số người |
+| SCR-APP-22e | Đang tải |
 
 ## Ghi chú
 - Không chia chi phí theo từng ngày vì backend chỉ trả theo nhóm.
