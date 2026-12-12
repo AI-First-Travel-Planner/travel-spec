@@ -213,12 +213,12 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
-| `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 52, 36 |
+| `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
 | `Avatar` | Điều hướng | M1 | Hình vẽ mặc định cho mọi tài khoản vì backend chưa có ảnh đại diện và tên. Chữ cái đầu tên chỉ dùng trong danh sách nhóm, chờ backend. | 51, 34, 35, 38, 42, 49 |
 | `TripStatus` | Chuyến đi | M1 | Bốn trạng thái của chuyến, thêm hai trạng thái của lần tạo. | 11 |
 | `ActivityRow` | Chuyến đi | M1 | Nét liền vì đây là lịch đã chọn. Cảnh báo nằm ngay trong dòng. Thứ tự theo giờ bắt đầu. | 04, 51, 20, 21, 38 |
 | `LegRow` | Chuyến đi | M1 | Số tính gần đúng thì gắn "ước tính". Thiếu thời gian thì ghi "chưa xác định". Không có tuyến thì không vẽ đường trên bản đồ. Chỉ xem, không đổi được phương tiện từng chặng. | 51, 20, 27 |
-| `PlaceRow` | Chuyến đi | M1 | Icon theo loại địa điểm. Thiếu giá thì ghi "chưa xác định". | 14, 20, 26, 31, 32, 33 |
+| `PlaceRow` | Chuyến đi | M1 | Icon theo loại địa điểm. Thiếu giá thì ghi "chưa xác định". | 52, 14, 20, 26, 31, 32, 33 |
 | `PlaceDetail` | Chuyến đi | M1 | Luôn ghi nguồn và ngày cập nhật. 0 đ chỉ khi nguồn xác nhận miễn phí. Ảnh, mô tả, địa chỉ chờ backend. | 24 |
 | `CostSummary` | Chuyến đi | M1 | Sáu nhóm: di chuyển, nơi ở, ăn uống, vé tham quan, gửi xe, dự phòng. Nhóm thiếu giá ghi "chưa đủ" hoặc "chưa xác định" và có trong khối "Chưa gồm". | 19, 22, 23 |
 | `MapView` | Chuyến đi | M1 | Ghim đánh số, màu theo ngày, từ ngày 8 màu lặp lại. Chặng không có tuyến thì không vẽ đường. | 14, 21, 33 |
@@ -328,6 +328,7 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | DQ-32 | Trợ lý AI tư vấn lên lịch và hỏi đáp địa điểm: BRD mới có chatbot sửa lịch trình | 51, 15 | Thêm vào phạm vi bằng phiếu CR; backend làm phần trò chuyện. Trong lúc chờ, mở Biểu mẫu chuyến đi |
 | DQ-33 | Banner chiến dịch marketing ở Trang chủ: nội dung từ máy chủ, cần màn quản trị để đăng và đặt ngày; chưa có trong BRD và backend | 51 | Vẽ bằng tấm mẫu; cần phiếu CR và backend. Chưa có thì chỉ dùng ba tấm đặt sẵn cho người mới |
 | DQ-34 | Mở lại Trò chuyện với AI thì thấy cuộc cũ hay bắt đầu mới; lưu bao lâu, xoá ở đâu | 15 | Bắt đầu mới mỗi lần, không lưu lịch sử trò chuyện; chuyến đã tạo vẫn ở Hành trình |
+| DQ-35 | Địa điểm ở Khám phá xếp theo gì khi chưa nơi nào có đánh giá | 52, 26 | Backend xếp nơi có đủ giờ, giá, thời lượng lên trước; có đánh giá thì xếp theo đánh giá |
 
 ## 12. Chỗ BRD và backend khác nhau
 
