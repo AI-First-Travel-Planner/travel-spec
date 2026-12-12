@@ -15,7 +15,8 @@
 
 ## Bố cục
 Từ trên xuống:
-- Ảnh nơi đến ở nửa trên, tên app và câu "Lên kế hoạch chuyến đi trong vài phút".
+- Ảnh Hội An ở phần trên, co lại khi có dải thông báo, bàn phím hoặc chữ lớn. Trên ảnh có nhân vật, tên app và câu "Lên kế hoạch chuyến đi trong vài phút".
+- Nhân vật nhắm mắt khi người dùng gõ mật khẩu, bối rối khi có lỗi.
 - Ô email, ô mật khẩu có nút hiện hoặc ẩn. Nút chữ "Quên mật khẩu?" ngay dưới ô mật khẩu.
 - Nút chính "Đăng nhập". Đường kẻ "hoặc", rồi nút phụ "Tiếp tục bằng Google" theo mẫu nút của Google.
 - Cuối màn: "Chưa có tài khoản?" và nút chữ "Tạo tài khoản".
