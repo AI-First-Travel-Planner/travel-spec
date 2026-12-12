@@ -81,7 +81,7 @@ Lý do đề xuất A: là phương án duy nhất đúng yêu cầu mà địa 
 
 | | |
 |---|---|
-| **Phương án chọn** | Chờ Sang chọn |
+| **Phương án chọn** | Để sau. Sang, 12/12/2026: đang làm mockup giao diện nên chưa xét phần dữ liệu; giao diện không giới hạn điểm đến |
 | **Người quyết · ngày** | |
 | **Delta hồ sơ** | Đã sửa: design spec (`MASTER.md` v1.4, SCR-APP-12, 42, 52). Chờ phương án: các dòng còn lại ở §3.1 |
 | **Branch / PR** | `design/app-toan-bo-m1-m3`, chưa có PR |

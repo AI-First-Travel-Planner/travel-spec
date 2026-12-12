@@ -22,7 +22,6 @@ Từ trên xuống:
 - **Thiếu mục bắt buộc** (nơi đến, ngày, ngân sách): AI nhắc lại điều đã hiểu rồi hỏi đúng một mục còn thiếu, không tự điền. Hỏi ngày thì có nút "Chọn ngày" mở lịch.
 - **Đủ thông tin**: thẻ tóm tắt viền nét đứt gồm nơi đến, ngày, số người, ngân sách cả chuyến. Chạm một dòng thì sửa dòng đó. Cuối thẻ là nút "Tạo lịch trình".
 - **Hỏi địa điểm**: câu trả lời ngắn, tối đa ba mục, kèm nút gợi ý bước tiếp, trong đó có "Lên lịch đi {nơi}".
-- **Nơi chưa có trong app**: AI nói rõ nơi đó chưa có, hiện các điểm đến đang mở thành nút bấm.
 - Nút "..." trên tin AI mở "Chép câu trả lời", "Báo cáo". Nhấn giữ tin AI cũng mở.
 - Đáy màn: ô "Nhập tin nhắn", nút gửi, dòng "AI có thể sai, bạn kiểm lại trước khi đi.". Có bàn phím thì ẩn dòng này.
 
@@ -59,7 +58,6 @@ Từ trên xuống:
 | SCR-APP-15d | AI hỏi mục còn thiếu |
 | SCR-APP-15e | Đủ thông tin, chờ tạo |
 | SCR-APP-15f | Hỏi địa điểm |
-| SCR-APP-15g | Nơi chưa có trong app |
 | SCR-APP-15h | Mở tuỳ chọn câu trả lời |
 
 ## Ghi chú

@@ -6,7 +6,7 @@
 | Mốc có mặt | M1 |
 | Mã BRD | FR-ATP2-10, 11, 12, 13, 14, 17, 39, 70, 76, 92, 100 |
 | Tính năng | FL2-06, 07, 24, 30, 42, 47, 63, 74 |
-| Backend | Có. Tạo `POST /trip/trips`, sửa `PATCH /trip/trips/{id}`. Danh mục điểm đến toàn Việt Nam chưa có: backend mới có sáu nơi, chờ CR-006 |
+| Backend | Có. Tạo `POST /trip/trips`, sửa `PATCH /trip/trips/{id}`. Danh mục điểm đến toàn Việt Nam chờ CR-006 |
 | Export | chưa có |
 
 ## Đi vào và đi ra
@@ -18,8 +18,8 @@ Từ trên xuống:
 - Không có thanh trên và thanh điều hướng đáy. Nút quay lại tròn nằm trên ảnh đầu màn.
 - Mở màn thì ba mục bắt buộc, số người và nút tạo nằm gọn trong một màn 360 × 780, chữ cỡ thường.
 - **Ảnh đầu màn**: ảnh của nơi đã chọn, nhiều nơi thì chia đều theo chiều ngang. Tiêu đề "Chuyến này đi đâu?", đã chọn thì đổi thành tên các nơi theo thứ tự chọn. Nơi chưa có ảnh thì nền xanh và nhân vật, không mượn ảnh nơi khác.
-- **Chọn nơi đến** (bắt buộc): ô "Tìm nơi bất kỳ ở Việt Nam" mở Tìm nơi đến; dưới ô là sáu ảnh tròn gợi ý, bấm là chọn. Nơi chọn từ ô tìm đứng đầu hàng. Nơi đã chọn có viền vàng và số thứ tự. Chọn 1 đến 5 nơi.
-- **Tìm nơi đến**: mở toàn màn, có nút quay lại, ô nhập, hàng vùng (Gợi ý, Miền Bắc, Miền Trung, Tây Nguyên, Miền Nam), danh sách gồm ảnh, tên, tỉnh hoặc thành phố. Gõ thì ẩn hàng vùng. Tìm không phân biệt dấu và chữ hoa, tìm được theo tên tỉnh, theo tên tỉnh trước 01/7/2025 và tên quen gọi, vd "kien giang", "sai gon". Nút chân "Xong, {n} nơi".
+- **Chọn nơi đến** (bắt buộc): ô "Tìm nơi bất kỳ ở Việt Nam" mở Tìm nơi đến; dưới ô là hàng ảnh tròn các nơi quen thuộc, cuộn ngang, bấm là chọn, cuối hàng là "Tất cả" cũng mở Tìm nơi đến. Nơi chọn từ ô tìm đứng đầu hàng. Nơi đã chọn có viền vàng và số thứ tự. Chọn 1 đến 5 nơi.
+- **Tìm nơi đến**: mở toàn màn, có nút quay lại, ô nhập, hàng vùng (Tất cả, Miền Bắc, Miền Trung, Tây Nguyên, Miền Nam), danh sách gồm ảnh, tên, tỉnh hoặc thành phố. Gõ thì ẩn hàng vùng. Tìm không phân biệt dấu và chữ hoa, tìm được theo tên tỉnh, theo tên tỉnh trước 01/7/2025 và tên quen gọi, vd "kien giang", "sai gon". Nút chân "Xong, {n} nơi".
 - **Tấm vé**, nửa trên là **Ngày đi, Ngày về** (bắt buộc): bấm thì mở một lịch cho cả hai ngày. Tối đa 14 ngày tính cả ngày đi và ngày về. Phía trên có đường chấm, nhân vật đi thêm một chặng sau mỗi mục bắt buộc đã điền.
 - **Tấm vé**, nửa dưới là **Ngân sách cả chuyến** (bắt buộc): một ô tiền. Dòng phụ "Tính cho cả chuyến, mọi người cộng lại"; đủ ngày, người, tiền thì đổi thành "Khoảng {X} đ mỗi người mỗi ngày".
 - **Mấy người** (không bắt buộc): nút trừ, số, nút cộng, từ 1 đến 20. Chưa chọn thì hiện gạch ngang và "Không bắt buộc", không điền sẵn số 1.
@@ -76,5 +76,5 @@ Từ trên xuống:
 | SCR-APP-12l | Nơi chưa có ảnh |
 
 ## Ghi chú
-- Ghi nhận: Sang chốt ngày 12/12/2026, người dùng chọn được nơi bất kỳ ở Việt Nam, không chỉ sáu nơi. Thay AC-F10.6 và R-05 của PRD-GD1 qua CR-006. Trước khi CR-006 làm xong, danh sách chỉ hiện những nơi backend trả về.
+- Ghi nhận: Sang chốt ngày 12/12/2026, người dùng chọn được nơi bất kỳ ở Việt Nam. Giao diện không giới hạn danh sách điểm đến. Thay AC-F10.6 và R-05 của PRD-GD1 qua CR-006.
 - 14 ngày theo backend, thay cho 7 ngày chốt trước đó cùng ngày 12/12/2026. Chưa có ô nơi ở đã đặt, mật độ, thành phần nhóm, yêu cầu đặc biệt vì backend chưa nhận.

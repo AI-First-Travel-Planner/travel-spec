@@ -18,7 +18,7 @@ Từ trên xuống:
 - Logo, tên Travel Connect, phiên bản app.
 - Nhóm "Pháp lý": Điều khoản, Chính sách quyền riêng tư.
 - Nhóm "Nguồn dữ liệu": OpenStreetMap (ODbL), Overture Maps (CDLA Permissive 2.0), nền bản đồ.
-- Nhóm "Ảnh điểm đến": sáu ảnh trong app, tác giả, giấy phép, liên kết.
+- Nhóm "Ảnh điểm đến": các ảnh trong app, tác giả, giấy phép, liên kết.
 - Nhóm "Phần mềm mở": icon Phosphor (MIT), phông Be Vietnam Pro (OFL), các gói Flutter.
 
 ## Component

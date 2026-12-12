@@ -9,7 +9,7 @@
 | 12/12/2026 | v1.1 | Theo backend: đăng nhập email và Google, chuyến tối đa 14 ngày, 1 đến 5 trong sáu điểm đến của backend, sáu nhóm chi phí, nhãn thiếu dữ liệu, bỏ giới hạn 10 lượt. 53 màn |
 | 12/12/2026 | v1.2 | Rút SCR-APP-08 Đồng ý điều khoản; người vào bằng Google lần đầu đồng ý ngay ở Đăng ký. 52 màn |
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
-| 12/12/2026 | v1.4 | Chọn được nơi bất kỳ ở Việt Nam, không chỉ sáu điểm đến (CR-006). SCR-APP-12 theo dạng tấm vé, có Tìm nơi đến. Nơi chưa có ảnh dùng nền xanh và nhân vật. SCR-APP-42 chỉ hiện nơi đã đi |
+| 12/12/2026 | v1.4 | Chọn được nơi bất kỳ ở Việt Nam, không còn danh sách cố định (CR-006). SCR-APP-12 theo dạng tấm vé, có Tìm nơi đến, dùng chung cho SCR-APP-52. Bỏ khung SCR-APP-15g Nơi chưa có trong app. Nơi chưa có ảnh dùng nền xanh và nhân vật. SCR-APP-42 chỉ hiện nơi đã đi |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -324,13 +324,12 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | DQ-25 | Lời mời khi chuyến đã đủ người | 49 | Không cho tham gia, nhờ chủ chuyến tăng số người |
 | DQ-26 | Màn báo app quá cũ | 48 | Có |
 | DQ-27 | Lý do báo cáo bài đăng | 41 | Năm lý do |
-| DQ-29 | Ghi công sáu ảnh điểm đến: năm ảnh CC BY hoặc CC BY-SA, một ảnh phạm vi công cộng, đều từ Wikimedia Commons | 12, 43, 51, 52 | Ghi tác giả và giấy phép ở Thông tin ứng dụng |
+| DQ-29 | Ghi công ảnh điểm đến, đều từ Wikimedia Commons, phần lớn là CC BY hoặc CC BY-SA | 12, 43, 51, 52 | Ghi tác giả và giấy phép ở Thông tin ứng dụng |
 | DQ-31 | Nút chuông ở Trang chủ mở màn nào và có từ giai đoạn nào | 51 | Thêm màn Thông báo, gồm lịch trình tạo xong và nhắc trước giờ đi; cần phiếu CR và backend |
 | DQ-32 | Trợ lý AI tư vấn lên lịch và hỏi đáp địa điểm: BRD mới có chatbot sửa lịch trình | 51, 15 | Thêm vào phạm vi bằng phiếu CR; backend làm phần trò chuyện. Trong lúc chờ, mở Biểu mẫu chuyến đi |
 | DQ-33 | Banner chiến dịch marketing ở Trang chủ: nội dung từ máy chủ, cần màn quản trị để đăng và đặt ngày; chưa có trong BRD và backend | 51 | Vẽ bằng tấm mẫu; cần phiếu CR và backend. Chưa có thì chỉ dùng ba tấm đặt sẵn cho người mới |
 | DQ-34 | Mở lại Trò chuyện với AI thì thấy cuộc cũ hay bắt đầu mới; lưu bao lâu, xoá ở đâu | 15 | Bắt đầu mới mỗi lần, không lưu lịch sử trò chuyện; chuyến đã tạo vẫn ở Hành trình |
 | DQ-35 | Địa điểm ở Khám phá xếp theo gì khi chưa nơi nào có đánh giá | 52, 26 | Backend xếp nơi có đủ giờ, giá, thời lượng lên trước; có đánh giá thì xếp theo đánh giá |
-| DQ-36 | Khám phá mở điểm đến ngoài hàng gợi ý bằng cách nào khi danh mục là cả nước | 52 | Thêm ô "Nơi khác" ở cuối hàng điểm đến, mở cùng màn Tìm nơi đến của Biểu mẫu chuyến đi |
 
 ## 12. Chỗ BRD và backend khác nhau
 

@@ -17,7 +17,9 @@
 Từ trên xuống:
 - Màn là cẩm nang của một điểm đến. Trên cùng là ô "Tìm địa điểm" và nút bản đồ, nằm trên ảnh bìa; cuộn qua ảnh thì thanh này có nền trắng.
 - **Ảnh bìa** điểm đến: tên, số nơi tham quan, số chỗ ăn uống, nút "Lên lịch đi {điểm đến}".
-- Hàng các điểm đến còn lại, ảnh nhỏ và tên, cuộn ngang. Bấm thì cả màn đổi sang nơi đó và về đầu màn.
+- Hàng điểm đến, cuộn ngang: đầu hàng là nút "Nơi khác", sau đó là các nơi quen thuộc có ảnh nhỏ và tên. Bấm một nơi thì cả màn đổi sang nơi đó và về đầu màn.
+- **Chọn nơi khác**: nút "Nơi khác" mở cùng màn Tìm nơi đến của Biểu mẫu chuyến đi, chọn một nơi là đóng và đổi cả màn sang nơi đó. Nơi đang xem có dấu tích.
+- Nơi chưa có ảnh thì ảnh bìa là nền xanh và nhân vật. Chưa có số nơi thì ẩn dòng đếm và "Chọn theo ý bạn"; chưa có địa điểm thì ghi "Địa điểm ở {điểm đến} sẽ hiện ở đây."
 - **Chọn theo ý bạn**: các ô nhóm, cuộn ngang: Vào cửa miễn phí, Mở tới tối, Di tích và bảo tàng, Ăn uống, Biển và thiên nhiên. App tự gom từ dữ liệu địa điểm. Nhóm không có nơi nào thì ẩn.
 - **Nên ghé ở {điểm đến}**: danh sách một cột, có "Xem tất cả". Mỗi dòng: icon, tên, nhóm, giờ hôm nay, giá, nút cộng. Nơi đã có trong chuyến thì thay nút cộng bằng dấu tích và "Đã có ở ngày {n}". Không có ảnh địa điểm.
 - **Thêm vào chuyến**: tấm trượt gồm tên nơi, thời lượng ghé, giờ mở cửa, giá; thẻ chuyến; hàng chọn ngày; dòng "Giờ đến" sửa được; nút "Thêm vào ngày {n}" và "Để sau". Giờ đến gợi ý là khoảng trống đầu tiên đủ dài trong ngày.
@@ -72,12 +74,14 @@ Từ trên xuống:
 | SCR-APP-52h | Mở một nhóm |
 | SCR-APP-52i | Chưa có chuyến tới nơi đó |
 | SCR-APP-52j | Đã thêm |
+| SCR-APP-52k | Chọn nơi khác |
+| SCR-APP-52l | Nơi chưa có ảnh |
 
 ## Ghi chú
 - API địa điểm không lọc theo giá, giờ, sở thích và trả tối đa 50 nơi mỗi lần, nên App tải hết địa điểm của điểm đến rồi mới gom nhóm và đếm.
 - Lưu lịch là gửi đủ mọi ngày kèm `version`; hoạt động mới có `id` rỗng.
 - Bản đồ trong mockup là hình minh hoạ, không phải bản đồ thật.
 - App không lưu từ khoá tìm kiếm.
-- Điểm đến mở rộng ra cả nước (CR-006). Hàng điểm đến vẫn là các nơi gợi ý; lối mở nơi ngoài hàng này chờ DQ-36.
+- Xem được nơi bất kỳ ở Việt Nam (Sang chốt 12/12/2026, CR-006).
 - Contract xếp theo đánh giá, nhưng dữ liệu hiện tại chưa có đánh giá nào nên thứ tự chưa có nghĩa (DQ-35).
 - Chọn trước các nơi muốn ghé rồi để AI xếp lịch cần backend nhận danh sách nơi khi tạo chuyến, chưa thuộc màn này.
