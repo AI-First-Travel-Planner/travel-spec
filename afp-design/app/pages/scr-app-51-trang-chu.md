@@ -15,7 +15,7 @@
 
 ## Bố cục
 Từ trên xuống:
-- Đầu màn: avatar bên trái, cạnh đó là lời chào theo buổi và tên người dùng (đang đi thì dòng trên là ngày hôm nay), nút chuông Thông báo bên phải, câu hỏi lớn ở dòng dưới. Cuộn thì thu thành thanh nhỏ: avatar, tiêu đề, chuông.
+- Đầu màn: avatar bên trái, cạnh đó là lời chào theo buổi và tên người dùng, nút chuông Thông báo bên phải, câu hỏi lớn ở dòng dưới. Cuộn thì thu thành thanh nhỏ: avatar, tiêu đề, chuông.
 - **Bố cục chuẩn** là khung SCR-APP-51b, mọi dạng đều theo: đầu màn, thanh Trợ lý AI, một thẻ ảnh lớn, "Bạn thích kiểu đi nào?", "Lịch trình gợi ý". Người mới thì thẻ ảnh lớn là banner; đã có chuyến thì là thẻ chuyến, ảnh cao bằng banner.
 - **Tiêu đề** chỉ có hai câu: "Bạn muốn đi đâu?" cố định cho mọi dạng; riêng lúc đang đi (kể cả khi đã hết lịch hôm nay) là "Ngày {n} ở {điểm đến}". Trạng thái chuyến do thẻ chuyến nói, tiêu đề không lặp lại. Câu cố định để trong tệp chuỗi của app.
 - **Người mới** (không có chuyến nào): chỗ thẻ ảnh lớn là banner, không có mục "Chuyến của bạn".
@@ -28,7 +28,7 @@ Từ trên xuống:
 - Bấm mũi tên xuống thì sổ xuống bảng lịch sắp tới, nằm đè lên phần dưới: tên ngày ("Vũng Tàu, ngày 1", "Hôm nay, ngày 2 ở Vũng Tàu", "Ngày mai, ngày 3 ở Vũng Tàu"), ngày tháng, tối đa ba điểm (giờ, biểu tượng loại, tên) nối bằng nét liền, cuối bảng là nút "Theo dõi lịch trình". Đang đi thì bắt đầu từ điểm kế tiếp, có chữ "Tiếp theo". Bấm lần nữa, chạm ra ngoài hoặc nút Back thì đóng.
 - **Đang có bản nháp**: thẻ chuyến với đúng việc còn thiếu: "Chọn phương án" hoặc "Tạo lịch trình". Có phương án chờ chọn thì thẻ viền nét đứt, có nón lá; không ghi số phương án vì danh sách chuyến không trả về.
 - **Sắp đi**: thẻ ảnh lớn của chuyến gần nhất, ngày đi, "Còn {n} ngày", điểm đầu tiên kèm giờ. Không hiện bản nháp, xem bản nháp ở Hành trình qua "Xem tất cả".
-- **Đang đi**: thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay", rồi danh sách "Sau đó" nối bằng nét liền. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
+- **Đang đi**: thẻ điểm tiếp theo (giờ, tên, thời gian di chuyển từ điểm trước theo lịch), nhãn giờ mở cửa nếu chưa rõ, hai nút "Xem bản đồ" và "Lịch hôm nay". Các điểm còn lại trong ngày không liệt kê ở đây, xem bằng "Lịch hôm nay" hoặc mũi tên xuống trên thanh Trợ lý AI. Ảnh trên thẻ là ảnh điểm đến, không ghi tên địa điểm lên ảnh.
 - **Đang đi, hết lịch hôm nay**: thẻ điểm đầu tiên của ngày mai, nút "Xem lịch ngày mai". Ngày cuối thì không có thẻ này.
 - **Chỉ có chuyến đã qua**: như người mới.
 
