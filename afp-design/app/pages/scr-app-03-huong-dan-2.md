@@ -11,7 +11,7 @@
 
 ## Đi vào và đi ra
 - Vào: Hướng dẫn 1.
-- Ra: Tiếp: Hướng dẫn 3. Bỏ qua: Đăng nhập. Back: Hướng dẫn 1.
+- Ra: Tiếp: Hướng dẫn 3. Back: Hướng dẫn 1.
 
 ## Bố cục
 Từ trên xuống:

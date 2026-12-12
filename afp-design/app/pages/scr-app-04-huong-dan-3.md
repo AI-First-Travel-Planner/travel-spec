@@ -17,7 +17,7 @@
 Từ trên xuống:
 - Cùng bố cục Hướng dẫn 1.
 - Hình lịch một ngày viền liền, không bấm được. Tiêu đề: "Bạn chọn, bạn sửa". Một câu: "Đổi giờ, đổi nơi, đổi quán lúc nào cũng được."
-- Nút chính "Bắt đầu". Không còn "Bỏ qua".
+- Nút chính "Bắt đầu".
 
 ## Component
 `Button`, `ActivityRow`. Định nghĩa ở `MASTER.md` §4.
