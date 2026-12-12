@@ -14,7 +14,7 @@
 | SCR-APP-54 | [Quên mật khẩu](scr-app-54-quen-mat-khau.md) | Màn | M1 | Có |
 | SCR-APP-55 | [Xác minh email](scr-app-55-xac-minh-email.md) | Màn | M1 | Có |
 | SCR-APP-09 | [Điều khoản và chính sách](scr-app-09-dieu-khoan-va-chinh-sach.md) | Màn | M1 | Có |
-| SCR-APP-10 | [Đồng ý lại điều khoản](scr-app-10-dong-y-lai-dieu-khoan.md) | Màn | M2 | Chưa có |
+| SCR-APP-10 | [Điều khoản khi vào bằng Google](scr-app-10-dieu-khoan-google.md) | Màn | M1 | Có |
 | SCR-APP-51 | [Trang chủ](scr-app-51-trang-chu.md) | Màn | M1 | Có |
 | SCR-APP-52 | [Khám phá](scr-app-52-kham-pha.md) | Màn | M1 | Có |
 | SCR-APP-11 | [Hành trình (Danh sách chuyến đi)](scr-app-11-hanh-trinh.md) | Màn | M1 | Có |
@@ -65,7 +65,7 @@
 | Mã BRD | Màn |
 |---|---|
 | FR-ATP2-02 | 05 |
-| FR-ATP2-03 | 53, 09 |
+| FR-ATP2-03 | 53, 09, 10 |
 | FR-ATP2-05 | 02, 03, 04 |
 | FR-ATP2-06 | 09, 43 |
 | FR-ATP2-09 | 42, 43 |
