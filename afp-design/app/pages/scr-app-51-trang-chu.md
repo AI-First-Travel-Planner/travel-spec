@@ -15,9 +15,9 @@
 
 ## Bố cục
 Từ trên xuống:
-- Đầu màn: lời chào theo buổi, câu hỏi lớn, avatar bên phải. Cuộn thì thu thành thanh nhỏ.
+- Đầu màn: lời chào theo buổi, avatar bên trái cạnh lời chào, nút chuông Thông báo bên phải, câu hỏi lớn ở dòng dưới. Cuộn thì thu thành thanh nhỏ: avatar, tiêu đề, chuông.
 - **Người mới** (không có chuyến nào): tiêu đề "Bạn muốn đi đâu?", rồi ba mục dưới đây.
-- Người mới, mục 1 Ô tìm: ô nhập "Tìm nơi bạn muốn đi" có kính lúp và nhân vật, dưới là hàng gợi ý bấm nhanh trượt ngang ("Cuối tuần ở Đà Lạt", "Đi biển 3 ngày", "Ăn uống ở Hội An").
+- Người mới, mục 1 Ô tìm: ô nhập "Tìm nơi muốn đi" có kính lúp và nhân vật, dưới là hàng gợi ý bấm nhanh trượt ngang ("Cuối tuần ở Đà Lạt", "Đi biển 3 ngày", "Ăn uống ở Hội An").
 - Người mới, đang tìm: chạm ô tìm thì mở trang tìm toàn màn, có nút quay lại, bàn phím, nút xoá chữ. Kết quả lọc ngay khi gõ, chia hai nhóm Điểm đến và Lịch trình gợi ý, phần chữ khớp tô màu chính. Gõ không dấu vẫn tìm được.
 - Người mới, mục 2 Lịch trình gợi ý: thẻ ảnh trượt ngang, mỗi thẻ có số ngày, nơi đi, hai sở thích. Không ghi giá, không nón lá, không nét đứt vì đây là ý tưởng đặt sẵn, không phải kết quả AI.
 - Người mới, mục 3 "Bạn thích kiểu đi nào?": tám nhóm sở thích, bốn cột hai hàng, mỗi nhóm một biểu tượng và tên: Biển, Thiên nhiên, Ẩm thực, Văn hoá, lịch sử, Chụp ảnh, Mua sắm, Vui chơi, Nghỉ dưỡng.
@@ -74,5 +74,6 @@ Từ trên xuống:
 
 ## Ghi chú
 - Chưa có mục Tin tức (BRD và backend chưa có), Nơi nổi bật (chưa có ảnh, điểm đánh giá), Cộng đồng và thời tiết (M3).
+- Màn Thông báo mở từ nút chuông chưa có trong danh sách màn và backend. Chưa chốt thì chuông không có chấm báo mới (DQ-31).
 - Ô tìm chỉ tìm nơi đi và gợi ý có sẵn, không hỏi đáp tự do với AI: backend chưa có phần đó (M3).
 - Không dùng GPS để tính điểm tiếp theo. Lời chào không có tên vì tài khoản chỉ có email.

@@ -324,6 +324,7 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | DQ-26 | Màn báo app quá cũ | 48 | Có |
 | DQ-27 | Lý do báo cáo bài đăng | 41 | Năm lý do |
 | DQ-29 | Ghi công sáu ảnh điểm đến: năm ảnh CC BY hoặc CC BY-SA, một ảnh phạm vi công cộng, đều từ Wikimedia Commons | 12, 43, 51, 52 | Ghi tác giả và giấy phép ở Thông tin ứng dụng |
+| DQ-31 | Nút chuông ở Trang chủ mở màn nào và có từ giai đoạn nào | 51 | Thêm màn Thông báo, gồm lịch trình tạo xong và nhắc trước giờ đi; cần phiếu CR và backend |
 
 ## 12. Chỗ BRD và backend khác nhau
 
