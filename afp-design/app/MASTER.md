@@ -193,7 +193,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `TextField` | Nhập liệu | M1 | Thường, đang nhập, lỗi, khoá. Lỗi nằm ngay dưới trường, kèm icon. | 05, 53, 54, 14, 25, 30, 39, 41, 44, 50 |
 | `MoneyField` | Nhập liệu | M1 | Tự chèn dấu chấm khi gõ. | 12, 14, 44, 50 |
 | `OtpField` | Nhập liệu | M1 | Chỉ dùng cho trang web xoá tài khoản. App đăng nhập bằng email, không có OTP. | web, quản trị |
-| `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. Tối đa 14 ngày. | 12 |
+| `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. Tối đa 14 ngày. | 12, 15 |
 | `TimeField` | Nhập liệu | M1 | Bấm mở bảng chọn giờ của Material. | 12, 25 |
 | `NumberStepper` | Nhập liệu | M1 | Từ 1 đến 20. Không điền sẵn khi tạo chuyến mới; để trống thì chi phí ghi "Tạm tính 1 người". | 12 |
 | `ChipGroup` | Nhập liệu | M1 | Đang chọn có cả viền đậm và dấu tích. | 52, 12, 13, 15, 26, 30, 33, 36, 37, 44, 50 |
@@ -327,6 +327,7 @@ Các điểm dưới đây BRD chưa nêu, trang màn đang ghi theo đề xuấ
 | DQ-31 | Nút chuông ở Trang chủ mở màn nào và có từ giai đoạn nào | 51 | Thêm màn Thông báo, gồm lịch trình tạo xong và nhắc trước giờ đi; cần phiếu CR và backend |
 | DQ-32 | Trợ lý AI tư vấn lên lịch và hỏi đáp địa điểm: BRD mới có chatbot sửa lịch trình | 51, 15 | Thêm vào phạm vi bằng phiếu CR; backend làm phần trò chuyện. Trong lúc chờ, mở Biểu mẫu chuyến đi |
 | DQ-33 | Banner chiến dịch marketing ở Trang chủ: nội dung từ máy chủ, cần màn quản trị để đăng và đặt ngày; chưa có trong BRD và backend | 51 | Vẽ bằng tấm mẫu; cần phiếu CR và backend. Chưa có thì chỉ dùng ba tấm đặt sẵn cho người mới |
+| DQ-34 | Mở lại Trò chuyện với AI thì thấy cuộc cũ hay bắt đầu mới; lưu bao lâu, xoá ở đâu | 15 | Bắt đầu mới mỗi lần, không lưu lịch sử trò chuyện; chuyến đã tạo vẫn ở Hành trình |
 
 ## 12. Chỗ BRD và backend khác nhau
 

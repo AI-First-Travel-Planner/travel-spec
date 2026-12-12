@@ -65,7 +65,7 @@ Từ trên xuống:
 - Người sắp đi mở Trang chủ khi đang có chiến dịch → thấy banner chiến dịch dưới thẻ chuyến; bấm nút đóng thì banner mất, mở lại app cũng không hiện lại.
 - Người đang đi mở Trang chủ khi đang có chiến dịch → không thấy banner chiến dịch.
 - Người mới bấm thẻ "Đà Lạt 3 ngày" → mở biểu mẫu đã chọn Đà Lạt và hai sở thích, chọn ngày đi thì ngày về tự đề xuất đủ 3 ngày.
-- Người mới bấm bất kỳ chỗ nào trên thanh Trợ lý AI → mở Trò chuyện với AI, con trỏ ở sẵn trong ô nhập.
+- Người mới bấm bất kỳ chỗ nào trên thanh Trợ lý AI → mở Trò chuyện với AI, thấy ba câu gợi ý; chạm ô nhập mới bật bàn phím.
 - Người mới bấm nhóm "Biển" → mở biểu mẫu đã chọn sở thích Biển, điểm đến còn trống.
 - Người dùng sắp đi Vũng Tàu bấm mũi tên xuống → thấy các điểm của ngày 1 kèm giờ và nút "Theo dõi lịch trình"; bấm nút thì mở Lịch trình ở ngày 1.
 - Người dùng đang đi ngày 2 bấm mũi tên xuống lúc 09:30 → điểm đầu bảng là điểm 10:30, có chữ "Tiếp theo".
