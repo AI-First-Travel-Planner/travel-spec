@@ -21,7 +21,7 @@ Từ trên xuống:
 - **Tìm nơi đến**: mở toàn màn, có nút quay lại, ô nhập, hàng vùng (Tất cả, Miền Bắc, Miền Trung, Tây Nguyên, Miền Nam), danh sách theo thứ tự chữ cái gồm ảnh, tên, tỉnh hoặc thành phố. Gõ thì ẩn hàng vùng. Bấm một nơi là chọn và về ngay bước 1. Tìm không phân biệt dấu và chữ hoa, tìm được theo tên tỉnh, theo tên tỉnh trước 01/7/2025 và tên quen gọi, vd "kien giang", "sai gon".
 - **Bước 2, "Bạn đi ngày nào?"** (bắt buộc): lịch mở sẵn trên màn, phía trên là hai ô Ngày đi, Ngày về. Bấm ngày đi rồi bấm ngày về. Tối đa 14 ngày tính cả ngày đi và ngày về.
 - **Bước 3, "Mấy người, chi bao nhiêu?"**: thẻ Số người (không bắt buộc) có năm nút 1, 2, 3, 4, 5+; chọn 5+ thì hiện nút trừ, số, nút cộng, tới 20. Thẻ Ngân sách cả chuyến (bắt buộc) có ô tiền và bốn nút chọn nhanh 3 triệu, 5 triệu, 10 triệu, 20 triệu. Dòng phụ "Tiền cho cả chuyến, mọi người cộng lại"; đủ ngày, người, tiền thì đổi thành "Khoảng {X} đ mỗi người mỗi ngày".
-- **Bước 4, "Bạn thích gì?"** (không bắt buộc): sở thích 8 nhóm (Ẩm thực, Thiên nhiên, Biển, Văn hoá, lịch sử, Mua sắm, Vui chơi, Chụp ảnh, Nghỉ dưỡng). Dưới là dòng "Giờ giấc và đi lại", rồi thẻ xem lại gồm nơi đến, ngày, số người, ngân sách và "Sửa", bấm thì về bước 1.
+- **Bước 4, "Bạn thích gì?"** (không bắt buộc): sở thích 8 nhóm (Ẩm thực, Thiên nhiên, Biển, Văn hoá, lịch sử, Mua sắm, Vui chơi, Chụp ảnh, Nghỉ dưỡng). Dưới là dòng "Giờ giấc và đi lại", dòng "Nơi ở đã đặt" mở Nơi ở đã đặt (chỉ hiện khi backend nhận), rồi thẻ xem lại gồm nơi đến, ngày, số người, ngân sách và "Sửa", bấm thì về bước 1.
 - **Giờ giấc và đi lại**: tấm trượt có nút "Xong": giờ đi ngày đầu; giờ về ngày cuối; đi lại ở nơi đến (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân); đi giữa các nơi (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân), chỉ hiện khi có từ 2 điểm đến.
 - Chân màn cố định: nút chính "Tiếp tục", ở bước 4 là "Tạo lịch trình". Luôn bấm được.
 
@@ -80,4 +80,4 @@ Từ trên xuống:
 ## Ghi chú
 - Ghi nhận: Sang chốt ngày 12/12/2026, người dùng chọn được nơi bất kỳ ở Việt Nam. Giao diện không giới hạn danh sách điểm đến. Thay AC-F10.6 và R-05 của PRD-GD1 qua CR-006.
 - Ghi nhận: Sang chốt ngày 12/12/2026, "cần dễ dùng và thân thiện hơn bỏ mấy cái Hà nội đà nẵng đi". Một màn dài đổi thành bốn bước, bỏ hàng ảnh các thành phố, bỏ khung SCR-APP-12h Hỏi số người.
-- 14 ngày theo backend, thay cho 7 ngày chốt trước đó cùng ngày 12/12/2026. Chưa có ô nơi ở đã đặt, mật độ, thành phần nhóm, yêu cầu đặc biệt vì backend chưa nhận.
+- 14 ngày theo backend, thay cho 7 ngày chốt trước đó cùng ngày 12/12/2026. Nơi ở đã đặt vẽ trước ở SCR-APP-14. Chưa có ô mật độ, thành phần nhóm, yêu cầu đặc biệt vì backend chưa nhận.
