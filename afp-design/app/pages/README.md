@@ -1,6 +1,6 @@
 # Mục lục màn app, M1 đến M3
 
-> 53 màn. Viết theo backend đang chạy (`travel-backend` nhánh `main`, commit `25b341f`) và contract đã ký; phần backend chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai là bản nháp chưa ký. Năm màn thêm ngoài Feature List: SCR-APP-51 đến SCR-APP-55.
+> 52 màn. Viết theo backend đang chạy (`travel-backend` nhánh `main`, commit `25b341f`) và contract đã ký; phần backend chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai là bản nháp chưa ký. Năm màn thêm ngoài Feature List: SCR-APP-51 đến SCR-APP-55.
 > Các tệp không có tiền tố `scr-app-` là bộ 27 màn cũ theo PRD-GD1, đi với `../MASTER-v0.3.md`. Giữ lại vì nhiều TASK còn dẫn tới; không dùng để dựng màn mới.
 
 | Mã | Màn | Loại | Mốc | Backend |
@@ -13,7 +13,6 @@
 | SCR-APP-53 | [Đăng ký](scr-app-53-dang-ky.md) | Màn | M1 | Có |
 | SCR-APP-54 | [Quên mật khẩu](scr-app-54-quen-mat-khau.md) | Màn | M1 | Có |
 | SCR-APP-55 | [Xác minh email](scr-app-55-xac-minh-email.md) | Màn | M1 | Có |
-| SCR-APP-08 | [Đồng ý điều khoản](scr-app-08-tao-tai-khoan.md) | Màn | M1 | Có |
 | SCR-APP-09 | [Điều khoản và chính sách](scr-app-09-dieu-khoan-va-chinh-sach.md) | Màn | M1 | Có |
 | SCR-APP-10 | [Đồng ý lại điều khoản](scr-app-10-dong-y-lai-dieu-khoan.md) | Màn | M2 | Chưa có |
 | SCR-APP-51 | [Trang chủ](scr-app-51-trang-chu.md) | Màn | M1 | Có |
@@ -66,7 +65,7 @@
 | Mã BRD | Màn |
 |---|---|
 | FR-ATP2-02 | 05 |
-| FR-ATP2-03 | 53, 08, 09 |
+| FR-ATP2-03 | 53, 09 |
 | FR-ATP2-05 | 02, 03, 04 |
 | FR-ATP2-06 | 09, 43 |
 | FR-ATP2-09 | 42, 43 |

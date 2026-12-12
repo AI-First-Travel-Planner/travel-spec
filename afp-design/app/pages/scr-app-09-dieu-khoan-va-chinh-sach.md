@@ -10,13 +10,14 @@
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: Đăng ký, Đồng ý điều khoản, Thông tin ứng dụng, Quyền riêng tư.
+- Vào: Đăng ký, Thông tin ứng dụng, Quyền riêng tư.
 - Ra: Back: màn trước, giữ nguyên dữ liệu đã nhập.
 
 ## Bố cục
 Từ trên xuống:
 - Hai tab: "Điều khoản" và "Quyền riêng tư".
 - Dòng đầu: "Phiên bản {termsVersion}".
+- Mục lục thu gọn, bấm mở rồi nhảy tới từng mục.
 - Phần còn lại hiện trang web của văn bản ngay trong app. Văn bản có câu "Lịch trình chỉ để tham khảo".
 
 ## Component
@@ -25,8 +26,8 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
+| Đang tải | Khung xương dạng dòng chữ, hai tab vẫn bấm được | Không có |
 | Mất mạng | Trạng thái mất mạng, không hiện văn bản cũ không rõ phiên bản | Thử lại |
-| Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 
 ## Dữ liệu hiển thị

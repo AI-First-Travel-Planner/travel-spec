@@ -11,7 +11,7 @@
 
 ## Đi vào và đi ra
 - Vào: Sau hướng dẫn, sau khi đăng xuất, sau khi xoá tài khoản, khi phiên hết hạn.
-- Ra: Đúng mật khẩu hoặc Google đã có tài khoản: Trang chủ. Google lần đầu: Đồng ý điều khoản. "Tạo tài khoản": Đăng ký. "Quên mật khẩu?": Quên mật khẩu.
+- Ra: Đúng mật khẩu hoặc Google đã có tài khoản: Trang chủ. Google lần đầu, hoặc đã đăng nhập mà chưa có tài khoản (`ACCOUNT_NOT_REGISTERED`): Đăng ký. "Tạo tài khoản": Đăng ký. "Quên mật khẩu?": Quên mật khẩu.
 
 ## Bố cục
 Từ trên xuống:
