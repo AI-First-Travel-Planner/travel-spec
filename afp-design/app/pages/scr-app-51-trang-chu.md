@@ -17,7 +17,7 @@
 Từ trên xuống:
 - Đầu màn: avatar bên trái, cạnh đó là lời chào theo buổi và tên người dùng (đang đi thì dòng trên là ngày hôm nay), nút chuông Thông báo bên phải, câu hỏi lớn ở dòng dưới. Cuộn thì thu thành thanh nhỏ: avatar, tiêu đề, chuông.
 - **Người mới** (không có chuyến nào): tiêu đề "Bạn muốn đi đâu?", rồi bốn mục dưới đây.
-- Người mới, mục 1 Trợ lý AI: thẻ trắng viền chuyển màu xanh sang vàng, có nhân vật, "Hỏi trợ lý AI", dòng phụ "Tư vấn chuyến đi", nút tròn mũi tên. Bấm phần này thì mở Trò chuyện với AI. Dưới là hai lối tắt "Lên lịch trình" và "Hỏi địa điểm", mở cùng màn đó với đúng chủ đề.
+- Người mới, mục 1 Trợ lý AI: thẻ nền chuyển màu xanh (blue-600 đến blue-900) có lớp núi, đường bay chấm và ghim vàng. Bên trái là nhân vật nền trắng, chóp nón nhô lên khỏi mép thẻ. Bên phải là "Trợ lý AI", dòng phụ "Lên lịch, hỏi địa điểm", ô trắng "Đi đâu, ăn gì?" với nút tròn vàng. Cả thẻ là một nút, bấm chỗ nào cũng mở Trò chuyện với AI. Nhân vật chỉ chào một lần khi mở màn.
 - Người mới, mục 2 Banner: ba tấm tự chạy, 5 giây một tấm, hết tấm cuối thì về tấm đầu. Có chấm vị trí và nút dừng. Ba tấm, mỗi tấm mở biểu mẫu đã điền sẵn: "Cuối tuần đi biển?" (Vũng Tàu, 2 ngày), "Ăn gì ở Hội An?" (Hội An, Ẩm thực), "Hai ngày ở Hà Nội" (Hà Nội, 2 ngày, Văn hoá, lịch sử). Người dùng vuốt hoặc bấm dừng thì thôi tự chạy. Banner ra khỏi màn thì tạm nghỉ. Điện thoại tắt hiệu ứng thì không tự chạy, vẫn vuốt được.
 - Người mới, mục 3 "Bạn thích kiểu đi nào?": tám nhóm sở thích, bốn cột hai hàng, mỗi nhóm một biểu tượng và tên: Biển, Thiên nhiên, Ẩm thực, Văn hoá, lịch sử, Chụp ảnh, Mua sắm, Vui chơi, Nghỉ dưỡng.
 - Người mới, mục 4 Lịch trình gợi ý: thẻ ảnh trượt ngang, mỗi thẻ có số ngày, nơi đi, hai sở thích. Không ghi giá, không nón lá, không nét đứt vì đây là ý tưởng đặt sẵn, không phải kết quả AI.
@@ -62,7 +62,7 @@ Từ trên xuống:
 - Người mới để yên 5 giây → banner chuyển sang tấm kế.
 - Người mới bấm nút dừng trên banner → banner đứng yên, nút đổi thành chạy.
 - Người mới bấm thẻ "Đà Lạt 3 ngày" → mở biểu mẫu đã chọn Đà Lạt và hai sở thích, chọn ngày đi thì ngày về tự đề xuất đủ 3 ngày.
-- Người mới bấm "Hỏi địa điểm" → mở Trò chuyện với AI ở chủ đề địa điểm.
+- Người mới bấm bất kỳ chỗ nào trên thẻ Trợ lý AI → mở Trò chuyện với AI, con trỏ ở sẵn trong ô nhập.
 - Người đã có chuyến gõ "da" vào ô tìm → thấy Đà Nẵng và Đà Lạt, bấm Đà Lạt ở nhóm Điểm đến thì mở biểu mẫu đã chọn Đà Lạt.
 - Người mới bấm nhóm "Biển" → mở biểu mẫu đã chọn sở thích Biển, điểm đến còn trống.
 - Người dùng có ba chuyến bấm mũi tên ở ô tìm → thấy ba chuyến và "Tạo chuyến mới"; bấm Đà Lạt thì mở lịch trình Đà Lạt.
@@ -86,6 +86,6 @@ Từ trên xuống:
 - Chưa có mục Tin tức (BRD và backend chưa có), Nơi nổi bật (chưa có ảnh, điểm đánh giá), Cộng đồng và thời tiết (M3).
 - Màn Thông báo mở từ nút chuông chưa có trong danh sách màn và backend. Chưa chốt thì chuông không có chấm báo mới (DQ-31).
 - Ô tìm chỉ tìm chuyến của mình, nơi đi và gợi ý có sẵn, không gửi cho AI.
-- Trò chuyện với AI chưa có ở backend; BRD mới có chatbot sửa lịch trình (FR-ATP-31), chưa có hỏi đáp địa điểm (DQ-32). Trong lúc chờ: bấm thẻ và "Lên lịch trình" mở Biểu mẫu chuyến đi, "Hỏi địa điểm" mở Khám phá.
+- Trò chuyện với AI chưa có ở backend; BRD mới có chatbot sửa lịch trình (FR-ATP-31), chưa có hỏi đáp địa điểm (DQ-32). Trong lúc chờ: bấm thẻ mở Biểu mẫu chuyến đi. Không có nút micro: nói thay gõ dùng micro sẵn trên bàn phím, app khỏi xin quyền ghi âm.
 - Không dùng GPS để tính điểm tiếp theo.
 - Tên người dùng chờ backend: `GET /account/me` chưa trả tên, đăng ký bằng email chưa hỏi tên (DQ-30). Chưa có tên thì chỉ hiện lời chào, không lấy phần đầu email làm tên. Tên dài thì cắt bằng dấu ba chấm.
