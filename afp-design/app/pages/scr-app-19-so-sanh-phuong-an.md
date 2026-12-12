@@ -11,16 +11,17 @@
 
 ## Đi vào và đi ra
 - Vào: Chờ tạo lịch trình; chuyến Nháp đã có phương án.
-- Ra: Bấm thẻ: Lịch trình ở chế độ xem trước. "Giữ lịch hiện tại": Lịch trình. "Báo không phù hợp": Báo cáo nội dung.
+- Ra: "Xem lịch này": Lịch trình ở chế độ xem trước. "Giữ lịch hiện tại": Lịch trình. "Báo không phù hợp": Báo cáo nội dung.
 
 ## Bố cục
 Từ trên xuống:
-- Đầu màn: nút quay lại, "Bạn thích lịch nào?", "AI gợi ý cho Vũng Tàu, 3 ngày, 2 người", "Ngân sách 5.000.000 đ, giá là ước tính". Nhân vật ở góc phải là dấu AI đề xuất cho cả ba thẻ.
-- Một đến ba thẻ dọc, đúng thứ tự `rank`, đánh số 1, 2, 3. Ba thẻ nằm gọn trong một màn 360 × 780, chữ cỡ thường, để so sánh mà không phải cuộn. Không có thẻ nào được đánh dấu "tốt nhất".
-- Trong thẻ, từ trên xuống: ba ảnh của ba nơi tham quan đầu tiên có tên (chưa có ảnh thì ô xanh nhạt và biểu tượng loại); tổng tiền và "Còn {X} đ" so với ngân sách; thanh so với ngân sách; số nơi tham quan, tổng thời gian đi lại, nơi ở dùng để tính tiền; mũi tên. Bấm thẻ là xem trước.
-- Nhãn khi có: "Vượt {X} đ"; "Ước tính chưa đủ"; "Chưa gồm: vé tham quan"; "Chưa gồm chi phí di chuyển liên tỉnh"; "tạm tính 1 người" ở đầu màn.
-- Nút "..." trên thẻ: "Báo không phù hợp".
-- Khi tạo lại: nút cố định ở đáy "Giữ lịch hiện tại, {tổng tiền}"; ảnh trong thẻ thấp hơn để ba thẻ vẫn gọn một màn.
+- Mỗi lúc chỉ xem một lịch, ảnh lớn, chữ lớn. Mọi thứ nằm gọn trong một màn 360 × 780, chữ cỡ thường.
+- Đầu màn: nút quay lại, "Bạn thích lịch nào?", "AI gợi ý cho Vũng Tàu, 3 ngày, 2 người".
+- **Ba nút giá** theo thứ tự `rank`: "Lịch 1, 4,6 triệu", "Lịch 2, 3,9 triệu", "Lịch 3, 3,15 triệu". Mở màn thì Lịch 1 được chọn. Bấm nút, hoặc vuốt ngang trên thẻ, thì đổi lịch; các dòng giữ nguyên vị trí để dễ so sánh. Lịch vượt ngân sách có giá màu cảnh báo. Chỉ có một lịch thì không có hàng nút. Không lịch nào được đánh dấu "tốt nhất".
+- **Thẻ lịch**: ảnh lớn của nơi tham quan đầu tiên có ảnh, tên ba nơi đầu nằm trên ảnh; tổng tiền kèm "ước tính"; "Còn {X} đ trong ngân sách"; ba dòng: số nơi tham quan, tổng thời gian đi lại, nơi ở dùng để tính tiền.
+- Nhãn khi có, thay cho dòng "Còn {X} đ": "Vượt ngân sách {X} đ"; "Ước tính chưa đủ" kèm "Chưa gồm: vé tham quan", "Chưa gồm chi phí di chuyển liên tỉnh". "tạm tính 1 người" ở dòng phụ đầu màn.
+- Nút "..." trên ảnh: "Báo không phù hợp".
+- Chân màn cố định: nút chính "Xem lịch này", mở xem trước. Khi tạo lại thì thêm nút chữ "Giữ lịch hiện tại, {tổng tiền}".
 
 ## Component
 `AppBar`, `PlanCard`, `PlanOverBudget`, `AiMark`, `CostSummary`, `Button`, `Banner`. Định nghĩa ở `MASTER.md` §4.
@@ -28,38 +29,40 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Đang tải | Ba khung xương thẻ | Không có |
-| Ít hơn ba phương án | Chỉ hiện số thẻ có thật, không báo gì thêm | Không có |
-| Vượt ngân sách | Nhãn "Vượt {X} đ" màu cảnh báo trên thẻ. Vẫn chọn được | Sửa ngân sách, hoặc vẫn xem |
-| Chỉ có phương án thay thế | Một thẻ, dải "Chưa có lịch khớp hoàn toàn. Đây là lịch gần nhất, còn {n} hoạt động trùng giờ hoặc ngoài giờ mở cửa." | Xem, hoặc "Đổi thông tin chuyến đi" |
-| Phương án không còn | Hộp thoại "Các phương án này không còn", "Chuyến đi đã đổi hoặc đã có lịch mới. Mở lại chuyến để xem bản mới nhất." | Mở chuyến |
+| Đang tải | Khung xương của ba nút giá và thẻ lịch | Không có |
+| Ít hơn ba phương án | Chỉ hiện số nút giá có thật, không báo gì thêm | Không có |
+| Vượt ngân sách | "Vượt ngân sách {X} đ" màu cảnh báo. Vẫn xem và chọn được | "Xem lịch này" |
+| Chỉ có phương án thay thế | Tiêu đề đổi thành "Lịch gần nhất với ý bạn", dòng phụ "Còn {n} hoạt động trùng giờ hoặc ngoài giờ mở cửa." | "Xem lịch này", hoặc "Đổi thông tin chuyến đi" |
+| Phương án không còn | Hộp thoại "Các lịch này không còn", "Chuyến đi đã đổi hoặc đã có lịch mới. Mở lại chuyến để xem bản mới nhất." | "Mở chuyến đi" |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Thứ tự thẻ | `rank` | Không áp dụng |
+| Thứ tự nút giá | `rank` | Không áp dụng |
 | Tổng tiền, vượt, thiếu | `costEstimate` | Thiếu thì hiện đúng nhãn, không hiện 0 đ |
 | Số nơi tham quan | App đếm `activities` loại `attraction` trong `days` | Không áp dụng |
 | Thời gian đi lại | App cộng `legs[].duration.minutes` | Thiếu một chặng thì "Đi lại: chưa xác định" |
-| Ảnh nơi tham quan | Contract chưa có trường ảnh (B-06) | Ô xanh nhạt và biểu tượng loại |
+| Ảnh nơi tham quan | Contract chưa có trường ảnh (B-06) | Nền xanh và nhân vật |
 
 ## Tiêu chí hiển thị
-- Người dùng có trình đọc màn hình → nghe "Phương án 1, ước tính 3.900.000 đồng, trong ngân sách, Công viên Bãi Trước, Hải đăng Vũng Tàu, Tượng Chúa Kitô Vua".
-- Người dùng bấm một thẻ → mở xem trước, chưa chọn gì cả.
+- Người dùng có trình đọc màn hình → nghe "Lịch 1, 4,6 triệu, đã chọn", rồi nội dung thẻ lịch; đổi lịch bằng phím mũi tên.
+- Người dùng bấm "Xem lịch này" → mở xem trước, chưa chọn gì cả.
 
 ## Mã khung trong mockup
 | Mã | Khung |
 |---|---|
 | SCR-APP-19 | Khung chính |
-| SCR-APP-19b | Có phương án vượt ngân sách |
+| SCR-APP-19b | Có lịch vượt ngân sách |
 | SCR-APP-19c | Chưa đủ chi phí, chưa chọn số người |
-| SCR-APP-19d | Chỉ có phương án gần nhất |
+| SCR-APP-19d | Chỉ có lịch gần nhất |
 | SCR-APP-19e | Tạo lại, vẫn giữ được lịch cũ |
 | SCR-APP-19f | Mở tuỳ chọn |
 | SCR-APP-19g | Đang tải |
-| SCR-APP-19h | Phương án không còn |
+| SCR-APP-19h | Các lịch không còn |
+| SCR-APP-19i | Nơi đến chưa có ảnh |
 
 ## Ghi chú
 - Không đặt tên Tiết kiệm, Vừa, Thoải mái và không có dòng lý do, vì backend xếp theo thứ hạng và không trả hai thứ này.
+- Ghi nhận: Sang chốt ngày 12/12/2026, bản ba thẻ xếp dọc "xấu quá dễ nhìn hơn", đổi sang mỗi lúc một lịch.
