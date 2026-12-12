@@ -15,7 +15,7 @@
 
 ## Bố cục
 Từ trên xuống:
-- Nhân vật chào, tiêu đề "Một bước nữa", dòng email đang dùng.
+- Hình nhân vật trên tuyến đường, còn cách lá cờ một bước. Tiêu đề "Một bước nữa", dòng email đang dùng kèm biểu tượng Google nếu vào bằng Google. Không có nút quay lại.
 - Một ô đánh dấu, không đánh dấu sẵn, cùng câu chữ với màn Đăng ký.
 - Nút chính "Đồng ý và tiếp tục", nút chữ "Không đồng ý".
 
