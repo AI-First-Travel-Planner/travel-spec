@@ -197,7 +197,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `TimeField` | Nhập liệu | M1 | Bấm mở bảng chọn giờ của Material. | 12, 25 |
 | `NumberStepper` | Nhập liệu | M1 | Từ 1 đến 20. Không điền sẵn khi tạo chuyến mới; để trống thì chi phí ghi "Tạm tính 1 người". | 12 |
 | `ChipGroup` | Nhập liệu | M1 | Đang chọn có cả viền đậm và dấu tích. | 52, 12, 13, 15, 26, 30, 33, 36, 37, 44, 50 |
-| `DestinationCard` | Nhập liệu | M1 | Sáu điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 52, 12 |
+| `DestinationCard` | Nhập liệu | M1 | Sáu điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 51, 52, 12 |
 | `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 53, 10, 41 |
 | `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42 |
 | `SearchField` | Nhập liệu | M1 | Dùng ở Chọn địa điểm và trang quản trị. | 52, 14, 26 |
