@@ -521,7 +521,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.7 — Given hai hoạt động liên tiếp Then giờ bắt đầu hoạt động sau ≥ giờ kết thúc hoạt động trước + thời gian chặng khi đã biết; chặng chưa xác định thì khoảng đệm `[chờ xác nhận — OQ-BE-03]`.
   - AC-BE-23.8 — Given AI đặt địa điểm vào buổi chiều/tối Then hoạt động bắt đầu không sớm hơn 12:00/17:00 giờ địa phương; mốc buổi là cận dưới, địa điểm buổi trước được tràn sang giờ của buổi sau (Bình chốt 11/12/2026, TASK-039).
   - AC-BE-23.9 — Given các địa điểm AI chọn trong một buổi có đủ toạ độ Then thứ tự đi trong buổi do code sắp theo khoảng cách, không làm giảm số hoạt động có giờ so với thứ tự AI; không chuyển địa điểm sang buổi hay ngày khác (TASK-040).
-  - AC-BE-23.10 — Given giữa hai hoạt động có khoảng trống từ 2 giờ (đã trừ thời gian chặng) và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn (Bình chốt 12/12/2026, TASK-042).
+  - AC-BE-23.10 — Given giữa hai hoạt động có khoảng trống từ 2 giờ (đã trừ thời gian chặng) và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 (Bình chốt 12/12/2026, TASK-042).
 - **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
 - **Priority:** Must · Luồng AI.

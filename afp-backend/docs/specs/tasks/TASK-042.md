@@ -4,7 +4,7 @@
 **Dependencies**: TASK-041 (blocks) — cùng sửa `PlanPipeline.java`, `PlannerModel.java`, prompt; đã merge 12/12/2026 (travel-backend#71)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-042` (12/12/2026): đụng TASK-023, 024, 036, 037, 039, 040, 041 ở `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `PlannerModel.java`, `GeminiPlannerModel.java`, `GeminiPlannerModelTest.java`, `prompts/README.md`, `evals/README.md`; các task này đều đã merge
 
-> Viết 12/12/2026. Bình chốt Q1–Q4 ngày 12/12/2026 (§11). Q5 còn ⏳, chốt trước khi code.
+> Viết 12/12/2026. Bình chốt Q1–Q5 ngày 12/12/2026 (§11).
 
 ## 1. Mục đích & Phạm vi
 Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai hoạt động. Từ TASK-039, hoạt động buổi chiều không bắt đầu trước 12:00, buổi tối không trước 17:00. AI chỉ chọn khoảng 3 địa điểm mỗi ngày và không tính giờ, nên buổi sáng hay xong lúc 9–10 giờ rồi chờ tới 12:00.
@@ -30,7 +30,7 @@ Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai h
 | Chèn tối đa 2 địa điểm/ngày | 15% (dữ liệu mới: 8%) | 9% | 3,57 (3,64) |
 | Chèn không giới hạn | 10% (dữ liệu mới: 1%) | 9% | 3,62 (3,71) |
 
-Đọc bảng: kéo giờ lên sớm chỉ dời chỗ trống về cuối ngày, làm mất một phần kết quả của TASK-039. Chèn thêm địa điểm giải quyết được mà ngày không hết sớm hơn. Số "chèn" là **mức tốt nhất có thể**: mô phỏng lấy địa điểm gần nhất trong toàn bộ dữ liệu, còn AI chỉ đưa vài địa điểm dự phòng nên thực tế sẽ kém hơn. "Dữ liệu mới" = `data/places` sau PR travel-backend#72. EVAL-01 chưa chạy với prompt v7; đo lại trước khi code.
+Đọc bảng: kéo giờ lên sớm chỉ dời chỗ trống về cuối ngày, làm mất một phần kết quả của TASK-039. Chèn thêm địa điểm giải quyết được mà ngày không hết sớm hơn. Số "chèn" là **mức tốt nhất có thể**: mô phỏng lấy địa điểm gần nhất trong toàn bộ dữ liệu, còn AI chỉ đưa vài địa điểm dự phòng nên thực tế sẽ kém hơn. "Dữ liệu mới" = `data/places` sau PR travel-backend#72. EVAL-01 chưa chạy với prompt v7.
 
 **In-scope:**
 - AI trả thêm vài địa điểm dự phòng cho mỗi ngày, trong cùng lần gọi.
@@ -60,6 +60,7 @@ Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai h
 - **FR-T042-1 — Địa điểm dự phòng.** `DayChoice` thêm `extra`: danh sách ID, tối đa 3, xếp theo độ ưu tiên. Thiếu hoặc `null` ⇒ coi như rỗng, không phải sai schema. Lọc như địa điểm chính (ID lạ, sai điểm đến, không phải ATTRACTION, trùng hoạt động giữ lại); ID bị loại ghi vào `rejected`.
 - **FR-T042-2 — Tìm khoảng trống.** Hàm thuần trong `planner/domain`: khoảng trống = giờ bắt đầu hoạt động sau − giờ kết thúc hoạt động trước − thời gian chặng giữa hai hoạt động (chưa biết ⇒ đệm 15 phút). Cần lấp khi **≥ 120 phút** (Q2).
 - **FR-T042-3 — Chèn.** Xét khoảng trống từ sớm đến muộn. Với mỗi khoảng, lấy địa điểm dự phòng đầu tiên của ngày đó thoả mọi điều kiện: chưa có trong phương án; biết thời lượng; nằm trọn trong giờ mở cửa; vừa khoảng trống kể cả hai chặng trước và sau. Giờ bắt đầu là giờ sớm nhất có thể. Chèn xong thì tính lại khoảng trống. Tối đa **2 địa điểm mỗi ngày** (Q3).
+- **FR-T042-3b — Giữ giờ ăn trưa.** Không chèn một địa điểm nếu trước khi chèn ngày còn ít nhất một khoảng trống 60 phút liền nhau trong 11:00–14:00 mà sau khi chèn không còn (Q5); thử địa điểm dự phòng kế tiếp. Khoảng trống tính từ lúc tới nơi (kết thúc hoạt động trước + chặng) tới giờ bắt đầu hoạt động sau, gồm cả phần trước hoạt động đầu và sau hoạt động cuối của ngày. Ngày vốn không còn 60 phút thì không áp điều kiện này.
 - **FR-T042-4 — Không làm xáo trộn.** Hoạt động đã xếp, đã ghim hay sửa tay giữ nguyên giờ. Không có địa điểm vừa ⇒ để trống. Địa điểm dự phòng không dùng thì bỏ, không đưa vào `unscheduledSuggestions`.
 - **FR-T042-5 — Độ khác nhau giữa các phương án.** `OptionDiversity` (TASK-041) vẫn đo trên địa điểm chính, không tính `extra`. Khi xét chèn thì so trên địa điểm chính cộng địa điểm đã chèn: không chèn nếu sau khi chèn có một cặp phương án khác nhau dưới 3 địa điểm **và** ít hơn trước khi chèn (Q4). Phương án xét theo thứ tự AI trả.
 - **FR-T042-6 — Prompt và bản ghi.** Prompt v8 = v7 + yêu cầu mỗi ngày có khung giờ đưa tối đa 3 địa điểm `extra`: có `visitDurationMinutes`, chưa dùng trong phương án đó, gần các địa điểm của ngày, ưu tiên mở cửa buổi sáng. Log `info` thêm số địa điểm đã chèn, không log ID. Commit riêng `spec(prompt): …`.
@@ -97,8 +98,9 @@ Không thêm mã lỗi. `extra` hỏng không làm hỏng phương án. Tuyến 
 - **AC-T042-4** — WHEN một ngày đã chèn 2 địa điểm, THE SYSTEM SHALL không chèn thêm vào ngày đó.
 - **AC-T042-5** — WHEN địa điểm dự phòng đã có trong phương án, thiếu thời lượng hoặc đóng cửa, THE SYSTEM SHALL không chèn địa điểm đó.
 - **AC-T042-6** — WHEN chèn sẽ làm một cặp phương án giống nhau hơn và còn khác nhau dưới 3 địa điểm, THE SYSTEM SHALL không chèn địa điểm đó.
+- **AC-T042-6b** — WHEN chèn sẽ làm ngày mất khoảng trống 60 phút cuối cùng trong 11:00–14:00, THE SYSTEM SHALL không chèn địa điểm đó.
 - **AC-T042-7** — WHEN đầu ra AI không có `extra`, THE SYSTEM SHALL cho kết quả như trước phiếu này.
-- Thêm vào PRD: **AC-BE-23.10** — Given giữa hai hoạt động có khoảng trống từ 2 giờ và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn (TASK-042).
+- Thêm vào PRD: **AC-BE-23.10** — Given giữa hai hoạt động có khoảng trống từ 2 giờ và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 (TASK-042).
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
@@ -111,6 +113,8 @@ Không thêm mã lỗi. `extra` hỏng không làm hỏng phương án. Tuyến 
 | TC-6 | Unit | X thiếu thời lượng, Y hợp lệ | Chèn Y |
 | TC-7 | Unit | Ba khoảng trống, ba địa điểm vừa | Chèn 2 |
 | TC-8 | Unit | Khoảng trống cạnh hoạt động đã ghim | Hoạt động ghim giữ giờ |
+| TC-8b | Unit | A 09:00–10:00, B 13:30–14:30, mọi chặng 15'; dự phòng X 150', Y 60', đều mở 08:00–17:00 | Không chèn X (chỉ còn trống 13:00–13:30); chèn Y 10:15–11:15 |
+| TC-8c | Unit | Như TC-8b, X 120' | Chèn X 10:15–12:15 (còn trống đúng 60 phút, 12:30–13:30) |
 | TC-9 | Pipeline `PlanPipelineGapTest` | `extra` có ID lạ và ID trùng địa điểm chính | ID lạ vào `rejected`; không chèn trùng |
 | TC-10 | Pipeline | Chèn sẽ làm hai phương án chỉ còn khác 2 địa điểm | Không chèn |
 | TC-11 | Pipeline | Đầu ra AI không có `extra` | Giống hệt kết quả trước phiếu |
@@ -129,13 +133,13 @@ Sau khi deploy: chạy lại EVAL-01, so bảng §1. Kỳ vọng: ngày trống 
 - **Q2 — Trống bao lâu thì lấp? Đã chốt 12/12/2026 (Bình): 120 phút.** Câu hỏi gốc: (a) 120 phút: khớp số đo EVAL, vẫn chừa chỗ nghỉ. (b) 90 phút: lịch kín hơn, dễ mệt, tốn thêm lượt Vietmap. **Đề xuất (a).** Suy luận, chưa hỏi người dùng.
 - **Q3 — Chèn tối đa mấy địa điểm mỗi ngày? Đã chốt 12/12/2026 (Bình): 2.** Câu hỏi gốc: (a) 1: còn 24% ngày trống (19% với dữ liệu mới). (b) 2: còn 15% (8%). (c) Không giới hạn: còn 10% (1%), có ngày quá dày. **Đề xuất (b).**
 - **Q4 — Khi lấp chỗ trống làm hai phương án giống nhau hơn? Đã chốt 12/12/2026 (Bình): không chèn, giữ khác nhau.** FR-T042-5 hiểu "giống nhau hơn" theo ngưỡng 3 địa điểm của TASK-041: cặp vẫn khác nhau từ 3 địa điểm sau khi chèn thì được chèn. Câu hỏi gốc: (a) Không chèn, chấp nhận ngày đó còn trống. (b) Vẫn chèn, chấp nhận các phương án giống nhau hơn. **Đề xuất (a)** để không làm mất kết quả TASK-041.
-- **A1** — Prompt v7 → v8 làm đỏ 3 test phiên bản prompt; schema đầu ra có thêm `extra` có thể làm đỏ test schema trong `GeminiPlannerModelTest`. Theo hard rule #3: liệt kê và dừng hỏi Bình.
-- **Q5 — Có giữ giờ ăn trưa khi chèn không? ⏳ quyết-định-tạm: có; chờ Bình xác nhận khi duyệt PR.** Lượt EVAL-01 12/12 có 21/146 ngày đi qua buổi trưa (14%) không còn 60 phút trống liền nhau trong 11:00–14:00 (chưa trừ thời gian di chuyển). Chèn thêm địa điểm có thể làm số này tăng.
+- **Q5 — Có giữ giờ ăn trưa khi chèn không? Đã chốt 12/12/2026 (Bình): (a) giữ 60 phút trong 11:00–14:00.** Lượt EVAL-01 12/12 có 21/146 ngày đi qua buổi trưa (14%) không còn 60 phút trống liền nhau trong 11:00–14:00 (chưa trừ thời gian di chuyển). Chèn thêm địa điểm có thể làm số này tăng.
   - (a) Không chèn nếu việc đó làm mất 60 phút trống cuối cùng trong 11:00–14:00. Giá: lấp được ít khoảng trống hơn, chưa đo bao nhiêu.
   - (b) Không xét giờ ăn. Lấp được nhiều hơn, thêm ngày không có giờ ăn trưa.
-  - **Đề xuất (a).** Chọn (a) thì thêm vào FR-T042-3 điều kiện này, một AC và một test case trước khi code.
+  - **Đề xuất (a).**
   - Chọn quán ăn, cafe theo ngày là phiếu riêng.
-- **A2** — Số đo lấy từ prompt v6 và dữ liệu cũ. Chạy lại EVAL-01 với prompt v7 và dữ liệu mới trước khi code; nếu tỉ lệ ngày trống đã giảm nhiều thì xem lại phạm vi.
+- **A1** — Prompt v7 → v8 làm đỏ 3 test phiên bản prompt; schema đầu ra có thêm `extra` có thể làm đỏ test schema trong `GeminiPlannerModelTest`. Theo hard rule #3: liệt kê và dừng hỏi Bình.
+- **A2** — Số đo lấy từ prompt v6 và dữ liệu cũ. EVAL-01 với prompt và dữ liệu mới chạy lúc nghiệm thu, không chặn việc code; khi so kết quả nhớ rằng prompt v7, dữ liệu địa điểm và phiếu này cùng thay đổi.
 
 ## 12. Files to Create/Modify
 - src/main/java/com/aitravelplanner/planner/domain/GapFiller.java — tạo mới
