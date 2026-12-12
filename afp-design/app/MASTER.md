@@ -200,7 +200,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `DestinationCard` | Nhập liệu | M1 | Sáu điểm đến: Hà Nội, Đà Nẵng, Hội An, Đà Lạt, TP.HCM, Vũng Tàu. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 52, 12 |
 | `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 53, 10, 41 |
 | `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42 |
-| `SearchField` | Nhập liệu | M1 | Dùng ở Chọn địa điểm và trang quản trị. | 51, 52, 14, 26 |
+| `SearchField` | Nhập liệu | M1 | Dùng ở Chọn địa điểm và trang quản trị. | 52, 14, 26 |
 | `RatingInput` | Nhập liệu | M3 | Chỉ mình người dùng thấy. Chờ backend. | 24, 38 |
 | `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Ảnh là ảnh điểm đến có sẵn trong app. | 53, 54, 55, 09, 10, 12, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
 | `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Nút AI mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51, 52, 11, 42 |
@@ -213,7 +213,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
-| `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 51, 52, 36 |
+| `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 52, 36 |
 | `Avatar` | Điều hướng | M1 | Hình vẽ mặc định cho mọi tài khoản vì backend chưa có ảnh đại diện và tên. Chữ cái đầu tên chỉ dùng trong danh sách nhóm, chờ backend. | 51, 34, 35, 38, 42, 49 |
 | `TripStatus` | Chuyến đi | M1 | Bốn trạng thái của chuyến, thêm hai trạng thái của lần tạo. | 11 |
 | `ActivityRow` | Chuyến đi | M1 | Nét liền vì đây là lịch đã chọn. Cảnh báo nằm ngay trong dòng. Thứ tự theo giờ bắt đầu. | 04, 51, 20, 21, 38 |
@@ -226,7 +226,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `ExpenseRow` | Chuyến đi | M3 | Vượt ngân sách thì thanh đổi màu kèm dòng cảnh báo. | 23, 35 |
 | `Members` | Chuyến đi | M3 | Thành viên là tài khoản đã tham gia chuyến. | 11, 20, 34, 49, 50 |
 | `PostCard` | Chuyến đi | M3 | Bài của người dùng không mang dấu AI. | 37 |
-| `AskBar` | AI | M1 | Chưa màn nào dùng: Trang chủ đã đổi sang ô tìm. Giữ lại cho phần trò chuyện với AI khi backend có. | chưa dùng |
+| `AskBar` | AI | M1 | Chưa màn nào dùng: Trang chủ dùng thanh Trợ lý AI màu xanh. Giữ lại cho phần trò chuyện với AI khi backend có. | chưa dùng |
 | `AiMark` | AI | M1 | Chỉ gắn cho đề xuất đang chờ bạn quyết. | 03, 15, 19, 20, 29, 31 |
 | `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 54, 55, 10, 51, 15, 16, 17, 48 |
 | `PlanCard` | AI | M1 | Một đến ba thẻ theo thứ hạng trả về. Nét đứt là đề xuất, nét liền là đã chọn. Mỗi thẻ có ba nơi tham quan đầu tiên, tổng tiền, nơi ở và nhãn thiếu dữ liệu. Không có tên mức, không có lý do. | 03, 19 |
