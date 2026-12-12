@@ -1,4 +1,4 @@
-# Design system Travel Connect (app) · v1.4 · 12/12/2026
+# Design system Travel Connect (app) · v1.5 · 12/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
 > Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
@@ -10,6 +10,7 @@
 | 12/12/2026 | v1.2 | Rút SCR-APP-08 Đồng ý điều khoản; người vào bằng Google lần đầu đồng ý ngay ở Đăng ký. 52 màn |
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
 | 12/12/2026 | v1.4 | Chọn được nơi bất kỳ ở Việt Nam, không còn danh sách cố định (CR-006). SCR-APP-12 theo dạng tấm vé, có Tìm nơi đến, dùng chung cho SCR-APP-52. Bỏ khung SCR-APP-15g Nơi chưa có trong app. Nơi chưa có ảnh dùng nền xanh và nhân vật. SCR-APP-42 chỉ hiện nơi đã đi |
+| 12/12/2026 | v1.5 | SCR-APP-12 đổi thành bốn bước, mỗi bước một câu hỏi, bỏ hàng ảnh các thành phố. Tìm nơi đến xếp theo chữ cái, nơi chưa có ảnh dùng ô biểu tượng ghim |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -210,7 +211,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 21, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
 | `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
 | `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
-| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 12, 18, 20, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
+| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
 | `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 11, 12, 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
