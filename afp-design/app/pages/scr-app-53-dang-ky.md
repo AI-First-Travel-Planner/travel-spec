@@ -15,10 +15,12 @@
 
 ## Bố cục
 Từ trên xuống:
-- Tiêu đề "Tạo tài khoản".
+- Nút quay lại, tiêu đề lớn "Tạo tài khoản", nhân vật ở cuối tuyến đường nét đứt. Khi có bàn phím, tiêu đề và nhân vật thu lên thanh trên.
+- Nhân vật nhắm mắt khi người dùng gõ mật khẩu, bối rối khi có lỗi.
 - Ô email. Ô mật khẩu có nút hiện hoặc ẩn, dòng phụ "Ít nhất 8 ký tự."
 - Một ô đánh dấu, không đánh dấu sẵn: "Tôi đủ 18 tuổi, đồng ý Điều khoản sử dụng và việc xử lý dữ liệu cá nhân theo Chính sách quyền riêng tư." Hai tên văn bản bấm được.
 - Nút chính "Tạo tài khoản", nút phụ "Tiếp tục bằng Google".
+- Cuối màn: "Đã có tài khoản?" và nút chữ "Đăng nhập".
 
 ## Component
 `AppBar`, `TextField`, `Checkbox`, `Button`, `Banner`, `Snackbar`. Định nghĩa ở `MASTER.md` §4.
@@ -31,6 +33,7 @@ Từ trên xuống:
 | Email đã có tài khoản | Dưới ô email: "Email này đã có tài khoản." | Đăng nhập |
 | Chưa đánh dấu | Chữ đỏ dưới ô: "Bạn cần xác nhận đủ 18 tuổi và đồng ý điều khoản để tạo tài khoản." | Đánh dấu |
 | Điều khoản vừa đổi | "Điều khoản đã được cập nhật, vui lòng xem lại." Ô đánh dấu trở về trống | Đọc lại, đánh dấu |
+| Không tải được điều khoản | Dải lỗi "Chưa tải được điều khoản nên chưa tạo được tài khoản." Nút "Tạo tài khoản" khoá | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
 ## Dữ liệu hiển thị
