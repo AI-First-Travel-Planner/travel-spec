@@ -10,12 +10,12 @@
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: Tài khoản, mục "Cách đăng nhập".
+- Vào: Tài khoản, dòng "Đăng nhập và mật khẩu".
 - Ra: Back: Tài khoản. "Đổi mật khẩu": Quên mật khẩu, có sẵn email.
 
 ## Bố cục
 Từ trên xuống:
-- Thanh trên "Cách đăng nhập".
+- Thanh trên "Đăng nhập và mật khẩu".
 - Hai dòng: Email và mật khẩu, Google. Đang dùng thì ghi "Đang dùng"; chưa thì ghi "Chưa dùng".
 - Câu giải thích khi chưa có Google: "Đăng nhập Google bằng cùng email đã xác minh để vào chung tài khoản này."
 - Có mật khẩu thì có nút chữ "Đổi mật khẩu".

@@ -10,11 +10,12 @@
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: Tài khoản.
+- Vào: Tài khoản, dòng "Dữ liệu và quyền riêng tư".
 - Ra: Xoá tài khoản: hộp thoại Xoá tài khoản. Chính sách: Điều khoản và chính sách.
 
 ## Bố cục
 Từ trên xuống:
+- Thanh trên "Dữ liệu và quyền riêng tư".
 - Khối "Gửi cho dịch vụ AI": điểm đến, ngày, giờ đi và về, ngân sách, số người, sở thích, phương tiện. Khối "Không gửi": email, tuổi, phong cách.
 - Liên kết Chính sách quyền riêng tư.
 - Dòng "Bạn đã đồng ý điều khoản {phiên bản} ngày {dd/MM/yyyy}."
