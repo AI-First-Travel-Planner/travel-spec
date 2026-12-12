@@ -1,5 +1,5 @@
 ---
-version: v0.7
+version: v0.8
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -442,7 +442,7 @@ Không có field "mức phù hợp sở thích" trong response — mức phù h�
 
 | Gửi | Không gửi |
 |---|---|
-| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại; danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá) — đúng đầu vào lập lịch F-GD1-12 | Email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
+| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại; danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá); khi gọi thêm vì các phương án quá giống nhau: id địa điểm của từng phương án ở lần gọi trước trong cùng job (TASK-041) — ngoài mục này, đúng đầu vào lập lịch F-GD1-12 | Email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
 
 Nhà cung cấp lưu dữ liệu bao lâu: **Chờ quyết (OQ-27)**, gắn ADR-E03.
 
@@ -516,6 +516,7 @@ Khác:
 | v0.5 | 08/12/2026 | Chốt CQ-IT-02 (giờ bắt đầu bằng giờ kết thúc ⇒ chặn, `422` như hiện có) và CQ-IT-06 (hoạt động giữ lại rơi ngoài ngày mới ⇒ job `failed` `PLANNER_NO_OPTION`, giữ lịch trình cũ). Không đổi shape, không mã mới (Bình chốt 08/12/2026) | CASC-E-012 |
 | v0.6 | 09/12/2026 | §3.6 chặng `intercity`: `transportMode` = `intercityTransport` của chuyến đi; thời lượng, khoảng cách, nguồn từ bảng chặng liên tỉnh; thiếu dòng ⇒ `unknown`, giữ phương tiện; `routeStatus` luôn `unavailable`. Chi phí vẫn chờ CQ-IT-04. Không đổi field, kiểu, mã lỗi (Bình chốt 09/12/2026, TASK-036) | CASC-E-016 |
 | v0.7 | 10/12/2026 | §3.8 thêm `excludesIntercityTransport` (boolean, luôn có): `true` khi có chặng `intercity` chưa tính tiền ⇒ `isIncomplete = true`; tính lúc đọc cho cả phương án, lịch trình cũ. `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` giữ nguyên. §3.6 chi phí chặng liên tỉnh giữ `unknown`. Đóng CQ-IT-04 (Bình chốt 09/12/2026, TASK-038) | CASC-E-018 |
+| v0.8 | 12/12/2026 | §3.11 cột "Gửi" thêm id địa điểm của từng phương án ở lần gọi AI trước trong cùng job, chỉ khi gọi thêm vì các phương án quá giống nhau. Chỉ là id đã có trong danh sách ứng viên, không có dữ liệu người dùng mới. Không đổi endpoint, request, response hay mã lỗi (Bình chốt 12/12/2026, TASK-041) | CASC-E-019 |
 
 ## 7. Câu hỏi mở
 
