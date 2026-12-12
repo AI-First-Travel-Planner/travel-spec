@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.7 · Ngày: 12/12/2026 (thay v1.6)
+> Schema: DEV-PRD-1.1 · Version: v1.8 · Ngày: 12/12/2026 (thay v1.7)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v1.8 — 12/12/2026 — FR-BE-23 thêm AC-BE-23.10: lấp khoảng trống từ 2 giờ bằng địa điểm dự phòng AI đề xuất; AC-AI-02.2 schema đầu ra AI thêm danh sách dự phòng theo ngày (Bình chốt 12/12/2026, TASK-042). Không đổi contract.
 > Change log: v1.7 — 12/12/2026 — FR-BE-22 thêm AC-BE-22.8: các phương án AI trả quá giống nhau thì gọi AI thêm tối đa một lần (Bình chốt 12/12/2026, TASK-041). `itinerary-api.md` v0.8 §3.11 (CASC-E-019).
 > Change log: v1.6 — 11/12/2026 — FR-BE-23 xếp giờ theo buổi; thứ tự trong buổi do code sắp theo khoảng cách (TASK-040). Thêm AC-BE-23.8 mốc buổi chiều 12:00, tối 17:00 là cận dưới (Bình chốt 11/12/2026, TASK-039) và AC-BE-23.9 sắp thứ tự trong buổi không làm giảm số hoạt động có giờ (TASK-040). Không đổi contract.
 > Change log: v1.5 — 10/12/2026 — AC-BE-29.7 bỏ "chờ CQ-IT-04": chi phí chặng liên tỉnh giữ `unknown`; thêm AC-BE-31.6 cờ `excludesIntercityTransport` ép `isIncomplete = true`, tổng và xếp hạng giữ nguyên (CQ-IT-04 đóng, Bình chốt 09/12/2026; `itinerary-api.md` v0.7, CASC-E-018, TASK-038).
@@ -520,6 +521,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.7 — Given hai hoạt động liên tiếp Then giờ bắt đầu hoạt động sau ≥ giờ kết thúc hoạt động trước + thời gian chặng khi đã biết; chặng chưa xác định thì khoảng đệm `[chờ xác nhận — OQ-BE-03]`.
   - AC-BE-23.8 — Given AI đặt địa điểm vào buổi chiều/tối Then hoạt động bắt đầu không sớm hơn 12:00/17:00 giờ địa phương; mốc buổi là cận dưới, địa điểm buổi trước được tràn sang giờ của buổi sau (Bình chốt 11/12/2026, TASK-039).
   - AC-BE-23.9 — Given các địa điểm AI chọn trong một buổi có đủ toạ độ Then thứ tự đi trong buổi do code sắp theo khoảng cách, không làm giảm số hoạt động có giờ so với thứ tự AI; không chuyển địa điểm sang buổi hay ngày khác (TASK-040).
+  - AC-BE-23.10 — Given giữa hai hoạt động có khoảng trống từ 2 giờ (đã trừ thời gian chặng) và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 (Bình chốt 12/12/2026, TASK-042).
 - **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
 - **Priority:** Must · Luồng AI.
@@ -970,7 +972,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Module:** `integrations/ai` (Jackson + record, kiểm JSON schema — ⏳ ADR-E02) · `prompts/`.
 - **AC:**
   - AC-AI-02.1 — Given payload gửi AI Then chỉ gồm các trường cột "Gửi" của `itinerary-api.md` §3.11; không có email, mã tài khoản, mã danh tính IdP, tuổi, phong cách, lý do báo phương án, dữ liệu tài khoản khác (NFR-AI-02; `_conventions.md` §8).
-  - AC-AI-02.2 — Given đầu ra AI Then được kiểm bằng schema: mỗi phương án gồm ngày → buổi (sáng/chiều/tối) → danh sách ID theo thứ tự; sai schema ⇒ xử lý theo FR-AI-03 (ADR-E03 ⏳ Decision 1.3–1.4).
+  - AC-AI-02.2 — Given đầu ra AI Then được kiểm bằng schema: mỗi phương án gồm ngày → buổi (sáng/chiều/tối) → danh sách ID theo thứ tự, và danh sách ID dự phòng của ngày (có thể rỗng hoặc thiếu, TASK-042); sai schema ⇒ xử lý theo FR-AI-03 (ADR-E03 ⏳ Decision 1.3–1.4).
   - AC-AI-02.3 — Given schema đầu ra Then không có field giờ, giá, chi phí, xếp hạng, cờ hợp lệ — các giá trị đó do code tính (rule 07).
   - AC-AI-02.4 — Given dữ liệu địa điểm đưa vào prompt Then được đóng khung là dữ liệu, tách khỏi chỉ dẫn (chống chèn lệnh) (ADR-E03 ⏳ Decision 6).
   - AC-AI-02.5 — Given câu lý do AI trả (nếu schema có) Then chỉ lưu ở bản ghi chạy AI, không trả qua contract vì `PlanOption` không có field này (`itinerary-api.md` §3.2). `[derived]`
