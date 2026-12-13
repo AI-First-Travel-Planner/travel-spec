@@ -4,7 +4,7 @@
 **Dependencies**: TASK-041 (blocks) — cùng sửa `PlanPipeline.java`, `PlannerModel.java`, prompt; đã merge 12/12/2026 (travel-backend#71)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-042` (12/12/2026): đụng TASK-023, 024, 036, 037, 039, 040, 041 ở `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `PlannerModel.java`, `GeminiPlannerModel.java`, `GeminiPlannerModelTest.java`, `prompts/README.md`, `evals/README.md`; các task này đều đã merge
 
-> Viết 12/12/2026. Bình chốt Q1–Q5 ngày 12/12/2026 (§11).
+> Viết 12/12/2026. Bình chốt Q1–Q5 ngày 12/12/2026, Q6 ngày 13/12/2026 (§11).
 
 ## 1. Mục đích & Phạm vi
 Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai hoạt động. Từ TASK-039, hoạt động buổi chiều không bắt đầu trước 12:00, buổi tối không trước 17:00. AI chỉ chọn khoảng 3 địa điểm mỗi ngày và không tính giờ, nên buổi sáng hay xong lúc 9–10 giờ rồi chờ tới 12:00.
@@ -35,7 +35,7 @@ Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai h
 **In-scope:**
 - AI trả thêm vài địa điểm dự phòng cho mỗi ngày, trong cùng lần gọi.
 - Code chèn địa điểm dự phòng vào khoảng trống dài, không dời hoạt động đã xếp.
-- Prompt v8, eval tất định.
+- Prompt v8, v9 (Q6), eval tất định.
 
 **Out-of-scope:**
 - Đổi mốc buổi 12:00, 17:00 (Bình chốt ở TASK-039).
@@ -57,19 +57,19 @@ Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai h
 | Chain | — | |
 
 ## 3. Yêu cầu chức năng
-- **FR-T042-1 — Địa điểm dự phòng.** `DayChoice` thêm `extra`: danh sách ID, tối đa 3, xếp theo độ ưu tiên. Thiếu hoặc `null` ⇒ coi như rỗng, không phải sai schema. Lọc như địa điểm chính (ID lạ, sai điểm đến, không phải ATTRACTION, trùng hoạt động giữ lại); ID bị loại ghi vào `rejected`.
+- **FR-T042-1 — Địa điểm dự phòng.** `DayChoice` thêm `extra`: danh sách ID, AI phải trả **đúng 3** mỗi ngày (Q6), xếp theo độ ưu tiên; số lượng khoá ở schema gửi nhà cung cấp AI. Máy chủ vẫn nhận đầu ra có ít hơn: thiếu hoặc `null` ⇒ coi như rỗng, không phải sai schema; nhiều hơn 3 ⇒ chỉ dùng 3 phần tử đầu. Lọc như địa điểm chính (ID lạ, sai điểm đến, không phải ATTRACTION, trùng hoạt động giữ lại); ID bị loại ghi vào `rejected`.
 - **FR-T042-2 — Tìm khoảng trống.** Hàm thuần trong `planner/domain`: khoảng trống = giờ bắt đầu hoạt động sau − giờ kết thúc hoạt động trước − thời gian chặng giữa hai hoạt động (chưa biết ⇒ đệm 15 phút). Cần lấp khi **≥ 120 phút** (Q2).
 - **FR-T042-3 — Chèn.** Xét khoảng trống từ sớm đến muộn. Với mỗi khoảng, lấy địa điểm dự phòng đầu tiên của ngày đó thoả mọi điều kiện: chưa có trong phương án; biết thời lượng; nằm trọn trong giờ mở cửa; vừa khoảng trống kể cả hai chặng trước và sau. Giờ bắt đầu là giờ sớm nhất có thể. Chèn xong thì tính lại khoảng trống. Tối đa **2 địa điểm mỗi ngày** (Q3).
 - **FR-T042-3b — Giữ giờ ăn trưa.** Không chèn một địa điểm nếu trước khi chèn ngày còn ít nhất một khoảng trống 60 phút liền nhau trong 11:00–14:00 mà sau khi chèn không còn (Q5); thử địa điểm dự phòng kế tiếp. Khoảng trống tính từ lúc tới nơi (kết thúc hoạt động trước + chặng) tới giờ bắt đầu hoạt động sau, gồm cả phần trước hoạt động đầu và sau hoạt động cuối của ngày. Ngày vốn không còn 60 phút thì không áp điều kiện này.
 - **FR-T042-4 — Không làm xáo trộn.** Hoạt động đã xếp, đã ghim hay sửa tay giữ nguyên giờ. Không có địa điểm vừa ⇒ để trống. Địa điểm dự phòng không dùng thì bỏ, không đưa vào `unscheduledSuggestions`.
 - **FR-T042-5 — Độ khác nhau giữa các phương án.** `OptionDiversity` (TASK-041) vẫn đo trên địa điểm chính, không tính `extra`. Khi xét chèn thì so trên địa điểm chính cộng địa điểm đã chèn: không chèn nếu sau khi chèn có một cặp phương án khác nhau dưới 3 địa điểm **và** ít hơn trước khi chèn (Q4). Phương án xét theo thứ tự AI trả.
-- **FR-T042-6 — Prompt và bản ghi.** Prompt v8 = v7 + yêu cầu mỗi ngày có khung giờ đưa tối đa 3 địa điểm `extra`: có `visitDurationMinutes`, chưa dùng trong phương án đó, gần các địa điểm của ngày, ưu tiên mở cửa buổi sáng. Log `info` thêm số địa điểm đã chèn, không log ID. Commit riêng `spec(prompt): …`.
+- **FR-T042-6 — Prompt và bản ghi.** Prompt v9 (thay v8) = v7 + yêu cầu mỗi ngày đưa đúng 3 địa điểm `extra`: có `visitDurationMinutes`, chưa dùng trong phương án đó, gần các địa điểm của ngày, ưu tiên mở cửa buổi sáng. Log `info` thêm số địa điểm đã chèn, không log ID. Commit riêng `spec(prompt): …`.
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở máy chủ. App thấy ngày có nhiều hoạt động hơn; shape response không đổi. Hoạt động được chèn trông như mọi hoạt động khác.
 
 ## 5. Giao diện tích hợp & Dữ liệu
-Không đổi endpoint, request, response. Chỉ đổi schema đầu ra AI nội bộ (TASK-011 §5.2): `options[].days[].extra` · mảng UUID · 0–3 phần tử.
+Không đổi endpoint, request, response. Chỉ đổi schema đầu ra AI nội bộ (TASK-011 §5.2): `options[].days[].extra` · mảng UUID · đúng 3 phần tử ở schema gửi AI; máy chủ nhận cả mảng thiếu hoặc rỗng.
 
 ## 5b. Data model & Migration
 n/a — `generation_run.raw_output` là JSON, tự chứa thêm `extra`.
@@ -138,6 +138,7 @@ Sau khi deploy: chạy lại EVAL-01, so bảng §1. Kỳ vọng: ngày trống 
   - (b) Không xét giờ ăn. Lấp được nhiều hơn, thêm ngày không có giờ ăn trưa.
   - **Đề xuất (a).**
   - Chọn quán ăn, cafe theo ngày là phiếu riêng.
+- **Q6 — AI đưa bao nhiêu địa điểm dự phòng mỗi ngày? Đã chốt 13/12/2026 (Bình): đúng 3.** Bản đầu ghi "tối đa 3". EVAL-01 ngày 13/12 (`20261213-1810-lan1`, prompt v8): AI chỉ trả 0 hoặc 1 địa điểm mỗi ngày, khoảng 65% ngày không có; ngày trống ≥ 2 giờ là 94/180 (52%), không giảm so với 48%. Mô phỏng trên lượt đó với 3 địa điểm dự phòng lấy ngẫu nhiên mỗi ngày: còn khoảng 21% (18–25%); với 2 địa điểm: khoảng 27%.
 - **A1** — Prompt v7 → v8 làm đỏ 3 test phiên bản prompt; schema đầu ra có thêm `extra` có thể làm đỏ test schema trong `GeminiPlannerModelTest`. Theo hard rule #3: liệt kê và dừng hỏi Bình.
 - **A2** — Số đo lấy từ prompt v6 và dữ liệu cũ. EVAL-01 với prompt và dữ liệu mới chạy lúc nghiệm thu, không chặn việc code; khi so kết quả nhớ rằng prompt v7, dữ liệu địa điểm và phiếu này cùng thay đổi.
 
@@ -145,8 +146,8 @@ Sau khi deploy: chạy lại EVAL-01, so bảng §1. Kỳ vọng: ngày trống 
 - src/main/java/com/aitravelplanner/planner/domain/GapFiller.java — tạo mới
 - src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java — sửa
 - src/main/java/com/aitravelplanner/integrations/ai/PlannerModel.java — sửa (`extra`)
-- src/main/java/com/aitravelplanner/integrations/ai/GeminiPlannerModel.java — sửa (schema, prompt v8)
-- prompts/plan-options.v8.md — tạo mới
+- src/main/java/com/aitravelplanner/integrations/ai/GeminiPlannerModel.java — sửa (schema, prompt v8; v9 ở Q6)
+- prompts/plan-options.v8.md, plan-options.v9.md (Q6) — tạo mới
 - prompts/README.md — sửa
 - evals/fixtures/planner/eval-gaps.json — tạo mới
 - evals/README.md — sửa
