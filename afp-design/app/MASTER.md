@@ -1,4 +1,4 @@
-# Design system Travel Connect (app) · v1.7 · 13/12/2026
+# Design system Travel Connect (app) · v1.8 · 13/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
 > Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
@@ -13,6 +13,7 @@
 | 12/12/2026 | v1.5 | SCR-APP-12 đổi thành bốn bước, mỗi bước một câu hỏi, bỏ hàng ảnh các thành phố. Tìm nơi đến xếp theo chữ cái, nơi chưa có ảnh dùng ô biểu tượng ghim |
 | 13/12/2026 | v1.6 | Thêm SCR-APP-56 Một nơi vừa ghé, chờ CR cùng SCR-APP-37. 53 màn |
 | 13/12/2026 | v1.7 | Gộp SCR-APP-44 Hồ sơ vào SCR-APP-42 Tài khoản, rút mã 44. 52 màn |
+| 13/12/2026 | v1.8 | SCR-APP-42 vẽ lại theo trang cá nhân của OnDetour: ba ô số, bản đồ nơi đã đi, check-in của bạn; phần cài đặt nằm sau nút bánh răng. 52 màn |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
