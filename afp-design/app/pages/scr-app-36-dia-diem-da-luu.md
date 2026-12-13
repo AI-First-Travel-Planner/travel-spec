@@ -15,8 +15,11 @@
 
 ## Bố cục
 Từ trên xuống:
-- Thanh trên "Địa điểm đã lưu". Nhóm theo điểm đến.
-- Lưới ảnh hai cột, mỗi ô có nút bỏ lưu và số sao người dùng đã chấm.
+- Nút quay lại và tiêu đề lớn "Nơi đã lưu".
+- Hàng lọc theo điểm đến: Tất cả, rồi các điểm đến có nơi đã lưu. Chỉ có một điểm đến thì ẩn hàng này.
+- Lưới hai cột, ảnh lớn, mới lưu ở trước. Trên ảnh: tên, điểm đến, số sao người dùng đã chấm nếu có. Chưa có ảnh thì nền xanh và biểu tượng loại.
+- Góc phải mỗi ảnh là dấu trang tròn, bấm là bỏ lưu ngay.
+- Bấm ảnh mở Chi tiết hoạt động ở chế độ địa điểm. Nơi thuộc chuyến đang có thì nút là "Thêm vào lịch", không thì "Tạo chuyến ở {điểm đến}".
 
 ## Component
 `AppBar`, `ChipGroup`, `PlaceTile`, `Snackbar`, `StateView`. Định nghĩa ở `MASTER.md` §4.
@@ -24,9 +27,9 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Rỗng | "Chưa lưu nơi nào. Bấm dấu trang ở một địa điểm để lưu." | Mở Khám phá |
-| Vừa bỏ lưu | Snackbar "Đã bỏ lưu {tên}" | Hoàn tác |
-| Nơi bị loại | Ảnh mờ, ghi "Không còn trong dữ liệu" | Bỏ lưu |
+| Rỗng | Nhân vật, "Chưa lưu nơi nào", "Thấy nơi hay thì bấm dấu (dấu trang) để giữ lại cho chuyến sau." | "Khám phá nơi mới" |
+| Vừa bỏ lưu | Snackbar "Đã bỏ lưu {tên}" trong 6 giây | "Hoàn tác", nơi đó về đúng chỗ cũ |
+| Nơi bị loại | Ảnh đen trắng, ghi "Không còn trong dữ liệu", không mở được | Bỏ lưu |
 | Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
@@ -38,3 +41,12 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng đăng nhập trên máy khác → vẫn thấy các nơi đã lưu.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-36 | Khung chính |
+| SCR-APP-36b | Vừa bỏ lưu |
+| SCR-APP-36c | Có nơi không còn nữa |
+| SCR-APP-36d | Chưa lưu nơi nào |
+| SCR-APP-36e | Đang tải |
