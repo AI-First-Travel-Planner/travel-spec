@@ -192,7 +192,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 |---|---|---|---|---|
 | `Button` | Hành động | M1 | Mỗi màn một nút chính. Nút đỏ chỉ dùng cho việc xoá. | 02, 03, 04, 05, 53, 54, 55, 10, 51, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 27, 28, 30, 31, 32, 34, 37, 39, 40, 41, 44, 45, 46, 47, 48, 49, 50 |
 | `IconButton` | Hành động | M1 | Trên ảnh luôn có nền trắng. | 24 |
-| `TextField` | Nhập liệu | M1 | Thường, đang nhập, lỗi, khoá. Lỗi nằm ngay dưới trường, kèm icon. | 05, 53, 54, 14, 25, 30, 39, 41, 44, 50 |
+| `TextField` | Nhập liệu | M1 | Thường, đang nhập, lỗi, khoá. Lỗi nằm ngay dưới trường, kèm icon. | 05, 53, 54, 14, 25, 30, 38, 39, 41, 44, 50 |
 | `MoneyField` | Nhập liệu | M1 | Tự chèn dấu chấm khi gõ. | 12, 14, 28, 44, 50 |
 | `OtpField` | Nhập liệu | M1 | Chỉ dùng cho trang web xoá tài khoản. App đăng nhập bằng email, không có OTP. | web, quản trị |
 | `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. Tối đa 14 ngày. | 12, 15, 28 |
@@ -212,7 +212,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
 | `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 37, 38, 41, 44, 49, 50 |
 | `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 34, 38, 40, 42, 44, 47, 50 |
-| `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 11, 12, 13, 14, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 41, 50 |
+| `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 11, 12, 13, 14, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 38, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11 |
 | `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
