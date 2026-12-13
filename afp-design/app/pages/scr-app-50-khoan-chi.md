@@ -15,10 +15,14 @@
 
 ## Bố cục
 Từ trên xuống:
-- Ô số tiền lớn ở trên, bàn phím số mở sẵn.
-- Ô tên khoản, nhóm (Vé, Ăn uống, Nơi ở, Đi lại, Khác), ngày.
-- Chuyến nhóm: "Ai trả", mặc định là bạn. Dòng "Chia đều cho {n} người".
-- Nút "Lưu". Khoản đã có thì thêm nút chữ đỏ "Xoá khoản này".
+- Tấm trượt "Bạn vừa chi bao nhiêu?", sửa khoản cũ thì "Sửa khoản chi". Chỉ số tiền là bắt buộc, các mục khác có sẵn giá trị.
+- Ô số tiền chữ lớn nhất màn, bàn phím số của điện thoại mở sẵn khi thêm mới.
+- "Chi cho việc gì?": năm nhóm có icon Ăn uống, Nơi ở, Đi lại, Vé, Khác. Mặc định Ăn uống.
+- Chuyến nhóm: "Ai trả?" là hàng ảnh đại diện, mặc định là bạn; dòng dưới "Chia đều cho 3 người, mỗi người 60.000 đ".
+- "Ngày nào?": các ngày của chuyến tới hôm nay, mặc định "Hôm nay".
+- "Tên khoản, không bắt buộc", để trống thì lấy tên nhóm.
+- Chân tấm cố định: "Lưu". Khoản đã có thì thêm nút chữ đỏ "Xoá khoản này".
+- Lưu xong: về Chi tiêu, snackbar "Đã ghi 180.000 đ" hoặc "Đã lưu"; tổng và số nợ đổi ngay.
 
 ## Component
 `BottomSheet`, `MoneyField`, `TextField`, `ChipGroup`, `Members`, `Button`, `Dialog`, `Snackbar`. Định nghĩa ở `MASTER.md` §4.
@@ -26,8 +30,8 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Thiếu số tiền | "Nhập số tiền." | Nhập |
-| Vừa xoá | Snackbar "Đã xoá khoản chi" | Hoàn tác |
+| Thiếu số tiền | Bấm lưu thì ở lại, viền ô màu lỗi, "Nhập số tiền đã chi." | Nhập |
+| Vừa xoá | Snackbar "Đã xoá {tên}" trong 6 giây, không hỏi lại trước khi xoá | "Hoàn tác" |
 | Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
@@ -39,3 +43,14 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng đi một mình → không thấy phần "Ai trả" và "Chia đều".
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-50 | Khung chính |
+| SCR-APP-50b | Đã điền xong |
+| SCR-APP-50c | Chưa nhập số tiền |
+| SCR-APP-50d | Sửa một khoản |
+| SCR-APP-50e | Đi một mình |
+| SCR-APP-50f | Vừa lưu |
+| SCR-APP-50g | Vừa xoá |
