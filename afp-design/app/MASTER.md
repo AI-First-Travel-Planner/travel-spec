@@ -71,7 +71,7 @@ Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút
 | SCR-APP-30 | [Báo cáo nội dung](pages/scr-app-30-bao-cao-noi-dung.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
 | SCR-APP-31 | [Hoạt động thay thế](pages/scr-app-31-hoat-dong-thay-the.md) | Tấm trượt | M3 | Chưa có |
 | SCR-APP-32 | [Thay địa điểm](pages/scr-app-32-thay-dia-diem.md) | Tấm trượt | M3 | Chưa có |
-| SCR-APP-33 | [Gợi ý gần đây](pages/scr-app-33-goi-y-gan-day.md) | Tấm trượt | M3 | Chưa có |
+| SCR-APP-33 | [Gợi ý gần đây](pages/scr-app-33-goi-y-gan-day.md) | Màn | M3 | Chưa có |
 | SCR-APP-34 | [Thành viên chuyến đi](pages/scr-app-34-thanh-vien-chuyen-di.md) | Tấm trượt | M3 | Chưa có |
 | SCR-APP-35 | [Chia chi phí](pages/scr-app-35-chia-chi-phi.md) | Tấm trượt | M3 | Chưa có |
 | SCR-APP-36 | [Địa điểm đã lưu](pages/scr-app-36-dia-diem-da-luu.md) | Màn | M3 | Chưa có |
