@@ -15,9 +15,11 @@
 
 ## Bố cục
 Từ trên xuống:
-- "Phương án này có gì chưa phù hợp?" và một ô chữ không bắt buộc, tối đa 1.000 ký tự, có đếm ký tự.
-- Ba gợi ý bấm để điền vào ô: "Có nơi đã đóng cửa", "Lịch quá dày", "Giờ hoặc giá sai".
-- Nút "Gửi báo cáo", luôn bấm được vì lý do không bắt buộc.
+- Tấm trượt "Có gì chưa ổn?", dòng phụ "Bỏ trống cũng gửi được.", nút đóng.
+- Ba lý do, chọn được nhiều, mỗi lý do một dòng lớn có icon và dấu chọn: "Có nơi đã đóng cửa", "Lịch quá dày", "Giờ hoặc giá sai".
+- Ô "Viết thêm", không bắt buộc. Đang viết thì có số ký tự "60 trên 1.000 ký tự".
+- App ghép các lý do đã chọn và phần viết thêm thành một câu `reason`, giới hạn 1.000 ký tự tính trên cả câu.
+- Chân tấm cố định: nút "Gửi", luôn bấm được.
 
 ## Component
 `BottomSheet`, `ReportContent`, `ChipGroup`, `TextField`, `Button`, `Snackbar`. Định nghĩa ở `MASTER.md` §4.
@@ -25,9 +27,9 @@ Từ trên xuống:
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Đang gửi | Nút quay vòng | Không có |
-| Đã báo rồi | Snackbar "Bạn đã báo phương án này." | Không có |
-| Quá dài | "Lý do quá dài." | Rút gọn |
+| Đang gửi | Nút đổi thành "Đang gửi…", gửi một lần | Không có |
+| Đã báo rồi | Không mở tấm, snackbar "Bạn đã báo lịch này rồi." | Không có |
+| Quá dài | Viền ô màu lỗi, "Dài quá 24 ký tự, bạn rút gọn giúp nhé." Bấm gửi thì ở lại ô | Rút gọn |
 | Gửi lỗi | "Chưa gửi được." Giữ nội dung đã nhập | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
@@ -38,3 +40,12 @@ Từ trên xuống:
 
 ## Tiêu chí hiển thị
 - Người dùng báo một phương án → phương án và lịch của họ không tự đổi.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-30 | Khung chính |
+| SCR-APP-30b | Đã chọn và viết thêm |
+| SCR-APP-30c | Viết quá dài |
+| SCR-APP-30d | Đã gửi |
+| SCR-APP-30e | Đã báo lịch này rồi |
