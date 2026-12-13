@@ -15,10 +15,10 @@
 
 ## Bố cục
 Từ trên xuống:
-- Ảnh bìa là điểm đến của chuyến đã qua gần nhất, chưa có thì Vũng Tàu. Avatar nhân vật nón lá đè lên mép ảnh, bên cạnh là tên và email. Cuộn qua ảnh thì thanh trạng thái có nền.
+- Ảnh bìa là điểm đến của chuyến đã qua gần nhất, chưa có thì Vũng Tàu. Avatar nhân vật nón lá đè lên mép ảnh, bên cạnh là tên, email và nút bút mở Hồ sơ. Cuộn qua ảnh thì thanh trạng thái có nền.
 - Chưa có tên (DQ-30): email đứng chỗ tên, dòng dưới là cách đăng nhập, vd "Đăng nhập bằng email".
 - **Nơi đã đi**: chỉ những nơi đã đi, mới nhất đứng đầu, cuộn ngang. Mỗi nơi có ảnh tròn viền vàng, tên và tháng đi; nơi chưa có ảnh thì nền xanh và nhân vật. Bên phải tiêu đề là "{n} nơi". Chỉ để xem, không bấm được. Chưa đi nơi nào thì ẩn cả mục.
-- **Sở thích du lịch**: cả thẻ là một nút, mở Hồ sơ. Hiện sẵn sở thích và phương tiện đã chọn. Chưa chọn thì có câu "Chọn một lần, lần sau khỏi nhập lại khi tạo chuyến." và chữ "Thêm" thay cho "Sửa".
+- **Sở thích du lịch**: cả thẻ là một nút, mở Hồ sơ kèm sẵn bảng chọn sở thích. Hiện sẵn sở thích và phương tiện đã chọn. Chưa chọn thì có câu "Chọn một lần, lần sau khỏi nhập lại khi tạo chuyến." và chữ "Thêm" thay cho "Sửa".
 - **Quyền truy cập**: hai công tắc mặc định tắt, "Thông báo" (Nhắc trước giờ đi 30 phút) và "Vị trí" (Chỉ khi đang mở app). Tính năng nào chưa có thì ẩn dòng đó, cả hai chưa có thì ẩn mục.
 - **Tài khoản**: "Đăng nhập và mật khẩu" mở Liên kết tài khoản, "Dữ liệu và quyền riêng tư" (Gồm xoá tài khoản) mở Quyền riêng tư.
 - Cuối màn: nút nền đỏ "Đăng xuất" hết chiều ngang, dưới là hai liên kết nhỏ "Điều khoản" và "Thông tin ứng dụng".
