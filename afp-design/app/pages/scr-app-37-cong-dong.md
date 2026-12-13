@@ -11,24 +11,28 @@
 
 ## Đi vào và đi ra
 - Vào: Khám phá.
-- Ra: Bấm bài: Bài đăng. Nút đăng: Đăng chuyến đi, qua Điều khoản đăng bài ở lần đầu.
+- Ra: Bấm ảnh hoặc bình luận: Bài đăng. Chia sẻ, Cả chuyến đi: Đăng chuyến đi, qua Điều khoản đăng bài ở lần đầu. Chia sẻ, Một nơi vừa ghé: màn check-in, chưa có mã.
 
 ## Bố cục
 Từ trên xuống:
-- Nút quay lại, tiêu đề lớn "Cộng đồng", bên phải là nút xếp theo "Mới nhất" hoặc "Nhiều sao". Danh sách dưới hai bài thì ẩn nút xếp.
-- Hàng lọc theo điểm đến: Tất cả, rồi các điểm đến có bài. Mở từ một điểm đến ở Khám phá thì điểm đến đó đứng đầu và được chọn sẵn.
-- Thẻ bài là một ảnh lớn, mỗi lúc thấy trọn một bài. Trên ảnh: người đăng, tên bài, điểm đến, số ngày, tổng chi phí ước tính, số sao trung bình.
-- Nút "Đăng chuyến đi" nổi ở đáy, luôn thấy khi cuộn.
+- Nút quay lại và hai tab chữ lớn: "Dành cho bạn", "Bạn bè".
+- Tab Dành cho bạn có nút điểm đến ("Mọi nơi" hoặc tên nơi, bấm mở bảng chọn) và hàng lọc loại bài: Tất cả, Lịch trình, Ăn uống, Tham quan.
+- Tab Bạn bè có hàng ảnh đại diện những người đang theo dõi. Bấm một người thì chỉ còn bài của người đó.
+- Bài check-in: người đăng, thời gian, ba ảnh ghép, tên nơi, điểm đến, số sao người đăng chấm, một câu cảm nhận.
+- Bài lịch trình: một ảnh lớn, trên ảnh là tên bài, số ngày, tổng chi phí ước tính.
+- Dưới mỗi bài: Thích và số lượt, Bình luận và số lượt, Gửi cho bạn bè, Lưu ở mép phải. Người chưa theo dõi có nút "Theo dõi" cạnh tên.
+- Nút "Chia sẻ" cố định ở đáy, không che bài. Bấm mở bảng hai lựa chọn: "Một nơi vừa ghé", "Cả chuyến đi".
 
 ## Component
-`AppBar`, `ChipGroup`, `PostCard`, `Button`, `StateView`. Định nghĩa ở `MASTER.md` §4.
+`AppBar`, `Tabs`, `ChipGroup`, `PostCard`, `Avatar`, `BottomSheet`, `Button`, `Snackbar`, `StateView`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Rỗng | Nhân vật, "Chưa có chuyến nào ở {điểm đến}", "Bạn đã đi nơi này? Chia sẻ lịch để người sau dễ đi hơn." | Đăng chuyến đi |
-| Đổi cách xếp | Bảng chọn nhỏ dưới nút: Mới nhất, Nhiều sao. Bài chưa có đánh giá xếp cuối khi chọn Nhiều sao | Chọn xong tự đóng, về đầu danh sách |
-| Bị khoá quyền đăng | Nút đăng ẩn, dải "Tài khoản của bạn không đăng bài được nữa." | Không có |
+| Không có bài khớp bộ lọc | Nhân vật, "Chưa có bài {loại} ở {điểm đến}", "Bạn từng tới đây? Chia sẻ cho người đi sau nhé." | Chia sẻ |
+| Chưa theo dõi ai | "Theo dõi vài người nhé", ba người gợi ý | Theo dõi |
+| Vừa lưu | Snackbar "Đã lưu {tên}" trong 6 giây | Hoàn tác |
+| Bị khoá quyền đăng | Nút Chia sẻ ẩn, dải "Tài khoản của bạn không đăng bài được nữa." Vẫn xem bài | Không có |
 | Đang tải | Khung xương đúng hình khối của màn, hiện khi chờ quá 300 ms | Không có |
 | Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
@@ -36,16 +40,25 @@ Từ trên xuống:
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Số sao | Trung bình các đánh giá | Chưa có đánh giá thì ghi "Chưa có đánh giá" |
+| Số sao bài check-in | Người đăng tự chấm | Không có |
+| Lượt thích, bình luận | Đếm theo bài | 0 thì hiện 0 |
 
 ## Tiêu chí hiển thị
 - Người dùng đã chặn một người → không thấy bài của người đó nữa.
+- Người dùng bấm Thích rồi bấm lại → số lượt trở về như cũ.
 
 ## Mã khung trong mockup
 | Mã | Khung |
 |---|---|
 | SCR-APP-37 | Khung chính |
-| SCR-APP-37b | Đổi cách xếp |
 | SCR-APP-37c | Nơi chưa có bài nào |
 | SCR-APP-37d | Bị khoá đăng bài |
 | SCR-APP-37e | Đang tải |
+| SCR-APP-37f | Bạn bè |
+| SCR-APP-37g | Chưa theo dõi ai |
+| SCR-APP-37h | Chọn điểm đến |
+| SCR-APP-37i | Bấm Chia sẻ |
+
+## Ghi chú
+- Bảng tin kiểu OnDetour do chủ dự án chốt ngày 13/12/2026. Check-in, theo dõi, thích, bình luận, gửi cho bạn bè chưa có trong FR-ATP2-101; cần CR trước khi viết task.
+- Cách xếp "Nhiều sao" ở bản trước chưa có chỗ trong bản này. Xem lại trong cùng CR.
