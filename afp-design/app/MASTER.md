@@ -87,7 +87,7 @@ Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút
 | SCR-APP-46 | [Quyền riêng tư](pages/scr-app-46-quyen-rieng-tu.md) | Màn | M2 | Có |
 | SCR-APP-47 | [Xoá tài khoản](pages/scr-app-47-xoa-tai-khoan.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
 | SCR-APP-48 | [Lỗi chung](pages/scr-app-48-loi-chung.md) | Màn | M1 | Không cần |
-| SCR-APP-49 | [Lời mời chuyến đi](pages/scr-app-49-loi-moi-chuyen-di.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+| SCR-APP-49 | [Lời mời chuyến đi](pages/scr-app-49-loi-moi-chuyen-di.md) | Màn | M3 | Chưa có |
 | SCR-APP-50 | [Khoản chi](pages/scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
 
 ## 3. Token
@@ -210,11 +210,11 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `Tabs` | Điều hướng | M1 | M3 thêm tab Chi tiêu. | 09, 11, 20, 21, 22, 23 |
 | `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 17, 21, 22, 24, 27, 28, 34, 35, 39, 40, 42, 43, 45, 46 |
 | `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
-| `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
-| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 34, 38, 40, 42, 44, 47, 49, 50 |
+| `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 49, 50 |
+| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 34, 38, 40, 42, 44, 47, 50 |
 | `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 11, 12, 13, 14, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
-| `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
+| `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11 |
 | `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
 | `Avatar` | Điều hướng | M1 | Hình vẽ mặc định cho mọi tài khoản vì backend chưa có ảnh đại diện và tên. Chữ cái đầu tên chỉ dùng trong danh sách nhóm, chờ backend. | 51, 34, 35, 38, 42, 49 |
 | `TripStatus` | Chuyến đi | M1 | Bốn trạng thái của chuyến, thêm hai trạng thái của lần tạo. | 11 |
@@ -230,7 +230,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `PostCard` | Chuyến đi | M3 | Bài của người dùng không mang dấu AI. | 37 |
 | `AskBar` | AI | M1 | Chưa màn nào dùng: Trang chủ dùng thanh Trợ lý AI màu xanh. Giữ lại cho phần trò chuyện với AI khi backend có. | chưa dùng |
 | `AiMark` | AI | M1 | Chỉ gắn cho đề xuất đang chờ bạn quyết. | 03, 15, 19, 20, 29, 31 |
-| `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 54, 55, 10, 51, 15, 16, 17, 18, 28, 48 |
+| `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 54, 55, 10, 51, 15, 16, 17, 18, 28, 48, 49 |
 | `PlanCard` | AI | M1 | Một đến ba thẻ theo thứ hạng trả về. Nét đứt là đề xuất, nét liền là đã chọn. Mỗi thẻ có ba nơi tham quan đầu tiên, tổng tiền, nơi ở và nhãn thiếu dữ liệu. Không có tên mức, không có lý do. | 03, 19 |
 | `PlanOverBudget` | AI | M1 | Khi vượt ngân sách hoặc chỉ có phương án thay thế. Vẫn chọn được. | 19 |
 | `GeneratingProgress` | AI | M1 | Nhân vật nhún nhảy đi dọc tuyến đường. Máy tắt hiệu ứng thì đứng yên. | 16, 29 |

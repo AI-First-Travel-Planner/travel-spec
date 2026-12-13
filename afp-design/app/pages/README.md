@@ -55,7 +55,7 @@
 | SCR-APP-46 | [Quyền riêng tư](scr-app-46-quyen-rieng-tu.md) | Màn | M2 | Có |
 | SCR-APP-47 | [Xoá tài khoản](scr-app-47-xoa-tai-khoan.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
 | SCR-APP-48 | [Lỗi chung](scr-app-48-loi-chung.md) | Màn | M1 | Không cần |
-| SCR-APP-49 | [Lời mời chuyến đi](scr-app-49-loi-moi-chuyen-di.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+| SCR-APP-49 | [Lời mời chuyến đi](scr-app-49-loi-moi-chuyen-di.md) | Màn | M3 | Chưa có |
 | SCR-APP-50 | [Khoản chi](scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
 
 Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Backend đăng nhập bằng email, không có OTP. Không dùng lại hai mã này.
