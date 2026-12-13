@@ -1,6 +1,6 @@
 # Mục lục màn app, M1 đến M3
 
-> 53 màn. Viết theo backend đang chạy (`travel-backend` nhánh `main`, commit `25b341f`) và contract đã ký; phần backend chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai là bản nháp chưa ký. Sáu màn thêm ngoài Feature List: SCR-APP-51 đến SCR-APP-56.
+> 52 màn. Viết theo backend đang chạy (`travel-backend` nhánh `main`, commit `25b341f`) và contract đã ký; phần backend chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai là bản nháp chưa ký. Sáu màn thêm ngoài Feature List: SCR-APP-51 đến SCR-APP-56.
 > Các tệp không có tiền tố `scr-app-` là bộ 27 màn cũ theo PRD-GD1, đi với `../MASTER-v0.3.md`. Giữ lại vì nhiều TASK còn dẫn tới; không dùng để dựng màn mới.
 
 | Mã | Màn | Loại | Mốc | Backend |
@@ -50,7 +50,6 @@
 | SCR-APP-41 | [Báo cáo bài đăng](scr-app-41-bao-cao-bai-dang.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
 | SCR-APP-42 | [Tài khoản](scr-app-42-cai-dat.md) | Màn | M1 | Có |
 | SCR-APP-43 | [Thông tin ứng dụng](scr-app-43-thong-tin-ung-dung.md) | Màn | M1 | Không cần |
-| SCR-APP-44 | [Hồ sơ](scr-app-44-ho-so.md) | Màn | M2 | Có |
 | SCR-APP-45 | [Liên kết tài khoản](scr-app-45-lien-ket-tai-khoan.md) | Màn | M2 | Có |
 | SCR-APP-46 | [Quyền riêng tư](scr-app-46-quyen-rieng-tu.md) | Màn | M2 | Có |
 | SCR-APP-47 | [Xoá tài khoản](scr-app-47-xoa-tai-khoan.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
@@ -59,7 +58,7 @@
 | SCR-APP-50 | [Khoản chi](scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
 | SCR-APP-56 | [Một nơi vừa ghé](scr-app-56-mot-noi-vua-ghe.md) | Màn | M3 | Chưa có |
 
-Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Backend đăng nhập bằng email, không có OTP. Không dùng lại hai mã này.
+Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Backend đăng nhập bằng email, không có OTP. SCR-APP-44 Hồ sơ đã gộp vào SCR-APP-42. Không dùng lại các mã này.
 
 ## Yêu cầu chức năng nằm ở màn nào
 
@@ -109,8 +108,8 @@
 | FR-ATP2-70 | 52, 12 |
 | FR-ATP2-73 | 18, 29 |
 | FR-ATP2-74 | 20, 25 |
-| FR-ATP2-75 | 42, 44 |
-| FR-ATP2-76 | 12, 44 |
+| FR-ATP2-75 | 42 |
+| FR-ATP2-76 | 12, 42 |
 | FR-ATP2-77 | 42, 45 |
 | FR-ATP2-80 | 46, 47 |
 | FR-ATP2-82 | 20, 30 |
