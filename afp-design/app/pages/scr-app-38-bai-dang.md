@@ -45,6 +45,7 @@ Từ trên xuống:
 ## Tiêu chí hiển thị
 - Người đăng xem bài của mình → không tự chấm sao được.
 - Bình luận dài quá 300 chữ → ô viết không nhận thêm.
+- Gửi bình luận đầu tiên khi chưa đồng ý điều khoản → mở Điều khoản đăng bài, đồng ý xong thì bình luận được gửi.
 - Quay lại Cộng đồng → số lượt thích, bình luận và dấu lưu khớp với lúc vừa bấm.
 
 ## Mã khung trong mockup

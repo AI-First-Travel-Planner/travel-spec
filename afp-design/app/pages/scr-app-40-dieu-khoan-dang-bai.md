@@ -10,22 +10,25 @@
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: Bấm "Đăng chuyến đi" lần đầu.
-- Ra: Đồng ý: Đăng chuyến đi. Không: Cộng đồng.
+- Vào: Cộng đồng, bấm Chia sẻ rồi chọn "Cả chuyến đi" lần đầu. Bài đăng, gửi bình luận đầu tiên.
+- Ra: Đồng ý: làm tiếp việc đang dở, là mở Đăng chuyến đi hoặc gửi bình luận. Để sau: về đúng chỗ cũ.
 
 ## Bố cục
 Từ trên xuống:
-- "Trước khi đăng". Năm ý ngắn: nội dung của bạn, không xúc phạm, không quảng cáo, không lộ thông tin người khác, vi phạm thì bị gỡ và khoá đăng bài vĩnh viễn.
-- Liên kết đọc toàn văn. Nút "Đồng ý và tiếp tục", nút "Để sau".
+- Bảng kéo từ đáy "Trước khi đăng", bốn ý có biểu tượng: Ảnh và lời của bạn; Không xúc phạm ai; Không quảng cáo, lừa đảo; Không lộ thông tin người khác.
+- Dưới bốn ý: "Bài vi phạm sẽ bị gỡ. Bạn có thể mất quyền đăng vĩnh viễn."
+- "Đọc điều khoản đầy đủ" mở trang năm mục: Nội dung của bạn, Không được đăng, Ai thấy bài của bạn, Báo cáo và chặn, Khi vi phạm. Quay lại thì về bảng.
+- Nút chính "Đồng ý và tiếp tục"; khi đang bình luận là "Đồng ý và gửi bình luận". Nút phụ "Để sau".
 
 ## Component
-`Dialog`, `ListRow`, `Button`. Định nghĩa ở `MASTER.md` §4.
+`BottomSheet`, `AppBar`, `Button`. Định nghĩa ở `MASTER.md` §4.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Đang tải | Nút quay vòng | Không có |
-| Lỗi | Câu lỗi chung ở `MASTER.md` §6, kèm mã tham chiếu | Thử lại |
+| Đang tải | Không có, nội dung nằm sẵn trong app | Không có |
+| Đang lưu | Nút đổi thành "Đang lưu", không bấm lại được | Chờ |
+| Lưu lỗi | Bảng vẫn mở, "Chưa lưu được." | Thử lại |
 | Mất mạng | "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | Thử lại |
 
 ## Dữ liệu hiển thị
@@ -34,4 +37,19 @@ Từ trên xuống:
 | Đã đồng ý hay chưa | Theo tài khoản | Không có thì coi như chưa |
 
 ## Tiêu chí hiển thị
-- Người dùng đã đồng ý → lần sau vào thẳng Đăng chuyến đi.
+- Người dùng đã đồng ý → lần sau đăng bài hoặc bình luận không hỏi lại.
+- Bấm "Để sau" khi đang bình luận → chữ đã gõ còn nguyên, bình luận chưa gửi.
+- Chưa đồng ý → không đăng bài và không bình luận được; xem, thích, lưu vẫn được.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| SCR-APP-40 | Khung chính |
+| SCR-APP-40b | Đọc điều khoản đầy đủ |
+| SCR-APP-40c | Đang lưu |
+| SCR-APP-40d | Trước bình luận đầu tiên |
+
+## Ghi chú
+- Câu chữ của trang đầy đủ là mẫu, cần duyệt pháp lý trước khi phát hành.
+- Hỏi trước cả bình luận vì EXT-ATP2-03 yêu cầu chấp nhận điều khoản trước khi đăng nội dung. Bình luận chưa có trong BRD, cần CR cùng SCR-APP-37.
+- Khi điều khoản đổi phiên bản có hỏi lại không: Cần chủ dự án xác nhận.
