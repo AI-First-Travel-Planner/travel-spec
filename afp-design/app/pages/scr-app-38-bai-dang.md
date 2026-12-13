@@ -64,5 +64,5 @@ Từ trên xuống:
 
 ## Ghi chú
 - Bình luận, thích, gửi cho bạn bè và điểm từng mặt chưa có trong BRD; cần CR cùng SCR-APP-37.
-- Bình luận cũng là nội dung người dùng đăng: cần báo cáo được từng bình luận, vẽ ở SCR-APP-41.
+- Mỗi bình luận của người khác có biểu tượng cờ, mở Báo cáo bài đăng (SCR-APP-41).
 - Chưa có nút "Dùng lịch này": BRD không nêu. Muốn có thì thêm vào CR.
