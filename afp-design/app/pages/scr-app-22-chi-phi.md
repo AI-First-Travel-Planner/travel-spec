@@ -16,6 +16,7 @@
 ## Bố cục
 Từ trên xuống:
 - Nổi ở trên: nút quay lại và nút gạt Theo ngày, Bản đồ, Chi phí, cùng chỗ với tab Bản đồ.
+- Từ M3, khi có ghi chi tiêu: dưới nút gạt có thêm nút gạt hai mục "Dự tính" (màn này) và "Đã chi" (Chi tiêu).
 - **Vòng tròn lớn**: "Ước tính", tổng chi phí, "trên {ngân sách}". Vòng đầy dần theo phần ngân sách đã dùng. Dưới vòng: "Còn lại 400.000 đ", hoặc "Vượt 300.000 đ" màu cảnh báo kèm icon.
 - **Từng khoản**: mỗi khoản một dòng có icon, tên, số tiền: Nơi ở, Ăn uống, Di chuyển, Vé tham quan, Gửi xe, Dự phòng. Khoản không áp dụng thì ẩn. Bấm một dòng thì mở cách tính ("Tính theo nơi ở đầu tiên", "Tính theo quán đầu tiên mỗi ngày", "10% các khoản đã biết"), nguồn và ngày cập nhật. Mỗi lúc mở một dòng.
 - Khối "Chưa gồm" nền vàng nhạt, khi có: "Một số vé tham quan chưa có giá", "Chi phí di chuyển liên tỉnh".
