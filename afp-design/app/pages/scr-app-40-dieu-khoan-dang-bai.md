@@ -10,8 +10,8 @@
 | Export | chưa có |
 
 ## Đi vào và đi ra
-- Vào: Cộng đồng, bấm Chia sẻ rồi chọn "Cả chuyến đi" lần đầu. Bài đăng, gửi bình luận đầu tiên.
-- Ra: Đồng ý: làm tiếp việc đang dở, là mở Đăng chuyến đi hoặc gửi bình luận. Để sau: về đúng chỗ cũ.
+- Vào: Cộng đồng, bấm Chia sẻ rồi chọn "Cả chuyến đi" hoặc "Một nơi vừa ghé" lần đầu. Bài đăng, gửi bình luận đầu tiên.
+- Ra: Đồng ý: làm tiếp việc đang dở, là mở Đăng chuyến đi, mở Một nơi vừa ghé hoặc gửi bình luận. Để sau: về đúng chỗ cũ.
 
 ## Bố cục
 Từ trên xuống:

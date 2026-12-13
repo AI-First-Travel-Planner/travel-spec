@@ -11,7 +11,7 @@
 
 ## Đi vào và đi ra
 - Vào: Khám phá.
-- Ra: Bấm ảnh hoặc bình luận: Bài đăng. Chia sẻ, Cả chuyến đi: Đăng chuyến đi, qua Điều khoản đăng bài ở lần đầu. Chia sẻ, Một nơi vừa ghé: màn check-in, chưa có mã.
+- Ra: Bấm ảnh hoặc bình luận: Bài đăng. Chia sẻ, Cả chuyến đi: Đăng chuyến đi, qua Điều khoản đăng bài ở lần đầu. Chia sẻ, Một nơi vừa ghé: SCR-APP-56, cũng qua Điều khoản đăng bài ở lần đầu.
 
 ## Bố cục
 Từ trên xuống:

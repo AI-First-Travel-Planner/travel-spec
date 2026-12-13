@@ -1,6 +1,6 @@
 # Mục lục màn app, M1 đến M3
 
-> 52 màn. Viết theo backend đang chạy (`travel-backend` nhánh `main`, commit `25b341f`) và contract đã ký; phần backend chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai là bản nháp chưa ký. Năm màn thêm ngoài Feature List: SCR-APP-51 đến SCR-APP-55.
+> 53 màn. Viết theo backend đang chạy (`travel-backend` nhánh `main`, commit `25b341f`) và contract đã ký; phần backend chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai là bản nháp chưa ký. Sáu màn thêm ngoài Feature List: SCR-APP-51 đến SCR-APP-56.
 > Các tệp không có tiền tố `scr-app-` là bộ 27 màn cũ theo PRD-GD1, đi với `../MASTER-v0.3.md`. Giữ lại vì nhiều TASK còn dẫn tới; không dùng để dựng màn mới.
 
 | Mã | Màn | Loại | Mốc | Backend |
@@ -57,6 +57,7 @@
 | SCR-APP-48 | [Lỗi chung](scr-app-48-loi-chung.md) | Màn | M1 | Không cần |
 | SCR-APP-49 | [Lời mời chuyến đi](scr-app-49-loi-moi-chuyen-di.md) | Màn | M3 | Chưa có |
 | SCR-APP-50 | [Khoản chi](scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+| SCR-APP-56 | [Một nơi vừa ghé](scr-app-56-mot-noi-vua-ghe.md) | Màn | M3 | Chưa có |
 
 Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Backend đăng nhập bằng email, không có OTP. Không dùng lại hai mã này.
 
@@ -71,7 +72,7 @@
 | FR-ATP2-09 | 42, 43 |
 | FR-ATP2-10 | 12 |
 | FR-ATP2-100 | 11, 12, 34, 49 |
-| FR-ATP2-101 | 52, 37, 38, 39 |
+| FR-ATP2-101 | 52, 37, 38, 39, 56 |
 | FR-ATP2-102 | 26 |
 | FR-ATP2-103 | 38, 40, 41 |
 | FR-ATP2-104 | 35, 50 |

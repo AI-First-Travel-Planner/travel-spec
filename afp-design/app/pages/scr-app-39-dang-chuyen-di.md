@@ -64,4 +64,4 @@ Từ trên xuống:
 ## Ghi chú
 - Danh sách "Không có trong bài" là đề xuất, Cần chủ dự án xác nhận.
 - Bảng chọn ảnh là của điện thoại nên không vẽ. Đăng ảnh từ điện thoại chưa có trong BRD, cần CR cùng SCR-APP-37.
-- Màn "Một nơi vừa ghé" (check-in) chưa có mã và chưa vẽ.
+- Chia sẻ riêng một nơi thì dùng Một nơi vừa ghé (SCR-APP-56).
