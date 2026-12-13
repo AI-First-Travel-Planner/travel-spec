@@ -66,7 +66,7 @@ Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút
 | SCR-APP-25 | [Sửa hoạt động](pages/scr-app-25-sua-hoat-dong.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
 | SCR-APP-26 | [Chọn địa điểm](pages/scr-app-26-chon-dia-diem.md) | Tấm trượt | M1 | Có |
 | SCR-APP-27 | [Chặng di chuyển](pages/scr-app-27-chang-di-chuyen.md) | Tấm trượt | M1 | Có |
-| SCR-APP-28 | [Đổi thông tin chuyến](pages/scr-app-28-doi-thong-tin-chuyen.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
+| SCR-APP-28 | [Đổi thông tin chuyến](pages/scr-app-28-doi-thong-tin-chuyen.md) | Màn | M1 | Có |
 | SCR-APP-29 | [Tối ưu lịch trình](pages/scr-app-29-toi-uu-lich-trinh.md) | Tấm trượt | M2 | Chưa có |
 | SCR-APP-30 | [Báo cáo nội dung](pages/scr-app-30-bao-cao-noi-dung.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
 | SCR-APP-31 | [Hoạt động thay thế](pages/scr-app-31-hoat-dong-thay-the.md) | Tấm trượt | M3 | Chưa có |
@@ -193,26 +193,26 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `Button` | Hành động | M1 | Mỗi màn một nút chính. Nút đỏ chỉ dùng cho việc xoá. | 02, 03, 04, 05, 53, 54, 55, 10, 51, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 27, 28, 30, 31, 32, 34, 37, 39, 40, 41, 44, 45, 46, 47, 48, 49, 50 |
 | `IconButton` | Hành động | M1 | Trên ảnh luôn có nền trắng. | 24 |
 | `TextField` | Nhập liệu | M1 | Thường, đang nhập, lỗi, khoá. Lỗi nằm ngay dưới trường, kèm icon. | 05, 53, 54, 14, 25, 30, 39, 41, 44, 50 |
-| `MoneyField` | Nhập liệu | M1 | Tự chèn dấu chấm khi gõ. | 12, 14, 44, 50 |
+| `MoneyField` | Nhập liệu | M1 | Tự chèn dấu chấm khi gõ. | 12, 14, 28, 44, 50 |
 | `OtpField` | Nhập liệu | M1 | Chỉ dùng cho trang web xoá tài khoản. App đăng nhập bằng email, không có OTP. | web, quản trị |
-| `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. Tối đa 14 ngày. | 12, 15 |
+| `DateRangePicker` | Nhập liệu | M1 | Chọn ngày đi xong, lịch chuyển sang ngày về. Trong app, lịch mở từ dưới lên. Ngày đã qua không chọn được; đi về trong ngày thì bấm cùng một ngày hai lần. Tối đa 14 ngày. | 12, 15, 28 |
 | `TimeField` | Nhập liệu | M1 | Bấm mở bảng chọn giờ của Material. | 12, 25 |
-| `NumberStepper` | Nhập liệu | M1 | Từ 1 đến 20. Không điền sẵn khi tạo chuyến mới; để trống thì chi phí ghi "Tạm tính 1 người". | 12 |
+| `NumberStepper` | Nhập liệu | M1 | Từ 1 đến 20. Không điền sẵn khi tạo chuyến mới; để trống thì chi phí ghi "Tạm tính 1 người". | 12, 28 |
 | `ChipGroup` | Nhập liệu | M1 | Đang chọn có cả viền đậm và dấu tích. | 52, 12, 13, 15, 26, 30, 33, 36, 37, 44, 50 |
 | `DestinationCard` | Nhập liệu | M1 | Điểm đến bất kỳ ở Việt Nam. Nơi chưa có ảnh thì nền xanh và nhân vật. Biểu mẫu cho chọn 1 đến 5 nơi, thẻ đã chọn có số thứ tự. | 52, 12 |
 | `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 53, 10, 41 |
 | `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42 |
-| `SearchField` | Nhập liệu | M1 | Dùng ở Tìm nơi đến, Chọn địa điểm và trang quản trị. | 52, 12, 14, 26 |
+| `SearchField` | Nhập liệu | M1 | Dùng ở Tìm nơi đến, Chọn địa điểm và trang quản trị. | 52, 12, 14, 26, 28 |
 | `RatingInput` | Nhập liệu | M3 | Chỉ mình người dùng thấy. Chờ backend. | 24, 38 |
 | `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Ảnh là ảnh điểm đến có sẵn trong app. | 53, 54, 55, 09, 10, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
 | `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Nút AI mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51, 52, 11, 42 |
 | `DayTabs` | Điều hướng | M1 | Trượt ngang khi chuyến dài hơn màn. | 20, 21, 38 |
 | `Tabs` | Điều hướng | M1 | M3 thêm tab Chi tiêu. | 09, 11, 20, 21, 22, 23 |
-| `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 17, 21, 22, 24, 27, 34, 35, 39, 40, 42, 43, 45, 46 |
+| `ListRow` | Điều hướng | M1 | Mở ra ngoài app thì có icon mũi tên ra. | 11, 12, 13, 17, 21, 22, 24, 27, 28, 34, 35, 39, 40, 42, 43, 45, 46 |
 | `Banner` | Phản hồi | M1 | Cảnh báo không chặn người dùng. | 05, 53, 54, 55, 12, 15, 19, 20, 22, 23, 25, 32, 39, 42 |
 | `Snackbar` | Phản hồi | M1 | Nằm trên thanh điều hướng. | 05, 53, 55, 52, 11, 20, 25, 28, 30, 31, 32, 34, 36, 38, 41, 44, 50 |
-| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 28, 34, 38, 40, 42, 44, 47, 49, 50 |
-| `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 11, 12, 13, 14, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
+| `Dialog` | Phản hồi | M1 | Nút nói đúng việc sẽ xảy ra. | 11, 18, 20, 34, 38, 40, 42, 44, 47, 49, 50 |
+| `BottomSheet` | Phản hồi | M1 | Cho panel và việc sửa nhanh. | 52, 11, 12, 13, 14, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 41, 50 |
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
 | `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
@@ -230,7 +230,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `PostCard` | Chuyến đi | M3 | Bài của người dùng không mang dấu AI. | 37 |
 | `AskBar` | AI | M1 | Chưa màn nào dùng: Trang chủ dùng thanh Trợ lý AI màu xanh. Giữ lại cho phần trò chuyện với AI khi backend có. | chưa dùng |
 | `AiMark` | AI | M1 | Chỉ gắn cho đề xuất đang chờ bạn quyết. | 03, 15, 19, 20, 29, 31 |
-| `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 54, 55, 10, 51, 15, 16, 17, 18, 48 |
+| `Mascot` | AI | M1 | Chỉ lặp khi đang chờ AI, còn lại chạy một lần rồi đứng yên. | 01, 02, 54, 55, 10, 51, 15, 16, 17, 18, 28, 48 |
 | `PlanCard` | AI | M1 | Một đến ba thẻ theo thứ hạng trả về. Nét đứt là đề xuất, nét liền là đã chọn. Mỗi thẻ có ba nơi tham quan đầu tiên, tổng tiền, nơi ở và nhãn thiếu dữ liệu. Không có tên mức, không có lý do. | 03, 19 |
 | `PlanOverBudget` | AI | M1 | Khi vượt ngân sách hoặc chỉ có phương án thay thế. Vẫn chọn được. | 19 |
 | `GeneratingProgress` | AI | M1 | Nhân vật nhún nhảy đi dọc tuyến đường. Máy tắt hiệu ứng thì đứng yên. | 16, 29 |

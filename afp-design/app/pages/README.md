@@ -34,7 +34,7 @@
 | SCR-APP-25 | [Sửa hoạt động](scr-app-25-sua-hoat-dong.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
 | SCR-APP-26 | [Chọn địa điểm](scr-app-26-chon-dia-diem.md) | Tấm trượt | M1 | Có |
 | SCR-APP-27 | [Chặng di chuyển](scr-app-27-chang-di-chuyen.md) | Tấm trượt | M1 | Có |
-| SCR-APP-28 | [Đổi thông tin chuyến](scr-app-28-doi-thong-tin-chuyen.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
+| SCR-APP-28 | [Đổi thông tin chuyến](scr-app-28-doi-thong-tin-chuyen.md) | Màn | M1 | Có |
 | SCR-APP-29 | [Tối ưu lịch trình](scr-app-29-toi-uu-lich-trinh.md) | Tấm trượt | M2 | Chưa có |
 | SCR-APP-30 | [Báo cáo nội dung](scr-app-30-bao-cao-noi-dung.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
 | SCR-APP-31 | [Hoạt động thay thế](scr-app-31-hoat-dong-thay-the.md) | Tấm trượt | M3 | Chưa có |
