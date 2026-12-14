@@ -1,0 +1,41 @@
+/* Thanh dưới nổi. Chuyển động khi đổi tab nằm ở nav.js */
+.ui .bottomnav{left:10px;right:10px;bottom:10px;filter:drop-shadow(0 8px 18px rgba(13,48,100,.16)) drop-shadow(0 1px 2px rgba(13,48,100,.1));transition:translate var(--motion-slow) var(--ease-standard)}
+.ui .bottomnav::before{content:"";position:absolute;z-index:-2;inset:-34px -10px -10px;background:linear-gradient(transparent,var(--color-background) 46%);pointer-events:none}
+.ui .bottomnav .bg>i:first-child{border-radius:28px 0 0 28px}
+.ui .bottomnav .bg>i:last-child{border-radius:0 28px 28px 0}
+.ui .bottomnav button{min-height:68px;padding:11px 0 8px;gap:5px;-webkit-tap-highlight-color:transparent}
+.ui .bottomnav button>svg.i{transition:scale var(--motion-spring) var(--ease-spring)}
+.ui .bottomnav button:active>svg.i{scale:.82}
+.ui .bottomnav button:focus-visible{outline:3px solid var(--blue-300);outline-offset:-4px;border-radius:24px}
+.ui .bottomnav .ind{top:7px}
+.ui .bottomnav .ind::before{width:52px;height:34px;border-radius:17px}
+/* Cuộn xuống để đọc thì thanh lùi đi, cuộn lên thì trở lại */
+.ui .bottomnav.away:not(:has(:focus-visible)){translate:0 130px}
+
+.ui .bottomnav .aidisc{top:-24px;box-shadow:0 8px 18px -4px rgba(8,98,210,.55)}
+.ui .bottomnav .aidisc::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--color-primary);opacity:0;pointer-events:none}
+.ui .bottomnav button:active .aidisc{transform:scale(.9)}
+.ui .bottomnav button:active .aidisc::after{animation:ring-nav 520ms var(--ease-standard)}
+@keyframes ring-nav{from{opacity:.7;scale:1}to{opacity:0;scale:1.5}}
+
+/* Mỗi biểu tượng có một cử động riêng khi được chọn */
+.bottomnav .now>svg.i{transform-origin:50% 90%;animation:nav-home 620ms var(--ease-standard)}
+.bottomnav .now.k1>svg.i{transform-origin:50% 50%;animation:nav-compass 900ms cubic-bezier(.3,1.4,.5,1)}
+.bottomnav .now.k3>svg.i{animation:nav-wave 760ms var(--ease-standard)}
+.bottomnav .now.k4>svg.i{animation:nav-nod 700ms var(--ease-standard)}
+@keyframes nav-home{0%{transform:scale(1)}25%{transform:scale(1.16,.8)}55%{transform:translateY(-5px) scale(.94,1.1)}80%{transform:scale(1.06,.95)}100%{transform:none}}
+@keyframes nav-compass{from{transform:rotate(-300deg) scale(.8)}to{transform:none}}
+@keyframes nav-wave{0%,100%{transform:none}20%{transform:rotate(-13deg) translateY(-2px)}45%{transform:rotate(11deg) translateY(-3px)}70%{transform:rotate(-6deg)}}
+@keyframes nav-nod{0%,100%{transform:none}30%{transform:translateY(3px) scaleY(.88)}55%{transform:translateY(-4px)}78%{transform:translateY(1px) scaleY(.96)}}
+
+/* La Cà đứng sau thanh, chỉ ló lên khi đang chuyển tab */
+.hop-nav{position:absolute;z-index:-1;left:0;bottom:56px;width:48px;pointer-events:none}
+.hop-nav svg{display:block;width:100%;height:auto}
+
+/* Nút máy ảnh mở tròn ra cả màn */
+.iris-nav{position:absolute;z-index:8;left:50%;bottom:48px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--color-primary);pointer-events:none}
+
+/* Chấm báo tin mới nảy lên */
+.view.new03 .bottomnav button:nth-of-type(4)::after{animation:dot-nav 480ms var(--ease-spring) 240ms backwards}
+@keyframes dot-nav{from{scale:0}to{scale:1}}
+@media (prefers-reduced-motion:reduce){.ui .bottomnav,.ui .bottomnav *,.view .bottomnav button::after{animation:none!important;transition:none!important}}

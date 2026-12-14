@@ -1,0 +1,104 @@
+/* RD-28 Trợ lý AI. Lối vào: La Cà ở Trang chủ, nút tròn trên đầu một chuyến */
+.ui .top .ask28{position:absolute;right:16px;bottom:60px;width:136px;padding:0;border:0;background:none;cursor:pointer;transition:transform var(--motion-spring) var(--ease-spring)}
+.ui .ask28:active{transform:scale(.96)}
+.top .ask28 .mc{display:block;width:128px;margin-left:auto}
+.top .ask28 span{position:absolute;z-index:1;right:92px;bottom:18px;padding:9px 14px;border-radius:18px 18px 4px 18px;background:#fff;color:var(--blue-900);font-size:15px;line-height:20px;font-weight:700;white-space:nowrap;box-shadow:var(--elevation-card)}
+.ui .bar63 .ask28{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
+.ui .bar63 .ask28 i,.who28 i{flex:none;display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--blue-100)}
+.ui .ask28 i svg,.ui .who28 i svg{display:block;width:100%;height:100%}
+
+.view:has(.k28)::before{background:none}
+.k28{background:linear-gradient(180deg,var(--blue-50),var(--color-background) 260px)}
+.ui .k28 header{gap:0;padding:40px 8px 8px 4px}
+.k28 header .iconbtn{flex:none}
+.ui .who28{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px;padding:0;border:0;background:none;text-align:left;font-size:14px;line-height:18px;color:var(--color-text-secondary);cursor:pointer}
+.who28 b{display:flex;align-items:center;gap:4px;font-size:19px;line-height:24px;color:var(--color-text-primary)}
+.ui .who28 b svg.i{width:14px;height:14px}
+.ui .k28 .scroll{padding:8px 16px 20px;gap:16px}
+
+.hi28{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hi28 .mc{align-self:center;width:190px}
+.ui .hi28 h1{margin:0 0 12px;text-align:center;font-size:27px;line-height:1.25;letter-spacing:-.02em}
+.ui .hi28 button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 18px;border:0;border-radius:20px;background:var(--color-surface);box-shadow:var(--elevation-card);text-align:left;font-size:16px;font-weight:600;color:var(--color-text-primary);cursor:pointer}
+.ui .hi28 button svg.i{width:22px;height:22px;color:var(--color-primary)}
+.ui .hi28 button:disabled{opacity:.45;cursor:default}
+
+.me28{align-self:flex-end;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:82%}
+.me28 i{width:170px;height:116px;border-radius:22px;background-size:cover;background-position:center}
+.ui .me28 p{margin:0;padding:12px 16px;border-radius:22px 22px 6px 22px;background:var(--color-primary);color:var(--color-on-primary);font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.la28{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.ui .la28>p{margin:0;max-width:88%;box-sizing:border-box;padding:12px 16px;border-radius:22px 22px 22px 6px;background:var(--color-surface);box-shadow:var(--elevation-card);font-size:16px;line-height:24px;color:var(--color-text-primary)}
+.ui .la28>.btn{min-height:48px;padding-inline:20px;border-radius:16px;font-size:15px!important}
+.ui .la28 .rail{align-self:stretch;margin:0 -16px;padding:2px 16px 8px}
+.go28{flex:none;width:212px;box-sizing:border-box;padding:8px;border-radius:24px;background:var(--color-surface);box-shadow:var(--elevation-card)}
+.go28 i{display:block;height:132px;border-radius:18px;background-size:cover;background-position:center}
+.go28 b,.go28 span{display:block;padding:0 8px}
+.go28 b{margin-top:10px;font-size:18px;line-height:24px}
+.go28 span{min-height:40px;margin:2px 0 10px;font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.go28:only-child span{min-height:0}
+.ui .go28 .btn{min-height:48px;border-radius:16px;font-size:15px!important}
+.sg28{display:flex;flex-wrap:wrap;gap:8px}
+.ui .sg28 button{min-height:48px;padding:0 16px;border:1.5px solid var(--blue-300);border-radius:24px;background:none;font-size:15px;font-weight:600;color:var(--color-primary);cursor:pointer}
+
+/* Nét đứt là La Cà đề xuất, nét liền là người dùng đã đồng ý */
+.pr28{align-self:stretch;box-sizing:border-box;padding:16px;border:2px dashed var(--blue-300);border-radius:24px;background:var(--color-surface)}
+.pr28.ok{border-style:solid;border-color:var(--color-primary)}
+.pr28.no{border:2px solid var(--color-divider);background:none}
+.pr28.no ul{display:none}
+.ui .pr28 h3{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;line-height:24px;font-weight:700}
+.ui .pr28.no h3{font-weight:500;color:var(--color-text-secondary)}
+.ui .pr28.ok h3 svg.i{width:22px;height:22px;color:var(--color-primary)}
+.pr28 ul{margin:8px 0 0;padding:0;list-style:none}
+.pr28 li{padding:8px 0}
+.pr28 li b{display:block;font-size:15px;line-height:20px;font-weight:500;color:var(--color-text-secondary)}
+.pr28 li span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:16px;line-height:24px}
+.pr28 li s{color:var(--color-text-muted)}
+.ui .pr28 li svg.i{width:14px;height:14px;color:var(--color-text-muted)}
+.pr28 li em{font-style:normal;font-weight:700}
+.ui .pr28>p{margin:4px 0 0;font-size:15px;line-height:20px;font-weight:600;color:var(--color-text-secondary)}
+.pr28 .w63{margin-top:8px}
+.ui .pr28 .two{position:static;display:flex;gap:8px;margin:14px 0 0;padding:0;background:none;box-shadow:none}
+.ui .pr28 .btn{min-height:50px;border-radius:16px;font-size:16px!important}
+.ui .pr28>.btn{margin-top:12px}
+
+.ui .wt28{flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--color-text-secondary)}
+.wt28 .mc{width:64px}
+.wt28 u{display:inline-flex;gap:4px;margin-left:8px;text-decoration:none}
+.wt28 u i{width:6px;height:6px;border-radius:50%;background:var(--color-primary);animation:dot28 1s infinite alternate}
+.wt28 u i:nth-child(2){animation-delay:.2s}
+.wt28 u i:nth-child(3){animation-delay:.4s}
+@keyframes dot28{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.wt28 u i{animation:none}}
+
+.say28{flex:none;margin:0;padding:8px 12px 20px}
+.say28>div:last-child{display:flex;align-items:center;padding:4px;border-radius:30px;background:var(--color-surface);box-shadow:var(--elevation-card)}
+.say28>div:last-child:focus-within{box-shadow:var(--elevation-card),inset 0 0 0 2px var(--color-primary)}
+.ui .say28 input{flex:1;min-width:0;height:48px;padding:0 8px 0 2px;border:0;outline:0;background:none;font-family:inherit;font-size:16px;color:var(--color-text-primary)}
+.say28 input::placeholder{color:var(--color-text-muted);opacity:1}
+.ui .say28 .iconbtn{flex:none;color:var(--color-primary)}
+.ui .send28{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary);cursor:pointer}
+.ui .send28:disabled{background:var(--color-surface-variant);color:var(--color-text-muted);cursor:default}
+.ui .send28 svg.i{width:21px;height:21px}
+.pv28{position:relative;width:84px;margin:0 0 10px 8px}
+.pv28 i{display:block;width:84px;height:84px;border-radius:18px;background-size:cover;background-position:center}
+.ui .pv28 .iconbtn{position:absolute;right:-22px;top:-22px;background:radial-gradient(circle,var(--ink-900) 13px,transparent 13.5px);color:#fff}
+.ui .pv28 .iconbtn svg.i{width:13px;height:13px}
+.out28{flex:none;display:flex;align-items:center;gap:12px;margin:8px 16px 20px;padding:10px 16px 10px 10px;border-radius:24px;background:var(--color-surface);box-shadow:var(--elevation-card);font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.out28 .mc{flex:none;width:72px}
+.out28 b{display:block;font-size:17px;line-height:24px;color:var(--color-text-primary)}
+
+.st28{padding:8px 12px 0 0;font-size:14px;line-height:20px;color:var(--color-text-secondary)}
+.ui .st28>p:first-child{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:15px}
+.st28>p b{font-size:34px;line-height:1.2;color:var(--color-text-primary)}
+.st28>i{display:block;height:8px;margin-bottom:18px;border-radius:4px;background:var(--color-surface-variant);overflow:hidden}
+.st28>i u{display:block;height:100%;border-radius:4px;background:var(--color-primary)}
+.st28 ul{margin:8px 0 0;padding:0;list-style:none}
+.st28 li{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:8px;padding-left:16px;border-radius:16px;background:var(--color-surface-variant);font-size:16px;color:var(--color-text-primary)}
+.ui .no28{margin:8px 0;font-size:15px;line-height:22px;color:var(--color-text-secondary)}
+.ls28{max-height:380px;margin-top:4px;padding-right:4px;overflow-y:auto}
+.ls28>div{display:flex;align-items:center}
+.ui .ls28>div>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:72px;padding:0;border:0;background:none;text-align:left;font-size:14px;line-height:20px;color:var(--color-text-secondary);cursor:pointer}
+.ls28 button>i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--color-primary-container);color:var(--color-primary)}
+.ls28 span{min-width:0}
+.ls28 b{display:block;font-size:16px;line-height:22px;color:var(--color-text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls28 .iconbtn{flex:none;color:var(--color-text-muted)}
