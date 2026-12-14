@@ -1,0 +1,140 @@
+# RD-31 · Thông tin chuyến
+
+| | |
+|---|---|
+| Loại | Màn (Thông tin chuyến, Chọn điểm đến, Thứ tự điểm đến) kèm tấm trượt và hộp thoại |
+| Tính năng | FL-04, FL-05, FL-18 · OnDetour: OFL-07 |
+| Giai đoạn | GĐ1 |
+| Mã BRD | BR-ATP-10; FR-ATP-10, 11, 13, 45; BRULE-ATP-03, 05, 06, 07, 08, 24, 25, 26, 29, 43, 44 |
+| Backend | Có. Tạo `POST /api/app/v1/trip/trips`, sửa `PATCH /api/app/v1/trip/trips/{tripId}`, đọc `GET /api/app/v1/trip/trips/{tripId}`, danh mục `GET /api/app/v1/trip/destinations`, thứ tự `GET /api/app/v1/routing/destination-order`, lên lịch `POST /api/app/v1/planner/trips/{tripId}/plan-jobs` |
+| Export | [`rd-31-thong-tin-chuyen.png`](../exports/screens/rd-31-thong-tin-chuyen.png) · [`rd-31-thong-tin-chuyen@states.png`](../exports/screens/rd-31-thong-tin-chuyen@states.png) |
+| Bản chạy thử | [`prototype/index.html?man=31`](../prototype/index.html?man=31) · mã `../prototype/man-31.js` |
+
+## Đi vào và đi ra
+- Chuyến mới: nút cộng ở Chuyến đi của tôi (RD-11) mở menu ba mục "Kể cho AI" (về Trang chủ), "Tự điền thông tin" (màn này), "Nhập mã tham gia" (RD-13). Từ trạng thái rỗng của RD-11: "Tự điền thông tin".
+- Chuyến đã có: Quản lý chuyến ở RD-11; dòng chuyến "Chưa có lịch trình" ở Trang chủ hoặc RD-11.
+- Ra:
+  - "Lên lịch với AI" → RD-61.
+  - "Lưu, lên lịch sau" → RD-11, chuyến ghi "Chưa có lịch trình".
+  - "Lưu thay đổi" → màn trước.
+
+## Bố cục
+Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy:
+- Thanh trên: nút quay lại, tiêu đề "Chuyến đi mới" (chuyến mới) hoặc "Thông tin chuyến" (chuyến đã có).
+- Dải thẻ điểm đến trượt ngang theo thứ tự đi.
+  - Mỗi thẻ có ảnh nền (nơi chưa có ảnh thì icon ghim) và tên nơi.
+  - Từ 2 nơi thì thẻ có số thứ tự.
+  - Cuối dải: thẻ "Chọn điểm đến" khi chưa chọn, "Thêm" khi đã chọn, ẩn khi đủ 5 nơi.
+  - Bấm bất kỳ thẻ nào cũng mở Chọn điểm đến.
+- Dòng lỗi đỏ khi có (xem Trạng thái).
+- Hộp ba dòng bắt buộc. Mỗi dòng có icon, nhãn nhỏ, giá trị, mũi tên:
+  - "Thứ tự điểm đến": "Di chuyển {tổng thời gian}". Chỉ hiện khi có từ 2 nơi.
+  - "Ngày đi và về": "{dd/mm – dd/mm/yyyy}" kèm "{n} ngày". Chưa chọn thì ghi "Chọn ngày".
+  - "Ngân sách cả chuyến": `12.000.000 ₫`. Chưa nhập thì ghi "Nhập số tiền".
+- Mục "Không bắt buộc", hộp bốn dòng:
+  - "Số người": "{n} người".
+  - "Giờ đi và về": "Đi 07:30, Về 18:00".
+  - "Sở thích": tối đa hai mục rồi "và N mục khác".
+  - "Phương tiện": như Sở thích.
+  - Chưa chọn thì ghi "Chưa chọn". Chuyến mới có hồ sơ du lịch thì Sở thích và Phương tiện ghi "Theo hồ sơ: …" (RD-73).
+- Chân màn cố định:
+  - Chuyến mới hoặc chuyến chưa có lịch: nút chính "Lên lịch với AI". Khi đủ thông tin, dưới đó có nút chữ "Lưu, lên lịch sau" (chuyến mới) hoặc "Lưu thay đổi" (chuyến chưa có lịch, đã sửa).
+  - Chuyến đã có lịch trình hoặc đang có phương án: chỉ có nút chính "Lưu thay đổi", mờ khi chưa sửa gì.
+
+Chọn điểm đến:
+- Tiêu đề "Bạn đi đâu?". Ô tìm "Tìm thành phố, tỉnh", gõ không dấu vẫn tìm được.
+- Chưa chọn nơi nào thì có câu "Chọn theo thứ tự bạn sẽ đi, nhiều nhất 5 nơi." Đã chọn thì thay bằng dải chip "{số} {tên} ×"; bấm chip là bỏ nơi đó.
+- Danh sách nơi: ảnh hoặc icon, tên, tỉnh thành (nơi trùng tên tỉnh ghi "Việt Nam"). Nơi đã chọn có số thứ tự bên phải.
+- Chân màn: "Xong" khi chọn 1 nơi, "Chọn {n} nơi" khi chọn nhiều, mờ khi chưa chọn.
+
+Thứ tự điểm đến:
+- Hai tab "Thứ tự hiện tại" và "AI đề xuất", mỗi tab ghi tổng thời gian di chuyển.
+- Danh sách đánh số. Giữa hai nơi là thời gian chặng.
+- Ở tab "Thứ tự hiện tại", mỗi dòng có nút "Đưa {nơi} lên" và "Đưa {nơi} xuống".
+- Dòng cuối: "Thời gian di chuyển là ước tính theo đường bộ."
+- Nút chính "Dùng thứ tự này", mờ khi trùng thứ tự đang có.
+
+Tấm trượt và hộp thoại:
+- "Ngày đi và về": lịch tháng có nút tháng trước và tháng sau, tiêu đề "Tháng {m}, {yyyy}", hàng T2…CN. Câu phụ "Chạm ngày đi, rồi chạm ngày về", sau ngày đi thì đổi thành "Chạm ngày về. Đi trong ngày thì chạm lại ngày này." Ngày đã qua bị khoá. Nút "Chọn {n} ngày".
+- "Ngân sách cả chuyến": ô số tiền ₫, chip 1, 3, 5, 10, 20 triệu, nút "Xong".
+- "Số người": nút trừ, số, nút cộng (1 đến 20, mở lần đầu là 2), nút "Xong".
+- "Giờ đi và về": hai dòng "Giờ đi", "Giờ về", mỗi dòng có nút × "Xoá giờ đi". Bấm dòng thì mở bảng chọn giờ. Nút "Xong".
+- "Bạn thích gì?": 8 chip Ẩm thực, Thiên nhiên, Biển, Văn hoá – lịch sử, Mua sắm, Vui chơi giải trí, Chụp ảnh, Nghỉ dưỡng. Nút "Xong".
+- "Phương tiện": nhóm "Đi giữa các thành phố" (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân) và "Đi trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân). Nút "Xong".
+
+## Component
+`AppBar`, `DestinationCard`, `SearchField`, `ListRow`, `DateRangePicker`, `MoneyField`, `NumberStepper`, `TimeField`, `ChipGroup`, `Tabs`, `BottomSheet`, `Dialog`, `Button`, `Banner`, `Snackbar`, `StateView`, `Mascot`.
+
+Chưa có trong MASTER:
+- Danh sách thứ tự có nút lên xuống và thời gian chặng xen giữa.
+- Menu nổi ba mục khi tạo chuyến (RD-31n).
+
+## Trạng thái
+| Trạng thái | Hiển thị | Hành động |
+|---|---|---|
+| Chuyến mới, chưa điền | Thẻ "Chọn điểm đến", "Chọn ngày", "Nhập số tiền", bốn dòng "Chưa chọn" (hoặc "Theo hồ sơ: …"); nút "Lên lịch với AI" mờ | Điền |
+| Đã điền đủ | Nút "Lên lịch với AI" sáng, có "Lưu, lên lịch sau" | Lên lịch hoặc lưu |
+| Nhiều nơi hơn số ngày | Dòng đỏ: "Số điểm đến không được nhiều hơn số ngày của chuyến đi ({n} ngày)." Nút chính mờ | Bớt nơi hoặc thêm ngày |
+| Chọn quá 5 nơi | Snackbar "Chọn tối đa 5 điểm đến." | Bỏ bớt |
+| Tìm không thấy nơi | La Cà suy nghĩ, "Chưa tìm thấy nơi này", "Thử tên thành phố hoặc tỉnh gần đó." | Gõ lại |
+| Quá 14 ngày | Trong lịch: "Chuyến đi tối đa 14 ngày, tính cả ngày đi và ngày về." | Chọn ngày khác |
+| Giờ về trước giờ đi, đi trong ngày | Snackbar "Đi trong ngày thì giờ về phải sau giờ đi." | Chọn lại giờ |
+| Thứ tự đã tối ưu | Tab AI đề xuất: "Thứ tự hiện tại đã là thứ tự AI đề xuất." Nút mờ | Quay lại |
+| Thiếu dữ liệu thứ tự | Tab AI đề xuất: La Cà suy nghĩ, "Chưa đủ dữ liệu để đề xuất", "Có chặng chưa xác định thời gian di chuyển. Bạn tự xếp ở Thứ tự hiện tại." Tổng thời gian ghi "chưa xác định" | Tự xếp |
+| Sửa chuyến đã có lịch trình | Đổi ngày hoặc điểm đến thì hiện dòng: "Chuyến đi đã có lịch trình. Lịch trình hiện tại được giữ nguyên nhưng sẽ không khớp thông tin mới; bạn có thể tạo lại lịch trình sau." | "Lưu thay đổi" |
+| Lịch trình chưa khớp (sau khi lưu) | Ở Lịch trình RD-63: "Lịch trình chưa khớp", "Ngày hoặc điểm đến đã đổi. Lịch trình được giữ nguyên, bạn có thể tạo lại." kèm nút "Lên lịch lại". Ở danh sách: "Lịch trình chưa khớp" | "Lên lịch lại" |
+| Đổi khi còn phương án chờ hoặc AI đang chạy | Hộp thoại "Bỏ phương án đang có?", "Đổi ngày, điểm đến, ngân sách hoặc số người sẽ dừng lượt tạo đang chạy và bỏ các phương án chờ chọn." | "Không lưu" · "Lưu và bỏ phương án" (nút đỏ) |
+| Chưa có số người khi lên lịch | Tấm trượt "Chuyến đi có bao nhiêu người?", "Bỏ qua thì tạm tính chi phí cho 1 người." | "Lên lịch" · "Bỏ qua" |
+| AI đang lên lịch chuyến khác | Snackbar "AI đang lên lịch một chuyến khác. Bạn đợi một chút nhé" | Đợi |
+| Quay lại khi chưa lưu | Hộp thoại "Bỏ thông tin vừa nhập?" | "Ở lại" · "Bỏ" |
+| Lưu xong | Snackbar "Đã lưu chuyến đi" (chuyến mới) hoặc "Đã lưu" | Không có |
+| Sửa ở máy khác | `409 TRIP_VERSION_CONFLICT`: theo MASTER §5 "vừa được sửa ở thiết bị khác" kèm "Tải lại". Mockup không vẽ | Tải lại |
+| Lỗi theo trường | `422 TRIP_VALIDATION_FAILED`: hiện `fieldErrors[].messageVi` tại đúng dòng | Sửa |
+| Đang tải, lỗi, mất mạng | Theo MASTER §6. Giữ nguyên thông tin đã nhập | Thử lại |
+
+## Dữ liệu hiển thị
+| Vùng | Lấy từ đâu | Khi thiếu |
+|---|---|---|
+| Danh sách nơi chọn được | `GET /trip/destinations` → `id`, `code`, `name` | Lỗi tải thì trạng thái lỗi trong Chọn điểm đến |
+| Điểm đến theo thứ tự | `Trip.destinations[]` theo `order`; gửi `destinationIds` theo thứ tự | Không có |
+| Ngày đi, về, số ngày | `startDate`, `endDate`, `calendarDays` | "Chọn ngày" |
+| Ngân sách | `budgetVnd` | "Nhập số tiền" |
+| Số người | `travelerCount` | `null`: "Chưa chọn" |
+| Giờ đi, giờ về | `departureTime`, `returnTime` | `null`: "Chưa chọn" |
+| Sở thích | `interests`; trống thì `TravelProfile.interests` | "Chưa chọn" |
+| Phương tiện | `preferredTransport` (trong thành phố), `intercityTransport` (giữa các thành phố); trống thì `TravelProfile.preferredTransport` | "Chưa chọn" |
+| Tổng thời gian hai thứ tự | `destination-order` → `inputTotalTravelMinutes`, `suggestedTotalTravelMinutes`, `suggestedOrder` | `insufficient_data`: "chưa xác định" |
+| Thời gian từng chặng | Chưa có trong contract | "chưa xác định" |
+| Báo chưa khớp | `itineraryMismatch`, `itineraryMismatchReasons` | Không có |
+
+## Tiêu chí hiển thị
+- Người dùng chọn 3 nơi rồi chọn chuyến 2 ngày → thấy dòng lỗi số điểm đến, nút "Lên lịch với AI" mờ.
+- Người dùng chọn ngày đi 24/12 → không chọn được ngày về sau 06/01, có dòng báo tối đa 14 ngày.
+- Người dùng đổi điểm đến của chuyến đã có lịch rồi lưu → lịch trình giữ nguyên, Lịch trình hiện "Lịch trình chưa khớp" kèm nút "Lên lịch lại".
+- Người dùng đổi ngân sách khi AI đang chạy → thấy hộp thoại; "Không lưu" giữ lượt đang chạy.
+- Người dùng bấm "Lên lịch với AI" khi chưa chọn số người → thấy hỏi số người; "Bỏ qua" vẫn lên lịch và chi phí ghi "Tạm tính 1 người".
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| RD-31 | Nhiều điểm đến, đã điền đủ |
+| RD-31b | Chuyến mới, chưa điền |
+| RD-31c | Chọn điểm đến |
+| RD-31d | Chọn ngày đi và về |
+| RD-31e | Ngân sách |
+| RD-31f | Thứ tự hiện tại |
+| RD-31g | Thứ tự AI đề xuất |
+| RD-31h | Phương tiện |
+| RD-31i | Sửa chuyến đã có lịch trình |
+| RD-31k | Lịch trình chưa khớp |
+| RD-31l | Đổi khi còn phương án chờ chọn |
+| RD-31m | Hỏi số người trước khi lên lịch |
+| RD-31n | Tạo chuyến: kể hoặc tự điền |
+
+## Ghi chú
+- Mockup có 17 nơi khắp Việt Nam (Huế, Nha Trang, Sa Pa…). Contract chỉ có 6 điểm đến (FL-35). Danh sách nơi phải lấy theo `GET /trip/destinations`.
+- Mockup cho chọn nhiều phương tiện mỗi nhóm. Contract nhận một `preferredTransport` và một `intercityTransport`. Cần chốt trước khi dựng.
+- Nhóm "Đi giữa các thành phố" trong mockup hiện cả khi chỉ có 1 điểm đến. Contract dùng `intercityTransport` cho chặng giữa các điểm đến; đề xuất chỉ hiện nhóm này khi có từ 2 nơi.
+- `destination-order` bắt buộc có `intercityTransport`. Mockup tính thứ tự khi chưa chọn phương tiện. Cần chốt cách gọi khi người dùng chưa chọn.
+- Mockup ghi "ước tính theo đường bộ". Contract tính theo phương tiện giữa các thành phố người dùng chọn.
+- Cách nhập "Kể cho AI" và "Nhập mã tham gia" ở menu RD-31n thuộc RD-01 và RD-13.

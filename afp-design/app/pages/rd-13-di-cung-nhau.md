@@ -1,0 +1,117 @@
+# RD-13 · Đi cùng nhau
+
+| | |
+|---|---|
+| Loại | Màn có hàng tab (Thành viên, Bình chọn, Hoạt động, Quản lý), kèm tấm trượt và hộp thoại. Màn riêng: Bình chọn mới, Tham gia chuyến đi |
+| Tính năng | FL-27 · OnDetour: OFL-30, OFL-31 |
+| Giai đoạn | GĐ3 |
+| Mã BRD | BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
+| Backend | Chưa có. Thành viên, lời mời, mã chuyến, bình chọn, nhật ký thay đổi chưa có endpoint. Đưa nơi thắng vào lịch dùng `PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities`; tính chi phí theo số người dùng `PATCH /api/app/v1/trip/trips/{tripId}` (`travelerCount`) |
+| Export | [`rd-13-di-cung-nhau.png`](../exports/screens/rd-13-di-cung-nhau.png) · [`rd-13-di-cung-nhau@states.png`](../exports/screens/rd-13-di-cung-nhau@states.png) |
+| Bản chạy thử | [`prototype/index.html?man=13`](../prototype/index.html?man=13) · mã `../prototype/man-13.js` |
+
+## Đi vào và đi ra
+
+- Vào: Quản lý chuyến đi (RD-11), menu ba chấm của lịch trình mục "Thành viên" (RD-63), dải báo "hai người cùng sửa" trên lịch trình. Tham gia bằng mã: thẻ Yêu cầu ở Thông báo (RD-05), nút "Nhập mã chuyến đi".
+- Ra: tab "Quản lý" về RD-11 Quản lý chuyến đi. Xem trang cá nhân của thành viên mở RD-08. Bấm một dòng nhật ký mở đúng ngày ở lịch trình hoặc tab Chi tiêu, Bình chọn. Gửi yêu cầu vào chuyến xong về RD-11.
+
+## Bố cục
+
+Phần đầu chung: thanh trên có nút quay lại và tên chuyến; hàng tab "Thành viên", "Bình chọn" (chỉ khi đã có lịch trình), "Hoạt động" (có chấm đỏ khi có việc cần xem), "Quản lý".
+
+Tab Thành viên, từ trên xuống:
+- Người xin vào: mỗi người một khối có ảnh đại diện, "{tên} muốn tham gia chuyến đi", hai nút "Từ chối" và "Đồng ý".
+- Danh sách thành viên: dòng đầu là "Bạn" với vai trò "Trưởng nhóm" hoặc "Thành viên". Người khác: tên, dòng phụ "@{tên người dùng}" (thêm "Trưởng nhóm, " nếu là trưởng nhóm) hoặc "Chưa có tài khoản".
+- Số thành viên lớn hơn số người đang tính chi phí: khối "Chi phí đang tính cho {n} người", nút "Tính cho {m} người".
+- Mục "Đã mời", dòng phụ "Chưa nhận lời thì chưa xem được lịch trình": tên và trạng thái "Chờ trả lời", "Đã từ chối", "Lời mời đã hết hạn".
+- Nút nổi thêm người (chỉ trưởng nhóm) mở menu ba mục: "Người chưa có tài khoản", "Mời bằng tên người dùng", "Mời bằng mã".
+
+Các tấm của tab Thành viên:
+- "Thêm người chưa có tài khoản": câu phụ "Để chia tiền và tính số người. Người này không xem được chuyến đi.", ô "Tên" (tối đa 30 ký tự), nút "Thêm".
+- "Mời ai đi cùng?": ô tìm "Tên hoặc tên người dùng", mỗi kết quả có tên, "@{tên người dùng}" và nút "Mời", hoặc chữ "Đã tham gia", "Đã mời".
+- "Mời bằng mã": câu phụ "Ai nhập mã này cũng cần bạn đồng ý mới vào được", mã 6 ký tự cỡ lớn, "Dùng được trong 7 ngày", nút "Sao chép", "Gửi mã", nút chữ "Đổi mã khác".
+- Bấm một thành viên: tên, "@{tên người dùng}" hoặc "Chưa có tài khoản"; nút "Xem trang cá nhân" hoặc "Mời vào chuyến đi"; nút đỏ "Đưa ra khỏi chuyến" hoặc "Bỏ khỏi chuyến". Người chưa có tài khoản mà còn tên trong khoản chi thì thay nút đỏ bằng câu "Đang có tên trong khoản chi nên chưa bỏ được."
+- Bấm một lời mời: nút "Nhắc lại" hoặc "Mời lại", nút đỏ "Thu hồi lời mời" hoặc "Xoá khỏi danh sách".
+
+Tab Bình chọn:
+- Mỗi bình chọn một thẻ: câu hỏi, dòng "{x}/{n} người đã bầu", "Mọi người đã bầu" hoặc "Đã đóng".
+- Mỗi lựa chọn là một hàng bấm được: ảnh nơi (chưa có ảnh thì icon theo loại), tên, nhãn "Bạn chọn" hoặc "Được chọn", ảnh nhỏ của người đã bầu, số phiếu. Nền hàng tô theo tỉ lệ phiếu.
+- Chân thẻ: "Đóng bình chọn" (mờ khi chưa ai bầu); đã đóng thì "Đưa vào lịch", hoặc dòng "Đã có trong ngày {n}", "Đã chọn làm nơi ở".
+- Bình chọn đang mở xếp trước, đã đóng xếp sau. Nút nổi "+" mở Bình chọn mới.
+
+Bình chọn mới (màn riêng): nút đóng, tiêu đề "Bình chọn mới"; ô câu hỏi gợi ý "Mình đi đâu?", "Mình ăn ở đâu?" hoặc "Mình ở đâu?" theo loại; ba chip loại; ô "Tìm hoặc gõ tên nơi"; hàng chip nơi đã chọn (bấm để bỏ); danh sách nơi có dấu tích; gõ tên chưa có thì dòng "Dùng “{tên}”". Nút chân màn "Chọn ít nhất 2 nơi" (mờ) hoặc "Gửi bình chọn, {n} nơi".
+
+Tab Hoạt động:
+- Hai người cùng sửa một nơi: khối "Hai người cùng sửa giờ", "{tên nơi}, ngày {n}. Bạn giữ bản nào?", hai nút "Của bạn" và "Của {tên}", mỗi nút ghi giờ bắt đầu và "tới {giờ kết thúc}".
+- Nhật ký chia theo ngày ("Hôm nay", "Hôm qua"): ảnh người làm, tên, việc đã làm (vd "đã thêm Bán đảo Sơn Trà vào ngày 3"), giờ.
+
+Trên lịch trình (RD-63): dải "{tên nơi}: hai người cùng sửa", "Chọn bản muốn giữ", bấm mở tab Hoạt động.
+
+Tham gia chuyến đi (màn riêng): "Nhập mã do người tạo chuyến gửi cho bạn.", ô "Mã 6 ký tự" tự viết hoa, nút "Dán mã", dòng lỗi dưới ô, nút "Gửi yêu cầu" mờ khi chưa đủ 6 ký tự.
+
+## Component
+
+`AppBar`, `Tabs`, `Members`, `Avatar`, `ListRow`, `Button`, `IconButton`, `BottomSheet`, `Dialog`, `Snackbar`, `TextField`, `SearchField`, `ChipGroup`, `PlaceRow`, `StateView`, `Mascot`, `Banner`.
+Chưa có trong MASTER: nút nổi và menu ba mục, thẻ bình chọn có thanh tỉ lệ phiếu, khối chọn bản giữ lại khi hai người cùng sửa, dòng nhật ký thay đổi, ô nhập mã 6 ký tự, khối hiện mã mời.
+
+## Trạng thái
+
+| Trạng thái | Hiển thị | Hành động |
+|---|---|---|
+| Chỉ có mình | "Rủ thêm người đi cùng", "Mọi người cùng sửa lịch, bình chọn và chia tiền." | Nút thêm người |
+| Có người xin vào | Khối xin vào trên đầu danh sách | "Đồng ý": snackbar "{tên} đã vào chuyến". "Từ chối": "Đã từ chối {tên}" kèm "Hoàn tác" |
+| Không tìm thấy người | "Không tìm thấy người này", "Kiểm tra lại tên người dùng, hoặc mời bằng mã." | Sửa chữ tìm |
+| Trùng tên khi thêm | Snackbar "Đã có người tên này" | Sửa tên |
+| Đổi mã | Snackbar "Mã cũ không dùng được nữa" | Không có |
+| Đưa ra khỏi chuyến | Hộp thoại "Đưa {tên} ra khỏi chuyến?", "{tên} sẽ không xem và sửa được lịch trình nữa." (thêm "Tên vẫn còn trong các khoản chi." nếu có). Người chưa có tài khoản: "Bỏ {tên}?", "Tên này sẽ không còn trong chuyến đi." | "Huỷ", "Đưa ra" hoặc "Bỏ". Xong: "Đã bỏ {tên} khỏi chuyến" |
+| Chưa có bình chọn | "Chưa có bình chọn nào", "Đưa vài nơi lên để cả nhóm cùng chọn." | Nút "+" |
+| Hoà phiếu | Tấm "Đang hoà phiếu", "Trưởng nhóm chọn giúp nhé", các nơi bằng phiếu | Bấm một nơi để đóng |
+| Đã đóng | Hàng thắng có nhãn "Được chọn", các hàng khoá | "Đưa vào lịch". Bữa ăn trong ngày thì thay vào bữa tối ngày đó: "Bữa tối ngày {n}: {tên}" kèm "Hoàn tác" |
+| Chưa có hoạt động | "Chưa có hoạt động", "Những gì người khác thêm hoặc sửa trong chuyến sẽ hiện ở đây." | Không có |
+| Chọn bản giữ lại | Snackbar "Đã giữ bản của bạn" hoặc "Đã dùng bản của {tên}" | "Hoàn tác" |
+| Mã sai | "Không có chuyến nào dùng mã này. Kiểm tra lại giúp nhé.", "Bạn đã ở trong chuyến này.", "Bạn đã gửi yêu cầu, đang chờ {tên}." | Sửa mã |
+| Đã gửi yêu cầu | Về RD-11, snackbar "Đã gửi yêu cầu tới {tên}"; dòng chờ trên danh sách, bấm mở tấm có "Thu hồi yêu cầu" | Thu hồi |
+| Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
+
+## Dữ liệu hiển thị
+
+| Vùng | Lấy từ đâu | Khi thiếu |
+|---|---|---|
+| Thành viên, vai trò, tên người dùng | Chưa có trong contract | Chỉ hiện "Bạn" |
+| Lời mời, người xin vào, mã chuyến | Chưa có trong contract | Ẩn mục |
+| Số người đang tính chi phí | `Trip.travelerCount` | `null`: coi như 1 người, như nhãn "Tạm tính 1 người" |
+| Lựa chọn bình chọn | Tên và loại nơi từ `place-api.md` (`Place.name`, `Place.type`); phiếu bầu chưa có trong contract | Nơi gõ tay chỉ có tên, icon ghim |
+| Đưa vào lịch | `PUT .../itinerary/activities` | Lưu lỗi thì giữ thẻ như cũ, có "Thử lại" |
+| Nhật ký, bản sửa trùng | Chưa có trong contract. Hiện chỉ có `409` khi lệch `version` | Ẩn khối |
+
+## Tiêu chí hiển thị
+
+- Trưởng nhóm có người xin vào bằng mã → khối xin vào nằm trên đầu tab Thành viên, bấm "Đồng ý" thì người đó vào danh sách thành viên.
+- Thành viên bấm lại lựa chọn mình đã bầu → phiếu bị bỏ; bấm lựa chọn khác → phiếu chuyển sang lựa chọn đó.
+- Trưởng nhóm đóng bình chọn đang hoà → hiện tấm "Đang hoà phiếu", chưa đóng cho tới khi chọn một nơi.
+- Hai người cùng sửa giờ một nơi → không bản nào bị ghi đè; người dùng thấy dải báo trên lịch trình và chọn bản giữ lại.
+- Người dùng nhập mã chưa đủ 6 ký tự → nút "Gửi yêu cầu" mờ.
+
+## Mã khung trong mockup
+
+| Mã | Khung |
+|---|---|
+| RD-13 | Thành viên và lời mời |
+| RD-13b | Ba cách thêm người |
+| RD-13c | Mời bằng tên người dùng |
+| RD-13d | Mời bằng mã |
+| RD-13e | Bình chọn |
+| RD-13f | Hoà phiếu |
+| RD-13g | Đã đóng, đưa vào lịch |
+| RD-13h | Tạo bình chọn |
+| RD-13i | Hoạt động, hai người cùng sửa |
+| RD-13k | Xin vào chuyến bằng mã |
+| RD-13l | Chờ được đồng ý |
+| RD-13m | Lịch trình báo hai người cùng sửa |
+
+## Ghi chú
+
+- Phần ngoài mô tả FL-27, lấy từ OnDetour: thêm người chưa có tài khoản, xin vào bằng mã, nhật ký thay đổi (OFL-30, OFL-31).
+- Cách giải quyết khi hai người cùng sửa còn chờ Q-09 (feature-list). Mockup chọn: không ghi đè, người dùng chọn bản giữ lại. MASTER §5 hiện ghi "Không ghi đè. Báo vừa được sửa ở thiết bị khác".
+- Chia tiền giữa thành viên nằm ở RD-22. Bình chọn cũng gửi được từ trò chuyện của chuyến (RD-03).
+- Mã mời 6 ký tự, hạn 7 ngày là con số trong mockup, chưa có nguồn BRD.

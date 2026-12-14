@@ -1,0 +1,90 @@
+# RD-60 · Khám phá
+
+| | |
+|---|---|
+| Loại | Màn (cấp đầu, có thanh đáy) |
+| Tính năng | FL-25 · OnDetour: OFL-22, OFL-26, OFL-28, OFL-29 |
+| Giai đoạn | GĐ3 |
+| Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
+| Backend | Chưa có. Contract chưa có bảng tin, bài check-in, thích, lưu, ẩn, báo cáo bài |
+| Export | [`rd-60-kham-pha.png`](../exports/screens/rd-60-kham-pha.png) · [`rd-60-kham-pha@states.png`](../exports/screens/rd-60-kham-pha@states.png) |
+| Bản chạy thử | [`prototype/index.html?man=60`](../prototype/index.html?man=60) · mã `../prototype/man-60.js` |
+
+## Đi vào và đi ra
+- Vào: mục Khám phá ở thanh đáy.
+- Ra:
+  - Nút Bản đồ (góc trái) → RD-02 Bản đồ khám phá. Nút Tìm (góc phải) → RD-04 Tìm.
+  - Chạm tên người đăng → RD-08 Trang người khác; bài của mình → RD-36 Trang cá nhân.
+  - Chạm ảnh bài check-in → RD-09 bài đầy đủ. Chạm ảnh hoặc tên chuyến chia sẻ → RD-10.
+  - Chạm tên nơi trên ảnh → RD-06 Chi tiết địa điểm.
+  - Nút bình luận → tấm bình luận của RD-09. Nút gửi → tấm "Gửi cho ai?" của RD-09.
+
+## Bố cục
+Từ trên xuống:
+- Thanh trên: nút icon "Bản đồ", ba tab, nút icon "Tìm". Ba tab: tên thành phố đang ở (vd "Đà Nẵng"), "Dành cho bạn", "Bạn bè". Mở màn thì chọn sẵn "Dành cho bạn". Vạch dưới tab chạy theo tay khi vuốt.
+- Ba bảng tin nằm cạnh nhau, vuốt ngang để đổi tab. Chạm lại tab đang chọn thì cuộn bảng tin lên đầu.
+  - Tab thành phố: bài trong bán kính 15 km, gần trước.
+  - "Dành cho bạn": check-in và chuyến đi công khai của mọi người, mới trước.
+  - "Bạn bè": bài của người mình theo dõi.
+- Mỗi bài chung một khuôn:
+  - Đầu bài: ảnh đại diện, tên, dòng phụ là thời gian. Bài chuyến đi thì dòng phụ là "Chia sẻ chuyến đi · {thời gian}". Bên phải là nút ba chấm "Tuỳ chọn bài của {tên}".
+  - Ảnh vuốt ngang, có chấm chỉ ảnh đang xem khi nhiều ảnh.
+  - Đè lên ảnh: tên nơi đậm; dòng dưới là sao, điểm, số lượt đánh giá và "{n} km". Bài chuyến đi thì dòng dưới là "{n} ngày · {n} điểm dừng · {n} người".
+  - Bài check-in có nút icon "Vị trí của bài", chạm hiện chú thích "Đã xác thực vị trí" hoặc "Chưa xác thực vị trí".
+  - Hàng nút: Thích kèm số, Bình luận kèm số, Gửi cho bạn bè, khoảng trống, Lưu ở bên phải.
+  - Lời kể của người đăng (có thể không có).
+  - Bài viết tiếng nước ngoài có nút chữ "Dịch sang tiếng Việt", đã dịch thì đổi thành "Xem bản gốc".
+- Cuối bảng tin: "Bạn đã xem hết bài".
+- Thanh đáy năm mục, mục Khám phá đang chọn.
+
+## Component
+`BottomNav`, `Tabs`, `IconButton`, `PostCard`, `Avatar`, `Dialog`, `Snackbar`, `StateView`, `Mascot`. Định nghĩa ở `MASTER.md` §4.
+
+Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (tooltip vị trí), băng ảnh vuốt ngang có chấm, nút Dịch.
+
+## Trạng thái
+| Trạng thái | Hiển thị | Hành động |
+|---|---|---|
+| Có bài | Bảng tin như bố cục | Thích, bình luận, gửi, lưu, mở bài |
+| Đã thích, đã lưu | Tim và dấu trang tô đặc, số thích cộng 1 | Chạm lại để bỏ |
+| Tuỳ chọn bài (RD-60g) | Menu ba mục: "Ẩn bài này", "Ẩn bài của {tên}", "Báo cáo" | Chọn một mục |
+| Đã ẩn | Bài biến khỏi bảng tin. Snackbar "Đã ẩn bài này" hoặc "Đã ẩn mọi bài của {tên}" | Hoàn tác |
+| Hỏi báo cáo | Hộp thoại "Báo cáo bài này?", nội dung "Bài của {tên} sẽ được gửi đi kiểm duyệt. Người đăng không biết ai báo cáo." | "Huỷ", "Báo cáo" (nút đỏ). Gửi xong: snackbar "Đã gửi báo cáo" |
+| Rỗng, tab thành phố | "Hết bài để xem", "Không còn bài nào quanh {thành phố}." | Không có |
+| Rỗng, Dành cho bạn | "Hết bài để xem", "Check-in và chuyến đi công khai của mọi người sẽ hiện ở đây." | Không có |
+| Rỗng, Bạn bè (RD-60b) | "Bạn bè chưa có bài nào", "Những người bạn theo dõi chưa chia sẻ check-in hay lịch trình công khai. Theo dõi thêm người để tab này có nội dung." | Không có |
+| Đang tải | Theo MASTER §6 | Không có |
+| Lỗi | Theo MASTER §6 | Thử lại |
+| Mất mạng | Theo MASTER §6 | Thử lại |
+
+## Dữ liệu hiển thị
+| Vùng | Lấy từ đâu | Khi thiếu |
+|---|---|---|
+| Thành phố ở tab đầu | Vị trí người dùng hoặc thành phố chọn gần nhất. Chưa có trong contract | Chưa có quyền vị trí: chưa chốt, xem Ghi chú |
+| Bài check-in, chuyến chia sẻ | Chưa có trong contract | Rỗng theo bảng trạng thái |
+| Tên, ảnh đại diện người đăng | Chưa có trong contract | Ảnh đại diện mặc định theo `Avatar` |
+| Điểm, số lượt đánh giá của nơi | Chưa có trong contract (`Place.rating`, `ratingCount` chỉ có ở danh sách địa điểm theo điểm đến) | Ẩn sao |
+| Khoảng cách "{n} km" | Chưa có trong contract | Ẩn khoảng cách |
+| Số thích, số bình luận | Chưa có trong contract | Hiện 0 khi máy chủ trả 0 |
+| Xác thực vị trí của bài | Chưa có trong contract | Ghi "Chưa xác thực vị trí" |
+| Bản dịch | Chưa có trong contract | Ẩn nút "Dịch sang tiếng Việt" |
+
+## Tiêu chí hiển thị
+- Người dùng mở Khám phá → tab "Dành cho bạn" đang chọn, bài mới nhất ở trên cùng.
+- Người dùng vuốt ngang bảng tin → tab đổi theo, vạch dưới tab chạy theo tay.
+- Người dùng chọn "Ẩn bài của {tên}" → mọi bài của người đó biến khỏi cả ba tab, snackbar có Hoàn tác.
+- Người dùng báo cáo một bài → phải qua hộp thoại xác nhận, người đăng không biết ai báo cáo.
+- Người dùng chưa theo dõi ai mở tab Bạn bè → thấy trạng thái rỗng, không thấy bài của người lạ.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| RD-60 | Dành cho bạn |
+| RD-60b | Bạn bè, chưa có bài |
+| RD-60g | Tuỳ chọn của bài |
+
+## Ghi chú
+- Phần trong FL-25: đăng, tương tác, báo cáo vi phạm. Phần lấy từ OnDetour, ngoài FL: tab theo thành phố gần mình (OFL-22), dịch bài (OFL-28), ẩn bài và ẩn người (OFL-26, OFL-28), xác thực vị trí của bài.
+- Tab đầu cần vị trí. Mockup không vẽ lúc chưa có quyền vị trí; cần chốt tab đầu dùng thành phố nào khi người dùng từ chối quyền (MASTER §5: từ chối thì phần khác vẫn chạy).
+- Tiêu chí nội dung vi phạm và thời hạn xử lý còn mở ở Q-08 của Feature List.
+- `Avatar` trong MASTER ghi hình vẽ mặc định vì backend chưa có tên và ảnh đại diện; mockup vẽ chữ tắt và tên người.
