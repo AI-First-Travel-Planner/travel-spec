@@ -1,14 +1,16 @@
-# Design system Travel Connect (app) · v1.3 · 12/12/2026
+# Design system Travel Connect (app) · v1.4 · 14/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
 > Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
-> Bản xem được: repo `travel-connect`, nhánh `spike/mockups`, `spikes/design-system/`. Bản trước: [MASTER-v0.3.md](MASTER-v0.3.md), chỉ dùng cho 27 màn GĐ1 cũ.
+> Ghi nhận: Sang duyệt bộ màn RD ngày 13 và 14/12/2026, chốt viết lại page spec theo bộ RD ngày 14/12/2026. Bộ màn hiện hành là bộ RD: 41 màn, 350 khung, mục lục ở [pages/README.md](pages/README.md).
+> Bản xem được: [prototype/index.html](prototype/index.html) (bộ màn RD) và [prototype/design-system/index.html](prototype/design-system/index.html) (design system). Bản trước: [MASTER-v0.3.md](MASTER-v0.3.md), chỉ dùng cho 27 màn GĐ1 cũ.
 
 | Ngày | Bản | Thay đổi |
 |---|---|---|
 | 12/12/2026 | v1.1 | Theo backend: đăng nhập email và Google, chuyến tối đa 14 ngày, 1 đến 5 trong sáu điểm đến của backend, sáu nhóm chi phí, nhãn thiếu dữ liệu, bỏ giới hạn 10 lượt. 53 màn |
 | 12/12/2026 | v1.2 | Rút SCR-APP-08 Đồng ý điều khoản; người vào bằng Google lần đầu đồng ý ngay ở Đăng ký. 52 màn |
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
+| 14/12/2026 | v1.4 | Bộ màn RD thay bộ SCR-APP: 41 màn, 350 khung, bản chạy thử ở `prototype/`, ảnh ở `exports/screens/`, page spec `pages/rd-*.md`. Bảng SCR-APP ở §2 giữ lại để tra, không dùng dựng màn mới |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -32,6 +34,8 @@ Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút
 - Mở app: Splash, rồi Trang chủ nếu còn phiên. Lần đầu: ba màn Hướng dẫn, Đăng nhập, rồi Đăng ký và Xác minh email. Vào bằng Google lần đầu thì qua màn Điều khoản, cuộn tới cuối để đồng ý.
 - Mỗi khung trong mockup có mã riêng: khung chính là mã màn (SCR-APP-51), các khung sau thêm chữ b, c, d (SCR-APP-51b). Mã đã đặt không dùng lại. Bảng mã nằm ở trang của từng màn.
 - Cột Backend: "Chưa có" là màn thiết kế trước, chưa dựng được.
+
+> Từ v1.4, bộ màn dựng theo là bộ RD ở [pages/README.md](pages/README.md). Bảng dưới là bộ SCR-APP của v1.3, giữ để tra.
 
 | Mã | Màn | Loại | Mốc | Backend |
 |---|---|---|---|---|
