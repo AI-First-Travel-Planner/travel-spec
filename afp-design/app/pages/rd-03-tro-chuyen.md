@@ -1,0 +1,104 @@
+# RD-03 · Trò chuyện
+
+| | |
+|---|---|
+| Loại | Tab (mục "Cộng đồng" ở thanh điều hướng đáy), kèm màn cuộc trò chuyện, tấm trượt, menu và hộp thoại |
+| Tính năng | FL-27 · OnDetour: OFL-26, OFL-28, OFL-33 |
+| Giai đoạn | FL-27: GĐ3 |
+| Mã BRD | BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
+| Backend | Chưa có. Cuộc trò chuyện, tin nhắn, bình chọn, La Cà trong nhóm, chặn, báo cáo chưa có trong contract |
+| Export | [`rd-03-tro-chuyen.png`](../exports/screens/rd-03-tro-chuyen.png) · [`rd-03-tro-chuyen@states.png`](../exports/screens/rd-03-tro-chuyen@states.png) |
+| Bản chạy thử | [`prototype/index.html?man=03`](../prototype/index.html?man=03) · mã `../prototype/man-03.js` |
+
+## Đi vào và đi ra
+- Vào: mục "Cộng đồng" ở thanh điều hướng đáy. Nhóm chat từ một chuyến đi (RD-11). "Nhắn tin" ở trang người khác (RD-08). Gửi bài hoặc nơi từ RD-09, RD-10, RD-60. Dòng tin nhắn ở Thông báo (RD-05).
+- Ra: dòng "La Cà" mở Trợ lý AI riêng (RD-28). Trong cuộc trò chuyện: "Mở lịch trình" (RD-63), "Thành viên" (RD-13), "Xem trang cá nhân" (RD-08), thẻ nơi (RD-06), thẻ check-in (RD-09), thẻ chuyến (RD-10), nút "Xem chi tiêu" (RD-22). Mở lại cuộc đang có ở phía dưới thì quay về đó, không chồng thêm.
+
+## Bố cục
+Danh sách, thanh trên: tiêu đề "Trò chuyện", nút "Tìm trong trò chuyện", nút "Nhắn tin mới". Hàng thẻ "Tất cả", "Chưa đọc", "Nhóm", "Tin nhắn". Có thanh điều hướng đáy.
+- Thẻ Tất cả có dòng đầu cố định: ảnh La Cà, "La Cà", "Trợ lý AI của riêng bạn".
+- Mỗi cuộc một dòng, mới trước: ảnh bìa chuyến (nhóm) hoặc ảnh người (nhắn riêng); tên thành phố hoặc tên người; tin cuối, nhóm thì có "{người}: " phía trước; giờ (hôm nay) hoặc ngày; số tin chưa đọc, hoặc icon trăng khi đã tắt thông báo.
+- Tin cuối dạng đặc biệt: "Tin nhắn đã thu hồi", "Bình chọn: {câu hỏi}", "Đã gửi một ảnh", "Đã gửi {nơi}", "Đã gửi bài ở {nơi}", "Đã gửi một chuyến đi".
+- Chuyến có từ hai người đã tham gia thì tự có nhóm chat. Không hiện cuộc nhắn riêng với người đã chặn.
+
+Tìm: ô "Tìm tên hoặc tin nhắn", nút "Thôi tìm". Gõ không dấu được. Kết quả chia "Cuộc trò chuyện" và "Tin nhắn"; chạm một tin thì mở đúng chỗ tin đó, tin được tô sáng.
+
+Tấm trượt "Nhắn cho ai?": người mình theo dõi và người quen, mỗi dòng tên và "@tên người dùng".
+
+Cuộc trò chuyện, thanh trên: nút quay lại; ảnh và tên (chạm mở Thông tin), dòng phụ "{n} thành viên" hoặc "@tên người dùng"; nút "Tìm trong cuộc này"; nút "Thông tin".
+- Dải ngày giữa các tin: "Hôm nay", "Hôm qua", "{ngày} thg {tháng}". Dòng hệ thống ở giữa, vd "Đã tạo nhóm chat cho chuyến đi".
+- Tin của mình bên phải. Tin người khác bên trái; trong nhóm có tên ở tin đầu và ảnh ở tin cuối của một loạt. Tin có thể kèm trích tin được trả lời "{người}: {nội dung}" và số tim.
+- Bình chọn hiện thành thẻ: câu hỏi; "{x}/{y} người đã bầu", "Mọi người đã bầu" hoặc "Đã đóng"; mỗi lựa chọn có thanh tỉ lệ, ảnh người đã bầu, số phiếu, "Bạn chọn" hoặc "Được chọn"; nút "Đóng bình chọn", "Đưa vào lịch", hoặc dòng "Đã có trong ngày {n}", "Đã chọn làm nơi ở". Bình chọn bị xoá: "Bình chọn đã bị xoá".
+- Ảnh hiện thành ô ảnh. Nơi, check-in, chuyến hiện thành thẻ: ảnh, tên, dòng "Check-in của {người}", "Chuyến đi của {người}", hoặc ngày giờ trong lịch.
+- La Cà đang trả lời: ba chấm nhảy. Lời đáp có thể kèm danh sách giờ và nơi, một nút như "Mở lịch trình".
+- Trên ô nhập, hàng chip gợi ý. Vừa gọi "@La Cà" hoặc tin cuối là của La Cà: "Hôm nay đi đâu?", "Bữa tới ăn ở đâu?", "Cả nhóm đã chi bao nhiêu?". Gõ "@": "@La Cà" và tên thành viên.
+- Đang trả lời một tin: dải "Trả lời {người}" kèm nội dung, nút X "Thôi trả lời".
+- Chân màn: nút "Gửi kèm", ô "Nhắn tin" (tối đa 500), nút "Gửi" khoá khi ô trống.
+
+Menu "Gửi kèm": nhóm có lịch trình: "Ảnh", "Nơi trong lịch trình", "Bình chọn", "Hỏi La Cà". Nhóm chưa có lịch: "Ảnh", "Hỏi La Cà". Nhắn riêng: "Ảnh", "Nơi đã lưu". Tấm "Gửi nơi nào?" liệt kê nơi theo "Ngày {n}, {giờ}" (nhóm) hoặc nơi đã lưu kèm địa chỉ (nhắn riêng).
+
+Menu khi chạm một tin: "Thả tim" (đã thả thì "Bỏ tim"), "Trả lời", "Sao chép", rồi "Báo cáo" (tin người khác) hoặc "Thu hồi" (tin của mình), chữ đỏ. Tin của La Cà không có mục cuối.
+
+Tấm trượt "Thông tin": nhóm có tiêu đề "Nhóm {thành phố}", dòng ngày đi, dòng "Mở lịch trình", "Thành viên" · "{n} người trong nhóm". Nhắn riêng có tên, "@tên người dùng", dòng "Xem trang cá nhân", nút đỏ "Xoá cuộc trò chuyện" và "Chặn {tên}". Cả hai có công tắc "Tắt thông báo" · "Tin mới vẫn vào, không rung máy".
+
+## Component
+`AppBar`, `BottomNav`, `Tabs`, `SearchField`, `Avatar`, `ChatMessage`, `Composer`, `ChipGroup`, `BottomSheet`, `ListRow`, `Switch`, `Dialog`, `StateView`, `Mascot`, `Snackbar`, `Button`. Định nghĩa ở `MASTER.md` §4.
+
+Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, số chưa đọc); bong bóng tin của người (MASTER chỉ có `ChatMessage` cho AI); thẻ bình chọn; thẻ nơi, bài gửi trong chat; menu bật ra khi chạm tin; dải trả lời; ô xem ảnh toàn màn.
+
+## Trạng thái
+| Trạng thái | Hiển thị | Hành động |
+|---|---|---|
+| Rỗng theo thẻ | "Chưa có cuộc trò chuyện nào" (kèm "Mỗi chuyến đi chung có một nhóm chat. Mời người đi cùng để bắt đầu."), "Bạn đã đọc hết", "Chưa có nhóm nào" (kèm "Mời người đi cùng, chuyến đó sẽ có nhóm chat."), "Chưa có tin nhắn riêng" (kèm "Chạm nút viết ở trên để nhắn cho một người.") | Không có |
+| Tìm không thấy | "Không tìm thấy", "Thử một tên hoặc từ khác nhé." (trong một cuộc: "Thử một từ khác nhé.") | Sửa từ |
+| Cuộc mới, chưa có tin | Ảnh, tên, "Gửi lời chào để bắt đầu." | Nhắn tin |
+| La Cà đang trả lời | Ba chấm, ẩn chip gợi ý | Không có |
+| Thu hồi | Tin thành "Tin nhắn đã thu hồi", snackbar "Đã thu hồi tin nhắn" | "Hoàn tác" |
+| Báo cáo tin | Hộp thoại "Báo cáo tin nhắn này?", "Tin nhắn sẽ được gửi đi kiểm duyệt và ẩn khỏi máy bạn. {người} không biết ai báo cáo.", nút "Huỷ", "Báo cáo". Xong: dòng "Bạn đã báo cáo một tin nhắn", snackbar "Đã gửi báo cáo" | Không có |
+| Sao chép | Snackbar "Đã sao chép" | Không có |
+| Xoá cuộc nhắn riêng | Về danh sách, snackbar "Đã xoá cuộc trò chuyện" | "Hoàn tác" |
+| Đã chặn người nhắn riêng | Thay ô nhập bằng "Bạn đã chặn {tên}" và nút "Bỏ chặn". Chặn mở hộp thoại chặn của RD-08 | "Bỏ chặn" |
+| Tài khoản mới | Chỉ có dòng La Cà và trạng thái rỗng | Không có |
+| Đang tải, lỗi, mất mạng | Theo MASTER §6. Đang không dùng mạng (RD-39): "Phần này cần có mạng" | Thử lại |
+
+## Dữ liệu hiển thị
+| Vùng | Lấy từ đâu | Khi thiếu |
+|---|---|---|
+| Danh sách cuộc, tin nhắn, chưa đọc, tắt thông báo | Chưa có trong contract | Không dựng tab |
+| Tên nhóm, ảnh bìa, ngày đi | Chuyến đi: `GET /api/app/v1/trip/trips/{tripId}` → `destinations` | Ảnh điểm đến mặc định |
+| Thành viên nhóm | Chưa có trong contract (FL-27) | Không tạo nhóm |
+| Bình chọn | Chưa có trong contract (FL-27) | Ẩn mục "Bình chọn" |
+| Nơi trong lịch trình để gửi | `GET /api/app/v1/itinerary/trips/{tripId}/itinerary` | Ẩn mục "Nơi trong lịch trình" |
+| Lời đáp của La Cà | Chưa có trong contract. Chỉ qua Backend, không gọi thẳng dịch vụ AI | Ẩn "Hỏi La Cà" và chip gợi ý |
+| Tổng tiền đã chi (La Cà trả lời) | Chưa có trong contract (chi tiêu nhóm) | La Cà nói chưa ghi khoản chi |
+| Thời tiết (La Cà trả lời) | Không có nguồn | "Thời tiết mấy ngày này chưa xác định. Cả nhóm xem dự báo trước khi đi nhé." |
+
+## Tiêu chí hiển thị
+- Hai người đã tham gia cùng một chuyến → cả hai thấy nhóm chat của chuyến đó, tin đầu là lời chào của La Cà.
+- Người dùng gửi "@La Cà Hôm nay đi đâu?" → La Cà chỉ trả lời từ lịch trình của chuyến; không có dữ liệu thì nói chưa xác định, không đoán.
+- Người dùng nhờ La Cà đổi lịch → La Cà trả lời "Lịch trình chỉ đổi khi có người trong nhóm sửa. Bạn mở lịch trình để đổi nhé." và không sửa gì.
+- Người dùng báo cáo một tin → tin ẩn khỏi máy người báo, người gửi không biết ai báo cáo.
+- Người dùng tìm "minh anh" không dấu → thấy cả cuộc trò chuyện và tin nhắn có tên đó.
+
+## Mã khung trong mockup
+| Mã | Khung |
+|---|---|
+| RD-03 | Danh sách |
+| RD-03b | Nhóm chat của chuyến, bình chọn |
+| RD-03c | Hỏi La Cà trong nhóm |
+| RD-03d | Gõ @ để gọi |
+| RD-03e | Gửi kèm |
+| RD-03f | Gửi nơi trong lịch trình |
+| RD-03g | Nhắn riêng, bài được gửi |
+| RD-03h | Chạm một tin nhắn |
+| RD-03i | Trả lời một tin |
+| RD-03k | Thông tin nhóm |
+| RD-03l | Nhắn tin mới |
+| RD-03m | Tìm tin nhắn |
+| RD-03n | Tài khoản mới |
+
+## Ghi chú
+- Phần trong FL: bình chọn của nhóm (FL-27, GĐ3).
+- Phần lấy từ OnDetour, ngoài FL: nhóm chat mỗi chuyến và gọi La Cà trong nhóm (OFL-33), nhắn tin riêng, thả tim, gửi bài (OFL-26), chặn và báo cáo tin nhắn (OFL-28). FL-27 không có chat. Rule 08 áp khi viết task: phần ngoài FL cần phiếu CR trước khi dựng.
+- Câu trả lời của La Cà trong mockup là mẫu. Nguyên tắc giữ khi làm thật: chỉ đọc lịch trình và sổ chi của chuyến, không tự sửa, thiếu dữ liệu thì nói chưa xác định.
+- Tab ở thanh đáy tên "Cộng đồng" nhưng tiêu đề màn là "Trò chuyện". Bảng tin cộng đồng nằm ở Khám phá (RD-60).

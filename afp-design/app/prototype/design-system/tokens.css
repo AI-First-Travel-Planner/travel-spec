@@ -1,0 +1,36 @@
+/* Design system ATP, bản đề xuất 1.0 (12/12/2026). Nguồn duy nhất cho giá trị token của mockup.
+ * Tên token theo afp-design/app/MASTER.md §3: color.primary → --color-primary. Spike, chưa phải mã sản phẩm. */
+@import url("../brand/fonts/fonts.css");
+:root{
+  /* Màu gốc */
+  --blue-50:#E6F0FD;--blue-100:#C9DFFB;--blue-300:#7FB2F2;--blue-500:#2A7DE1;--blue-600:#0862D2;--blue-700:#064EA8;--blue-900:#0B2E5E;
+  --sun-100:#FFF1C9;--sun-400:#FFC22E;--sun-700:#8A5A00;
+  --ink-900:#0F2137;--ink-700:#33465E;--ink-600:#4A5C73;--ink-500:#6F8197;--ink-200:#D3DEEA;--ink-100:#E9F0F8;--ink-50:#F1F6FC;
+  /* Vai trò */
+  --color-primary:var(--blue-600);--color-on-primary:#FFFFFF;--color-primary-pressed:var(--blue-700);
+  --color-primary-container:var(--blue-50);--color-on-primary-container:var(--blue-700);
+  --color-background:var(--ink-50);--color-surface:#FFFFFF;--color-surface-variant:var(--ink-100);
+  --color-border:var(--ink-500);--color-divider:var(--ink-200);
+  --color-text-primary:var(--ink-900);--color-text-secondary:var(--ink-600);--color-text-muted:#52647B;
+  --color-ai:var(--sun-400);--color-on-ai:var(--ink-900);--color-ai-container:var(--sun-100);
+  --color-ai-outline:var(--blue-600);
+  --color-warning:#8F4700;--color-warning-container:#FFEFD6;--color-on-warning-container:#572B00;
+  --color-error:#B3261E;--color-on-error:#FFFFFF;--color-error-container:#FCE9E7;--color-on-error-container:#7A1510;
+  --color-success:#16703F;--color-success-container:#E2F4E9;--color-on-success-container:#0D4B29;
+  --color-info:#1F5FA8;--color-focus:#0B57D0;
+  --color-map-day-1:#0862D2;--color-map-day-2:#B3400F;--color-map-day-3:#16703F;--color-map-day-4:#7A3FA8;--color-map-day-5:#A3195B;--color-map-day-6:#0B6576;--color-map-day-7:#6B5200;
+  /* Chữ: cỡ / dòng / độ đậm */
+  --type-family:"Be Vietnam Pro",Roboto,"Noto Sans",system-ui,sans-serif;
+  /* Khoảng cách, bo góc, kích thước */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;
+  --radius-sm:8px;--radius-md:16px;--radius-lg:24px;--radius-full:999px;
+  --size-touch-min:48px;--size-field:56px;--size-icon:24px;--layout-gutter:16px;
+  /* Độ nổi */
+  --elevation-card:0 1px 2px rgba(13,48,100,.06),0 4px 14px rgba(13,48,100,.08);
+  --elevation-sheet:0 -2px 24px rgba(13,48,100,.16);
+  --elevation-dialog:0 12px 40px rgba(13,48,100,.26);
+  /* Chuyển động */
+  --motion-fast:120ms;--motion-base:220ms;--motion-slow:420ms;--motion-route:900ms;
+  --ease-standard:cubic-bezier(.2,0,0,1);--ease-exit:cubic-bezier(.3,0,1,1);
+  --motion-spring:500ms;--ease-spring:linear(0,0.059,0.195,0.363,0.531,0.681,0.805,0.899,0.965,1.008,1.033,1.044,1.046,1.042,1.035,1.027,1.02,1.013,1.008,1.004,1.001,0.999,0.998,0.998,1);
+}

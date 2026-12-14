@@ -1,0 +1,20 @@
+/* Chuyển động dùng chung: nhân vật, icon thanh điều hướng, ăn mừng */
+.mc{display:block;overflow:visible;--pin:var(--blue-600);--face:#fff}.mc.inv{--pin:#fff;--face:var(--blue-900)}
+.mc .pin{fill:var(--pin)}.mc .cap{fill:var(--sun-400)}.mc .eyes{fill:var(--face)}.mc .ln{fill:none;stroke:var(--face);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.mc.happy .mouth{fill:var(--face)}
+.mc .all{transform-origin:50px 95px}.mc .eyes,.mc .cap{transform-box:fill-box;transform-origin:center}.mc.oops .cap{transform:rotate(7deg) translateY(1px)}
+.mc:not(.still) .eyes{animation:mcblink .22s 1s 2 ease-in-out}
+.mc.hi:not(.still) .all{animation:mcwave .9s .1s ease-in-out}.mc.hi:not(.still) .cap{animation:mclift .9s .1s ease-in-out}
+.mc.happy:not(.still) .all{animation:mcjump .56s .1s 2 ease-in-out}.mc.happy:not(.still) .eyes{animation:none}
+.mc.oops:not(.still) .all{animation:mcshake .5s ease-in-out}.mc.oops:not(.still) .cap{animation:mcslip .5s .2s var(--ease-spring) backwards}
+.mc.sleep:not(.still) .all{animation:mcbreath 2.4s 2 ease-in-out}.mc.sleep:not(.still) .eyes{animation:none}
+.mc.think:not(.still) .eyes{animation:mclook 2.4s infinite ease-in-out}.mc.think:not(.still) .all{animation:mchop .7s infinite ease-in-out}
+@keyframes mcblink{50%{transform:scaleY(.1)}}@keyframes mcwave{25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}@keyframes mclift{35%,60%{transform:translateY(-9px) rotate(-6deg)}}
+@keyframes mcjump{0%,100%{transform:scale(1)}18%{transform:scale(1.06,.92)}55%{transform:translateY(-14px) scale(.97,1.04)}}@keyframes mcshake{25%{transform:translateX(-4px)}60%{transform:translateX(3px)}}@keyframes mcslip{from{transform:none}}
+@keyframes mcbreath{50%{transform:scaleY(1.035)}}@keyframes mclook{0%,40%{transform:translate(-3px,-1px)}50%,90%{transform:translate(3px,-1px)}}@keyframes mchop{0%,100%{transform:none}50%{transform:translateY(-6px)}}
+.pi{position:relative;display:block;width:26px;height:26px;flex:none}.pi svg{position:absolute;inset:0;width:26px!important;height:26px!important;fill:currentColor;transition:opacity var(--motion-fast)}.pi .on,[aria-current] .pi .off{opacity:0}[aria-current] .pi .on{opacity:1}
+.pi .lo,.duo .lo{fill:var(--sun-400);opacity:1}
+.go .pi{animation:pihop var(--motion-spring) var(--ease-spring)}.go .pi[data-k=luggage]{animation-name:piroll}.go .pi[data-k=home]{animation-name:pidrop}.go .pi[data-k=explore]{animation-name:pispin}.go .pi[data-k=person]{animation-name:pinod}
+@keyframes pihop{from{transform:translateY(5px) scale(.94)}}@keyframes piroll{from{transform:translateX(-8px) rotate(-9deg)}}@keyframes pispin{from{transform:rotate(-70deg)}}@keyframes pidrop{from{transform:translateY(-8px)}}@keyframes pinod{from{transform:rotate(-12deg) scale(.94)}}
+.cheer{position:absolute;left:50%;top:50%;pointer-events:none}.cheer i{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:var(--sun-400);opacity:0;animation:cheer .9s .15s ease-out}.cheer i:nth-child(3n){background:var(--blue-300)}.cheer i:nth-child(3n+1){background:var(--blue-600)}
+@keyframes cheer{0%{transform:rotate(var(--a)) translateX(20px) scale(.4);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateX(var(--r)) scale(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.mc *,.pi,.cheer i{animation:none!important}}
