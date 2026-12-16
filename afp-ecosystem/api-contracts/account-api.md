@@ -1,5 +1,5 @@
 ---
-version: v1.0
+version: v1.0.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -411,7 +411,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | `GET /legal` | `termsVersion = "mock-1"`, URL trỏ trang mẫu |
 | §2.5 | Theo quy tắc §2.5 trên các tài khoản mock; mock không gửi thư thật, `202 { "accepted": true }` khi đủ điều kiện (từ v0.3; v0.2 trả `202` cho mọi email) |
 | `Bearer mock:phone-new` | Token `phone` của số `+84900000001`, chưa có tài khoản ATP ⇒ §2.11 trả `201`; §2.13 trả `403 ACCOUNT_NOT_REGISTERED` — từ v1.0 |
-| `Bearer mock:phone-user` | Tài khoản số `+84900000002`, `id = …0000000a0003`, chưa có email liên hệ ⇒ §2.11 trả `409 ACCOUNT_PHONE_ALREADY_REGISTERED`; §2.13 trả `200` — từ v1.0 |
+| `Bearer mock:phone-user` | Tài khoản số `+84900000002`, `id = …0000000a0005` (v1.0.1; v1.0 ghi nhầm `…a0003` của `mock:user-unverified`), chưa có email liên hệ ⇒ §2.11 trả `409 ACCOUNT_PHONE_ALREADY_REGISTERED`; §2.13 trả `200` — từ v1.0 |
 | `Bearer mock:phone-foreign` | Token `phone` của số `+14155550100` ⇒ §2.11 trả `422 ACCOUNT_PHONE_NOT_SUPPORTED` — từ v1.0 |
 | §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
 | §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
@@ -425,6 +425,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v0.3 | 09/12/2026 | Thư xác minh, đặt lại mật khẩu do Firebase gửi; liên kết mở trang hành động của Firebase (§2.10), không phải trang của module `web`; liên kết cũ còn hạn vẫn xác minh được (§2.4); `429` khi Firebase báo vượt hạn mức; mock §2.5 theo quy tắc, thêm `mock:email-new`; thời hạn liên kết theo Firebase. Không đổi shape, không mã lỗi mới. Nguồn: ADR-E06 sửa 09/12/2026 | CASC-E-013 |
 | v0.3.1 | 09/12/2026 | Bỏ dẫn tới trang web xoá tài khoản (`web-account-deletion.md` Withdrawn theo CR-001 Q2). Không đổi endpoint, shape, mã lỗi | CASC-E-017 |
 | v1.0 | 16/12/2026 | **Breaking:** `Account.email` thành nullable; thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`; `SignInMethod` thêm `phone_password`. Thêm 6 endpoint: đăng ký bằng số sau OTP (§2.11), đăng nhập bằng số + mật khẩu (§2.12), đặt lại mật khẩu sau OTP (§2.13), email liên hệ (§2.14, §2.15); 9 mã lỗi mới (§4.2); mock số điện thoại (§5); xoá tài khoản xoá cả số và email liên hệ (§2.9). Nguồn: ADR-E06 sửa 16/12/2026 | CASC-E-020 |
+| v1.0.1 | 16/12/2026 | §5: id tài khoản mock `mock:phone-user` là `…0000000a0005`; v1.0 ghi `…a0003` trùng `mock:user-unverified`. Không đổi endpoint, shape, mã lỗi | CASC-E-021 |
 
 ## 7. Câu hỏi mở
 
