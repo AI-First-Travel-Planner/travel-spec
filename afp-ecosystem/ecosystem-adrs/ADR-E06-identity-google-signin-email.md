@@ -103,6 +103,20 @@ Header `X-Firebase-Locale: vi` để Firebase dùng mẫu tiếng Việt (https:
 - Thư gửi từ tên miền của Firebase (`noreply@<project>.firebaseapp.com`), có thể vào hộp thư rác.
 - Mã xoá qua web, thư kết quả xoá (Decision 1 hàng "Xoá qua web") hoãn tới khi cần trang xoá; khi đó chọn dịch vụ E2.
 
+## Sửa 16/12/2026 — đăng ký, đăng nhập bằng số điện thoại
+
+Bình chốt 16/12/2026, Sang duyệt ở PR này (hard rule #6). Thêm, không thay các Decision cũ. Màn đăng ký có ba lối: Tiếp tục với Google (đăng nhập và đăng ký chung một nút), email + mật khẩu (thư xác minh như S1), số điện thoại + mật khẩu (OTP xác minh số). Ô nhập chung "Email/SĐT", app tự nhận ra loại. Mục này thay phần "email và Google thay OTP" của dòng DECISIONS 12/12/2026 cho riêng lối số điện thoại.
+
+**P1. Xác minh số.** App gọi thẳng Firebase Phone Auth (`verifyPhoneNumber`, `signInWithCredential`) để gửi và kiểm OTP, vì Firebase cần kiểm thiết bị (Play Integrity, dự phòng reCAPTCHA). Chỉ dùng lúc đăng ký và lúc quên mật khẩu. Đây là ngoại lệ "app gọi thẳng dịch vụ ngoài", cùng loại với đăng nhập Google. Phải nhập đúng OTP mới tạo tài khoản; số điện thoại backend lấy từ claim `phone_number` của ID token đã kiểm, không lấy từ body.
+
+**P2. Mật khẩu cho tài khoản SĐT.** Backend gắn cho người dùng Firebase một email nội bộ `<số E.164 bỏ dấu +>@phone.invalid` (đuôi `.invalid` dành riêng theo RFC 2606, không nhận thư) cùng mật khẩu người dùng đặt (Admin SDK `updateUser`). Đăng nhập bằng SĐT + mật khẩu đi qua `POST /account/sessions` như email: backend tra người dùng Firebase theo số (`getUserByPhoneNumber`), kiểm mật khẩu bằng `accounts:signInWithPassword`, đếm 5 lần sai khoá 15 phút, trả custom token; không gửi SMS. Quên mật khẩu: app làm OTP rồi gửi mật khẩu mới, backend đặt mật khẩu và thu hồi phiên cũ. Mật khẩu chỉ Firebase giữ dạng băm; backend không lưu, không log. Email nội bộ không ra khỏi backend.
+
+**P3. Phạm vi số và chi phí.** Chỉ nhận số Việt Nam (+84); bật SMS region policy của Firebase chỉ cho +84. Cần gói Blaze; 0,12 USD/SMS về Việt Nam, 10 SMS đầu mỗi ngày miễn phí cho cả project (Identity Platform pricing, xem 16/12/2026). Gửi lại OTP: cách nhau 60 giây, tối đa 5 lần/số/ngày (chưa đo, xem lại sau khi chạy thật). Đăng ký bằng số đã có tài khoản: trước OTP không báo gì; sau OTP báo "số đã có tài khoản" vì người gọi đã chứng minh giữ số.
+
+**P4. Email liên hệ.** Tài khoản SĐT được thêm một email liên hệ ở hồ sơ. Backend đổi email của người dùng Firebase từ email nội bộ sang email liên hệ (`emailVerified = false`) rồi gọi `sendOobCode` `VERIFY_EMAIL` như S1, vì Firebase chỉ gửi thư tới email đang gắn với người dùng. Gỡ email liên hệ thì đổi về email nội bộ. Email liên hệ không dùng để đăng nhập: đăng nhập bằng email từ chối tài khoản SĐT bằng câu chung. Email liên hệ đã xác minh dùng được cho xoá tài khoản trên web; tài khoản SĐT chưa có email liên hệ đã xác minh thì xoá trong app. Gửi thông báo qua email chưa làm: Firebase không gửi thư tuỳ ý, khi cần thì chọn dịch vụ E2.
+
+**Hệ quả thêm.** `account-api` bump major: `Account.email` thành nullable, thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`, `SignInMethod` thêm `phone_password`; endpoint mới đăng ký bằng SĐT, đặt lại mật khẩu bằng OTP, email liên hệ (viết vào nháp contract tài khoản của bộ RD, kèm `CASC-E`, app ACK trước merge). Data safety và chính sách quyền riêng tư thêm số điện thoại (chia sẻ với Firebase để gửi OTP). Firebase thêm vân tay SHA-1, SHA-256 của khoá ký APK; APK phát qua Firebase App Distribution (CR-001) nên Play Integrity có thể không nhận, người dùng có thể phải qua reCAPTCHA — thử trên máy thật. Màn nhập OTP do bên FE vẽ thêm ở bộ RD.
+
 ## Consequences
 
 - Tốt: không tự lưu mật khẩu băm (giảm bề mặt NFR-ATP-01); mọi quy tắc tài khoản nằm một chỗ ở Backend, test được; một dịch vụ email cho cả 4 loại thư.
