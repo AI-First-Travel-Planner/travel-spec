@@ -1,5 +1,5 @@
 ---
-version: v0.3.1
+version: v1.0
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -24,16 +24,18 @@ consumers: [afp-app]
 | F-GD1-08 | Xoá tài khoản trong ứng dụng | `DELETE /me` | Màn xác nhận (nội dung AC-F08.2) |
 | F-GD1-36 | Chính sách quyền riêng tư | Trả đường dẫn công khai cho App | Trang chính sách do module `web` phục vụ |
 | F-GD1-39 | Đồng ý 18+ khi đăng ký | Phiên bản điều khoản hiện hành; lưu thời điểm + phiên bản đã đồng ý | Ô đồng ý trên màn đăng ký |
+| ADR-E06 P1–P4 | Đăng ký, đăng nhập bằng số điện thoại + mật khẩu; email liên hệ (từ v1.0) | Tạo tài khoản sau OTP (§2.11), đăng nhập bằng số (§2.12), đặt lại mật khẩu sau OTP (§2.13), email liên hệ (§2.14–2.15) | Gửi và kiểm OTP: App ↔ Firebase Phone Auth (ngoại lệ gọi thẳng như đăng nhập Google); màn nhập OTP |
 
 ~~Xoá qua trang web (F-GD1-09) ở [`web-account-deletion.md`](./web-account-deletion.md).~~ Withdrawn 09/12/2026 theo CR-001 Q2; chỉ còn xoá trong ứng dụng.
 
 ### 1.1 Mô hình xác thực — provider-agnostic
 
-- Đăng ký, đăng nhập (email/mật khẩu, Google), băm mật khẩu do **nhà cung cấp danh tính (IdP)** đảm nhận. Backend **không nhận, không lưu mật khẩu** khi đăng ký hay đăng nhập (NFR-ATP-01, AC-F01.4).
+- Đăng ký, đăng nhập (email/mật khẩu, Google), băm mật khẩu do **nhà cung cấp danh tính (IdP)** đảm nhận. Backend **không nhận, không lưu mật khẩu** khi đăng ký hay đăng nhập (NFR-ATP-01, AC-F01.4). Ngoại lệ từ v1.0: tài khoản số điện thoại gửi mật khẩu qua Backend ở §2.11–2.13 để Backend chuyển cho IdP; Backend vẫn không lưu, không log mật khẩu (ADR-E06 P2).
 - Sau khi đăng nhập ở IdP, App gửi **ID token do IdP phát** trong `Authorization: Bearer <idToken>`. Backend kiểm chữ ký, `iss`, `aud`, `exp`, rồi rút ra: `sub` (mã danh tính IdP), `email`, trạng thái xác minh email, phương thức đăng nhập.
 - Tài khoản ATP (`Account.id`, UUIDv7) gắn 1-1 với `sub` của IdP. Mọi dữ liệu người dùng lọc theo `Account.id` lấy từ token, không bao giờ lấy từ tham số do client gửi (R-03).
+- Từ v1.0: ID token có `firebase.sign_in_provider = phone` (vừa OTP) chỉ được nhận ở §2.11 và §2.13; mọi endpoint khác trả `401 AUTH_TOKEN_INVALID`. Đăng nhập thường của tài khoản số điện thoại đi qua §2.12 (ADR-E06 P1, P2).
 - Token còn hạn nhưng chưa có tài khoản ATP (chưa đồng ý 18+) ⇒ mọi endpoint cần đăng nhập trả `403 ACCOUNT_NOT_REGISTERED`, trừ `POST /me` và `GET /legal`.
-- ⏳ **Giả định IdP = Firebase Authentication** theo ADR-E06 (*Proposed*, chưa có file ADR). Ánh xạ: `firebase.sign_in_provider` `password` → `email_password`, `google.com` → `google`; `email_verified` → `emailVerification`. Đổi IdP chỉ đổi phần ánh xạ ở Backend, **không đổi contract**. Đường 2 nếu ADR-E06 chọn tự xây: thêm endpoint đăng ký/đăng nhập vào contract này (bump minor), các endpoint hiện có giữ nguyên.
+- ⏳ **Giả định IdP = Firebase Authentication** theo ADR-E06 (*Proposed*, chưa có file ADR). Ánh xạ: `firebase.sign_in_provider` `password` → `email_password`, `google.com` → `google`; `email_verified` → `emailVerification`. Từ v1.0: tài khoản số điện thoại có `signInMethods = ["phone_password"]` bất kể `sign_in_provider` của token (`phone` lúc vừa OTP, `custom` sau §2.12). Đổi IdP chỉ đổi phần ánh xạ ở Backend, **không đổi contract**. Đường 2 nếu ADR-E06 chọn tự xây: thêm endpoint đăng ký/đăng nhập vào contract này (bump minor), các endpoint hiện có giữ nguyên.
 
 ## 2. Endpoint
 
@@ -187,6 +189,7 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
   2. Xoá ngay dữ liệu đang dùng: tài khoản ATP, hồ sơ, bản ghi đồng ý, chuyến đi, lịch trình, phương án chờ chọn, báo cáo phương án (F-GD1-40) gắn với tài khoản.
   3. Xoá danh tính ở IdP ⇒ không đăng nhập lại được (AC-F08.1).
   4. Ghi nhật ký xoá không chứa dữ liệu cá nhân (dấu băm của `sub`, thời điểm).
+  - Từ v1.0: số điện thoại, email liên hệ, email nội bộ xoá cùng tài khoản ATP (bước 2) và người dùng IdP (bước 3); bộ đếm sai mật khẩu §2.12 xoá cùng.
   5. Bản sao lưu và nhật ký hết trong tối đa 30 ngày; không có đường khôi phục theo yêu cầu (BRULE-ATP-42, AC-F08.5).
   - Đăng ký lại cùng email sau khi xoá ⇒ tài khoản mới, không có dữ liệu cũ (AC-F08.4).
   - Dữ liệu đã gửi nhà cung cấp AI, email được lưu bao lâu: **Chờ quyết (OQ-27)** — nội dung màn xác nhận (AC-F08.2) do App hiển thị, không qua contract.
@@ -204,6 +207,75 @@ Từ v0.3 (ADR-E06 sửa 09/12/2026): liên kết xác minh email và đặt l�
 
 Sau khi xác minh trên web, App thấy trạng thái mới ở lần `GET /me` kế tiếp (sau khi làm mới token).
 
+### 2.11 `POST /api/app/v1/account/phone-registrations` — đăng ký bằng số điện thoại (từ v1.0)
+
+- **Mục đích:** tạo tài khoản ATP sau khi người dùng đã xác minh số bằng OTP, kèm mật khẩu và đồng ý 18+.
+- **Phủ:** ADR-E06 sửa 16/12/2026 P1, P2, P3 · F-GD1-39 (đồng ý như §2.2).
+- **Luồng App:** ô "Email/SĐT" nhận ra số ⇒ App gửi OTP qua Firebase Phone Auth ⇒ màn nhập OTP ⇒ App có ID token `phone` ⇒ gọi endpoint này ⇒ `201` thì đăng nhập bằng `customToken` (`signInWithCustomToken`).
+- **Auth:** Bearer ID token với `firebase.sign_in_provider = phone` và có claim `phone_number`. Chưa cần tài khoản ATP.
+- **Header:** `Idempotency-Key` bắt buộc.
+- **Request body:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `password` | string | ✔ | 8–128 ký tự. Nhạy cảm: Backend chuyển cho IdP một lần, không lưu, không log |
+| `consent.accepted` | boolean | ✔ | Phải `true` (như §2.2) |
+| `consent.termsVersion` | string | ✔ | Bằng `termsVersion` hiện hành của §2.1 |
+
+Số điện thoại **không** gửi trong body: Backend lấy từ claim `phone_number` của token đã kiểm, để không ai đăng ký bằng số mình chưa xác minh.
+
+- **Response `201`:** `{ "customToken": "<string>", "account": Account }`. `account.phoneNumber` có giá trị, `account.email = null`, `signInMethods = ["phone_password"]`, `emailVerification = not_required`.
+- **Quy tắc:**
+  1. Token không phải `phone` hoặc thiếu `phone_number` ⇒ `401 AUTH_TOKEN_INVALID`.
+  2. Số không phải +84 ⇒ `422 ACCOUNT_PHONE_NOT_SUPPORTED` (ADR-E06 P3).
+  3. Mật khẩu sai độ dài hoặc chưa đồng ý ⇒ `422 ACCOUNT_REGISTRATION_INVALID` kèm `details.fieldErrors` (§3.4); điều khoản cũ ⇒ `409 ACCOUNT_TERMS_VERSION_OUTDATED`.
+  4. Số **đã có tài khoản ATP** ⇒ `409 ACCOUNT_PHONE_ALREADY_REGISTERED`, không đổi mật khẩu cũ. Báo rõ được vì người gọi đã chứng minh giữ số bằng OTP; trước OTP App không biết số đã đăng ký hay chưa (ADR-E06 P3).
+  5. Đủ điều kiện ⇒ gắn email nội bộ + mật khẩu cho người dùng IdP (ADR-E06 P2), tạo tài khoản ATP, lưu đồng ý, trả custom token. Gắn IdP và tạo tài khoản cùng thành công; lỗi giữa chừng thì gỡ phần đã gắn, trả `503 COMMON_SERVICE_UNAVAILABLE`. Email nội bộ không bao giờ có trong response.
+- **Lỗi:** `401 AUTH_*` · `422 ACCOUNT_PHONE_NOT_SUPPORTED` · `422 ACCOUNT_REGISTRATION_INVALID` · `409 ACCOUNT_TERMS_VERSION_OUTDATED` · `409 ACCOUNT_PHONE_ALREADY_REGISTERED` · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS` · `503 COMMON_SERVICE_UNAVAILABLE`.
+- **Idempotency:** theo `Idempotency-Key` (§4.1) và theo số điện thoại — một số chỉ có một tài khoản ATP.
+
+### 2.12 `POST /api/app/v1/account/sessions` — đăng nhập bằng số điện thoại + mật khẩu (từ v1.0)
+
+- **Mục đích:** đăng nhập lại tài khoản số điện thoại mà không gửi SMS (ADR-E06 P2). Tài khoản email và Google vẫn đăng nhập thẳng với IdP như §1.1.
+- **Auth:** không. **Header:** không cần `Idempotency-Key` (không tạo dữ liệu).
+- **Request body:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `phoneNumber` | string | ✔ | E.164 (`+84…`) hoặc dạng `0xxxxxxxxx`; Backend chuẩn hoá về `+84…` |
+| `password` | string | ✔ | 1–128 ký tự. Không lưu, không log |
+
+- **Response `200`:** `{ "customToken": "<string>", "account": Account }`. App gọi `signInWithCustomToken`, sau đó dùng ID token như mọi tài khoản.
+- **Quy tắc:**
+  1. Số sai định dạng hoặc không phải +84 ⇒ `422 ACCOUNT_PHONE_NOT_SUPPORTED`.
+  2. Số không có tài khoản ATP **hoặc** sai mật khẩu ⇒ cùng một lỗi `401 AUTH_INVALID_CREDENTIALS` (không tiết lộ số đã đăng ký).
+  3. Sai 5 lần liên tiếp ⇒ khoá 15 phút: `429 AUTH_SIGN_IN_LOCKED` kèm `Retry-After` (cùng ngưỡng AC-F03.4 của email). Bộ đếm lưu theo HMAC của số đã chuẩn hoá; đúng mật khẩu hoặc đặt lại mật khẩu (§2.13) thì về 0.
+- **Lỗi:** `422 ACCOUNT_PHONE_NOT_SUPPORTED` · `401 AUTH_INVALID_CREDENTIALS` · `429 AUTH_SIGN_IN_LOCKED` · `503 COMMON_SERVICE_UNAVAILABLE`.
+- **Ghi chú:** email chưa có trong body ở v1.0. Nếu sau này chuyển cả đăng nhập email qua Backend thì thêm `email` (đúng một trong `email`, `phoneNumber`), bump minor.
+
+### 2.13 `POST /api/app/v1/account/phone-password-resets` — đặt lại mật khẩu sau OTP (từ v1.0)
+
+- **Luồng App:** ô "Email/SĐT" là số ⇒ App làm OTP như §2.11 ⇒ gọi endpoint này. Ô là email ⇒ App gọi §2.5 như cũ.
+- **Auth:** Bearer ID token `phone` (vừa OTP). **Header:** `Idempotency-Key` bắt buộc.
+- **Request body:** `{ "newPassword": "<8–128 ký tự>" }`.
+- **Response `200`:** `{ "customToken": "<string>", "account": Account }`.
+- **Quy tắc:** số của token không có tài khoản ATP ⇒ `403 ACCOUNT_NOT_REGISTERED` (người gọi đã giữ số, báo rõ được). Có ⇒ đặt mật khẩu mới ở IdP, thu hồi mọi phiên cũ (máy khác phải đăng nhập lại), đặt bộ đếm sai mật khẩu §2.12 về 0, trả custom token mới.
+- **Lỗi:** `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED` · `422 ACCOUNT_REGISTRATION_INVALID` (`newPassword` sai độ dài) · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `503 COMMON_SERVICE_UNAVAILABLE`.
+
+### 2.14 `PUT` · `DELETE /api/app/v1/account/me/contact-email` — email liên hệ (từ v1.0)
+
+- **Phủ:** ADR-E06 sửa 16/12/2026 P4. Chỉ tài khoản `phone_password`; tài khoản email hoặc Google ⇒ `409 ACCOUNT_CONTACT_EMAIL_NOT_APPLICABLE`.
+- **Auth:** Bearer.
+- **`PUT`** body `{ "email": "<≤ 254 ký tự>" }` ⇒ `200 Account` với `contactEmail` mới, `contactEmailVerification = unverified`; IdP gửi thư xác minh (như §2.4). Email đã thuộc tài khoản khác ⇒ `409 ACCOUNT_CONTACT_EMAIL_IN_USE` (chỉ báo trùng, không nói thuộc ai). Sai định dạng ⇒ `422 ACCOUNT_EMAIL_INVALID`. Đổi sang email khác ⇒ về `unverified`, gửi lại thư. PUT cùng email đang có ⇒ `200`, không gửi lại.
+- **`DELETE`** ⇒ `200 Account` với `contactEmail = null`, `contactEmailVerification = null`. Không có email liên hệ ⇒ vẫn `200`.
+- Email liên hệ **không** dùng để đăng nhập. Chưa có thông báo qua email ở v1.0.
+- **Lỗi thư:** `503 ACCOUNT_EMAIL_SEND_FAILED` (email liên hệ vẫn được lưu, gửi lại bằng §2.15) · `429 COMMON_RATE_LIMITED`.
+
+### 2.15 `POST /api/app/v1/account/me/contact-email/verification` — gửi lại thư xác minh email liên hệ (từ v1.0)
+
+- **Auth:** Bearer. **Header:** `Idempotency-Key` bắt buộc. **Body:** `{}`.
+- **Response `202`:** `{ "sentAt": "<ISO UTC>" }`. Quy tắc và lỗi như §2.4, thay `emailVerification` bằng `contactEmailVerification`. Chưa có email liên hệ ⇒ `409 ACCOUNT_CONTACT_EMAIL_NOT_SET`. Liên kết mở trang hành động của IdP như §2.10.
+
 ## 3. Mô hình dữ liệu
 
 ### 3.1 `Account`
@@ -211,11 +283,14 @@ Sau khi xác minh trên web, App thấy trạng thái mới ở lần `GET /me` 
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
 | `id` | UUIDv7 | — | Mã tài khoản ATP |
-| `email` | string | — | PII — không ghi log |
+| `email` | string | ✔ (từ v1.0) | PII — không ghi log. `null` = tài khoản số điện thoại |
+| `phoneNumber` | string (E.164) | ✔ | Mới v1.0. PII — không ghi log. `null` = tài khoản email hoặc Google. App hiện dạng che (`090•••4567`) |
 | `signInMethods` | `SignInMethod[]` | — | ≥ 1 phần tử; `email_password` · `google`. Có cả hai khi Google gộp vào tài khoản email đã xác minh (AC-F04.5) |
-| `emailVerification` | enum | — | `verified` · `unverified` · `not_required` (chỉ có Google — BRULE-ATP-41) |
+| `emailVerification` | enum | — | `verified` · `unverified` · `not_required` (chỉ có Google — BRULE-ATP-41; tài khoản số điện thoại — v1.0) |
 | `consent.termsVersion` | string | — | Phiên bản đã đồng ý |
 | `consent.acceptedAt` | ISO UTC | — | Thời điểm đồng ý |
+| `contactEmail` | string | ✔ | Mới v1.0. Chỉ tài khoản số điện thoại (§2.14). PII — không ghi log |
+| `contactEmailVerification` | enum | ✔ | Mới v1.0. `verified` · `unverified`; `null` khi chưa có email liên hệ |
 | `createdAt` | ISO UTC | — | |
 
 ### 3.2 `TravelProfile`
@@ -238,7 +313,7 @@ Mọi trường tuỳ chọn (F-GD1-07).
 | `Interest` | `food` ẩm thực · `nature` thiên nhiên · `beach` biển · `culture_history` văn hoá – lịch sử · `shopping` mua sắm · `entertainment` vui chơi giải trí · `photography` chụp ảnh · `relaxation` nghỉ dưỡng | AC-F07.6 (OQ-24) |
 | `TravelStyle` | `budget` tiết kiệm · `balanced` cân bằng · `comfort` thoải mái | AC-F07.6 (OQ-24) |
 | `TransportMode` | Liên tỉnh: `plane` máy bay · `train` tàu hoả · `coach` xe khách · `private_car` ô tô cá nhân. Nội thành: `walking` đi bộ · `motorbike` xe máy · `taxi_ride_hailing` taxi hoặc xe công nghệ · `private_car` ô tô cá nhân | BRULE-ATP-32 |
-| `SignInMethod` | `email_password` · `google` | FR-ATP-01, 03 |
+| `SignInMethod` | `email_password` · `google` · `phone_password` (v1.0; không đi cùng hai giá trị kia) | FR-ATP-01, 03 · ADR-E06 P2 |
 
 ### 3.4 Lỗi theo trường (`error.details.fieldErrors`)
 
@@ -304,6 +379,17 @@ Ngưỡng `COMMON_RATE_LIMITED` cho từng endpoint: **Chờ quyết (OQ-16)**.
 | `ACCOUNT_PROFILE_BUDGET_NOT_POSITIVE` | 422 (fieldError) | Ngân sách phải lớn hơn 0. | Budget must be greater than 0. |
 | `ACCOUNT_PROFILE_ENUM_INVALID` | 422 (fieldError) | Giá trị không có trong danh sách. | Value is not in the allowed list. |
 | `ACCOUNT_PROFILE_LIST_EMPTY` | 422 (fieldError) | Danh sách trống — để trống thì bỏ chọn tất cả. | Empty list — send null to clear. |
+| `ACCOUNT_REGISTRATION_INVALID` | 422 | Thông tin đăng ký chưa hợp lệ. | Some registration fields are invalid. |
+| `ACCOUNT_PASSWORD_LENGTH_INVALID` | 422 (fieldError) | Mật khẩu cần từ 8 đến 128 ký tự. | Password must be 8 to 128 characters. |
+| `ACCOUNT_PHONE_NOT_SUPPORTED` | 422 | Hiện chỉ hỗ trợ số điện thoại Việt Nam. | Only Vietnamese phone numbers are supported. |
+| `ACCOUNT_PHONE_ALREADY_REGISTERED` | 409 | Số này đã có tài khoản. Đăng nhập hoặc đặt lại mật khẩu. | This number already has an account. Sign in or reset your password. |
+| `ACCOUNT_CONTACT_EMAIL_IN_USE` | 409 | Email này đã được dùng cho tài khoản khác. | This email is already used by another account. |
+| `ACCOUNT_CONTACT_EMAIL_NOT_APPLICABLE` | 409 | Tài khoản này dùng email đăng nhập, không cần email liên hệ. | This account already signs in with an email. |
+| `ACCOUNT_CONTACT_EMAIL_NOT_SET` | 409 | Bạn chưa thêm email liên hệ. | No contact email has been added. |
+| `AUTH_INVALID_CREDENTIALS` | 401 | Số điện thoại hoặc mật khẩu chưa đúng. | Incorrect phone number or password. |
+| `AUTH_SIGN_IN_LOCKED` | 429 | Bạn nhập sai nhiều lần. Vui lòng thử lại sau 15 phút. | Too many failed attempts. Please retry in 15 minutes. |
+
+Các mã từ `ACCOUNT_REGISTRATION_INVALID` tới `AUTH_SIGN_IN_LOCKED` có hiệu lực từ v1.0.
 
 Mã `AUTH_RECENT_LOGIN_REQUIRED` (§2.9 đường 2) **chưa có hiệu lực** — chỉ thêm khi CQ-AC-04 chốt đường 2 (bump minor). Mã `ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` có hiệu lực từ v0.2 (CQ-AC-03 đã đóng).
 
@@ -324,6 +410,11 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | `PUT /travel-profile` với `usualBudgetVnd = 0` | `422 ACCOUNT_PROFILE_INVALID` + fieldError `ACCOUNT_PROFILE_BUDGET_NOT_POSITIVE` |
 | `GET /legal` | `termsVersion = "mock-1"`, URL trỏ trang mẫu |
 | §2.5 | Theo quy tắc §2.5 trên các tài khoản mock; mock không gửi thư thật, `202 { "accepted": true }` khi đủ điều kiện (từ v0.3; v0.2 trả `202` cho mọi email) |
+| `Bearer mock:phone-new` | Token `phone` của số `+84900000001`, chưa có tài khoản ATP ⇒ §2.11 trả `201`; §2.13 trả `403 ACCOUNT_NOT_REGISTERED` — từ v1.0 |
+| `Bearer mock:phone-user` | Tài khoản số `+84900000002`, `id = …0000000a0003`, chưa có email liên hệ ⇒ §2.11 trả `409 ACCOUNT_PHONE_ALREADY_REGISTERED`; §2.13 trả `200` — từ v1.0 |
+| `Bearer mock:phone-foreign` | Token `phone` của số `+14155550100` ⇒ §2.11 trả `422 ACCOUNT_PHONE_NOT_SUPPORTED` — từ v1.0 |
+| §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
+| §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
 
 ## 6. Changelog
 
@@ -333,6 +424,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v0.2 | 26/10/2026 | `POST /account/password-reset-requests`: bỏ "luôn giống nhau"; email chưa đăng ký, chỉ Google, chưa xác minh trả `409 ACCOUNT_PASSWORD_RESET_NOT_AVAILABLE` kèm `details.reason` ∈ `not_found` · `google_only` · `email_unverified`; thêm mã lỗi vào §4. Đóng CQ-AC-03. Nguồn: PRD-GD1 v2.2 | CASC-E-008 |
 | v0.3 | 09/12/2026 | Thư xác minh, đặt lại mật khẩu do Firebase gửi; liên kết mở trang hành động của Firebase (§2.10), không phải trang của module `web`; liên kết cũ còn hạn vẫn xác minh được (§2.4); `429` khi Firebase báo vượt hạn mức; mock §2.5 theo quy tắc, thêm `mock:email-new`; thời hạn liên kết theo Firebase. Không đổi shape, không mã lỗi mới. Nguồn: ADR-E06 sửa 09/12/2026 | CASC-E-013 |
 | v0.3.1 | 09/12/2026 | Bỏ dẫn tới trang web xoá tài khoản (`web-account-deletion.md` Withdrawn theo CR-001 Q2). Không đổi endpoint, shape, mã lỗi | CASC-E-017 |
+| v1.0 | 16/12/2026 | **Breaking:** `Account.email` thành nullable; thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`; `SignInMethod` thêm `phone_password`. Thêm 6 endpoint: đăng ký bằng số sau OTP (§2.11), đăng nhập bằng số + mật khẩu (§2.12), đặt lại mật khẩu sau OTP (§2.13), email liên hệ (§2.14, §2.15); 9 mã lỗi mới (§4.2); mock số điện thoại (§5); xoá tài khoản xoá cả số và email liên hệ (§2.9). Nguồn: ADR-E06 sửa 16/12/2026 | CASC-E-020 |
 
 ## 7. Câu hỏi mở
 
