@@ -45,7 +45,7 @@ Làm ba endpoint số điện thoại của `account-api.md` v1.0 và các quy t
 - **FR-T044-9 — Kiểm mật khẩu qua Firebase.** Adapter gọi `POST {base}/v1/accounts:signInWithPassword?key={FIREBASE_WEB_API_KEY}` body `{ email, password, returnSecureToken: false }`, base như TASK-034 (emulator ⇒ `http://{host}/identitytoolkit.googleapis.com`). `200` ⇒ đúng. `400` với `INVALID_PASSWORD`, `INVALID_LOGIN_CREDENTIALS`, `EMAIL_NOT_FOUND`, `USER_DISABLED` ⇒ sai. `TOO_MANY_ATTEMPTS_TRY_LATER` ⇒ coi như đang khoá: `429 AUTH_SIGN_IN_LOCKED`, `Retry-After: 900`, không ghi thêm lần sai. Lỗi mạng, 5xx, lỗi khác ⇒ `503 COMMON_SERVICE_UNAVAILABLE`, không ghi lần sai.
 - **FR-T044-10 — Account trong response.** `email` null được; thêm `phoneNumber`, `contactEmail` (null), `contactEmailVerification` (null). `GET /me` của tài khoản số trả `phoneNumber`, `signInMethods = ["phone_password"]`, `emailVerification = not_required`. Email nội bộ không bao giờ ra response hay log.
 - **FR-T044-11 — Xoá tài khoản (§2.9).** Tài khoản có `phone_number` ⇒ xoá dòng `sign_in_attempt` của số trong cùng giao dịch xoá dữ liệu (bước 2). Bước xoá danh tính IdP giữ nguyên (xoá cả số, email nội bộ, mật khẩu).
-- **FR-T044-12 — Mock (§5).** Danh tính `mock:phone-new` (`+84900000001`, chưa có tài khoản), `mock:phone-user` (`+84900000002`, tài khoản seed id `…0000000a0005`, mật khẩu `mock-password-1`), `mock:phone-foreign` (`+14155550100`); ba token đều là `otp`. Seed khoá cho `+84900000009` (`locked_until` xa). Custom token mock = `mock-custom-token`.
+- **FR-T044-12 — Mock (§5).** Danh tính `mock:phone-new` (`+84900000001`, chưa có tài khoản), `mock:phone-user` (`+84900000002`, tài khoản seed id `…0000000a0005`, mật khẩu `mock-password-1`), `mock:phone-foreign` (`+14155550100`); ba token đều là `otp`. Seed khoá cho `+84900000009` (`locked_until` xa). Custom token mock = `mock-custom-token`. Thêm cho test (không phải mock của contract): `mock:phone-user-session`, `mock:phone-new-session` (token `custom` của hai danh tính trên; hậu tố `@<epoch giây>` đặt `iat`, không có ⇒ `iat` = lúc kiểm), `mock:phone-user-password` (token `password` của danh tính `mock:phone-user`, cho FR-T044-3).
 - **FR-T044-13 — Đường dẫn, quyền, mã lỗi.** Hằng đường dẫn trong `ApiPaths`; `POST /account/sessions` công khai trong `SecurityConfig`. Mã mới trong `ErrorCode` theo contract §4.2: `ACCOUNT_REGISTRATION_INVALID`, `ACCOUNT_PASSWORD_LENGTH_INVALID`, `ACCOUNT_PHONE_NOT_SUPPORTED`, `ACCOUNT_PHONE_ALREADY_REGISTERED`, `AUTH_INVALID_CREDENTIALS`, `AUTH_SIGN_IN_LOCKED`. Cấu hình mới: `PHONE_SIGN_IN_HMAC_KEY` (bắt buộc với profile `staging`, `prod`; dev, test có giá trị mặc định).
 
 ## 4. Giao diện & Trạng thái
@@ -128,7 +128,7 @@ messageVi, messageEn theo contract §4.
 | TC-19 | Integration `PhoneAccountIT` | Token `custom` của `mock:phone-user` phát trước §2.13, gọi `GET /me` sau §2.13 | `401 AUTH_SESSION_REVOKED`; token phát sau §2.13 ⇒ `200` |
 | TC-20 | Integration `PhoneAccountIT` | Token `password` (đăng nhập thẳng) của danh tính tài khoản số gọi `GET /me` | `401 AUTH_TOKEN_INVALID` |
 | TC-21 | Integration `PhoneAccountIT` | `DELETE /me` tài khoản số có dòng bộ đếm | dòng `sign_in_attempt` của số bị xoá; IdP nhận xoá danh tính |
-| TC-22 | Unit `FirebaseIdentityProviderTest` | `sign_in_provider` `phone` có `phone_number`; `phone` thiếu; `custom` không email | `phone_password` + `otp`; ném không hợp lệ; `phone_password` không `otp` |
+| TC-22 | Unit `FirebaseIdentityProviderMappingTest` | `sign_in_provider` `phone` có `phone_number`; `phone` thiếu; `custom` không email | `phone_password` + `otp`; ném không hợp lệ; `phone_password` không `otp` |
 | TC-23 | Unit `FirebasePasswordCheckerTest` | `200`; `400 INVALID_LOGIN_CREDENTIALS`; `400 TOO_MANY_ATTEMPTS_TRY_LATER`; `500`; emulator host | đúng / sai / khoá / lỗi dịch vụ; URL emulator đúng |
 | TC-24 | Unit `PhoneNumbersTest` | `+84912345678`, `0912345678`, `+8491234567`, `84912345678`, `+14155550100`, null | chuẩn hoá đúng hoặc từ chối |
 | TC-25 | Integration `FlywayMigrationVersionsTest` (sẵn có) | V17 chạy trên CSDL có dữ liệu V16 | xanh |
@@ -183,8 +183,9 @@ Eval: không có AI — không cần eval case (rule 07).
 - `src/main/java/com/aitravelplanner/account/persistence/MockAccountSeeder.java` — sửa
 - `src/main/resources/application.yaml` — sửa
 - `.env.example` — sửa
-- `src/test/java/com/aitravelplanner/account/PhoneAccountIT.java` — tạo mới
-- `src/test/java/com/aitravelplanner/integrations/identity/FirebaseIdentityProviderTest.java` — sửa
+- `src/test/java/com/aitravelplanner/account/api/PhoneAccountIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/integrations/identity/FirebaseIdentityProviderMappingTest.java` — sửa (bỏ ca `custom` bị từ chối của TASK-002, nay `custom` hợp lệ theo `account-api.md` v1.0 §1.1)
+- `src/test/java/com/aitravelplanner/support/TestData.java` — sửa
 - `src/test/java/com/aitravelplanner/integrations/identity/FirebasePasswordCheckerTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/application/PhoneNumbersTest.java` — tạo mới
 - `docs/progress/journal/2026-12-16-task-044-phone-account.md` — tạo mới
