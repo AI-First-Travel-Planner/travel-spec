@@ -17,6 +17,12 @@
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | DELETE | `/api/app/v1/account/me` | `account-api.md` v0.2 | impl | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Xoá dữ liệu một giao dịch rồi xoá danh tính IdP; `503` gọi lại chạy tiếp (TASK-017); ⏳ xác thực lại CQ-AC-04 (đường 1: không) |
+| POST | `/api/app/v1/account/phone-registrations` | `account-api.md` v1.0 | scaffold | 1 | ADR-E06 P1–P3 | Đăng ký bằng SĐT (sau màn OTP) | Token `phone`; số lấy từ token; `Idempotency-Key` |
+| POST | `/api/app/v1/account/sessions` | `account-api.md` v1.0 | scaffold | 1 | ADR-E06 P2 | Đăng nhập (ô Email/SĐT là số) | Không cần đăng nhập; khoá 15' sau 5 lần sai; trả custom token |
+| POST | `/api/app/v1/account/phone-password-resets` | `account-api.md` v1.0 | scaffold | 1 | ADR-E06 P2 | Quên mật khẩu (ô là số, sau OTP) | Token `phone`; thu hồi phiên cũ |
+| PUT | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0 | scaffold | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Chỉ tài khoản SĐT; Firebase gửi thư xác minh |
+| DELETE | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0 | scaffold | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | |
+| POST | `/api/app/v1/account/me/contact-email/verification` | `account-api.md` v1.0 | scaffold | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Gửi lại thư; `Idempotency-Key` |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.2 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key`; `intercityTransport` (v0.2, TASK-035) |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
