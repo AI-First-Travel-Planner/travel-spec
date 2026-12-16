@@ -74,7 +74,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 Định nghĩa đầy đủ ở migration; dưới đây là tóm tắt để tra.
 
 **`account`** (V2, module `account`) — tài khoản ATP gắn với danh tính Firebase. Không có cột mật khẩu.
-`id uuid PK` · `firebase_uid varchar(128) NOT NULL UNIQUE` · `email varchar(254)` (không UNIQUE: xoá rồi đăng ký lại là tài khoản mới — AC-F08.4; 📝 TASK-044 V17 bỏ NOT NULL, `null` = tài khoản số điện thoại) · `phone_number varchar(16) UNIQUE` (📝 TASK-044 V17, `+84` + 9 chữ số; cần `email` hoặc `phone_number`) · `email_verification varchar(16) NOT NULL` ∈ `verified·unverified·not_required` · `sign_in_methods varchar(32)[] NOT NULL` · `sessions_valid_after timestamptz` (đăng xuất mọi thiết bị) · `created_at`, `updated_at`.
+`id uuid PK` · `firebase_uid varchar(128) NOT NULL UNIQUE` · `email varchar(254)` (không UNIQUE: xoá rồi đăng ký lại là tài khoản mới — AC-F08.4; 📝 TASK-044 V17 bỏ NOT NULL, `null` = tài khoản số điện thoại) · `phone_number varchar(16) UNIQUE` (📝 TASK-044 V17, `+84` + 9 chữ số; cần `email` hoặc `phone_number`) · `email_verification varchar(16) NOT NULL` ∈ `verified·unverified·not_required` · `sign_in_methods varchar(32)[] NOT NULL` · `sessions_valid_after timestamptz` (đăng xuất mọi thiết bị) · `contact_email varchar(254)`, `contact_email_verification varchar(16)` ∈ `verified·unverified` (📝 TASK-045 V18, chỉ tài khoản số, cùng null hoặc cùng có; `UNIQUE lower(contact_email)`) · `created_at`, `updated_at`.
 
 **`sign_in_attempt`** (📝 TASK-044 V17, `account`) — đếm sai mật khẩu của đăng nhập bằng số. `key_hash varchar(64) PK` (HMAC của số đã chuẩn hoá, không lưu số) · `failed_count smallint` · `locked_until timestamptz` · `updated_at`. Không FK: đếm cả số chưa đăng ký.
 
