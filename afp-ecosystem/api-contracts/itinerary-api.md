@@ -1,5 +1,5 @@
 ---
-version: v0.8
+version: v0.9
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -103,7 +103,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 } }
 ```
 
-- **Cách hỏi trạng thái:** App hỏi ⏳ mỗi 2 giây tới khi `status` ∈ `succeeded` · `failed` · `cancelled`. Đóng rồi mở lại chuyến đi: lấy `jobId` từ `Trip.planning` (`trip-api.md` §3.4), không gửi lại yêu cầu (AC-F14.8). Backend bảo đảm job kết thúc trong ngưỡng dừng chờ — ngưỡng và số lần thử lại AI: **Chờ quyết (OQ-22)**; quá ngưỡng ⇒ `failed` với `PLANNER_TIMEOUT`. Đẩy thông báo không có ở GĐ1.
+- **Cách hỏi trạng thái:** App hỏi ⏳ mỗi 2 giây tới khi `status` ∈ `succeeded` · `failed` · `cancelled`. Đóng rồi mở lại chuyến đi: lấy `jobId` từ `Trip.planning` (`trip-api.md` §3.4), không gửi lại yêu cầu (AC-F14.8). Backend bảo đảm job kết thúc trong ngưỡng dừng chờ — ⏳ đang áp tạm 55 giây toàn job, mỗi lần gọi AI tối đa 25 giây, thử lại 1 lần khi AI lỗi máy chủ, lỗi mạng hoặc quá giờ (OQ-22 còn mở); quá ngưỡng ⇒ `failed` với `PLANNER_TIMEOUT`. Đẩy thông báo không có ở GĐ1.
 - **Lỗi:** `404 PLANNER_JOB_NOT_FOUND`.
 
 ### 2.3 `POST /api/app/v1/planner/plan-jobs/{jobId}/cancel` — huỷ lượt tạo đang chạy
@@ -517,6 +517,7 @@ Khác:
 | v0.6 | 09/12/2026 | §3.6 chặng `intercity`: `transportMode` = `intercityTransport` của chuyến đi; thời lượng, khoảng cách, nguồn từ bảng chặng liên tỉnh; thiếu dòng ⇒ `unknown`, giữ phương tiện; `routeStatus` luôn `unavailable`. Chi phí vẫn chờ CQ-IT-04. Không đổi field, kiểu, mã lỗi (Bình chốt 09/12/2026, TASK-036) | CASC-E-016 |
 | v0.7 | 10/12/2026 | §3.8 thêm `excludesIntercityTransport` (boolean, luôn có): `true` khi có chặng `intercity` chưa tính tiền ⇒ `isIncomplete = true`; tính lúc đọc cho cả phương án, lịch trình cũ. `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` giữ nguyên. §3.6 chi phí chặng liên tỉnh giữ `unknown`. Đóng CQ-IT-04 (Bình chốt 09/12/2026, TASK-038) | CASC-E-018 |
 | v0.8 | 12/12/2026 | §3.11 cột "Gửi" thêm id địa điểm của từng phương án ở lần gọi AI trước trong cùng job, chỉ khi gọi thêm vì các phương án quá giống nhau. Chỉ là id đã có trong danh sách ứng viên, không có dữ liệu người dùng mới. Không đổi endpoint, request, response hay mã lỗi (Bình chốt 12/12/2026, TASK-041) | CASC-E-019 |
+| v0.9 | 17/12/2026 | §2.2 ghi con số đang áp tạm cho OQ-22: 55 giây toàn job, mỗi lần gọi AI tối đa 25 giây, thử lại 1 lần khi AI lỗi máy chủ, lỗi mạng hoặc quá giờ (BUG-008); OQ-22 vẫn mở. Không đổi endpoint, request, response hay mã lỗi | CASC-E-022 |
 
 ## 7. Câu hỏi mở
 
