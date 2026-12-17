@@ -41,5 +41,32 @@
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-29 | Lịch trình | Ghim/bỏ ghim, không tính là sửa tay; `version` + 1 (TASK-027) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
 | GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; staging đã nạp bảng 09/12/2026 |
+| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-36 | Hồ sơ rỗng khi chưa đặt tên · CR-007 |
+| PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-36 | `displayName` 1–50, `bio` ≤ 280 · CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-08 | CR-007 |
+| PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-08 · RD-36 | Một chiều; lặp không tăng số · CR-007 |
+| DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-08 · RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-36 | CR-007 |
+| POST | `/api/app/v1/community/posts` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-14 | `Idempotency-Key`; chụp bản sao lịch lúc Đăng; một chuyến một bài · CR-007 |
+| GET | `/api/app/v1/community/posts` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-60 | Bảng tin: chỉ bài `public` · CR-007 |
+| GET | `/api/app/v1/community/me/posts` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/posts` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-08 | `followers` khi người gọi đang theo dõi · CR-007 |
+| GET | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-09 · RD-10 | CR-007 |
+| PATCH | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-14 | Mức xem, ngày đi, chi phí, lời kể · CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-14 | CR-007 |
+| POST | `/api/app/v1/community/posts/{postId}/snapshot` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-14 | "Cập nhật bài"; `Idempotency-Key` · CR-007 |
+| PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-09 · RD-10 | CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-09 · RD-10 | CR-007 |
+| GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-09 | Một tầng trả lời · CR-007 |
+| POST | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-09 | `Idempotency-Key` · CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-09 | Người viết hoặc chủ bài · CR-007 |
+| PUT | `/api/app/v1/community/posts/{postId}/save` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-10 | CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}/save` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-10 | CR-007 |
+| GET | `/api/app/v1/community/me/saved-posts` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/places/{placeId}/reviews` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-06 | CR-007 |
+| GET | `/api/app/v1/community/places/{placeId}/review-summary` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-06 | Điểm cộng đồng tách khỏi `Place.rating` · CR-007 |
+| PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-06 | 1–5 sao; một người một đánh giá · CR-007 |
+| DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1 | scaffold | 3 | FL-25 | RD-06 | CR-007 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
