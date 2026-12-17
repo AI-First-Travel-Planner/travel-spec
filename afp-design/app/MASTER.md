@@ -1,4 +1,4 @@
-# Design system Travel Connect (app) · v1.4 · 14/12/2026
+# Design system Travel Connect (app) · v1.5 · 17/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
 > Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
@@ -11,6 +11,7 @@
 | 12/12/2026 | v1.2 | Rút SCR-APP-08 Đồng ý điều khoản; người vào bằng Google lần đầu đồng ý ngay ở Đăng ký. 52 màn |
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
 | 14/12/2026 | v1.4 | Bộ màn RD thay bộ SCR-APP: 41 màn, 350 khung, bản chạy thử ở `prototype/`, ảnh ở `exports/screens/`, page spec `pages/rd-*.md`. Bảng SCR-APP ở §2 giữ lại để tra, không dùng dựng màn mới |
+| 17/12/2026 | v1.5 | Xoá bộ SCR-APP: 52 tệp `pages/scr-app-*.md` và bảng 52 màn ở §2; còn trong lịch sử git. Bộ RD là bộ duy nhất. 27 màn tên cũ của PRD-GD1 vẫn giữ vì nhiều TASK còn dẫn tới |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -28,69 +29,13 @@
 
 Thanh đáy có năm mục, có từ M1: **Trang chủ**, **Khám phá**, **nút AI** (không có chữ, trình đọc màn hình đọc "Tạo với AI"), **Hành trình**, **Tài khoản**. Nút AI mở Biểu mẫu chuyến đi; mở Trò chuyện với AI khi backend có phần trò chuyện.
 
-- Thanh đáy chỉ có ở bốn màn cấp đầu: SCR-APP-51, 52, 11, 42.
+- Thanh đáy chỉ có ở bốn màn cấp đầu của bộ v1.3: Trang chủ, Khám phá, Hành trình, Tài khoản.
 - Màn con có nút quay lại, không có thanh đáy. Nút chính nằm cố định ở chân màn.
 - Nút Back của điện thoại: đóng tấm trượt, rồi về màn trước, rồi về Trang chủ, rồi thoát app.
 - Mở app: Splash, rồi Trang chủ nếu còn phiên. Lần đầu: ba màn Hướng dẫn, Đăng nhập, rồi Đăng ký và Xác minh email. Vào bằng Google lần đầu thì qua màn Điều khoản, cuộn tới cuối để đồng ý.
-- Mỗi khung trong mockup có mã riêng: khung chính là mã màn (SCR-APP-51), các khung sau thêm chữ b, c, d (SCR-APP-51b). Mã đã đặt không dùng lại. Bảng mã nằm ở trang của từng màn.
-- Cột Backend: "Chưa có" là màn thiết kế trước, chưa dựng được.
+- Mỗi khung trong mockup có mã riêng: khung chính là mã màn (SCR-APP-51), các khung sau thêm chữ b, c, d (SCR-APP-51b). Mã đã đặt không dùng lại. Bảng mã của bộ SCR-APP v1.3 nay chỉ còn trong lịch sử git.
 
-> Từ v1.4, bộ màn dựng theo là bộ RD ở [pages/README.md](pages/README.md). Bảng dưới là bộ SCR-APP của v1.3, giữ để tra.
-
-| Mã | Màn | Loại | Mốc | Backend |
-|---|---|---|---|---|
-| SCR-APP-01 | [Splash](pages/scr-app-01-splash.md) | Màn | M1 | Có |
-| SCR-APP-02 | [Hướng dẫn 1](pages/scr-app-02-huong-dan-1.md) | Màn | M1 | Không cần |
-| SCR-APP-03 | [Hướng dẫn 2](pages/scr-app-03-huong-dan-2.md) | Màn | M1 | Không cần |
-| SCR-APP-04 | [Hướng dẫn 3](pages/scr-app-04-huong-dan-3.md) | Màn | M1 | Không cần |
-| SCR-APP-05 | [Đăng nhập](pages/scr-app-05-dang-nhap.md) | Màn | M1 | Có |
-| SCR-APP-53 | [Đăng ký](pages/scr-app-53-dang-ky.md) | Màn | M1 | Có |
-| SCR-APP-54 | [Quên mật khẩu](pages/scr-app-54-quen-mat-khau.md) | Màn | M1 | Có |
-| SCR-APP-55 | [Xác minh email](pages/scr-app-55-xac-minh-email.md) | Màn | M1 | Có |
-| SCR-APP-09 | [Điều khoản và chính sách](pages/scr-app-09-dieu-khoan-va-chinh-sach.md) | Màn | M1 | Có |
-| SCR-APP-10 | [Điều khoản khi vào bằng Google](pages/scr-app-10-dieu-khoan-google.md) | Màn | M1 | Có |
-| SCR-APP-51 | [Trang chủ](pages/scr-app-51-trang-chu.md) | Màn | M1 | Có |
-| SCR-APP-52 | [Khám phá](pages/scr-app-52-kham-pha.md) | Màn | M1 | Có |
-| SCR-APP-11 | [Hành trình (Danh sách chuyến đi)](pages/scr-app-11-hanh-trinh.md) | Màn | M1 | Có |
-| SCR-APP-12 | [Biểu mẫu chuyến đi](pages/scr-app-12-bieu-mau-chuyen-di.md) | Màn | M1 | Có |
-| SCR-APP-13 | [Thứ tự điểm đến](pages/scr-app-13-thu-tu-diem-den.md) | Tấm trượt | M3 | Có |
-| SCR-APP-14 | [Nơi ở đã đặt](pages/scr-app-14-noi-o-da-dat.md) | Tấm trượt | M1 | Chưa có |
-| SCR-APP-15 | [Trò chuyện với AI](pages/scr-app-15-tro-chuyen-voi-ai.md) | Màn | M3 | Chưa có |
-| SCR-APP-16 | [Chờ tạo lịch trình](pages/scr-app-16-cho-tao-lich-trinh.md) | Màn | M1 | Có |
-| SCR-APP-17 | [Lỗi tạo lịch trình](pages/scr-app-17-loi-tao-lich-trinh.md) | Màn | M1 | Có |
-| SCR-APP-18 | [Giới hạn tạo lịch trình](pages/scr-app-18-gioi-han-tao-lich-trinh.md) | Hộp thoại hoặc tấm ngắn | M1 | Chưa có |
-| SCR-APP-19 | [So sánh phương án](pages/scr-app-19-so-sanh-phuong-an.md) | Màn | M1 | Có |
-| SCR-APP-20 | [Lịch trình](pages/scr-app-20-lich-trinh.md) | Màn | M1 | Có |
-| SCR-APP-21 | [Bản đồ](pages/scr-app-21-ban-do.md) | Tab | M1 | Có |
-| SCR-APP-22 | [Chi phí](pages/scr-app-22-chi-phi.md) | Tab | M1 | Có |
-| SCR-APP-23 | [Chi tiêu](pages/scr-app-23-chi-tieu.md) | Tab | M3 | Chưa có |
-| SCR-APP-24 | [Chi tiết hoạt động](pages/scr-app-24-chi-tiet-hoat-dong.md) | Tấm trượt | M1 | Có |
-| SCR-APP-25 | [Sửa hoạt động](pages/scr-app-25-sua-hoat-dong.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
-| SCR-APP-26 | [Chọn địa điểm](pages/scr-app-26-chon-dia-diem.md) | Tấm trượt | M1 | Có |
-| SCR-APP-27 | [Chặng di chuyển](pages/scr-app-27-chang-di-chuyen.md) | Tấm trượt | M1 | Có |
-| SCR-APP-28 | [Đổi thông tin chuyến](pages/scr-app-28-doi-thong-tin-chuyen.md) | Hộp thoại hoặc tấm ngắn | M1 | Có |
-| SCR-APP-29 | [Tối ưu lịch trình](pages/scr-app-29-toi-uu-lich-trinh.md) | Tấm trượt | M2 | Chưa có |
-| SCR-APP-30 | [Báo cáo nội dung](pages/scr-app-30-bao-cao-noi-dung.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
-| SCR-APP-31 | [Hoạt động thay thế](pages/scr-app-31-hoat-dong-thay-the.md) | Tấm trượt | M3 | Chưa có |
-| SCR-APP-32 | [Thay địa điểm](pages/scr-app-32-thay-dia-diem.md) | Tấm trượt | M3 | Chưa có |
-| SCR-APP-33 | [Gợi ý gần đây](pages/scr-app-33-goi-y-gan-day.md) | Tấm trượt | M3 | Chưa có |
-| SCR-APP-34 | [Thành viên chuyến đi](pages/scr-app-34-thanh-vien-chuyen-di.md) | Tấm trượt | M3 | Chưa có |
-| SCR-APP-35 | [Chia chi phí](pages/scr-app-35-chia-chi-phi.md) | Tấm trượt | M3 | Chưa có |
-| SCR-APP-36 | [Địa điểm đã lưu](pages/scr-app-36-dia-diem-da-luu.md) | Màn | M3 | Chưa có |
-| SCR-APP-37 | [Cộng đồng](pages/scr-app-37-cong-dong.md) | Màn | M3 | Chưa có |
-| SCR-APP-38 | [Bài đăng](pages/scr-app-38-bai-dang.md) | Màn | M3 | Chưa có |
-| SCR-APP-39 | [Đăng chuyến đi](pages/scr-app-39-dang-chuyen-di.md) | Màn | M3 | Chưa có |
-| SCR-APP-40 | [Điều khoản đăng bài](pages/scr-app-40-dieu-khoan-dang-bai.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
-| SCR-APP-41 | [Báo cáo bài đăng](pages/scr-app-41-bao-cao-bai-dang.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
-| SCR-APP-42 | [Tài khoản](pages/scr-app-42-cai-dat.md) | Màn | M1 | Có |
-| SCR-APP-43 | [Thông tin ứng dụng](pages/scr-app-43-thong-tin-ung-dung.md) | Màn | M1 | Không cần |
-| SCR-APP-44 | [Hồ sơ](pages/scr-app-44-ho-so.md) | Màn | M2 | Có |
-| SCR-APP-45 | [Liên kết tài khoản](pages/scr-app-45-lien-ket-tai-khoan.md) | Màn | M2 | Có |
-| SCR-APP-46 | [Quyền riêng tư](pages/scr-app-46-quyen-rieng-tu.md) | Màn | M2 | Có |
-| SCR-APP-47 | [Xoá tài khoản](pages/scr-app-47-xoa-tai-khoan.md) | Hộp thoại hoặc tấm ngắn | M2 | Có |
-| SCR-APP-48 | [Lỗi chung](pages/scr-app-48-loi-chung.md) | Màn | M1 | Không cần |
-| SCR-APP-49 | [Lời mời chuyến đi](pages/scr-app-49-loi-moi-chuyen-di.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
-| SCR-APP-50 | [Khoản chi](pages/scr-app-50-khoan-chi.md) | Hộp thoại hoặc tấm ngắn | M3 | Chưa có |
+> Từ v1.4, bộ màn dựng theo là bộ RD ở [pages/README.md](pages/README.md). Bộ SCR-APP của v1.3 (52 màn) đã xoá ở v1.5, còn trong lịch sử git.
 
 ## 3. Token
 
