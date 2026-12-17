@@ -4,7 +4,7 @@
 **Dependencies**: TASK-028 (gợi ý lưu trú, ăn uống), TASK-042 (địa điểm chèn thêm tính là địa điểm trong ngày) — đều đã merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-043` (17/12/2026): đụng TASK-023, 024, 036, 037, 039 → 042 ở `PlanPipeline.java`, `evals/README.md`, `PRD.md`; `StayChoices.java`, `StayChoicesEvalTest.java` của TASK-028 (nhóm Luồng AI). Các task này đều đã merge
 
-> Viết 13/12/2026, sửa 17/12/2026 theo ý Bình (13/12: chọn quán theo sở thích của người dùng; 17/12: thu gọn, đẩy quán chuỗi xuống). Bình chốt Q1–Q5 theo đề xuất ngày 17/12/2026 (§11). Q1 chạm BRULE-ATP-28 (BRD): Sang xác nhận khi duyệt PR spec.
+> Viết 13/12/2026, sửa 17/12/2026 theo ý Bình (13/12: chọn quán theo sở thích của người dùng; 17/12: thu gọn, đẩy quán chuỗi xuống). Bình chốt Q1–Q5 theo đề xuất và Q6 (b) ngày 17/12/2026 (§11). Q1 chạm BRULE-ATP-28 (BRD): Sang xác nhận khi duyệt PR spec.
 
 ## 1. Mục đích & Phạm vi
 Mỗi ngày của phương án có tối đa 3 gợi ý ăn uống. Hiện code xếp theo mức khớp sở thích, rồi đánh giá, rồi `place.id` (TASK-028). Dữ liệu thật có 112 nơi ăn uống, tất cả đều mang đúng một thẻ `food` và không nơi nào có đánh giá, nên hai tiêu chí đầu luôn ngang nhau và thứ tự thực tế chỉ là thứ tự `id`. Kết quả gần như ngẫu nhiên: quán cà phê đứng đầu, quán ở xa, có lúc gợi ý quán nghỉ hôm đó.
@@ -48,7 +48,7 @@ Mô phỏng tính lại từ dữ liệu thô của lượt chạy bằng script
 | PRD hệ | FR-BE-28 (AC-BE-28.1 → 28.6) | Sửa AC-BE-28.6, thêm AC-BE-28.7 |
 | Quyết định | OQ-BE-10 (Bình chốt 08/12/2026) | Vẫn do code chọn. Phiếu này bổ sung tiêu chí, cần ghi thêm dòng `DECISIONS.md` |
 | ADR | ADR-E03 bổ sung 08/12/2026 | Không đổi: AI không chọn quán |
-| Contract | `itinerary-api.md` §3.3, §3.7 | **Không đổi**: tối đa 3, `rank` 1–3, `isUsedForCost` ở `rank = 1` |
+| Contract | `itinerary-api.md` §3.3, §3.7 | Không đổi shape. **Đổi ý nghĩa `isUsedForCost` của `DiningOption`** (Q6): đánh dấu quán ăn dùng tính tiền, không còn luôn là `rank = 1`. Ghi chú §3.7 và PRD-GD1 AC-F23.4 cần sửa theo, kèm `CASC-E`, ở PR riêng sau travel-spec#78 (đang sửa cùng file) — Sang duyệt |
 | Rule | `03-structure.md` luật lớp 2 · `04-conventions.md` "Thiếu ≠ 0" · `07-ai-project.md` | Hàm thuần trong `planner/domain` |
 | Phiếu trước | TASK-028 FR-T028-2, FR-T028-6, §6 | Phiếu này thay phần ăn uống; phần lưu trú giữ nguyên |
 
@@ -59,7 +59,7 @@ Mô phỏng tính lại từ dữ liệu thô của lượt chạy bằng script
 - **FR-T043-4 — Khoảng cách.** Khoảng cách của quán trong một ngày = đường chim bay ngắn nhất tới một hoạt động có toạ độ trong ngày đó. Không gọi Vietmap. Quán thiếu toạ độ xếp sau quán có toạ độ; ngày không có hoạt động nào có toạ độ ⇒ bỏ qua tiêu chí này.
 - **FR-T043-4b — Quán chuỗi.** Quán có tên chứa một tên chuỗi trong danh sách cố định ở §6 là quán chuỗi. Danh sách là hằng số trong code, không thêm trường dữ liệu (Q5).
 - **FR-T043-5 — Chọn 3 quán.** Theo §6 "Cách chọn".
-- **FR-T043-6 — Chi phí.** Khoản ăn uống của mỗi phương án tính theo quán hạng 1 của chính phương án đó (giữ AC-BE-28.4).
+- **FR-T043-6 — Chi phí (Q6).** Khoản ăn uống của một ngày tính theo giá của **quán ăn đầu tiên** trong `diningOptions` của ngày đó, không bao giờ theo quán cà phê, kể cả khi quán cà phê đứng `rank = 1`. Quán đó mang `isUsedForCost = true`, các lựa chọn khác `false`. Ngày không có quán ăn nào ⇒ không lựa chọn nào mang `isUsedForCost = true`, khoản ăn uống ngày đó `unknown` (thiếu ≠ 0). Mỗi phương án tính theo quán của chính phương án đó. Lịch trình đã chọn đọc lại quán mang `isUsedForCost = true` thay vì `rank = 1` (TASK-028 FR-T028-5).
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở máy chủ. App nhận đúng shape cũ. Khác biệt App có thể thấy: danh sách quán không còn giống hệt nhau giữa các phương án.
@@ -95,7 +95,7 @@ Sở thích đứng trước chuỗi và khoảng cách: quán cà phê được
 
 `rank` theo thứ tự lấy ở các bước trên. Quán mở giờ ăn luôn đứng trước quán không mở giờ ăn, kể cả khi đó là quán cà phê; trong cùng nhóm mở hoặc đóng, quán ăn đứng trước quán cà phê. Dữ liệu có từ 3 quán ⇒ luôn đủ 3 (AC-BE-28.1), kể cả khi phải lấy hơn 1 quán cà phê.
 
-**Ca thiếu quán ăn mở giờ ăn.** Ví dụ ngày có 1 quán cà phê mở và 2 quán ăn biết chắc đóng: thứ tự hiển thị là `cà phê → quán ăn → quán ăn`. Quán nào dùng để tính tiền ăn: chờ Bình chốt Q6. Ca này không xảy ra trong lượt EVAL-01 13/12 (0/185 ngày) và hiện chỉ 1/112 quán có giá.
+**Ca thiếu quán ăn mở giờ ăn.** Ví dụ ngày có 1 quán cà phê mở và 2 quán ăn biết chắc đóng: thứ tự hiển thị là `cà phê → quán ăn → quán ăn`, còn tiền ăn tính theo quán ăn đầu tiên (hạng 2) theo Q6. Ca này không xảy ra trong lượt EVAL-01 13/12 (0/185 ngày) và hiện chỉ 1/112 quán có giá.
 
 **Biên:**
 - "Đã gợi ý" tính riêng trong từng phương án.
@@ -120,7 +120,8 @@ Không thêm mã lỗi. Điểm đến không có quán ⇒ `diningOptions: []` 
 - **AC-T043-5** — WHEN quán chưa biết giờ mở cửa, THE SYSTEM SHALL không coi là đóng cửa.
 - **AC-T043-5b** — WHEN hai quán cùng nhóm ngang nhau về mức mới, sở thích và đánh giá, THE SYSTEM SHALL xếp quán không phải chuỗi trước quán chuỗi, kể cả khi quán chuỗi gần hơn.
 - **AC-T043-6** — WHEN điểm đến có từ 3 quán, THE SYSTEM SHALL vẫn trả đủ 3 gợi ý.
-- **AC-T043-7** — WHEN tính chi phí một phương án, THE SYSTEM SHALL dùng giá quán `rank = 1` của chính phương án đó.
+- **AC-T043-7** — WHEN tính chi phí ăn uống một ngày của phương án, THE SYSTEM SHALL dùng giá của quán ăn đầu tiên trong `diningOptions` của chính ngày và phương án đó, đánh dấu quán đó `isUsedForCost = true`, và không bao giờ dùng giá quán cà phê.
+- **AC-T043-7b** — WHEN `diningOptions` của ngày không có quán ăn nào, THE SYSTEM SHALL để khoản ăn uống ngày đó `unknown` và không đánh dấu lựa chọn nào `isUsedForCost = true`.
 - **AC-T043-8** — WHEN các phương án có địa điểm khác nhau, THE SYSTEM SHALL vẫn trả cùng gợi ý lưu trú cho mọi phương án.
 - Thêm vào PRD: **AC-BE-28.7** — Given một ngày của phương án Then quán ăn đứng trước quán cà phê, tối đa 1 quán cà phê khi đủ quán ăn, ưu tiên quán mở giờ ăn và gần địa điểm trong ngày của phương án đó (TASK-043). Sửa AC-BE-28.6: bỏ ý "như AC-BE-27.5", trỏ sang AC-BE-28.7.
 
@@ -140,7 +141,9 @@ Không thêm mã lỗi. Điểm đến không có quán ⇒ `diningOptions: []` 
 | TC-9 | Unit | Tên: `Cà phê Cosa Nostra`, `Maison du Café`, `Highlands Bưu Điện`, `Tiệm nướng Trạm Dừng Chill`, `Bánh Mì Xanh – Trần Hưng Đạo` | Ba tên đầu là cà phê, hai tên sau là quán ăn |
 | TC-10 | Pipeline `PlanPipelineDiningTest` | Hai phương án ở hai khu khác nhau | `diningOptions` khác nhau; `lodgingOptions` giống nhau |
 | TC-11 | Pipeline | Quán hạng 1 của hai phương án có giá 50.000 và 100.000 | Khoản ăn uống mỗi phương án theo quán của mình |
-| TC-11b | Pipeline | Ngày có cà phê K1 mở, giá 40.000/người; quán ăn A1, A2 biết chắc đóng hôm đó, A1 giá 100.000/người; 2 người | `diningOptions` = K1, A1, A2; quán dùng tính tiền và khoản ăn uống theo Q6 |
+| TC-11b | Pipeline | Ngày có cà phê K1 mở, giá 40.000/người; quán ăn A1, A2 biết chắc đóng hôm đó, A1 giá 100.000/người; 2 người | `diningOptions` = K1, A1, A2; chỉ `A1.isUsedForCost = true`; khoản ăn uống ngày đó = 100.000 × 2 × 3 = 600.000 |
+| TC-11c | Pipeline | Điểm đến chỉ có quán cà phê K1, K2, K3, K1 giá 40.000/người | `diningOptions` = K1, K2, K3, không lựa chọn nào `isUsedForCost = true`; khoản ăn uống ngày đó `unknown`, không phải 0 hay 240.000 |
+| TC-11d | Integration `ItineraryQueryIT` | Chọn phương án có ngày như TC-11b rồi `GET` lịch trình | `costEstimate` nhóm ăn uống dùng giá A1 |
 | TC-12 | Pipeline | Địa điểm được chèn ở TASK-042 là địa điểm gần quán nhất | Khoảng cách tính cả địa điểm được chèn |
 | EVAL-04 | Eval tất định (rule 07) | Thêm case vào `StayChoicesEvalTest`, dữ liệu thật 6 điểm đến. Hàm chuyển dữ liệu của test phải nạp đủ toạ độ và giờ mở cửa (hiện gán `null` cả hai). Mỗi điểm đến 3 ngày, kèm một điểm tham quan mỗi ngày; thêm một ca chọn ngày trong tuần mà quán ăn gần điểm tham quan nhất biết chắc đóng cửa | Không ngày nào có cà phê ở hạng 1 khi còn quán ăn mở giờ ăn; không ngày nào quá 1 quán cà phê khi đủ quán ăn; không quán đóng cửa giờ ăn nào đứng trên quán mở; quán chuỗi không đứng trên quán không phải chuỗi khi ngang nhau về mức mới, sở thích, đánh giá; ở ca quán gần nhất đóng cửa, quán đó không ở hạng 1 và kết quả khác với khi bỏ qua giờ mở cửa. Viết và FAIL trước khi sửa code |
 
@@ -167,9 +170,7 @@ Sau khi deploy: đo lại bảng §1 trong lượt EVAL-01 kế tiếp, không c
   - (a) **Hằng số trong code, so theo tên.** Không migration. Giá: thêm chuỗi phải sửa code.
   - (b) Trường mới trong dữ liệu quán. Giá: như Q2 (b).
   - **Đề xuất (a).**
-- **Q6 — Ca chỉ có quán cà phê mở giờ ăn: tính tiền ăn theo quán nào? Chờ Bình chốt.** Hiện chi phí ăn uống = giá quán `rank = 1` × số người × 3 bữa (`CostCalculator`, AC-BE-28.4).
-  - (a) Giữ quán `rank = 1` (quán cà phê). Không đổi AC-BE-28.4. Giá: tiền ăn có thể thấp hơn thực tế.
-  - (b) Tính theo quán ăn đầu tiên trong danh sách, không có quán ăn thì `unknown`; thứ tự hiển thị giữ nguyên. Giá: `isUsedForCost` không còn luôn ở `rank = 1`, phải sửa AC-BE-28.4 và mô tả `isUsedForCost` trong `itinerary-api.md` §3.7 (đổi ý nghĩa, không đổi shape).
+- **Q6 — Tiền ăn tính theo quán nào khi quán cà phê đứng đầu? Đã chốt 17/12/2026 (Bình): (b) theo quán ăn đầu tiên.** Nguyên văn thẻ: "Thứ tự hiển thị vẫn đưa quán mở lên trước, nhưng tiền ăn luôn lấy giá quán ăn đầu tiên, không bao giờ lấy giá cà phê. Không có quán ăn thì tiền ăn để chưa biết." Phương án còn lại: (a) giữ quán `rank = 1` (tiền ăn có thể thấp hơn thực tế). Hệ quả: sửa AC-BE-28.4, AC-BE-30.2 cùng PR này; ghi chú `itinerary-api.md` §3.7 và PRD-GD1 AC-F23.4 sửa ở PR riêng (xem §2).
 - **A0b** — AC-BE-28.1 sửa cùng PR: giữ điều kiện số lượng, thứ tự trỏ sang AC-BE-28.7. Ngoại lệ của gợi ý ăn uống so với BRULE-ATP-28 ghi ở dòng `DECISIONS.md` 17/12/2026; Sang xác nhận cùng Q1.
 - **A0** — Khoảng cách dùng địa điểm gần nhất trong ngày, không dùng tâm các địa điểm: ngày đi hai đầu thành phố thì tâm có thể rơi vào chỗ không ai qua.
 - **A1** — Khung 11:00–14:00 lấy theo TASK-042; khung 17:00–21:00 và mốc 60 phút là giả định, chưa đo.
@@ -180,6 +181,9 @@ Sau khi deploy: đo lại bảng §1 trong lượt EVAL-01 kế tiếp, không c
 - src/main/java/com/aitravelplanner/planner/domain/StayChoices.java — sửa (phần ăn uống chuyển sang `DiningChoices`)
 - src/main/java/com/aitravelplanner/planner/domain/GeneratedOption.java — sửa (chú thích: ăn uống theo phương án)
 - src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java — sửa (tính sau khi lấp khoảng trống, chi phí theo phương án)
+- src/main/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactory.java — sửa (`isUsedForCost` theo quán ăn đầu tiên)
+- src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java — sửa (đọc quán `isUsedForCost = true` thay vì `rank = 1`)
+- src/test/java/com/aitravelplanner/itinerary/api/ItineraryQueryIT.java — sửa (TC-11d)
 - src/test/java/com/aitravelplanner/planner/domain/DiningChoicesTest.java — tạo mới
 - src/test/java/com/aitravelplanner/planner/domain/StayChoicesEvalTest.java — sửa (thêm case)
 - src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiningTest.java — tạo mới
