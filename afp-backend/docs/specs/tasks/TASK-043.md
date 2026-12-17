@@ -93,7 +93,9 @@ Sở thích đứng trước chuỗi và khoảng cách: quán cà phê được
 3. còn thiếu thì lấy tiếp quán ăn, rồi quán cà phê;
 4. vẫn thiếu thì lấy quán không mở giờ ăn, cũng quán ăn trước, quán cà phê sau.
 
-`rank` theo thứ tự lấy, nhưng quán ăn luôn đứng trước quán cà phê trong cùng nhóm mở hoặc đóng. Dữ liệu có từ 3 quán ⇒ luôn đủ 3 (AC-BE-28.1), kể cả khi phải lấy hơn 1 quán cà phê.
+`rank` theo thứ tự lấy ở các bước trên. Quán mở giờ ăn luôn đứng trước quán không mở giờ ăn, kể cả khi đó là quán cà phê; trong cùng nhóm mở hoặc đóng, quán ăn đứng trước quán cà phê. Dữ liệu có từ 3 quán ⇒ luôn đủ 3 (AC-BE-28.1), kể cả khi phải lấy hơn 1 quán cà phê.
+
+**Ca thiếu quán ăn mở giờ ăn.** Ví dụ ngày có 1 quán cà phê mở và 2 quán ăn biết chắc đóng: kết quả là `cà phê → quán ăn → quán ăn`, quán cà phê ở `rank = 1`. Hệ quả: chi phí ăn uống lấy giá quán `rank = 1` nhân số người nhân 3 bữa (`CostCalculator`, AC-BE-28.4), nên có thể thấp hơn thực tế nếu quán cà phê có giá. Chấp nhận vì không gợi ý quán đang đóng lên đầu; ca này không xảy ra trong lượt EVAL-01 13/12 (0/185 ngày) và hiện chỉ 1/112 quán có giá.
 
 **Biên:**
 - "Đã gợi ý" tính riêng trong từng phương án.
@@ -113,10 +115,10 @@ Không thêm mã lỗi. Điểm đến không có quán ⇒ `diningOptions: []` 
 ## 9. Acceptance Criteria (EARS)
 - **AC-T043-1** — WHEN điểm đến của ngày có ít nhất một quán ăn không biết chắc là đóng cửa giờ ăn, THE SYSTEM SHALL không đặt quán cà phê ở `rank = 1`.
 - **AC-T043-2** — WHEN có đủ quán ăn để lấp 3 gợi ý, THE SYSTEM SHALL gợi ý tối đa 1 quán cà phê trong ngày và đặt sau quán ăn.
-- **AC-T043-3** — WHEN hai quán cùng nhóm ngang nhau về mức mới, sở thích và đánh giá, THE SYSTEM SHALL xếp trước quán gần một địa điểm trong ngày của chính phương án đó hơn.
+- **AC-T043-3** — WHEN hai quán cùng nhóm ngang nhau về mức mới, sở thích, đánh giá và cùng là quán chuỗi hoặc cùng không phải chuỗi, THE SYSTEM SHALL xếp trước quán gần một địa điểm trong ngày của chính phương án đó hơn.
 - **AC-T043-4** — WHEN một quán biết chắc không mở đủ 60 phút trong 11:00–14:00 và trong 17:00–21:00 của ngày đó, THE SYSTEM SHALL chỉ gợi ý quán đó khi không đủ 3 quán khác.
 - **AC-T043-5** — WHEN quán chưa biết giờ mở cửa, THE SYSTEM SHALL không coi là đóng cửa.
-- **AC-T043-5b** — WHEN hai quán cùng nhóm ngang nhau về mức mới, sở thích và đánh giá, THE SYSTEM SHALL xếp quán không phải chuỗi trước quán chuỗi.
+- **AC-T043-5b** — WHEN hai quán cùng nhóm ngang nhau về mức mới, sở thích và đánh giá, THE SYSTEM SHALL xếp quán không phải chuỗi trước quán chuỗi, kể cả khi quán chuỗi gần hơn.
 - **AC-T043-6** — WHEN điểm đến có từ 3 quán, THE SYSTEM SHALL vẫn trả đủ 3 gợi ý.
 - **AC-T043-7** — WHEN tính chi phí một phương án, THE SYSTEM SHALL dùng giá quán `rank = 1` của chính phương án đó.
 - **AC-T043-8** — WHEN các phương án có địa điểm khác nhau, THE SYSTEM SHALL vẫn trả cùng gợi ý lưu trú cho mọi phương án.
@@ -133,13 +135,14 @@ Không thêm mã lỗi. Điểm đến không có quán ⇒ `diningOptions: []` 
 | TC-6 | Unit | A1 mở 06:00–10:30; A2 mở 11:00–12:00; A3 mở 17:30–22:00; A4 chưa biết giờ | A1 không được gợi ý; A2 (đúng 60 phút), A3, A4 được |
 | TC-7 | Unit | 2 ngày cùng điểm đến; 5 quán ăn, không cà phê | Ngày 2 lấy 2 quán chưa gợi ý trước, rồi 1 quán đã gợi ý |
 | TC-8 | Unit | Ngày không có hoạt động; quán thiếu toạ độ | Xếp theo `place.id`, không lỗi |
-| TC-9b | Unit | A1 `KFC` gần nhất, A2, A3 quán thường xa hơn | A2, A3, A1 |
+| TC-9b | Unit | A1 `KFC` cách 300 m; A2 quán thường cách 1 km; A3 quán thường cách 2 km; ngang nhau về mức mới, sở thích, đánh giá | A2, A3, A1 (chuỗi đứng trước khoảng cách) |
 | TC-9c | Unit | Cà phê K1 `Highlands Coffee` gắn `photography`, K2 không gắn; chuyến có `photography` | K1 lên trước K2 (sở thích trước chuỗi) |
 | TC-9 | Unit | Tên: `Cà phê Cosa Nostra`, `Maison du Café`, `Highlands Bưu Điện`, `Tiệm nướng Trạm Dừng Chill`, `Bánh Mì Xanh – Trần Hưng Đạo` | Ba tên đầu là cà phê, hai tên sau là quán ăn |
 | TC-10 | Pipeline `PlanPipelineDiningTest` | Hai phương án ở hai khu khác nhau | `diningOptions` khác nhau; `lodgingOptions` giống nhau |
 | TC-11 | Pipeline | Quán hạng 1 của hai phương án có giá 50.000 và 100.000 | Khoản ăn uống mỗi phương án theo quán của mình |
+| TC-11b | Pipeline | Ngày có cà phê K1 mở, giá 40.000/người; quán ăn A1, A2 biết chắc đóng hôm đó, A1 giá 100.000/người; 2 người | `diningOptions` = K1, A1, A2; `K1.isUsedForCost = true`; khoản ăn uống ngày đó = 40.000 × 2 × 3 = 240.000 |
 | TC-12 | Pipeline | Địa điểm được chèn ở TASK-042 là địa điểm gần quán nhất | Khoảng cách tính cả địa điểm được chèn |
-| EVAL-04 | Eval tất định (rule 07) | Thêm case vào `StayChoicesEvalTest`: dữ liệu thật 6 điểm đến, mỗi điểm đến 3 ngày, kèm một điểm tham quan mỗi ngày | Không ngày nào có cà phê ở hạng 1; không ngày nào quá 1 quán cà phê; không có quán đóng cửa giờ ăn; không có quán chuỗi khi còn đủ quán khác. Viết và FAIL trước khi sửa code |
+| EVAL-04 | Eval tất định (rule 07) | Thêm case vào `StayChoicesEvalTest`, dữ liệu thật 6 điểm đến. Hàm chuyển dữ liệu của test phải nạp đủ toạ độ và giờ mở cửa (hiện gán `null` cả hai). Mỗi điểm đến 3 ngày, kèm một điểm tham quan mỗi ngày; thêm một ca chọn ngày trong tuần mà quán ăn gần điểm tham quan nhất biết chắc đóng cửa | Không ngày nào có cà phê ở hạng 1 khi còn quán ăn mở giờ ăn; không ngày nào quá 1 quán cà phê khi đủ quán ăn; không quán đóng cửa giờ ăn nào đứng trên quán mở; quán chuỗi không đứng trên quán không phải chuỗi khi ngang nhau về mức mới, sở thích, đánh giá; ở ca quán gần nhất đóng cửa, quán đó không ở hạng 1 và kết quả khác với khi bỏ qua giờ mở cửa. Viết và FAIL trước khi sửa code |
 
 Sau khi deploy: đo lại bảng §1 trong lượt EVAL-01 kế tiếp, không cần chạy riêng.
 
@@ -164,6 +167,7 @@ Sau khi deploy: đo lại bảng §1 trong lượt EVAL-01 kế tiếp, không c
   - (a) **Hằng số trong code, so theo tên.** Không migration. Giá: thêm chuỗi phải sửa code.
   - (b) Trường mới trong dữ liệu quán. Giá: như Q2 (b).
   - **Đề xuất (a).**
+- **A0b** — AC-BE-28.1 sửa cùng PR: giữ điều kiện số lượng, thứ tự trỏ sang AC-BE-28.7. Ngoại lệ của gợi ý ăn uống so với BRULE-ATP-28 ghi ở dòng `DECISIONS.md` 17/12/2026; Sang xác nhận cùng Q1.
 - **A0** — Khoảng cách dùng địa điểm gần nhất trong ngày, không dùng tâm các địa điểm: ngày đi hai đầu thành phố thì tâm có thể rơi vào chỗ không ai qua.
 - **A1** — Khung 11:00–14:00 lấy theo TASK-042; khung 17:00–21:00 và mốc 60 phút là giả định, chưa đo.
 - **A2** — Test có sẵn có thể đỏ vì thứ tự quán đổi. Đã đọc: `StayChoicesTest` dùng quán không toạ độ, không giờ mở cửa, tên `P1`, `P2`…, nên dự kiến giữ kết quả; `ListPlanOptionsIT.tc09` chỉ bắt lưu trú giống nhau giữa các phương án. Nếu có test đỏ: liệt kê và dừng hỏi Bình (hard rule #3).

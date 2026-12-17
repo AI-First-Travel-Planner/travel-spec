@@ -3,7 +3,7 @@
 > Schema: DEV-PRD-1.1 · Version: v1.9 · Ngày: 17/12/2026 (thay v1.8)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
-> Change log: v1.9 — 17/12/2026 — FR-BE-28 thêm AC-BE-28.7: gợi ý ăn uống theo từng phương án, quán ăn trước quán cà phê (tối đa 1 khi đủ quán ăn), quán không phải chuỗi trước, ưu tiên quán mở giờ ăn và gần địa điểm trong ngày; sửa AC-BE-28.6 (Bình chốt 17/12/2026, TASK-043; BRULE-ATP-28 chờ Sang xác nhận). Không đổi contract.
+> Change log: v1.9 — 17/12/2026 — FR-BE-28 thêm AC-BE-28.7, AC-BE-28.1 trỏ thứ tự sang 28.7: gợi ý ăn uống theo từng phương án, quán ăn trước quán cà phê (tối đa 1 khi đủ quán ăn), quán không phải chuỗi trước, ưu tiên quán mở giờ ăn và gần địa điểm trong ngày; sửa AC-BE-28.6 (Bình chốt 17/12/2026, TASK-043; BRULE-ATP-28 chờ Sang xác nhận). Không đổi contract.
 > Change log: v1.8 — 12/12/2026 — FR-BE-23 thêm AC-BE-23.10: lấp khoảng trống từ 2 giờ bằng địa điểm dự phòng AI đề xuất; AC-AI-02.2 schema đầu ra AI thêm danh sách dự phòng theo ngày (Bình chốt 12/12/2026, TASK-042). Không đổi contract.
 > Change log: v1.7 — 12/12/2026 — FR-BE-22 thêm AC-BE-22.8: các phương án AI trả quá giống nhau thì gọi AI thêm tối đa một lần (Bình chốt 12/12/2026, TASK-041). `itinerary-api.md` v0.8 §3.11 (CASC-E-019).
 > Change log: v1.6 — 11/12/2026 — FR-BE-23 xếp giờ theo buổi; thứ tự trong buổi do code sắp theo khoảng cách (TASK-040). Thêm AC-BE-23.8 mốc buổi chiều 12:00, tối 17:00 là cận dưới (Bình chốt 11/12/2026, TASK-039) và AC-BE-23.9 sắp thứ tự trong buổi không làm giảm số hoạt động có giờ (TASK-040). Không đổi contract.
@@ -606,7 +606,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Module · Endpoint:** `planner` + `place` · `Day.diningOptions` (`itinerary-api.md` §3.3, §3.7).
 - **Input/Output:** ngày + điểm đến của ngày + sở thích hiệu lực → `DiningOption[≤3]`.
 - **AC:**
-  - AC-BE-28.1 — Given mỗi ngày có ≥3 nơi ăn uống trong dữ liệu điểm đến của ngày Then `diningOptions` có 3 lựa chọn, `rank` theo mức phù hợp rồi đánh giá (AC-F23.1, BRULE-ATP-28).
+  - AC-BE-28.1 — Given mỗi ngày có ≥3 nơi ăn uống trong dữ liệu điểm đến của ngày Then `diningOptions` có 3 lựa chọn; `rank` theo AC-BE-28.7 (AC-F23.1; BRULE-ATP-28 với ngoại lệ cho gợi ý ăn uống ghi ở DECISIONS 17/12/2026, chờ Sang xác nhận).
   - AC-BE-28.2 — Given dữ liệu ít hơn 3 Then chỉ trả số thực có (AC-F23.3).
   - AC-BE-28.3 — Given giá không có dữ liệu Then `price.amountVnd = null`, `status = unknown` — không bao giờ 0 (AC-F23.2).
   - AC-BE-28.4 — Given 3 lựa chọn Then chỉ `rank = 1` có `isUsedForCost = true` (AC-F23.4).
