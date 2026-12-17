@@ -1,0 +1,432 @@
+---
+version: v0.1
+status: signed
+provider: afp-backend
+consumers: [afp-app]
+---
+# community-api.md
+
+> Contract cho khám phá và cộng đồng theo nghiệp vụ RD (`travel-connect/docs/rd-spec/PRD.md` v0.7, Sang duyệt 15/12/2026, nhóm E và FR-CD-48), phần **không cần ảnh**: trang cá nhân, theo dõi, chặn, ẩn, báo cáo, chia sẻ chuyến đi, bảng tin, thích, bình luận, lưu, chép chuyến, chấm sao địa điểm.
+> Phiếu: [CR-007](../cr/CR-007-social-community.md). Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. Mã lỗi và hành vi dùng chung: [`account-api.md`](./account-api.md) §4.1. Kiểu `Day`, `Activity`, `CostEstimate`: [`itinerary-api.md`](./itinerary-api.md) §3. Kiểu `Place`: [`place-api.md`](./place-api.md) §3.1.
+
+## 1. Phạm vi
+
+### 1.1 Có trong v0.1
+
+| FR (RD PRD) | Nội dung | Endpoint | Màn |
+|---|---|---|---|
+| FR-KP-68 | Trang cá nhân: tên hiển thị, tên người dùng duy nhất, giới thiệu | §2.1 | RD-36 |
+| FR-KP-69 | Theo dõi một chiều | §2.2 | RD-36, RD-08 |
+| FR-KP-70 | Trang người khác: hồ sơ, chuyến được chia sẻ | §2.1, §2.6 | RD-08 |
+| FR-KP-71 | Ẩn bài, ẩn mọi bài của một người, chặn, bỏ chặn, báo cáo người, chuyến được chia sẻ, bình luận | §2.3, §2.4 | RD-08, RD-09, RD-10, RD-47 |
+| FR-CD-48 | Chia sẻ chuyến: Riêng tư · Chỉ link · Công khai, chọn phần người xem thấy, đổi link | §2.5 | RD-14 |
+| FR-KP-64 | Xem chuyến được chia sẻ, chép nguyên thành chuyến của mình | §2.6, §2.9 | RD-10 |
+| FR-KP-61 | Bảng tin Khám phá: tab Dành cho bạn, tab Bạn bè | §2.7 | RD-60, RD-01 |
+| FR-KP-63 | Bình luận một tầng trả lời, thích bài, thích bình luận, xoá | §2.8 | RD-09, RD-10 |
+| FR-KP-59 | Đã lưu: địa điểm kèm ghi chú, chuyến được chia sẻ | §2.10 | RD-36, RD-06 |
+| FR-KP-60 | Chấm sao, viết đánh giá địa điểm; chuyến công khai có ghé nơi này | §2.11 | RD-06 |
+
+Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung cấp ngoài.
+
+### 1.2 Chưa có trong v0.1
+
+| Phần | Vì sao | Khi nào |
+|---|---|---|
+| Bài check-in (FR-KP-62), ảnh đại diện, kỷ niệm, tab "Nơi đang ở" của bảng tin | Cần ảnh: ADR lưu trữ và xử lý ảnh (FR-NN-87) chưa có | v0.2 sau ADR ảnh: thêm loại bài `check_in`, mức xem "Bạn bè" cho check-in, additive |
+| Nhờ AI chỉnh chuyến được chia sẻ (AC-KP-64.3) | Cần `planner` nhận lịch gốc làm đầu vào | Đổi `itinerary-api.md` riêng |
+| Trang web chờ của link chia sẻ (R-08.4, AC-CD-48.6) | Mặt `web`, không phải App | Contract trang web riêng; v0.1 chỉ định dạng link (§3.12) |
+| Xử lý báo cáo, khoá tài khoản (AD-02 → AD-04) | Mặt quản trị | Contract quản trị riêng; v0.1 chỉ nhận báo cáo |
+| Gửi bài cho bạn bè, nhóm (AC-KP-63.4), trò chuyện (FR-KP-72, 73) | Cần chat, đồng bộ tức thì (FR-NN-89) | Contract riêng |
+| Thêm nơi trong bài vào chuyến (AC-KP-63.3) | Bài có nơi là check-in | v0.2 |
+| Liên kết mạng xã hội, bản đồ thành phố đã tới | Cần CR (FR-KP-68) · cần check-in | Theo CR / v0.2 |
+| Tìm tổng hợp, bản đồ khám phá, sự kiện, tự dịch, đóng góp địa điểm (FR-KP-65 → 67, 74, 75, 78) | Cần CR hoặc nhóm khác | Contract riêng |
+
+### 1.3 Điều kiện bật cho người dùng
+
+Contract ký được trước; Backend làm được trước. App chỉ **mở cho người dùng** từng mức khi đủ điều kiện:
+
+| Tính năng | Điều kiện bật | Vì sao |
+|---|---|---|
+| Mức `public` (đăng lên Khám phá), bình luận | Đã có contract quản trị: hàng chờ báo cáo, xử lý (AD-02, AD-03) và thông báo kết quả cho người báo (AC-KP-71.4, AC-QT-80.4) | FR-KP-71 Must: báo cáo phải có người xử lý |
+| Mức `link` | Đã có trang web chờ `/s/{linkToken}` (§3.12, CQ-CM-04) | Link gửi ra ngoài phải mở được (R-08.4, AC-CD-48.6) |
+
+Chưa đủ điều kiện ⇒ App ẩn lựa chọn đó; Backend không chặn bằng mã lỗi riêng.
+
+## 2. Endpoint
+
+Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERED`; `401 AUTH_*`. Danh sách có `pagination` (`limit` 1–50, mặc định 20; `offset` ≥ 0); tham số sai ⇒ `422 COMMON_VALIDATION_FAILED`.
+
+**Quy tắc xem chung**
+- **Chặn (R-12.1):** A chặn B hoặc B chặn A ⇒ hai người không thấy hồ sơ, chuyến được chia sẻ, bình luận, đánh giá của nhau; mọi danh sách đều lọc bỏ. Gọi thẳng theo id ⇒ `404 *_NOT_FOUND`. Riêng người chặn mở hồ sơ người bị chặn ⇒ §2.1 trả hồ sơ rút gọn để bỏ chặn (RD-08k).
+- **Không lộ tồn tại:** đối tượng không được xem trả `404 *_NOT_FOUND` như không tồn tại (`account-api.md` §4.1).
+- **Hồ sơ riêng tư (R-12.4, AC-KP-68.4):** hồ sơ mới `profileVisibility = private`. Người khác chỉ thấy phần tối thiểu (`ProfileSummary`, §3.2) để tìm và mời vào chuyến. Bio, số đếm, danh sách theo dõi, danh sách chuyến trên trang cá nhân chỉ chủ hồ sơ thấy. Theo dõi không cần duyệt, nên người theo dõi cũng chỉ thấy phần tối thiểu. Quy tắc này áp như nhau cho tra theo id, theo username và mọi danh sách. Chuyến đã chia sẻ `public` vẫn hiện trên bảng tin: mức xem của chuyến chọn riêng (§2.5).
+- **Quyền trên chuyến được chia sẻ:** một kiểm tra dùng chung cho xem (§2.6), thích, bình luận (§2.8), chép (§2.9), lưu (§2.10). Người gọi có quyền khi: là chủ chuyến; hoặc `level = public`; hoặc `level = link` và người gọi đã mở bằng `by-link` với **link hiện tại**. Backend ghi quyền mở bằng link theo cặp (tài khoản, `linkToken`). Đổi link (§2.5 link-rotation) hoặc về `private` ⇒ mọi quyền theo link cũ hết hiệu lực. Chuyển `public` → `link` ⇒ ai chưa mở bằng link hiện tại mất quyền; bình luận, lượt thích, lượt lưu của họ giữ trong dữ liệu nhưng không hiện với họ, quay lại khi có quyền. Không có quyền ⇒ `404 *_NOT_FOUND`.
+- **Không bao giờ trả cho người khác:** ghi chú chuyến, việc cần làm, tên thành viên, từng khoản chi, email, số điện thoại, `version` lịch trình (R-08.7, RD-14c).
+
+### 2.1 Trang cá nhân
+
+#### `GET` · `PUT /api/app/v1/community/me/profile`
+
+- **GET `200`:** `Profile` (§3.1) của mình. Chưa từng lưu ⇒ `displayName`, `username`, `bio` là `null`.
+- **PUT request** (thay cả hồ sơ):
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `displayName` | string | ✔ | Cắt khoảng trắng hai đầu, 1–50 ký tự |
+| `username` | string | ✔ | 3–30 ký tự `a-z`, `0-9`, `_`; Backend đổi chữ hoa thành thường; duy nhất (R-12.4) |
+| `bio` | string | — | ≤ 280 ký tự; vắng hoặc `null` ⇒ xoá |
+| `profileVisibility` | enum | — | `private` · `public`; vắng ⇒ giữ giá trị cũ; hồ sơ mới `private` (AC-KP-68.4) |
+
+- **PUT `200`:** `Profile`.
+- **Lỗi:** `409 COMMUNITY_USERNAME_TAKEN` · `422 COMMON_VALIDATION_FAILED` (fieldError `displayName`, `username`, `bio`).
+- **Idempotency:** PUT tự idempotent.
+
+#### `GET /api/app/v1/community/usernames/{username}/availability`
+
+- **Mục đích:** báo "Tên này đã có người dùng" ngay khi gõ (RD-36g).
+- **Response `200`:** `{ "username": "binh_ng", "isAvailable": false }`. Tên đang là của chính mình ⇒ `true`. Sai định dạng ⇒ `422 COMMON_VALIDATION_FAILED`.
+
+#### `GET /api/app/v1/community/profiles/{accountId}` · `GET /api/app/v1/community/profiles/by-username/{username}`
+
+- **Response `200`:** `Profile`. Hồ sơ `private` và người gọi không phải chủ ⇒ `bio`, `followerCount`, `followingCount`, `likeCount` là `null`, `profileVisibility = private`; App hiện "Tài khoản riêng tư". Người gọi đã chặn người này ⇒ `Profile` rút gọn: chỉ `accountId`, `displayName`, `username`, `isBlocked = true`; số đếm là `null`.
+- **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` (không có, đã xoá, hoặc người này chặn người gọi).
+
+### 2.2 Theo dõi
+
+#### `PUT` · `DELETE /api/app/v1/community/profiles/{accountId}/follow`
+
+- Một chiều, không cần người kia đồng ý. Lặp lại không tăng số.
+- **Response `200`:** PUT `{ "isFollowing": true, "followerCount": 12 }` · DELETE `{ "isFollowing": false, "followerCount": 11 }`. Hồ sơ `private` ⇒ `followerCount` là `null`.
+- **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` · `422 COMMUNITY_FOLLOW_SELF` · `409 COMMUNITY_BLOCKED` (đang chặn người này, bỏ chặn trước).
+
+#### `GET /api/app/v1/community/profiles/{accountId}/followers` · `…/following`
+
+- **Response `200`:** danh sách `ProfileSummary` (§3.2), mới theo dõi trước, + `pagination`.
+- **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` · `403 COMMUNITY_PROFILE_PRIVATE` (hồ sơ `private`, người gọi không phải chủ).
+- AC-KP-69.1 (dòng vẫn giữ sau khi bỏ theo dõi) là việc của App: App giữ dòng đã tải, không tải lại danh sách.
+
+### 2.3 Chặn, ẩn
+
+#### `PUT` · `DELETE /api/app/v1/community/blocks/{accountId}` · `GET /api/app/v1/community/me/blocks`
+
+- **PUT:** chặn. Bỏ theo dõi luôn hai chiều (AC-KP-69.2). Người bị chặn không được báo. **DELETE:** bỏ chặn, không tự theo dõi lại.
+- **Response `200`:** PUT `{ "isBlocked": true }` · DELETE `{ "isBlocked": false }`. **GET `200`:** danh sách `ProfileSummary`, chặn gần nhất trước (RD-47e).
+- **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` · `422 COMMUNITY_BLOCK_SELF`.
+
+#### `PUT` · `DELETE /api/app/v1/community/hidden-posts/{postId}` · `PUT` · `DELETE /api/app/v1/community/hidden-authors/{accountId}`
+
+- Ẩn một bài hoặc mọi bài của một người khỏi bảng tin của mình (AC-KP-61.3). Chỉ ảnh hưởng người gọi. DELETE là "Hoàn tác" hoặc "Hiện lại".
+- **Response `200`:** PUT `{ "isHidden": true }` · DELETE `{ "isHidden": false }`.
+- **Lỗi:** `404 COMMUNITY_POST_NOT_FOUND` · `404 COMMUNITY_PROFILE_NOT_FOUND`.
+
+### 2.4 `POST /api/app/v1/community/reports` — báo cáo
+
+- **Header:** `Idempotency-Key` bắt buộc.
+- **Request:** `{ "targetType": "post", "targetId": "…", "reason": "offensive" }` — `targetType` ∈ `account` · `post` · `comment`; `reason` theo §3.7.
+- **Hành vi:** báo cáo vào hàng chờ quản trị (R-12.2). Người bị báo không biết ai báo. Cùng người báo, cùng đối tượng lần hai ⇒ trả lại báo cáo cũ, không tạo bản thứ hai. Bình luận mình đã báo cáo không còn hiện với mình (RD-09h).
+- **Response `201`** (`200` khi đã báo trước đó): `{ "reportId": "…", "createdAt": "…" }`.
+- **Lỗi:** `404 COMMUNITY_REPORT_TARGET_NOT_FOUND` · `422 COMMUNITY_REPORT_SELF` · `422 COMMON_VALIDATION_FAILED` · `COMMON_IDEMPOTENCY_*`.
+
+### 2.5 Chia sẻ chuyến đi (FR-CD-48)
+
+#### `GET` · `PUT /api/app/v1/community/trips/{tripId}/share`
+
+- **Quyền:** chỉ chủ chuyến. Chuyến không thuộc người gọi ⇒ `404 TRIP_NOT_FOUND`.
+- **GET `200`:** `TripShare` (§3.3). Chuyến chưa từng chia sẻ ⇒ `level = private` (R-08.1).
+- **PUT request:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `level` | enum | ✔ | `private` · `link` · `public` |
+| `showDates` | boolean | — | Vắng ⇒ giữ giá trị cũ; lần đầu ⇒ `false` (RD-14: bật link lần đầu thì các công tắc đều tắt) |
+| `showCost` | boolean | — | Như trên |
+| `caption` | string | — | ≤ 300 ký tự, lời kể khi đăng lên Khám phá; `null` ⇒ xoá |
+
+- **Hành vi:**
+  - `private`: link cũ hết hiệu lực ngay, bài rời Khám phá, người khác nhận `404` (R-08.3).
+  - `link`: có `linkToken`; ai đăng nhập và có link thì xem được (R-08.4). Từ `private` chuyển sang ⇒ link **mới**.
+  - `public`: như `link`, thêm bài trên Khám phá, ai đăng nhập cũng xem được.
+  - Bài **dựng thẳng từ chuyến**: luôn khớp lịch trình và mức xem hiện tại, không chụp bản sao (R-08.2, AC-CD-48.4).
+- **Response PUT `200`:** `TripShare`.
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `409 COMMUNITY_TRIP_NOT_SHAREABLE` (chưa có lịch trình, AC-CD-48.5) · `422 COMMON_VALIDATION_FAILED`.
+- **Idempotency:** PUT tự idempotent.
+
+#### `POST /api/app/v1/community/trips/{tripId}/share/link-rotation` — đổi link khác
+
+- **Header:** `Idempotency-Key` bắt buộc. Chỉ khi `level` khác `private`.
+- **Response `200`:** `TripShare` với `linkToken` mới; link cũ hết hiệu lực.
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `409 COMMUNITY_SHARE_PRIVATE`.
+
+#### `GET /api/app/v1/community/me/shares`
+
+- **Mục đích:** nhãn mức xem cho từng chuyến ở RD-36 thẻ Chuyến đi; và lời nhắc "Chuyến này đang chia sẻ, người xem sẽ thấy thay đổi" khi sửa lịch một chuyến `link` hoặc `public` (Bình chốt 17/12/2026).
+- **Response `200`:** danh sách `{ tripId, sharedTripId, level }` cho mọi chuyến của mình có `level` khác `private`, + `pagination`.
+
+### 2.6 Xem chuyến được chia sẻ
+
+#### `GET /api/app/v1/community/shared-trips/{sharedTripId}` · `GET /api/app/v1/community/shared-trips/by-link/{linkToken}`
+
+- **Quyền xem:** theo "Quyền trên chuyến được chia sẻ" (§2). `by-link` với link hiện tại ⇒ ghi quyền cho người gọi rồi trả chuyến; sau đó gọi theo id được tới khi link đổi hoặc chuyến về `private`. Chặn ⇒ `404`.
+- **Response `200`:** `SharedTrip` (§3.4), đọc từ lịch trình **hiện tại**.
+- **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` (không có, link đã đổi, hoặc chuyến về riêng tư).
+
+#### `GET /api/app/v1/community/profiles/{accountId}/shared-trips`
+
+- **Response `200`:** danh sách `SharedTripSummary` (§3.5) `public` của người đó, mới cập nhật trước, + `pagination`. Người gọi là chính họ ⇒ có cả `link`.
+- **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` · `403 COMMUNITY_PROFILE_PRIVATE`.
+
+### 2.7 `GET /api/app/v1/community/feed` — bảng tin Khám phá
+
+- **Query:** `tab` ∈ `for_you` · `following` (bắt buộc); `destinationId` (tuỳ chọn); `limit`, `offset`.
+  - `for_you`: chuyến `public` của mọi người, mới đăng hoặc mới cập nhật trước. ⏳ quyết-định-tạm: chưa cá nhân hoá (CQ-CM-02).
+  - `following`: chuyến `public` của người mình theo dõi, mới trước (AC-KP-61.2).
+- **Lọc bỏ:** bài đã ẩn, người đã ẩn, chặn hai chiều; tab `following` bỏ chuyến của chính mình.
+- **Response `200`:** danh sách `FeedItem` (§3.8) + `pagination`. v0.1 chỉ có `kind = shared_trip`.
+
+### 2.8 Thích, bình luận
+
+`{postId}` là `sharedTripId` (v0.2 nhận thêm id bài check-in, cùng endpoint). Mọi endpoint §2.8 dùng "Quyền trên chuyến được chia sẻ" (§2); không có quyền ⇒ `404 COMMUNITY_POST_NOT_FOUND`.
+
+#### `PUT` · `DELETE /api/app/v1/community/posts/{postId}/like`
+
+- Lặp lại không tăng số. **Response `200`:** PUT `{ "isLiked": true, "likeCount": 31 }` · DELETE `{ "isLiked": false, "likeCount": 30 }`.
+- **Lỗi:** `404 COMMUNITY_POST_NOT_FOUND`.
+
+#### `GET` · `POST /api/app/v1/community/posts/{postId}/comments`
+
+- **GET `200`:** danh sách `Comment` (§3.6) gốc, cũ trước; mỗi bình luận có `replies` (cũ trước, tối đa 50). `pagination` tính trên bình luận gốc.
+- **POST request:** `{ "content": "…", "replyToCommentId": null }` — 1–300 ký tự sau khi cắt khoảng trắng. Trả lời một câu trả lời ⇒ Backend gắn vào bình luận gốc của nó, chỉ thụt một tầng (AC-KP-63.1). **Header** `Idempotency-Key` bắt buộc.
+- **POST `201`:** `Comment`.
+- **Lỗi:** `404 COMMUNITY_POST_NOT_FOUND` · `422 COMMUNITY_COMMENT_PARENT_INVALID` · `422 COMMON_VALIDATION_FAILED` · `COMMON_IDEMPOTENCY_*`.
+
+#### `DELETE /api/app/v1/community/posts/{postId}/comments/{commentId}`
+
+- Người viết hoặc chủ bài. Xoá bình luận gốc ⇒ câu trả lời của nó cũng không hiện (AC-KP-63.2).
+- **Response `200`:** `{ "deletedAt": "…" }`. **Lỗi:** `404 COMMUNITY_COMMENT_NOT_FOUND`.
+
+#### `PUT` · `DELETE /api/app/v1/community/posts/{postId}/comments/{commentId}/like`
+
+- **Response `200`:** PUT `{ "isLiked": true, "likeCount": 3 }` · DELETE `{ "isLiked": false, "likeCount": 2 }`. **Lỗi:** `404 COMMUNITY_COMMENT_NOT_FOUND`.
+
+### 2.9 `POST /api/app/v1/community/shared-trips/{sharedTripId}/copies` — chép nguyên lịch
+
+- **Header:** `Idempotency-Key` bắt buộc. **Quyền:** "Quyền trên chuyến được chia sẻ" (§2).
+- **Request:** `{ "startDate": "2027-01-10", "budgetVnd": 8000000, "travelerCount": 2 }` — App hỏi trước khi gọi, theo RD-31 (chuyến luôn có ngày và ngân sách, `trip-api.md` §2). `startDate`, `budgetVnd` bắt buộc; `travelerCount` không bắt buộc. Người đăng bật `showDates` ⇒ App điền sẵn ngày gốc nếu chưa qua.
+- **Hành vi:** tạo chuyến mới của người gọi, cùng điểm đến, số ngày, lịch trình (ngày theo thứ tự, hoạt động, giờ). Backend xếp ngày thứ i của lịch gốc vào `startDate + i − 1`; `endDate` tính theo số ngày. Kiểm hợp lệ như tạo chuyến (`trip-api.md` §2): `startDate` trước hôm nay ⇒ `TRIP_START_DATE_IN_PAST`; ngân sách sai ⇒ fieldError của `budgetVnd`. Chuyến mới `private`. Đã chép chuyến này rồi ⇒ trả chuyến đã chép, không tạo bản trùng, bỏ qua request (R-08.5).
+- **Response `201`** (tạo mới): `{ "tripId": "…", "isNew": true }` · **`200`** (đã chép trước): `{ "tripId": "…", "isNew": false }`.
+- **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `422 COMMUNITY_COPY_OWN_TRIP` · `422 TRIP_VALIDATION_FAILED` + `details.fieldErrors` · `COMMON_IDEMPOTENCY_*`.
+
+### 2.10 Đã lưu (FR-KP-59)
+
+#### `PUT` · `DELETE /api/app/v1/community/me/saved/places/{placeId}`
+
+- **PUT request:** `{ "note": "Đi buổi sáng" }` — `note` ≤ 200 ký tự, không bắt buộc. PUT lại ⇒ thay ghi chú.
+- **Response `200`:** `SavedItem` (§3.9). **Lỗi:** `404 COMMUNITY_PLACE_NOT_FOUND`.
+
+#### `PUT` · `DELETE /api/app/v1/community/me/saved/shared-trips/{sharedTripId}`
+
+- **Quyền:** "Quyền trên chuyến được chia sẻ" (§2). **Response `200`:** PUT `SavedItem` · DELETE `{ "isSaved": false }`. **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `422 COMMUNITY_SAVE_OWN_TRIP`.
+
+#### `GET /api/app/v1/community/me/saved`
+
+- **Query:** `kind` ∈ `place` · `shared_trip` (bắt buộc).
+- **Response `200`:** danh sách `SavedItem`, lưu gần nhất trước, + `pagination`. Nội dung đã về riêng tư, bị gỡ, hoặc người đăng chặn mình ⇒ không hiện (AC-KP-59.3).
+
+### 2.11 Chấm sao địa điểm (FR-KP-60)
+
+#### `GET /api/app/v1/community/places/{placeId}/reviews`
+
+- **Response `200`:** danh sách `Review` (§3.10), mới trước, + `pagination`.
+
+#### `GET /api/app/v1/community/places/{placeId}/review-summary`
+
+- **Response `200`:** `ReviewSummary` (§3.11).
+
+#### `PUT` · `DELETE /api/app/v1/community/places/{placeId}/reviews/me`
+
+- **PUT request:** `{ "stars": 4, "content": "…" }` — `stars` số nguyên 1–5; `content` ≤ 1000 ký tự, không bắt buộc.
+- **Hành vi:** chưa có ⇒ tạo (`201`); có rồi ⇒ thay (`200`). Mỗi người một đánh giá mỗi nơi.
+- **DELETE `200`:** `{ "deletedAt": "…" }`; điểm chung tính lại (AC-KP-60.2). Chưa có ⇒ `404 COMMUNITY_REVIEW_NOT_FOUND`.
+
+#### `GET /api/app/v1/community/places/{placeId}/shared-trips`
+
+- **Mục đích:** "Có trong lịch trình của ai" (RD-06l, AC-KP-60.3).
+- **Response `200`:** danh sách `SharedTripSummary` của chuyến `public` có hoạt động ở nơi này, + `pagination`; chuyến của mình chỉ khi đã `public`.
+
+Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong dữ liệu điểm đến hoặc đã ngừng dùng.
+
+## 3. Mô hình dữ liệu
+
+### 3.1 `Profile`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `accountId` | UUIDv7 | — | |
+| `displayName` | string | ✔ | `null` = chưa đặt; App hiện "Người dùng" |
+| `username` | string | ✔ | Không có `@`; `null` = chưa đặt |
+| `bio` | string | ✔ | `null` khi hồ sơ `private` và người gọi không phải chủ |
+| `profileVisibility` | enum | — | `private` · `public` |
+| `followerCount`, `followingCount` | integer | ✔ | `null` khi đã chặn, hoặc hồ sơ `private` và người gọi không phải chủ |
+| `likeCount` | integer | ✔ | Tổng lượt thích trên chuyến `public` (RD-08); `null` như trên |
+| `isMe` | boolean | — | |
+| `isFollowing` | boolean | — | Mình theo dõi người này |
+| `isFollowedBy` | boolean | — | "Đang theo dõi bạn" |
+| `isBlocked` | boolean | — | Mình đã chặn người này |
+| `isAuthorHidden` | boolean | — | Mình đã ẩn mọi bài của người này |
+
+### 3.2 `ProfileSummary`
+
+`{ accountId, displayName, username, isFollowing }`.
+
+### 3.3 `TripShare`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `tripId` | UUIDv7 | — | |
+| `sharedTripId` | UUIDv7 | ✔ | `null` khi chưa từng chia sẻ |
+| `level` | enum | — | `private` · `link` · `public` |
+| `linkToken` | string | ✔ | Chỉ khi `level` khác `private`. Chuỗi ngẫu nhiên ≥ 128 bit, base64url |
+| `linkUrl` | string | ✔ | Link đầy đủ để chép, gửi (§3.12) |
+| `showDates`, `showCost` | boolean | — | |
+| `caption` | string | ✔ | |
+| `publishedAt` | ISO UTC | ✔ | Lần đầu lên `public` |
+| `updatedAt` | ISO UTC | — | |
+
+### 3.4 `SharedTrip`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `id` | UUIDv7 | — | `sharedTripId` |
+| `author` | `ProfileSummary` | — | |
+| `isMine` | boolean | — | |
+| `level` | enum | — | `link` · `public` (chủ chuyến thấy cả `private`) |
+| `caption` | string | ✔ | |
+| `destinations` | `{ id, name }[]` | — | Thứ tự chuyến đi |
+| `dayCount`, `activityCount` | integer | — | |
+| `travelerCount` | integer | ✔ | |
+| `startDate`, `endDate` | `YYYY-MM-DD` | ✔ | `null` khi `showDates = false` |
+| `costEstimate` | `{ totalVnd, isIncomplete }` | ✔ | `null` khi `showCost = false`; chỉ tổng |
+| `itinerary` | `{ timezone, days: SharedDay[] }` | ✔ | Lịch **hiện tại**; `null` khi chuyến không còn lịch trình. `SharedDay` = `{ dayIndex, date, destinationId, isIntercityTravelDay, activities: SharedActivity[] }`; `SharedActivity` = `{ date, startTime, endTime, place }`. `showDates = false` ⇒ mọi `date` là `null`. `showCost = false` ⇒ `place.price` là `null` |
+| `stopCountsByType` | `{ type, count }[]` | — | "{n} Ăn uống", "{n} Điểm đến" (RD-10), nhiều trước |
+| `likeCount`, `commentCount`, `saveCount` | integer | — | |
+| `isLiked`, `isSaved` | boolean | — | |
+| `copiedTripId` | UUIDv7 | ✔ | Mình đã chép ⇒ id chuyến đã chép ("Mở chuyến đã chép") |
+| `publishedAt` | ISO UTC | ✔ | |
+| `updatedAt` | ISO UTC | — | Lần đổi lịch trình hoặc chia sẻ gần nhất |
+
+### 3.5 `SharedTripSummary`
+
+`SharedTrip` bỏ `itinerary`.
+
+### 3.6 `Comment`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `id` | UUIDv7 | — | |
+| `postId` | UUIDv7 | — | |
+| `parentCommentId` | UUIDv7 | ✔ | `null` = bình luận gốc |
+| `author` | `ProfileSummary` | — | |
+| `content` | string | — | |
+| `likeCount` | integer | — | |
+| `isLiked`, `canDelete` | boolean | — | `canDelete`: của mình hoặc trên bài của mình |
+| `replies` | `Comment[]` | ✔ | Chỉ ở bình luận gốc |
+| `createdAt` | ISO UTC | — | |
+
+### 3.7 Enum
+
+| Enum | Giá trị |
+|---|---|
+| `ShareLevel` | `private` · `link` · `public` |
+| `ProfileVisibility` | `private` · `public` |
+| `ReportTargetType` | `account` · `post` · `comment` |
+| `ReportReason` | `impersonation` (Giả làm người khác) · `offensive` (Nội dung xúc phạm hoặc phản cảm) · `spam` (Quảng cáo, làm phiền) · `wrong_place_info` (Thông tin sai về địa điểm) — chữ theo M03, RD-08l |
+| `FeedTab` | `for_you` · `following` |
+| `FeedItemKind` | `shared_trip` (v0.2 thêm `check_in`) |
+| `SavedKind` | `place` · `shared_trip` (v0.2 thêm `check_in`) |
+
+### 3.8 `FeedItem`
+
+`{ kind, sharedTrip: SharedTripSummary }`.
+
+### 3.9 `SavedItem`
+
+`{ kind, savedAt, note, place: Place | null, sharedTrip: SharedTripSummary | null }` — `note` chỉ với `place`.
+
+### 3.10 `Review`
+
+`{ id, placeId, author: ProfileSummary, stars, content, isMine, createdAt, updatedAt }`.
+
+### 3.11 `ReviewSummary`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `placeId` | UUIDv7 | — | |
+| `count` | integer | — | Số lượt chấm của người dùng app |
+| `averageStars` | number | ✔ | Làm tròn 1 chữ số; `null` khi `count = 0` ⇒ App ghi "Đánh giá: chưa xác định" (AC-KP-60.1) |
+| `myReview` | `Review` | ✔ | |
+
+Điểm cộng đồng **tách riêng** khỏi `Place.rating`, `ratingCount` (điểm theo nguồn dữ liệu, ADR-E04); không gộp, không đổi `Place` (Bình chốt 17/12/2026).
+
+### 3.12 Link chia sẻ
+
+`linkUrl` = `{WEB_BASE_URL}/s/{linkToken}`. Trang web ở đường dẫn này chỉ có nút "Mở app" và "Tải ứng dụng", không hiện nội dung chuyến (R-08.4, AC-CD-48.6); nút tải dẫn tới bản APK trên Firebase App Distribution, không phải Google Play (CR-001). Contract trang web viết riêng; là điều kiện bật mức `link` (§1.3). App lấy `linkToken` từ link rồi gọi §2.6 `by-link`.
+
+### 3.13 Xoá chuyến, xoá tài khoản
+
+- Xoá chuyến ⇒ xoá chia sẻ, link, bình luận, lượt thích, lượt lưu của chuyến đó. Chuyến người khác đã chép không bị ảnh hưởng.
+- Xoá tài khoản (`DELETE /api/app/v1/account/me`) ⇒ xoá ngay hồ sơ cộng đồng, chia sẻ, bình luận (cả trên bài người khác), lượt thích, lượt lưu, theo dõi hai chiều, chặn, ẩn, đánh giá, báo cáo do người đó gửi. Số đếm của người khác giảm theo (Bình chốt 17/12/2026; khớp journal RD mục 9 và Luật 91/2025).
+
+## 4. Mã lỗi
+
+Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND` (`trip-api.md`).
+
+| Code | HTTP | messageVi | messageEn |
+|---|---|---|---|
+| `COMMUNITY_PROFILE_NOT_FOUND` | 404 | Không tìm thấy người dùng. | User not found. |
+| `COMMUNITY_PROFILE_PRIVATE` | 403 | Tài khoản này đang riêng tư. | This account is private. |
+| `COMMUNITY_USERNAME_TAKEN` | 409 | Tên này đã có người dùng. | This username is taken. |
+| `COMMUNITY_FOLLOW_SELF` | 422 | Bạn không thể tự theo dõi mình. | You cannot follow yourself. |
+| `COMMUNITY_BLOCK_SELF` | 422 | Bạn không thể tự chặn mình. | You cannot block yourself. |
+| `COMMUNITY_BLOCKED` | 409 | Bạn đã chặn người này. Bỏ chặn để tiếp tục. | You have blocked this user. Unblock to continue. |
+| `COMMUNITY_TRIP_NOT_SHAREABLE` | 409 | Chọn xong lịch trình rồi mới chia sẻ được. | Choose an itinerary before sharing this trip. |
+| `COMMUNITY_SHARE_PRIVATE` | 409 | Chuyến đang ở chế độ riêng tư. | This trip is private. |
+| `COMMUNITY_SHARED_TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi được chia sẻ. | Shared trip not found. |
+| `COMMUNITY_POST_NOT_FOUND` | 404 | Không tìm thấy bài đăng. | Post not found. |
+| `COMMUNITY_COMMENT_NOT_FOUND` | 404 | Không tìm thấy bình luận. | Comment not found. |
+| `COMMUNITY_COMMENT_PARENT_INVALID` | 422 | Không trả lời được bình luận này. | Cannot reply to this comment. |
+| `COMMUNITY_COPY_OWN_TRIP` | 422 | Đây là chuyến của bạn. | This is your own trip. |
+| `COMMUNITY_SAVE_OWN_TRIP` | 422 | Đây là chuyến của bạn. | This is your own trip. |
+| `COMMUNITY_REPORT_TARGET_NOT_FOUND` | 404 | Không tìm thấy nội dung cần báo cáo. | Reported content not found. |
+| `COMMUNITY_REPORT_SELF` | 422 | Bạn không thể báo cáo chính mình. | You cannot report yourself. |
+| `COMMUNITY_PLACE_NOT_FOUND` | 404 | Không tìm thấy địa điểm. | Place not found. |
+| `COMMUNITY_REVIEW_NOT_FOUND` | 404 | Bạn chưa đánh giá địa điểm này. | You have not reviewed this place. |
+
+## 5. Mock
+
+Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hành vi. Môi trường dev có dữ liệu mẫu cố định:
+
+| Id | Đặc điểm |
+|---|---|
+| Chuyến chia sẻ `01900000-0000-7000-8000-0000000c0001` | `public` của `mock:user`, `showDates = true`, `showCost = true`, 2 bình luận gốc, 1 câu trả lời |
+| `…0000000c0002` | `link` của `mock:user-2`, `linkToken = mock-link-0002` |
+| `…0000000c0003` | `public` nhưng chuyến đã bỏ lịch trình ⇒ `itinerary = null` |
+| Tài khoản `mock:user-2` | Hồ sơ `username = mock_user_2`, `public`, theo dõi `mock:user` |
+| Tài khoản `mock:user` | Hồ sơ `private` (mặc định) |
+| Địa điểm `…0000000e0101` | 3 đánh giá cộng đồng; `…e0102` chưa có (`averageStars = null`) |
+
+## 6. Changelog
+
+| Version | Ngày | Thay đổi | CASC-E |
+|---|---|---|---|
+| v0.1 | 17/12/2026 | Tạo mới theo RD PRD v0.7 nhóm E và FR-CD-48, phần không cần ảnh: trang cá nhân có tên người dùng, theo dõi một chiều, chặn, ẩn, báo cáo, chia sẻ chuyến 3 mức (bài khớp lịch trình hiện tại), bảng tin 2 tab, thích, bình luận một tầng, chép chuyến (hỏi ngày và ngân sách mới), đã lưu, chấm sao địa điểm; hồ sơ mặc định riêng tư; một kiểm tra quyền chung cho chuyến chia sẻ; điều kiện bật `public`, `link` (§1.3). Bình chốt 17/12/2026 | CASC-E-023 |
+
+## 7. Câu hỏi mở
+
+| Mã | Câu hỏi | Tạm áp |
+|---|---|---|
+| CQ-CM-01 | ADR lưu trữ, xử lý ảnh (FR-NN-87) | Chưa có ảnh; check-in, ảnh đại diện ở v0.2 |
+| CQ-CM-02 | Thứ tự tab "Dành cho bạn" | Mới đăng hoặc mới cập nhật trước |
+| CQ-CM-03 | "Bạn bè" ở mức xem check-in (RD-50) | Người đang theo dõi người đăng (một chiều, Bình chốt 17/12/2026); áp ở v0.2 |
+| CQ-CM-04 | `WEB_BASE_URL` và trang chờ `/s/{token}` | Contract trang web riêng; điều kiện bật mức `link` (§1.3) |
+| CQ-CM-05 | Ngưỡng `COMMON_RATE_LIMITED` cho bình luận, báo cáo | Theo OQ-16 |
+| Q-08 | Tiêu chí vi phạm, thời hạn xử lý (BRD) | Lý do báo cáo theo M03; xử lý theo journal RD mục 16, 17, ở contract quản trị; điều kiện bật mức `public` (§1.3) |
