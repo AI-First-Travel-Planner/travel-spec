@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 17/12/2026 | Gợi ý ăn uống (TASK-043): theo từng phương án; 2 quán ăn rồi 1 quán cà phê (nhận theo tên); quán không phải chuỗi trước; quán gần địa điểm trong ngày, mở giờ ăn trước; giữ ưu tiên quán chưa gợi ý. Thêm tiêu chí trong BRULE-ATP-28, không đổi contract | Bình chốt · chờ Sang xác nhận | Thread backend 17/12 | — |
 | 16/12/2026 | Đăng ký thêm lối số điện thoại + mật khẩu: OTP SMS của Firebase chỉ lúc đăng ký và quên mật khẩu, đăng nhập SĐT + mật khẩu qua backend không tốn SMS; tài khoản SĐT có email liên hệ tuỳ chọn, xác minh bằng thư Firebase. Chạm afp-backend, afp-app | Bình chốt · Sang duyệt ở PR | Thread backend 16/12 | ADR-E06 sửa 16/12/2026 |
 | 12/12/2026 | Sửa design spec theo backend đang chạy (`travel-backend` `main` 25b341f), thay mục "tối đa 7 ngày" cùng ngày: chuyến tối đa 14 ngày, 1 đến 5 điểm đến, email và Google thay OTP. Chỗ lệch BRD v1.3 ở `afp-design/app/MASTER.md` §12 | Sang | Phiên 12/12/2026 | CR chờ cấp số |
 | 12/12/2026 | Duyệt design system Travel Connect v1.0. Một chuyến tối đa 7 ngày (tính cả ngày đi, ngày về). Viết design spec một lượt cho M1 đến M3 (52 màn app), rồi dựng mockup từng màn; chưa làm phần backend | Sang | Phiên 12/12/2026 | CR chờ cấp số |
