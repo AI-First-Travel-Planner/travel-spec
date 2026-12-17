@@ -41,48 +41,48 @@
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-29 | Lịch trình | Ghim/bỏ ghim, không tính là sửa tay; `version` + 1 (TASK-027) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
 | GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; staging đã nạp bảng 09/12/2026 |
-| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
-| PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 |
-| GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
-| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 |
-| GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 |
-| PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 |
-| DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 |
-| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
-| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
-| PUT | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 | Bỏ theo dõi hai chiều · CR-007 |
-| DELETE | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-47 | CR-007 |
-| GET | `/api/app/v1/community/me/blocks` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-47 | CR-007 |
-| PUT | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 |
-| DELETE | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 |
-| PUT | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 |
-| DELETE | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 |
-| POST | `/api/app/v1/community/reports` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-09 · RD-10 | `Idempotency-Key`; vào hàng chờ quản trị · CR-007 |
-| GET | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | CR-007 |
-| PUT | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | Riêng tư · Chỉ link · Công khai; bài khớp lịch hiện tại · CR-007 |
-| POST | `/api/app/v1/community/trips/{tripId}/share/link-rotation` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | `Idempotency-Key` · CR-007 |
-| GET | `/api/app/v1/community/me/shares` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 · RD-63 | CR-007 |
-| GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 |
-| GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 |
-| GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 |
-| GET | `/api/app/v1/community/feed` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 |
-| PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 |
-| DELETE | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 |
-| GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
-| POST | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | `Idempotency-Key`; một tầng trả lời · CR-007 |
-| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
-| PUT | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
-| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
-| POST | `/api/app/v1/community/shared-trips/{sharedTripId}/copies` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | `Idempotency-Key`; không tạo bản trùng · CR-007 |
-| PUT | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
-| DELETE | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 · RD-36 | CR-007 |
-| PUT | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 |
-| DELETE | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 · RD-36 | CR-007 |
-| GET | `/api/app/v1/community/me/saved` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
-| GET | `/api/app/v1/community/places/{placeId}/reviews` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
-| GET | `/api/app/v1/community/places/{placeId}/review-summary` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | Tách khỏi `Place.rating` · CR-007 |
-| PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 |
-| DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
-| GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
+| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
+| PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 |
+| GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 |
+| GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 |
+| PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 |
+| DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
+| PUT | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 | Bỏ theo dõi hai chiều · CR-007 |
+| DELETE | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-47 | CR-007 |
+| GET | `/api/app/v1/community/me/blocks` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-47 | CR-007 |
+| PUT | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 |
+| DELETE | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 |
+| PUT | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 |
+| DELETE | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 |
+| POST | `/api/app/v1/community/reports` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-09 · RD-10 | `Idempotency-Key`; vào hàng chờ quản trị · CR-007 |
+| GET | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | CR-007 |
+| PUT | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | Riêng tư · Chỉ link · Công khai; bài khớp lịch hiện tại · CR-007 |
+| POST | `/api/app/v1/community/trips/{tripId}/share/link-rotation` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | `Idempotency-Key` · CR-007 |
+| GET | `/api/app/v1/community/me/shares` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 · RD-63 | CR-007 |
+| GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 |
+| GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 |
+| GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 |
+| PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 |
+| GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
+| POST | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | `Idempotency-Key`; một tầng trả lời · CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
+| PUT | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
+| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
+| POST | `/api/app/v1/community/shared-trips/{sharedTripId}/copies` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | `Idempotency-Key`; không tạo bản trùng · CR-007 |
+| PUT | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
+| DELETE | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 · RD-36 | CR-007 |
+| PUT | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 |
+| DELETE | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 · RD-36 | CR-007 |
+| GET | `/api/app/v1/community/me/saved` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/places/{placeId}/reviews` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
+| GET | `/api/app/v1/community/places/{placeId}/review-summary` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | Tách khỏi `Place.rating` · CR-007 |
+| PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 |
+| DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
+| GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.1 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->

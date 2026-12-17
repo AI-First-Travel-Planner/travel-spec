@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.1.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -39,6 +39,7 @@ Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung c�
 | Gửi bài cho bạn bè, nhóm (AC-KP-63.4), trò chuyện (FR-KP-72, 73) | Cần chat, đồng bộ tức thì (FR-NN-89) | Contract riêng |
 | Thêm nơi trong bài vào chuyến (AC-KP-63.3) | Bài có nơi là check-in | v0.2 |
 | Liên kết mạng xã hội, bản đồ thành phố đã tới | Cần CR (FR-KP-68) · cần check-in | Theo CR / v0.2 |
+| Dòng "Nghỉ đêm: {chỗ ở}" và "Đã chi {tiền}" của RD-10 | Lịch trình chưa lưu chỗ ở đã chọn (chỉ có gợi ý lưu trú); chưa có tính năng ghi chi tiêu. AC-CD-48.3: chưa có số đã chi ⇒ dùng ước tính, nên v0.1 chỉ trả `costEstimate` | Khi có chỗ ở đã chọn và ghi chi tiêu: thêm field additive vào `SharedTrip` |
 | Tìm tổng hợp, bản đồ khám phá, sự kiện, tự dịch, đóng góp địa điểm (FR-KP-65 → 67, 74, 75, 78) | Cần CR hoặc nhóm khác | Contract riêng |
 
 ### 1.3 Điều kiện bật cho người dùng
@@ -212,9 +213,9 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 
 - **Header:** `Idempotency-Key` bắt buộc. **Quyền:** "Quyền trên chuyến được chia sẻ" (§2).
 - **Request:** `{ "startDate": "2027-01-10", "budgetVnd": 8000000, "travelerCount": 2 }` — App hỏi trước khi gọi, theo RD-31 (chuyến luôn có ngày và ngân sách, `trip-api.md` §2). `startDate`, `budgetVnd` bắt buộc; `travelerCount` không bắt buộc. Người đăng bật `showDates` ⇒ App điền sẵn ngày gốc nếu chưa qua.
-- **Hành vi:** tạo chuyến mới của người gọi, cùng điểm đến, số ngày, lịch trình (ngày theo thứ tự, hoạt động, giờ). Backend xếp ngày thứ i của lịch gốc vào `startDate + i − 1`; `endDate` tính theo số ngày. Kiểm hợp lệ như tạo chuyến (`trip-api.md` §2): `startDate` trước hôm nay ⇒ `TRIP_START_DATE_IN_PAST`; ngân sách sai ⇒ fieldError của `budgetVnd`. Chuyến mới `private`. Đã chép chuyến này rồi ⇒ trả chuyến đã chép, không tạo bản trùng, bỏ qua request (R-08.5).
+- **Hành vi:** tạo chuyến mới của người gọi, cùng điểm đến, số ngày, lịch trình (ngày theo thứ tự, hoạt động, giờ). Chỉ chép phần người xem thấy trong `SharedTrip.itinerary`: ngày, hoạt động đã xếp giờ, nơi; không chép gợi ý chưa xếp giờ, gợi ý lưu trú, gợi ý ăn uống. Lịch trình mới đọc qua `itinerary-api.md` như lịch tự tạo, `sourceOptionKind = valid`. Backend xếp ngày thứ i của lịch gốc vào `startDate + i − 1`; `endDate` tính theo số ngày. Kiểm hợp lệ như tạo chuyến (`trip-api.md` §2): `startDate` trước hôm nay ⇒ `TRIP_START_DATE_IN_PAST`; ngân sách sai ⇒ fieldError của `budgetVnd`. Chuyến mới `private`. Đã chép chuyến này rồi ⇒ trả chuyến đã chép, không tạo bản trùng, bỏ qua request (R-08.5).
 - **Response `201`** (tạo mới): `{ "tripId": "…", "isNew": true }` · **`200`** (đã chép trước): `{ "tripId": "…", "isNew": false }`.
-- **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `422 COMMUNITY_COPY_OWN_TRIP` · `422 TRIP_VALIDATION_FAILED` + `details.fieldErrors` · `COMMON_IDEMPOTENCY_*`.
+- **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `409 COMMUNITY_COPY_NO_ITINERARY` (người gọi xem được chuyến nhưng chuyến không còn lịch trình; chỉ với lần chép mới, đã chép trước đó vẫn trả `200`) · `422 COMMUNITY_COPY_OWN_TRIP` · `422 TRIP_VALIDATION_FAILED` + `details.fieldErrors` · `COMMON_IDEMPOTENCY_*`.
 
 ### 2.10 Đã lưu (FR-KP-59)
 
@@ -225,7 +226,7 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 
 #### `PUT` · `DELETE /api/app/v1/community/me/saved/shared-trips/{sharedTripId}`
 
-- **Quyền:** "Quyền trên chuyến được chia sẻ" (§2). **Response `200`:** PUT `SavedItem` · DELETE `{ "isSaved": false }`. **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `422 COMMUNITY_SAVE_OWN_TRIP`.
+- **Quyền:** "Quyền trên chuyến được chia sẻ" (§2), áp cho cả PUT và DELETE: mất quyền ⇒ `404`; mục đó đã không hiện ở `GET /me/saved`. **Response `200`:** PUT `SavedItem` · DELETE `{ "isSaved": false }`. **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `422 COMMUNITY_SAVE_OWN_TRIP`.
 
 #### `GET /api/app/v1/community/me/saved`
 
@@ -394,6 +395,7 @@ Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND` (`trip-api.md`).
 | `COMMUNITY_POST_NOT_FOUND` | 404 | Không tìm thấy bài đăng. | Post not found. |
 | `COMMUNITY_COMMENT_NOT_FOUND` | 404 | Không tìm thấy bình luận. | Comment not found. |
 | `COMMUNITY_COMMENT_PARENT_INVALID` | 422 | Không trả lời được bình luận này. | Cannot reply to this comment. |
+| `COMMUNITY_COPY_NO_ITINERARY` | 409 | Chuyến này chưa có lịch trình để chép. | This trip has no itinerary to copy. |
 | `COMMUNITY_COPY_OWN_TRIP` | 422 | Đây là chuyến của bạn. | This is your own trip. |
 | `COMMUNITY_SAVE_OWN_TRIP` | 422 | Đây là chuyến của bạn. | This is your own trip. |
 | `COMMUNITY_REPORT_TARGET_NOT_FOUND` | 404 | Không tìm thấy nội dung cần báo cáo. | Reported content not found. |
@@ -418,6 +420,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.1.1 | 17/12/2026 | §2.9 chép chỉ phần người xem thấy, lịch mới `sourceOptionKind = valid`; thêm `409 COMMUNITY_COPY_NO_ITINERARY`; §2.10 nói rõ DELETE cũng kiểm quyền; §1.2 ghi v0.1 chưa có "Nghỉ đêm", "Đã chi" của RD-10. Theo review TASK 17/12/2026, Bình chốt | CASC-E-024 |
 | v0.1 | 17/12/2026 | Tạo mới theo RD PRD v0.7 nhóm E và FR-CD-48, phần không cần ảnh: trang cá nhân có tên người dùng, theo dõi một chiều, chặn, ẩn, báo cáo, chia sẻ chuyến 3 mức (bài khớp lịch trình hiện tại), bảng tin 2 tab, thích, bình luận một tầng, chép chuyến (hỏi ngày và ngân sách mới), đã lưu, chấm sao địa điểm; hồ sơ mặc định riêng tư; một kiểm tra quyền chung cho chuyến chia sẻ; điều kiện bật `public`, `link` (§1.3). Bình chốt 17/12/2026 | CASC-E-023 |
 
 ## 7. Câu hỏi mở
