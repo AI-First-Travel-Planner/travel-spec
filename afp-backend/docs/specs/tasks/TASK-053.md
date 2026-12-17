@@ -2,7 +2,7 @@
 **Complexity**: XS · **Nhóm việc**: Hoàn thiện · **Estimate**: ~2h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (8/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-052 (blocks) — `community_shared_trip`
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `SharedTripRepository.java` (TASK-052, TASK-054) · `TripShareService.java` (TASK-052) · `TripShareController.java` (TASK-052); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-053`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `SharedTripRepository.java` (TASK-052, TASK-054) · `TripShareService.java` (TASK-052) · `TripShareController.java` (TASK-052); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-053`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 

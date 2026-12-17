@@ -2,7 +2,7 @@
 **Complexity**: XS · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (13/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-057 (blocks) — `community_comment`, `PostCommentService`
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `PostCommentRepository.java` (TASK-057) · `PostCommentService.java` (TASK-057) · `PostCommentController.java` (TASK-057); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-058`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `PostCommentRepository.java` (TASK-057) · `PostCommentService.java` (TASK-057) · `PostCommentController.java` (TASK-057); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-058`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 
@@ -78,7 +78,8 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 |---|---|---|---|
 | TC-01 | Integration `CommentLikeIT` | Thích hai lần, bỏ thích | `likeCount` 1, 1, 0 |
 | TC-02 | Integration `CommentLikeIT` | Bình luận của bài khác; bài không xem được | `404 COMMUNITY_COMMENT_NOT_FOUND`; `404 COMMUNITY_POST_NOT_FOUND` |
-| TC-03 | Integration `CommentLikeIT` | `GET /comments` sau khi B, C thích bình luận X | X có `likeCount = 2`; `isLiked` đúng theo người gọi |
+| TC-03 | Integration `CommentLikeIT` | Xoá tài khoản C đã thích bình luận X | `likeCount` của X giảm 1 |
+| TC-04 | Integration `CommentLikeIT` | `GET /comments` sau khi B, C thích bình luận X | X có `likeCount = 2`; `isLiked` đúng theo người gọi |
 **Map TEST_PLAN:** SP-05
 
 ## 11. Giả định & Câu hỏi mở

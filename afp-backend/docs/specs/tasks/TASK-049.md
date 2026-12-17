@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (4/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-048 (blocks) — `CommunityAccess` có lọc chặn
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (phiếu chain thêm mã lỗi) · `CommunityAccess.java` (TASK-046, TASK-047, TASK-048, TASK-055); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-049`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (TASK-046, TASK-047, TASK-048, TASK-051, TASK-052, TASK-054, TASK-055, TASK-057, TASK-060, TASK-061, TASK-062, TASK-064) · `CommunityAccess.java` (TASK-046, TASK-047, TASK-048, TASK-055); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045) · `ErrorCode.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-049`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 
@@ -89,10 +89,11 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 | # | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
 | TC-01 | Integration `CommunityHideIT` | `PUT /hidden-authors/{B}` hai lần, `DELETE` hai lần | `true`, `true`, `false`, `false`; một dòng rồi không dòng |
-| TC-02 | Integration `CommunityHideIT` | Ẩn người đã chặn mình; id không có | `404 COMMUNITY_PROFILE_NOT_FOUND` |
-| TC-03 | Integration `CommunityReportIT` | Báo cáo `account` B lý do `spam`; lần hai key khác; lần ba cùng key lần đầu | `201`; `200` cùng `reportId`; response cũ |
-| TC-04 | Integration `CommunityReportIT` | Báo cáo chính mình; `targetType = post`; `reason = "x"` | `422 COMMUNITY_REPORT_SELF`; `404 COMMUNITY_REPORT_TARGET_NOT_FOUND`; `422 COMMON_VALIDATION_FAILED` |
-| TC-05 | Integration `CommunityReportIT` | Xoá tài khoản người báo | Không còn dòng báo cáo của người đó |
+| TC-02 | Integration `CommunityHideIT` | Xoá tài khoản A đã ẩn B; xoá tài khoản B bị A ẩn | Không còn dòng `community_hidden_author` nào có A hoặc B |
+| TC-03 | Integration `CommunityHideIT` | Ẩn người đã chặn mình; id không có | `404 COMMUNITY_PROFILE_NOT_FOUND` |
+| TC-04 | Integration `CommunityReportIT` | Báo cáo `account` B lý do `spam`; lần hai key khác; lần ba cùng key lần đầu | `201`; `200` cùng `reportId`; response cũ |
+| TC-05 | Integration `CommunityReportIT` | Báo cáo chính mình; `targetType = post`; `reason = "x"` | `422 COMMUNITY_REPORT_SELF`; `404 COMMUNITY_REPORT_TARGET_NOT_FOUND`; `422 COMMON_VALIDATION_FAILED` |
+| TC-06 | Integration `CommunityReportIT` | Xoá tài khoản người báo | Không còn dòng báo cáo của người đó |
 **Map TEST_PLAN:** SP-04
 
 ## 11. Giả định & Câu hỏi mở

@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (3/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-047 (blocks) — `community_follow`, `CommunityFollowService`, `PairLock`
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (phiếu chain thêm mã lỗi) · `CommunityAccess.java` (TASK-046, TASK-047, TASK-049, TASK-055) · `CommunityFollowService.java` (TASK-047, TASK-051); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-048`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (TASK-046, TASK-047, TASK-049, TASK-051, TASK-052, TASK-054, TASK-055, TASK-057, TASK-060, TASK-061, TASK-062, TASK-064) · `CommunityAccess.java` (TASK-046, TASK-047, TASK-049, TASK-055) · `CommunityFollowService.java` (TASK-047, TASK-051); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045) · `ErrorCode.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-048`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 
@@ -92,7 +92,8 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 | TC-03 | Integration `CommunityBlockIT` | A bỏ chặn B (hai lần) | `isBlocked = false` cả hai; không có dòng theo dõi |
 | TC-04 | Integration `CommunityBlockIT` | Chặn chính mình; id không có | `422 COMMUNITY_BLOCK_SELF`; `404` |
 | TC-05 | Integration `BlockFollowConcurrencyIT` | 50 vòng: luồng 1 B theo dõi A, luồng 2 A chặn B, bắt đầu cùng lúc (`CountDownLatch`) | Mọi vòng: không còn dòng `community_follow` giữa A, B; luồng theo dõi trả `200` (trước chặn) hoặc `404` (sau chặn) |
-| TC-06 | Integration `CommunityBlockIT` | `GET /me/blocks` có 3 người, `limit = 2` | Hai người chặn gần nhất; `pagination.total = 3` |
+| TC-06 | Integration `CommunityBlockIT` | Xoá tài khoản A đã chặn B | Không còn dòng `community_block` của A; B theo dõi lại được người khác bình thường |
+| TC-07 | Integration `CommunityBlockIT` | `GET /me/blocks` có 3 người, `limit = 2` | Hai người chặn gần nhất; `pagination.total = 3` |
 **Map TEST_PLAN:** SP-04
 
 ## 11. Giả định & Câu hỏi mở

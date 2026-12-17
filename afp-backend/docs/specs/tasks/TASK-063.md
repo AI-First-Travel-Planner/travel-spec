@@ -2,7 +2,7 @@
 **Complexity**: XS · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (18/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-061, TASK-062 (blocks) — bảng lưu nơi, lưu chuyến
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `SavedTripRepository.java` (TASK-062) · `SavedPlaceRepository.java` (TASK-061); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-063`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `SavedTripRepository.java` (TASK-062) · `SavedPlaceRepository.java` (TASK-061); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-063`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 

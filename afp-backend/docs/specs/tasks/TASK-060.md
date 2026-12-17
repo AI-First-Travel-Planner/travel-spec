@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (15/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-054 (blocks) — `SharedTripAccess`, `SharedTripMapper`, `SharedItineraryReader`, `TripDirectory` · `trip-api.md` §2 (tạo chuyến) · `community-api.md` v0.1.1 §2.9 (`COMMUNITY_COPY_NO_ITINERARY`, PR này)
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (phiếu chain thêm mã lỗi) · `SharedTripMapper.java` (TASK-054, TASK-057, TASK-059, TASK-062); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-060`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (TASK-046, TASK-047, TASK-048, TASK-049, TASK-051, TASK-052, TASK-054, TASK-055, TASK-057, TASK-061, TASK-062, TASK-064) · `SharedTripMapper.java` (TASK-054, TASK-057, TASK-059, TASK-062); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045) · `ErrorCode.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-060`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 
@@ -70,7 +70,7 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 | `COMMUNITY_SHARED_TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi được chia sẻ. | Shared trip not found. | Không xem được |
 | `COMMUNITY_COPY_NO_ITINERARY` | 409 | Chuyến này chưa có lịch trình để chép. | This trip has no itinerary to copy. | Nguồn không còn lịch, chép mới |
 | `COMMUNITY_COPY_OWN_TRIP` | 422 | Đây là chuyến của bạn. | This is your own trip. | Chuyến của mình |
-| `TRIP_VALIDATION_FAILED` | 422 | (chung) | (chung) | Ngày, ngân sách sai (`trip-api.md`), kể cả `TRIP_START_DATE_IN_PAST` |
+| `TRIP_VALIDATION_FAILED` | 422 | (chung) | (chung) | Ngày, ngân sách sai (`trip-api.md` §2.2); `details.fieldErrors` mang mã trường, ví dụ `startDate: TRIP_START_DATE_IN_PAST` |
 | `COMMON_IDEMPOTENCY_*` | (chung) | (chung) | (chung) | POST có `Idempotency-Key` |
 
 ## 8. NFR liên quan
@@ -83,7 +83,7 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 - [ ] WHEN người dùng chép lại chuyến đã chép THE SYSTEM SHALL trả `200` chuyến đã chép, không tạo chuyến mới.
 - [ ] WHEN chuyến nguồn không còn lịch trình và người dùng chưa chép THE SYSTEM SHALL trả `409 COMMUNITY_COPY_NO_ITINERARY`.
 - [ ] WHEN người dùng chép chuyến của mình THE SYSTEM SHALL trả `422 COMMUNITY_COPY_OWN_TRIP`.
-- [ ] WHEN `startDate` trước hôm nay THE SYSTEM SHALL trả lỗi như tạo chuyến và không tạo chuyến.
+- [ ] WHEN `startDate` trước hôm nay THE SYSTEM SHALL trả `422 TRIP_VALIDATION_FAILED` có `fieldErrors.startDate = TRIP_START_DATE_IN_PAST` và không tạo chuyến.
 
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
@@ -93,13 +93,15 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 | TC-03 | Integration `TripCopyIT` | Chép lại với key khác | `200 isNew = false`, cùng `tripId` |
 | TC-04 | Integration `TripCopyIT` | `…c0003` (bỏ lịch) chưa chép; chép rồi nguồn bỏ lịch, chép lại | `409 COMMUNITY_COPY_NO_ITINERARY`; `200 isNew = false` |
 | TC-05 | Integration `TripCopyIT` | Chép chuyến của mình; chuyến `link` chưa mở link | `422 COMMUNITY_COPY_OWN_TRIP`; `404` |
-| TC-06 | Integration `TripCopyIT` | `startDate` hôm qua; `budgetVnd` thiếu | `422 TRIP_START_DATE_IN_PAST`; `422 TRIP_VALIDATION_FAILED`; không có chuyến mới |
-| TC-07 | Integration `TripCopyIT` | `travelerCount` vắng | Lấy của chuyến gốc |
-| TC-08 | Integration `TripCopyIT` | `GET /shared-trips/{id}` sau khi chép | `copiedTripId` = chuyến đã chép |
-| TC-09 | Integration `TripCopyIT` | A xoá chuyến gốc; B xoá chuyến đã chép rồi chép lại (nguồn khác) | Chuyến B còn; `201 isNew = true` |
+| TC-06 | Integration `TripCopyIT` | `startDate` hôm qua; `budgetVnd` thiếu | Cả hai `422 TRIP_VALIDATION_FAILED`; `fieldErrors` lần lượt có `startDate: TRIP_START_DATE_IN_PAST` và lỗi `budgetVnd`; không có chuyến mới |
+| TC-07 | Integration `TripCopyIT` | Xoá tài khoản B đã chép chuyến | Chuyến đã chép và dòng `community_trip_copy` của B không còn; chuyến gốc của A giữ nguyên |
+| TC-08 | Integration `TripCopyIT` | `travelerCount` vắng | Lấy của chuyến gốc |
+| TC-09 | Integration `TripCopyIT` | `GET /shared-trips/{id}` sau khi chép | `copiedTripId` = chuyến đã chép |
+| TC-10 | Integration `TripCopyIT` | A xoá chuyến gốc; B xoá chuyến đã chép rồi chép lại (nguồn khác) | Chuyến B còn; `201 isNew = true` |
 **Map TEST_PLAN:** SP-05
 
 ## 11. Giả định & Câu hỏi mở
+- ⏳ `travelerCount` vắng ⇒ lấy của chuyến gốc: contract §2.9 không nói; tạm chọn vì chuyến gốc có sẵn số người hợp lệ (đường khác: bắt buộc gửi, vắng ⇒ `422`). Đổi thì bổ sung contract.
 - Sở thích, phương tiện, giờ đi, giờ về của chuyến mới để mặc định: suy luận, contract không nói.
 
 ## 12. Files to Create/Modify

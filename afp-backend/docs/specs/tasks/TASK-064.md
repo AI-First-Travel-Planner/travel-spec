@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (19/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-061 (blocks) — `PlaceService.activePlace` · TASK-046 (blocks) — `ProfileSummary`
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (phiếu chain thêm mã lỗi) · `CommunityMockSeeder.java` (TASK-046, TASK-047, TASK-052, TASK-057) · `PlaceReviewRepository.java` (TASK-065) · `PlaceReviewController.java` (TASK-065); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-035, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-064`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (TASK-046, TASK-047, TASK-048, TASK-049, TASK-051, TASK-052, TASK-054, TASK-055, TASK-057, TASK-060, TASK-061, TASK-062) · `CommunityMockSeeder.java` (TASK-046, TASK-047, TASK-052, TASK-057) · `PlaceReviewRepository.java` (TASK-065) · `PlaceReviewController.java` (TASK-065); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045) · `ErrorCode.java` (TASK-035, TASK-044, TASK-045). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-064`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 
@@ -92,7 +92,8 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 | TC-03 | Integration `PlaceReviewWriteIT` | `DELETE` rồi `DELETE` lần hai | `200`; `404 COMMUNITY_REVIEW_NOT_FOUND` |
 | TC-04 | Integration `PlaceReviewWriteIT` | Nơi không có | `404 COMMUNITY_PLACE_NOT_FOUND` |
 | TC-05 | Integration `PlaceReviewWriteIT` | `GET /places/{id}` (`place-api.md`) trước, sau khi chấm | `rating`, `ratingCount` giữ nguyên |
-| TC-06 | Integration `PlaceReviewWriteIT` | Hai luồng `PUT` cùng người cùng nơi đồng thời | Một dòng; một `201`, một `200` |
+| TC-06 | Integration `PlaceReviewWriteIT` | Xoá tài khoản đã đánh giá | Không còn dòng `community_review` của tài khoản |
+| TC-07 | Integration `PlaceReviewWriteIT` | Hai luồng `PUT` cùng người cùng nơi đồng thời | Một dòng; một `201`, một `200` |
 **Map TEST_PLAN:** SP-06
 
 ## 11. Giả định & Câu hỏi mở

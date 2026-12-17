@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-046-community (7/20) — danh sách đủ ở TASK-046 §2
 **Dependencies**: TASK-046 (blocks) — gói `community` · `trip-api.md` (đọc chuyến qua `TripService`)
-**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (phiếu chain thêm mã lỗi) · `CommunityMockSeeder.java` (TASK-046, TASK-047, TASK-057, TASK-064) · `SharedTripRepository.java` (TASK-053, TASK-054) · `TripShareService.java` (TASK-053) · `TripShareController.java` (TASK-053); làm tuần tự theo số chain. Ngoài chain chỉ đụng TASK-034, TASK-035, TASK-037, TASK-044, TASK-045 (đã merge). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-052`.
+**Parallel**: không song song trong chain — chung tệp `ApiPaths.java` (mọi phiếu chain) · `ErrorCode.java` (TASK-046, TASK-047, TASK-048, TASK-049, TASK-051, TASK-054, TASK-055, TASK-057, TASK-060, TASK-061, TASK-062, TASK-064) · `CommunityMockSeeder.java` (TASK-046, TASK-047, TASK-057, TASK-064) · `SharedTripRepository.java` (TASK-053, TASK-054) · `TripShareService.java` (TASK-053) · `TripShareController.java` (TASK-053); làm tuần tự theo số chain. Ngoài chain (phiếu đã merge): `ApiPaths.java` (TASK-035, TASK-044, TASK-045) · `ErrorCode.java` (TASK-035, TASK-044, TASK-045) · `application.yaml` (TASK-034, TASK-035, TASK-037, TASK-044). Bằng chứng: `bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-052`.
 
 > Viết 17/12/2026 theo CR-007 §5, `community-api.md` v0.1.1 và PRD hệ v2.0 §3.I. Chain tách lại sau `/task-review` 17/12/2026 (mỗi phiếu ≤ 3 endpoint, ≤ 24 tệp, ≤ 2 màn). Code nhánh `backend/feat/social-clean` (87484e5) chỉ để tham khảo, không merge thẳng.
 
@@ -33,7 +33,7 @@ Chủ chuyến chọn Riêng tư · Chỉ link · Công khai, bật tắt hiện
 
 ## 3. Yêu cầu chức năng
 - **FR-T052-1 — Đọc.** Chỉ chủ chuyến (`TripService.get`; khác ⇒ `404 TRIP_NOT_FOUND`). Chưa có dòng ⇒ `level = private`, `sharedTripId`, `linkToken`, `linkUrl`, `caption`, `publishedAt` là `null`, hai công tắc `false`, `updatedAt` = lúc tạo chuyến.
-- **FR-T052-2 — Ghi.** `PUT` lần đầu tạo dòng (`sharedTripId` UUIDv7). `showDates`, `showCost` vắng ⇒ giữ (lần đầu `false`). `caption` cắt khoảng trắng, ≤ 300, `null` ⇒ xoá. `link`/`public` khi chuyến chưa có lịch (`TripService.hasItinerary`) ⇒ `409 COMMUNITY_TRIP_NOT_SHAREABLE`. `private` → `link`/`public` ⇒ token mới; `link` ↔ `public` giữ token. Về `private` ⇒ `linkToken = null`, xoá mọi `community_link_access` của chuyến. `public` lần đầu ⇒ `publishedAt = now`. Mỗi lần ghi ⇒ `updated_at = content_updated_at = now`.
+- **FR-T052-2 — Ghi.** `PUT` lần đầu tạo dòng (`sharedTripId` UUIDv7). `showDates`, `showCost` vắng ⇒ giữ (lần đầu `false`). `caption` cắt khoảng trắng, ≤ 300, `null` ⇒ xoá. `link`/`public` khi chuyến chưa có lịch (`TripService.hasItinerary`) ⇒ `409 COMMUNITY_TRIP_NOT_SHAREABLE`. `private` → `link`/`public` ⇒ token mới; `link` ↔ `public` giữ token. Về `private` ⇒ `linkToken = null`, xoá mọi `community_link_access` của chuyến. `public` lần đầu ⇒ `publishedAt = now`. Ghi có giá trị đổi ⇒ `updated_at = now`; `content_updated_at = now` chỉ khi `level`, `caption`, `showDates` hoặc `showCost` thật sự đổi (so với dòng cũ). `PUT` lặp y hệt không đổi cột nào, nên không đẩy chuyến lên bảng tin.
 - **FR-T052-3 — Đổi link.** `link-rotation`, `Idempotency-Key` bắt buộc. `private` hoặc chưa có dòng ⇒ `409 COMMUNITY_SHARE_PRIVATE`. Khác ⇒ token mới, xoá `community_link_access`, `200 TripShare`.
 - **FR-T052-4 — Link.** `linkToken` = 16 byte `SecureRandom`, base64url không đệm (22 ký tự). `linkUrl = {WEB_BASE_URL}/s/{linkToken}`.
 
@@ -89,6 +89,7 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 - [ ] WHEN chủ chuyến chuyển về `private` THE SYSTEM SHALL bỏ `linkToken` và xoá mọi quyền mở bằng link.
 - [ ] WHEN chủ chuyến chọn `link` hoặc `public` cho chuyến chưa có lịch trình THE SYSTEM SHALL trả `409 COMMUNITY_TRIP_NOT_SHAREABLE`.
 - [ ] WHEN chủ chuyến đổi link THE SYSTEM SHALL cấp token mới khác token cũ.
+- [ ] WHEN chủ chuyến gửi lại `PUT` với cài đặt y hệt THE SYSTEM SHALL không đổi `updatedAt` và thứ tự trên bảng tin.
 
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
@@ -98,12 +99,15 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 | TC-03 | Integration `TripShareIT` | `public` chuyến chưa có lịch; chuyến người khác | `409 COMMUNITY_TRIP_NOT_SHAREABLE`; `404 TRIP_NOT_FOUND` |
 | TC-04 | Integration `TripShareIT` | `link` → `public` → `private` → `link` | Token giữ ở bước 2, `null` ở bước 3, mới ở bước 4; `publishedAt` đặt ở bước 2 và giữ |
 | TC-05 | Integration `TripShareIT` | `PUT { link, showDates: true }` rồi `PUT { link }` | `showDates` vẫn `true` |
-| TC-06 | Integration `TripShareIT` | `link-rotation` khi `link`; khi `private`; cùng key hai lần | Token mới; `409 COMMUNITY_SHARE_PRIVATE`; response cũ |
-| TC-07 | Integration `TripShareIT` | Xoá chuyến đang chia sẻ | Không còn dòng chia sẻ |
+| TC-06 | Integration `TripShareIT` | `PUT { public, caption: "A" }` rồi gửi lại y hệt; sau đó đổi `caption = "B"` | Lần hai: `updatedAt`, `content_updated_at` giữ nguyên; lần ba: cả hai tăng |
+| TC-07 | Integration `TripShareIT` | `link-rotation` khi `link`; khi `private`; cùng key hai lần | Token mới; `409 COMMUNITY_SHARE_PRIVATE`; response cũ |
+| TC-08 | Integration `TripShareIT` | Xoá tài khoản chủ chuyến đang `public` có người đã mở link | Không còn dòng `community_shared_trip`, `community_link_access` của chuyến |
+| TC-09 | Integration `TripShareIT` | Xoá chuyến đang chia sẻ | Không còn dòng chia sẻ |
 **Map TEST_PLAN:** SP-05
 
 ## 11. Giả định & Câu hỏi mở
 - `WEB_BASE_URL` chờ CQ-CM-04; dev mặc định `http://localhost:8080`.
+- Đổi link (`link-rotation`) không đổi `content_updated_at` vì nội dung người xem thấy không đổi: suy luận, gắn CQ-CM-02 (thứ tự bảng tin tạm).
 
 ## 12. Files to Create/Modify
 - src/main/resources/db/migration/V23__community_shared_trip.sql — tạo mới
