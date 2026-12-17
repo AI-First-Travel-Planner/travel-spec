@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v1.9 · Ngày: 17/12/2026 (thay v1.8)
+> Schema: DEV-PRD-1.1 · Version: v2.0 · Ngày: 17/12/2026 (thay v1.9)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.0 — 17/12/2026 — Thêm §3.I Cộng đồng (module `community`, FR-BE-47 → 57) theo CR-007 và `community-api.md` v0.1.1; thêm NFR-BE-17 (quyền xem cộng đồng), NFR-BE-18 (chặn và theo dõi đồng thời). Nguồn nghiệp vụ: RD PRD v0.7 nhóm E, FR-CD-48 (Sang duyệt 15/12/2026). Bình chốt 17/12/2026.
 > Change log: v1.9 — 17/12/2026 — FR-BE-28 thêm AC-BE-28.7, AC-BE-28.1 trỏ thứ tự sang 28.7, AC-BE-28.4 và AC-BE-30.2 tính tiền ăn theo quán ăn đầu tiên: gợi ý ăn uống theo từng phương án, quán ăn trước quán cà phê (tối đa 1 khi đủ quán ăn), quán không phải chuỗi trước, ưu tiên quán mở giờ ăn và gần địa điểm trong ngày; sửa AC-BE-28.6 (Bình chốt 17/12/2026, TASK-043; BRULE-ATP-28 chờ Sang xác nhận). Không đổi contract.
 > Change log: v1.8 — 12/12/2026 — FR-BE-23 thêm AC-BE-23.10: lấp khoảng trống từ 2 giờ bằng địa điểm dự phòng AI đề xuất; AC-AI-02.2 schema đầu ra AI thêm danh sách dự phòng theo ngày (Bình chốt 12/12/2026, TASK-042). Không đổi contract.
 > Change log: v1.7 — 12/12/2026 — FR-BE-22 thêm AC-BE-22.8: các phương án AI trả quá giống nhau thì gọi AI thêm tối đa một lần (Bình chốt 12/12/2026, TASK-041). `itinerary-api.md` v0.8 §3.11 (CASC-E-019).
@@ -1013,6 +1014,145 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · ADR-E03 Decision 3 · ADR-E09.
 
+### 3.I Cộng đồng — module `community` (CR-007, FL-25)
+
+Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chiều, không lộ tồn tại, hồ sơ riêng tư, quyền trên chuyến được chia sẻ, không trả trường riêng tư. Không gọi AI. Chi tiết thi công: chain CH-046-community (TASK-046 → 065).
+
+### FR-BE-47 — Trang cá nhân và tên người dùng
+
+- **Mô tả:** Người dùng đặt tên hiển thị, tên người dùng duy nhất, giới thiệu, mức xem hồ sơ; xem hồ sơ người khác theo id hoặc tên người dùng.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.1 (5 endpoint)
+- **AC:**
+  - AC-BE-47.1 — Given hồ sơ mới Then `profileVisibility = private` (AC-KP-68.4).
+  - AC-BE-47.2 — Given tên người dùng đã thuộc người khác, khác hoa thường When lưu Then `409 COMMUNITY_USERNAME_TAKEN`.
+  - AC-BE-47.3 — Given hồ sơ `private` When người khác xem Then giới thiệu và số đếm là `null`.
+- **Phụ thuộc:** FR-BE-03 (tài khoản)
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-68, FR-KP-70 · R-12.4 · CR-007.
+
+### FR-BE-48 — Theo dõi một chiều
+
+- **Mô tả:** Theo dõi, bỏ theo dõi không cần người kia đồng ý; danh sách người theo dõi, đang theo dõi.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.2 (4 endpoint)
+- **AC:**
+  - AC-BE-48.1 — Given theo dõi hai lần Then chỉ đếm một lượt.
+  - AC-BE-48.2 — Given hồ sơ `private` When người khác xem danh sách theo dõi Then `403 COMMUNITY_PROFILE_PRIVATE`.
+- **Phụ thuộc:** FR-BE-47
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-69 · AC-KP-69.1 · CR-007.
+
+### FR-BE-49 — Chặn và ẩn người đăng
+
+- **Mô tả:** Chặn, bỏ chặn, danh sách đã chặn; ẩn mọi bài của một người khỏi bảng tin của mình.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.3 (5 endpoint phần người)
+- **AC:**
+  - AC-BE-49.1 — Given A chặn B Then bỏ theo dõi hai chiều (AC-KP-69.2) và hai người không thấy hồ sơ, chuyến, bình luận, đánh giá của nhau (R-12.1).
+  - AC-BE-49.2 — Given A chặn B và B theo dõi A cùng lúc Then sau khi cả hai xong không còn dòng theo dõi giữa A và B (NFR-BE-18).
+- **Phụ thuộc:** FR-BE-48
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-71 · R-12.1 · CR-007.
+
+### FR-BE-50 — Báo cáo
+
+- **Mô tả:** Báo cáo người, chuyến được chia sẻ, bình luận vào hàng chờ quản trị; người bị báo không biết ai báo.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.4 (1 endpoint)
+- **AC:**
+  - AC-BE-50.1 — Given cùng người báo cáo cùng đối tượng lần hai Then trả báo cáo cũ, không tạo bản thứ hai.
+  - AC-BE-50.2 — Given bình luận người dùng đã báo cáo Then không còn hiện với người đó (RD-09h).
+- **Phụ thuộc:** FR-BE-47; xử lý báo cáo ở contract quản trị riêng
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-71 · R-12.2 · FR-ATP-64 · CR-007.
+
+### FR-BE-51 — Chia sẻ chuyến ba mức
+
+- **Mô tả:** Chủ chuyến chọn Riêng tư · Chỉ link · Công khai, bật tắt hiện ngày và chi phí, đổi link; danh sách chuyến đang chia sẻ.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.5 (4 endpoint)
+- **AC:**
+  - AC-BE-51.1 — Given chuyến chưa chia sẻ Then `level = private`, ngày và chi phí tắt (R-08.1).
+  - AC-BE-51.2 — Given về `private` hoặc đổi link Then link cũ hết hiệu lực ngay (R-08.3).
+  - AC-BE-51.3 — Given chuyến chưa có lịch trình When chọn `link`, `public` Then `409 COMMUNITY_TRIP_NOT_SHAREABLE` (AC-CD-48.5).
+- **Phụ thuộc:** FR-BE-36 (lịch trình)
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-CD-48 · R-08.1 → R-08.4 · CR-007.
+
+### FR-BE-52 — Xem chuyến được chia sẻ
+
+- **Mô tả:** Người có quyền xem chuyến theo id, theo link, hoặc trên trang người đăng; nội dung đọc từ lịch hiện tại.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.6 (3 endpoint)
+- **AC:**
+  - AC-BE-52.1 — Given chủ sửa lịch Then người xem thấy lịch mới ở lần đọc kế tiếp (R-08.2, AC-CD-48.4).
+  - AC-BE-52.2 — Given người đăng tắt ngày, chi phí Then mọi ngày, chi phí là `null`; không bao giờ trả ghi chú, thành viên, từng khoản chi, `version` (R-08.7, AC-CD-48.3).
+  - AC-BE-52.3 — Given chưa có số đã chi Then chi phí là ước tính (AC-CD-48.3); "Nghỉ đêm", "Đã chi" chưa có ở v0.1.
+- **Phụ thuộc:** FR-BE-51, FR-BE-37
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-64, FR-KP-70 · FR-CD-48 · CR-007.
+
+### FR-BE-53 — Bảng tin và ẩn bài
+
+- **Mô tả:** Bảng tin hai tab Dành cho bạn, Bạn bè; ẩn một bài khỏi bảng tin của mình.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.7, §2.3 phần bài (3 endpoint)
+- **AC:**
+  - AC-BE-53.1 — Given tab Bạn bè Then chỉ chuyến `public` của người mình theo dõi, không có chuyến của mình (AC-KP-61.2).
+  - AC-BE-53.2 — Given bài đã ẩn, người đã ẩn, chặn hai chiều Then không hiện (AC-KP-61.3).
+- **Phụ thuộc:** FR-BE-52, FR-BE-49
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-61 · FR-KP-71 · CR-007.
+
+### FR-BE-54 — Thích và bình luận
+
+- **Mô tả:** Thích bài, thích bình luận, bình luận một tầng trả lời, xoá bình luận.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.8 (7 endpoint)
+- **AC:**
+  - AC-BE-54.1 — Given trả lời một câu trả lời Then gắn vào bình luận gốc (AC-KP-63.1).
+  - AC-BE-54.2 — Given xoá bình luận gốc Then câu trả lời không hiện (AC-KP-63.2).
+- **Phụ thuộc:** FR-BE-52
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-63 · CR-007.
+
+### FR-BE-55 — Chép chuyến
+
+- **Mô tả:** Chép nguyên lịch người xem thấy thành chuyến mới của mình với ngày đi, ngân sách mới.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.9 (1 endpoint)
+- **AC:**
+  - AC-BE-55.1 — Given đã chép Then trả chuyến đã chép, không tạo bản trùng (R-08.5).
+  - AC-BE-55.2 — Given chuyến không còn lịch trình When chép lần đầu Then `409 COMMUNITY_COPY_NO_ITINERARY`.
+  - AC-BE-55.3 — Given chép Then chỉ mang ngày, hoạt động đã xếp giờ, nơi; lịch mới `sourceOptionKind = valid`.
+- **Phụ thuộc:** FR-BE-52, FR-BE-15 (tạo chuyến)
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-64 · R-08.5, R-08.7 · CR-007.
+
+### FR-BE-56 — Đã lưu
+
+- **Mô tả:** Lưu địa điểm kèm ghi chú, lưu chuyến được chia sẻ, xem danh sách đã lưu.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.10 (5 endpoint)
+- **AC:**
+  - AC-BE-56.1 — Given chuyến đã lưu mất quyền xem Then không hiện ở danh sách (AC-KP-59.3) và lưu, bỏ lưu trả `404`.
+- **Phụ thuộc:** FR-BE-52, FR-BE-40
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-59 · FR-ATP-63 · CR-007.
+
+### FR-BE-57 — Chấm sao địa điểm
+
+- **Mô tả:** Chấm 1–5 sao, viết đánh giá; xem đánh giá, điểm trung bình, chuyến công khai có ghé nơi này.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` · §2.11 (5 endpoint)
+- **AC:**
+  - AC-BE-57.1 — Given chưa ai chấm Then `averageStars = null`, App ghi "Đánh giá: chưa xác định" (AC-KP-60.1).
+  - AC-BE-57.2 — Given xoá đánh giá Then điểm chung tính lại (AC-KP-60.2); điểm cộng đồng không gộp vào `Place.rating`.
+- **Phụ thuộc:** FR-BE-40, FR-BE-52
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-60 · FR-ATP-62 · AC-ATP-60 · CR-007.
+
 ## 4. Non-Functional Requirements
 
 | NFR | Nhóm | Yêu cầu đo được | Cách đo | Áp cho | Nguồn |
@@ -1033,6 +1173,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 | NFR-BE-14 | Compliance (dữ liệu cá nhân) | Xử lý tuân Luật 91/2025/QH15 và nghị định hướng dẫn `[chờ xác nhận — Q-19]`; vị trí lưu trữ ngoài Việt Nam `[chờ xác nhận — OQ-BE-02]` | Soát trước khi nộp production | Toàn hệ | NFR-GD1-01 |
 | NFR-BE-15 | Compliance (Google Play) | Xoá tài khoản có trong app **và** qua web, xoá kèm dữ liệu liên quan | SP-02, SP-03 | FR-BE-08, 11, 12 | NFR-GD1-02 |
 | NFR-BE-16 | i18n | `messageVi` tiếng Việt cho mọi mã lỗi; trang web tiếng Việt | Contract test kiểm `messageVi` khác rỗng | Toàn hệ | NFR-GD1-09 · `_conventions.md` §3 |
+| NFR-BE-17 | Security (cộng đồng) | Chặn hai chiều, hồ sơ riêng tư, quyền trên chuyến được chia sẻ áp như nhau cho tra theo id và mọi danh sách; đối tượng không được xem trả `404`; người khác không nhận ghi chú, thành viên, từng khoản chi, email, số điện thoại, `version` | Test tích hợp với ≥3 tài khoản mỗi TASK cộng đồng; SP-04, SP-05 | FR-BE-47 → 57 | R-12.1, R-08.7 · `community-api.md` §2 |
+| NFR-BE-18 | Concurrency (cộng đồng) | Chặn và theo dõi cùng cặp tài khoản chạy đồng thời không để lại dòng theo dõi; thao tác lặp không tạo dòng trùng | Test tích hợp chạy hai giao dịch song song | FR-BE-48, 49, 54, 55, 56, 57 | AC-KP-69.2 · NFR-BE-10 |
 | NFR-AI-01 | Chất lượng AI | ≥ 2/3 phương án hiển thị phù hợp, trung bình trên 20 chuyến | EVAL-01 (người chấm) | FR-BE-22, 45 | NFR-ATP-20 · AC-F38.3 |
 | NFR-AI-02 | Quyền riêng tư AI | Chỉ dữ liệu chuyến đi cần cho lập lịch được gửi AI | Test tự động soát payload gửi adapter mock với danh sách cấm (AC-AI-02.1); soát bản ghi chạy AI | FR-AI-02 | TR-ATP-05 · `itinerary-api.md` §3.11 |
 | NFR-AI-03 | Độ trễ AI | Mỗi lần gọi ⏳ ≤25 giây; toàn job ⏳ ≤55 giây; mục tiêu chọn nhà cung cấp: toàn pipeline p95 ≤45 giây (ADR-E03 M4) | Metric độ trễ gọi AI (ADR-E09 ⏳) + spike | FR-AI-03 | NFR-ATP-11 · `[chờ xác nhận — OQ-22]` |

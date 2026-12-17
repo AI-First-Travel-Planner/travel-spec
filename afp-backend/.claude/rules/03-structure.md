@@ -15,6 +15,7 @@
 | `routing` | Tuyến, thời gian, khoảng cách, thứ tự điểm đến | FL-09, 17, 18 |
 | `itinerary` | Lưu, mở lại, chỉnh sửa thủ công | FL-15, 16 |
 | `web` | Trang xoá tài khoản + chính sách quyền riêng tư | FL-03, 34 |
+| `community` | Trang cá nhân cộng đồng, theo dõi, chặn, ẩn, báo cáo, chia sẻ chuyến, bảng tin, thích, bình luận, chép chuyến, đã lưu, chấm sao địa điểm; đọc Trip, Itinerary, Place qua service (CR-007, Bình chốt 17/12/2026) | FL-25 |
 | `integrations` | Adapter duy nhất tới dịch vụ ngoài (AI, dữ liệu, bản đồ, email) | — |
 
 ## Luật lớp (bắt buộc)

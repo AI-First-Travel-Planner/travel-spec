@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.1 (khung) · 23/10/2026
+# TEST_PLAN — afp-backend · v0.2 · 17/12/2026 (thêm SP cộng đồng, CR-007)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -10,6 +10,9 @@
 | SP-01 | Tạo chuyến đi 1 điểm đến → nhận ≤3 phương án hợp lệ, xếp đúng BRULE-ATP-17 | FL-04, 07, 13, 14 | <!-- --> | staging + mock AI |
 | SP-02 | Chọn và lưu phương án → mở lại được | FL-15 | | |
 | SP-03 | Xoá tài khoản qua web → dữ liệu đang dùng mất ngay | FL-03 | | |
+| SP-04 | Đặt hồ sơ, tên người dùng → người khác theo dõi → chặn: hai bên mất theo dõi, không thấy hồ sơ, chuyến, bình luận của nhau | FL-25 · FR-KP-68, 69, 71 | | staging + mock |
+| SP-05 | Chia sẻ chuyến `link` → người khác mở link, thích, bình luận, lưu, chép thành chuyến mới → chủ đổi link: người kia mất quyền | FL-25 · FR-CD-48, FR-KP-59, 63, 64 | | staging + mock |
+| SP-06 | Chấm sao địa điểm → điểm trung bình đổi, `Place.rating` giữ nguyên → xoá tài khoản: đánh giá, dữ liệu cộng đồng mất | FL-25 · FR-KP-60 · §3.13 | | staging + mock |
 
 ## (b) Automation
 
@@ -25,6 +28,7 @@
 ## (c) Bảo mật và quyền riêng tư
 - [ ] Mật khẩu băm; không có trong log
 - [ ] Người dùng A không đọc được chuyến đi của B
+- [ ] Cộng đồng: chặn hai chiều, hồ sơ riêng tư, chuyến `link` chỉ mở bằng link hiện tại; người khác không nhận ghi chú, thành viên, từng khoản chi, `version` (NFR-BE-17)
 - [ ] Prompt gửi AI không chứa email, họ tên
 - [ ] Xoá tài khoản xoá dữ liệu đang dùng; ghi nhận chu kỳ sao lưu (Q-25)
 

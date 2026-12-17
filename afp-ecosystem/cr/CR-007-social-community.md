@@ -1,6 +1,6 @@
 # CR-007 · Phạm vi Social & Community cho FL-25
 
-> Đề xuất nội bộ từ Backend để PM/BA thẩm định theo [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Backend TL thẩm định 17/12/2026: phạm vi lấy theo nghiệp vụ RD (`travel-connect/docs/rd-spec/PRD.md` v0.7, Sang duyệt 15/12/2026, nhóm E và FR-CD-48), phần không cần ảnh (§3, §5); contract đi cùng PR này. **Cổng thi công đã mở 17/12/2026**: Sang uỷ quyền Bình duyệt thay; Bình duyệt, PR #81 merge (`ccd1800`). TASK: TASK-046 → TASK-053 (CH-046-community).
+> Đề xuất nội bộ từ Backend để PM/BA thẩm định theo [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Backend TL thẩm định 17/12/2026: phạm vi lấy theo nghiệp vụ RD (`travel-connect/docs/rd-spec/PRD.md` v0.7, Sang duyệt 15/12/2026, nhóm E và FR-CD-48), phần không cần ảnh (§3, §5); contract đi cùng PR này. **Cổng thi công đã mở 17/12/2026**: Sang uỷ quyền Bình duyệt thay; Bình duyệt, PR #81 merge (`ccd1800`). TASK: TASK-046 → TASK-065 (CH-046-community).
 
 | Trường | Nội dung |
 |---|---|
@@ -35,7 +35,7 @@ Người dùng muốn chia sẻ chuyến đi, xem và lưu lịch trình tham kh
 
 | Mục | Đánh giá ban đầu cần xác nhận |
 |---|---|
-| TL thẩm định | **Bình (Backend TL), 17/12/2026.** Nguồn nghiệp vụ: RD PRD v0.7 nhóm E thay cho mô tả FL-25 của BRD (RD bỏ chia giai đoạn, Mục 8). Module `social` mới sở hữu bảng cộng đồng; đọc Trip, Itinerary, Place qua service của module đó (rule 03 luật 4). Quản trị (AD-02 → AD-04) viết contract riêng; v0.1 chỉ nhận báo cáo. Migration đánh số lại theo `main` lúc làm TASK. Code nhánh `social-clean` không merge thẳng: dùng làm điểm xuất phát, làm lại theo TASK, sửa lỗi review 17/12 (đọc thẳng `ItineraryRepository`, `LocalDateTime` thay UTC, mã lỗi sai mẫu, phân trang `page/size`, thiếu `Idempotency-Key`, bảng `vote` thừa, bài viết tự do thay vì dựng từ chuyến). |
+| TL thẩm định | **Bình (Backend TL), 17/12/2026.** Nguồn nghiệp vụ: RD PRD v0.7 nhóm E thay cho mô tả FL-25 của BRD (RD bỏ chia giai đoạn, Mục 8). Module `community` mới (cùng tên segment đường dẫn `/community`, rule 03 luật 6; bản đầu gọi `social`) sở hữu bảng cộng đồng; đọc Trip, Itinerary, Place qua service của module đó (rule 03 luật 4). Quản trị (AD-02 → AD-04) viết contract riêng; v0.1 chỉ nhận báo cáo. Migration đánh số lại theo `main` lúc làm TASK. Code nhánh `social-clean` không merge thẳng: dùng làm điểm xuất phát, làm lại theo TASK, sửa lỗi review 17/12 (đọc thẳng `ItineraryRepository`, `LocalDateTime` thay UTC, mã lỗi sai mẫu, phân trang `page/size`, thiếu `Idempotency-Key`, bảng `vote` thừa, bài viết tự do thay vì dựng từ chuyến). |
 | Người đối trọng | Chờ P5 thẩm định độc lập theo [phân vai](../../docs/specflow/ROLES-AND-AGENTS.md#L29). |
 | Cổng M1/M2/M3 | *Bối cảnh cũ (phiếu gốc 15/12, theo BRD):* giữ FL-25 ở M3. Thẩm định 17/12: RD PRD v0.7 bỏ chia giai đoạn (Mục 8), nên không gắn cổng; mở cho người dùng theo điều kiện bật ở `community-api.md` §1.3. |
 | Contract / cascade | Contract, registry, changelog, CASC-E-023 đi cùng PR phiếu này. Additive ⇒ App ACK hậu kiểm. |
@@ -78,7 +78,7 @@ Các tên dưới đây dùng để thẩm định phạm vi. Số API đếm th
 |---|---|
 | Phương án chọn | **Theo RD, phần không cần ảnh**: trang cá nhân có tên người dùng, theo dõi một chiều, chặn, ẩn, báo cáo (FR-KP-71 Must), chia sẻ chuyến 3 mức Riêng tư · Chỉ link · Công khai (FR-CD-48), bảng tin, thích, bình luận, chép chuyến, đã lưu, chấm sao. Hồ sơ mặc định riêng tư; một kiểm tra quyền chung cho chuyến chia sẻ; chép chuyến hỏi ngày và ngân sách mới. Mở `public` khi có contract quản trị, mở `link` khi có trang web chờ. **Sau**: check-in và ảnh (chờ ADR ảnh), nhờ AI chỉnh chuyến chia sẻ, trang web của link, quản trị, chat. Chi tiết: `community-api.md` v0.1 §1 |
 | Người quyết · ngày | Bình chốt phạm vi kỹ thuật và các điểm dưới đây, 17/12/2026 · Sang uỷ quyền Bình duyệt thay; Bình duyệt, PR #81 merge 17/12/2026 ⇒ cổng thi công mở |
-| TASK | Chain CH-046-community: TASK-046 hồ sơ, theo dõi, chặn, ẩn người đăng, báo cáo · TASK-047 chia sẻ chuyến ba mức · TASK-048 xem chuyến được chia sẻ, quyền xem chung · TASK-049 bảng tin, ẩn bài · TASK-050 thích, bình luận · TASK-051 chép chuyến · TASK-052 đã lưu · TASK-053 chấm sao địa điểm |
+| TASK | Chain CH-046-community, 20 phiếu, mỗi phiếu ≤ 3 endpoint (tách lại sau `/task-review` 17/12/2026): 046 → 051 người (hồ sơ, theo dõi, chặn, ẩn người, báo cáo, xem hồ sơ, danh sách theo dõi) · 052 → 060 chia sẻ, xem, bảng tin, bình luận, thích, chép · 061 → 063 đã lưu · 064, 065 chấm sao |
 | Delta hồ sơ | Tùy phương án, cập nhật BRD/feature list nếu mở rộng, PRD-GD3, thiết kế, PRD hệ, contract, TASK và TEST_PLAN |
 | Branch / PR | `ecosystem/spec/cr-007-community-api` (PR #81, gồm commit gốc của PR #72) |
 | Đã ghi DECISIONS | Có, dòng 17/12/2026 |
