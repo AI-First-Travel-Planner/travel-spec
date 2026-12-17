@@ -1,6 +1,6 @@
 # CR-007 · Phạm vi Social & Community cho FL-25
 
-> Đề xuất nội bộ từ Backend để PM/BA thẩm định theo [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Chưa có quyết định mở cổng thi công.
+> Đề xuất nội bộ từ Backend để PM/BA thẩm định theo [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Backend TL đã thẩm định và chốt phạm vi kỹ thuật v0.1 ngày 17/12/2026 (§3, §5); contract đi cùng PR này. Mở cổng thi công: chờ Sang duyệt khi merge.
 
 | Trường | Nội dung |
 |---|---|
@@ -10,7 +10,7 @@
 | Sức ép thời gian | Đã có nhánh triển khai trước PRD hệ. Chưa có hạn riêng được xác nhận. FL-25 thuộc M3. |
 | Nấc vào | L1 cho phần mở rộng ngoài FR đã chốt. L3 cho đặc tả hệ và contract của FR hiện hữu sau khi đủ điều kiện GĐ3. |
 | Hệ bị chạm | Backend, App, Design |
-| Contract đổi? | Cần contract mới nếu được duyệt. Phiếu này chưa thay đổi contract. |
+| Contract đổi? | Có: thêm [`community-api.md`](../api-contracts/community-api.md) v0.1 (27 endpoint, additive), CASC-E-023. Không đổi contract cũ. |
 | Feature / BRD | [FL-25](../../Docs-BA/feature-list.md#L65) · [BR-ATP-60, FR-ATP-60–64](../../Docs-BA/BRD-ai-travel-planner.md#L188) · BRULE-ATP-60–62 · AC-ATP-60/61 · SOW-72 |
 
 ## 1. Cần gì
@@ -35,10 +35,10 @@ Người dùng muốn chia sẻ chuyến đi, xem và lưu lịch trình tham kh
 
 | Mục | Đánh giá ban đầu cần xác nhận |
 |---|---|
-| TL thẩm định | Chờ Backend TL xác nhận ownership Account, Itinerary, Place, quyền admin, migration và phương án xử lý code có trước TASK. |
+| TL thẩm định | **Bình (Backend TL), 17/12/2026.** Module `social` mới sở hữu bảng cộng đồng; đọc Trip, Itinerary, Place qua service của module đó, không đọc thẳng bảng (rule 03 luật 4). Chưa có quyền admin (báo cáo, kiểm duyệt để sau Q-08). Migration đánh số lại theo `main` lúc làm TASK. Code nhánh `social-clean` không merge thẳng: dùng làm điểm xuất phát, làm lại theo TASK để sửa các lỗi review 17/12 (đọc thẳng `ItineraryRepository`, `LocalDateTime` thay UTC, mã lỗi sai mẫu, phân trang `page/size`, thiếu `Idempotency-Key`, bảng `vote`/`report` thừa). |
 | Người đối trọng | Chờ P5 thẩm định độc lập theo [phân vai](../../docs/specflow/ROLES-AND-AGENTS.md#L29). |
 | Cổng M1/M2/M3 | Giữ FL-25 ở M3. Chưa đề nghị đổi mốc. Kiểm tra design, export và PRD giai đoạn theo WORKFLOW §5. |
-| Contract / cascade | Nếu duyệt, lập PR cascade riêng cho contract, registry, version, changelog và CASC-E. Xác định App ACK theo mức ảnh hưởng. |
+| Contract / cascade | Contract, registry, changelog, CASC-E-023 đi cùng PR phiếu này. Additive ⇒ App ACK hậu kiểm. |
 | Google Play | Rà soát Data safety đối với ảnh, thông tin công khai, dữ liệu đã lưu, báo cáo và xóa tài khoản. Chưa kết luận cần quyền thiết bị mới. |
 
 ### Đề xuất chia TASK cho 27 endpoint đã có
@@ -76,10 +76,19 @@ Các tên dưới đây dùng để thẩm định phạm vi. Số API đếm th
 
 | Mục | Trạng thái |
 |---|---|
-| Phương án chọn | Chờ quyết định |
-| Người quyết · ngày | Chờ Sang sau thẩm định |
+| Phương án chọn | **A rút gọn**: các FR Should FR-ATP-60, 61, 62 và FR-ATP-63 (thích, lưu, theo dõi), bình luận một tầng, hồ sơ tối thiểu `displayName` + `bio`. **Hoãn** báo cáo, kiểm duyệt (FR-ATP-64) tới khi chốt Q-08; ảnh tới khi có ADR lưu ảnh; phần OnDetour (OFL-01, 24–28, 32) cần CR riêng. Chi tiết: `community-api.md` v0.1 |
+| Người quyết · ngày | Bình chốt phạm vi kỹ thuật và 6 điểm dưới đây, 17/12/2026 · Sang duyệt mở cổng khi merge PR |
 | Delta hồ sơ | Tùy phương án, cập nhật BRD/feature list nếu mở rộng, PRD-GD3, thiết kế, PRD hệ, contract, TASK và TEST_PLAN |
-| Branch / PR | `ecosystem/spec/cr-007-social-community` |
-| Đã ghi DECISIONS | Chưa có quyết định để ghi |
+| Branch / PR | `ecosystem/spec/cr-007-community-api` (gồm commit gốc của nhánh `ecosystem/spec/cr-007-social-community`) |
+| Đã ghi DECISIONS | Có, dòng 17/12/2026 |
+
+### 6 điểm Bình chốt 17/12/2026
+
+1. Xoá tài khoản xoá bài, bình luận, đánh giá, thích, lượt lưu và quan hệ theo dõi của tài khoản đó.
+2. Bài chụp bản sao phần lịch trình được phép chia sẻ lúc bấm Đăng. Sửa lịch riêng thì bài giữ nội dung cũ tới khi người dùng bấm "Cập nhật bài". Chuyển bài về riêng tư hoặc xoá chuyến thì bài ngừng hiện với người khác. Lý do: tránh tự công bố điểm dừng vừa thêm vào lịch riêng.
+3. Bài mặc định công khai sau khi bấm Đăng; chuyến mới vẫn riêng tư. Ngày đi và chi phí mặc định tắt; khi tắt, API bỏ cả ngày cụ thể của từng hoạt động và các trường chi phí. Ba mức xem: công khai, người theo dõi, chỉ mình tôi.
+4. "Người theo dõi" là theo dõi một chiều (như Threads), không cần theo dõi lẫn nhau.
+5. Điểm đánh giá cộng đồng để riêng, không gộp vào `Place.rating`.
+6. Hồ sơ v0.1 chỉ có `displayName` và `bio`. Tên người dùng, ảnh đại diện, liên kết mạng xã hội thêm sau bằng thay đổi additive, kèm CR.
 
 Lịch sử Backend có commit triển khai trước commit test. Giữ nguyên lịch sử và đề nghị TL xác định cách tiếp nhận phần đã viết. Chỉ trình PR thi công khi có căn cứ review và pin spec tương ứng.
