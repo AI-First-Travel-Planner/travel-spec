@@ -13,7 +13,7 @@ Theo dõi một chiều, không cần người kia đồng ý; điền số ngư
 - `PUT`, `DELETE /community/profiles/{accountId}/follow` (§2.2).
 - Bảng `community_follow`; `PairLock` (khoá giao dịch theo cặp tài khoản).
 - Số đếm `followerCount`, `followingCount` trong `GET /me/profile`; `isFollowing` trong `ProfileSummary`.
-- Mock §5: `mock:user-2` theo dõi `mock:user`.
+- Mock §5: `mock:user-b` theo dõi `mock:user-a`.
 
 **Out-of-scope:**
 - Kiểm chặn khi theo dõi: TASK-048 (thêm vào cùng service).
@@ -89,7 +89,7 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 |---|---|---|---|
 | TC-01 | Integration `CommunityFollowIT` | `PUT` hai lần rồi `DELETE` hai lần (B `public`) | `followerCount` 1, 1, 0, 0 |
 | TC-02 | Integration `CommunityFollowIT` | Theo dõi chính mình; id không có | `422 COMMUNITY_FOLLOW_SELF`; `404 COMMUNITY_PROFILE_NOT_FOUND` |
-| TC-03 | Integration `CommunityFollowIT` | Theo dõi `mock:user` (`private`) | `followerCount = null` |
+| TC-03 | Integration `CommunityFollowIT` | Theo dõi `mock:user-a` (`private`) | `followerCount = null` |
 | TC-04 | Integration `CommunityFollowIT` | `GET /me/profile` của B sau khi A, C theo dõi | `followerCount = 2` |
 | TC-05 | Integration `CommunityFollowIT` | Xoá tài khoản A | `followerCount` của B giảm 1 |
 | TC-06 | Unit `PairLockTest` | Khoá của `(a, b)` và `(b, a)` | Bằng nhau |

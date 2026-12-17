@@ -75,8 +75,8 @@ n/a — đọc bảng của TASK-046 → 049; không thêm bảng, cột.
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
-| TC-01 | Integration `CommunityProfileViewIT` | `mock:user-2` xem `mock:user` (`private`, chưa có hồ sơ) theo id | `bio`, ba số đếm `null`; `isFollowedBy = true` |
-| TC-02 | Integration `CommunityProfileViewIT` | `mock:user` xem `by-username/MOCK_USER_2` | `200`; số đếm có giá trị; `isFollowing = false`, `isFollowedBy = true` |
+| TC-01 | Integration `CommunityProfileViewIT` | `mock:user-b` xem `mock:user-a` (`private`, chưa có hồ sơ) theo id | `bio`, ba số đếm `null`; `isFollowedBy = true` |
+| TC-02 | Integration `CommunityProfileViewIT` | `mock:user-a` xem `by-username/MOCK_USER_2` | `200`; số đếm có giá trị; `isFollowing = false`, `isFollowedBy = true` |
 | TC-03 | Integration `CommunityProfileViewIT` | B chặn A; A xem B theo id, theo username | `404` cả hai |
 | TC-04 | Integration `CommunityProfileViewIT` | A chặn B; A xem B | Rút gọn, `isBlocked = true`, số đếm `null` |
 | TC-05 | Integration `CommunityProfileViewIT` | A ẩn B; A xem B | `isAuthorHidden = true` |

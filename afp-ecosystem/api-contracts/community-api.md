@@ -1,5 +1,5 @@
 ---
-version: v0.1.1
+version: v0.1.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -409,17 +409,18 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Id | Đặc điểm |
 |---|---|
-| Chuyến chia sẻ `01900000-0000-7000-8000-0000000c0001` | `public` của `mock:user`, `showDates = true`, `showCost = true`, 2 bình luận gốc, 1 câu trả lời |
-| `…0000000c0002` | `link` của `mock:user-2`, `linkToken = mock-link-0002` |
+| Chuyến chia sẻ `01900000-0000-7000-8000-0000000c0001` | `public` của `mock:user-a`, `showDates = true`, `showCost = true`, 2 bình luận gốc, 1 câu trả lời |
+| `…0000000c0002` | `link` của `mock:user-b`, `linkToken = mock-link-0002` |
 | `…0000000c0003` | `public` nhưng chuyến đã bỏ lịch trình ⇒ `itinerary = null` |
-| Tài khoản `mock:user-2` | Hồ sơ `username = mock_user_2`, `public`, theo dõi `mock:user` |
-| Tài khoản `mock:user` | Hồ sơ `private` (mặc định) |
+| Tài khoản `mock:user-b` (`account-api.md` §5) | Hồ sơ `username = mock_user_2`, `public`, theo dõi `mock:user-a` |
+| Tài khoản `mock:user-a` | Hồ sơ `private` (mặc định) |
 | Địa điểm `…0000000e0101` | 3 đánh giá cộng đồng; `…e0102` chưa có (`averageStars = null`) |
 
 ## 6. Changelog
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.1.2 | 17/12/2026 | §5 đổi tên tài khoản mẫu theo bộ mock của `account-api.md` §5: `mock:user` → `mock:user-a`, `mock:user-2` → `mock:user-b`; không đổi dữ liệu, không đổi shape | CASC-E-025 |
 | v0.1.1 | 17/12/2026 | §2.9 chép chỉ phần người xem thấy, lịch mới `sourceOptionKind = valid`; thêm `409 COMMUNITY_COPY_NO_ITINERARY`; §2.10 nói rõ DELETE cũng kiểm quyền; §1.2 ghi v0.1 chưa có "Nghỉ đêm", "Đã chi" của RD-10. Theo review TASK 17/12/2026, Bình chốt | CASC-E-024 |
 | v0.1 | 17/12/2026 | Tạo mới theo RD PRD v0.7 nhóm E và FR-CD-48, phần không cần ảnh: trang cá nhân có tên người dùng, theo dõi một chiều, chặn, ẩn, báo cáo, chia sẻ chuyến 3 mức (bài khớp lịch trình hiện tại), bảng tin 2 tab, thích, bình luận một tầng, chép chuyến (hỏi ngày và ngân sách mới), đã lưu, chấm sao địa điểm; hồ sơ mặc định riêng tư; một kiểm tra quyền chung cho chuyến chia sẻ; điều kiện bật `public`, `link` (§1.3). Bình chốt 17/12/2026 | CASC-E-023 |
 

@@ -12,7 +12,7 @@ Dựng module `community` và hồ sơ cộng đồng của chính người dùn
 **In-scope:**
 - `GET`, `PUT /community/me/profile` · `GET /community/usernames/{username}/availability` (§2.1).
 - Gói `community`, hằng `ApiPaths.COMMUNITY`, bảng `community_profile`, `CommunityAccess.summaries` (dựng `ProfileSummary` cho mọi phiếu sau).
-- Mock §5: hồ sơ `mock:user-2` (`mock_user_2`, `public`); `mock:user` không có hồ sơ.
+- Mock §5: hồ sơ `mock:user-b` (`mock_user_2`, `public`); `mock:user-a` không có hồ sơ.
 
 **Out-of-scope:**
 - Số đếm theo dõi, lượt thích thật: TASK-047, TASK-059 (phiếu này trả `0`).
@@ -91,9 +91,9 @@ Trích `community-api.md` v0.1.1. Mọi endpoint: Bearer; chưa đăng ký ⇒ `
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
-| TC-01 | Integration `CommunityMyProfileIT` | `GET /me/profile` của `mock:user` | `200`; tên `null`, `profileVisibility = private`, `isMe = true` |
+| TC-01 | Integration `CommunityMyProfileIT` | `GET /me/profile` của `mock:user-a` | `200`; tên `null`, `profileVisibility = private`, `isMe = true` |
 | TC-02 | Integration `CommunityMyProfileIT` | `PUT { displayName: "  Bình  ", username: "Binh_Ng" }` | `200`; `displayName = "Bình"`, `username = "binh_ng"`, `profileVisibility = private` |
-| TC-03 | Integration `CommunityMyProfileIT` | `PUT username = "MOCK_USER_2"` bằng `mock:user` | `409 COMMUNITY_USERNAME_TAKEN` |
+| TC-03 | Integration `CommunityMyProfileIT` | `PUT username = "MOCK_USER_2"` bằng `mock:user-a` | `409 COMMUNITY_USERNAME_TAKEN` |
 | TC-04 | Integration `CommunityMyProfileIT` | `username` `"ab"`, `"bình"`; `displayName` 51 ký tự; `bio` 281 ký tự | `422` đúng `fieldErrors` |
 | TC-05 | Integration `CommunityMyProfileIT` | Hai luồng `PUT` cùng `username` mới, chạy đồng thời | Một `200`, một `409`; bảng có một dòng tên đó |
 | TC-06 | Integration `CommunityMyProfileIT` | `availability` `MOCK_USER_2`; tên của chính mình; `"a-b"` | `false`; `true`; `422` |
