@@ -5,7 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
-| 17/12/2026 | Cộng đồng v0.1: không ảnh, không báo cáo (chờ Q-08); bài chụp bản sao lịch lúc Đăng; 3 mức xem, theo dõi một chiều; tắt ngày, chi phí thì API bỏ hẳn; xoá tài khoản xoá hết dữ liệu cộng đồng | Bình chốt · chờ Sang duyệt | Phiên 17/12/2026 | CR-007 · CASC-E-023 |
+| 17/12/2026 | Cộng đồng v0.1 theo RD PRD nhóm E, phần không cần ảnh: chia sẻ chuyến 3 mức, bài khớp lịch hiện tại; tên người dùng, theo dõi một chiều, chặn, báo cáo; điểm sao tách khỏi Place.rating; xoá tài khoản xoá hết | Bình chốt · chờ Sang duyệt | Phiên 17/12/2026 | CR-007 · CASC-E-023 |
 | 17/12/2026 | Gợi ý ăn uống theo từng phương án: 2 quán ăn rồi 1 cà phê; quán mới, sở thích, đánh giá, không phải chuỗi, gần; đóng giờ ăn xếp cuối; tiền ăn theo quán ăn đầu tiên. Ngoại lệ BRULE-ATP-28 (TASK-043) | Bình chốt · chờ Sang xác nhận | Thread backend 17/12 | — |
 | 16/12/2026 | Đăng ký thêm lối số điện thoại + mật khẩu: OTP SMS của Firebase chỉ lúc đăng ký và quên mật khẩu, đăng nhập SĐT + mật khẩu qua backend không tốn SMS; tài khoản SĐT có email liên hệ tuỳ chọn, xác minh bằng thư Firebase. Chạm afp-backend, afp-app | Bình chốt · Sang duyệt ở PR | Thread backend 16/12 | ADR-E06 sửa 16/12/2026 |
 | 12/12/2026 | Sửa design spec theo backend đang chạy (`travel-backend` `main` 25b341f), thay mục "tối đa 7 ngày" cùng ngày: chuyến tối đa 14 ngày, 1 đến 5 điểm đến, email và Google thay OTP. Chỗ lệch BRD v1.3 ở `afp-design/app/MASTER.md` §12 | Sang | Phiên 12/12/2026 | CR chờ cấp số |
