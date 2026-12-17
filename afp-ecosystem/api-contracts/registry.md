@@ -55,9 +55,9 @@
 | GET | `/api/app/v1/community/me/blocks` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-47 | CR-007 (TASK-048, travel-backend #86) |
 | PUT | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 |
 | DELETE | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 |
-| PUT | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 |
-| DELETE | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 |
-| POST | `/api/app/v1/community/reports` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-09 · RD-10 | `Idempotency-Key`; vào hàng chờ quản trị · CR-007 |
+| PUT | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 (TASK-049, travel-backend #87) |
+| DELETE | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 (TASK-049, travel-backend #87) |
+| POST | `/api/app/v1/community/reports` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-09 · RD-10 | `Idempotency-Key`; vào hàng chờ quản trị · CR-007 (TASK-049, travel-backend #87; `account`, `post` ở TASK-054, `comment` ở TASK-057) |
 | GET | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | CR-007 |
 | PUT | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | Riêng tư · Chỉ link · Công khai; bài khớp lịch hiện tại · CR-007 |
 | POST | `/api/app/v1/community/trips/{tripId}/share/link-rotation` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-14 | `Idempotency-Key` · CR-007 |
