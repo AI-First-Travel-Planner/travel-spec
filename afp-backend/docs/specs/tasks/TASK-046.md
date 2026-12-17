@@ -1,25 +1,25 @@
 # TASK-046: Trang cá nhân, theo dõi, chặn, ẩn người đăng, báo cáo
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
-**Chain**: CH-046-community (1/3) — 2/3 TASK-047 chia sẻ chuyến, bảng tin, tương tác, chép, đã lưu · 3/3 TASK-048 chấm sao địa điểm
+**Chain**: CH-046-community (1/8) — 2/8 TASK-047 chia sẻ chuyến · 3/8 TASK-048 xem chuyến được chia sẻ · 4/8 TASK-049 bảng tin, ẩn bài · 5/8 TASK-050 thích, bình luận · 6/8 TASK-051 chép chuyến · 7/8 TASK-052 đã lưu · 8/8 TASK-053 chấm sao địa điểm
 **Dependencies**: `community-api.md` v0.1 (đã merge, travel-spec #81, CASC-E-023) · CR-007 (cổng mở 17/12/2026)
-**Parallel**: no — đã kiểm bằng `task-collision.sh` 17/12: chỉ đụng trong chain (task khác cùng file đã merge); đầu chain, TASK-047, TASK-048 đọc hồ sơ, chặn, `ProfileSummary` của phiếu này và cùng sửa `ApiPaths.java`, `ErrorCode.java`
+**Parallel**: no — đã kiểm bằng `task-collision.sh` 17/12: chỉ đụng trong chain (task khác cùng file đã merge); đầu chain, TASK-047 → TASK-053 đọc hồ sơ, chặn, `ProfileSummary` của phiếu này và cùng sửa `ApiPaths.java`, `ErrorCode.java`
 
-> Viết 17/12/2026 theo CR-007 §5 (phạm vi Bình chốt 17/12/2026) và `community-api.md` v0.1. Vượt ngân sách skill task-write (10 endpoint, >6 FR-T): Bình yêu cầu chia cộng đồng thành ba phiếu theo nhóm nghiệp vụ, mỗi phiếu có thể cần hơn một phiên; mỗi phiên kết thúc ở một nhóm endpoint xanh.
+> Viết 17/12/2026 theo CR-007 §5 (phạm vi Bình chốt 17/12/2026) và `community-api.md` v0.1. Vượt ngân sách skill task-write (10 endpoint, >6 FR-T): Bình giữ phần "người" trong một phiếu; phần chia sẻ, tương tác tách thành TASK-047 → TASK-052, chấm sao TASK-053.
 
 ## 1. Mục đích & Phạm vi
-Dựng module `community` và phần "người" của cộng đồng: trang cá nhân có tên người dùng duy nhất, theo dõi một chiều, chặn, ẩn mọi bài của một người, báo cáo. Kèm quy tắc chặn hai chiều và hồ sơ riêng tư dùng chung cho TASK-047, TASK-048.
+Dựng module `community` và phần "người" của cộng đồng: trang cá nhân có tên người dùng duy nhất, theo dõi một chiều, chặn, ẩn mọi bài của một người, báo cáo. Kèm quy tắc chặn hai chiều và hồ sơ riêng tư dùng chung cho TASK-047 → TASK-053.
 
 **In-scope** (`community-api.md` v0.1):
 - §2.1 `GET`, `PUT /community/me/profile` · `GET /community/usernames/{username}/availability` · `GET /community/profiles/{accountId}` · `GET /community/profiles/by-username/{username}`.
 - §2.2 `PUT`, `DELETE /community/profiles/{accountId}/follow` · `GET …/followers` · `GET …/following`.
 - §2.3 `PUT`, `DELETE /community/blocks/{accountId}` · `GET /community/me/blocks` · `PUT`, `DELETE /community/hidden-authors/{accountId}`.
-- §2.4 `POST /community/reports` với `targetType = account`; điểm mở `ReportTarget` để TASK-047 thêm `post`, `comment`.
+- §2.4 `POST /community/reports` với `targetType = account`; điểm mở `ReportTarget` để TASK-050 thêm `post`, `comment`.
 - `CommunityAccess` dùng chung: `isBlockedEitherWay`, `blockedIds(viewer)`, `summaries(ids, viewer)` cho `ProfileSummary`.
 - Migration bảng hồ sơ, theo dõi, chặn, ẩn người đăng, báo cáo. Xoá tài khoản xoá hết theo §3.13 (FK cascade).
 - Mock §5: hồ sơ `mock:user-2` (`mock_user_2`, `public`, theo dõi `mock:user`), `mock:user` không có hồ sơ (mặc định `private`).
 
 **Out-of-scope:**
-- `hidden-posts`, báo cáo `post`, `comment`, `Profile.likeCount` thật (đếm lượt thích chuyến) — TASK-047. Phiếu này trả `likeCount = 0` khi được xem.
+- `hidden-posts` — TASK-049. Báo cáo `post`, `comment`, `Profile.likeCount` thật — TASK-050. Phiếu này trả `likeCount = 0` khi được xem.
 - Ảnh đại diện, liên kết mạng xã hội (contract §1.2).
 - Xử lý báo cáo, khoá tài khoản (contract quản trị riêng).
 - Giới hạn tần suất báo cáo (CQ-CM-05, OQ-16).
@@ -32,7 +32,7 @@ Dựng module `community` và phần "người" của cộng đồng: trang cá 
 | CR | CR-007 §5 điểm 4, 6, 7 | Theo dõi một chiều; xoá tài khoản xoá hết; hồ sơ mới riêng tư |
 | Contract | `community-api.md` v0.1 §2 (quy tắc xem chung), §2.1–§2.4, §3.1, §3.2, §3.7, §3.13, §4, §5 | |
 | Design (consumer) | RD-36, RD-08, RD-47, RD-08l | Màn App |
-| Chain | TASK-047 (2/3) dùng `CommunityAccess`, `ReportTarget`; TASK-048 (3/3) dùng `ProfileSummary`, lọc chặn | |
+| Chain | CH-046-community 1/8; TASK-047 → TASK-053 dùng `CommunityAccess`, `ProfileSummary`; TASK-050 thêm `ReportTarget` | |
 
 ## 3. Yêu cầu chức năng
 - **FR-T046-1 — Hồ sơ của mình.** `GET /me/profile` trả `Profile` (§3.1); chưa có dòng ⇒ `displayName`, `username`, `bio` là `null`, `profileVisibility = private`, số đếm thật. `PUT` thay cả hồ sơ: `displayName` cắt khoảng trắng hai đầu, 1–50 ký tự; `username` đổi chữ thường rồi kiểm `^[a-z0-9_]{3,30}$`; `bio` ≤ 280, vắng hoặc `null` ⇒ xoá; `profileVisibility` vắng ⇒ giữ giá trị cũ. `username` của người khác ⇒ `409 COMMUNITY_USERNAME_TAKEN` (kể cả hai PUT song song: dựa ràng buộc `UNIQUE`, bắt vi phạm và trả `409`). `GET /usernames/{username}/availability` đổi chữ thường, sai định dạng ⇒ `422`; tên của chính mình ⇒ `isAvailable = true`.
@@ -40,7 +40,7 @@ Dựng module `community` và phần "người" của cộng đồng: trang cá 
 - **FR-T046-3 — Theo dõi.** `PUT` thêm quan hệ (lặp lại không thêm dòng), `DELETE` bỏ (chưa theo dõi vẫn `200`). Tự theo dõi ⇒ `422 COMMUNITY_FOLLOW_SELF`; người gọi đang chặn người kia ⇒ `409 COMMUNITY_BLOCKED`; người kia chặn người gọi hoặc không có ⇒ `404`. Response `{ isFollowing, followerCount }`; hồ sơ `private` (người gọi không phải chủ) ⇒ `followerCount = null`. Danh sách `followers`, `following`: `ProfileSummary`, theo dõi mới trước, lọc người có chặn hai chiều với người gọi; hồ sơ `private` và người gọi không phải chủ ⇒ `403 COMMUNITY_PROFILE_PRIVATE`.
 - **FR-T046-4 — Chặn, ẩn người đăng.** `PUT /blocks/{id}` thêm dòng chặn và xoá theo dõi hai chiều trong cùng giao dịch (AC-KP-69.2); không báo cho người bị chặn. `DELETE` bỏ chặn, không theo dõi lại. Tự chặn ⇒ `422 COMMUNITY_BLOCK_SELF`. `GET /me/blocks`: `ProfileSummary`, chặn gần nhất trước. `PUT`, `DELETE /hidden-authors/{id}`: chỉ ảnh hưởng người gọi; người kia không có hoặc chặn người gọi ⇒ `404 COMMUNITY_PROFILE_NOT_FOUND`. Lặp lại không lỗi.
 - **FR-T046-5 — Báo cáo.** `POST /reports`, `Idempotency-Key` bắt buộc. `targetType` ∈ `account` · `post` · `comment`, `reason` theo §3.7, sai ⇒ `422 COMMON_VALIDATION_FAILED`. Tìm đối tượng qua các `ReportTarget` đã đăng ký (phiếu này: `account`); không có resolver hoặc không thấy (gồm cả bị chặn hai chiều) ⇒ `404 COMMUNITY_REPORT_TARGET_NOT_FOUND`; đối tượng là chính mình hoặc nội dung của mình ⇒ `422 COMMUNITY_REPORT_SELF`. Cùng người báo, cùng `(targetType, targetId)` lần hai ⇒ `200` với báo cáo cũ; lần đầu ⇒ `201 { reportId, createdAt }`, `status = pending`. Không lộ người báo cho ai.
-- **FR-T046-6 — Nền dùng chung.** Module `community` (rule 03): đọc tài khoản qua `AccountService`, không đọc bảng `account`. `CommunityAccess` (bean công khai trong module) cho TASK-047, TASK-048: `isBlockedEitherWay(a, b)`, `blockedEitherWay(viewer) → Set<UUID>`, `hiddenAuthors(viewer)`, `summaries(Collection<UUID>, viewer) → Map<UUID, ProfileSummary>` (tài khoản chưa có hồ sơ ⇒ `displayName`, `username` là `null`). Hằng đường dẫn trong `ApiPaths` (`COMMUNITY = APP_V1 + "/community"`); mã lỗi phiếu này thêm vào `ErrorCode`. Phân trang `limit`, `offset` theo `_conventions.md`. Thời điểm `Instant`, cột `timestamptz`.
+- **FR-T046-6 — Nền dùng chung.** Module `community` (rule 03): đọc tài khoản qua `AccountService`, không đọc bảng `account`. `CommunityAccess` (bean công khai trong module) cho TASK-047 → TASK-053: `isBlockedEitherWay(a, b)`, `blockedEitherWay(viewer) → Set<UUID>`, `hiddenAuthors(viewer)`, `summaries(Collection<UUID>, viewer) → Map<UUID, ProfileSummary>` (tài khoản chưa có hồ sơ ⇒ `displayName`, `username` là `null`). Hằng đường dẫn trong `ApiPaths` (`COMMUNITY = APP_V1 + "/community"`); mã lỗi phiếu này thêm vào `ErrorCode`. Phân trang `limit`, `offset` theo `_conventions.md`. Thời điểm `Instant`, cột `timestamptz`.
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở Backend. App: RD-36 (hồ sơ của mình, kiểm tên ngay khi gõ), RD-08 (trang người khác: "Tài khoản riêng tư", hồ sơ rút gọn khi đã chặn kèm nút bỏ chặn), RD-47 (danh sách đã chặn), RD-08l (lý do báo cáo). Danh sách rỗng ⇒ `items = []`, không lỗi.
@@ -74,7 +74,7 @@ Trích `community-api.md` v0.1; mọi endpoint Bearer, chưa đăng ký ⇒ `403
 | `community_hidden_author` | `account_id`, `author_id uuid` → `account(id) ON DELETE CASCADE` · `created_at` | `PK (account_id, author_id)` |
 | `community_report` | `id uuid PK` · `reporter_id uuid NOT NULL` → `account(id) ON DELETE CASCADE` · `target_type varchar(16) NOT NULL` · `target_id uuid NOT NULL` · `target_account_id uuid` → `account(id) ON DELETE SET NULL` · `reason varchar(32) NOT NULL` · `status varchar(16) NOT NULL DEFAULT 'pending'` · `created_at timestamptz NOT NULL` | `UNIQUE (reporter_id, target_type, target_id)` · `CHECK` enum `target_type`, `reason`, `status IN ('pending')` · index `(status, created_at)` |
 
-- `target_id` không FK: trỏ tới bảng của nhiều loại đối tượng (TASK-047 thêm `post`, `comment`).
+- `target_id` không FK: trỏ tới bảng của nhiều loại đối tượng (TASK-050 thêm `post`, `comment`).
 - Xoá tài khoản: cascade xoá hồ sơ, theo dõi hai chiều, chặn, ẩn, báo cáo người đó gửi (§3.13). `AccountDeletionService` không đổi (đã xoá dòng `account` trong giao dịch).
 - Mock: `CommunityMockSeeder` chạy với `INTEGRATION_*=mock` như `MockAccountSeeder`, idempotent (`ON CONFLICT DO NOTHING`).
 
@@ -140,7 +140,7 @@ Trích `community-api.md` v0.1; mọi endpoint Bearer, chưa đăng ký ⇒ `403
 ## 11. Giả định & Câu hỏi mở
 - ⏳ quyết-định-tạm — tên module: `community` theo segment đường dẫn (`_conventions.md` §2, rule 03 luật 6). CR-007 §3 ghi `social`; hai tên cùng chỉ một module. Đường khác: đặt `social` và để segment khác tên module.
 - Hồ sơ theo username của tài khoản chưa có dòng hồ sơ không tìm được (chưa có username) ⇒ `404`. Suy luận từ contract, không có câu riêng.
-- `likeCount` thật cần bảng thích của TASK-047; phiếu này trả `0` (hồ sơ được xem) và TASK-047 thay bằng tổng thật.
+- `likeCount` thật cần bảng thích của TASK-050; phiếu này trả `0` (hồ sơ được xem) và TASK-050 thay bằng tổng thật.
 - CQ-CM-05 ngưỡng `COMMON_RATE_LIMITED` cho báo cáo: chưa áp.
 - TEST_PLAN chưa có SP cộng đồng.
 
