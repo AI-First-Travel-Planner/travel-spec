@@ -48,8 +48,8 @@
 | GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |
 | PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 (TASK-047, travel-backend #85; `409 COMMUNITY_BLOCKED` TASK-048, travel-backend #86) |
 | DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-047, travel-backend #85) |
-| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
-| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 |
+| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
+| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
 | PUT | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | Bỏ theo dõi hai chiều · CR-007 (TASK-048, travel-backend #86) |
 | DELETE | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-47 | CR-007 (TASK-048, travel-backend #86) |
 | GET | `/api/app/v1/community/me/blocks` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-47 | CR-007 (TASK-048, travel-backend #86) |
