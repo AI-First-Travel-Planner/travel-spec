@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 18/12/2026 | Google gộp vào tài khoản email chưa xác minh: vẫn vào cùng tài khoản, Backend gỡ mật khẩu ở Firebase, thu hồi phiên mật khẩu mở trước đó, giữ phiên Google; thay "đăng nhập mật khẩu trước" của AC-F04.5. Đóng CQ-AC-01 (khoá sai mật khẩu do Firebase). Chạm afp-backend, afp-app | Bình chốt · Sang duyệt ở PR | Thread backend 18/12 | ADR-E06 sửa 18/12/2026 · CASC-E-027 |
 | 17/12/2026 | Mở cổng thi công CR-007 (cộng đồng v0.1): Sang uỷ quyền Bình duyệt thay; Bình duyệt, PR #81 merge (`ccd1800`). Chia TASK-046 → 065 (CH-046-community), module `community`; code nhánh `social-clean` chỉ làm điểm xuất phát, migration đánh số lại theo `main` | Bình (Sang uỷ quyền) | Phiên 17/12/2026 | CR-007 · CASC-E-023 |
 | 17/12/2026 | Cộng đồng v0.1 theo RD PRD nhóm E, phần không cần ảnh: chia sẻ chuyến 3 mức, bài khớp lịch hiện tại; tên người dùng, theo dõi một chiều, chặn, báo cáo; điểm sao tách khỏi Place.rating; xoá tài khoản xoá hết | Bình chốt · chờ Sang duyệt | Phiên 17/12/2026 | CR-007 · CASC-E-023 |
 | 17/12/2026 | Gợi ý ăn uống theo từng phương án: 2 quán ăn rồi 1 cà phê; quán mới, sở thích, đánh giá, không phải chuỗi, gần; đóng giờ ăn xếp cuối; tiền ăn theo quán ăn đầu tiên. Ngoại lệ BRULE-ATP-28 (TASK-043) | Bình chốt · chờ Sang xác nhận | Thread backend 17/12 | — |

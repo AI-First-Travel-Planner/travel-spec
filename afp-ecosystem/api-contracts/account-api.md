@@ -1,5 +1,5 @@
 ---
-version: v1.0.1
+version: v1.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -16,8 +16,8 @@ consumers: [afp-app]
 |---|---|---|---|
 | F-GD1-01 | Đăng ký bằng email | Tạo tài khoản ATP sau khi đã có danh tính (`POST /me`), chống tạo trùng | Tạo danh tính email + mật khẩu, kiểm email trùng, độ dài mật khẩu: App ↔ nhà cung cấp danh tính (IdP) |
 | F-GD1-02 | Xác minh email | Gửi email xác minh khi tạo tài khoản, gửi lại (§2.4) | Trang mở từ liên kết: trang hành động của Firebase (§2.10) |
-| F-GD1-03 | Đăng nhập email | Kiểm token trên mọi endpoint, hết phiên | Đăng nhập, khoá 15' sau 5 lần sai: App ↔ IdP (xem CQ-AC-01) |
-| F-GD1-04 | Đăng nhập Google | Tạo tài khoản ATP lần đầu, không cần xác minh email | Luồng Google Sign-In: App ↔ Google ↔ IdP |
+| F-GD1-03 | Đăng nhập email | Kiểm token trên mọi endpoint, hết phiên | Đăng nhập: App ↔ Firebase. Khoá tạm khi sai mật khẩu nhiều lần do Firebase áp (`TOO_MANY_ATTEMPTS_TRY_LATER`), ngưỡng của Firebase; Backend không làm proxy đăng nhập email (CQ-AC-01 đóng 18/12/2026) |
+| F-GD1-04 | Đăng nhập Google | Tạo tài khoản ATP lần đầu, không cần xác minh email; gộp vào tài khoản email cùng địa chỉ (§2.3, từ v1.1: email chưa xác minh ⇒ gỡ mật khẩu) | Luồng Google Sign-In: App ↔ Google ↔ IdP; IdP gộp vào cùng danh tính khi email trùng |
 | F-GD1-05 | Đặt lại mật khẩu | Kiểm điều kiện, yêu cầu gửi liên kết (§2.5) | Trang đặt mật khẩu mới: trang hành động của Firebase (§2.10) |
 | F-GD1-06 | Đăng xuất | Thu hồi phiên ở máy chủ | Xoá phiên IdP trên máy |
 | F-GD1-07 | Hồ sơ du lịch | Đọc, lưu | — |
@@ -100,9 +100,10 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
   - Lưu thời điểm và phiên bản điều khoản đã đồng ý (AC-F39.2).
   - Tài khoản đăng nhập bằng email/mật khẩu, chưa xác minh ⇒ Backend gửi email xác minh ngay sau khi tạo (AC-F02.1, INT-04), thư do Firebase gửi (ADR-E06 sửa 09/12/2026). Gửi email lỗi không làm hỏng việc tạo tài khoản; người dùng gửi lại bằng §2.4. Gọi lại cùng `Idempotency-Key` không gửi lần hai.
   - Tài khoản Google ⇒ `emailVerification = not_required`, không gửi email (BRULE-ATP-41, AC-F02.3).
+  - Từ v1.1: token Google mà danh tính ở IdP còn mật khẩu (người khác đăng ký email/mật khẩu trước, chưa tạo tài khoản ATP) ⇒ Backend gỡ mật khẩu ở IdP trước khi tạo, mọi phiên mật khẩu mở trước đó bị thu hồi như §2.3 (ADR-E06 sửa 18/12/2026). IdP lỗi ⇒ `503 COMMON_SERVICE_UNAVAILABLE`, không tạo tài khoản; App gọi lại.
   - Email đã có danh tính khác ở IdP (AC-F01.2) bị IdP chặn **trước** bước này; App hiện lỗi tại trường email theo mã của IdP.
   - Khách bỏ ô đồng ý ⇒ App không gọi endpoint này và xoá danh tính IdP vừa tạo trên máy (AC-F39.1). Bản ghi IdP mồ côi: CQ-AC-02.
-- **Lỗi:** `422 ACCOUNT_CONSENT_REQUIRED` · `409 ACCOUNT_TERMS_VERSION_OUTDATED` · `401 AUTH_*` · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS`.
+- **Lỗi:** `422 ACCOUNT_CONSENT_REQUIRED` · `409 ACCOUNT_TERMS_VERSION_OUTDATED` · `401 AUTH_*` · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS` · `503 COMMON_SERVICE_UNAVAILABLE` (từ v1.1, gỡ mật khẩu lỗi).
 - **Idempotency:** theo `Idempotency-Key` (§4.1) **và** theo `sub` — một `sub` chỉ có một tài khoản ATP.
 
 ### 2.3 `GET /api/app/v1/account/me` — tài khoản hiện tại
@@ -111,7 +112,11 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 - **Phủ:** F-GD1-03 (AC-F03.1, F03.5) · F-GD1-04 (AC-F04.1) · F-GD1-02 (AC-F02.6).
 - **Auth:** Bearer.
 - **Response `200`:** `Account` (§3.1).
-- **Lỗi:** `403 ACCOUNT_NOT_REGISTERED` (App chuyển màn đồng ý rồi gọi `POST /me`) · `401 AUTH_TOKEN_EXPIRED` (App làm mới token qua IdP một lần rồi thử lại; vẫn lỗi ⇒ yêu cầu đăng nhập lại, dữ liệu đã lưu trên máy chủ không mất — AC-F03.5) · `401 AUTH_SESSION_REVOKED`.
+- **Quy tắc nghiệp vụ:**
+  - Đồng bộ từ token: `email_verified = true` ⇒ `emailVerification` `unverified` thành `verified`; phương thức đăng nhập của token thêm vào `signInMethods`.
+  - Gộp Google (từ v1.1, AC-F04.5 sửa 18/12/2026): IdP gộp đăng nhập Google vào danh tính email cùng địa chỉ (cùng `sub`). Tài khoản email **đã xác minh** ⇒ giữ cả `email_password` và `google`. Tài khoản email **chưa xác minh** có `email_password` mà token là Google ⇒ Backend gỡ mật khẩu ở IdP, bỏ `email_password` khỏi `signInMethods`, thu hồi mọi phiên mật khẩu mở trước lúc gỡ, rồi đánh dấu `verified`. Phiên Google không bị ảnh hưởng. Muốn dùng mật khẩu ⇒ đặt lại qua §2.5; đăng nhập mật khẩu sau đó thêm lại `email_password`.
+  - Phiên mật khẩu bị thu hồi: ID token `sign_in_provider = password` có `auth_time` không sau lúc gỡ ⇒ mọi endpoint cần đăng nhập trả `401 AUTH_SESSION_REVOKED`, kể cả token làm mới từ phiên cũ (Backend so `auth_time`, không so `iat`). App xử lý như đã đăng xuất.
+- **Lỗi:** `403 ACCOUNT_NOT_REGISTERED` (App chuyển màn đồng ý rồi gọi `POST /me`) · `401 AUTH_TOKEN_EXPIRED` (App làm mới token qua IdP một lần rồi thử lại; vẫn lỗi ⇒ yêu cầu đăng nhập lại, dữ liệu đã lưu trên máy chủ không mất — AC-F03.5) · `401 AUTH_SESSION_REVOKED` · `503 COMMON_SERVICE_UNAVAILABLE` (từ v1.1: gộp Google mà gỡ mật khẩu ở IdP lỗi; tài khoản không đổi, App gọi lại).
 - **Idempotency:** GET.
 
 ### 2.4 `POST /api/app/v1/account/me/email-verification` — gửi lại email xác minh
@@ -415,6 +420,8 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | `Bearer mock:phone-foreign` | Token `phone` của số `+14155550100` ⇒ §2.11 trả `422 ACCOUNT_PHONE_NOT_SUPPORTED` — từ v1.0 |
 | §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
 | §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
+| `Bearer mock:user-unverified-google` | Token Google của danh tính `mock:user-unverified` (`email_verified = true`) ⇒ `GET /me` gộp theo §2.3: gỡ mật khẩu, `signInMethods = ["google"]`, `emailVerification = verified` — từ v1.1 |
+| `Bearer mock:user-a@<epoch giây>` (và các token email, Google khác ở bảng này; token số điện thoại giữ hậu tố riêng) | Như token không hậu tố, thêm `auth_time` = epoch đã cho; không hậu tố ⇒ không có `auth_time`, không bị thu hồi theo §2.3 — từ v1.1 |
 
 ## 6. Changelog
 
@@ -426,12 +433,13 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v0.3.1 | 09/12/2026 | Bỏ dẫn tới trang web xoá tài khoản (`web-account-deletion.md` Withdrawn theo CR-001 Q2). Không đổi endpoint, shape, mã lỗi | CASC-E-017 |
 | v1.0 | 16/12/2026 | **Breaking:** `Account.email` thành nullable; thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`; `SignInMethod` thêm `phone_password`. Thêm 6 endpoint: đăng ký bằng số sau OTP (§2.11), đăng nhập bằng số + mật khẩu (§2.12), đặt lại mật khẩu sau OTP (§2.13), email liên hệ (§2.14, §2.15); 9 mã lỗi mới (§4.2); mock số điện thoại (§5); xoá tài khoản xoá cả số và email liên hệ (§2.9). Nguồn: ADR-E06 sửa 16/12/2026 | CASC-E-020 |
 | v1.0.1 | 16/12/2026 | §5: id tài khoản mock `mock:phone-user` là `…0000000a0005`; v1.0 ghi `…a0003` trùng `mock:user-unverified`. Không đổi endpoint, shape, mã lỗi | CASC-E-021 |
+| v1.1 | 18/12/2026 | Gộp Google vào tài khoản email chưa xác minh: gỡ mật khẩu, thu hồi phiên mật khẩu mở trước đó (`401 AUTH_SESSION_REVOKED`), §2.2, §2.3 thêm `503 COMMON_SERVICE_UNAVAILABLE`; §1 ghi khoá đăng nhập do Firebase; mock `mock:user-unverified-google`, hậu tố `@<epoch>` cho `auth_time`; đóng CQ-AC-01. Không đổi shape, không mã lỗi mới. Nguồn: AC-F04.5 sửa 18/12/2026, ADR-E06 sửa 18/12/2026, TASK-066 | CASC-E-027 |
 
 ## 7. Câu hỏi mở
 
 | ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
 |---|---|---|---|
-| CQ-AC-01 | IdP được chọn (giả định Firebase) có khoá đăng nhập mật khẩu **đúng 15 phút sau 5 lần sai** (AC-F03.4) và **từ chối gộp Google vào tài khoản email chưa xác minh** (AC-F04.5) không? Nếu không, cần Backend làm proxy đăng nhập ⇒ thêm endpoint (bump minor) | F-GD1-03, 04 · ADR-E06 | Backend TL khi chốt ADR-E06 |
+| CQ-AC-01 | **Đã đóng 18/12/2026** (Bình chốt): (a) khoá đăng nhập mật khẩu khi sai nhiều lần do Firebase áp, ngưỡng của Firebase, không làm proxy đăng nhập; (b) Firebase **không** từ chối gộp Google vào danh tính email chưa xác minh (thử 18/12/2026: giữ `password`, mật khẩu cũ vẫn dùng được) ⇒ Backend gỡ mật khẩu, thu hồi phiên mật khẩu (§2.3, v1.1). Câu hỏi gốc: IdP có khoá đúng 15 phút sau 5 lần sai (AC-F03.4) và từ chối gộp Google vào email chưa xác minh (AC-F04.5) không | F-GD1-03, 04 · ADR-E06 | Backend TL |
 | CQ-AC-02 | Danh tính IdP tạo ra nhưng người dùng không đồng ý 18+ (không có tài khoản ATP): Backend có dọn định kỳ không, sau bao lâu? | F-GD1-39 · Data safety | Backend TL + chủ dự án |
 | CQ-AC-03 | **Đã đóng 26/10/2026:** chọn đường 2 — báo rõ lý do trên màn, bỏ đề xuất che email (AC-F03.2, F05.3) | F-GD1-05 | Chủ dự án |
 | CQ-AC-04 | Xoá tài khoản có bắt xác thực lại không (bản tham khảo `.scratch/sprint-plan/02-architecture.md` §3.3 đề xuất có; PRD-GD1 không nêu)? | F-GD1-08 | Chủ dự án |

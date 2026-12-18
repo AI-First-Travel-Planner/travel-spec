@@ -117,6 +117,22 @@ Bình chốt 16/12/2026, Sang duyệt ở PR này (hard rule #6). Thêm, không 
 
 **Hệ quả thêm.** `account-api` bump major: `Account.email` thành nullable, thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`, `SignInMethod` thêm `phone_password`; endpoint mới đăng ký bằng SĐT, đặt lại mật khẩu bằng OTP, email liên hệ (viết vào nháp contract tài khoản của bộ RD, kèm `CASC-E`, app ACK trước merge). Data safety và chính sách quyền riêng tư thêm số điện thoại (chia sẻ với Firebase để gửi OTP). Firebase thêm vân tay SHA-1, SHA-256 của khoá ký APK; APK phát qua Firebase App Distribution (CR-001) nên Play Integrity có thể không nhận, người dùng có thể phải qua reCAPTCHA — thử trên máy thật. Màn nhập OTP do bên FE vẽ thêm ở bộ RD.
 
+## Sửa 18/12/2026 — đăng nhập email, Google do App gọi thẳng Firebase; gộp vào email chưa xác minh
+
+Bình chốt 18/12/2026 (TASK-066), Sang duyệt ở PR này (hard rule #6). Thêm, không xoá Decision cũ; ghi lại cách hệ đang chạy.
+
+**Thực tế đang chạy.** Bảng Decision 1 (Backend làm cổng đăng ký, đăng nhập email, Google, đếm sai, phát custom token, từ chối token khác `custom`) **không** được dựng. Từ `account-api.md` v0.1 §1.1: App gọi thẳng Firebase để đăng ký, đăng nhập email + mật khẩu và Google; Backend chỉ kiểm ID token (`password`, `google.com`; `custom`, `phone` cho tài khoản số theo mục "Sửa 16/12/2026"). Khoá khi sai mật khẩu nhiều lần do Firebase áp (`TOO_MANY_ATTEMPTS_TRY_LATER`), ngưỡng của Firebase. CQ-AC-01 đóng.
+
+**Thử Firebase 18/12/2026.** Dự án Firebase của nhóm, chế độ mặc định một tài khoản cho mỗi email. Tạo người dùng email + mật khẩu chưa xác minh, rồi đăng nhập Google bằng cùng Gmail ⇒ cùng `uid`, nhà cung cấp `[google.com, password]`, `emailVerified = true`, mật khẩu cũ **vẫn** đăng nhập được. Người đăng ký trước bằng email của người khác giữ quyền vào tài khoản sau khi chủ thật đăng nhập Google (account pre-hijacking). Quy tắc OQ-23 "chưa xác minh ⇒ đăng nhập mật khẩu trước" không làm được vì App không chặn được trước khi Firebase gộp.
+
+**G1. Gỡ mật khẩu khi gộp.** Token Google vào tài khoản ATP email chưa xác minh có `email_password` (`GET /me`), hoặc tạo tài khoản ATP bằng token Google mà danh tính còn mật khẩu (`POST /me`) ⇒ Backend gỡ nhà cung cấp `password` bằng Admin SDK (`updateUser` `setProvidersToUnlink`), bỏ `email_password` khỏi tài khoản, rồi đánh dấu `verified`. Firebase lỗi ⇒ `503`, không đổi gì, App gọi lại.
+
+**G2. Thu hồi phiên mật khẩu, giữ phiên Google.** Gỡ `password` không thu hồi refresh token, còn `revokeRefreshTokens` đăng xuất cả chủ thật. Backend lưu mốc `email_sign_in_valid_after` và từ chối mọi ID token `password` có `auth_time` không sau mốc (`401 AUTH_SESSION_REVOKED`). So `auth_time`, không so `iat`, vì token làm mới từ phiên cũ có `iat` mới.
+
+**G3. Dùng lại mật khẩu.** Người dùng đặt lại qua "Quên mật khẩu" (thư Firebase, mục "Sửa 09/12/2026"); đăng nhập mật khẩu sau đó có `auth_time` mới, Backend thêm lại `email_password`. Tài khoản email đã xác minh: giữ cả hai cách như cũ.
+
+**Hệ quả.** `account-api.md` v1.1 (CASC-E-027, không breaking). AC-F04.5 sửa 18/12/2026. Migration cột `account.email_sign_in_valid_after`. App: `401 AUTH_SESSION_REVOKED` ở phiên mật khẩu cũ xử lý như đăng xuất, không cần màn mới.
+
 ## Consequences
 
 - Tốt: không tự lưu mật khẩu băm (giảm bề mặt NFR-ATP-01); mọi quy tắc tài khoản nằm một chỗ ở Backend, test được; một dịch vụ email cho cả 4 loại thư.
