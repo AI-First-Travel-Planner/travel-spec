@@ -16,6 +16,7 @@
 | POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.2 | impl | 1 | F-GD1-06 | Tài khoản | Thu hồi theo dấu băm token tới hết hạn; thiết bị khác không bị ảnh hưởng (TASK-017) |
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
+| PATCH | `/api/app/v1/account/me` | `account-api.md` v1.2 | scaffold | 1 | — | Hồ sơ · đổi tên | Đổi tên hiển thị, cũng là tên cộng đồng (TASK-067) |
 | DELETE | `/api/app/v1/account/me` | `account-api.md` v0.2 | impl | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Xoá dữ liệu một giao dịch rồi xoá danh tính IdP; `503` gọi lại chạy tiếp (TASK-017); ⏳ xác thực lại CQ-AC-04 (đường 1: không) |
 | POST | `/api/app/v1/account/phone-registrations` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P1–P3 | Đăng ký bằng SĐT (sau màn OTP) | Token `phone`; số lấy từ token; `Idempotency-Key`; TASK-044, travel-backend #78 |
 | POST | `/api/app/v1/account/sessions` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P2 | Đăng nhập (ô Email/SĐT là số) | Không cần đăng nhập; khoá 15' sau 5 lần sai; trả custom token; TASK-044, travel-backend #78 |

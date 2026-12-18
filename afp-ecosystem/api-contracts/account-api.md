@@ -1,5 +1,5 @@
 ---
-version: v1.1
+version: v1.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -14,13 +14,14 @@ consumers: [afp-app]
 
 | Feature | Tên | Phần nằm trong contract này | Phần KHÔNG qua Backend |
 |---|---|---|---|
-| F-GD1-01 | Đăng ký bằng email | Tạo tài khoản ATP sau khi đã có danh tính (`POST /me`), chống tạo trùng | Tạo danh tính email + mật khẩu, kiểm email trùng, độ dài mật khẩu: App ↔ nhà cung cấp danh tính (IdP) |
+| F-GD1-01 | Đăng ký bằng email | Tạo tài khoản ATP sau khi đã có danh tính (`POST /me`), chống tạo trùng; tên hiển thị bắt buộc (từ v1.2) | Tạo danh tính email + mật khẩu, kiểm email trùng, độ dài mật khẩu: App ↔ nhà cung cấp danh tính (IdP) |
 | F-GD1-02 | Xác minh email | Gửi email xác minh khi tạo tài khoản, gửi lại (§2.4) | Trang mở từ liên kết: trang hành động của Firebase (§2.10) |
 | F-GD1-03 | Đăng nhập email | Kiểm token trên mọi endpoint, hết phiên | Đăng nhập: App ↔ Firebase. Khoá tạm khi sai mật khẩu nhiều lần do Firebase áp (`TOO_MANY_ATTEMPTS_TRY_LATER`), ngưỡng của Firebase; Backend không làm proxy đăng nhập email (CQ-AC-01 đóng 18/12/2026) |
 | F-GD1-04 | Đăng nhập Google | Tạo tài khoản ATP lần đầu, không cần xác minh email; gộp vào tài khoản email cùng địa chỉ (§2.3, từ v1.1: email chưa xác minh ⇒ gỡ mật khẩu) | Luồng Google Sign-In: App ↔ Google ↔ IdP; IdP gộp vào cùng danh tính khi email trùng |
 | F-GD1-05 | Đặt lại mật khẩu | Kiểm điều kiện, yêu cầu gửi liên kết (§2.5) | Trang đặt mật khẩu mới: trang hành động của Firebase (§2.10) |
 | F-GD1-06 | Đăng xuất | Thu hồi phiên ở máy chủ | Xoá phiên IdP trên máy |
 | F-GD1-07 | Hồ sơ du lịch | Đọc, lưu | — |
+| — | Tên hiển thị (từ v1.2, TASK-067) | Nhập lúc đăng ký (§2.2, §2.11), đổi tên (§2.16); một tên dùng cho cả tài khoản và cộng đồng | Ô tên trên màn đăng ký, màn Hồ sơ |
 | F-GD1-08 | Xoá tài khoản trong ứng dụng | `DELETE /me` | Màn xác nhận (nội dung AC-F08.2) |
 | F-GD1-36 | Chính sách quyền riêng tư | Trả đường dẫn công khai cho App | Trang chính sách do module `web` phục vụ |
 | F-GD1-39 | Đồng ý 18+ khi đăng ký | Phiên bản điều khoản hiện hành; lưu thời điểm + phiên bản đã đồng ý | Ô đồng ý trên màn đăng ký |
@@ -78,9 +79,10 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 |---|---|---|---|
 | `consent.accepted` | boolean | ✔ | Phải là `true` — một ô: xác nhận đủ 18 tuổi + đồng ý điều khoản sử dụng + đồng ý xử lý dữ liệu cá nhân (F-GD1-39) |
 | `consent.termsVersion` | string | ✔ | Bằng `termsVersion` hiện hành của `GET /legal` |
+| `displayName` | string | ✔ email · tuỳ chọn Google (từ v1.2) | Cắt khoảng trắng hai đầu, 1–50 ký tự. PII — không ghi log |
 
 ```json
-{ "consent": { "accepted": true, "termsVersion": "2026-10-25" } }
+{ "displayName": "An Nguyễn", "consent": { "accepted": true, "termsVersion": "2026-10-25" } }
 ```
 
 - **Response `201`** (tạo mới) hoặc **`200`** (tài khoản ATP của `sub` này đã có — gửi lại không tạo bản thứ hai, AC-F01.6): `Account` (§3.1).
@@ -88,6 +90,7 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
 ```json
 { "success": true, "data": {
   "id": "01900000-0000-7000-8000-0000000a0001",
+  "displayName": "An Nguyễn",
   "email": "an.nguyen@example.com",
   "signInMethods": ["email_password"],
   "emailVerification": "unverified",
@@ -102,8 +105,9 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
   - Tài khoản Google ⇒ `emailVerification = not_required`, không gửi email (BRULE-ATP-41, AC-F02.3).
   - Từ v1.1: token Google mà danh tính ở IdP còn mật khẩu (người khác đăng ký email/mật khẩu trước, chưa tạo tài khoản ATP) ⇒ Backend gỡ mật khẩu ở IdP trước khi tạo, mọi phiên mật khẩu mở trước đó bị thu hồi như §2.3 (ADR-E06 sửa 18/12/2026). IdP lỗi ⇒ `503 COMMON_SERVICE_UNAVAILABLE`, không tạo tài khoản; App gọi lại.
   - Email đã có danh tính khác ở IdP (AC-F01.2) bị IdP chặn **trước** bước này; App hiện lỗi tại trường email theo mã của IdP.
+  - Tên hiển thị (từ v1.2): chỉ kiểm khi **tạo mới**. Token `email_password` thiếu `displayName` hoặc sai độ dài ⇒ `422 COMMON_VALIDATION_FAILED` kèm fieldError `displayName` (§3.4). Token `google`: có `displayName` thì dùng; không có thì lấy claim `name` của token (cắt khoảng trắng, cắt còn 50 ký tự); vẫn không có ⇒ `422` như trên, App hỏi tên rồi gọi lại. Đã có tài khoản (`200`) ⇒ bỏ qua `displayName`, không đổi tên. Đăng nhập Google các lần sau **không** ghi đè tên.
   - Khách bỏ ô đồng ý ⇒ App không gọi endpoint này và xoá danh tính IdP vừa tạo trên máy (AC-F39.1). Bản ghi IdP mồ côi: CQ-AC-02.
-- **Lỗi:** `422 ACCOUNT_CONSENT_REQUIRED` · `409 ACCOUNT_TERMS_VERSION_OUTDATED` · `401 AUTH_*` · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS` · `503 COMMON_SERVICE_UNAVAILABLE` (từ v1.1, gỡ mật khẩu lỗi).
+- **Lỗi:** `422 ACCOUNT_CONSENT_REQUIRED` · `409 ACCOUNT_TERMS_VERSION_OUTDATED` · `422 COMMON_VALIDATION_FAILED` (fieldError `displayName`, từ v1.2) · `401 AUTH_*` · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS` · `503 COMMON_SERVICE_UNAVAILABLE` (từ v1.1, gỡ mật khẩu lỗi).
 - **Idempotency:** theo `Idempotency-Key` (§4.1) **và** theo `sub` — một `sub` chỉ có một tài khoản ATP.
 
 ### 2.3 `GET /api/app/v1/account/me` — tài khoản hiện tại
@@ -224,6 +228,7 @@ Sau khi xác minh trên web, App thấy trạng thái mới ở lần `GET /me` 
 | Field | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
 | `password` | string | ✔ | 8–128 ký tự. Nhạy cảm: Backend chuyển cho IdP một lần, không lưu, không log |
+| `displayName` | string | ✔ (từ v1.2) | Như §2.2: cắt khoảng trắng hai đầu, 1–50 ký tự |
 | `consent.accepted` | boolean | ✔ | Phải `true` (như §2.2) |
 | `consent.termsVersion` | string | ✔ | Bằng `termsVersion` hiện hành của §2.1 |
 
@@ -233,7 +238,7 @@ Số điện thoại **không** gửi trong body: Backend lấy từ claim `phon
 - **Quy tắc:**
   1. Token không phải `phone` hoặc thiếu `phone_number` ⇒ `401 AUTH_TOKEN_INVALID`.
   2. Số không phải +84 ⇒ `422 ACCOUNT_PHONE_NOT_SUPPORTED` (ADR-E06 P3).
-  3. Mật khẩu sai độ dài hoặc chưa đồng ý ⇒ `422 ACCOUNT_REGISTRATION_INVALID` kèm `details.fieldErrors` (§3.4); điều khoản cũ ⇒ `409 ACCOUNT_TERMS_VERSION_OUTDATED`.
+  3. Mật khẩu sai độ dài, thiếu hoặc sai tên hiển thị (từ v1.2, fieldError `displayName` mã `COMMON_VALIDATION_FAILED`), hoặc chưa đồng ý ⇒ `422 ACCOUNT_REGISTRATION_INVALID` kèm `details.fieldErrors` (§3.4), mọi trường sai trong một lỗi; điều khoản cũ ⇒ `409 ACCOUNT_TERMS_VERSION_OUTDATED`.
   4. Số **đã có tài khoản ATP** ⇒ `409 ACCOUNT_PHONE_ALREADY_REGISTERED`, không đổi mật khẩu cũ. Báo rõ được vì người gọi đã chứng minh giữ số bằng OTP; trước OTP App không biết số đã đăng ký hay chưa (ADR-E06 P3).
   5. Đủ điều kiện ⇒ gắn email nội bộ + mật khẩu cho người dùng IdP (ADR-E06 P2), tạo tài khoản ATP, lưu đồng ý, trả custom token. Gắn IdP và tạo tài khoản cùng thành công; lỗi giữa chừng thì gỡ phần đã gắn, trả `503 COMMON_SERVICE_UNAVAILABLE`. Email nội bộ không bao giờ có trong response.
 - **Lỗi:** `401 AUTH_*` · `422 ACCOUNT_PHONE_NOT_SUPPORTED` · `422 ACCOUNT_REGISTRATION_INVALID` · `409 ACCOUNT_TERMS_VERSION_OUTDATED` · `409 ACCOUNT_PHONE_ALREADY_REGISTERED` · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS` · `503 COMMON_SERVICE_UNAVAILABLE`.
@@ -281,6 +286,15 @@ Số điện thoại **không** gửi trong body: Backend lấy từ claim `phon
 - **Auth:** Bearer. **Header:** `Idempotency-Key` bắt buộc. **Body:** `{}`.
 - **Response `202`:** `{ "sentAt": "<ISO UTC>" }`. Quy tắc và lỗi như §2.4, thay `emailVerification` bằng `contactEmailVerification`. Chưa có email liên hệ ⇒ `409 ACCOUNT_CONTACT_EMAIL_NOT_SET`. Liên kết mở trang hành động của IdP như §2.10.
 
+### 2.16 `PATCH /api/app/v1/account/me` — đổi tên hiển thị (từ v1.2)
+
+- **Mục đích:** người dùng đổi tên ở màn Hồ sơ. Tên này cũng là `displayName` của hồ sơ cộng đồng (`community-api.md` §3.1).
+- **Phủ:** TASK-067.
+- **Auth:** Bearer, cần tài khoản ATP. **Header:** không cần `Idempotency-Key` (gửi lại cùng tên cho cùng kết quả).
+- **Request body:** `{ "displayName": "<1–50 ký tự sau khi cắt khoảng trắng>" }`. Thiếu, `null`, không phải chuỗi, rỗng hoặc dài quá ⇒ `422 COMMON_VALIDATION_FAILED` kèm fieldError `displayName`. Field khác trong body bị bỏ qua.
+- **Response `200`:** `Account` (§3.1) với tên mới.
+- **Lỗi:** `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED` · `422 COMMON_VALIDATION_FAILED`.
+
 ## 3. Mô hình dữ liệu
 
 ### 3.1 `Account`
@@ -288,6 +302,7 @@ Số điện thoại **không** gửi trong body: Backend lấy từ claim `phon
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
 | `id` | UUIDv7 | — | Mã tài khoản ATP |
+| `displayName` | string | ✔ | Mới v1.2. Tên hiển thị, 1–50 ký tự. PII — không ghi log. `null` = tài khoản tạo trước v1.2 chưa đặt tên; App mời đặt qua §2.16 |
 | `email` | string | ✔ (từ v1.0) | PII — không ghi log. `null` = tài khoản số điện thoại |
 | `phoneNumber` | string (E.164) | ✔ | Mới v1.0. PII — không ghi log. `null` = tài khoản email hoặc Google. App hiện dạng che (`090•••4567`) |
 | `signInMethods` | `SignInMethod[]` | — | ≥ 1 phần tử; `email_password` · `google`. Có cả hai khi Google gộp vào tài khoản email đã xác minh (AC-F04.5) |
@@ -420,6 +435,9 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | `Bearer mock:phone-foreign` | Token `phone` của số `+14155550100` ⇒ §2.11 trả `422 ACCOUNT_PHONE_NOT_SUPPORTED` — từ v1.0 |
 | §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
 | §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
+| `Bearer mock:google-new` | Từ v1.2: token có claim `name = "Google New"` ⇒ `POST /me` không gửi `displayName` vẫn `201`, `displayName = "Google New"` |
+| `Bearer mock:google-no-name` | Danh tính Google không có claim `name`, chưa có tài khoản ATP ⇒ `POST /me` không gửi `displayName` trả `422 COMMON_VALIDATION_FAILED` fieldError `displayName`; gửi kèm thì `201` — từ v1.2 |
+| Tài khoản mock có sẵn | `mock:user-b` có `displayName = "Mock User 2"`; các tài khoản mock khác `displayName = null` (như tài khoản tạo trước v1.2) — từ v1.2 |
 | `Bearer mock:user-unverified-google` | Token Google của danh tính `mock:user-unverified` (`email_verified = true`) ⇒ `GET /me` gộp theo §2.3: gỡ mật khẩu, `signInMethods = ["google"]`, `emailVerification = verified` — từ v1.1 |
 | `Bearer mock:user-a@<epoch giây>` (và các token email, Google khác ở bảng này; token số điện thoại giữ hậu tố riêng) | Như token không hậu tố, thêm `auth_time` = epoch đã cho; không hậu tố ⇒ không có `auth_time`, không bị thu hồi theo §2.3 — từ v1.1 |
 
@@ -434,6 +452,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v1.0 | 16/12/2026 | **Breaking:** `Account.email` thành nullable; thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`; `SignInMethod` thêm `phone_password`. Thêm 6 endpoint: đăng ký bằng số sau OTP (§2.11), đăng nhập bằng số + mật khẩu (§2.12), đặt lại mật khẩu sau OTP (§2.13), email liên hệ (§2.14, §2.15); 9 mã lỗi mới (§4.2); mock số điện thoại (§5); xoá tài khoản xoá cả số và email liên hệ (§2.9). Nguồn: ADR-E06 sửa 16/12/2026 | CASC-E-020 |
 | v1.0.1 | 16/12/2026 | §5: id tài khoản mock `mock:phone-user` là `…0000000a0005`; v1.0 ghi `…a0003` trùng `mock:user-unverified`. Không đổi endpoint, shape, mã lỗi | CASC-E-021 |
 | v1.1 | 18/12/2026 | Gộp Google vào tài khoản email chưa xác minh: gỡ mật khẩu, thu hồi phiên mật khẩu mở trước đó (`401 AUTH_SESSION_REVOKED`), §2.2, §2.3 thêm `503 COMMON_SERVICE_UNAVAILABLE`; §1 ghi khoá đăng nhập do Firebase; mock `mock:user-unverified-google`, hậu tố `@<epoch>` cho `auth_time`; đóng CQ-AC-01. Không đổi shape, không mã lỗi mới. Nguồn: AC-F04.5 sửa 18/12/2026, ADR-E06 sửa 18/12/2026, TASK-066 | CASC-E-027 |
+| v1.2 | 19/12/2026 | **Breaking:** `POST /me` (token email) và `POST /phone-registrations` bắt buộc `displayName`; Google lấy claim `name` khi không gửi. Thêm `Account.displayName`, `PATCH /me` đổi tên (§2.16). Tên hiển thị một nguồn cho tài khoản và cộng đồng. Lỗi dùng mã có sẵn (`COMMON_VALIDATION_FAILED`, `ACCOUNT_REGISTRATION_INVALID`). Mock `mock:google-no-name`. App đề nghị thêm (Bình chuyển lời 19/12/2026). Nguồn: TASK-067 | CASC-E-028 |
 
 ## 7. Câu hỏi mở
 
