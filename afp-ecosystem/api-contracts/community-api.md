@@ -1,5 +1,5 @@
 ---
-version: v0.1.2
+version: v0.1.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -68,12 +68,12 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 
 #### `GET` · `PUT /api/app/v1/community/me/profile`
 
-- **GET `200`:** `Profile` (§3.1) của mình. Chưa từng lưu ⇒ `displayName`, `username`, `bio` là `null`.
+- **GET `200`:** `Profile` (§3.1) của mình. Chưa từng lưu ⇒ `username`, `bio` là `null`; `displayName` là tên của tài khoản (từ v0.1.3, `account-api.md` v1.2 §3.1), `null` khi tài khoản chưa đặt tên.
 - **PUT request** (thay cả hồ sơ):
 
 | Field | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
-| `displayName` | string | ✔ | Cắt khoảng trắng hai đầu, 1–50 ký tự |
+| `displayName` | string | ✔ | Cắt khoảng trắng hai đầu, 1–50 ký tự. Từ v0.1.3 ghi vào tên của tài khoản (`account-api.md` §2.16): đổi ở đây hay ở `PATCH /account/me` là cùng một tên |
 | `username` | string | ✔ | 3–30 ký tự `a-z`, `0-9`, `_`; Backend đổi chữ hoa thành thường; duy nhất (R-12.4) |
 | `bio` | string | — | ≤ 280 ký tự; vắng hoặc `null` ⇒ xoá |
 | `profileVisibility` | enum | — | `private` · `public`; vắng ⇒ giữ giá trị cũ; hồ sơ mới `private` (AC-KP-68.4) |
@@ -263,7 +263,7 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
 | `accountId` | UUIDv7 | — | |
-| `displayName` | string | ✔ | `null` = chưa đặt; App hiện "Người dùng" |
+| `displayName` | string | ✔ | Tên của tài khoản (từ v0.1.3; trước đó lưu riêng ở hồ sơ cộng đồng), có cả khi chưa lưu hồ sơ cộng đồng. `null` = tài khoản chưa đặt tên; App hiện "Người dùng" |
 | `username` | string | ✔ | Không có `@`; `null` = chưa đặt |
 | `bio` | string | ✔ | `null` khi hồ sơ `private` và người gọi không phải chủ |
 | `profileVisibility` | enum | — | `private` · `public` |
@@ -420,6 +420,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.1.3 | 19/12/2026 | `displayName` của `Profile`, `ProfileSummary` lấy từ tài khoản (`account-api.md` v1.2); `PUT /me/profile` ghi tên vào tài khoản. Không đổi shape, không mã lỗi mới. Nguồn: TASK-067 | CASC-E-028 |
 | v0.1.2 | 17/12/2026 | §5 đổi tên tài khoản mẫu theo bộ mock của `account-api.md` §5: `mock:user` → `mock:user-a`, `mock:user-2` → `mock:user-b`; không đổi dữ liệu, không đổi shape | CASC-E-025 |
 | v0.1.1 | 17/12/2026 | §2.9 chép chỉ phần người xem thấy, lịch mới `sourceOptionKind = valid`; thêm `409 COMMUNITY_COPY_NO_ITINERARY`; §2.10 nói rõ DELETE cũng kiểm quyền; §1.2 ghi v0.1 chưa có "Nghỉ đêm", "Đã chi" của RD-10. Theo review TASK 17/12/2026, Bình chốt | CASC-E-024 |
 | v0.1 | 17/12/2026 | Tạo mới theo RD PRD v0.7 nhóm E và FR-CD-48, phần không cần ảnh: trang cá nhân có tên người dùng, theo dõi một chiều, chặn, ẩn, báo cáo, chia sẻ chuyến 3 mức (bài khớp lịch trình hiện tại), bảng tin 2 tab, thích, bình luận một tầng, chép chuyến (hỏi ngày và ngân sách mới), đã lưu, chấm sao địa điểm; hồ sơ mặc định riêng tư; một kiểm tra quyền chung cho chuyến chia sẻ; điều kiện bật `public`, `link` (§1.3). Bình chốt 17/12/2026 | CASC-E-023 |
