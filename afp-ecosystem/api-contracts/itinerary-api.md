@@ -1,5 +1,5 @@
 ---
-version: v0.9
+version: v0.10
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -39,7 +39,7 @@ stateDiagram-v2
     queued --> running
     running --> succeeded: ≥ 1 phương án
     running --> failed: AI lỗi · hết giờ · 0 phương án
-    queued --> cancelled: sửa ngày/điểm đến/ngân sách/số người · xoá chuyến đi · (người dùng huỷ — DX-03)
+    queued --> cancelled: sửa ngày/điểm đến/ngân sách/số người · xoá chuyến đi
     running --> cancelled
     succeeded --> [*]: chọn phương án (lưu lịch trình) · tạo job mới · sửa chuyến đi · xoá chuyến đi ⇒ phương án chờ chọn bị bỏ
 ```
@@ -106,15 +106,10 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 - **Cách hỏi trạng thái:** App hỏi ⏳ mỗi 2 giây tới khi `status` ∈ `succeeded` · `failed` · `cancelled`. Đóng rồi mở lại chuyến đi: lấy `jobId` từ `Trip.planning` (`trip-api.md` §3.4), không gửi lại yêu cầu (AC-F14.8). Backend bảo đảm job kết thúc trong ngưỡng dừng chờ — ⏳ đang áp tạm 55 giây toàn job, mỗi lần gọi AI tối đa 25 giây, thử lại 1 lần khi AI lỗi máy chủ, lỗi mạng hoặc quá giờ (OQ-22 còn mở); quá ngưỡng ⇒ `failed` với `PLANNER_TIMEOUT`. Đẩy thông báo không có ở GĐ1.
 - **Lỗi:** `404 PLANNER_JOB_NOT_FOUND`.
 
-### 2.3 `POST /api/app/v1/planner/plan-jobs/{jobId}/cancel` — huỷ lượt tạo đang chạy
+### 2.3 ~~`POST /api/app/v1/planner/plan-jobs/{jobId}/cancel`~~ — đã gỡ (v0.10)
 
-- **Trạng thái:** ⏳ **Chờ quyết (DX-03)** — huỷ do người dùng bấm là đề xuất DX-03, **chưa được chủ dự án duyệt** (PRD-GD1 §16). Endpoint có trong contract để App và Backend thống nhất hình dạng; **App không dựng nút huỷ** tới khi DX-03 duyệt. Huỷ do sửa hoặc xoá chuyến đi (lifecycle §9) do Backend tự làm, không cần endpoint này.
-- **Phủ:** DX-03 · lifecycle Chuyến đi §9 · BRULE-ATP-01.
-- **Request body:** không có.
-- **Response `200`:** `PlanJob` với `status = cancelled`, `cancelReason = user_request`.
-- **Quy tắc:** kết quả AI về sau khi huỷ bị bỏ; lịch trình đã lưu giữ nguyên.
-- **Lỗi:** `404 PLANNER_JOB_NOT_FOUND` · `409 PLANNER_JOB_NOT_CANCELLABLE` (job đã `succeeded` hoặc `failed`).
-- **Idempotency:** huỷ lại job đã `cancelled` ⇒ `200` cùng dữ liệu; không cần `Idempotency-Key`.
+- DX-03 chốt 18/12/2026: GĐ1 **không** cho người dùng huỷ lượt tạo đang chạy. Lý do: job tự kết thúc trong ngưỡng dừng chờ (§2.2), App không khoá màn chờ (AC-F14.8), lời gọi AI đang chạy không dừng được nên huỷ không bớt chi phí. Lượt tạo chỉ bị huỷ khi sửa hoặc xoá chuyến đi (lifecycle §9), Backend tự làm, `cancelReason = trip_changed`.
+- Giữ số mục để các tham chiếu §2.4 trở đi không đổi.
 
 ### 2.4 `GET /api/app/v1/planner/plan-jobs/{jobId}/options` — các phương án chờ chọn
 
@@ -291,7 +286,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `stage` | enum | ✔ | Chỉ khi `running`: `analyzing_request` (F-GD1-12) → `loading_place_data` (F-GD1-18, 19, 34) → `generating_candidates` (INT-01) → `validating_and_costing` (R-06, F-GD1-15, 24). `[derived — PRD-GD1 §12 bước 2–5]`. App gặp giá trị lạ thì hiển thị chung "đang tạo" |
 | `optionCount` | integer | ✔ | 1–3 khi `succeeded` |
 | `failure` | `{ code, messageVi, messageEn }` | ✔ | Khi `failed`; `code` ∈ bảng §4.2 |
-| `cancelReason` | enum | ✔ | Khi `cancelled`: `trip_changed` · `user_request` (DX-03) |
+| `cancelReason` | enum | ✔ | Khi `cancelled`: `trip_changed` (sửa hoặc xoá chuyến đi). `user_request` bỏ ở v0.10 (DX-03) |
 | `createdAt` / `startedAt` / `finishedAt` | ISO UTC | — / ✔ / ✔ | |
 
 ### 3.2 `PlanOption`
@@ -456,7 +451,6 @@ Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4.
 |---|---|---|---|
 | `PLANNER_JOB_NOT_FOUND` | 404 | Không tìm thấy lượt tạo lịch trình. | Generation job not found. |
 | `PLANNER_JOB_ALREADY_RUNNING` | 409 | Chuyến đi đang được tạo lịch trình, vui lòng chờ. | An itinerary is already being generated for this trip. |
-| `PLANNER_JOB_NOT_CANCELLABLE` | 409 | Lượt tạo đã kết thúc, không huỷ được. | The job has already finished. |
 | `PLANNER_JOB_NOT_COMPLETED` | 409 | Lịch trình chưa tạo xong. | The job has not completed yet. |
 | `PLANNER_OPTION_NOT_FOUND` | 404 | Không tìm thấy phương án. | Option not found. |
 | `PLANNER_OPTIONS_DISCARDED` | 410 | Các phương án này không còn. Vui lòng mở lại chuyến đi. | These options are no longer available. Please reopen the trip. |
@@ -518,12 +512,13 @@ Khác:
 | v0.7 | 10/12/2026 | §3.8 thêm `excludesIntercityTransport` (boolean, luôn có): `true` khi có chặng `intercity` chưa tính tiền ⇒ `isIncomplete = true`; tính lúc đọc cho cả phương án, lịch trình cũ. `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` giữ nguyên. §3.6 chi phí chặng liên tỉnh giữ `unknown`. Đóng CQ-IT-04 (Bình chốt 09/12/2026, TASK-038) | CASC-E-018 |
 | v0.8 | 12/12/2026 | §3.11 cột "Gửi" thêm id địa điểm của từng phương án ở lần gọi AI trước trong cùng job, chỉ khi gọi thêm vì các phương án quá giống nhau. Chỉ là id đã có trong danh sách ứng viên, không có dữ liệu người dùng mới. Không đổi endpoint, request, response hay mã lỗi (Bình chốt 12/12/2026, TASK-041) | CASC-E-019 |
 | v0.9 | 17/12/2026 | §2.2 ghi con số đang áp tạm cho OQ-22: 55 giây toàn job, mỗi lần gọi AI tối đa 25 giây, thử lại 1 lần khi AI lỗi máy chủ, lỗi mạng hoặc quá giờ (BUG-008); OQ-22 vẫn mở. Không đổi endpoint, request, response hay mã lỗi | CASC-E-022 |
+| v0.10 | 18/12/2026 | Gỡ §2.3 `POST …/plan-jobs/{jobId}/cancel` (scaffold, chưa build, App chưa dùng): DX-03 chốt GĐ1 không cho người dùng huỷ. Bỏ `user_request` khỏi `cancelReason`, bỏ mã `409 PLANNER_JOB_NOT_CANCELLABLE`, sơ đồ trạng thái bỏ nhánh người dùng huỷ. Không đổi endpoint đang chạy (Bình chốt 18/12/2026) | CASC-E-026 |
 
 ## 7. Câu hỏi mở
 
 | ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
 |---|---|---|---|
-| DX-03 | Có cho người dùng huỷ lượt tạo phương án đang chạy không? (§2.3 dựng sẵn, App chưa dùng) | §2.3 | Chủ dự án |
+| DX-03 | **Đã chốt 18/12/2026 (Bình):** GĐ1 không cho người dùng huỷ, gỡ §2.3 (v0.10). Câu hỏi gốc: Có cho người dùng huỷ lượt tạo phương án đang chạy không? (§2.3 dựng sẵn, App chưa dùng) | §2.3 | Chủ dự án |
 | OQ-22 | Ngưỡng dừng chờ AI và số lần thử lại (quyết `PLANNER_TIMEOUT`) | §2.2 | Backend TL |
 | OQ-16 | Giới hạn số lần tạo phương án mỗi người | §2.1 | Backend TL |
 | OQ-27 | Nhà cung cấp AI giữ dữ liệu gửi đi bao lâu | §3.11 | Backend TL + chủ dự án |

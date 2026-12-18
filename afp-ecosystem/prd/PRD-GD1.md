@@ -710,7 +710,7 @@ Không mã GĐ1 nào của BRD bị bỏ sót.
 |---|---|---|
 | DX-01 | ~~Màn đồng ý xử lý dữ liệu~~ → **F-GD1-39** (duyệt 23/10/2026) | — |
 | DX-02 | ~~Báo phương án AI sai~~ → **F-GD1-40** (duyệt 23/10/2026) | — |
-| DX-03 | Huỷ lượt tạo phương án đang chạy | Tạo lịch trình có thể tới 60 giây |
+| DX-03 | ~~Huỷ lượt tạo phương án đang chạy~~ — **không làm ở GĐ1** (Bình chốt 18/12/2026, chờ Sang duyệt; DECISIONS) | Tạo lịch trình có thể tới 60 giây; job tự dừng ở 55 giây, sửa hoặc xoá chuyến đi tự huỷ |
 | DX-04 | ~~Thu thập sự kiện sử dụng~~ — **không làm ở GĐ1** (chủ dự án 23/10/2026, OQ-17) | Q-28 cần số liệu sau 1 tháng; phải khai Data safety |
 | DX-05 | ~~Giới hạn tuổi~~ → **18+**, F-GD1-39 (duyệt 23/10/2026) | — |
 

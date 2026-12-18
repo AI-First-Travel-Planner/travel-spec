@@ -4,6 +4,7 @@
 > **Status:** `planned` (chưa có contract) · `scaffold` (contract có, chưa build) · `mock` (chạy bằng magic value) · `impl` (code thật).
 > Đóng task backend ⇒ đổi status tại đây **trong cùng PR**. Mọi path trong file domain phải có ở đây và ngược lại.
 > 09/12/2026: gỡ 2 endpoint `/api/web/v1/account/deletion-requests…` — `web-account-deletion.md` Withdrawn theo CR-001 Q2 (CASC-E-017).
+> 18/12/2026: gỡ `POST /api/app/v1/planner/plan-jobs/{jobId}/cancel` — DX-03 chốt GĐ1 không cho người dùng huỷ (`itinerary-api.md` v0.10, CASC-E-026).
 > Cột "Màn (App)" là tên màn tạm theo PRD-GD1 — `afp-design/app/pages/` chưa có page spec (24/10/2026); đổi theo tên page spec khi có.
 
 | Method | Path | File domain | Status | GĐ | Feature | Màn (App) | Ghi chú |
@@ -33,7 +34,6 @@
 | GET | `/api/app/v1/place/destinations/{destinationId}/places` | `place-api.md` v0.1 | impl | 1 | F-GD1-28 | Thêm hoạt động | Phân trang (TASK-008); `INTEGRATION_PLACES=real` đọc CSDL đã nạp theo ADR-E04 (TASK-020, 021), `mock` là 60 địa điểm mẫu; staging chạy `real` từ 07/12/2026, dữ liệu 6 điểm đến nạp đợt 2 ngày 12/12/2026 |
 | POST | `/api/app/v1/planner/trips/{tripId}/plan-jobs` | `itinerary-api.md` v0.2 | impl | 1 | F-GD1-14, 30 | Chi tiết chuyến đi → Chờ tạo lịch trình | `202` + job; 1 job đang chạy / chuyến (TASK-011, TASK-015); `INTEGRATION_AI=real` gọi Gemini (ADR-E03, TASK-018), staging chạy `real` từ 07/12 (khoá gói miễn phí, travel-backend #45); `kind = regenerate` giữ hoạt động ghim/sửa tay (TASK-023), AI nhận hoạt động giữ lại qua prompt v5 (TASK-024); hoạt động giữ lại không còn chỗ ⇒ `failed` + `PLANNER_NO_OPTION` (CQ-IT-06 chốt 08/12/2026) |
 | GET | `/api/app/v1/planner/plan-jobs/{jobId}` | `itinerary-api.md` v0.9 | impl | 1 | F-GD1-14 | Chờ tạo lịch trình | Hỏi trạng thái ⏳ 2 giây; đang áp tạm 55 giây toàn job, 25 giây mỗi lần gọi AI, 1 lần thử lại (⏳ OQ-22, TASK-015, BUG-008) |
-| POST | `/api/app/v1/planner/plan-jobs/{jobId}/cancel` | `itinerary-api.md` v0.2 | scaffold | 1 | DX-03 | Chờ tạo lịch trình | Chờ quyết DX-03 — App chưa dựng nút huỷ |
 | GET | `/api/app/v1/planner/plan-jobs/{jobId}/options` | `itinerary-api.md` v0.7 | impl | 1 | F-GD1-14 → 24 | So sánh phương án | ≤ 3 phương án (TASK-012); AI và địa điểm theo `INTEGRATION_AI`, `INTEGRATION_PLACES`; có lưu trú, ăn uống (TASK-028), chặng nội thành theo Vietmap (TASK-031), chặng liên tỉnh theo bảng (TASK-036) |
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-40 | So sánh phương án | `Idempotency-Key`; không trùng theo (tài khoản, phương án): đã báo ⇒ `200` kèm báo cáo cũ, báo lần đầu khi phương án đã bị bỏ ⇒ `410`; giữ bản chụp phương án (TASK-019) |
 | POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.3 | impl | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key`; `201` chọn mới/thay, `200` đã chọn (TASK-016) |

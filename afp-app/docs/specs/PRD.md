@@ -29,7 +29,7 @@
 | NFR | Ngưỡng | Cách đo | Nguồn |
 |---|---|---|---|
 | NFR-AP-01 Thao tác thường | p95 < 2s (gồm mạng) | | NFR-ATP-10 |
-| NFR-AP-02 Chờ AI | Có tiến trình, huỷ được, ≤ 60s | | NFR-ATP-11 |
+| NFR-AP-02 Chờ AI | Có tiến trình, rời màn được, ≤ 60s; không có nút huỷ (DX-03, 18/12/2026) | | NFR-ATP-11 |
 | NFR-AP-03 Bảo mật | Token ở kho bảo mật OS; không log dữ liệu cá nhân | Review + test | NFR-ATP-01, 03 |
 | NFR-AP-04 Accessibility | Vùng chạm ≥48dp; cỡ chữ 130% không vỡ | Ảnh chụp | — |
 | NFR-AP-05 Google Play | targetSdk theo yêu cầu hiện hành; Data safety đúng | Checklist RELEASE | TR-ATP-01, 04, 05, 06 |
