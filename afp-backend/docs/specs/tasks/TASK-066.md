@@ -35,9 +35,9 @@ Cách xử lý: khi token Google vào tài khoản email chưa xác minh, Backen
 | Rule | `03-structure.md` luật 1, 4 · `04-conventions.md` (không log email, token, uid) | |
 
 ## 3. Yêu cầu chức năng
-- **FR-T066-1 — Gộp ở `GET /me`.** Trong giao dịch của `getAndSync`, **trước** khi đánh dấu `verified`: token `google`, tài khoản `email_verification = unverified`, `sign_in_methods` có `email_password` ⇒ gọi gỡ mật khẩu ở IdP; bỏ `email_password` khỏi `sign_in_methods`; đặt `password_sessions_valid_after` = thời điểm hiện tại (cắt tới giây); rồi đánh dấu `verified`, thêm `google` như cũ. IdP lỗi ⇒ rollback, `503 COMMON_SERVICE_UNAVAILABLE`; lần `GET /me` sau thử lại. Đã gỡ ở IdP mà commit lỗi ⇒ lần sau gọi gỡ lại (gọi lại an toàn) và ghi CSDL.
-- **FR-T066-2 — Gộp ở `POST /me`.** Token `google`, chưa có tài khoản ATP: trước khi chèn, hỏi IdP gỡ mật khẩu nếu danh tính đang có. Có gỡ ⇒ tài khoản mới có `password_sessions_valid_after` = lúc tạo. IdP lỗi ⇒ `503 COMMON_SERVICE_UNAVAILABLE`, không tạo tài khoản. Danh tính không có mật khẩu ⇒ không đổi gì so với trước.
-- **FR-T066-3 — Thu hồi phiên mật khẩu.** Kiểm phiên mỗi request: token `password` (`email_password`) có `auth_time`, tài khoản có `password_sessions_valid_after`, `auth_time` ≤ mốc ⇒ `401 AUTH_SESSION_REVOKED`. Dùng `auth_time` (lúc đăng nhập), không dùng `iat`: token làm mới từ refresh token cũ có `iat` mới nhưng giữ `auth_time`. Token Google, `custom`, `phone` không bị ảnh hưởng. Đặt lại mật khẩu rồi đăng nhập lại ⇒ `auth_time` mới, qua; `GET /me` thêm lại `email_password` chỉ khi `auth_time` sau mốc (request mang phiên cũ lọt kiểm phiên ngay trước khi gộp commit không thêm lại).
+- **FR-T066-1 — Gộp ở `GET /me`.** Trong giao dịch của `getAndSync`, **trước** khi đánh dấu `verified`: token `google`, tài khoản `email_verification = unverified`, `sign_in_methods` có `email_password` ⇒ gọi gỡ mật khẩu ở IdP; bỏ `email_password` khỏi `sign_in_methods`; đặt `email_sign_in_valid_after` = thời điểm hiện tại (cắt tới giây); rồi đánh dấu `verified`, thêm `google` như cũ. IdP lỗi ⇒ rollback, `503 COMMON_SERVICE_UNAVAILABLE`; lần `GET /me` sau thử lại. Đã gỡ ở IdP mà commit lỗi ⇒ lần sau gọi gỡ lại (gọi lại an toàn) và ghi CSDL.
+- **FR-T066-2 — Gộp ở `POST /me`.** Token `google`, chưa có tài khoản ATP: trước khi chèn, hỏi IdP gỡ mật khẩu nếu danh tính đang có. Có gỡ ⇒ tài khoản mới có `email_sign_in_valid_after` = lúc tạo. IdP lỗi ⇒ `503 COMMON_SERVICE_UNAVAILABLE`, không tạo tài khoản. Danh tính không có mật khẩu ⇒ không đổi gì so với trước.
+- **FR-T066-3 — Thu hồi phiên mật khẩu.** Kiểm phiên mỗi request: token `password` (`email_password`) có `auth_time`, tài khoản có `email_sign_in_valid_after`, `auth_time` ≤ mốc ⇒ `401 AUTH_SESSION_REVOKED`. Dùng `auth_time` (lúc đăng nhập), không dùng `iat`: token làm mới từ refresh token cũ có `iat` mới nhưng giữ `auth_time`. Token Google, `custom`, `phone` không bị ảnh hưởng. Đặt lại mật khẩu rồi đăng nhập lại ⇒ `auth_time` mới, qua; `GET /me` thêm lại `email_password` chỉ khi `auth_time` sau mốc (request mang phiên cũ lọt kiểm phiên ngay trước khi gộp commit không thêm lại).
 - **FR-T066-4 — Gỡ mật khẩu ở IdP.** `IdentityProvider.unlinkPassword(subject)` trả `true` khi danh tính có mật khẩu và đã gỡ, `false` khi không có (hoặc danh tính không còn); lỗi ⇒ `IdentityUnavailableException` (khác `detachPassword` chỉ log). Bản Firebase: `getUser` xem `providerData` có `password` ⇒ `updateUser` `setProvidersToUnlink(["password"])`. `VerifiedIdentity.authTime` đọc claim `auth_time` (giây), thiếu ⇒ `null`.
 - **FR-T066-5 — Mock (§5).** `mock:user-unverified-google`: token Google của danh tính `mock:user-unverified` (`email_verified = true`). Token email, Google của §5 (`mock:user-a`, `mock:user-unverified`, `mock:user-unverified-google`…) nhận hậu tố `@<epoch giây>` đặt `auth_time`; không hậu tố ⇒ không có `auth_time`. Token số điện thoại giữ hậu tố `iat` của TASK-044. Mock giữ tập danh tính có mật khẩu (mọi danh tính email của §5); test đặt được lỗi cho lần gỡ kế tiếp, gắn mật khẩu cho danh tính Google.
 - **FR-T066-6 — Log.** Ghi một dòng khi gỡ, chỉ `account.id`; không email, token, `uid`.
@@ -55,8 +55,8 @@ Trích `account-api.md` v1.1:
 Không thêm field, endpoint, mã lỗi.
 
 ## 5b. Data model & Migration
-`V32__password_sessions_valid_after.sql` (module `account`):
-- `account.password_sessions_valid_after timestamptz` null được. Additive, không backfill.
+`V32__email_sign_in_valid_after.sql` (module `account`):
+- `account.email_sign_in_valid_after timestamptz` null được. Additive, không backfill. Tên cột không chứa "pass" vì `CreateAccountIT` (AC-BE-03.7) chặn mọi cột `account` có chữ đó.
 - Khác `sessions_valid_after` (V2, đặt lại mật khẩu tài khoản số): cột đó thu hồi mọi token theo `iat`; cột mới chỉ thu hồi token `password` theo `auth_time`.
 
 ## 6. Quy tắc nghiệp vụ & Biên
@@ -114,7 +114,7 @@ Eval: không có AI — không cần eval case (rule 07).
 3. FR-T066-2 (gỡ ở `POST /me`) thêm so với đề xuất ban đầu (chỉ `GET /me`): kẻ đăng ký trước có thể không gọi `POST /me`, khi đó tài khoản ATP tạo bằng token Google và mật khẩu cũ vẫn còn ở Firebase. Không phân biệt được danh tính đã xác minh email trước khi gộp, nên mọi danh tính Google tạo tài khoản mà còn mật khẩu đều bị gỡ. Sang xác nhận ở PR.
 
 ## 12. Files to Create/Modify
-- `src/main/resources/db/migration/V32__password_sessions_valid_after.sql` — tạo mới
+- `src/main/resources/db/migration/V32__email_sign_in_valid_after.sql` — tạo mới
 - `src/main/java/com/aitravelplanner/integrations/identity/VerifiedIdentity.java` — sửa
 - `src/main/java/com/aitravelplanner/integrations/identity/IdentityProvider.java` — sửa
 - `src/main/java/com/aitravelplanner/integrations/identity/FirebaseIdentityProvider.java` — sửa

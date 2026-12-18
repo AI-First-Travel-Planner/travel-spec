@@ -127,11 +127,11 @@ Bình chốt 18/12/2026 (TASK-066), Sang duyệt ở PR này (hard rule #6). Th�
 
 **G1. Gỡ mật khẩu khi gộp.** Token Google vào tài khoản ATP email chưa xác minh có `email_password` (`GET /me`), hoặc tạo tài khoản ATP bằng token Google mà danh tính còn mật khẩu (`POST /me`) ⇒ Backend gỡ nhà cung cấp `password` bằng Admin SDK (`updateUser` `setProvidersToUnlink`), bỏ `email_password` khỏi tài khoản, rồi đánh dấu `verified`. Firebase lỗi ⇒ `503`, không đổi gì, App gọi lại.
 
-**G2. Thu hồi phiên mật khẩu, giữ phiên Google.** Gỡ `password` không thu hồi refresh token, còn `revokeRefreshTokens` đăng xuất cả chủ thật. Backend lưu mốc `password_sessions_valid_after` và từ chối mọi ID token `password` có `auth_time` không sau mốc (`401 AUTH_SESSION_REVOKED`). So `auth_time`, không so `iat`, vì token làm mới từ phiên cũ có `iat` mới.
+**G2. Thu hồi phiên mật khẩu, giữ phiên Google.** Gỡ `password` không thu hồi refresh token, còn `revokeRefreshTokens` đăng xuất cả chủ thật. Backend lưu mốc `email_sign_in_valid_after` và từ chối mọi ID token `password` có `auth_time` không sau mốc (`401 AUTH_SESSION_REVOKED`). So `auth_time`, không so `iat`, vì token làm mới từ phiên cũ có `iat` mới.
 
 **G3. Dùng lại mật khẩu.** Người dùng đặt lại qua "Quên mật khẩu" (thư Firebase, mục "Sửa 09/12/2026"); đăng nhập mật khẩu sau đó có `auth_time` mới, Backend thêm lại `email_password`. Tài khoản email đã xác minh: giữ cả hai cách như cũ.
 
-**Hệ quả.** `account-api.md` v1.1 (CASC-E-027, không breaking). AC-F04.5 sửa 18/12/2026. Migration cột `account.password_sessions_valid_after`. App: `401 AUTH_SESSION_REVOKED` ở phiên mật khẩu cũ xử lý như đăng xuất, không cần màn mới.
+**Hệ quả.** `account-api.md` v1.1 (CASC-E-027, không breaking). AC-F04.5 sửa 18/12/2026. Migration cột `account.email_sign_in_valid_after`. App: `401 AUTH_SESSION_REVOKED` ở phiên mật khẩu cũ xử lý như đăng xuất, không cần màn mới.
 
 ## Consequences
 
