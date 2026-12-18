@@ -1,8 +1,8 @@
 # TASK-067: Tên hiển thị của tài khoản
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: none
-**Dependencies**: TASK-066 (`AccountService`, `VerifiedIdentity`, `MockIdentityProvider`, `TestData`, `account-api.md` v1.1 — PR mở, phiếu này xếp lên nhánh đó) · TASK-044 (đăng ký số điện thoại — đã merge) · TASK-046 (hồ sơ cộng đồng — đã merge) · `account-api.md` v1.2, `community-api.md` v0.1.3 (cùng PR spec này, CASC-E-028)
-**Parallel**: no — đụng `AccountService`, `PhoneAccountService`, `VerifiedIdentity`, `AuthenticatedIdentity`, `MockIdentityProvider`, `FirebaseIdentityProvider`, `TestData` (TASK-066 còn mở) và `CommunityProfileService`, `CommunityAccess`, `CommunityProfileRepository` (TASK-046 → 065, đã merge)
+**Dependencies**: TASK-066 (file: `AccountService`, `VerifiedIdentity`, `MockIdentityProvider`, `TestData`, `account-api.md` v1.1 — đã merge 19/12/2026) · TASK-044 (file: đăng ký số điện thoại — đã merge) · TASK-046 (file, data: hồ sơ cộng đồng — đã merge) · `account-api.md` v1.2, `community-api.md` v0.1.3 (contract: cùng PR spec này, CASC-E-028)
+**Parallel**: no — đụng `AccountService`, `PhoneAccountService`, `VerifiedIdentity`, `AuthenticatedIdentity`, `MockIdentityProvider`, `FirebaseIdentityProvider`, `TestData` (TASK-066, đã merge) và `CommunityProfileService`, `CommunityAccess`, `CommunityProfileRepository` (TASK-046 → 065, đã merge)
 
 > Viết 19/12/2026. Bình chốt 19/12/2026 trong thread backend (trả lời 4 câu): (1) lưu một cột `account.display_name`, cộng đồng đọc ghi qua cột này — "oke đồng ý"; (2) "có hết, tức là màn đăng ký sẽ là tên, mail/sđt, mật khẩu"; (3) mã lỗi "oke cái nào bạn thấy tối ưu là được"; (4) breaking với App: "Cái này bên app bảo tôi thêm mà". Cách lấy tên Google và đổi tên (`PATCH /me`) theo đề xuất trả lời câu hỏi thêm của Bình trong cùng thread; Bình xác nhận ở PR.
 
@@ -113,6 +113,8 @@ Eval: không có AI — không cần eval case (rule 07).
 2. Đổi tên bằng `PATCH /account/me` (đề xuất trả lời câu hỏi của Bình) thay vì chỉ qua `PUT /community/me/profile` (bắt gửi `username`).
 3. §2.11 dùng `ACCOUNT_REGISTRATION_INVALID` có sẵn của endpoint đó (gom mọi lỗi trường), không phải `COMMON_VALIDATION_FAILED`, để App nhận một lỗi cho cả form.
 4. Người chưa có hồ sơ cộng đồng hiện tên tài khoản trong cộng đồng (FR-T067-7). Sang xác nhận ở PR.
+5. Vượt ngân sách (`/task-review` mục L: 34 file > 24, 9 FR-T > 6). Bình chốt 19/12/2026 giữ một task, nguyên văn: "nhưng vấn đề là luồng code chuẩn nghiệp vụ và không đụng độ là được rồi". Lý do: tách thành phần `account` và phần `community` thì giữa hai lần merge tên nằm ở hai cột, `PATCH /me` đổi tên mà cộng đồng không thấy, trái quyết định một cột; code đã xong, build xanh. Sang xem ở PR.
+6. Màn thiết kế `afp-design/app/pages/auth-register.md`, `auth-google-consent.md` chưa có ô tên — việc của Design/App theo CASC-E-028, ngoài phạm vi phiếu này.
 
 ## 12. Files to Create/Modify
 - `src/main/resources/db/migration/V33__account_display_name.sql` — tạo mới
@@ -137,10 +139,14 @@ Eval: không có AI — không cần eval case (rule 07).
 - `src/main/java/com/aitravelplanner/community/application/CommunityAccess.java` — sửa
 - `src/main/java/com/aitravelplanner/community/persistence/CommunityProfileRepository.java` — sửa
 - `src/main/java/com/aitravelplanner/community/persistence/CommunityMockSeeder.java` — sửa
+- `src/main/java/com/aitravelplanner/community/domain/CommunityProfile.java` — sửa
 - `src/test/java/com/aitravelplanner/account/api/DisplayNameIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/account/domain/DisplayNamesTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/integrations/identity/FirebaseIdentityProviderMappingTest.java` — sửa
 - `src/test/java/com/aitravelplanner/support/TestData.java` — sửa
-- Test có sẵn gọi `POST /me` (token email), §2.11: thêm `displayName` vào body
+- `src/test/java/com/aitravelplanner/account/api/AccountApiTestSupport.java` — sửa (hằng body có `displayName`)
+- `src/test/java/com/aitravelplanner/account/api/AccountEmailIT.java` — sửa (body `POST /me` token email thêm `displayName`)
+- `src/test/java/com/aitravelplanner/account/api/PhoneAccountIT.java` — sửa (body §2.11 thêm `displayName`, thêm TC-10)
+- `src/test/java/com/aitravelplanner/community/CommunityProfileViewIT.java` — sửa (dữ liệu mẫu đặt tên ở tài khoản)
 - `postman/travel-backend.postman_collection.json` — thêm `displayName` vào body đăng ký
 - `docs/progress/journal/2026-12-19-task-067-display-name.md` — tạo mới
