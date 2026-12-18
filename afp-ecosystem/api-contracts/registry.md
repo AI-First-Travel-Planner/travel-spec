@@ -10,16 +10,16 @@
 | Method | Path | File domain | Status | GĐ | Feature | Màn (App) | Ghi chú |
 |---|---|---|---|---|---|---|---|
 | GET | `/api/app/v1/account/legal` | `account-api.md` v0.1 | impl | 1 | F-GD1-39, 36 | Đăng ký · Cài đặt | Không cần đăng nhập (TASK-003) |
-| POST | `/api/app/v1/account/me` | `account-api.md` v0.1 | impl | 1 | F-GD1-01, 04, 39, 02 | Đồng ý 18+ khi đăng ký | `Idempotency-Key`; tạo tài khoản ATP sau IdP (TASK-003) |
-| GET | `/api/app/v1/account/me` | `account-api.md` v0.1 | impl | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý (TASK-003) |
+| POST | `/api/app/v1/account/me` | `account-api.md` v1.2 | impl | 1 | F-GD1-01, 04, 39, 02 | Đồng ý 18+ khi đăng ký | `Idempotency-Key`; tạo tài khoản ATP sau IdP (TASK-003) |
+| GET | `/api/app/v1/account/me` | `account-api.md` v1.2 | impl | 1 | F-GD1-03, 04, 02 | Khởi động · Tài khoản | `403 ACCOUNT_NOT_REGISTERED` ⇒ màn đồng ý (TASK-003) |
 | POST | `/api/app/v1/account/me/email-verification` | `account-api.md` v0.3 | impl | 1 | F-GD1-02 | Lời nhắc xác minh email | Thư do Firebase gửi, liên kết mở trang hành động của Firebase; thời hạn liên kết theo Firebase; `429` khi Firebase báo vượt hạn mức (TASK-034, travel-backend #60) |
 | POST | `/api/app/v1/account/password-reset-requests` | `account-api.md` v0.3 | impl | 1 | F-GD1-05 | Quên mật khẩu | Không cần đăng nhập; `409` báo rõ lý do (v0.2); thư do Firebase gửi, đặt mật khẩu mới trên trang hành động của Firebase (TASK-034, travel-backend #60) |
 | POST | `/api/app/v1/account/sign-out` | `account-api.md` v0.2 | impl | 1 | F-GD1-06 | Tài khoản | Thu hồi theo dấu băm token tới hết hạn; thiết bị khác không bị ảnh hưởng (TASK-017) |
 | GET | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
 | PUT | `/api/app/v1/account/me/travel-profile` | `account-api.md` v0.1 | impl | 1 | F-GD1-07 | Hồ sơ du lịch | TASK-004 |
-| PATCH | `/api/app/v1/account/me` | `account-api.md` v1.2 | scaffold | 1 | — | Hồ sơ · đổi tên | Đổi tên hiển thị, cũng là tên cộng đồng (TASK-067) |
+| PATCH | `/api/app/v1/account/me` | `account-api.md` v1.2 | impl | 1 | — | Hồ sơ · đổi tên | Đổi tên hiển thị, cũng là tên cộng đồng (TASK-067, travel-backend #99) |
 | DELETE | `/api/app/v1/account/me` | `account-api.md` v0.2 | impl | 1 | F-GD1-08 | Xác nhận xoá tài khoản | Xoá dữ liệu một giao dịch rồi xoá danh tính IdP; `503` gọi lại chạy tiếp (TASK-017); ⏳ xác thực lại CQ-AC-04 (đường 1: không) |
-| POST | `/api/app/v1/account/phone-registrations` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P1–P3 | Đăng ký bằng SĐT (sau màn OTP) | Token `phone`; số lấy từ token; `Idempotency-Key`; TASK-044, travel-backend #78 |
+| POST | `/api/app/v1/account/phone-registrations` | `account-api.md` v1.2 | impl | 1 | ADR-E06 P1–P3 | Đăng ký bằng SĐT (sau màn OTP) | Token `phone`; số lấy từ token; `Idempotency-Key`; TASK-044, travel-backend #78 |
 | POST | `/api/app/v1/account/sessions` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P2 | Đăng nhập (ô Email/SĐT là số) | Không cần đăng nhập; khoá 15' sau 5 lần sai; trả custom token; TASK-044, travel-backend #78 |
 | POST | `/api/app/v1/account/phone-password-resets` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P2 | Quên mật khẩu (ô là số, sau OTP) | Token `phone`; thu hồi phiên cũ; TASK-044, travel-backend #78 |
 | PUT | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Chỉ tài khoản SĐT; Firebase gửi thư xác minh; TASK-045, travel-backend #80 |
@@ -42,48 +42,48 @@
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-29 | Lịch trình | Ghim/bỏ ghim, không tính là sửa tay; `version` + 1 (TASK-027) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
 | GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; staging đã nạp bảng 09/12/2026 |
-| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
-| PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 (TASK-046, travel-backend #84) |
-| GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
-| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88) |
-| GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |
-| PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 (TASK-047, travel-backend #85; `409 COMMUNITY_BLOCKED` TASK-048, travel-backend #86) |
-| DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-047, travel-backend #85) |
-| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
-| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
-| PUT | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | Bỏ theo dõi hai chiều · CR-007 (TASK-048, travel-backend #86) |
-| DELETE | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-47 | CR-007 (TASK-048, travel-backend #86) |
-| GET | `/api/app/v1/community/me/blocks` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-47 | CR-007 (TASK-048, travel-backend #86) |
-| PUT | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 (TASK-055, travel-backend #93) |
-| DELETE | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 (TASK-055, travel-backend #93) |
-| PUT | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 (TASK-049, travel-backend #87) |
-| DELETE | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 (TASK-049, travel-backend #87) |
-| POST | `/api/app/v1/community/reports` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-09 · RD-10 | `Idempotency-Key`; vào hàng chờ quản trị · CR-007 (TASK-049, travel-backend #87; `account`, `post` ở TASK-054, `comment` ở TASK-057) |
-| GET | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-14 | CR-007 (TASK-052, travel-backend #90) |
-| PUT | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-14 | Riêng tư · Chỉ link · Công khai; bài khớp lịch hiện tại · CR-007 (TASK-052, travel-backend #90) |
-| POST | `/api/app/v1/community/trips/{tripId}/share/link-rotation` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-14 | `Idempotency-Key` · CR-007 (TASK-052, travel-backend #90) |
-| GET | `/api/app/v1/community/me/shares` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 · RD-63 | CR-007 (TASK-053, travel-backend #91) |
-| GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-054, travel-backend #92) |
-| GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 (TASK-054, travel-backend #92) |
-| GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-054, travel-backend #92) |
-| GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 (TASK-056, travel-backend #94) |
-| PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 (TASK-059, travel-backend #97) |
-| DELETE | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 (TASK-059, travel-backend #97) |
-| GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-057, travel-backend #95) |
-| POST | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | `Idempotency-Key`; một tầng trả lời · CR-007 (TASK-057, travel-backend #95) |
-| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-057, travel-backend #95) |
-| PUT | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-058, travel-backend #96) |
-| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-058, travel-backend #96) |
-| POST | `/api/app/v1/community/shared-trips/{sharedTripId}/copies` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | `Idempotency-Key`; không tạo bản trùng · CR-007 (TASK-060, travel-backend #97) |
-| PUT | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-061, travel-backend #97) |
-| DELETE | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 · RD-36 | CR-007 (TASK-061, travel-backend #97) |
-| PUT | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-062, travel-backend #97) |
-| DELETE | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 · RD-36 | CR-007 (TASK-062, travel-backend #97) |
-| GET | `/api/app/v1/community/me/saved` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-063, travel-backend #97) |
-| GET | `/api/app/v1/community/places/{placeId}/reviews` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
-| GET | `/api/app/v1/community/places/{placeId}/review-summary` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | Tách khỏi `Place.rating` · CR-007 (TASK-065, travel-backend #97) |
-| PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 (TASK-064, travel-backend #97) |
-| DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-064, travel-backend #97) |
-| GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
+| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
+| PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 (TASK-046, travel-backend #84) |
+| GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
+| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88) |
+| GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |
+| PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 (TASK-047, travel-backend #85; `409 COMMUNITY_BLOCKED` TASK-048, travel-backend #86) |
+| DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-047, travel-backend #85) |
+| GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
+| GET | `/api/app/v1/community/profiles/{accountId}/following` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
+| PUT | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | Bỏ theo dõi hai chiều · CR-007 (TASK-048, travel-backend #86) |
+| DELETE | `/api/app/v1/community/blocks/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-47 | CR-007 (TASK-048, travel-backend #86) |
+| GET | `/api/app/v1/community/me/blocks` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-47 | CR-007 (TASK-048, travel-backend #86) |
+| PUT | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 (TASK-055, travel-backend #93) |
+| DELETE | `/api/app/v1/community/hidden-posts/{postId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-10 | CR-007 (TASK-055, travel-backend #93) |
+| PUT | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 (TASK-049, travel-backend #87) |
+| DELETE | `/api/app/v1/community/hidden-authors/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-60 | CR-007 (TASK-049, travel-backend #87) |
+| POST | `/api/app/v1/community/reports` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-09 · RD-10 | `Idempotency-Key`; vào hàng chờ quản trị · CR-007 (TASK-049, travel-backend #87; `account`, `post` ở TASK-054, `comment` ở TASK-057) |
+| GET | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-14 | CR-007 (TASK-052, travel-backend #90) |
+| PUT | `/api/app/v1/community/trips/{tripId}/share` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-14 | Riêng tư · Chỉ link · Công khai; bài khớp lịch hiện tại · CR-007 (TASK-052, travel-backend #90) |
+| POST | `/api/app/v1/community/trips/{tripId}/share/link-rotation` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-14 | `Idempotency-Key` · CR-007 (TASK-052, travel-backend #90) |
+| GET | `/api/app/v1/community/me/shares` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 · RD-63 | CR-007 (TASK-053, travel-backend #91) |
+| GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-054, travel-backend #92) |
+| GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 (TASK-054, travel-backend #92) |
+| GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-054, travel-backend #92) |
+| GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 (TASK-056, travel-backend #94) |
+| PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 (TASK-059, travel-backend #97) |
+| DELETE | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 (TASK-059, travel-backend #97) |
+| GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-057, travel-backend #95) |
+| POST | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | `Idempotency-Key`; một tầng trả lời · CR-007 (TASK-057, travel-backend #95) |
+| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-057, travel-backend #95) |
+| PUT | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-058, travel-backend #96) |
+| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-058, travel-backend #96) |
+| POST | `/api/app/v1/community/shared-trips/{sharedTripId}/copies` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | `Idempotency-Key`; không tạo bản trùng · CR-007 (TASK-060, travel-backend #97) |
+| PUT | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-061, travel-backend #97) |
+| DELETE | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 · RD-36 | CR-007 (TASK-061, travel-backend #97) |
+| PUT | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-062, travel-backend #97) |
+| DELETE | `/api/app/v1/community/me/saved/shared-trips/{sharedTripId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 · RD-36 | CR-007 (TASK-062, travel-backend #97) |
+| GET | `/api/app/v1/community/me/saved` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-063, travel-backend #97) |
+| GET | `/api/app/v1/community/places/{placeId}/reviews` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
+| GET | `/api/app/v1/community/places/{placeId}/review-summary` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | Tách khỏi `Place.rating` · CR-007 (TASK-065, travel-backend #97) |
+| PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 (TASK-064, travel-backend #97) |
+| DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-064, travel-backend #97) |
+| GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
