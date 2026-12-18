@@ -71,8 +71,8 @@
 | GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-057, travel-backend #95) |
 | POST | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | `Idempotency-Key`; một tầng trả lời · CR-007 (TASK-057, travel-backend #95) |
 | DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-057, travel-backend #95) |
-| PUT | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
-| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
+| PUT | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-058, travel-backend #96) |
+| DELETE | `/api/app/v1/community/posts/{postId}/comments/{commentId}/like` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 (TASK-058, travel-backend #96) |
 | POST | `/api/app/v1/community/shared-trips/{sharedTripId}/copies` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-10 | `Idempotency-Key`; không tạo bản trùng · CR-007 |
 | PUT | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 |
 | DELETE | `/api/app/v1/community/me/saved/places/{placeId}` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-06 · RD-36 | CR-007 |
