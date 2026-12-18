@@ -144,7 +144,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-03.3 — Given `sub` đã có tài khoản ATP When gọi lại với `Idempotency-Key` khác Then trả `200` tài khoản sẵn có, không tạo bản thứ hai; cùng key ⇒ trả lại đúng response đầu kèm `Idempotent-Replayed: true` (AC-F01.6, R-04).
   - AC-BE-03.4 — Given `termsVersion` khác bản hiện hành When gọi Then trả `409 ACCOUNT_TERMS_VERSION_OUTDATED` (`account-api.md` §2.2).
   - AC-BE-03.5 — Given phương thức đăng nhập là Google When tạo tài khoản Then `emailVerification = not_required` và không gửi email xác minh (AC-F04.3, F02.3, BRULE-ATP-41); phương thức email/mật khẩu ⇒ `unverified` và xếp hàng gửi email xác minh, gửi lỗi không làm hỏng việc tạo (AC-F02.1 — phần gửi thư thuộc FR-BE-04, nhóm Hoàn thiện).
-  - AC-BE-03.6 — Given email Google trùng tài khoản email đã xác minh When đăng nhập Google Then vào cùng tài khoản, `signInMethods` có cả `email_password` và `google`; trùng tài khoản chưa xác minh ⇒ yêu cầu đăng nhập mật khẩu trước (AC-F04.5) — phần gộp do IdP hay Backend làm: `[chờ xác nhận — CQ-AC-01, OQ-BE-11]`.
+  - AC-BE-03.6 — Given email Google trùng tài khoản email đã xác minh When đăng nhập Google Then vào cùng tài khoản, `signInMethods` có cả `email_password` và `google`; trùng tài khoản chưa xác minh ⇒ vào cùng tài khoản, Backend gỡ mật khẩu ở Firebase, `signInMethods = ["google"]`, phiên mật khẩu mở trước đó trả `401 AUTH_SESSION_REVOKED` (AC-F04.5 sửa 18/12/2026, `account-api.md` v1.1 §2.3, TASK-066). Firebase gộp danh tính, Backend gỡ mật khẩu (CQ-AC-01 đóng 18/12/2026).
   - AC-BE-03.7 — Given mọi request tạo tài khoản Then body, log và CSDL Backend không chứa mật khẩu (AC-F01.4, NFR-ATP-01).
 - **Business rules áp dụng:** R-04 · BRULE-ATP-41 · R-BE-02.
 - **Phụ thuộc:** FR-BE-01, FR-BE-02 · INT-05 · ⏳ ADR-E06 · danh tính IdP mồ côi khi không đồng ý `[chờ xác nhận — CQ-AC-02]`.
@@ -1407,7 +1407,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 | OQ-01, OQ-03, OQ-04 | `OPEN-QUESTIONS-TRACKER.md` | FR-AI-01 · FR-BE-44 | mở |
 | Q-19 | BRD §17 | FR-BE-13 · NFR-BE-14 | mở · hạn trước khi nộp production |
 | DX-03 | PRD-GD1 §16 | endpoint `cancel` | chờ chủ dự án |
-| CQ-AC-01 → 06 | `account-api.md` §7 | FR-BE-01, 03, 05, 07, 08 · NFR-BE-10 | mở |
+| CQ-AC-01 → 06 | `account-api.md` §7 | FR-BE-01, 03, 05, 07, 08 · NFR-BE-10 | CQ-AC-01 đóng 18/12/2026 (v1.1, TASK-066); 02 → 06 mở |
 | CQ-TR-01 → 07 | `trip-api.md` §7 | FR-BE-15, 16, 17, 18, 19 | mở |
 | CQ-IT-01 → 07 | `itinerary-api.md` §7 | FR-BE-21, 27, 29, 34, 35, 38 | mở |
 | CQ-PL-01, 02 | `place-api.md` §7 | FR-BE-40, 23 | mở |
