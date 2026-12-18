@@ -65,7 +65,7 @@
 | GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-054, travel-backend #92) |
 | GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 (TASK-054, travel-backend #92) |
 | GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-054, travel-backend #92) |
-| GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 |
+| GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 (TASK-056, travel-backend #94) |
 | PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 |
 | DELETE | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 |
 | GET | `/api/app/v1/community/posts/{postId}/comments` | `community-api.md` v0.1.2 | scaffold | — | FR-KP / FR-CD-48 (RD) | RD-09 | CR-007 |
