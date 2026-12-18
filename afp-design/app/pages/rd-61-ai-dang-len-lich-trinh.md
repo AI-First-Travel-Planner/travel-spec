@@ -95,7 +95,7 @@ Không có trạng thái rỗng.
 
 ## Ghi chú
 - Mockup luôn ghi "3 phương án". Contract trả 1 đến 3 (`optionCount`); câu và số thẻ xoè phải theo số thật.
-- Không có nút huỷ: endpoint huỷ đang chờ quyết DX-03, ứng dụng chưa dựng nút (`itinerary-api.md` §2.3).
+- Không có nút huỷ: DX-03 chốt không làm ở GĐ1 (18/12/2026), endpoint huỷ đã gỡ khỏi `itinerary-api.md` v0.10.
 - Báo khi xong chỉ trong ứng dụng. GĐ1 không có thông báo đẩy (thông báo đẩy là FL-29, GĐ2).
 - Mỗi lúc chỉ một lượt chạy cho mỗi chuyến (`409 PLANNER_JOB_ALREADY_RUNNING`). Mockup còn chặn chạy hai chuyến cùng lúc trên cả tài khoản; contract không có giới hạn này. Cần chốt.
 - Phần mở từ Trợ lý AI và lên lịch từ câu kể lấy từ OnDetour (OFL-38), xem ghi chú ở RD-01.

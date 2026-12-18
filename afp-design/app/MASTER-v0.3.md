@@ -212,7 +212,7 @@ Chế độ tối: chưa yêu cầu ở GĐ1 (nguồn im lặng) — token đặ
 
 | Mẫu | Hành vi | Nguồn |
 |---|---|---|
-| Chờ AI tạo phương án (p95 < 60 giây) | Tiến trình không xác định + chữ giải thích; **không khoá app** — người dùng rời màn được, mở lại chuyến đi thấy "Đang tạo" hoặc phương án đã có. **Không có nút Huỷ** (DX-03 chưa duyệt — DQ-01). Bấm tạo lại khi lượt trước chưa xong không sinh lượt mới | NFR-ATP-11 · AC-F14.6, F14.8 |
+| Chờ AI tạo phương án (p95 < 60 giây) | Tiến trình không xác định + chữ giải thích; **không khoá app** — người dùng rời màn được, mở lại chuyến đi thấy "Đang tạo" hoặc phương án đã có. **Không có nút Huỷ** (DX-03 chốt không làm ở GĐ1, 18/12/2026 — DQ-01). Bấm tạo lại khi lượt trước chưa xong không sinh lượt mới | NFR-ATP-11 · AC-F14.6, F14.8 |
 | Xoá (tài khoản, chuyến đi) | 2 bước: bấm xoá → hộp thoại xác nhận nêu hậu quả. Huỷ ở bất kỳ bước nào thì không xoá gì | AC-F08.3, F27.3 |
 | Cảnh báo không chặn | Hiện tại chỗ (dòng hoạt động, đầu màn); lưu vẫn thành công | BRULE-ATP-35 · AC-F28.2, F28.3 |
 | Lỗi tại trường | Kiểm khi rời trường và khi bấm gửi; chữ lỗi dưới trường + icon; focus nhảy tới trường lỗi đầu tiên; không gửi | AC-F10.x · AC-F01.3 |
@@ -347,7 +347,7 @@ Quy tắc chữ: giữ nguyên từ; chỉ viết hoa chữ cái đầu khi nhã
 
 | Mã | Câu hỏi | Ảnh hưởng | Spec đang làm tạm |
 |---|---|---|---|
-| DQ-01 | Có nút "Huỷ" lượt tạo phương án không? DX-03 (PRD §16) chưa duyệt; MASTER v0.1 và `afp-app` PRD NFR-AP-02 ghi "huỷ được" | `plan-generating` | Không đặt nút Huỷ; cho rời màn (AC-F14.8). Lượt tạo chỉ bị huỷ khi người dùng sửa ngày/điểm đến/ngân sách/số người hoặc xoá chuyến đi (lifecycle §9) |
+| DQ-01 | **Đã chốt 18/12/2026 (DX-03): không có nút Huỷ ở GĐ1.** Câu hỏi gốc: Có nút "Huỷ" lượt tạo phương án không? DX-03 (PRD §16) chưa duyệt; MASTER v0.1 và `afp-app` PRD NFR-AP-02 ghi "huỷ được" | `plan-generating` | Không đặt nút Huỷ; cho rời màn (AC-F14.8). Lượt tạo chỉ bị huỷ khi người dùng sửa ngày/điểm đến/ngân sách/số người hoặc xoá chuyến đi (lifecycle §9) |
 | DQ-02 | Trường thiếu của lưu trú, ăn uống, địa điểm (giá, vị trí, đánh giá, khoảng cách) ghi chữ gì? BRD chỉ quy định "chưa xác định" cho chặng | `place-detail`, `OptionList` | Dùng "chưa xác định" |
 | DQ-03 | "Điều khoản sử dụng" (F-GD1-39) nằm ở trang nào? `web/pages/README.md` chỉ có chính sách quyền riêng tư | `auth-register`, `auth-google-consent`, `privacy-policy-viewer`, `web/privacy-policy` | Liên kết "Điều khoản sử dụng" trỏ tới mục riêng trong trang chính sách cho tới khi có quyết định |
 | DQ-04 | AC-F05.3 (phản hồi giống nhau, không lộ email) mâu thuẫn AC-F05.5 (hướng dẫn riêng cho tài khoản chỉ Google hoặc chưa xác minh — lộ là email có tài khoản). Áp dụng cho cả phản hồi khi nhập email ở `web/account-deletion` | `auth-forgot-password`, `web/account-deletion` | **Đã đóng 26/10/2026:** bỏ AC-F05.3, theo AC-F05.5 (nguồn chủ dự án); form xoá qua web báo MSG-WEB-EMAIL-NOT-FOUND |
@@ -373,7 +373,7 @@ Câu hỏi đã có mã ở PRD mà spec chạm: **OQ-12** (thứ tự khi thi�
 
 | # | Chỗ vênh | Spec chọn | Lý do |
 |---|---|---|---|
-| M1 | MASTER v0.1 "Chờ AI: tiến trình + huỷ" và `afp-app/docs/specs/PRD.md` NFR-AP-02 "huỷ được" ↔ PRD-GD1 §16 DX-03 "Huỷ lượt tạo" chưa duyệt | Không có nút Huỷ (DQ-01) | PRD giai đoạn > PRD hệ; không thêm nghiệp vụ chưa duyệt |
+| M1 | MASTER v0.1 "Chờ AI: tiến trình + huỷ" và `afp-app/docs/specs/PRD.md` NFR-AP-02 "huỷ được" ↔ PRD-GD1 §16 DX-03 "Huỷ lượt tạo" (chốt 18/12/2026: không làm ở GĐ1) | Không có nút Huỷ (DQ-01) | PRD giai đoạn > PRD hệ; không thêm nghiệp vụ chưa duyệt |
 | M2 | `03-ux-flows` huy hiệu "Gần ngân sách nhất", "phương án gần ngân sách nhất đứng đầu" ↔ BRULE-ATP-17 (trong ngân sách, tổng cao nhất đứng đầu; vd AC-F15.1: phương án 7 triệu đứng trước phương án vượt 0,5 triệu dù xa ngân sách hơn) | Không gắn huy hiệu; chỉ đánh số "Phương án 1/2/3" theo thứ tự máy chủ | Huy hiệu sai nghĩa với quy tắc xếp hạng |
 | M3 | `03-ux-flows` vẽ nét đứt "Chưa có tuyến" ↔ AC-F32.2 "không vẽ đường thẳng hay tuyến giả" | Không vẽ gì giữa hai ghim; ghi "Không có dữ liệu tuyến đường" ở danh sách đoạn | AC PRD |
 | M4 | `03-ux-flows` nút "Báo sai thông tin", nhãn "Đã kiểm chứng" ↔ không có trong PRD-GD1 (PRD có F-GD1-40 báo **phương án**) | Không thiết kế | Không thêm nghiệp vụ |

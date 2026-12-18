@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.0 · Ngày: 17/12/2026 (thay v1.9)
+> Schema: DEV-PRD-1.1 · Version: v2.1 · Ngày: 18/12/2026 (thay v2.0)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.1 — 18/12/2026 — DX-03 chốt không làm ở GĐ1 (Bình): §1, §5, §7, §9 dòng 21, §10, §11.1, M-09, M-17 ghi đã chốt; endpoint huỷ gỡ khỏi contract (`itinerary-api.md` v0.10, CASC-E-026). Không đổi FR, AC
 > Change log: v2.0 — 17/12/2026 — Thêm §3.I Cộng đồng (module `community`, FR-BE-47 → 57) theo CR-007 và `community-api.md` v0.1.1; thêm NFR-BE-17 (quyền xem cộng đồng), NFR-BE-18 (chặn và theo dõi đồng thời). Nguồn nghiệp vụ: RD PRD v0.7 nhóm E, FR-CD-48 (Sang duyệt 15/12/2026). Bình chốt 17/12/2026.
 > Change log: v1.9 — 17/12/2026 — FR-BE-28 thêm AC-BE-28.7, AC-BE-28.1 trỏ thứ tự sang 28.7, AC-BE-28.4 và AC-BE-30.2 tính tiền ăn theo quán ăn đầu tiên: gợi ý ăn uống theo từng phương án, quán ăn trước quán cà phê (tối đa 1 khi đủ quán ăn), quán không phải chuỗi trước, ưu tiên quán mở giờ ăn và gần địa điểm trong ngày; sửa AC-BE-28.6 (Bình chốt 17/12/2026, TASK-043; BRULE-ATP-28 chờ Sang xác nhận). Không đổi contract.
 > Change log: v1.8 — 12/12/2026 — FR-BE-23 thêm AC-BE-23.10: lấp khoảng trống từ 2 giờ bằng địa điểm dự phòng AI đề xuất; AC-AI-02.2 schema đầu ra AI thêm danh sách dự phòng theo ngày (Bình chốt 12/12/2026, TASK-042). Không đổi contract.
@@ -71,7 +72,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 - Mọi mục ngoài phạm vi của PRD-GD1 §5: đặt dịch vụ, thanh toán, affiliate, theo dõi lượt bấm; đồng bộ offline hoặc thời gian thực; iOS; điểm đến ngoài 6 điểm đến; tiền tệ khác VND; tự huấn luyện mô hình; chat, video, marketplace; tính năng GĐ2, GĐ3.
 - **Không tự ước tính thời lượng tham quan hay giờ mở cửa** (BRULE-ATP-19; Q-10 đã đóng).
 - **Không có đường lui không-AI** trình bày như phương án AI khi nhà cung cấp lỗi — chỉ báo lỗi, giữ lịch trình đã lưu (ADR-E03 ⏳; AC-F14.3, F14.4).
-- **Không cho người dùng huỷ lượt tạo đang chạy** — DX-03 chưa duyệt (PRD-GD1 §16). Endpoint `POST /planner/plan-jobs/{jobId}/cancel` có trong contract nhưng không có FR ở bản này (§11.1).
+- **Không cho người dùng huỷ lượt tạo đang chạy** — DX-03 chốt không làm ở GĐ1 (Bình, 18/12/2026; PRD-GD1 §16). Endpoint huỷ đã gỡ khỏi contract (`itinerary-api.md` v0.10, §11.1).
 - Không thông báo đẩy, không analytics phía máy chủ, không truy vết phân tán ở GĐ1 (ADR-E09 ⏳; AC-F37.5).
 - Không có giao diện quản trị: đội vận hành xử lý yêu cầu xoá và nạp dữ liệu bằng lệnh vận hành (PRD-GD1 §6 "GĐ1 không có vai quản trị viên").
 - Không dùng giao thông thời gian thực khi lấy tuyến (ADR-E05 ⏳).
@@ -1236,7 +1237,7 @@ Không có đường từ "Đã xoá" về trạng thái khác.
 | `queued`/`running` → `cancelled` | sửa ngày/điểm đến/ngân sách/số người · xoá chuyến đi · xoá tài khoản | sourced (lifecycle §9) |
 | `succeeded` → (phương án bị bỏ) | chọn phương án · tạo job mới · sửa 4 trường trên · xoá chuyến đi | sourced |
 
-Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu lực — DX-03 (§11.1).
+Không có huỷ do người dùng bấm — DX-03 không làm ở GĐ1 (§11.1). `user_request` chỉ còn trong CHECK của V6, không đường nào ghi.
 
 **Yêu cầu xoá qua web** (`web-account-deletion.md` §1): `received` → `verified` (mã đúng) → `completed` (FR-BE-12) · `received` → `expired` (hết hạn mã hoặc sai quá số lần). Không có đường khác.
 
@@ -1280,7 +1281,7 @@ Huỷ do người dùng bấm (`cancelReason = user_request`) chưa có hiệu l
 - Chuyến 1 ngày lịch: khung 08:00–21:00 cắt theo giờ đi/về (PRD-GD1 §11). Giờ về trước giờ đi: `[chờ xác nhận — CQ-TR-06]`.
 - Ngày đi là hôm nay, tạo sau 20:00: ngày 1 chỉ có gợi ý chưa xếp giờ, được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.7, F14.9).
 - Giờ đi muộn hoặc giờ về sớm làm khung giờ còn lại của ngày đầu/ngày cuối dưới 2 giờ: ngày đó được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.9, BRULE-ATP-45) ⟨Δ 01/12⟩.
-- Kết quả AI về sau khi job đã huỷ: bỏ, không ghi (`itinerary-api.md` §2.3).
+- Kết quả AI về sau khi job đã huỷ (sửa, xoá chuyến đi): bỏ, không ghi (lifecycle §9).
 - Hai thiết bị cùng chọn hai phương án khác nhau của một job: thiết bị sau nhận `410` (`itinerary-api.md` §2.6).
 - Đổi ngày khi đang có job: huỷ job, bỏ phương án (AC-BE-18.5).
 - Xoá tài khoản khi đang có yêu cầu xoá qua web chờ xử lý: FR-BE-12 đóng yêu cầu, vẫn gửi email (AC-BE-12.3).
@@ -1374,7 +1375,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | 18 | `GET /place/destinations/{destinationId}/places` | FR-BE-40 |
 | 19 | `POST /planner/trips/{tripId}/plan-jobs` | FR-BE-21, 35 |
 | 20 | `GET /planner/plan-jobs/{jobId}` | FR-BE-21 |
-| 21 | `POST /planner/plan-jobs/{jobId}/cancel` | **Không có FR** — DX-03 chưa duyệt (§11.1) |
+| 21 | ~~`POST /planner/plan-jobs/{jobId}/cancel`~~ | Đã gỡ khỏi contract (v0.10) — DX-03 không làm ở GĐ1 (§11.1) |
 | 22 | `GET /planner/plan-jobs/{jobId}/options` | FR-BE-33 (nội dung: FR-BE-22 → 32) |
 | 23 | `POST /planner/plan-jobs/{jobId}/options/{optionId}/report` | FR-BE-34 |
 | 24 | `POST /itinerary/trips/{tripId}/itinerary/selection` | FR-BE-36 |
@@ -1406,7 +1407,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 | OQ-27 | PRD-GD1 §14 | FR-BE-13 · AC-F08.2 (App) | mở · gắn ADR-E03, E06 |
 | OQ-01, OQ-03, OQ-04 | `OPEN-QUESTIONS-TRACKER.md` | FR-AI-01 · FR-BE-44 | mở |
 | Q-19 | BRD §17 | FR-BE-13 · NFR-BE-14 | mở · hạn trước khi nộp production |
-| DX-03 | PRD-GD1 §16 | endpoint `cancel` | chờ chủ dự án |
+| DX-03 | PRD-GD1 §16 | endpoint `cancel` | **Đã chốt 18/12/2026 (Bình):** không làm ở GĐ1, gỡ endpoint |
 | CQ-AC-01 → 06 | `account-api.md` §7 | FR-BE-01, 03, 05, 07, 08 · NFR-BE-10 | CQ-AC-01 đóng 18/12/2026 (v1.1, TASK-066); 02 → 06 mở |
 | CQ-TR-01 → 07 | `trip-api.md` §7 | FR-BE-15, 16, 17, 18, 19 | mở |
 | CQ-IT-01 → 07 | `itinerary-api.md` §7 | FR-BE-21, 27, 29, 34, 35, 38 | mở |
@@ -1438,7 +1439,7 @@ FR-BE-12 (xử lý yêu cầu xoá) · FR-BE-20 (phân tích yêu cầu) · FR-B
 
 | Mục | Ở đâu | Xử lý ở PRD hệ |
 |---|---|---|
-| Huỷ lượt tạo do người dùng bấm — `POST /planner/plan-jobs/{jobId}/cancel` | `itinerary-api.md` §2.3 · `registry.md` (DX-03) | Không FR, không TASK cho tới khi DX-03 duyệt. Logic huỷ nội bộ (`trip_changed`) có ở FR-BE-18, 19, 08. Contract test CT-21 hoãn |
+| Huỷ lượt tạo do người dùng bấm — ~~`POST /planner/plan-jobs/{jobId}/cancel`~~ | DX-03 (DECISIONS 18/12/2026) | **Không làm ở GĐ1** (Bình chốt 18/12/2026); endpoint đã gỡ khỏi `itinerary-api.md` v0.10 và `registry.md`. Logic huỷ nội bộ (`trip_changed`) có ở FR-BE-18, 19, 08. Contract test CT-21 bỏ |
 | Worker "dọn phương án chờ chọn" | ADR-E02 Decision 1 | Chỉ dọn phương án **đã bị bỏ**; phương án chờ chọn không có hạn tự xoá (R-BE-05, AC-F16.5) |
 
 ### 11.2 Đề xuất bổ sung — chờ xác nhận (không có nguồn, không thành FR)
@@ -1467,7 +1468,7 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 | M-06 | ADR-E03: AI trả "một câu lý do" ↔ `PlanOption` không có field lý do | Chỉ lưu ở bản ghi chạy AI (AC-AI-02.5) | Rule 09: field không có trong contract thì không trả |
 | M-07 | ADR-E03 Decision 1.3: AI chọn lưu trú, ăn uống ↔ BRULE-ATP-28 thứ tự tất định theo mức phù hợp + đánh giá | Code chọn (OQ-BE-10 chốt 08/12/2026) | Tất định, test được; ADR-E03 ghi bổ sung |
 | M-08 | Rule 07 + `evals/README.md` v0.1: "phiếu chấm của 2 người đánh giá", "người soạn bộ chuyến khác người chấm" ↔ AC-F38.2: đa số **3** người chấm (chủ dự án + 2), AC-F38.6: Sang chốt bộ | Theo PRD-GD1: 3 người chấm, Sang vừa chốt bộ vừa chấm; 2 người chấm còn lại không soạn bộ (khuyến nghị) | PRD-GD1 > rule hệ. Đề nghị TL sửa câu chữ rule 07 (file này không sửa `.claude/`) |
-| M-09 | `registry.md` liệt kê 29 endpoint gồm `cancel` (DX-03 chưa duyệt) | 28 endpoint có FR; `cancel` hoãn | PRD-GD1 §16 |
+| M-09 | `registry.md` từng liệt kê `cancel` (DX-03) | Đã gỡ 18/12/2026 (DX-03 không làm ở GĐ1) | PRD-GD1 §16 |
 | M-10 | `afp-design/app/MASTER.md` DQ-04 ↔ `account-api.md` §2.5: **đã đóng 26/10/2026** — bỏ AC-F05.3 che email, contract v0.2 theo AC-F05.5 (báo rõ lý do) | Theo contract v0.2 (R-BE-12) | Chủ dự án chốt |
 | M-11 | ADR-E04 bước 1: ≥9 nơi lưu trú "đủ 3 lựa chọn cho mỗi phong cách" (ngụ ý chọn lưu trú theo phong cách) ↔ đầu vào lập lịch F-GD1-12 không có phong cách; contract không gửi phong cách | Phong cách không dùng trong lập lịch GĐ1 | PRD-GD1 §7.10 F-GD1-12 |
 | M-12 | Khung PRD hệ v0.1 "7 mục cố định theo SpecFlow" ↔ DECISIONS 24/10/2026: PRD hệ theo DEV-PRD-1.1 | DEV-PRD-1.1 (bản này) | DECISIONS thắng |
@@ -1475,7 +1476,7 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 | M-14 | Rule 03 bảng module: `web` phủ "FL-03, 34" ↔ DECISIONS v1.3: `web` còn phục vụ trang xác minh email, đặt lại mật khẩu (FL-01) | `web` phục vụ cả 4 trang (FR-BE-09, 10, 11, 13) | DECISIONS. Đề nghị TL cập nhật rule 03 khi audit harness |
 | M-15 | `.claude/rules/04-conventions.md` "Xoá tài khoản: bản sao lưu theo chu kỳ Q-25" (Q-25 lúc đó mở) ↔ Q-25 đã đóng: tối đa 30 ngày | 30 ngày (FR-BE-46) | DECISIONS 23/10/2026 v1.2 |
 | M-16 | ADR-E06: Backend kiểm "≥8 ký tự" khi đăng ký ↔ contract: đăng ký và độ dài mật khẩu do App ↔ IdP | Backend chỉ kiểm ≥8 ký tự ở trang đặt mật khẩu mới (FR-BE-10); đăng ký theo OQ-BE-11(a) | Contract |
-| M-17 | `afp-app/docs/specs/PRD.md` khung NFR-AP-02 "huỷ được" ↔ DX-03 chưa duyệt | Backend không mở huỷ do người dùng | Đã ghi ở MASTER M1; App TL xử lý phía app |
+| M-17 | `afp-app/docs/specs/PRD.md` khung NFR-AP-02 "huỷ được" ↔ DX-03 (chốt 18/12/2026: không làm ở GĐ1) | Backend không mở huỷ do người dùng | Đã ghi ở MASTER M1; App TL xử lý phía app |
 | M-18 | `trip-api.md` §1 nói F-GD1-12 "không có endpoint" và itinerary §3.1 `stage` là `[derived]` — khớp; ADR-E02 nêu thêm việc định kỳ "hết hạn yêu cầu xoá qua web" không có trong contract | Có ở FR-BE-12 (AC-BE-12.4), suy từ lifecycle PRD-GD1 §9 | Không mâu thuẫn, chỉ là chỗ contract để ngoài |
 
 ---
@@ -1487,4 +1488,4 @@ Không chạy escape hatch — không có giả định ngầm. Mọi quyết đ
 | Người soạn                              | Agent `Backend Architect` theo schema DEV-PRD-1.1 (skill `gen-dev-prd`), 24/10/2026                                                                                              |
 | Checkpoint `gen-dev-prd`                | Chờ Bình (Backend TL) duyệt coverage §9, danh sách `[derived]` §11.3, OQ-BE §10b, mâu thuẫn §11.4 — **hiệu lực khi PR** `(backend) spec(PRD): …` **merge** (rule 09: merge = ký) |
 | Người đối trọng                         | Đề xuất: agent `Senior Project Manager` hoặc Mobile TL (Nhi) cho phần contract consumer                                                                                          |
-| Cần chủ dự án quyết trước nhóm Luồng AI | OQ-BE-01, 03, 05, 06, 10 · OQ-22 · DX-03                                                                                                                                         |
+| Cần chủ dự án quyết trước nhóm Luồng AI | OQ-BE-01, 03, 05, 06, 10 · OQ-22                                                                                                                                         |

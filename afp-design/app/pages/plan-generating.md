@@ -19,7 +19,7 @@ Cho người dùng biết hệ thống đang tạo tối đa 3 phương án (p95
 5. Nút text "Về danh sách chuyến đi".
 6. Chế độ tạo lại (F-GD1-30): thêm dòng "Lịch trình hiện tại được giữ nguyên cho tới khi bạn chọn phương án mới."
 
-**Không có nút "Huỷ"** — DX-03 chưa duyệt (Chờ quyết DQ-01).
+**Không có nút "Huỷ"** — DX-03 chốt không làm ở GĐ1 (18/12/2026, DQ-01).
 
 ## Components Used
 `AppBar` · `GeneratingProgress` · `Button` · `StateView`.
