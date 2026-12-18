@@ -421,7 +421,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
 | §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
 | `Bearer mock:user-unverified-google` | Token Google của danh tính `mock:user-unverified` (`email_verified = true`) ⇒ `GET /me` gộp theo §2.3: gỡ mật khẩu, `signInMethods = ["google"]`, `emailVerification = verified` — từ v1.1 |
-| `Bearer mock:user-a@<epoch giây>` (và các token email khác ở bảng này) | Như token không hậu tố, thêm `auth_time` = epoch đã cho; không hậu tố ⇒ không có `auth_time`, không bị thu hồi theo §2.3 — từ v1.1 |
+| `Bearer mock:user-a@<epoch giây>` (và các token email, Google khác ở bảng này; token số điện thoại giữ hậu tố riêng) | Như token không hậu tố, thêm `auth_time` = epoch đã cho; không hậu tố ⇒ không có `auth_time`, không bị thu hồi theo §2.3 — từ v1.1 |
 
 ## 6. Changelog
 
