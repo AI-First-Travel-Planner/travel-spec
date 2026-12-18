@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: TASK-066 (file: `AccountService`, `VerifiedIdentity`, `MockIdentityProvider`, `TestData`, `account-api.md` v1.1 — đã merge 19/12/2026) · TASK-044 (file: đăng ký số điện thoại — đã merge) · TASK-046 (file, data: hồ sơ cộng đồng — đã merge) · `account-api.md` v1.2, `community-api.md` v0.1.3 (contract: cùng PR spec này, CASC-E-028)
-**Parallel**: no — đụng `AccountService`, `PhoneAccountService`, `VerifiedIdentity`, `AuthenticatedIdentity`, `MockIdentityProvider`, `FirebaseIdentityProvider`, `TestData` (TASK-066, đã merge) và `CommunityProfileService`, `CommunityAccess`, `CommunityProfileRepository` (TASK-046 → 065, đã merge)
+**Parallel**: no — đụng `AccountService`, `PhoneAccountService`, `VerifiedIdentity`, `AuthenticatedIdentity`, `MockIdentityProvider`, `FirebaseIdentityProvider`, `TestData` (TASK-066, đã merge) và `CommunityProfileService`, `CommunityAccess`, `CommunityProfileRepository` (TASK-046 → 065, đã merge); mọi task đụng chung file đều đã merge nên không đụng độ thực tế; không chạy song song với task mới nào chạm `account`, `community/application`, `integrations/identity`
 
 > Viết 19/12/2026. Bình chốt 19/12/2026 trong thread backend (trả lời 4 câu): (1) lưu một cột `account.display_name`, cộng đồng đọc ghi qua cột này — "oke đồng ý"; (2) "có hết, tức là màn đăng ký sẽ là tên, mail/sđt, mật khẩu"; (3) mã lỗi "oke cái nào bạn thấy tối ưu là được"; (4) breaking với App: "Cái này bên app bảo tôi thêm mà". Cách lấy tên Google và đổi tên (`PATCH /me`) theo đề xuất trả lời câu hỏi thêm của Bình trong cùng thread; Bình xác nhận ở PR.
 

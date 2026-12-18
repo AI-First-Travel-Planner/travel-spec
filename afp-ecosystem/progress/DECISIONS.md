@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 19/12/2026 | TASK-067 vượt ngân sách `/task-review` mục L (34 file, 9 FR-T): giữ một task, không tách phần `account` và `community` (tách thì giữa hai lần merge tên nằm ở hai cột). Bình: "nhưng vấn đề là luồng code chuẩn nghiệp vụ và không đụng độ là được rồi". Chỉ afp-backend | Bình chốt · Sang xem ở PR | Thread backend 19/12 | TASK-067 §11.5 |
 | 19/12/2026 | Tên hiển thị: một cột `account.display_name` cho cả tài khoản và cộng đồng; bắt buộc khi đăng ký email và số điện thoại, Google lấy tên từ token; đổi tên bằng `PATCH /account/me`; lỗi dùng `COMMON_VALIDATION_FAILED`. Breaking với App, App đã đề nghị. Chạm afp-backend, afp-app | Bình chốt · Sang duyệt ở PR | Thread backend 19/12 | CASC-E-028 · TASK-067 |
 | 18/12/2026 | Google gộp vào tài khoản email chưa xác minh: vẫn vào cùng tài khoản, Backend gỡ mật khẩu ở Firebase, thu hồi phiên mật khẩu mở trước đó, giữ phiên Google; thay "đăng nhập mật khẩu trước" của AC-F04.5. Đóng CQ-AC-01 (khoá sai mật khẩu do Firebase). Chạm afp-backend, afp-app | Bình chốt · Sang duyệt ở PR | Thread backend 18/12 | ADR-E06 sửa 18/12/2026 · CASC-E-027 |
 | 17/12/2026 | Mở cổng thi công CR-007 (cộng đồng v0.1): Sang uỷ quyền Bình duyệt thay; Bình duyệt, PR #81 merge (`ccd1800`). Chia TASK-046 → 065 (CH-046-community), module `community`; code nhánh `social-clean` chỉ làm điểm xuất phát, migration đánh số lại theo `main` | Bình (Sang uỷ quyền) | Phiên 17/12/2026 | CR-007 · CASC-E-023 |
