@@ -1,8 +1,8 @@
 # TASK-066: Vá gộp Google vào tài khoản email chưa xác minh
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: none
-**Dependencies**: TASK-003 (`GET /me` đồng bộ phương thức đăng nhập — đã merge) · TASK-044 (`IdentityProvider` thao tác Admin SDK, `AccountSessionGuard` — đã merge) · `account-api.md` v1.1 (cùng PR spec này, CASC-E-027)
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-066` báo đụng `AccountService`, `AccountEntity`, `AccountSessionStore`, `AccountSessionGuard`, `IdentityProvider` (cả bản Firebase, mock), `VerifiedIdentity`, `TestData`, `FirebaseIdentityProviderMappingTest` với TASK-034, 044, 045, 047; các task đó đã merge nên không chặn, chỉ không chạy song song với task mới nào chạm `account`, `integrations/identity`
+**Dependencies**: TASK-003 (file: `GET /me` đồng bộ phương thức đăng nhập — đã merge) · TASK-044 (file: `IdentityProvider` thao tác Admin SDK, `AccountSessionGuard` — đã merge) · `account-api.md` v1.1 (contract: cùng PR spec này, CASC-E-027)
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-066` báo đụng `AccountService`, `AccountEntity`, `AccountSessionStore`, `AccountSessionGuard`, `IdentityProvider` (cả bản Firebase, mock), `VerifiedIdentity`, `AuthenticatedIdentity`, `TestData`, `FirebaseIdentityProviderMappingTest` với TASK-034, 044, 045, 047 (đã merge, không chặn) và TASK-067 (viết 19/12/2026, xếp lên nhánh của phiếu này, merge sau); không chạy song song với task mới nào chạm `account`, `integrations/identity`
 
 > Viết 18/12/2026. Bình chốt hướng xử lý 18/12/2026 trong thread backend: "oke vậy làm theo hướng bạn đề xuất đi". Sửa AC-F04.5 (PRD-GD1), `account-api.md` v1.1, ADR-E06 mục "Sửa 18/12/2026".
 
@@ -102,9 +102,9 @@ messageVi, messageEn theo contract §4.1.
 | TC-08 | Integration `GoogleMergeUnverifiedIT` | `POST /me` bằng `mock:google-new` (không mật khẩu) | `201`; không gỡ; mốc `null` |
 | TC-09 | Integration `GoogleMergeUnverifiedIT` | Mốc đặt trên `mock-user-a`; `GET /me` bằng `mock:user-a` (không `auth_time`) | `200` |
 | TC-10 | Unit `FirebaseIdentityProviderMappingTest` | Claim `auth_time` = 1 800 000 000; thiếu `auth_time` | `authTime` đúng giây; `null` |
+| TC-11 | Integration `FlywayMigrationVersionsTest` (sẵn có) | V32 trên CSDL có V31 | xanh |
 | TC-12 | Integration `GoogleMergeUnverifiedIT` | Tài khoản đã gộp (chỉ `google`, có mốc); `GET /me` bằng `mock:user-unverified` (không `auth_time`, giả lập phiên cũ lọt kiểm phiên) | `200`; `signInMethods` vẫn chỉ `google` |
 | TC-13 | Unit `FirebaseIdentityProviderMappingTest` | `providerData` `null`, rỗng, chỉ `google.com`, có `password` | chỉ ca có `password` là `true` |
-| TC-11 | Integration `FlywayMigrationVersionsTest` (sẵn có) | V32 trên CSDL có V31 | xanh |
 
 Eval: không có AI — không cần eval case (rule 07).
 
