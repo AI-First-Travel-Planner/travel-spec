@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 19/12/2026 | Thứ tự tính năng RD mới phía Backend: ảnh → thông báo → đi cùng nhau → chi tiêu → chat. Kho ảnh giữ Cloudinary (Sang chốt 16/12), đã so với Firebase Storage và R2/S3: Cloudinary gộp lưu, đổi cỡ, kiểm nội dung. Chạm afp-backend, afp-app | Bình chốt · chờ Sang duyệt ở PR | Thread backend 19/12 | CR-008 · ADR-E11 |
 | 19/12/2026 | TASK-067 vượt ngân sách `/task-review` mục L (34 file, 9 FR-T): giữ một task, không tách phần `account` và `community` (tách thì giữa hai lần merge tên nằm ở hai cột). Bình: "nhưng vấn đề là luồng code chuẩn nghiệp vụ và không đụng độ là được rồi". Chỉ afp-backend | Bình chốt · Sang xem ở PR | Thread backend 19/12 | TASK-067 §11.5 |
 | 19/12/2026 | Tên hiển thị: một cột `account.display_name` cho cả tài khoản và cộng đồng; bắt buộc khi đăng ký email và số điện thoại, Google lấy tên từ token; đổi tên bằng `PATCH /account/me`; lỗi dùng `COMMON_VALIDATION_FAILED`. Breaking với App, App đã đề nghị. Chạm afp-backend, afp-app | Bình chốt · Sang duyệt ở PR | Thread backend 19/12 | CASC-E-028 · TASK-067 |
 | 18/12/2026 | DX-03: GĐ1 không cho người dùng huỷ lượt tạo phương án đang chạy; gỡ `POST …/plan-jobs/{jobId}/cancel` (scaffold) và `user_request` khỏi contract. Huỷ chỉ khi sửa, xoá chuyến đi. Lý do: job tự dừng ở 55 giây, màn chờ không khoá, huỷ không bớt tiền AI | Bình chốt · chờ Sang duyệt ở PR | Thread backend 18/12 | `itinerary-api.md` v0.10 · CASC-E-026 |
