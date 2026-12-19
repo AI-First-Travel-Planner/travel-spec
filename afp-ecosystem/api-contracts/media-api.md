@@ -37,10 +37,10 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 - **Ai tải:** mọi tài khoản đã đăng ký. Ảnh **thuộc người tải lên**; người khác gọi `mediaId` này ⇒ `404 MEDIA_NOT_FOUND` (`account-api.md` §4.1).
 - **Ba bước, không bỏ bước nào:** §2.1 nhận `mediaId` và `upload` → app tải thẳng byte ảnh lên `upload.url` → §2.2. Chỉ ảnh `status = ready` mới gắn được vào đối tượng.
 - **Kiểm nội dung theo `kind`** (Sang chốt 17/12/2026, CQ-M03): mọi loại **trừ** `receipt`, `assistant_attachment`.
-- **Giới hạn** (AC-NN-87.1, 87.2): tối đa **10.485.760 byte**; `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`; kho thu nhỏ cạnh dài tối đa 2.048 px.
-- **Bỏ GPS hai lần** (NFR-03, Sang chốt 17/12/2026, CQ-M02): app bỏ GPS và EXIF trên máy trước §2.1; kho bỏ thêm khi nhận. ⏳ Kho có bỏ thật không chờ spike ADR-E11 (CQ-ME-01).
-- **Hạn:** chữ ký 15 phút. Ảnh chưa gắn vào đâu quá 24 giờ bị xoá.
-- **URL ảnh:** Backend sinh URL ký mỗi lần trả dữ liệu; **app không lưu URL lâu dài**, cần thì lấy lại từ endpoint của đối tượng chứa ảnh. ⏳ URL có hết hạn không chờ spike (CQ-ME-02).
+- **Giới hạn** (AC-NN-87.1, 87.2): tối đa **10.485.760 byte**; `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`; kho thu nhỏ cạnh dài tối đa 2.048 px và **lưu mọi ảnh thành JPEG** (PNG mất nền trong suốt).
+- **Bỏ GPS hai lần** (NFR-03, Sang chốt 17/12/2026, CQ-M02): app bỏ GPS và EXIF trên máy trước §2.1; kho bỏ thêm khi nhận; §2.2 kiểm bản lưu không còn GPS (spike ADR-E11, 19/12/2026). ⏳ Ảnh HEIC thật chưa kiểm (CQ-ME-01).
+- **Hạn:** chữ ký 15 phút, chỉ tải được **một** ảnh. Ảnh chưa gắn vào đâu quá 24 giờ bị xoá.
+- **URL ảnh:** Backend sinh URL ký mỗi lần trả dữ liệu; **app không lưu URL lâu dài**, cần thì lấy lại từ endpoint của đối tượng chứa ảnh. URL không tự hết hạn, nhưng ngừng dùng được khi ảnh bị ẩn hoặc xoá (ADR-E11 Decision 5, 6).
 - **Giữ ảnh:** một ảnh có thể được nhiều đối tượng giữ. Hết đối tượng giữ ⇒ xoá trong vòng 7 ngày (Sang chốt 17/12/2026, CQ-D02).
 - **Tần suất:** ⏳ 60 lượt §2.1 mỗi giờ mỗi tài khoản ⇒ `429 COMMON_RATE_LIMITED` + `Retry-After` (CQ-ME-03).
 
@@ -70,13 +70,13 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
   "width": null, "height": null, "url": null, "thumbUrl": null,
   "createdAt": "2027-01-10T13:00:00Z", "readyAt": null,
   "upload": { "url": "https://upload.example.test/image/upload", "method": "POST", "fileField": "file",
-    "fields": { "api_key": "000000000000000", "timestamp": "1799845200", "signature": "…", "public_id": "…", "type": "authenticated" },
+    "fields": { "api_key": "000000000000000", "timestamp": "1799845200", "signature": "…", "public_id": "…", "type": "authenticated", "overwrite": "false" },
     "expiresAt": "2027-01-10T13:15:00Z" } } }
 ```
 
 - **Quy tắc:**
-  1. Tham số ký khoá cứng: thư mục theo tài khoản, `public_id` theo `mediaId`, kiểu phát `authenticated`, định dạng cho phép, thu nhỏ khi nhận (ADR-E11 Decision 2). App đổi tham số ⇒ kho từ chối.
-  2. App gửi `upload.fields` **nguyên văn**, không đọc, không giả định tên tham số; tải bằng `multipart/form-data`: các cặp trong `fields` rồi trường tên `fileField` chứa byte ảnh.
+  1. Tham số ký khoá cứng: thư mục theo tài khoản, `public_id` theo `mediaId`, kiểu phát `authenticated`, định dạng cho phép, không ghi đè, thu nhỏ, đổi sang JPEG và bỏ metadata khi nhận (ADR-E11 Decision 2). App đổi tham số ⇒ kho từ chối.
+  2. App gửi `upload.fields` **nguyên văn**, không đọc, không giả định tên tham số; tải bằng `multipart/form-data`: các cặp trong `fields` rồi trường tên `fileField` chứa byte ảnh. Kho trả mã `4xx` ⇒ ảnh **chưa** được lưu (quá 10 MB, sai định dạng, tệp hỏng, chữ ký quá 1 giờ): app báo lỗi tại bước này, không gọi §2.2. Không đọc nội dung lỗi của kho để hiện cho người dùng.
   3. `moderation = pending` với loại có kiểm, `not_required` với `receipt`, `assistant_attachment`.
   4. Chữ ký hết hạn ⇒ app xin lại bằng `Idempotency-Key` mới; ảnh cũ tự bị dọn sau 24 giờ.
   5. Không nhận và không lưu tên tệp gốc.
@@ -91,12 +91,12 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
   - `receipt`, `assistant_attachment`: `status = ready` ngay, có `url`, `thumbUrl`, `width`, `height`.
   - Loại có kiểm: `status = processing`, `moderation = pending`; app hỏi §2.3 mỗi 2 giây.
 - **Quy tắc:**
-  1. Backend đọc tài nguyên ở kho: có thật, đúng thư mục của người gọi, **dung lượng và định dạng thật** (không tin `sizeBytes` đã khai). Vượt 10 MB hoặc sai định dạng ⇒ xoá ở kho, `rejected` với `too_large` hoặc `unsupported_type`. Không đọc được ⇒ `rejected`, `unreadable_image`.
+  1. Backend đọc tài nguyên ở kho: có thật, đúng thư mục của người gọi, định dạng thật, không còn GPS. Tệp gốc quá 10 MB hoặc sai định dạng đã bị kho từ chối lúc tải (§2.1 quy tắc 2), nên thường không tới bước này; nếu vẫn gặp ⇒ xoá ở kho, `rejected` với `too_large` hoặc `unsupported_type`. Không đọc được ⇒ `rejected`, `unreadable_image`. Còn GPS ⇒ xoá ở kho, `failed`. Ảnh tải lên sau `upload.expiresAt` ⇒ xoá ở kho, `409 MEDIA_UPLOAD_MISSING`; app xin chữ ký mới (kho tự nhận chữ ký tới 1 giờ nên Backend phải kiểm).
   2. Kiểm nội dung không đạt ⇒ `rejected`, `moderation_failed`, xoá ở kho. App báo "Ảnh này không phù hợp quy tắc cộng đồng" và cho bỏ ảnh (AC-NN-87.3).
   3. Quá 60 giây chưa có kết quả kiểm ⇒ `failed`, xoá ở kho. Không bao giờ coi là đạt.
   4. Ảnh đã `ready`, `rejected` hoặc `failed` ⇒ trả lại đúng `MediaObject`, không kiểm lại.
   5. Ảnh bị từ chối **không** là lỗi HTTP: trả `200` với `status = rejected`.
-- **Lỗi:** `MEDIA_NOT_FOUND` 404 · `MEDIA_UPLOAD_MISSING` 409 (chưa thấy tệp ở kho) · `COMMON_SERVICE_UNAVAILABLE` 503 (không đọc được kho; gọi lại cùng key) · lỗi idempotency.
+- **Lỗi:** `MEDIA_NOT_FOUND` 404 · `MEDIA_UPLOAD_MISSING` 409 (chưa thấy tệp ở kho, hoặc tải sau `expiresAt`) · `COMMON_SERVICE_UNAVAILABLE` 503 (không đọc được kho; gọi lại cùng key) · lỗi idempotency.
 - **Gọi lại:** an toàn (quy tắc 4).
 
 ### 2.3 `GET /api/app/v1/media/{mediaId}` — trạng thái ảnh
@@ -124,8 +124,8 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 | `status` | `MediaStatus` | — | |
 | `moderation` | `ModerationStatus` | — | |
 | `rejectionReason` | `RejectionReason` | ✔ | Không bị từ chối |
-| `contentType` | string | — | |
-| `sizeBytes` | integer | — | Sau §2.2 là dung lượng thật |
+| `contentType` | string | — | Trước §2.2 là giá trị app khai; sau §2.2 là `image/jpeg` |
+| `sizeBytes` | integer | — | Trước §2.2 là giá trị app khai; sau §2.2 là dung lượng bản lưu đã thu nhỏ |
 | `width`, `height` | integer | ✔ | Chưa `ready` |
 | `url`, `thumbUrl` | string `https` | ✔ | Chưa `ready`. URL ký; không lưu lâu, không ghi log |
 | `createdAt` | ISO UTC | — | |
@@ -155,7 +155,7 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 
 Giá trị lạ: app coi `status` lạ như `processing`, hỏi tiếp tối đa 60 giây.
 
-**Vòng đời:** (mới) → `awaiting_upload` (§2.1) → `ready` (§2.2, loại không kiểm) · `processing` (§2.2, loại có kiểm) · `rejected` (§2.2, sai cỡ, định dạng, hỏng). `processing` → `ready` (kiểm đạt) · `rejected` (không đạt) · `failed` (quá 60 giây). `ready` → (xoá) khi hết đối tượng giữ hoặc §2.4.
+**Vòng đời:** (mới) → `awaiting_upload` (§2.1) → `ready` (§2.2, loại không kiểm) · `processing` (§2.2, loại có kiểm) · `rejected` (§2.2, sai cỡ, định dạng, hỏng) · `failed` (§2.2, còn GPS). `processing` → `ready` (kiểm đạt) · `rejected` (không đạt) · `failed` (quá 60 giây). `ready` → (xoá) khi hết đối tượng giữ hoặc §2.4.
 
 ### 3.4 Dữ liệu gửi dịch vụ ngoài và lưu trữ
 
@@ -191,7 +191,7 @@ Mã chung: `account-api.md` §4.1. Mã `MEDIA_*` dùng ở đây và ở mọi c
 
 ## 5. Mock
 
-`INTEGRATION_MEDIA=mock`: kho ảnh giả trong bộ nhớ Backend; `upload.url` trỏ tới đường nhận tệp giả của chính Backend (chỉ bật khi mock). Kiểm nội dung giả mất 2 giây. `mock:user-b` gọi ảnh của `mock:user-a` ⇒ `404`.
+`INTEGRATION_MEDIA=mock`: kho ảnh giả trong bộ nhớ Backend; `upload.url` trỏ tới đường nhận tệp giả của chính Backend (chỉ bật khi mock). Kiểm nội dung giả mất 2 giây; bật riêng được bằng `INTEGRATION_MEDIA_MODERATION=mock` khi dùng kho thật (demo, ADR-E11 Decision 4), lúc đó mọi ảnh đều đạt trừ ảnh mẫu dùng để thử từ chối (cách nhận ra ảnh mẫu khi dùng kho thật: chốt ở TASK, vì kho mã hoá lại ảnh nên không dùng được byte `MOCKREJECT`). `mock:user-b` gọi ảnh của `mock:user-a` ⇒ `404`.
 
 | Đầu vào | Kết quả |
 |---|---|
@@ -203,7 +203,8 @@ Mã chung: `account-api.md` §4.1. Mã `MEDIA_*` dùng ở đây và ở mọi c
 | §2.2 ảnh `receipt` đã tải | `200`, `ready` |
 | §2.2 chưa tải tệp | `409 MEDIA_UPLOAD_MISSING` |
 | §2.2 tệp tải lên có tên trường `file` mở đầu bằng byte `MOCKREJECT` | `rejected`, `moderation_failed` |
-| §2.2 tệp tải lên dài hơn 10.485.760 byte | `rejected`, `too_large` |
+| Tải tệp dài hơn 10.485.760 byte lên `upload.url` | Đường nhận tệp giả trả `400` như kho thật; §2.2 sau đó `409 MEDIA_UPLOAD_MISSING` |
+| Dùng lại `upload` để tải ảnh khác | `200` nhưng giữ ảnh đầu |
 | §2.4 ảnh chưa gắn | `200`; gọi lại `404` |
 
 ## 6. Changelog
@@ -216,7 +217,8 @@ Mã chung: `account-api.md` §4.1. Mã `MEDIA_*` dùng ở đây và ở mọi c
 
 | Mã | Câu hỏi | Chặn | Tạm |
 |---|---|---|---|
-| CQ-ME-01 | Bản lưu ở kho sau khi thu nhỏ còn EXIF/GPS không (nháp RD CQ-M04) | §1.3, §3.4 | Spike ADR-E11; còn ⇒ không giữ bản gốc |
-| CQ-ME-02 | URL ký có hết hạn không (nháp RD CQ-M06) | §1.3, §2.4 | Không hết hạn; ẩn hoặc xoá ⇒ đổi `private` hoặc xoá ở kho |
+| CQ-ME-01 | Ảnh HEIC thật chụp từ máy còn GPS sau khi kho xử lý không (nháp RD CQ-M04). JPEG, PNG, WebP: đã đóng 19/12/2026, sạch | §1.3, §3.4 | §2.2 kiểm và loại ảnh còn GPS |
+| ~~CQ-ME-02~~ | URL ký có hết hạn không (nháp RD CQ-M06). **Đóng 19/12/2026** (spike ADR-E11): không hết hạn | — | Ẩn ⇒ đổi mã ảnh ở kho; xoá ⇒ xoá ở kho kèm xoá cache |
 | CQ-ME-03 | Ngưỡng `COMMON_RATE_LIMITED` cho §2.1 (OQ-12) | §2.1 | 60 lượt mỗi giờ mỗi tài khoản |
 | CQ-ME-04 | App dùng package nào bỏ GPS, EXIF trên máy (nháp RD CQ-M02) | App | Việc của afp-app, cần duyệt dependency theo rule 00 §C của app |
+| CQ-ME-05 | Khi nào đăng ký add-on kiểm nội dung thật (có phí, ADR-E11 Decision 4) | Mở cho người dùng thật | Demo dùng bản kiểm giả (Bình chốt 19/12/2026) |

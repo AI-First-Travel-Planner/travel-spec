@@ -32,13 +32,14 @@ Người dùng đưa được ảnh vào ứng dụng (ảnh đại diện, bài
 | **Ảnh hưởng cổng M1/M2/M3** | RD PRD bỏ chia giai đoạn; không gắn cổng. Không chạm luồng lập lịch GĐ1 |
 | **Ảnh hưởng contract / cascade** | Additive ⇒ App ACK hậu kiểm. Endpoint gắn ảnh thêm vào contract của từng đối tượng sau (`media-api.md` §1.2) |
 | **Phát hành / quyền riêng tư** | Không phát hành Google Play (CR-001). Ảnh tới bên thứ ba (Cloudinary) ⇒ thêm mục ảnh vào chính sách quyền riêng tư; xoá tài khoản xoá ảnh trong 7 ngày (Luật 91/2025) |
+| **Spike** | Đã chạy 19/12/2026, kết quả tóm tắt ở ADR-E11 Consequences (bản đầy đủ `KET-QUA.md` trong ghi chú máy Bình, không nằm trong repo). ADR-E11 Decision 2, 4, 5, 6 đã sửa theo |
 | **Dependency** | Không thêm: gọi REST bằng `RestClient` (ADR-E11 Decision 8, Bình chốt 19/12/2026) |
 
 ## 4. Phương án
 
 | | Nội dung | Lịch | Công | Rủi ro |
 |---|---|---|---|---|
-| **A** (đề xuất) | `media-api.md` v0.1 đủ 4 endpoint + ADR-E11; Backend làm module `media`, adapter thật và giả, dọn ảnh, bước xoá tài khoản. Gắn ảnh làm ở từng contract sau | Sau spike ADR-E11 (≤4 giờ) | Suy luận, chưa đo: 3 TASK (khung + §2.1/§2.2 với mock; adapter Cloudinary + kiểm nội dung; dọn ảnh + xoá tài khoản), khoảng 20–24 giờ | Spike cho kết quả trái ADR (kho giữ EXIF, không khoá được cỡ) |
+| **A** (đề xuất) | `media-api.md` v0.1 đủ 4 endpoint + ADR-E11; Backend làm module `media`, adapter thật và giả, dọn ảnh, bước xoá tài khoản. Gắn ảnh làm ở từng contract sau | Spike ADR-E11 đã xong 19/12/2026 | Suy luận, chưa đo: 3 TASK (khung + §2.1/§2.2 với mock; adapter Cloudinary + kiểm nội dung; dọn ảnh + xoá tài khoản), khoảng 20–24 giờ | Demo chưa kiểm nội dung thật (chưa có add-on); GPS trong ảnh HEIC thật chưa kiểm |
 | **B** | Như A nhưng app gửi ảnh qua Backend (ADR-E11 phương án B) | Như A | Thêm xử lý multipart 10 MB trong tiến trình | Tải lên chiếm thread, băng thông của replica duy nhất |
 | **C** | Dời ảnh, làm thông báo trước | — | — | Check-in, ảnh đại diện, ảnh bìa tiếp tục bị chặn |
 
