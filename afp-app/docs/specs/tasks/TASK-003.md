@@ -58,7 +58,7 @@ Người dùng thấy gì sau phiếu này: thanh điều hướng và màn "ch�
   - `OfflineFailure` ⇒ mất mạng: La Cà `sleep` 132dp + MSG-NET "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." + nút "Thử lại". Không hiện dữ liệu cũ.
   - `NetworkFailure`, `ServerFailure`, `ApiFailure`, `UnauthenticatedFailure`, hoặc đối tượng không phải `Failure` ⇒ lỗi: La Cà `oops` 132dp + MSG-ERR "Đã có lỗi xảy ra. Vui lòng thử lại." + nút "Thử lại"; nếu `correlationId` khác `null` và khác rỗng thì thêm dòng nhỏ "Mã tham chiếu: {correlationId}" màu `AppColors.textSecondary`. Câu chính luôn là MSG-ERR, không dùng `displayMessage` của máy chủ (DESIGN.md "States").
   - Bấm "Thử lại" gọi `onRetry` đúng một lần mỗi lần bấm. `StateView` không tự gọi API.
-- **FR-T003-6 — `AsyncStateView<T>`.** Tham số: `AsyncValue<T> value`, `Widget Function(T) data`, `bool Function(T) isEmpty`, `VoidCallback onRetry`, cùng các tham số rỗng/khung xương truyền thẳng cho `StateView`. Quy tắc: `AsyncLoading` chưa có dữ liệu ⇒ đang tải; `AsyncError` ⇒ lỗi/mất mạng theo FR-T003-5 với `error` làm `failure`; `AsyncData` mà `isEmpty` đúng ⇒ rỗng; còn lại ⇒ `data(value)`. Khi đang tải lại mà đã có dữ liệu cũ (`isRefreshing`/`isReloading` có `hasValue`) ⇒ giữ `data(value)` cũ, không nhảy về khung xương.
+- **FR-T003-6 — `AsyncStateView<T>`.** Tham số: `AsyncValue<T> value`, `Widget Function(T) data`, `bool Function(T) isEmpty`, `VoidCallback onRetry`, cùng các tham số rỗng/khung xương truyền thẳng cho `StateView`. Quy tắc: `AsyncLoading` chưa có dữ liệu ⇒ đang tải; `AsyncError` ⇒ lỗi/mất mạng theo FR-T003-5 với `error` làm `failure`; `AsyncData` mà `isEmpty` đúng ⇒ rỗng; còn lại ⇒ `data(value)`. Khi đang tải lại mà đã có dữ liệu cũ (`isRefreshing`/`isReloading` có `hasValue`) ⇒ giữ `data(value)` cũ, không nhảy về khung xương. Khi `AsyncValue.retrying` đúng mà chưa có dữ liệu ⇒ hiện lỗi/mất mạng ngay, không hiện khung xương. `lib/bootstrap.dart` đặt `ProviderScope(retry: (_, _) => null)`: tắt tự thử lại mặc định của Riverpod 3 (10 lần, khoảng 38 giây) theo rule 04 "không vòng lặp" (bổ sung sau review, Sang chốt 20/12).
 
 ## 4. Giao diện & Trạng thái
 
@@ -187,6 +187,7 @@ Không có mã lỗi mới; không log `failure` hay `correlationId` (NFR-02).
 - lib/app/app.dart — sửa
 - lib/app/shell/app_bottom_nav.dart — sửa
 - lib/app/shell/placeholder_screen.dart — sửa
+- lib/bootstrap.dart — sửa (bổ sung sau review 20/12)
 - lib/core/widgets/state_view.dart — tạo mới
 - lib/core/widgets/async_state_view.dart — tạo mới
 - lib/core/widgets/skeleton.dart — tạo mới
