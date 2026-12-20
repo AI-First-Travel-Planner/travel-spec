@@ -50,5 +50,5 @@ Người dùng đưa được ảnh vào ứng dụng (ảnh đại diện, bài
 | **Phương án chọn** | ⏳ Chờ duyệt — đề xuất **A** |
 | **Người quyết · ngày** | |
 | **Delta hồ sơ** | `media-api.md` v0.1 · ADR-E11 · `registry.md` +4 dòng · CASC-E-029 · `afp-backend` PRD thêm mục `media` · rule 02 dòng "Kho ảnh" · rule 03 module `media` · TASK mới sau khi duyệt |
-| **Branch / PR** | `ecosystem/spec/cr-008-anh-media` (chưa đẩy) |
+| **Branch / PR** | `ecosystem/spec/cr-008-anh-media`, đã merge qua travel-spec #101 |
 | **Đã ghi DECISIONS** | Chưa — ghi khi duyệt |

@@ -85,10 +85,10 @@
 | PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 (TASK-064, travel-backend #97) |
 | DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-064, travel-backend #97) |
 | GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
-| POST | `/api/app/v1/media/uploads` | `media-api.md` v0.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; trả chữ ký tải thẳng lên kho ảnh · CR-008, ADR-E11 |
-| POST | `/api/app/v1/media/uploads/{mediaId}/complete` | `media-api.md` v0.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; kiểm lại, kiểm nội dung · CR-008 |
-| GET | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | Hỏi 2 giây khi `processing` · CR-008 |
-| DELETE | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | Chỉ ảnh chưa gắn · CR-008 |
+| POST | `/api/app/v1/media/uploads` | `media-api.md` v0.1.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; trả chữ ký tải thẳng lên kho ảnh · CR-008, ADR-E11 |
+| POST | `/api/app/v1/media/uploads/{mediaId}/complete` | `media-api.md` v0.1.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; kiểm lại, kiểm nội dung · CR-008 |
+| GET | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | Hỏi 2 giây khi `processing` · CR-008 |
+| DELETE | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | scaffold | — | FR-NN-87 (RD) | Mọi màn có ảnh | Chỉ ảnh chưa gắn · CR-008 |
 | GET | `/api/app/v1/notification/notifications` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Phân trang `limit`, `offset` · CR-009 · TASK-068 |
 | POST | `/api/app/v1/notification/notifications/{notificationId}/read` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Trả `target` để mở màn; dùng cả khi chạm đẩy · CR-009 · TASK-068 |
 | POST | `/api/app/v1/notification/notifications/read-all` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | AC-KP-76.1 · CR-009 · TASK-068 |
