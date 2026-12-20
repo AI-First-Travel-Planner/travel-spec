@@ -194,6 +194,7 @@ Không có mã lỗi mới; không log `failure` hay `correlationId` (NFR-02).
 - test/core/widgets/state_view_test.dart — tạo mới
 - test/core/widgets/async_state_view_test.dart — tạo mới
 - test/core/l10n/l10n_test.dart — tạo mới
+- test/bootstrap_test.dart — tạo mới (bổ sung sau review 20/12: test `appRoot` tắt tự thử lại)
 - .claude/rules/02-tech-stack.md — sửa
 - docs/progress/journal/2026-12-20-task-003-state-view-arb.md — sửa
 
