@@ -93,8 +93,8 @@
 | POST | `/api/app/v1/notification/notifications/{notificationId}/read` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Trả `target` để mở màn; dùng cả khi chạm đẩy · CR-009 · TASK-068 |
 | POST | `/api/app/v1/notification/notifications/read-all` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | AC-KP-76.1 · CR-009 · TASK-068 |
 | GET | `/api/app/v1/notification/unread-count` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | Chuông | Gọi khi trở lại màn hình, không hỏi định kỳ · CR-009 · TASK-068 |
-| PUT | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | scaffold | — | FR-KP-77 (RD) | RD-05e, 05f | Token FCM + trạng thái quyền; ADR-E12 · CR-009 |
-| DELETE | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | scaffold | — | FR-KP-77 (RD) | — | Gọi trước khi đăng xuất · CR-009 |
+| PUT | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | impl | — | FR-KP-77 (RD) | RD-05e, 05f | Token FCM + trạng thái quyền; ADR-E12 · CR-009 · TASK-069 |
+| DELETE | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | impl | — | FR-KP-77 (RD) | — | Gọi trước khi đăng xuất · CR-009 · TASK-069 |
 | GET | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | 2 công tắc · CR-009 · TASK-068 |
 | PATCH | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | Chỉ gửi công tắc cần đổi · CR-009 · TASK-068 |
 
