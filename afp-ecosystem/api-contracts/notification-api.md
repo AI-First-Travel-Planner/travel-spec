@@ -51,7 +51,7 @@ Thêm sau theo kiểu additive, cùng contract của tính năng đó:
 - **Đường dẫn:** domain `notification`, tiền tố `/api/app/v1/notification/`.
 - **Hộp nằm ở Backend:** đọc ở máy này thì máy khác cũng thành đã đọc.
 - **Giữ:** 90 ngày và tối đa 200 thông báo mới nhất mỗi người (nháp RD CQ-E23, Sang chốt 17/12/2026).
-- **Công tắc** (nháp RD CQ-E23): tắt `tripChanges` ⇒ không đẩy, hộp vẫn ghi. Tắt `community` ⇒ không đẩy **và không ghi hộp**. ⏳ `community` mặc định **tắt**, nên người dùng mới không thấy 4 loại cộng đồng cho tới khi tự bật (CQ-NT-01).
+- **Công tắc chỉ điều khiển đẩy** (CQ-NT-01, Bình chốt 20/12/2026): mọi loại **luôn ghi hộp**; tắt `tripChanges` hoặc `community` ⇒ chỉ không đẩy loại đó. Giống các mạng xã hội lớn: hộp "Hoạt động" luôn đủ, cài đặt chỉ cho thông báo trên màn khoá. Khác nháp RD (tắt `community` thì không ghi hộp) để người dùng mới vẫn thấy hoạt động cộng đồng.
 - **Không tự báo mình:** làm trên bài của chính mình, trả lời chính mình ⇒ không tạo.
 - **Một bình luận, một thông báo cho mỗi người nhận:** chủ bài cũng là người được trả lời ⇒ chỉ nhận `feed.reply.received`.
 - **Chặn (R-12.1):** hai người chặn nhau ⇒ không tạo. Chặn sau khi đã có ⇒ ẩn khỏi hộp và không tính vào số chưa đọc; bỏ chặn ⇒ hiện lại.
@@ -183,8 +183,8 @@ Không bao giờ chép nội dung bình luận vào thông báo. Tài khoản ch
 
 | Field | Kiểu | Mặc định | Điều khiển |
 |---|---|---|---|
-| `tripChanges` | boolean | `true` | `plan.job.completed` |
-| `community` | boolean | `false` ⏳ CQ-NT-01 | 4 loại `profile.*`, `feed.*` |
+| `tripChanges` | boolean | `true` | Đẩy `plan.job.completed`; hộp luôn ghi |
+| `community` | boolean | `false` (nháp RD CQ-E23) | Đẩy 4 loại `profile.*`, `feed.*`; hộp luôn ghi (CQ-NT-01) |
 
 Các công tắc khác của RD-39e (`activityReminder`, `delayAndWeather`, `invitesAndRequests`, `messages`) thêm cùng tính năng; app ẩn công tắc chưa có trong response.
 
@@ -211,7 +211,7 @@ Các công tắc khác của RD-39e (`activityReminder`, `delayAndWeather`, `inv
 | Dữ liệu | Giữ | Khi xoá tài khoản |
 |---|---|---|
 | Hộp thông báo | 90 ngày, tối đa 200 | Xoá ngay hộp của người đó; thông báo ở hộp người khác do người đó tạo ra cũng xoá (nhóm gộp còn người khác ⇒ chỉ bớt người đó) |
-| Máy và token FCM | Tới khi gỡ, FCM báo token chết, hoặc 60 ngày không có `PUT` ⏳ CQ-NT-04 | Xoá ngay |
+| Máy và token FCM | Tới khi gỡ, FCM báo token chết, hoặc 60 ngày không có `PUT` (CQ-NT-04) | Xoá ngay |
 | Hàng chờ đẩy | Xoá sau khi gửi hoặc bỏ, chậm nhất 24 giờ | Xoá ngay |
 | Công tắc | Cùng tài khoản | Xoá ngay |
 
@@ -231,7 +231,7 @@ Mã chung: `account-api.md` §4.1.
 | Đầu vào | Kết quả |
 |---|---|
 | `mock:user-a` bật `community`, `mock:user-b` theo dõi `mock:user-a` | Hộp của `user-a` có `profile.follower.new`, `unreadCount` tăng 1 |
-| `mock:user-a` chưa bật `community`, `user-b` theo dõi | Không có thông báo (⏳ CQ-NT-01) |
+| `mock:user-a` chưa bật `community`, `user-b` theo dõi | Hộp vẫn có `profile.follower.new`; không đẩy (CQ-NT-01) |
 | `user-b` thích, bỏ thích, thích lại bài của `user-a` | Một thông báo |
 | `user-a` thích bài của chính mình | Không có thông báo |
 | Lượt tạo phương án `succeeded` | `plan.job.completed`, `target.kind = plan_options` |
@@ -244,13 +244,17 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
-| v0.1 | 19/12/2026 | Tạo: 8 endpoint, 5 loại thông báo từ tính năng đã có, công tắc 2 nhóm, thông điệp đẩy FCM. Từ nháp RD `notification.md` v0.1-draft | CASC-E-030 |
+| v0.1 | 19/12/2026 | Tạo: 8 endpoint, 5 loại thông báo từ tính năng đã có, công tắc 2 nhóm, thông điệp đẩy FCM. Từ nháp RD `notification.md` v0.1-draft. 20/12: chốt CQ-NT-01…04 (§7), công tắc chỉ điều khiển đẩy | CASC-E-030 |
 
-## 7. Câu hỏi mở
+## 7. Câu hỏi đã chốt
 
-| Mã | Câu hỏi | Chặn | Tạm |
-|---|---|---|---|
-| CQ-NT-01 | Nhóm `community` mặc định bật hay tắt, và khi tắt có ghi vào hộp không. Nháp RD (Sang chốt 17/12/2026): tắt, không ghi ⇒ người mới không thấy gì từ cộng đồng. Trái AC-TK-12.1 ("hộp vẫn ghi", `[derived]`) | §1.3, §3.4 | Theo nháp RD. Đề xuất đổi: luôn ghi hộp, công tắc chỉ điều khiển đẩy, vẫn mặc định tắt |
-| CQ-NT-02 | Máy nhận đẩy và công tắc thuộc domain `notification` hay `account` | §2.5, §2.6 | `notification` |
-| CQ-NT-03 | Câu trên màn khoá có được nêu tên người, tên chuyến không | §3.3, §3.6 | Không |
-| CQ-NT-04 | Gỡ máy sau bao lâu không có `PUT` | §3.7 | 60 ngày |
+Bình chốt 20/12/2026 trong thread backend ("làm gộp luôn đi", "mấy phần còn lại tôi oke").
+
+| Mã | Câu hỏi | Chốt |
+|---|---|---|
+| CQ-NT-01 | Nhóm `community` khi tắt có ghi hộp không | Luôn ghi hộp; công tắc chỉ điều khiển đẩy; `community` vẫn mặc định tắt (§1.3, §3.4) |
+| CQ-NT-02 | Máy nhận đẩy và công tắc thuộc domain nào | `notification` |
+| CQ-NT-03 | Câu trên màn khoá có nêu tên người, tên chuyến không | Không, câu cố định §3.3 |
+| CQ-NT-04 | Gỡ máy sau bao lâu không có `PUT` | 60 ngày |
+| — | Gộp lượt thích làm ngay hay để sau | Làm ngay, cùng hộp thông báo (§1.3) |
+| — | Thứ tự làm | Hộp thông báo, 5 loại sự kiện, công tắc trước (TASK-068); máy nhận đẩy và gửi FCM (§2.5, §3.6) làm sau |
