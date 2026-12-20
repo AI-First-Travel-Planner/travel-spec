@@ -45,7 +45,7 @@ TASK-015 trong master plan còn ghi đồng bộ tuỳ chọn Cài đặt. Phạ
 
 | Endpoint | Request | Response |
 |---|---|---|
-| POST /api/app/v1/account/sign-out | Bearer ID token của phiên hiện tại. Body rỗng, không Idempotency-Key. Tái sử dụng AuthApi.signOut() | HTTP 200, envelope success/data, data.signedOutAt là chuỗi ISO UTC bắt buộc. HTTP 401 được coi là token không còn sử dụng được cho thao tác đăng xuất |
+| POST /api/app/v1/account/sign-out | Bearer ID token của phiên hiện tại. Không gửi body hoặc Idempotency-Key. Tái sử dụng AuthApi.signOut() | HTTP 200, envelope success/data, data.signedOutAt là chuỗi ISO UTC bắt buộc. HTTP 401 được coi là token không còn sử dụng được cho thao tác đăng xuất |
 
 Firebase sign-out là thao tác local qua IdentityClient. Khi backend chấp nhận, phạm vi thu hồi là ID token được gửi, theo §2.6. Xử lý lỗi nội bộ theo Result/Failure đang dùng và phân biệt kết quả local với kết quả backend. Không lưu token để thử lại sau khi đã đóng phiên Firebase, không phát sinh endpoint khác.
 
@@ -111,6 +111,7 @@ Smoke này mở rộng SP-01 quanh vòng đời phiên, chưa có mã SP riêng 
 - lib/core/l10n/strings.dart — sửa
 - lib/core/firebase/firebase_identity_client.dart — sửa
 - lib/features/auth/domain/auth_repository.dart — sửa
+- lib/features/auth/data/auth_api.dart — bỏ đối số body rỗng ở POST sign-out để khớp contract staging
 - lib/features/auth/data/remote_auth_repository.dart — sửa
 - lib/features/auth/data/fake_auth_repository.dart — sửa
 - lib/features/profile/presentation/settings_screen.dart — sửa
@@ -122,6 +123,6 @@ Smoke này mở rộng SP-01 quanh vòng đời phiên, chưa có mã SP riêng 
 
 ### Kết quả task-review
 
-Bốn yêu cầu chức năng, một endpoint, hai màn đã có và 15 đường dẫn. PASS cho Flutter staging theo phạm vi đã duyệt. Q1 và Q3 đã chốt. Q2 và giới hạn khôi phục màn ghi rõ theo dõi tiếp.
+Bốn yêu cầu chức năng, một endpoint, hai màn đã có và 16 đường dẫn. PASS cho Flutter staging theo phạm vi đã duyệt. Q1 và Q3 đã chốt. Q2 và giới hạn khôi phục màn ghi rõ theo dõi tiếp.
 
 Đã chạy task-collision.sh cho nhóm Must còn lại. lib/app/app.dart trùng với TASK-004 và TASK-012. Tám tệp khác trong Cài đặt, Auth, l10n và test trùng TASK-012. Thực hiện sau khi đã lấy nền TASK-012.
