@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.1.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -66,7 +66,7 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 ```json
 { "success": true, "data": {
   "mediaId": "01900000-0000-7000-8000-0000000f0101", "kind": "avatar", "status": "awaiting_upload",
-  "moderation": "pending", "rejectionReason": null, "contentType": "image/jpeg", "sizeBytes": 2483201,
+  "moderation": "pending", "rejectionReason": null, "failureReason": null, "contentType": "image/jpeg", "sizeBytes": 2483201,
   "width": null, "height": null, "url": null, "thumbUrl": null,
   "createdAt": "2027-01-10T13:00:00Z", "readyAt": null,
   "upload": { "url": "https://upload.example.test/image/upload", "method": "POST", "fileField": "file",
@@ -91,13 +91,14 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
   - `receipt`, `assistant_attachment`: `status = ready` ngay, có `url`, `thumbUrl`, `width`, `height`.
   - Loại có kiểm: `status = processing`, `moderation = pending`; app hỏi §2.3 mỗi 2 giây.
 - **Quy tắc:**
-  1. Backend đọc tài nguyên ở kho: có thật, đúng thư mục của người gọi, định dạng thật, không còn GPS. Tệp gốc quá 10 MB hoặc sai định dạng đã bị kho từ chối lúc tải (§2.1 quy tắc 2), nên thường không tới bước này; nếu vẫn gặp ⇒ xoá ở kho, `rejected` với `too_large` hoặc `unsupported_type`. Không đọc được ⇒ `rejected`, `unreadable_image`. Còn GPS ⇒ xoá ở kho, `failed`. Ảnh tải lên sau `upload.expiresAt` ⇒ xoá ở kho, `409 MEDIA_UPLOAD_MISSING`; app xin chữ ký mới (kho tự nhận chữ ký tới 1 giờ nên Backend phải kiểm).
+  1. Backend đọc tài nguyên ở kho: có thật, đúng thư mục của người gọi, định dạng thật, không còn GPS. Tệp gốc quá 10 MB hoặc sai định dạng đã bị kho từ chối lúc tải (§2.1 quy tắc 2), nên thường không tới bước này; nếu vẫn gặp ⇒ xoá ở kho, `rejected` với `too_large` hoặc `unsupported_type`. Không đọc được ⇒ `rejected`, `unreadable_image`. Còn GPS ⇒ xoá ở kho, `failed` với `failureReason = gps_strip_failed`; app mời chọn ảnh khác. Ảnh tải lên sau `upload.expiresAt` ⇒ xoá ở kho, `409 MEDIA_UPLOAD_MISSING`; app xin chữ ký mới (kho tự nhận chữ ký tới 1 giờ nên Backend phải kiểm).
   2. Kiểm nội dung không đạt ⇒ `rejected`, `moderation_failed`, xoá ở kho. App báo "Ảnh này không phù hợp quy tắc cộng đồng" và cho bỏ ảnh (AC-NN-87.3).
-  3. Quá 60 giây chưa có kết quả kiểm ⇒ `failed`, xoá ở kho. Không bao giờ coi là đạt.
+  3. Quá 60 giây chưa có kết quả kiểm ⇒ `failed` với `failureReason = moderation_timeout`, xoá ở kho. Không bao giờ coi là đạt. App cho thử lại chính ảnh đó bằng cách tải lại từ §2.1 (`mediaId` mới), vì gọi lại §2.2 chỉ trả kết quả cũ (quy tắc 4).
   4. Ảnh đã `ready`, `rejected` hoặc `failed` ⇒ trả lại đúng `MediaObject`, không kiểm lại.
   5. Ảnh bị từ chối **không** là lỗi HTTP: trả `200` với `status = rejected`.
+  6. `409 MEDIA_UPLOAD_MISSING` **không lưu** làm kết quả idempotency (ngoại lệ của `account-api.md` §4.1): app gọi §2.2 sớm hơn lúc tải xong thì tải xong gọi lại **cùng** `Idempotency-Key`, Backend kiểm kho lại từ đầu, không phát lại `409` cũ. Ảnh tải sau `upload.expiresAt` thì gọi lại vẫn `409`; app xin chữ ký mới ở §2.1.
 - **Lỗi:** `MEDIA_NOT_FOUND` 404 · `MEDIA_UPLOAD_MISSING` 409 (chưa thấy tệp ở kho, hoặc tải sau `expiresAt`) · `COMMON_SERVICE_UNAVAILABLE` 503 (không đọc được kho; gọi lại cùng key) · lỗi idempotency.
-- **Gọi lại:** an toàn (quy tắc 4).
+- **Gọi lại:** an toàn (quy tắc 4, 6).
 
 ### 2.3 `GET /api/app/v1/media/{mediaId}` — trạng thái ảnh
 
@@ -124,6 +125,7 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 | `status` | `MediaStatus` | — | |
 | `moderation` | `ModerationStatus` | — | |
 | `rejectionReason` | `RejectionReason` | ✔ | Không bị từ chối |
+| `failureReason` | `FailureReason` | ✔ | `status` khác `failed`. Có giá trị khi và chỉ khi `failed` |
 | `contentType` | string | — | Trước §2.2 là giá trị app khai; sau §2.2 là `image/jpeg` |
 | `sizeBytes` | integer | — | Trước §2.2 là giá trị app khai; sau §2.2 là dung lượng bản lưu đã thu nhỏ |
 | `width`, `height` | integer | ✔ | Chưa `ready` |
@@ -152,8 +154,9 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 | `MediaStatus` | `awaiting_upload` · `processing` · `ready` · `rejected` · `failed` |
 | `ModerationStatus` | `not_required` · `pending` · `passed` · `failed` |
 | `RejectionReason` | `too_large` · `unsupported_type` · `unreadable_image` · `moderation_failed` |
+| `FailureReason` | `gps_strip_failed` (kho xử lý xong ảnh vẫn còn GPS; chọn ảnh khác) · `moderation_timeout` (kiểm nội dung quá 60 giây; thử lại được) |
 
-Giá trị lạ: app coi `status` lạ như `processing`, hỏi tiếp tối đa 60 giây.
+Giá trị lạ: app coi `status` lạ như `processing`, hỏi tiếp tối đa 60 giây; `failureReason` lạ thì báo lỗi chung và cho chọn lại ảnh.
 
 **Vòng đời:** (mới) → `awaiting_upload` (§2.1) → `ready` (§2.2, loại không kiểm) · `processing` (§2.2, loại có kiểm) · `rejected` (§2.2, sai cỡ, định dạng, hỏng) · `failed` (§2.2, còn GPS). `processing` → `ready` (kiểm đạt) · `rejected` (không đạt) · `failed` (quá 60 giây). `ready` → (xoá) khi hết đối tượng giữ hoặc §2.4.
 
@@ -187,7 +190,7 @@ Mã chung: `account-api.md` §4.1. Mã `MEDIA_*` dùng ở đây và ở mọi c
 | `MEDIA_KIND_MISMATCH` | 422 | Ảnh này không dùng được ở đây. Hãy chọn lại ảnh. | This photo can't be used here. |
 | `MEDIA_REJECTED` | 422 | Ảnh này không phù hợp quy tắc cộng đồng. | This photo doesn't meet our community guidelines. |
 
-`MEDIA_NOT_READY`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED` chỉ trả ở endpoint **gắn** ảnh (contract khác). `MEDIA_REJECTED` với `rejectionReason` khác `moderation_failed` dùng câu của lý do đó.
+`MEDIA_NOT_READY`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED` chỉ trả ở endpoint **gắn** ảnh (contract khác). `MEDIA_REJECTED` chỉ có một câu, dành cho `moderation_failed`: ảnh `rejected` vì `too_large`, `unsupported_type`, `unreadable_image` đã báo cho người dùng ở §2.2 và app chỉ gắn ảnh `ready`, nên không tới bước gắn.
 
 ## 5. Mock
 
@@ -212,6 +215,7 @@ Mã chung: `account-api.md` §4.1. Mã `MEDIA_*` dùng ở đây và ở mọi c
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 19/12/2026 | Tạo: 4 endpoint tải ảnh dùng chung, 8 `MediaKind`, 8 mã `MEDIA_*`. Từ nháp RD `media.md` v0.1-draft; bỏ phần gắn ảnh sang contract của đối tượng | CASC-E-029 |
+| v0.1.1 | 20/12/2026 | `409 MEDIA_UPLOAD_MISSING` không lưu idempotency; thêm `failureReason`; làm rõ `MEDIA_REJECTED` (review PR #101). Additive | CASC-E-031 |
 
 ## 7. Câu hỏi mở
 
