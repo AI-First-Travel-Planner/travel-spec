@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 21/12/2026 | ADR-E11 `Accepted`: kho ảnh Cloudinary, app tải thẳng bằng chữ ký của Backend; demo kiểm nội dung bằng bản giả (mục 4), gọi REST tự ký (mục 8), hỏi lại kết quả kiểm theo lịch (mục 9). Chạm afp-backend, afp-app | Sang duyệt (Bình báo lại) | Thread backend 21/12 | CR-008 · ADR-E11 · TASK-070 |
 | 19/12/2026 | Sửa ADR-E11 theo spike Cloudinary: kho lưu JPEG và bỏ metadata, ký `overwrite=false`, ẩn ảnh bằng đổi `public_id` (không dùng `private`). Kiểm nội dung cho demo dùng bản giả, chưa đăng ký add-on. Chạm afp-backend, afp-app | Bình chốt · chờ Sang duyệt ở PR | Thread backend 19/12 | CR-008 · ADR-E11 |
 | 19/12/2026 | Thứ tự tính năng RD mới phía Backend: ảnh → thông báo → đi cùng nhau → chi tiêu → chat. Kho ảnh giữ Cloudinary (Sang chốt 16/12), đã so với Firebase Storage và R2/S3: Cloudinary gộp lưu, đổi cỡ, kiểm nội dung. Chạm afp-backend, afp-app | Bình chốt · chờ Sang duyệt ở PR | Thread backend 19/12 | CR-008 · ADR-E11 |
 | 19/12/2026 | TASK-067 vượt ngân sách `/task-review` mục L (34 file, 9 FR-T): giữ một task, không tách phần `account` và `community` (tách thì giữa hai lần merge tên nằm ở hai cột). Bình: "nhưng vấn đề là luồng code chuẩn nghiệp vụ và không đụng độ là được rồi". Chỉ afp-backend | Bình chốt · Sang xem ở PR | Thread backend 19/12 | TASK-067 §11.5 |

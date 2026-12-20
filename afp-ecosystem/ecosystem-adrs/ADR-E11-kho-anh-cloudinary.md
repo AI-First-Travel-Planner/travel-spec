@@ -1,8 +1,10 @@
 # ADR-E11: Kho ảnh người dùng — Cloudinary, app tải thẳng bằng chữ ký của Backend
 
-**Status**: Proposed · **Scope**: afp-backend (`media`, `integrations/media`) · afp-app (tải ảnh) · contract [`media-api.md`](../api-contracts/media-api.md) · chính sách quyền riêng tư
+**Status**: Accepted (Sang duyệt 21/12/2026) · **Scope**: afp-backend (`media`, `integrations/media`) · afp-app (tải ảnh) · contract [`media-api.md`](../api-contracts/media-api.md) · chính sách quyền riêng tư
 **Người quyết**: Sang (P1) · **Đối trọng**: Bình (Backend TL) · **Chặn**: [CR-008](../cr/CR-008-anh-media.md) · mọi tính năng có ảnh (ảnh bìa, kỷ niệm, hoá đơn, check-in, ảnh đại diện, ảnh trong chat, đóng góp địa điểm)
 
+> Ghi nhận: Bình báo Sang duyệt 21/12/2026 (gồm mục 4, 8, 9).
+>
 > Soạn 19/12/2026. Nguồn nghiệp vụ: RD PRD v0.8 FR-NN-87, NFR-03, AC-NN-87.1 → 87.3 (`travel-connect/docs/rd-spec/PRD.md`, nhánh `spike/rd-01-ngan-sach-so-tien`). Hướng đã chốt: TECH-ARCHITECTURE v0.3 §4.8 (Sang chốt Cloudinary 16/12/2026; CQ-M01, M02, M03 chốt 17/12/2026 trong nháp `media.md`). Liên quan: ADR-E02 (stack), E07 (mock-first), E09 (quan sát).
 
 ## Context
@@ -35,14 +37,14 @@ Chọn **A**.
    - Kho nhận chữ ký tới 1 giờ kể từ `timestamp`. Hạn 15 phút do **Backend** giữ ở bước `complete`: `created_at` của ảnh ở kho sau `expiresAt` ⇒ xoá ở kho, coi như chưa tải.
 3. **Kiểm lại sau khi tải**: `POST /media/uploads/{mediaId}/complete` đọc tài nguyên bằng Admin API, kiểm định dạng, chủ sở hữu (theo thư mục) và **không còn trường GPS** trong `image_metadata` trước khi đổi trạng thái; còn GPS ⇒ xoá ở kho, `failed`. Dung lượng ở kho là của bản đã thu nhỏ; tệp gốc quá 10 MB bị kho từ chối ngay lúc tải.
 4. **Kiểm nội dung**: add-on kiểm duyệt của Cloudinary (ứng viên Amazon Rekognition AI Moderation) cho mọi loại ảnh trừ `receipt`, `assistant_attachment` (CQ-M03). Ảnh chưa `ready` thì không gắn được vào đâu.
-   - **Demo dùng bản kiểm giả** (Bình chốt 19/12/2026; chờ Sang duyệt ở PR): tài khoản chưa đăng ký add-on, ký kèm `moderation=aws_rek` thì kho trả `420` và hỏng cả lượt tải. Bản giả bật bằng biến riêng `INTEGRATION_MEDIA_MODERATION=mock|cloudinary`, nên dùng được cùng kho thật. Bản giả cho mọi ảnh đạt, trừ ảnh mẫu dùng để thử từ chối, tức là **không** kiểm nội dung thật. Bật add-on là đổi cấu hình, sau khi xem giá; phải có add-on trước khi mở cho người dùng thật.
+   - **Demo dùng bản kiểm giả** (Bình chốt 19/12/2026; Sang duyệt 21/12/2026): tài khoản chưa đăng ký add-on, ký kèm `moderation=aws_rek` thì kho trả `420` và hỏng cả lượt tải. Bản giả bật bằng biến riêng `INTEGRATION_MEDIA_MODERATION=mock|cloudinary`, nên dùng được cùng kho thật. Bản giả cho mọi ảnh đạt, trừ ảnh mẫu dùng để thử từ chối, tức là **không** kiểm nội dung thật. Bật add-on là đổi cấu hình, sau khi xem giá; phải có add-on trước khi mở cho người dùng thật.
 5. **Phát ảnh**: chỉ qua URL có ký do Backend sinh khi trả dữ liệu; app không lưu URL lâu dài. URL ký không có hạn, CDN giữ tới 30 ngày. Ảnh bị ẩn hoặc chủ bị khoá: Backend thôi sinh URL và **đổi `public_id` sang mã ngẫu nhiên**, giữ `type=authenticated`, kèm `invalidate=true`; CSDL lưu `public_id` hiện tại tách khỏi `mediaId`. **Không dùng `type=private`**: ảnh `private` mở được bằng URL không ký.
 6. **Xoá**: hết đối tượng giữ, xoá chuyến, xoá tài khoản ⇒ xoá tài nguyên trên kho (gốc và bản biến đổi) trong vòng 7 ngày, chạy nền sau commit, có thử lại. Lệnh xoá luôn kèm `invalidate=true`; thiếu nó, URL cũ vẫn mở được từ CDN.
 7. **Adapter** `MediaStorage` trong `integrations/media`: bản thật Cloudinary, bản giả trong bộ nhớ (ADR-E07). Prod không khởi động với bản giả, kể cả bản kiểm nội dung giả (mục 4).
-8. **Cách gọi Cloudinary từ Backend** (Bình chốt 19/12/2026: đường 1; chờ Sang duyệt ở PR):
+8. **Cách gọi Cloudinary từ Backend** (Bình chốt 19/12/2026: đường 1; Sang duyệt 21/12/2026):
    - **Đường 1 (chọn)**: REST bằng `RestClient` của Spring, tự ký SHA-256 theo tài liệu Cloudinary, **không thêm thư viện** (giống Gemini, Vietmap, Firebase REST). Giá: tự viết ký tham số và ký URL xem, khoảng 100 dòng có test.
    - **Đường 2 (không chọn)**: Cloudinary Java SDK (`com.cloudinary:cloudinary-http5`). Giá: thêm dependency (hard rule #5, cần ghim version, license MIT, dòng `02-tech-stack.md`).
-9. **Nhận kết quả kiểm nội dung** (Bình chốt 19/12/2026: đường 1; chờ Sang duyệt ở PR):
+9. **Nhận kết quả kiểm nội dung** (Bình chốt 19/12/2026: đường 1; Sang duyệt 21/12/2026):
    - **Đường 1 (chọn)**: Backend hỏi lại Admin API theo lịch cho ảnh `processing` (một replica, không mở endpoint công khai), quá 60 giây ⇒ `failed`. Admin API gói Free cho 500 lượt mỗi giờ ⇒ hỏi theo lô hoặc giãn nhịp, không hỏi 2 giây một lần cho từng ảnh.
    - **Đường 2 (không chọn)**: webhook `notification_url` của Cloudinary về `/internal/media/moderation` có kiểm chữ ký. Giá: mở đường công khai, cần chống giả mạo.
 
@@ -61,7 +63,8 @@ Chọn **A**.
   | Hạn mức | 25 credit, Admin API 500 lượt mỗi giờ: đủ cho staging và demo |
   | Add-on kiểm nội dung | Chưa đăng ký ⇒ `420` |
 
-- **Còn mở sau spike:** GPS trong ảnh HEIC thật chụp từ máy (kho nhận HEIC và lưu thành JPEG, nhưng ảnh thử không có GPS); vùng lưu dữ liệu; nâng gói thì trần 10 MB có thể đổi.
+- **Thử qua backend 21/12/2026** (TASK-070): một ảnh HEIC chụp từ iPhone, có GPS ⇒ lưu JPEG, không còn GPS/EXIF. URL xem ký SHA-256 dùng 8 ký tự; 32 ký tự bị `401`.
+- **Còn mở sau spike:** vùng lưu dữ liệu; nâng gói thì trần 10 MB có thể đổi.
 - Việc phát sinh: `02-tech-stack.md` thêm dòng "Kho ảnh" (Cloudinary, cách gọi theo mục 8, mock ✅); `03-structure.md` thêm module `media`; `media-api.md` v0.1; biến môi trường `CLOUDINARY_URL` (dạng `cloudinary://<api_key>:<api_secret>@<cloud_name>` như Cloudinary Console cấp; Backend tự tách, không cần SDK) `INTEGRATION_MEDIA=mock|cloudinary` và `INTEGRATION_MEDIA_MODERATION=mock|cloudinary`; tài khoản Cloudinary tách staging và prod; bước xoá ảnh trong luồng xoá tài khoản; chính sách quyền riêng tư thêm mục ảnh.
 
 ## Revisit khi
