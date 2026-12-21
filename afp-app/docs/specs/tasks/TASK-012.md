@@ -6,6 +6,8 @@
 **Parallel**: no — trùng `lib/app/app.dart` và `lib/features/trips/presentation/trips_screen.dart` với TASK-004.
 **Trạng thái**: Đã duyệt phạm vi staging · review PASS cho phần Flutter.
 
+> Con trỏ (21/12): phần dòng nhắc RD-11/RD-39 và làm mới trạng thái khi quay lại app (AC-02 phần RD-11/RD-39, AC-03) được làm trên nhánh gốc `app/feat/ui-nen-mock` ở **TASK-018**, vì bản ở `10f6278` dựa trên tài khoản giả đã xoá ở `1b0f150`. AC của phiếu này không đổi; xem TASK-018 §11 Q4, Q6.
+
 ## 1. Mục đích & Phạm vi
 
 Sang chốt “ok theo staging lên task thực hiện”. Nghiệm thu Flutter với backend staging tại `1f362a7`, dùng trang hành động Firebase. Hai chênh lệch với RD ở §11 tiếp tục được theo dõi riêng.

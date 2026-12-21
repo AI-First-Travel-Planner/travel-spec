@@ -100,6 +100,7 @@ Ngân sách một phiếu: ≤8h · ≤24 file · ≤6 FR-T · ≤3 endpoint · 
 | TASK-015 | RD-39 Cài đặt + đăng xuất | `profile` | F-09, F-11, F-12 · FR-TK-09, 11, 12 | `account` 2.10 GET/PATCH settings · 2.9 sign-out | 011 (blocks: đăng xuất xoá phiên) |
 | TASK-016 | RD-36 Trang cá nhân | `profile` | F-68 · FR-KP-68 | `profile` 2.1 GET · 2.2 PATCH · 2.6 visited-cities | 002, 003 |
 | TASK-017 | RD-70 Hướng dẫn lần đầu (cờ đã xem lưu `shared_preferences`) | `onboarding` | F-06 · FR-TK-06 | 0 | 002 |
+| TASK-018 | RD-72d Dải nhắc xác minh email ở RD-11 và RD-39 (mang AC-02, AC-03 của TASK-012), sau Bước 0 gộp ui-v2 | `app` (`AccountScope`) + `core/widgets` | F-03 · FR-TK-03 | `account` v1.2 §2.3 GET me · §2.4 email-verification | Bước 0 (blocks) · 011 (blocks, commit `cd6f94f`, `f2dbfa6`, `eae0598`) · 012 (file) · 019 (file, `trips_screen.dart`; 019 đã vào trước ở `7880d2e`, 018 làm trên kết quả đó) — đã duyệt 22/12 |
 
 Đăng nhập Google (F-02, `account` 2.4) để sau: PRD gắn `[AT-RISK — E-01]`.
 
