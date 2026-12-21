@@ -44,7 +44,7 @@ Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy
 Chọn điểm đến:
 - Tiêu đề "Bạn đi đâu?". Ô tìm "Tìm thành phố, tỉnh", gõ không dấu vẫn tìm được.
 - Chưa chọn nơi nào thì có câu "Chọn theo thứ tự bạn sẽ đi, nhiều nhất 5 nơi." Đã chọn thì thay bằng dải chip "{số} {tên} ×"; bấm chip là bỏ nơi đó.
-- Danh sách nơi: ảnh hoặc icon, tên, tỉnh thành (nơi trùng tên tỉnh ghi "Việt Nam"). Nơi đã chọn có số thứ tự bên phải.
+- Danh sách nơi: ảnh hoặc icon, tên. Không có dòng tỉnh thành vì `GET /trip/destinations` không trả field này (Sang duyệt 22/12, TASK-020 A1). Nơi đã chọn có số thứ tự bên phải.
 - Chân màn: "Xong" khi chọn 1 nơi, "Chọn {n} nơi" khi chọn nhiều, mờ khi chưa chọn.
 
 Thứ tự điểm đến:
@@ -133,6 +133,7 @@ Chưa có trong MASTER:
 
 ## Ghi chú
 - Mockup có 17 nơi khắp Việt Nam (Huế, Nha Trang, Sa Pa…). Contract chỉ có 6 điểm đến (FL-35). Danh sách nơi phải lấy theo `GET /trip/destinations`.
+- Điểm đến từ `GET /trip/destinations` không có toạ độ: thời gian di chuyển ở dòng "Thứ tự điểm đến" và màn Thứ tự ghi "chưa xác định" tới khi nối `GET /routing/destination-order` (Sang duyệt 22/12, TASK-020 A2).
 - Mockup cho chọn nhiều phương tiện mỗi nhóm. Contract nhận một `preferredTransport` và một `intercityTransport`. Cần chốt trước khi dựng.
 - Nhóm "Đi giữa các thành phố" trong mockup hiện cả khi chỉ có 1 điểm đến. Contract dùng `intercityTransport` cho chặng giữa các điểm đến; đề xuất chỉ hiện nhóm này khi có từ 2 nơi.
 - `destination-order` bắt buộc có `intercityTransport`. Mockup tính thứ tự khi chưa chọn phương tiện. Cần chốt cách gọi khi người dùng chưa chọn.
