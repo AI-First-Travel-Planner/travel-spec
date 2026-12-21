@@ -18,7 +18,9 @@ consumers: [afp-app]
 | OFL-37 | Danh sách, mở lại, xoá, hoàn tác xoá cuộc trò chuyện | §2.3 → §2.6 | RD-28i |
 | OFL-39 (phần lượt) | Số lượt còn lại | §2.7 | RD-28h, 28k |
 
-**Chưa có:** gửi ảnh để hỏi, ghi nhớ sở thích, tiền chênh lệch của đề xuất.
+**Chưa có:** gửi ảnh để hỏi, ghi nhớ sở thích, tiền chênh lệch của đề xuất, dự báo thời tiết.
+
+**Đổi quán ăn, khách sạn: chưa hỗ trợ ở v0.1.** Quán và chỗ ở nằm trong `diningOptions` của ngày và `lodgingOptions` của điểm đến, đang dùng để tính tiền; `PUT …/activities` không đổi được hai phần đó. Câu nhờ đổi, thêm hoặc chọn quán, khách sạn cho lịch trình ⇒ `unsupported` + `not_supported`. Hỏi gợi ý quán, khách sạn vẫn được trả lời.
 
 Nguyên tắc: AI chỉ hiểu câu và đề xuất. Code kiểm giờ, địa điểm, hoạt động đã cố định, ngày đã qua. Backend **không tự sửa lịch trình** ở bất kỳ endpoint nào của file này. App áp dụng đề xuất bằng `PUT …/itinerary/activities` ([`itinerary-api.md`](./itinerary-api.md) §2.8).
 
@@ -46,7 +48,7 @@ Header `Idempotency-Key` bắt buộc.
 ```
 
 Quy tắc:
-1. Nhận câu là trừ một lượt. Trả lời thành `unsupported` hoặc `failed` ⇒ hoàn lượt đó, một lần.
+1. Nhận câu là trừ một lượt. Trả lời thành `unsupported` hoặc `failed` ⇒ hoàn lượt đó, một lần. Số lần gọi AI đếm riêng và không hoàn (§3.5).
 2. Mỗi cuộc chỉ có một câu đang chờ ⇒ câu thứ hai nhận `409 ASSISTANT_REPLY_PENDING`, không trừ lượt.
 3. Mọi lỗi 4xx ⇒ không lưu câu, không mở cuộc, không trừ lượt. Gửi lại sau `409` hoặc `429` dùng `Idempotency-Key` mới.
 4. `tripId` không phải chuyến của người gọi ⇒ `404 TRIP_NOT_FOUND`.
@@ -114,7 +116,7 @@ Không body, không cần `Idempotency-Key` (gọi lại cho cùng kết quả).
 
 | Giá trị | Khi nào | `text` |
 |---|---|---|
-| `not_supported` | Việc La Cà không làm (đặt vé, việc ngoài du lịch), hoặc nhờ sửa lịch trong cuộc hỏi chung | Cuộc theo chuyến: "Mình chưa làm được việc này nên lịch trình vẫn giữ nguyên. Bạn thử nhờ mình như bên dưới nhé." · Hỏi chung: "Mình chưa trả lời được câu này. Bạn thử hỏi như bên dưới nhé." |
+| `not_supported` | Việc La Cà không làm (đặt vé, việc ngoài du lịch, đổi quán ăn hoặc khách sạn), hoặc nhờ sửa lịch trong cuộc hỏi chung | Cuộc theo chuyến: "Mình chưa làm được việc này nên lịch trình vẫn giữ nguyên. Bạn thử nhờ mình như bên dưới nhé." · Hỏi chung: "Mình chưa trả lời được câu này. Bạn thử hỏi như bên dưới nhé." |
 | `past_day` | Đề xuất chạm ngày đã qua, hoạt động đã bắt đầu, hoặc xếp vào giờ đã qua | "Ngày này đã qua nên mình không sửa được. Lịch trình giữ nguyên." |
 | `pinned` | Đề xuất chạm hoạt động đã cố định | "Bạn đã cố định {nơi} nên mình giữ nguyên. Bỏ cố định trước rồi nhờ mình đổi nhé." |
 | `no_valid_schedule` | Đề xuất chồng giờ, ngoài giờ mở cửa đã biết, trước giờ đi ngày đầu, sau giờ về ngày cuối, sai ngày, sai địa điểm | "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên." |
@@ -125,12 +127,24 @@ Không body, không cần `Idempotency-Key` (gọi lại cho cùng kết quả).
 | Field | Kiểu | Ghi chú |
 |---|---|---|
 | `baseVersion` | integer | `version` của lịch trình lúc đề xuất |
+| `expiresAt` | ISO UTC | Giờ bắt đầu sớm nhất trong các thay đổi, tính cả `before` lẫn `after` |
+| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc |
 | `changes` | `Change[]` | Để hiện thẻ cũ → mới; mỗi hoạt động một dòng |
 | `days` | mảng | **Đúng shape `days` của body** `PUT …/activities`: đủ mọi ngày, mọi hoạt động |
 
 `Change`: `kind` (`change_time` · `move_day` · `replace_place` · `add` · `remove`), `activityId` (null khi `add`), `before` (null khi `add`), `after` (null khi `remove`), `openingHoursUnknown` (boolean: chưa biết giờ mở cửa của nơi ở `after`). `before`, `after`: `{ date, startTime, endTime, placeId, placeName }`. Một hoạt động đổi nhiều thứ ⇒ `kind` theo thứ tự ưu tiên `replace_place`, `move_day`, `change_time`.
 
-App áp dụng: `PUT …/itinerary/activities` với `{ "version": baseVersion, "days": days }`. `409 ITINERARY_VERSION_CONFLICT` ⇒ "Lịch trình đã khác lúc đề xuất. Bạn nhờ La Cà lại nhé". Hoàn tác: gửi lại lịch cũ kèm `isManuallyEdited` cũ. Backend không lưu người dùng đã đồng ý hay giữ nguyên.
+**Áp dụng (App):**
+1. Bấm "Đồng ý" ⇒ đọc lại tin nhắn bằng §2.2. `isExpired = true` ⇒ không gửi, báo "Đề xuất này đã quá giờ. Bạn nhờ La Cà lại nhé". Cần bước này vì `PUT …/activities` không kiểm giờ đã qua, còn đề xuất được lưu để mở lại.
+2. Gửi `PUT …/itinerary/activities` với `{ "version": baseVersion, "days": days }`. `409 ITINERARY_VERSION_CONFLICT` ⇒ "Lịch trình đã khác lúc đề xuất. Bạn nhờ La Cà lại nhé".
+3. Giữ lịch trước khi áp dụng và `version` trả về từ lần Áp dụng, để Hoàn tác.
+
+**Hoàn tác (App):** gửi `PUT …/activities` với lịch trước khi áp dụng, kèm `isPinned`, `isManuallyEdited` cũ, `version` = giá trị trả về từ chính lần Áp dụng.
+- Hoạt động bị đề xuất xoá (`kind = remove`): gửi **không kèm `id`**. Gửi ID cũ ⇒ `422 ITINERARY_ACTIVITY_NOT_FOUND`. Hoạt động được tạo lại với ID mới và luôn là sửa tay.
+- Hoạt động do đề xuất thêm: không có trong lịch cũ nên bị xoá.
+- `409` ⇒ lịch đã bị sửa sau khi áp dụng, ví dụ từ thiết bị khác: App tải lịch mới và kết thúc Hoàn tác, không gửi lại bằng `version` mới hơn.
+
+Backend không lưu người dùng đã đồng ý hay giữ nguyên.
 
 Đề xuất chưa tính lại đường đi và chi phí; hai phần này có sau khi áp dụng.
 
@@ -138,11 +152,15 @@ App áp dụng: `PUT …/itinerary/activities` với `{ "version": baseVersion, 
 
 `dailyLimit` (30, có thể đổi bằng cấu hình), `used`, `remaining` (không âm), `resetsAt` (0:00 giờ Việt Nam kế tiếp, UTC). Xoá cuộc trò chuyện không trả lại lượt.
 
+Ngoài lượt, mỗi người có trần **60 lần gọi AI mỗi ngày** (cấu hình được), tính cả lần lỗi, lần thử lại và lần của câu được hoàn lượt; không hoàn. Chạm trần ⇒ `remaining = 0` dù `used` chưa đủ, câu mới nhận `429 ASSISTANT_QUOTA_EXCEEDED`. Câu đã nhận mà tới lúc gọi mới chạm trần ⇒ `failed`, hoàn lượt. App chỉ dựa vào `remaining`.
+
 ### 3.6 Dữ liệu gửi AI
 
-Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đã gợi ý, thay đổi đã đề xuất), ngày giờ hiện tại, tối đa 120 địa điểm liên quan; cuộc theo chuyến thêm tên điểm đến, ngày đi, ngày về, giờ đi, giờ về và lịch trình (tên nơi, giờ, đã cố định hay chưa).
-Không gửi: email, tên, số điện thoại, mã tài khoản, ngân sách, các cuộc trò chuyện khác. Người dùng tự gõ thông tin cá nhân vào câu hỏi thì thông tin đó đi cùng câu hỏi.
-Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Thời hạn nhà cung cấp AI giữ dữ liệu: OQ-27.
+Chỉ gửi bằng khoá Gemini thuộc dự án **đã bật thanh toán** (gói trả phí): ở gói này Google không dùng nội dung để cải thiện sản phẩm. Môi trường dùng khoá miễn phí để `INTEGRATION_AI=mock`.
+
+Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đã gợi ý, thay đổi đã đề xuất), ngày giờ hiện tại, tối đa 120 địa điểm liên quan; cuộc theo chuyến thêm tên điểm đến, ngày đi, ngày về, giờ đi, giờ về và lịch trình (tên nơi, giờ, đã cố định hay chưa). Câu nêu rõ "ngày N" ⇒ chỉ gửi lịch của những ngày được nêu; không chắc câu nói về ngày nào ⇒ gửi đủ.
+Không gửi: email, tên, số điện thoại, mã tài khoản, ngân sách, các cuộc trò chuyện khác. Email và số điện thoại Việt Nam người dùng tự gõ được che trước khi gửi. Tên người, địa chỉ và thông tin khác không nhận ra được bằng luật nên vẫn đi cùng câu hỏi; App nhắc "Đừng gõ thông tin riêng tư" ở ô nhập.
+Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ câu gửi và câu trả lời tới 55 ngày để phát hiện lạm dụng (tài liệu Gemini API "Abuse monitoring", đọc 21/12/2026). Xoá cuộc trò chuyện hay tài khoản không xoá được phần Google đang giữ. Phần còn lại của OQ-27 (email, vùng xử lý) vẫn mở.
 
 ### 3.7 Lưu giữ
 
@@ -166,11 +184,11 @@ Cuộc trò chuyện giữ tới khi người dùng xoá, xoá chuyến (cuộc 
 | Câu chứa | Kết quả |
 |---|---|
 | `lỗi hệ thống` | `failed` |
-| `đặt vé` | `unsupported`, `not_supported` |
+| `đặt vé`, `đổi quán ăn`, `đổi khách sạn` | `unsupported`, `not_supported` |
 | `ngày N bắt đầu muộn hơn` | Lùi mọi hoạt động của ngày N 60 phút |
 | `ngày N đi nhẹ hơn` | Bỏ hoạt động cuối của ngày N |
-| `đổi quán ăn ngày N` | Đổi nơi của hoạt động đầu ngày N |
-| `thêm ngày N` | Thêm một nơi sau hoạt động cuối ngày N |
+| `đổi điểm đầu ngày N` | Đổi nơi tham quan đầu ngày N sang nơi tham quan khác |
+| `thêm ngày N` | Thêm một nơi tham quan sau hoạt động cuối ngày N |
 | `dời ngày N sang ngày M` | Dời hoạt động cuối ngày N sang ngày M, giữ giờ |
 | Còn lại | `completed`, câu trả lời và tối đa 3 thẻ nơi đi |
 
