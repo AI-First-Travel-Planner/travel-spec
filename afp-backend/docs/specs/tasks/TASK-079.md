@@ -1,8 +1,8 @@
 # TASK-079: Trợ lý La Cà — đổi quán, khách sạn và xem trước chi phí
 **Complexity**: M · **Nhóm việc**: RD · **Estimate**: ~7h · **Session**: 1 Claude Code session
-**Chain**: CH-073 La Cà (074 → 073 → 075 → 078 → 079)
-**Dependencies**: TASK-075 (file) · TASK-078 (contract) · TASK-074 (file: adapter, prompt)
-**Parallel**: no — cùng PR travel-backend #113
+**Chain**: CH-073 La Cà (5/5): 074 → 073 → 075 → 078 → 079
+**Dependencies**: TASK-075 (file: `ChangeDraft.java`, `ReplyJudge.java`) · TASK-078 (blocks: áp dụng cần hai field mới của `PUT …/activities`) · TASK-074 (file: adapter, prompt)
+**Parallel**: no — trùng `ChangeDraft.java`, `ReplyJudge.java`, `ReplyRunner.java` với TASK-073, 075; `prompts/assistant.v1.md` với TASK-074; `AssistantIT.java` với TASK-078
 
 ## 1. Mục đích & Phạm vi
 Người dùng nhờ "Đổi quán ăn ngày 1" hay "Đổi khách sạn rẻ hơn", thấy nơi cũ → mới và chi phí cả chuyến đổi bao nhiêu trước khi đồng ý.
@@ -40,6 +40,7 @@ n/a — `assistant_message.proposal` là JSON.
 ## 6. Quy tắc nghiệp vụ & Biên
 - Nơi mới lên hạng 1, nơi cũ lùi một hạng, giữ tối đa 3.
 - Hai thao tác cho cùng một ngày hoặc cùng một điểm đến ⇒ bỏ cả đề xuất.
+- Nhờ đổi quán mà không rõ ngày, đổi chỗ ở mà không rõ điểm đến ⇒ hỏi lại ngay, không gọi AI.
 - Tên quán chỉ dùng để nhận ra ngày khi người dùng gọi đủ tên; "nhà hàng khác" không chỉ ra ngày nào.
 - Hạn dùng: hết ngày của quán; hết ngày cuối ở điểm đến của chỗ ở.
 - Thêm hoặc đổi một **hoạt động** thành quán ăn, chỗ ở vẫn là `not_supported` (TASK-075).
@@ -73,9 +74,23 @@ Không thêm lần gọi AI nào.
 1. Phần lớn quán và chỗ ở chưa có giá (CR-011 §6.3), nên "rẻ hơn" thường nhận câu chưa tìm được. Cải thiện bằng cách bổ sung dữ liệu giá, không phải sửa code.
 
 ## 12. Files to Create/Modify
-- `src/main/java/com/aitravelplanner/assistant/domain/ChangeDraft.java`, `PlaceRetrieval.java`, `RelevantDays.java`, `UnsupportedReason.java` — sửa
-- `src/main/java/com/aitravelplanner/assistant/application/ReplyContent.java`, `ReplyJudge.java`, `ReplyRunner.java`, `PastTurns.java` — sửa
-- `src/main/java/com/aitravelplanner/integrations/ai/AssistantModel.java`, `GeminiAssistantModel.java`, `MockAssistantModel.java` — sửa
-- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa, `previewCost`
-- `prompts/assistant.v1.md` · `evals/fixtures/assistant/cases.json` — sửa
-- `src/test/java/com/aitravelplanner/assistant/**`, `integrations/ai/GeminiAssistantModelTest.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/domain/ChangeDraft.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/domain/PlaceRetrieval.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/domain/RelevantDays.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/domain/UnsupportedReason.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/application/ReplyContent.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/application/ReplyJudge.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/application/ReplyRunner.java` — sửa
+- `src/main/java/com/aitravelplanner/assistant/application/PastTurns.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/ai/AssistantModel.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/ai/GeminiAssistantModel.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/ai/MockAssistantModel.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa
+- `prompts/assistant.v1.md` — sửa
+- `evals/fixtures/assistant/cases.json` — sửa
+- `src/main/resources/static/legal/privacy.html` — sửa
+- `src/test/java/com/aitravelplanner/assistant/domain/ChangeDraftTest.java` — sửa
+- `src/test/java/com/aitravelplanner/assistant/domain/SentDataTest.java` — sửa
+- `src/test/java/com/aitravelplanner/assistant/application/AssistantEvalTest.java` — sửa
+- `src/test/java/com/aitravelplanner/assistant/application/AssistantIT.java` — sửa
+- `src/test/java/com/aitravelplanner/integrations/ai/GeminiAssistantModelTest.java` — sửa

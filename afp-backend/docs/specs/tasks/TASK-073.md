@@ -1,8 +1,8 @@
 # TASK-073: Trợ lý La Cà — gửi câu và hỏi trạng thái trả lời
 **Complexity**: M · **Nhóm việc**: RD · **Estimate**: ~7h · **Session**: 1 Claude Code session
-**Chain**: CH-073 La Cà (074 → 073 → 075)
+**Chain**: CH-073 La Cà (2/5): 074 → 073 → 075 → 078 → 079
 **Dependencies**: TASK-074 (file) · `assistant-api.md` v0.1 §2.1, §2.2, §2.3 (contract, cùng PR spec, CASC-E-033)
-**Parallel**: no — cùng module `assistant`, cùng PR travel-backend #113
+**Parallel**: no — trùng `AssistantService.java`, `ReplyRunner.java`, `AssistantIT.java` với TASK-075, 079
 
 > Viết 21/12/2026, tách sau review PR spec #109 vì phiếu gộp vượt ngân sách (9 FR-T). Code đã có trong travel-backend PR #113; commit và tên test mang nhãn `TASK-073`, giữ nguyên. Số TC dùng chung cho cả chain.
 

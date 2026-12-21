@@ -1,8 +1,8 @@
 # TASK-078: Lưu lựa chọn quán ăn của ngày và chỗ ở của điểm đến
 **Complexity**: S · **Nhóm việc**: RD · **Estimate**: ~5h · **Session**: 1 Claude Code session
-**Chain**: CH-073 La Cà (074 → 073 → 075 → 078 → 079)
-**Dependencies**: TASK-025, 028, 043 (đã merge) · TASK-075 (`validUntil`) · `itinerary-api.md` v0.12 §2.8
-**Parallel**: no — cùng PR travel-backend #113
+**Chain**: CH-073 La Cà (4/5): 074 → 073 → 075 → 078 → 079
+**Dependencies**: TASK-025, 028, 043 (blocks: lưu lịch trình, chỗ ở, quán của ngày; đã merge) · TASK-075 (file: `ItineraryEditService.java`, `ActivitiesUpdateRequest.java`, `ItineraryController.java`) · `itinerary-api.md` v0.12 §2.8 (contract)
+**Parallel**: no — trùng `ItineraryEditService.java`, `ActivitiesUpdateRequest.java`, `ItineraryController.java` với TASK-075; `AssistantIT.java` với TASK-073, 075, 079
 
 ## 1. Mục đích & Phạm vi
 Cho phép đổi quán của một ngày và chỗ ở của một điểm đến trong cùng một lần lưu lịch trình, để đề xuất của La Cà áp dụng và hoàn tác được.
@@ -72,5 +72,7 @@ Không.
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryEditService.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivitiesUpdateRequest.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/ItineraryController.java` — sửa
-- `src/main/java/com/aitravelplanner/itinerary/persistence/ItineraryDayEntity.java`, `ItineraryEntity.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/persistence/ItineraryDayEntity.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/persistence/ItineraryEntity.java` — sửa
 - `src/test/java/com/aitravelplanner/itinerary/api/ItineraryEditIT.java` — sửa
+- `src/test/java/com/aitravelplanner/assistant/application/AssistantIT.java` — sửa, file do TASK-073 tạo

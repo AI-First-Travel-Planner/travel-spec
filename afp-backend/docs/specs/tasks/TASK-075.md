@@ -1,8 +1,8 @@
 # TASK-075: Trợ lý La Cà — đề xuất và áp dụng sửa lịch
 **Complexity**: M · **Nhóm việc**: RD · **Estimate**: ~7h · **Session**: 1 Claude Code session
-**Chain**: CH-073 La Cà (074 → 073 → 075 → 078 → 079)
+**Chain**: CH-073 La Cà (3/5): 074 → 073 → 075 → 078 → 079
 **Dependencies**: TASK-073 (file) · TASK-025, 072 (contract: `PUT …/activities`, đã merge) · `assistant-api.md` v0.1 §3.3, §3.4
-**Parallel**: no — cùng module `assistant`, cùng PR travel-backend #113
+**Parallel**: no — trùng `ReplyJudge.java`, `ReplyRunner.java` với TASK-073, 079; `ItineraryEditService.java` với TASK-078
 
 > Viết 21/12/2026, tách sau review PR spec #109 vì phiếu gộp vượt ngân sách (9 FR-T). Code đã có trong travel-backend PR #113; commit và tên test mang nhãn `TASK-073`, giữ nguyên. Số TC dùng chung cho cả chain.
 
