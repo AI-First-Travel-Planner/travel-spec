@@ -158,7 +158,7 @@ Không có AI, nên không cần eval case (rule 07).
 
 - **A3 (hard rule #3, `00-authority` §A):** hai test `test/core/di/data_overrides_test.dart` và `test/core/di/remote_overrides_identity_test.dart` đang kỳ vọng bản dev đọc fixture. Câu chốt Q3 của Sang là về hành vi, chưa nói rõ đó là Type B với giá trị kỳ vọng. Khi duyệt phiếu, Sang nói rõ "kỳ vọng dev đọc fixture của hai test này là Type B, sửa theo Q3"; chưa có câu đó thì không sửa kỳ vọng, `/implement-task` dừng và hỏi.
 - **A4 (lệch chữ so với design RD-11):** (a) khi chưa biết việc kế tiếp, app ẩn dòng thay vì hiện "Hôm nay không còn hoạt động" (chữ này nghĩa là đã biết và không còn hoạt động); (b) design ghi "chuyến mới nhất đứng đầu mỗi nhóm", còn hành vi TASK-004 (giữ nguyên ở phiếu này) xếp Sắp đi theo ngày đi tăng dần, Đã đi theo ngày về giảm dần. Cần Sang chốt (a) bằng cách cập nhật mô tả dòng này ở design page (commit `design(rd-11)`), (b) theo TASK-004 hay design.
-- **A5 (smoke test):** `TEST_PLAN.md` chỉ có SP-01…SP-05 (đăng nhập, tạo chuyến, lưu, sửa tay, bản đồ), không có SP cho danh sách và xoá chuyến. Đề xuất thêm một SP mới "Mở Chuyến đi của tôi → xoá một chuyến" khi duyệt; phiếu không bịa mã SP.
+- **A5 (smoke test):** `TEST_PLAN.md` lúc viết phiếu chỉ có SP-01…SP-07 (đăng nhập, tạo chuyến, lưu, sửa tay, bản đồ, xoá tài khoản, mất mạng lúc chờ AI), không có SP cho danh sách và xoá chuyến. Đã duyệt và thêm **SP-08** "Mở Chuyến đi của tôi → xoá một chuyến" (F-40, F-41) vào `TEST_PLAN.md`, commit `5b902ee`; các TC ở §10 không ánh xạ SP khác.
 
 **Còn mở:**
 - `failed` không suy ra được từ staging (xem FR-T019-2). Nhãn "AI chưa tạo được lịch" chưa có nguồn; chờ TASK-021.
