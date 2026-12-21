@@ -1,6 +1,6 @@
 # CR-010 · Tối ưu lịch trình: sắp lại điểm dừng cho bớt thời gian đi đường
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Bước ba trong thứ tự tính năng RD phía Backend (ảnh → thông báo → **tối ưu lịch trình** → trợ lý AI La Cà bản nhỏ, Bình chốt 20/12/2026). Contract [`itinerary-api.md`](../api-contracts/itinerary-api.md) v0.11 §2.10 và TASK-071 đi cùng PR phiếu này.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Bước ba trong thứ tự tính năng RD phía Backend (ảnh → thông báo → **tối ưu lịch trình** → trợ lý AI La Cà bản nhỏ, Bình chốt 20/12/2026). Contract [`itinerary-api.md`](../api-contracts/itinerary-api.md) v0.11 §2.10 và TASK-071, TASK-072 đi cùng PR phiếu này.
 
 | Trường | Nội dung |
 |---|---|
@@ -54,6 +54,6 @@ Quyết định đi kèm A:
 |---|---|
 | **Phương án chọn** | **A** |
 | **Người quyết · ngày** | Bình (Backend TL), 21/12/2026, chọn trên thẻ quyết định trong thread backend |
-| **Delta hồ sơ** | `itinerary-api.md` v0.11 · `registry.md` +1 dòng · CASC-E-032 · DECISIONS · TASK-071 |
+| **Delta hồ sơ** | `itinerary-api.md` v0.11 · `registry.md` +1 dòng · CASC-E-032 · DECISIONS · TASK-071 (xem trước) · TASK-072 (cờ khi hoàn tác) |
 | **Branch / PR** | `ecosystem/spec/cr-010-toi-uu-lich-trinh` |
 | **Đã ghi DECISIONS** | Có, 21/12/2026 |

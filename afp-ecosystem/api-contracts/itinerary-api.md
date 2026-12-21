@@ -233,7 +233,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `…activities[].startTime` | `HH:mm` | ✔ | Giờ địa phương |
 | `…activities[].endTime` | `HH:mm` | ✔ | Đưa địa điểm từ "gợi ý chưa xếp giờ" vào: App tính `endTime = startTime + thời lượng người dùng nhập` (AC-F28.5) |
 | `…activities[].isPinned` | boolean | — | Vắng = giữ giá trị cũ (mới: `false`) |
-| `…activities[].isManuallyEdited` | boolean | — | Vắng = Backend tự tính (xem quy tắc). Có = lưu đúng giá trị gửi lên; dùng khi Hoàn tác sau §2.10. Hoạt động mới (`id = null`) bỏ qua field này. Sai kiểu ⇒ `400 COMMON_BAD_REQUEST` |
+| `…activities[].isManuallyEdited` | boolean | — | Vắng = Backend tự tính (xem quy tắc). Có = lưu đúng giá trị gửi lên. **Chỉ gửi khi Hoàn tác** sau §2.10; sửa lịch thường và Áp dụng phải bỏ field này, kể cả khi dựng body từ `GET`. Hoạt động mới (`id = null`) bỏ qua field này. Sai kiểu ⇒ `400 COMMON_BAD_REQUEST` |
 
 ```json
 { "version": 2, "days": [
@@ -251,7 +251,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - **Cảnh báo, không chặn:** chồng giờ (`time_overlap`), ngoài giờ mở cửa đã biết hoặc ngày đóng cửa (`outside_opening_hours`), thiếu giờ mở cửa (`opening_hours_unknown`) — AC-F28.2, F28.3, BRULE-ATP-35.
   - **Chặn:** giờ bắt đầu sau giờ kết thúc (AC-F28.4). Giờ bắt đầu bằng giờ kết thúc cũng bị chặn (CQ-IT-02 đã chốt 08/12/2026).
   - ⏳ Thứ tự hoạt động trong ngày = thứ tự `startTime`; "đổi thứ tự" trên App gửi lên dưới dạng đổi giờ. Đường 2: thứ tự theo mảng, độc lập với giờ — CQ-IT-03.
-  - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1), còn lại giữ giá trị cũ. Hoạt động có sẵn gửi kèm `isManuallyEdited` ⇒ lấy đúng giá trị đó. Người dùng được sửa cả hoạt động cố định (AC-F29.3).
+  - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1), còn lại giữ giá trị cũ. Hoạt động có sẵn gửi kèm `isManuallyEdited` ⇒ lấy đúng giá trị đó, kể cả khi đổi giờ; Backend không phân biệt được luồng, nên gửi `false` lúc sửa thường làm mất dấu sửa tay (trái AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
   - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
   - Hệ thống **không tự đổi** hoạt động nào khác (AC-F28.6). Chỉ phần suy ra được tính lại: chặng giữa các hoạt động liền kề (gọi INT-03; lỗi thì chặng ghi `unknown`, không chặn lưu) và chi phí ước tính, số tiền vượt (AC-F28.8).
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
@@ -322,7 +322,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - `outcome`: không ngày nào được xét ⇒ `no_days_left`. Có ngày được xét nhưng mọi ngày đều `route_data_missing` ⇒ `insufficient_data`. Không ngày nào `changed` ⇒ `no_improvement`. Ngược lại ⇒ `improved`.
   - `travelMinutes` gốc = tổng của các ngày `changed` và `unchanged`; `null` khi không có ngày nào như vậy.
   - Kết quả chỉ nói về thời gian đi đường. Chi phí chặng nội thành chưa tính (§3.6) nên không khẳng định tiền đi lại giảm (FR-ATP-42).
-- **Áp dụng (App):** gửi §2.8 với `version = baseVersion`, đầy đủ mọi ngày: ngày người dùng giữ bật lấy `startTime`, `endTime` mới; ngày tắt hoặc không `changed` gửi như hiện tại. §2.8 coi hoạt động đổi giờ là sửa tay (`isManuallyEdited = true`) và tính lại chặng của ngày đó. `version` đã đổi ⇒ `409`, App tính lại đề xuất. Ngày địa phương theo `Itinerary.timezone` đã đổi kể từ lúc xem trước ⇒ App gọi lại §2.10 trước khi áp dụng: ngày vừa thành hôm nay không được áp dụng giờ mới (§2.8 không kiểm việc này). Hoàn tác: App gửi lại §2.8 với giờ và `isManuallyEdited` của từng hoạt động như trước khi áp dụng, `version` mới; khi đó hoạt động không bị giữ ở lần tạo lại hay tối ưu sau.
+- **Áp dụng (App):** gửi §2.8 với `version = baseVersion`, đầy đủ mọi ngày: ngày người dùng giữ bật lấy `startTime`, `endTime` mới; ngày tắt hoặc không `changed` gửi giờ như hiện tại; không gửi `isManuallyEdited`. §2.8 coi hoạt động đổi giờ là sửa tay (`isManuallyEdited = true`) và tính lại chặng của ngày đó. `version` đã đổi ⇒ `409`, App tính lại đề xuất. Ngày địa phương theo `Itinerary.timezone` đã đổi kể từ lúc xem trước ⇒ App gọi lại §2.10 trước khi áp dụng: ngày vừa thành hôm nay không được áp dụng giờ mới (§2.8 không kiểm việc này). Hoàn tác: App gửi lại §2.8 với giờ và `isManuallyEdited` của từng hoạt động như trước khi áp dụng, `version` = giá trị trả về từ chính lần Áp dụng thành công; khi đó hoạt động không bị giữ ở lần tạo lại hay tối ưu sau. `409` ⇒ lịch đã bị sửa sau khi áp dụng: App tải lịch mới và kết thúc Hoàn tác, không gửi lại ảnh chụp cũ với `version` mới hơn (§2.8 ghi đè mọi ngày). Ví dụ: Áp dụng trả `6`, thiết bị khác lưu thành `7` ⇒ Hoàn tác gửi `6` và nhận `409`.
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` (`goal` lạ, thiếu `version`).
 
 ## 3. Mô hình dữ liệu
