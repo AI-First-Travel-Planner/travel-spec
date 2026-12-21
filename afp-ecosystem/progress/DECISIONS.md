@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 21/12/2026 | Mỗi ngày có quán ăn trưa, quán ăn tối và 2 quán cà phê (mỗi bữa thêm 1 dự phòng), thay danh sách 3 gợi ý; tiền ăn theo quán từng bữa, sáng lấy giá thấp hơn; bỏ bữa ngoài giờ chuyến. BRULE-ATP-28, 46 chờ Sang xác nhận | Bình | TASK-080, 081 | CASC-E-034 |
 | 21/12/2026 | Trợ lý La Cà lượt đầu (CR-011) theo phương án B rút gọn: sửa lịch, đổi quán và chỗ ở bằng câu nói, xem trước chi phí, hỏi chung; cuộc trò chuyện chỉ giữ tạm trong phiên (2 giờ), không xem lại, không xoá từng cuộc; 30 lượt mỗi ngày (cấu hình); trần 60 lần gọi AI mỗi ngày, không hoàn; tra địa điểm bằng SQL, không vector; chưa làm gửi ảnh, ghi nhớ sở thích; dự báo thời tiết chờ duyệt nguồn | Bình · chờ Sang duyệt ở PR | CR-011 · `assistant-api.md` v0.1 | CASC-E-033 |
 | 21/12/2026 | Hoàn tác sau khi áp dụng tối ưu: `PUT …/activities` nhận thêm `isManuallyEdited` tuỳ chọn (vắng = tự tính như cũ) để trả cả giờ lẫn cờ, hoạt động không bị giữ khi tạo lại | Bình | CR-010 · `itinerary-api.md` v0.11 §2.8 | CASC-E-032 |
 | 21/12/2026 | Tối ưu lịch trình lượt đầu (CR-010): một mục tiêu `less_travel_time` cho cả "Gần hơn" và "Sắp lại điểm dừng", sắp lại trong ngày bằng code, xem trước không lưu, áp dụng qua `PUT …/activities`; chưa làm "Rẻ hơn", bỏ tab "Ít tiền đi lại" | Bình | CR-010 · `itinerary-api.md` v0.11 | CASC-E-032 |
