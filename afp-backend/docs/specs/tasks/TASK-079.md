@@ -38,8 +38,10 @@ Contract §3.4. Gửi AI thêm tên, giá quán đang chọn của ngày liên q
 n/a — `assistant_message.proposal` là JSON.
 
 ## 6. Quy tắc nghiệp vụ & Biên
-- Nơi mới lên hạng 1, nơi cũ lùi một hạng, giữ tối đa 3.
-- Hai thao tác cho cùng một ngày hoặc cùng một điểm đến ⇒ bỏ cả đề xuất.
+- Chỗ ở mới lên hạng 1, nơi cũ lùi một hạng, giữ tối đa 3.
+- Quán ăn và quán cà phê của một ngày là hai chỗ riêng, nhận biết theo tên như TASK-043. Đổi quán cà phê thì quán ăn giữ nguyên và ngược lại; `before` là nơi cùng loại. Danh sách mới: quán ăn trước, luôn giữ một quán cà phê nếu có, tối đa 3.
+- Quán cà phê không tính vào tiền ăn, nên chưa có giá không làm `differenceVnd` thành `null`.
+- Hai thao tác cho cùng một chỗ (quán ăn của ngày, quán cà phê của ngày, chỗ ở của điểm đến) ⇒ bỏ cả đề xuất.
 - Nhờ đổi quán mà không rõ ngày, đổi chỗ ở mà không rõ điểm đến ⇒ hỏi lại ngay, không gọi AI.
 - Tên quán chỉ dùng để nhận ra ngày khi người dùng gọi đủ tên; "nhà hàng khác" không chỉ ra ngày nào.
 - Hạn dùng: hết ngày của quán; hết ngày cuối ở điểm đến của chỗ ở.
@@ -55,14 +57,15 @@ Không thêm lần gọi AI nào.
 - [ ] WHEN người dùng nhờ đổi quán của một ngày THE SYSTEM SHALL trả đề xuất nơi cũ → mới và không đổi lịch trình.
 - [ ] WHEN đề xuất được áp dụng THE SYSTEM SHALL có tổng chi phí bằng `cost.afterVnd` nếu dữ liệu giá chưa đổi.
 - [ ] WHEN người dùng nhờ bỏ một nơi và tìm quán thay vào THE SYSTEM SHALL đề xuất bỏ hoạt động đó và đổi quán của cùng ngày.
-- [ ] IF nơi cũ hoặc mới chưa có giá THEN THE SYSTEM SHALL trả `differenceVnd = null`.
+- [ ] WHEN người dùng nhờ đổi quán cà phê của một ngày THE SYSTEM SHALL giữ nguyên quán ăn của ngày đó, và ngược lại.
+- [ ] IF chỗ ở hoặc quán ăn, cũ hoặc mới, chưa có giá THEN THE SYSTEM SHALL trả `differenceVnd = null`.
 - [ ] IF người dùng nhờ rẻ hơn mà không xác định được là rẻ hơn THEN THE SYSTEM SHALL không đề xuất và hoàn lượt.
 - [ ] IF chuyến nhiều điểm đến và câu nhờ đổi khách sạn không rõ điểm nào THEN THE SYSTEM SHALL hỏi lại điểm đến.
 
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
-| TC-01 | Unit `ChangeDraftTest` | Đổi quán, chỗ ở; đổi hoạt động thành quán; ngày chưa có quán; đang có 3 lựa chọn | Nơi mới đứng đầu, tối đa 3, hoạt động giữ nguyên |
+| TC-01 | Unit `ChangeDraftTest` | Đổi quán, chỗ ở; đổi hoạt động thành quán; đổi riêng quán ăn, quán cà phê, cả hai; ngày chưa có quán; đang có 3 lựa chọn | Nơi mới đứng đầu, tối đa 3, hoạt động giữ nguyên |
 | TC-02 | Unit | Sai loại, trùng nơi đang chọn, ngoài chuyến, ngày qua, hai thao tác trùng | Đúng lý do |
 | TC-03 | Eval tất định `AssistantEvalTest` (EVAL-05) | Đổi được; nơi bịa; không rõ điểm đến; nhờ rẻ hơn với chênh lệch âm, 0, chưa biết | Đúng lý do; hạn dùng đúng |
 | TC-04 | Integration `AssistantIT` | Đổi khách sạn rẻ hơn → áp dụng → hoàn tác | Tiền xem trước bằng tiền sau khi áp dụng; hoàn tác về như cũ |
