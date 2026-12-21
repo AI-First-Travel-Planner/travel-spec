@@ -120,6 +120,7 @@ Không body, không cần `Idempotency-Key` (gọi lại cho cùng kết quả).
 | `past_day` | Đề xuất chạm ngày đã qua, hoạt động đã bắt đầu, hoặc xếp vào giờ đã qua | "Ngày này đã qua nên mình không sửa được. Lịch trình giữ nguyên." |
 | `pinned` | Đề xuất chạm hoạt động đã cố định | "Bạn đã cố định {nơi} nên mình giữ nguyên. Bỏ cố định trước rồi nhờ mình đổi nhé." |
 | `no_valid_schedule` | Đề xuất chồng giờ, ngoài giờ mở cửa đã biết, trước giờ đi ngày đầu, sau giờ về ngày cuối, sai ngày, sai địa điểm | "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên." |
+| `day_unclear` | Nhờ sửa hoặc hỏi về lịch đang có mà không rõ ngày nào, và cuộc trò chuyện trước đó cũng không nêu | "Bạn đang nói tới ngày nào? Ví dụ: Ngày 2 bắt đầu muộn hơn. Bạn cũng có thể nói cả chuyến." |
 | `no_itinerary` | Chuyến chưa có lịch trình | "Chuyến này chưa có lịch trình để sửa. Bạn chọn một lịch trình trước nhé." |
 
 ### 3.4 `ChangeProposal`
@@ -135,12 +136,12 @@ Không body, không cần `Idempotency-Key` (gọi lại cho cùng kết quả).
 `Change`: `kind` (`change_time` · `move_day` · `replace_place` · `add` · `remove`), `activityId` (null khi `add`), `before` (null khi `add`), `after` (null khi `remove`), `openingHoursUnknown` (boolean: chưa biết giờ mở cửa của nơi ở `after`). `before`, `after`: `{ date, startTime, endTime, placeId, placeName }`. Một hoạt động đổi nhiều thứ ⇒ `kind` theo thứ tự ưu tiên `replace_place`, `move_day`, `change_time`.
 
 **Áp dụng (App):**
-1. Bấm "Đồng ý" ⇒ đọc lại tin nhắn bằng §2.2. `isExpired = true` ⇒ không gửi, báo "Đề xuất này đã quá giờ. Bạn nhờ La Cà lại nhé". Cần bước này vì `PUT …/activities` không kiểm giờ đã qua, còn đề xuất được lưu để mở lại.
-2. Gửi `PUT …/itinerary/activities` với `{ "version": baseVersion, "days": days }`. `409 ITINERARY_VERSION_CONFLICT` ⇒ "Lịch trình đã khác lúc đề xuất. Bạn nhờ La Cà lại nhé".
+1. `isExpired = true` ⇒ mờ nút "Đồng ý". Đây chỉ để hiển thị; máy chủ quyết ở bước 2.
+2. Gửi `PUT …/itinerary/activities` với `{ "version": baseVersion, "validUntil": expiresAt, "days": days }`. **Bắt buộc gửi `validUntil`** để máy chủ kiểm hạn ngay lúc lưu, kể cả khi đề xuất vừa hết hạn sau lần đọc cuối. `409 ITINERARY_PROPOSAL_EXPIRED` ⇒ "Đề xuất này đã quá giờ. Bạn nhờ La Cà lại nhé", lịch giữ nguyên. `409 ITINERARY_VERSION_CONFLICT` ⇒ "Lịch trình đã khác lúc đề xuất. Bạn nhờ La Cà lại nhé".
 3. Giữ lịch trước khi áp dụng và `version` trả về từ lần Áp dụng, để Hoàn tác.
 
-**Hoàn tác (App):** gửi `PUT …/activities` với lịch trước khi áp dụng, kèm `isPinned`, `isManuallyEdited` cũ, `version` = giá trị trả về từ chính lần Áp dụng.
-- Hoạt động bị đề xuất xoá (`kind = remove`): gửi **không kèm `id`**. Gửi ID cũ ⇒ `422 ITINERARY_ACTIVITY_NOT_FOUND`. Hoạt động được tạo lại với ID mới và luôn là sửa tay.
+**Hoàn tác (App):** gửi `PUT …/activities` với lịch trước khi áp dụng, kèm `isPinned`, `isManuallyEdited` cũ, `version` = giá trị trả về từ chính lần Áp dụng, không gửi `validUntil`.
+- Hoạt động bị đề xuất xoá (`kind = remove`): gửi `"id": null`. Gửi ID cũ ⇒ `422 ITINERARY_ACTIVITY_NOT_FOUND`. Hoạt động được tạo lại với ID mới và luôn là sửa tay.
 - Hoạt động do đề xuất thêm: không có trong lịch cũ nên bị xoá.
 - `409` ⇒ lịch đã bị sửa sau khi áp dụng, ví dụ từ thiết bị khác: App tải lịch mới và kết thúc Hoàn tác, không gửi lại bằng `version` mới hơn.
 
@@ -158,9 +159,15 @@ Ngoài lượt, mỗi người có trần **60 lần gọi AI mỗi ngày** (c�
 
 Chỉ gửi bằng khoá Gemini thuộc dự án **đã bật thanh toán** (gói trả phí): ở gói này Google không dùng nội dung để cải thiện sản phẩm. Môi trường dùng khoá miễn phí để `INTEGRATION_AI=mock`.
 
-Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đã gợi ý, thay đổi đã đề xuất), ngày giờ hiện tại, tối đa 120 địa điểm liên quan; cuộc theo chuyến thêm tên điểm đến, ngày đi, ngày về, giờ đi, giờ về và lịch trình (tên nơi, giờ, đã cố định hay chưa). Câu nêu rõ "ngày N" ⇒ chỉ gửi lịch của những ngày được nêu; không chắc câu nói về ngày nào ⇒ gửi đủ.
+Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đã gợi ý, thay đổi đã đề xuất), ngày giờ hiện tại, tối đa 120 địa điểm liên quan; cuộc theo chuyến thêm tên điểm đến, ngày đi, ngày về, giờ đi, giờ về và lịch trình (tên nơi, giờ, đã cố định hay chưa) của **những ngày liên quan**:
+- Ngày được nêu trong câu ("ngày 2", "ngày 1 đến ngày 3", "24/12", "ngày mai", "ngày cuối") và ngày có nơi được nhắc tên.
+- Câu không nêu ngày ⇒ dùng ngày của câu gần nhất có nêu, trong 6 tin gần nhất.
+- Chỉ gửi mọi ngày khi người dùng nói rõ ("cả chuyến", "mọi ngày") hoặc chuyến có một ngày.
+- Vẫn không rõ ⇒ không gửi hoạt động của ngày nào; nhờ sửa hoặc hỏi về lịch đang có thì trả `day_unclear`. AI chỉ được báo số thứ tự các ngày chưa gửi.
+
+Hai loại thông tin sau vẫn có thể tới Google vì nằm trong chữ người dùng gõ: tên người và địa chỉ.
 Không gửi: email, tên, số điện thoại, mã tài khoản, ngân sách, các cuộc trò chuyện khác. Email và số điện thoại Việt Nam người dùng tự gõ được che trước khi gửi. Tên người, địa chỉ và thông tin khác không nhận ra được bằng luật nên vẫn đi cùng câu hỏi; App nhắc "Đừng gõ thông tin riêng tư" ở ô nhập.
-Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ câu gửi và câu trả lời tới 55 ngày để phát hiện lạm dụng (tài liệu Gemini API "Abuse monitoring", đọc 21/12/2026). Xoá cuộc trò chuyện hay tài khoản không xoá được phần Google đang giữ. Phần còn lại của OQ-27 (email, vùng xử lý) vẫn mở.
+Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ câu gửi, dữ liệu gửi kèm (lịch trình, địa điểm, tin cũ) và câu trả lời tới 55 ngày để phát hiện lạm dụng (tài liệu Gemini API "Abuse monitoring", đọc 21/12/2026). Xoá cuộc trò chuyện hay tài khoản không xoá được phần Google đang giữ. Phần còn lại của OQ-27 (email, vùng xử lý) vẫn mở.
 
 ### 3.7 Lưu giữ
 
@@ -179,7 +186,7 @@ Cuộc trò chuyện giữ tới khi người dùng xoá, xoá chuyến (cuộc 
 
 ## 5. Mock
 
-`INTEGRATION_AI=mock`: trả lời tất định theo chữ trong câu, không gọi ra ngoài. `N` là số ngày trong câu, không có thì 1.
+`INTEGRATION_AI=mock`: trả lời tất định theo chữ trong câu, không gọi ra ngoài. `N` là số ngày trong câu; không có ⇒ `day_unclear` với các câu sửa lịch, trừ chuyến một ngày.
 
 | Câu chứa | Kết quả |
 |---|---|

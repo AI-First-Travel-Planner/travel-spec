@@ -35,7 +35,7 @@
 | **Tra dữ liệu cho AI** | Lấy bằng SQL và lọc bằng code từ bảng địa điểm rồi đưa vào yêu cầu. Không dùng vector: 352 địa điểm có cấu trúc, lọc theo điểm đến và loại là đủ |
 | **Ảnh hưởng cổng M1/M2/M3** | Không gắn cổng, không chạm `planner` |
 | **Ảnh hưởng contract / cascade** | Additive ⇒ App ACK hậu kiểm |
-| **Quyền riêng tư** | Câu người dùng gõ là loại dữ liệu mới gửi Google Gemini và được lưu ở máy chủ ⇒ sửa trang chính sách quyền riêng tư trong cùng đợt. Chỉ dùng khoá thuộc dự án đã bật thanh toán (staging bật từ 08/12/2026). Chỉ gửi ngày lịch trình liên quan, che email và số điện thoại. Google giữ tới 55 ngày để phát hiện lạm dụng; phần còn lại của OQ-27 vẫn mở |
+| **Quyền riêng tư** | Câu người dùng gõ là loại dữ liệu mới gửi Google Gemini và được lưu ở máy chủ ⇒ sửa trang chính sách quyền riêng tư trong cùng đợt. Chỉ dùng khoá thuộc dự án đã bật thanh toán (staging bật từ 08/12/2026). Chỉ gửi ngày lịch trình liên quan, không rõ ngày thì hỏi lại chứ không gửi cả lịch; che email và số điện thoại. Google giữ câu gửi, dữ liệu gửi kèm và câu trả lời tới 55 ngày để phát hiện lạm dụng; phần còn lại của OQ-27 vẫn mở |
 | **Chi phí AI** | Câu được hoàn lượt vẫn tốn lần gọi ⇒ trần riêng 60 lần gọi mỗi ngày mỗi người, không hoàn. Dùng chung dự án Google Cloud và khoá với bộ tạo lịch trình; tách dự án khi cần hạn mức riêng |
 | **Dependency** | Không thêm |
 
@@ -54,7 +54,7 @@
 | **Phương án chọn** | **B** |
 | **Người quyết · ngày** | Bình · 21/12/2026 · chờ Sang duyệt ở PR |
 | **Đã chốt kèm** | 30 lượt mỗi ngày mỗi người, là giá trị cấu hình; câu không làm được hoặc AI lỗi thì không trừ lượt · trần 60 lần gọi AI mỗi ngày · lưu cuộc trò chuyện trên máy chủ, xoá được · đổi quán ăn, khách sạn để TASK sau · chưa có dự báo thời tiết |
-| **Delta hồ sơ** | `assistant-api.md` v0.1 · `registry.md` +7 dòng · CASC-E-033 · `data-model.md` §4.7 · TEST_PLAN SP-08 · TASK-073 → TASK-077 |
+| **Delta hồ sơ** | `assistant-api.md` v0.1 · `itinerary-api.md` v0.12 (`validUntil`) · `registry.md` +7 dòng · CASC-E-033 · `data-model.md` §4.7 · TEST_PLAN SP-08 · TASK-073 → TASK-077 |
 | **Branch / PR** | `ecosystem/spec/cr-011-tro-ly-la-ca` |
 | **Đã ghi DECISIONS** | Có, 21/12/2026 |
 

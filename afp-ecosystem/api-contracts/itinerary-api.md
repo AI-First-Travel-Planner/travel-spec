@@ -1,5 +1,5 @@
 ---
-version: v0.11
+version: v0.12
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -225,6 +225,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | Field | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
 | `version` | integer | ✔ | `Itinerary.version` App đang giữ |
+| `validUntil` | ISO UTC | — | Chỉ gửi khi áp dụng đề xuất của La Cà: `expiresAt` của đề xuất ([`assistant-api.md`](./assistant-api.md) §3.4). Tới giờ này lúc lưu ⇒ `409 ITINERARY_PROPOSAL_EXPIRED`, không lưu gì. Vắng ⇒ sửa tay, không kiểm. Sai dạng ⇒ `400 COMMON_BAD_REQUEST` |
 | `days[]` | array | ✔ | Đúng tập ngày của lịch trình (mỗi `date` một lần) |
 | `days[].date` | `YYYY-MM-DD` | ✔ | |
 | `days[].activities[]` | array | ✔ | Có thể rỗng |
@@ -254,7 +255,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1), còn lại giữ giá trị cũ. Hoạt động có sẵn gửi kèm `isManuallyEdited` ⇒ lấy đúng giá trị đó, kể cả khi đổi giờ; Backend không phân biệt được luồng, nên gửi `false` lúc sửa thường làm mất dấu sửa tay (trái AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
   - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
   - Hệ thống **không tự đổi** hoạt động nào khác (AC-F28.6). Chỉ phần suy ra được tính lại: chặng giữa các hoạt động liền kề (gọi INT-03; lỗi thì chặng ghi `unknown`, không chặn lưu) và chi phí ước tính, số tiền vượt (AC-F28.8).
-- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `409 ITINERARY_PROPOSAL_EXPIRED` (`validUntil` đã qua; kiểm sau `version`) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
 
 | fieldError `code` | Khi nào |
 |---|---|
@@ -529,6 +530,7 @@ Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4.
 | `PLANNER_REPORT_REASON_TOO_LONG` | 422 (fieldError) | Lý do quá dài. | Reason is too long. |
 | `ITINERARY_NOT_FOUND` | 404 | Chuyến đi chưa có lịch trình. | This trip has no itinerary yet. |
 | `ITINERARY_VERSION_CONFLICT` | 409 | Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại. | The itinerary was changed on another device. Please reload. |
+| `ITINERARY_PROPOSAL_EXPIRED` | 409 | Đề xuất này đã quá giờ. Bạn nhờ La Cà lại nhé. | This suggestion has expired. Please ask again. |
 | `ITINERARY_VALIDATION_FAILED` | 422 | Chỉnh sửa chưa hợp lệ. | Invalid itinerary changes. |
 | `ITINERARY_ACTIVITY_NOT_FOUND` | 404 / 422 (fieldError) | Không tìm thấy hoạt động. | Activity not found. |
 | `ITINERARY_ACTIVITY_TIME_INVALID` | 422 (fieldError) | Giờ bắt đầu phải trước giờ kết thúc. | Start time must be before end time. |
@@ -586,6 +588,7 @@ Khác:
 | v0.9 | 17/12/2026 | §2.2 ghi con số đang áp tạm cho OQ-22: 55 giây toàn job, mỗi lần gọi AI tối đa 25 giây, thử lại 1 lần khi AI lỗi máy chủ, lỗi mạng hoặc quá giờ (BUG-008); OQ-22 vẫn mở. Không đổi endpoint, request, response hay mã lỗi | CASC-E-022 |
 | v0.10 | 18/12/2026 | Gỡ §2.3 `POST …/plan-jobs/{jobId}/cancel` (scaffold, chưa build, App chưa dùng): DX-03 chốt GĐ1 không cho người dùng huỷ. Bỏ `user_request` khỏi `cancelReason`, bỏ mã `409 PLANNER_JOB_NOT_CANCELLABLE`, sơ đồ trạng thái bỏ nhánh người dùng huỷ. Không đổi endpoint đang chạy (Bình chốt 18/12/2026) | CASC-E-026 |
 | v0.11 | 21/12/2026 | Thêm §2.10 `POST …/itinerary/optimizations` (xem trước sắp lại thứ tự trong ngày cho bớt thời gian đi đường, không lưu; áp dụng qua §2.8) và kiểu §3.12 `ItineraryOptimization`. §2.8 thêm field tuỳ chọn `isManuallyEdited` (additive) để hoàn tác trả cả cờ. Không mã lỗi mới (CR-010) | CASC-E-032 |
+| v0.12 | 21/12/2026 | §2.8 thêm field tuỳ chọn `validUntil` và lỗi `409 ITINERARY_PROPOSAL_EXPIRED`: máy chủ kiểm hạn đề xuất của La Cà lúc lưu. CR-011 | CASC-E-033 |
 
 ## 7. Câu hỏi mở
 
