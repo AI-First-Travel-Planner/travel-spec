@@ -10,7 +10,7 @@
 | **Sức ép thời gian** | Nằm trong kế hoạch RD khoảng một ngày cho mỗi tính năng |
 | **Nấc vào** (`WORKFLOW.md` §8) | L1 — tính năng GĐ2 làm sớm theo RD |
 | **Hệ bị chạm** | backend · app |
-| **Contract đổi?** | Có: `itinerary-api.md` v0.10 → v0.11, thêm §2.10 và §3.12 (additive), CASC-E-032. Không đổi endpoint cũ |
+| **Contract đổi?** | Có: `itinerary-api.md` v0.10 → v0.11, thêm §2.10, §3.12 và field tuỳ chọn `isManuallyEdited` ở §2.8 (additive), CASC-E-032 |
 | **Feature / mã liên quan** | FL-37 (FR-ATP-42) · FL-19 phần "gần hơn" (FR-ATP-32) · màn RD-65 |
 
 ## 1. Cần gì
@@ -38,13 +38,14 @@ Người dùng có lịch đã lưu bấm "Tối ưu", chọn "Gần hơn" hoặ
 
 | | Nội dung | Công | Rủi ro |
 |---|---|---|---|
-| **A** (chọn) | Một mục tiêu `less_travel_time` dùng cho cả "Gần hơn" và "Sắp lại điểm dừng": sắp lại thứ tự trong ngày, tính bằng code. Endpoint xem trước không lưu; áp dụng và hoàn tác qua `PUT …/activities` có sẵn. Không đổi bảng dữ liệu | 1 TASK (suy luận, chưa đo) | Hoạt động bị dời thành "đã sửa tay", nên lúc tạo lại lịch chúng được giữ |
+| **A** (chọn) | Một mục tiêu `less_travel_time` dùng cho cả "Gần hơn" và "Sắp lại điểm dừng": sắp lại thứ tự trong ngày, tính bằng code. Endpoint xem trước không lưu; áp dụng và hoàn tác qua `PUT …/activities` có sẵn. Không đổi bảng dữ liệu | 1 TASK (suy luận, chưa đo) | Hoạt động bị dời thành "đã sửa tay", nên lúc tạo lại lịch chúng được giữ. Hoàn tác trả cả cờ nhờ field `isManuallyEdited` ở §2.8 |
 | **B** | A cộng "Rẻ hơn" (đổi quán, chỗ ở, cách đi) | Gấp đôi A; cần cột lưu lựa chọn quán, chỗ ở và phương tiện từng chặng | Đổi contract và schema lớn hơn |
 | **C** | Chỉ "Sắp lại điểm dừng" | Như A | Bằng A vì chưa đổi quán |
 
 Quyết định đi kèm A:
 - Bỏ tab "Ít tiền đi lại" ở RD-65f cho tới khi tính được chi phí chặng nội thành.
 - "Gần hơn" chưa đổi quán; đổi quán làm cùng "Rẻ hơn" ở CR sau.
+- Hoàn tác gửi lại giờ và `isManuallyEdited` cũ qua `PUT …/activities` (Bình chốt 21/12/2026 sau review).
 - Không gọi AI: thứ tự và giờ là ràng buộc tất định (rule 07). App vẫn ghi nhãn đề xuất theo MASTER §7.
 
 ## 5. Kết cục

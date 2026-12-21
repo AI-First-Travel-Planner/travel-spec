@@ -9,9 +9,9 @@
 ## 1. Mục đích & Phạm vi
 Người dùng xem lịch sắp lại theo từng ngày với thời gian đi đường trước và sau, rồi tự áp dụng bằng `PUT …/activities` (RD-65).
 
-**In-scope:** endpoint §2.10; hàm thuần chọn thứ tự và giờ mới; tính thời gian chặng mới bằng `JobRoutes` ngoài giao dịch.
+**In-scope:** endpoint §2.10; hàm thuần chọn thứ tự và giờ mới; tính thời gian chặng mới bằng `JobRoutes` ngoài giao dịch; field tuỳ chọn `isManuallyEdited` ở `PUT …/activities` để hoàn tác.
 
-**Out-of-scope:** "Rẻ hơn", đổi quán, chỗ ở, phương tiện; chi phí chặng nội thành; lưu đề xuất; hoàn tác phía Backend (App gửi lại `PUT`); đổi `PUT …/activities`. Áp dụng, hết hạn xem trước, Hoàn tác phía App: phiếu App RD-65.
+**Out-of-scope:** "Rẻ hơn", đổi quán, chỗ ở, phương tiện; chi phí chặng nội thành; lưu đề xuất; lưu lịch sử để hoàn tác phía Backend (App gửi lại `PUT`). Áp dụng, hết hạn xem trước, Hoàn tác phía App: phiếu App RD-65.
 
 ## 2. Truy vết
 | Loại | ID | Ghi chú |
@@ -20,7 +20,7 @@ Người dùng xem lịch sắp lại theo từng ngày với thời gian đi đ
 | BRD | FR-ATP-42 · FR-ATP-32 (một phần) | Chỉ giảm thời gian đi đường, chưa giảm chi phí |
 | PRD hệ | — | Chưa có FR-BE cho tính năng GĐ2 này; nguồn là CR-010 |
 | CR | CR-010 phương án A | Bình chốt 21/12/2026, DECISIONS |
-| Contract | `itinerary-api.md` v0.11 §2.10, §3.12 | Additive |
+| Contract | `itinerary-api.md` v0.11 §2.8, §2.10, §3.12 | Additive |
 | Design (consumer) | `afp-design/app/pages/rd-65-toi-uu-lich-trinh.md` | RD-65, 65b, 65c, 65e → 65h |
 | Rule | `03-structure.md` · `07-ai-project.md` | Thứ tự, giờ do code quyết, không gọi AI |
 
@@ -30,7 +30,7 @@ Người dùng xem lịch sắp lại theo từng ngày với thời gian đi đ
 - **FR-T071-3 — Đoạn.** Hoạt động `isPinned` hoặc `isManuallyEdited` là được giữ. Mỗi dãy liền nhau các hoạt động còn lại là một đoạn, hai đầu là hoạt động được giữ (có thể không có). Thứ tự mới của đoạn: `DayOrderOptimizer.order(toạ độ đoạn, toạ độ hoạt động được giữ phía trước hoặc null)`.
 - **FR-T071-4 — Giờ mới.** Giữ thời lượng từng hoạt động. Khoảng chờ ở vị trí k = giờ bắt đầu cũ của hoạt động ở vị trí k − giờ kết thúc của hoạt động trước nó − phút chặng đã lưu giữa hai hoạt động đó, nhỏ hơn 0 thì lấy 0. Vị trí đầu khi không có hoạt động được giữ phía trước bắt đầu đúng giờ cũ. Giờ mới = giờ kết thúc của hoạt động trước + khoảng chờ + phút chặng mới.
 - **FR-T071-5 — Nhận đoạn.** Đoạn mới được nhận khi đủ cả: mọi chặng mới có phút; tổng phút chặng của đoạn (gồm chặng từ hoạt động được giữ phía trước và tới hoạt động được giữ phía sau) nhỏ hơn hẳn tổng cũ; không qua nửa đêm; giờ đến hoạt động được giữ phía sau (kết thúc + phút chặng mới) không muộn hơn max(giờ bắt đầu của nó, giờ đến theo lịch cũ); kết thúc không muộn hơn max(21:00, giờ kết thúc muộn nhất của lịch cũ trong ngày); không hoạt động nào có thêm loại cảnh báo `time_overlap` hay `outside_opening_hours` so với lịch cũ (`ActivityWarnings`). Không đạt ⇒ giữ đoạn cũ.
-- **FR-T071-6 — Kết quả.** Ngày có đoạn được nhận ⇒ `changed`, `activities` là mọi hoạt động của ngày theo giờ mới, kèm `previousStartTime`, `isHeld`. Khác ⇒ `unchanged`, `after = before`, `activities` rỗng. `outcome`, `travelMinutes` gốc theo §2.10.
+- **FR-T071-6 — Kết quả.** Ngày có đoạn được nhận ⇒ `changed`, `activities` là mọi hoạt động của ngày theo giờ mới, kèm `previousStartTime`, `isHeld`. Khác ⇒ `unchanged`, `after = before`, `activities` rỗng. `outcome`, `travelMinutes` gốc theo §2.10. Hoàn tác: `PUT …/activities` nhận `isManuallyEdited` tuỳ chọn cho hoạt động có sẵn; có ⇒ lưu đúng giá trị, vắng ⇒ tự tính như cũ; hoạt động mới bỏ qua field.
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở máy chủ. App (RD-65) chọn trạng thái theo response:
@@ -48,7 +48,7 @@ Không có màn ở máy chủ. App (RD-65) chọn trạng thái theo response:
 | Lỗi, mất mạng | MASTER §6; mã lỗi ở §7 |
 
 ## 5. Giao diện tích hợp & Dữ liệu
-Request `version`, `goal`; response `ItineraryOptimization` trong `{ success, data }` — đúng `itinerary-api.md` §2.10, §3.12, không thêm field.
+Request `version`, `goal`; response `ItineraryOptimization` trong `{ success, data }` — đúng `itinerary-api.md` §2.10, §3.12, không thêm field. `PUT …/activities` thêm `isManuallyEdited` tuỳ chọn (§2.8).
 
 **Tuyến:** đọc lịch trình trong giao dịch (như `GET`), gọi tuyến ngoài giao dịch bằng `RouteService.forJob(phương tiện hiệu lực)` như `ItineraryLegRecalculator`.
 
@@ -61,6 +61,7 @@ n/a — không thêm bảng, cột. `route_cache` dùng như hiện có.
 | `TRIP_NOT_FOUND` | 404 | Chuyến không có hoặc của người khác | Báo lỗi, về danh sách chuyến |
 | `ITINERARY_NOT_FOUND` | 404 | Chuyến chưa chọn phương án | Báo lỗi, về chuyến đi |
 | `ITINERARY_VERSION_CONFLICT` | 409 | `version` cũ; `details.currentVersion` | Tải lại lịch trình rồi xem trước lại |
+| `COMMON_BAD_REQUEST` | 400 | `isManuallyEdited` sai kiểu ở `PUT …/activities` | Lỗi lập trình phía App: màn lỗi chung MASTER §6 |
 | `COMMON_VALIDATION_FAILED` | 422 | Thiếu `version`, `goal` lạ | Lỗi lập trình phía App: màn lỗi chung MASTER §6 |
 
 Không thêm mã lỗi; `messageVi`, `messageEn` theo contract. Tuyến lỗi không thành lỗi HTTP: đoạn đó giữ như cũ (FR-T071-5).
@@ -77,6 +78,7 @@ Không thêm mã lỗi; `messageVi`, `messageEn` theo contract. Tuyến lỗi kh
 - [ ] WHEN thứ tự mới làm một nơi rơi ra ngoài giờ mở cửa đã biết THE SYSTEM SHALL giữ đoạn cũ.
 - [ ] WHEN ngày là hôm nay hoặc đã qua THE SYSTEM SHALL trả `skipped` `not_upcoming`; khi không còn ngày nào được xét THE SYSTEM SHALL trả `outcome = no_days_left`.
 - [ ] WHEN gọi xem trước THE SYSTEM SHALL không đổi `version`, hoạt động, chặng của lịch trình.
+- [ ] WHEN `PUT …/activities` gửi giờ cũ kèm `isManuallyEdited = false` sau khi áp dụng THE SYSTEM SHALL trả hoạt động về giờ cũ, `isManuallyEdited = false`, và không giữ nó khi tạo lại lịch trình; vắng field THE SYSTEM SHALL giữ cách tính cũ.
 - [ ] (App — nghiệm thu ở phiếu App RD-65) WHEN ngày địa phương theo `Itinerary.timezone` đã đổi kể từ lúc xem trước và người dùng bấm "Áp dụng" THE SYSTEM SHALL xem trước lại trước khi gửi `PUT …/activities`.
 
 ## 10. Test Cases
@@ -97,6 +99,8 @@ Không thêm mã lỗi; `messageVi`, `messageEn` theo contract. Tuyến lỗi kh
 | TC-09 | Integration `ItineraryOptimizationIT` | Lịch trình đã chọn (tuyến mock), ngày đầu là hôm nay | `200`; ngày 1 `not_upcoming`; `version`, hoạt động, chặng trong DB không đổi |
 | TC-10 | Integration | `goal` lạ, thiếu `version`; `version` cũ; chuyến của người khác; chưa có lịch trình | `422`; `409` + `currentVersion`; `404 TRIP_NOT_FOUND`; `404 ITINERARY_NOT_FOUND` |
 | TC-11 | Integration | Áp dụng kết quả bằng `PUT …/activities` | `200`, giờ mới được lưu, `version` + 1 |
+| TC-12 | Unit `ActivityEditsTest` + Integration | Áp dụng → hoàn tác kèm cờ cũ → danh sách hoạt động giữ khi tạo lại; hoàn tác vắng cờ; chỉ đổi cờ; hoạt động mới gửi `false` | Giờ và cờ về như trước, không bị giữ; vắng cờ ⇒ vẫn `true`; được lưu; bỏ qua cờ |
+| TC-13 | Integration | `isManuallyEdited` sai kiểu (`"abc"`, `"false"`, `0`, `{}`) | `400 COMMON_BAD_REQUEST`, không lưu gì |
 
 Eval: không gọi AI — không cần eval case (rule 07).
 **Map TEST_PLAN:** SP-07
@@ -114,4 +118,9 @@ Eval: không gọi AI — không cần eval case (rule 07).
 - `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — sửa (thêm đường dẫn; dùng chung với TASK-068, 069, 070, đã merge)
 - `src/test/java/com/aitravelplanner/itinerary/domain/ItineraryReorderTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/itinerary/api/ItineraryOptimizationIT.java` — tạo mới
+- `src/main/java/com/aitravelplanner/common/api/json/StrictBoolean.java` — tạo mới
+- `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivitiesUpdateRequest.java` — sửa (thêm `isManuallyEdited`)
+- `src/main/java/com/aitravelplanner/itinerary/domain/ActivityEdits.java` — sửa (giá trị gửi lên thắng giá trị tự tính)
+- `src/test/java/com/aitravelplanner/itinerary/domain/ActivityEditsTest.java` — sửa
+- `src/test/java/com/aitravelplanner/itinerary/api/ItineraryTestSupport.java` — sửa
 - `docs/progress/journal/2026-12-21-task-071-toi-uu-lich-trinh.md` — tạo mới
