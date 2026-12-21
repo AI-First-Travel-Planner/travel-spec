@@ -93,7 +93,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 | `no_valid_schedule` | Đề xuất chồng giờ, ngoài giờ mở cửa đã biết, trước giờ đi ngày đầu, sau giờ về ngày cuối, sai ngày, sai địa điểm | "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên." |
 | `day_unclear` | Nhờ sửa hoặc hỏi về lịch đang có mà không rõ ngày nào, và cuộc trò chuyện trước đó cũng không nêu | "Bạn đang nói tới ngày nào? Ví dụ: Ngày 2 bắt đầu muộn hơn. Bạn cũng có thể nói cả chuyến." |
 | `destination_unclear` | Nhờ đổi chỗ ở ở chuyến nhiều điểm đến mà không rõ điểm nào | "Bạn muốn đổi chỗ ở tại điểm đến nào? Ví dụ: Đổi khách sạn ở Hội An rẻ hơn." |
-| `no_alternative` | Không có quán hoặc chỗ ở khác hợp (sai loại, sai điểm đến, đóng cửa giờ ăn, trùng nơi đang chọn); hoặc nhờ rẻ hơn mà không xác định được là rẻ hơn | "Mình chưa tìm được nơi khác hợp hơn. Lựa chọn hiện tại giữ nguyên." |
+| `no_alternative` | Không có nơi khác hợp (sai loại, sai điểm đến, đóng cửa giờ ăn, trùng nơi đang chọn hoặc đã có trong lịch); hoặc nhờ rẻ hơn mà không xác định được là rẻ hơn | "Mình chưa tìm được nơi khác hợp hơn. Lựa chọn hiện tại giữ nguyên." |
 | `no_itinerary` | Chuyến chưa có lịch trình | "Chuyến này chưa có lịch trình để sửa. Bạn chọn một lịch trình trước nhé." |
 
 ### 3.4 `ChangeProposal`

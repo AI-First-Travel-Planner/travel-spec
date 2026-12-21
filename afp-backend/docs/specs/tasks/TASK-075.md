@@ -25,7 +25,7 @@ Người dùng nhờ sửa lịch bằng một câu, xem cũ → mới, áp dụ
 
 ## 3. Yêu cầu chức năng
 - **FR-T075-1 — Tạo đề xuất.** AI trả thao tác (`set_time`, `move_day`, `replace_place`, `add`, `remove`). Hàm thuần áp lên lịch hiện tại, kiểm §6, tạo `ChangeProposal`. Câu chữ kèm đề xuất do code viết.
-- **FR-T075-2 — Quán ăn, khách sạn.** Thao tác `add`, `replace_place` tới nơi loại `dining` hoặc `lodging` ⇒ `not_supported`, cả khi AI trả sai chỉ dẫn.
+- **FR-T075-2 — Quán ăn, khách sạn.** Quán ăn, chỗ ở không thành hoạt động. `add`, `replace_place` tới nơi loại `lodging` ⇒ `not_supported`; tới nơi loại `dining` ⇒ chuyển thành chọn quán cho ngày đó (TASK-079).
 - **FR-T075-3 — Hạn dùng.** `expiresAt` = giờ bắt đầu sớm nhất trong `before`, `after` của các thay đổi; `isExpired` tính lúc đọc để hiển thị. App gửi `validUntil` khi áp dụng; `PUT …/activities` kiểm hạn sau khi giữ khoá lịch trình, quá giờ ⇒ `409 ITINERARY_PROPOSAL_EXPIRED`, không lưu gì.
 - **FR-T075-5 — Không rõ ngày.** Thao tác chạm ngày chưa gửi cho AI, hoặc AI không trả thao tác khi còn ngày chưa gửi ⇒ `day_unclear`, hoàn lượt.
 - **FR-T075-4 — Áp dụng, Hoàn tác.** Theo contract §3.4, dùng `PUT …/activities` có sẵn, không thêm endpoint.
@@ -44,7 +44,7 @@ n/a — `assistant_message.proposal` (TASK-073).
 - Thiếu giờ kết thúc ⇒ giữ thời lượng cũ; thêm nơi mới ⇒ thời lượng tham quan đã biết, chưa biết thì 60 phút. Không vượt qua nửa đêm.
 - Hoạt động bị sửa không được chồng giờ hoạt động khác, không ngoài giờ mở cửa đã biết, không trước giờ đi của ngày đầu hay sau giờ về của ngày cuối. Chồng giờ có sẵn giữa hai hoạt động không bị sửa thì không chặn.
 - Đổi giờ muộn hơn làm chồng hoạt động sau ⇒ lùi tiếp hoạt động sau, giữ thời lượng và khoảng trống cũ (tối đa 30 phút), tới khi hết chồng. Gặp hoạt động đã cố định ⇒ `no_valid_schedule`. Mọi hoạt động bị lùi đều có trong `changes`.
-- Nơi mới phải thuộc điểm đến của ngày đó. Kết quả không khác lịch hiện tại ⇒ `not_supported`.
+- Nơi mới phải thuộc điểm đến của ngày đó. Nơi mới đã có ở hoạt động khác trong lịch ⇒ `no_alternative`. Kết quả không khác lịch hiện tại ⇒ `not_supported`.
 - `days` của đề xuất phải được `PUT …/activities` nhận nguyên văn.
 - Sửa tay không gửi `validUntil` nên vẫn sửa được hoạt động đã qua như trước.
 
@@ -63,7 +63,7 @@ NFR-BE-10: `version` cũ trả `409`, không ghi đè.
 - [ ] WHEN App gửi `days` của đề xuất với `baseVersion` tới `PUT …/activities` THE SYSTEM SHALL lưu được.
 - [ ] IF đề xuất chạm ngày đã qua, hoạt động đã cố định, chồng giờ hoặc ngoài giờ mở cửa đã biết THEN THE SYSTEM SHALL trả `unsupported` kèm lý do và hoàn lượt.
 - [ ] IF AI trả địa điểm ngoài danh sách đã gửi THEN THE SYSTEM SHALL không đưa địa điểm đó tới người dùng.
-- [ ] IF AI thêm hoặc đổi một hoạt động sang quán ăn, khách sạn THEN THE SYSTEM SHALL trả `not_supported` và không đổi hoạt động nào.
+- [ ] IF AI thêm hoặc đổi một hoạt động sang khách sạn THEN THE SYSTEM SHALL trả `not_supported` và không đổi hoạt động nào.
 - [ ] WHEN đề xuất được mở lại sau giờ bắt đầu của hoạt động bị chạm THE SYSTEM SHALL trả `isExpired = true`.
 - [ ] WHEN Hoàn tác một lần xoá gửi hoạt động cũ với `id: null` THE SYSTEM SHALL tạo lại hoạt động đó.
 - [ ] IF lịch đã được sửa sau lần Áp dụng THEN THE SYSTEM SHALL trả `409` cho Hoàn tác và giữ lịch mới.
@@ -77,8 +77,8 @@ NFR-BE-10: `version` cũ trả `409`, không ghi đè.
 | TC-01 | Unit `ChangeDraftTest` | Đổi giờ, lùi giờ ở lịch dày, dời ngày, đổi nơi, thêm, xoá | `changes`, `days` đúng; hoạt động khác giữ nguyên |
 | TC-02 | Unit | Ngày qua, hoạt động đã bắt đầu, giờ mới đã qua, đã cố định | Đúng lý do |
 | TC-03 | Unit | Chồng giờ mới, chồng giờ có sẵn, ngoài giờ mở cửa, chưa biết giờ, qua nửa đêm | Chặn; không chặn; chặn; cờ; chặn |
-| TC-04 | Unit | ID lạ, sai điểm đến, không đổi gì; thêm hoặc đổi sang quán ăn, chỗ ở | Đúng lý do; `not_supported` |
-| TC-06 | Eval tất định `AssistantEvalTest` (EVAL-05) | Đầu ra AI cố định: ID lạ, chồng giờ, đổi thành quán ăn, đạt; hạn dùng | Không đề xuất sai tới người dùng; `expiresAt` đúng |
+| TC-04 | Unit | ID lạ, sai điểm đến, không đổi gì; nơi đã có trong lịch; thêm hoặc đổi sang chỗ ở | Đúng lý do |
+| TC-06 | Eval tất định `AssistantEvalTest` (EVAL-05) | Đầu ra AI cố định: ID lạ, chồng giờ, đạt; hạn dùng | Không đề xuất sai tới người dùng; `expiresAt` đúng |
 | TC-09a | Integration `AssistantIT` | Đề xuất rồi `PUT …/activities` | `200`, lịch đổi đúng; trước đó `version` giữ |
 | TC-09b | Integration | Áp dụng xoá → Hoàn tác kèm ID cũ; `id: null`; lịch đã đổi thêm | `422`; `200`, hoạt động trở lại với ID mới; `409` |
 | TC-09c | Integration | Mở lại đề xuất trước và sau `expiresAt` | `isExpired` `false`, rồi `true` ở §2.2 |

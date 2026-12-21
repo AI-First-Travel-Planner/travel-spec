@@ -43,7 +43,7 @@ n/a — `assistant_message.proposal` là JSON.
 - Nhờ đổi quán mà không rõ ngày, đổi chỗ ở mà không rõ điểm đến ⇒ hỏi lại ngay, không gọi AI.
 - Tên quán chỉ dùng để nhận ra ngày khi người dùng gọi đủ tên; "nhà hàng khác" không chỉ ra ngày nào.
 - Hạn dùng: hết ngày của quán; hết ngày cuối ở điểm đến của chỗ ở.
-- Thêm hoặc đổi một **hoạt động** thành quán ăn, chỗ ở vẫn là `not_supported` (TASK-075).
+- "Bỏ Chợ Cồn, kiếm quán cà phê": bỏ hoạt động và chọn quán đó cho ngày. AI trả `REPLACE_PLACE` hoặc `ADD` với một quán thì code tự chuyển sang `SET_DINING`; hoạt động đã cố định vẫn bị chặn. Đổi hoạt động thành chỗ ở vẫn là `not_supported` (TASK-075).
 
 ## 7. Xử lý lỗi
 Lý do `unsupported`: contract §3.3.
@@ -54,6 +54,7 @@ Không thêm lần gọi AI nào.
 ## 9. Acceptance Criteria (EARS)
 - [ ] WHEN người dùng nhờ đổi quán của một ngày THE SYSTEM SHALL trả đề xuất nơi cũ → mới và không đổi lịch trình.
 - [ ] WHEN đề xuất được áp dụng THE SYSTEM SHALL có tổng chi phí bằng `cost.afterVnd` nếu dữ liệu giá chưa đổi.
+- [ ] WHEN người dùng nhờ bỏ một nơi và tìm quán thay vào THE SYSTEM SHALL đề xuất bỏ hoạt động đó và đổi quán của cùng ngày.
 - [ ] IF nơi cũ hoặc mới chưa có giá THEN THE SYSTEM SHALL trả `differenceVnd = null`.
 - [ ] IF người dùng nhờ rẻ hơn mà không xác định được là rẻ hơn THEN THE SYSTEM SHALL không đề xuất và hoàn lượt.
 - [ ] IF chuyến nhiều điểm đến và câu nhờ đổi khách sạn không rõ điểm nào THEN THE SYSTEM SHALL hỏi lại điểm đến.
@@ -61,7 +62,7 @@ Không thêm lần gọi AI nào.
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
-| TC-01 | Unit `ChangeDraftTest` | Đổi quán, chỗ ở; ngày chưa có quán; đang có 3 lựa chọn | Nơi mới đứng đầu, tối đa 3, hoạt động giữ nguyên |
+| TC-01 | Unit `ChangeDraftTest` | Đổi quán, chỗ ở; đổi hoạt động thành quán; ngày chưa có quán; đang có 3 lựa chọn | Nơi mới đứng đầu, tối đa 3, hoạt động giữ nguyên |
 | TC-02 | Unit | Sai loại, trùng nơi đang chọn, ngoài chuyến, ngày qua, hai thao tác trùng | Đúng lý do |
 | TC-03 | Eval tất định `AssistantEvalTest` (EVAL-05) | Đổi được; nơi bịa; không rõ điểm đến; nhờ rẻ hơn với chênh lệch âm, 0, chưa biết | Đúng lý do; hạn dùng đúng |
 | TC-04 | Integration `AssistantIT` | Đổi khách sạn rẻ hơn → áp dụng → hoàn tác | Tiền xem trước bằng tiền sau khi áp dụng; hoàn tác về như cũ |
