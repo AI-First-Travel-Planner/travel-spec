@@ -13,6 +13,7 @@
 | SP-05 | Xem bản đồ + tuyến; địa điểm thiếu toạ độ | FL-17 | Báo thiếu dữ liệu, không crash |
 | SP-06 | Xoá tài khoản trong app (2 bước) → đăng nhập lại | FL-03 | Tài khoản cũ không còn |
 | SP-07 | Mất mạng giữa lúc chờ AI | FL-07 | Trạng thái mất mạng + thử lại; không tạo trùng (Idempotency-Key) |
+| SP-08 | Mở Chuyến đi của tôi (staging) → xoá một chuyến → mở lại danh sách | F-40, F-41 (TASK-019) | Danh sách đúng nhóm Đang đi / Sắp đi / Đã đi, tên chuyến ghép từ điểm đến, dòng thiếu dữ liệu ẩn thay vì hiện 0; xoá có xác nhận, chuyến biến mất cả sau khi tải lại; mất mạng hoặc lỗi có thử lại |
 
 ## (b) Automation
 
