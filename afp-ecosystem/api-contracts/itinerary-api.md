@@ -276,9 +276,9 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 
 ### 2.10 `POST /api/app/v1/itinerary/trips/{tripId}/itinerary/optimizations` — xem trước lịch trình sắp lại cho bớt thời gian đi đường
 
-- **Mục đích:** tính một đề xuất sắp lại thứ tự hoạt động trong từng ngày để bớt thời gian đi đường, kèm số trước và sau. **Không lưu gì**: lịch trình, `version`, chặng giữ nguyên. Người dùng bật tắt từng ngày trên App rồi áp dụng bằng §2.8 (CR-010).
+- **Mục đích:** tính một đề xuất sắp lại thứ tự hoạt động trong từng ngày để bớt thời gian đi đường, kèm số trước và sau. Không đổi lịch trình, hoạt động, chặng đã lưu hay `version`; dịch vụ tuyến có thể ghi bộ nhớ đệm tuyến (`route_cache`) như mọi lần tính chặng. Người dùng bật tắt từng ngày trên App rồi áp dụng bằng §2.8 (CR-010).
 - **Phủ:** FL-37 (FR-ATP-42) · FL-19 phần "gần hơn" khi chưa đổi quán (FR-ATP-32) · màn RD-65.
-- **Header:** không cần `Idempotency-Key` — không ghi dữ liệu, không gọi nhà cung cấp AI. Gọi lại cùng `version` cho cùng kết quả khi dữ liệu tuyến không đổi.
+- **Header:** không cần `Idempotency-Key` — không đổi dữ liệu của chuyến đi, không gọi nhà cung cấp AI. Gọi lại cùng `version` cho cùng kết quả khi dữ liệu tuyến không đổi.
 - **Request body:**
 
 | Field | Kiểu | Bắt buộc | Ràng buộc |
@@ -293,7 +293,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 - **Response `200`:** `ItineraryOptimization` (§3.12).
 
 ```json
-{
+{ "success": true, "data": {
   "baseVersion": 5, "goal": "less_travel_time", "outcome": "improved",
   "travelMinutes": { "before": 95, "after": 70 },
   "days": [
@@ -309,7 +309,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
     { "date": "2026-12-03", "dayIndex": 3, "status": "unchanged", "skipReason": null,
       "travelMinutes": { "before": 35, "after": 35 }, "activities": [] }
   ]
-}
+} }
 ```
 
 - **Quy tắc:**
@@ -321,7 +321,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - `outcome`: không ngày nào được xét ⇒ `no_days_left`. Có ngày được xét nhưng mọi ngày đều `route_data_missing` ⇒ `insufficient_data`. Không ngày nào `changed` ⇒ `no_improvement`. Ngược lại ⇒ `improved`.
   - `travelMinutes` gốc = tổng của các ngày `changed` và `unchanged`; `null` khi không có ngày nào như vậy.
   - Kết quả chỉ nói về thời gian đi đường. Chi phí chặng nội thành chưa tính (§3.6) nên không khẳng định tiền đi lại giảm (FR-ATP-42).
-- **Áp dụng (App):** gửi §2.8 với `version = baseVersion`, đầy đủ mọi ngày: ngày người dùng giữ bật lấy `startTime`, `endTime` mới; ngày tắt hoặc không `changed` gửi như hiện tại. §2.8 coi hoạt động đổi giờ là sửa tay (`isManuallyEdited = true`) và tính lại chặng của ngày đó. `version` đã đổi ⇒ `409`, App tính lại đề xuất. Hoàn tác: App gửi lại §2.8 với giờ trước khi áp dụng và `version` mới.
+- **Áp dụng (App):** gửi §2.8 với `version = baseVersion`, đầy đủ mọi ngày: ngày người dùng giữ bật lấy `startTime`, `endTime` mới; ngày tắt hoặc không `changed` gửi như hiện tại. §2.8 coi hoạt động đổi giờ là sửa tay (`isManuallyEdited = true`) và tính lại chặng của ngày đó. `version` đã đổi ⇒ `409`, App tính lại đề xuất. Ngày địa phương theo `Itinerary.timezone` đã đổi kể từ lúc xem trước ⇒ App gọi lại §2.10 trước khi áp dụng: ngày vừa thành hôm nay không được áp dụng giờ mới (§2.8 không kiểm việc này). Hoàn tác: App gửi lại §2.8 với giờ trước khi áp dụng và `version` mới.
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` (`goal` lạ, thiếu `version`).
 
 ## 3. Mô hình dữ liệu
