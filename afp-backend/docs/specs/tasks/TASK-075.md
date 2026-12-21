@@ -1,17 +1,17 @@
 # TASK-075: Trợ lý La Cà — đề xuất và áp dụng sửa lịch
 **Complexity**: M · **Nhóm việc**: RD · **Estimate**: ~7h · **Session**: 1 Claude Code session
-**Chain**: CH-073 La Cà (074 → 073 → 075 → 076 → 077)
+**Chain**: CH-073 La Cà (074 → 073 → 075 → 078 → 079)
 **Dependencies**: TASK-073 (file) · TASK-025, 072 (contract: `PUT …/activities`, đã merge) · `assistant-api.md` v0.1 §3.3, §3.4
 **Parallel**: no — cùng module `assistant`, cùng PR travel-backend #113
 
-> Viết 21/12/2026, tách sau review PR spec #109 vì phiếu gộp vượt ngân sách (7 endpoint, 9 FR-T). Code đã có trong travel-backend PR #113; commit và tên test mang nhãn `TASK-073`, giữ nguyên. Số TC dùng chung cho cả chain.
+> Viết 21/12/2026, tách sau review PR spec #109 vì phiếu gộp vượt ngân sách (9 FR-T). Code đã có trong travel-backend PR #113; commit và tên test mang nhãn `TASK-073`, giữ nguyên. Số TC dùng chung cho cả chain.
 
 ## 1. Mục đích & Phạm vi
 Người dùng nhờ sửa lịch bằng một câu, xem cũ → mới, áp dụng và hoàn tác an toàn.
 
 **In-scope:** `ChangeProposal`, kiểm hợp lệ, hạn dùng, quy tắc Áp dụng và Hoàn tác.
 
-**Out-of-scope:** endpoint mới; đổi quán ăn, khách sạn; tiền chênh lệch; tự áp dụng.
+**Out-of-scope:** endpoint mới; đổi quán ăn, khách sạn và tiền chênh lệch (TASK-079); tự áp dụng.
 
 ## 2. Truy vết
 | Loại | ID | Ghi chú |
@@ -63,7 +63,7 @@ NFR-BE-10: `version` cũ trả `409`, không ghi đè.
 - [ ] WHEN App gửi `days` của đề xuất với `baseVersion` tới `PUT …/activities` THE SYSTEM SHALL lưu được.
 - [ ] IF đề xuất chạm ngày đã qua, hoạt động đã cố định, chồng giờ hoặc ngoài giờ mở cửa đã biết THEN THE SYSTEM SHALL trả `unsupported` kèm lý do và hoàn lượt.
 - [ ] IF AI trả địa điểm ngoài danh sách đã gửi THEN THE SYSTEM SHALL không đưa địa điểm đó tới người dùng.
-- [ ] WHEN người dùng nhờ đổi quán ăn hoặc khách sạn THE SYSTEM SHALL trả `not_supported` và không đổi hoạt động nào.
+- [ ] IF AI thêm hoặc đổi một hoạt động sang quán ăn, khách sạn THEN THE SYSTEM SHALL trả `not_supported` và không đổi hoạt động nào.
 - [ ] WHEN đề xuất được mở lại sau giờ bắt đầu của hoạt động bị chạm THE SYSTEM SHALL trả `isExpired = true`.
 - [ ] WHEN Hoàn tác một lần xoá gửi hoạt động cũ với `id: null` THE SYSTEM SHALL tạo lại hoạt động đó.
 - [ ] IF lịch đã được sửa sau lần Áp dụng THEN THE SYSTEM SHALL trả `409` cho Hoàn tác và giữ lịch mới.
@@ -81,7 +81,7 @@ NFR-BE-10: `version` cũ trả `409`, không ghi đè.
 | TC-06 | Eval tất định `AssistantEvalTest` (EVAL-05) | Đầu ra AI cố định: ID lạ, chồng giờ, đổi thành quán ăn, đạt; hạn dùng | Không đề xuất sai tới người dùng; `expiresAt` đúng |
 | TC-09a | Integration `AssistantIT` | Đề xuất rồi `PUT …/activities` | `200`, lịch đổi đúng; trước đó `version` giữ |
 | TC-09b | Integration | Áp dụng xoá → Hoàn tác kèm ID cũ; `id: null`; lịch đã đổi thêm | `422`; `200`, hoạt động trở lại với ID mới; `409` |
-| TC-09c | Integration | Mở lại đề xuất trước và sau `expiresAt` | `isExpired` `false`, rồi `true` ở §2.2 và §2.4 |
+| TC-09c | Integration | Mở lại đề xuất trước và sau `expiresAt` | `isExpired` `false`, rồi `true` ở §2.2 |
 | TC-09d | Integration | Đọc trước hạn, `PUT` sau hạn; `validUntil` còn hạn | `409`, lịch và `version` giữ nguyên; `200` |
 | TC-10b | Integration | "Bắt đầu muộn hơn giúp mình", rồi câu nêu ngày 2 | `day_unclear`, hoàn lượt; ra đề xuất |
 
@@ -89,7 +89,7 @@ NFR-BE-10: `version` cũ trả `409`, không ghi đè.
 
 ## 11. Giả định & Câu hỏi mở
 1. App cũ hoặc sai không gửi `validUntil` thì máy chủ coi là sửa tay và không kiểm hạn.
-2. Đổi quán ăn, khách sạn: TASK sau, cần API lưu lựa chọn và xem trước chi phí.
+2. Đổi quán ăn, khách sạn và xem trước chi phí: TASK-078, TASK-079.
 
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/assistant/domain/ChangeDraft.java` — tạo mới

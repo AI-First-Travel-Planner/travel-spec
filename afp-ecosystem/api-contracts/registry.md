@@ -100,10 +100,6 @@
 | PATCH | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | Chỉ gửi công tắc cần đổi · CR-009 · TASK-068 |
 | POST | `/api/app/v1/assistant/messages` | `assistant-api.md` v0.1 | scaffold | 2 | FL-21 | RD-28 | `Idempotency-Key`; `202`, trừ một lượt · CR-011 · TASK-073 |
 | GET | `/api/app/v1/assistant/messages/{messageId}` | `assistant-api.md` v0.1 | scaffold | 2 | FL-21 | RD-28 | Hỏi mỗi 2 giây khi `pending`; tối đa 60 giây · CR-011 · TASK-073 |
-| GET | `/api/app/v1/assistant/conversations` | `assistant-api.md` v0.1 | scaffold | 2 | OFL-37 | RD-28i | `tripId`, `limit`, `offset` · CR-011 · TASK-076 |
-| GET | `/api/app/v1/assistant/conversations/{conversationId}` | `assistant-api.md` v0.1 | scaffold | 2 | OFL-37 | RD-28 | `limit`, `before` · CR-011 · TASK-076 |
-| DELETE | `/api/app/v1/assistant/conversations/{conversationId}` | `assistant-api.md` v0.1 | scaffold | 2 | OFL-37 | RD-28i | Hoàn tác được 30 giây · CR-011 · TASK-077 |
-| POST | `/api/app/v1/assistant/conversations/{conversationId}/restore` | `assistant-api.md` v0.1 | scaffold | 2 | OFL-37 | RD-28i | Hoàn tác xoá · CR-011 · TASK-077 |
 | GET | `/api/app/v1/assistant/quota` | `assistant-api.md` v0.1 | scaffold | 2 | OFL-39 | RD-28h, 28k | 30 lượt mỗi ngày, cấu hình được · CR-011 · TASK-073 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->

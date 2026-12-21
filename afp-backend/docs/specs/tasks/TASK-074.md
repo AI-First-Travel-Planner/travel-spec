@@ -1,10 +1,10 @@
 # TASK-074: Trợ lý La Cà — adapter Gemini và dữ liệu gửi đi
 **Complexity**: M · **Nhóm việc**: RD · **Estimate**: ~6h · **Session**: 1 Claude Code session
-**Chain**: CH-073 La Cà (074 → 073 → 075 → 076 → 077)
+**Chain**: CH-073 La Cà (074 → 073 → 075)
 **Dependencies**: ADR-E03 adapter Gemini (file, đã merge) · `assistant-api.md` v0.1 §3.6, §5 (contract)
 **Parallel**: no — cùng module `assistant`, cùng PR travel-backend #113
 
-> Viết 21/12/2026, tách sau review PR spec #109 vì phiếu gộp vượt ngân sách (7 endpoint, 9 FR-T). Code đã có trong travel-backend PR #113; commit và tên test mang nhãn `TASK-073`, giữ nguyên. Số TC dùng chung cho cả chain.
+> Viết 21/12/2026, tách sau review PR spec #109 vì phiếu gộp vượt ngân sách (9 FR-T). Code đã có trong travel-backend PR #113; commit và tên test mang nhãn `TASK-073`, giữ nguyên. Số TC dùng chung cho cả chain.
 
 ## 1. Mục đích & Phạm vi
 Gọi Gemini cho La Cà với đúng phần dữ liệu cần thiết.
