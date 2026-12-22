@@ -44,7 +44,7 @@ Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy
 Chọn điểm đến:
 - Tiêu đề "Bạn đi đâu?". Ô tìm "Tìm thành phố, tỉnh", gõ không dấu vẫn tìm được.
 - Chưa chọn nơi nào thì có câu "Chọn theo thứ tự bạn sẽ đi, nhiều nhất 5 nơi." Đã chọn thì thay bằng dải chip "{số} {tên} ×"; bấm chip là bỏ nơi đó.
-- Danh sách nơi: ảnh hoặc icon, tên, tỉnh thành (nơi trùng tên tỉnh ghi "Việt Nam"). Nơi đã chọn có số thứ tự bên phải.
+- Danh sách nơi: ảnh hoặc icon, tên. Không có dòng tỉnh thành vì `GET /trip/destinations` không trả field này (Sang duyệt 22/12, TASK-020 A1). Nơi đã chọn có số thứ tự bên phải.
 - Chân màn: "Xong" khi chọn 1 nơi, "Chọn {n} nơi" khi chọn nhiều, mờ khi chưa chọn.
 
 Thứ tự điểm đến:
@@ -60,7 +60,7 @@ Tấm trượt và hộp thoại:
 - "Số người": nút trừ, số, nút cộng (1 đến 20, mở lần đầu là 2), nút "Xong".
 - "Giờ đi và về": hai dòng "Giờ đi", "Giờ về", mỗi dòng có nút × "Xoá giờ đi". Bấm dòng thì mở bảng chọn giờ. Nút "Xong".
 - "Bạn thích gì?": 8 chip Ẩm thực, Thiên nhiên, Biển, Văn hoá – lịch sử, Mua sắm, Vui chơi giải trí, Chụp ảnh, Nghỉ dưỡng. Nút "Xong".
-- "Phương tiện": nhóm "Đi giữa các thành phố" (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân) và "Đi trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân). Nút "Xong".
+- "Phương tiện": nhóm "Đi giữa các thành phố" (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân), chỉ hiện khi có từ 2 điểm đến, và "Đi trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân). Mỗi nhóm chọn một: chạm mục khác thì thay, chạm lại mục đang chọn thì bỏ. Nút "Xong". (Sang chốt 22/12, TASK-025.)
 
 ## Component
 `AppBar`, `DestinationCard`, `SearchField`, `ListRow`, `DateRangePicker`, `MoneyField`, `NumberStepper`, `TimeField`, `ChipGroup`, `Tabs`, `BottomSheet`, `Dialog`, `Button`, `Banner`, `Snackbar`, `StateView`, `Mascot`.
@@ -86,6 +86,7 @@ Chưa có trong MASTER:
 | Đổi khi còn phương án chờ hoặc AI đang chạy | Hộp thoại "Bỏ phương án đang có?", "Đổi ngày, điểm đến, ngân sách hoặc số người sẽ dừng lượt tạo đang chạy và bỏ các phương án chờ chọn." | "Không lưu" · "Lưu và bỏ phương án" (nút đỏ) |
 | Chưa có số người khi lên lịch | Tấm trượt "Chuyến đi có bao nhiêu người?", "Bỏ qua thì tạm tính chi phí cho 1 người." | "Lên lịch" · "Bỏ qua" |
 | AI đang lên lịch chuyến khác | Snackbar "AI đang lên lịch một chuyến khác. Bạn đợi một chút nhé" | Đợi |
+| Nơi ngoài danh mục | Nơi lấy từ câu kể ở Trang chủ không có trong `GET /trip/destinations`. Dòng lỗi dưới dải điểm đến: "{tên} chưa có trong danh sách điểm đến. Bỏ nơi này hoặc chọn nơi khác." Không lưu, không lên lịch (Sang duyệt 22/12, TASK-025 A3) | Mở Chọn điểm đến |
 | Quay lại khi chưa lưu | Hộp thoại "Bỏ thông tin vừa nhập?" | "Ở lại" · "Bỏ" |
 | Lưu xong | Snackbar "Đã lưu chuyến đi" (chuyến mới) hoặc "Đã lưu" | Không có |
 | Sửa ở máy khác | `409 TRIP_VERSION_CONFLICT`: theo MASTER §5 "vừa được sửa ở thiết bị khác" kèm "Tải lại". Mockup không vẽ | Tải lại |
@@ -133,8 +134,9 @@ Chưa có trong MASTER:
 
 ## Ghi chú
 - Mockup có 17 nơi khắp Việt Nam (Huế, Nha Trang, Sa Pa…). Contract chỉ có 6 điểm đến (FL-35). Danh sách nơi phải lấy theo `GET /trip/destinations`.
-- Mockup cho chọn nhiều phương tiện mỗi nhóm. Contract nhận một `preferredTransport` và một `intercityTransport`. Cần chốt trước khi dựng.
-- Nhóm "Đi giữa các thành phố" trong mockup hiện cả khi chỉ có 1 điểm đến. Contract dùng `intercityTransport` cho chặng giữa các điểm đến; đề xuất chỉ hiện nhóm này khi có từ 2 nơi.
+- Điểm đến từ `GET /trip/destinations` không có toạ độ: thời gian di chuyển ở dòng "Thứ tự điểm đến" và màn Thứ tự ghi "chưa xác định" tới khi nối `GET /routing/destination-order` (Sang duyệt 22/12, TASK-020 A2).
+- Mockup cho chọn nhiều phương tiện mỗi nhóm. Contract nhận một `preferredTransport` và một `intercityTransport`. Đã chốt 22/12: mỗi nhóm chọn một (tấm "Phương tiện" ở trên).
+- Nhóm "Đi giữa các thành phố" trong mockup hiện cả khi chỉ có 1 điểm đến. Contract dùng `intercityTransport` cho chặng giữa các điểm đến. Đã chốt 22/12: chỉ hiện nhóm này khi có từ 2 nơi; dưới 2 nơi thì gửi `intercityTransport = null`.
 - `destination-order` bắt buộc có `intercityTransport`. Mockup tính thứ tự khi chưa chọn phương tiện. Cần chốt cách gọi khi người dùng chưa chọn.
 - Mockup ghi "ước tính theo đường bộ". Contract tính theo phương tiện giữa các thành phố người dùng chọn.
 - Cách nhập "Kể cho AI" và "Nhập mã tham gia" ở menu RD-31n thuộc RD-01 và RD-13.
