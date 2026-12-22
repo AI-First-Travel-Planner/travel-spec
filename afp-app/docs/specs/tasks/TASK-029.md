@@ -2,9 +2,9 @@
 
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-028-chi-tiet-hoat-dong (2/2) — TASK-028 khung RD-57, 57b, 57d, 57e, 57g, 57i + repository lịch trình giả → **TASK-029 khung RD-57c, 57f, 57h**
-**Dependencies**: TASK-028 (blocks) — dùng lại `ItineraryRepository`, `FakeItineraryRepository`, DTO, fixture, `ActivityDetailScreen` và controller · `itinerary.md`, `expense.md` v0.1-draft (contract, nháp) — chạy bằng repository giả, chưa có `remote_` · các phiếu nhóm Chuyến đi (file) — cùng sửa `lib/core/di/data_overrides.dart`, `lib/core/l10n/strings.dart`, `pubspec.yaml`; phiếu RD-54 Quét hoá đơn (feature `expense`) nên dùng lại kho chi tiêu dùng chung của phiếu này (§11 Q5)
+**Dependencies**: BUG-020 (afp-app) (blocks) — `money()` đổi hậu tố sang "đ" theo MASTER §8 (PR #43); TC-07, 09, 11 kỳ vọng "đ" · TASK-028 (blocks) — dùng lại `ItineraryRepository`, `FakeItineraryRepository`, DTO, fixture, `ActivityDetailScreen` và controller · `itinerary.md`, `expense.md` v0.1-draft (contract, nháp) — chạy bằng repository giả, chưa có `remote_` · các phiếu nhóm Chuyến đi (file) — cùng sửa `lib/core/di/data_overrides.dart`, `lib/core/l10n/strings.dart`, `pubspec.yaml`; phiếu RD-54 Quét hoá đơn (feature `expense`) nên dùng lại kho chi tiêu dùng chung của phiếu này (§11 Q5)
 **Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 030, 031, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044) · `lib/core/di/data_overrides.dart` (028, 030, 031, 034, 035, 037, 038, 039, 040, 043) · `lib/core/l10n/strings.dart` (028, 030, 031, 032, 033, 034, 040, 041, 042) · `test/fixtures_contract_test.dart` (028, 032, 034, 037, 038, 039) · `lib/features/itinerary/data/fake_itinerary_repository.dart` (028, 032, 033) · `lib/features/itinerary/domain/itinerary_repository.dart` (028, 032) · `lib/features/itinerary/data/itinerary_mapper.dart` (028, 032) · `lib/features/itinerary/data/dto/itinerary_dto.g.dart` (028, 032) · `lib/features/itinerary/data/dto/itinerary_dto.freezed.dart` (028, 032) · `lib/features/itinerary/data/dto/itinerary_dto.dart` (028, 032) · `lib/features/itinerary/state/activity_detail_controller.dart` (028) · `lib/features/itinerary/presentation/activity_detail_screen.dart` (028) · `lib/core/shared/trip_expense/domain/trip_expense.dart` (040) · `lib/core/shared/trip_expense/data/fake_trip_expense_repository.dart` (040) · `assets/fixtures/itinerary/places_trip_b0001.json` (032). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
-**Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`). Task-review lần 1 (22/12): BLOCKED vì 6 endpoint; Sang chốt ngoại lệ 6 endpoint cho bản giả (tách theo endpoint ở phiếu nối backend), mục F, K đã sửa.
+**Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`). Task-review lần 1 (22/12): BLOCKED vì 6 endpoint; Sang chốt ngoại lệ 6 endpoint cho bản giả (tách theo endpoint ở phiếu nối backend), mục F, K đã sửa. Task-review lần 3 (22/12, spec `e6d4bb9`): NEEDS-FIX (mục F hậu tố tiền và dựng dữ liệu TC-07, mục H thiếu hai mã 404); Sang chốt A1–A5 theo đề xuất, hậu tố tiền sửa ở BUG-020 (ledger app `docs/progress/journal/2026-12-22-task-029-chot.md`).
 
 ## 1. Mục đích & Phạm vi
 
@@ -138,6 +138,8 @@ n/a. Không lưu cục bộ, không CSDL, không migration, không thêm package
 | `EXPENSE_ACTIVITY_INVALID` | 422 | Hoạt động này không còn trong lịch. | This activity is no longer in the itinerary. | Banner, đóng màn "Thêm chi tiêu" khi chạm "Đóng" |
 | `EXPENSE_QUERY_INVALID` | 422 | Bộ lọc chưa hợp lệ. | Invalid filter. | Mục Chi tiêu: trạng thái lỗi |
 | `TRIP_NOT_EDITOR` | 403 | Bạn chỉ xem được lịch trình này, không sửa được. | You can view this itinerary but not edit it. | Snackbar (bản giả không trả) |
+| `ITINERARY_ACTIVITY_NOT_FOUND` | 404 | như TASK-028 §7 | | Như TASK-028: snackbar "Hoạt động này không còn trong lịch.", đóng màn (`swapBackup`, `PATCH`) |
+| `TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi. (`trip.md` §4) | Trip not found. | Tấm dự phòng, mục Chi tiêu: trạng thái lỗi + "Thử lại" |
 | `COMMON_IDEMPOTENCY_*` | 409/422 | theo README §1.3 | | Banner lỗi + "Thử lại" |
 | Mất mạng | — | — | — | Như §3 FR-T029-6 |
 | 5xx | 5xx | — | — | Như §3 FR-T029-6 |
@@ -175,7 +177,7 @@ Test mới theo TDD (`test(TASK-029)` đỏ trước `feat(TASK-029)`, trừ khi
 | TC-04 | `FakeTripExpenseRepository.add` hai lần cùng `idempotencyKey`; không mô tả, `category = food` | Một khoản duy nhất, cùng `id`; `description` = "Ăn uống" | — |
 | TC-05 | Bản giả chi tiêu chuyến `…0b0001` (ngân sách 5.000.000), test dùng hàm đặt sẵn khoản chi để tổng đang là 3.900.000 như mock §5: tổng 3.900.000 → thêm 150.000; rồi thêm khoản làm tổng vượt 5.000.000 | `budgetAlert.crossed = reached_80` · `exceeded_100`; cả hai vẫn lưu (mock §5) | — |
 | TC-06 | Bản giả chi tiêu: `listForActivity` với `activityId` `…0a1004` · `MockScenario.offline` · `.error` | Một khoản 450.000 · `Err(OfflineFailure)` · `Err(ServerFailure)` | — |
-| TC-07 | Widget RD-57c: hoạt động `…0a1004` có ghi chú, `budgetVnd`, dự phòng, một khoản chi | Thấy dòng "Dự phòng {tên}" + "Đổi sang"; "Dự kiến {số}", "Đã chi 450.000 đ"; mục Ghi chú có nội dung; mục Chi tiêu có "Bữa tối Quán Bà Dưỡng" | — |
+| TC-07 | Widget RD-57c: hoạt động `…0a1004` có ghi chú, `budgetVnd`, dự phòng, một khoản chi (fixture lịch không có ba thứ đầu: test gắn qua `updateActivity` của `FakeItineraryRepository` trước khi dựng màn; khoản chi lấy từ `expenses_trip_b0001.json`) | Thấy dòng "Dự phòng {tên}" + "Đổi sang"; "Dự kiến {số}", "Đã chi 450.000 đ"; mục Ghi chú có nội dung; mục Chi tiêu có "Bữa tối Quán Bà Dưỡng" | — |
 | TC-08 | Widget RD-57f: chạm "Thêm dự phòng" → chọn nơi → "Đổi sang" → "Hoàn tác"; chuyến cục bộ chạm "Thêm dự phòng" | Tấm ≤4 nơi; snackbar "Đã đổi sang {tên}", tên màn đổi; Hoàn tác trả tên cũ · "Chưa có nơi phù hợp quanh đây." | — |
 | TC-09 | Widget ngân sách: chưa có giá nơi; mở tấm, gõ "150000" → "Lưu ngân sách" | "Dự kiến chưa xác định" trước; ô hiện "150.000"; nút khoá khi ô trống; sau lưu "Dự kiến 150.000 đ" | — |
 | TC-10 | Widget ghi chú: lưu rồi xoá rồi "Hoàn tác" | "Đã lưu ghi chú"; "Chưa có ghi chú" sau xoá; nội dung trở lại sau Hoàn tác | — |
@@ -191,13 +193,13 @@ Không gọi AI, không cần eval case (rule 07). Ảnh máy thật đối chi�
 
 ## 11. Giả định & Câu hỏi mở
 
-**Cần Sang xác nhận khi duyệt:**
-- **A1 (Mô tả và Ghi chú):** design có hai khối "Mô tả" (một ô chữ) và "Ghi chú" (danh sách), contract chỉ có một `note` (≤500 ký tự). Đề xuất: `note` là "Ghi chú" (đúng tên FR-LT-28 và contract §2.4), mục Ghi chú có tối đa một dòng, sửa bằng tấm "Thêm ghi chú"; ẩn ô "Mô tả". Cách khác: `note` là "Mô tả", ẩn mục Ghi chú.
-- **A2 (một dự phòng):** design và prototype cho nhiều dự phòng; contract chỉ một `backup`. Đề xuất theo contract.
-- **A3 ("Thêm chi tiêu" rút gọn):** chỉ số tiền, nhóm, mô tả; ngày và nơi theo hoạt động; chia mặc định của máy chủ; không người trả, không chia, không ảnh, không "Quét hoá đơn". Phần đủ đi cùng phiếu RD-22 sau. Chọn sẵn nhóm theo loại nơi là đề xuất (lấy theo quy tắc gắn chuyến của `checkin.md` §2), design chưa nói.
-- **A4 (chữ):** "Đã lưu ghi chú", "Đã lưu ngân sách" lấy từ prototype `man-57.js` (design page không ghi). "Đã chi chưa xác định" khi chưa đọc được chi tiêu là đề xuất theo nhãn MASTER §7.
+**Sang chốt 22/12 (sau task-review lần 3): A1–A5 theo đề xuất dưới đây.**
+- **A1 (Mô tả và Ghi chú):** ✅ Chốt theo đề xuất. design có hai khối "Mô tả" (một ô chữ) và "Ghi chú" (danh sách), contract chỉ có một `note` (≤500 ký tự). Đề xuất: `note` là "Ghi chú" (đúng tên FR-LT-28 và contract §2.4), mục Ghi chú có tối đa một dòng, sửa bằng tấm "Thêm ghi chú"; ẩn ô "Mô tả". Cách khác: `note` là "Mô tả", ẩn mục Ghi chú.
+- **A2 (một dự phòng):** ✅ Chốt theo đề xuất. design và prototype cho nhiều dự phòng; contract chỉ một `backup`. Đề xuất theo contract.
+- **A3 ("Thêm chi tiêu" rút gọn):** ✅ Chốt theo đề xuất. chỉ số tiền, nhóm, mô tả; ngày và nơi theo hoạt động; chia mặc định của máy chủ; không người trả, không chia, không ảnh, không "Quét hoá đơn". Phần đủ đi cùng phiếu RD-22 sau. Chọn sẵn nhóm theo loại nơi là đề xuất (lấy theo quy tắc gắn chuyến của `checkin.md` §2), design chưa nói.
+- **A4 (chữ):** ✅ Chốt theo đề xuất. "Đã lưu ghi chú", "Đã lưu ngân sách" lấy từ prototype `man-57.js` (design page không ghi). "Đã chi chưa xác định" khi chưa đọc được chi tiêu là đề xuất theo nhãn MASTER §7.
 
-- **A5 (F-28 Cần CR):** khung RD-57c, 57f thuộc F-28, FEATURE-LIST và PRD ghi "Could · Cần CR". Phiếu dựng theo lời chốt 22/12 (ledger), chưa có phiếu CR; Sang xác nhận lời chốt thay cho CR hoặc mở CR (như TASK-028 §11 A6).
+- **A5 (F-28 Cần CR):** ✅ Chốt theo đề xuất. khung RD-57c, 57f thuộc F-28, FEATURE-LIST và PRD ghi "Could · Cần CR". Phiếu dựng theo lời chốt 22/12 (ledger), chưa có phiếu CR; Sang xác nhận lời chốt thay cho CR hoặc mở CR (như TASK-028 §11 A6).
 
 **Còn mở (không chặn phiếu này):**
 - **Q6 (fixture và mock §5):** fixture `expenses_trip_b0001.json` chép ví dụ §2.2 (một khoản 450.000); mock §5 tả chuyến có 6 khoản, tổng 2.150.000, nhưng contract không liệt kê 5 khoản còn lại. Không tự chế khoản chi: fixture giữ một khoản, test ngưỡng tự đặt tổng chi bằng hàm chỉ dùng trong test (TC-05).
