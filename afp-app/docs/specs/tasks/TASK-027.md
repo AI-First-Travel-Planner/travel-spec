@@ -103,6 +103,8 @@ SP-11 thêm vào `TEST_PLAN.md`.
 - `lib/features/profile/presentation/settings_screen.dart` — sửa
 - `test/features/profile/presentation/settings_account_card_test.dart` — tạo mới
 - `test/settings_screen_test.dart` — sửa
+- `test/settings_row_alignment_test.dart` — sửa (chỉ thêm `ProviderScope` khi dựng Cài đặt)
+- `test/privacy_delete_test.dart` — sửa (chỉ thêm `ProviderScope` khi dựng Cài đặt)
 - `specs/afp-app/docs/specs/TEST_PLAN.md` — sửa
 
 **Kết quả `TASKS_DIR=specs/afp-app/docs/specs/tasks bash .claude/skills/_shared/task-collision.sh "Must còn lại" TASK-027`:**
