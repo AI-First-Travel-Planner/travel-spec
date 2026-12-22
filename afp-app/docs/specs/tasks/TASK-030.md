@@ -3,8 +3,8 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: `docs/rd-spec/api-contracts/itinerary.md` v0.1-draft §2.1 (`Day.legs[]`), §2.14 → §2.16, §2.19 (contract nháp, chưa có backend) — chạy bằng `FakeLegRepository` · TASK-028 (file) — cùng sửa `lib/features/itinerary/presentation/day_plan_view.dart`, `lib/core/di/data_overrides.dart`, `lib/core/l10n/strings.dart`, có thể cùng thêm dòng asset `assets/fixtures/itinerary/` vào `pubspec.yaml` · TASK-031 (file) — cùng sửa `day_plan_view.dart` (ảnh bìa, tham số `tripId`), `lib/features/itinerary/presentation/itinerary_screen.dart`, `data_overrides.dart`, `strings.dart`, `pubspec.yaml`. Chặng có repository riêng, không chờ repository lịch của TASK-028
-**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 031, 032, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044) · `lib/core/di/data_overrides.dart` (028, 029, 031, 032, 034, 035, 037, 038, 039, 040, 043) · `lib/core/l10n/strings.dart` (028, 029, 031, 032, 033, 034, 040, 041, 042) · `test/fixtures_contract_test.dart` (028, 029, 031, 032, 034, 037, 038, 039) · `lib/features/itinerary/presentation/day_plan_view.dart` (028, 031, 032, 034, 039) · `lib/features/itinerary/presentation/itinerary_screen.dart` (028, 031, 039, 040) · `test/core/di/data_overrides_test.dart` (028, 031). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
-**Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`).
+**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 031, 032, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044) · `lib/core/di/data_overrides.dart` (028, 029, 031, 032, 034, 035, 037, 038, 039, 040, 043) · `lib/core/l10n/strings.dart` (028, 029, 031, 032, 033, 034, 040, 041, 042) · `lib/features/itinerary/presentation/day_plan_view.dart` (028, 031, 032, 034, 039) · `lib/features/itinerary/presentation/itinerary_screen.dart` (028, 031, 039, 040). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
+**Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`). Task-review 22/12: Sang chốt ngoại lệ trần endpoint cho cả nhóm sóng 3a (phiếu dữ liệu giả); phiếu này mô phỏng 5 endpoint, tách theo endpoint ở phiếu nối backend.
 
 ## 1. Mục đích & Phạm vi
 
@@ -232,7 +232,7 @@ Không gọi AI, không cần eval case (rule 07).
 - **Q6 — Smoke path:** `TEST_PLAN.md` chưa có luồng RD-58. Đề xuất thêm khi đóng nhóm: "RD-63 (lịch đã lưu) → chạm chặng → đổi phương tiện → Đặt giờ đi → lưu chặng qua đêm → xoá → Hoàn tác".
 
 **Giả định kỹ thuật:**
-- Lịch RD-63 còn trong bộ nhớ (`Trip`, `PlanDay`, `Stop` với `id` số). Bản giả dùng `trip.id.toString()` và `stop.id.toString()` làm `tripId`, `activityId`. Khi TASK-028 đưa lịch sang repository giả có `id` dạng chuỗi theo contract, `LegStop` lấy từ đó, phiếu này không phải sửa repository chặng.
+- Lịch RD-63 còn trong bộ nhớ (`Trip`, `PlanDay`, `Stop` với `id` số). Bản giả dùng `trip.id.toString()` và `stop.id.toString()` làm `tripId`, `activityId`. Đây là quy ước chung với TASK-028 (`AppItinerarySource` dùng cùng cách dựng `id` hoạt động), để chặng khớp với hoạt động khi cả hai phiếu cùng vào. Khi TASK-028 đưa lịch sang repository giả có `id` dạng chuỗi theo contract, `LegStop` lấy từ đó, phiếu này không phải sửa repository chặng.
 - `legBetween` nhận giờ hai hoạt động chỉ để bản giả tính `lateByMinutes` như máy chủ. Bản thật đọc `lateByMinutes` từ `Leg`, bỏ qua giờ truyền vào.
 
 ## 12. Files to Create/Modify
@@ -260,4 +260,4 @@ Không gọi AI, không cần eval case (rule 07).
 - `test/features/itinerary/leg_sheet_test.dart` — tạo mới (TC-08 → TC-11, TC-19, TC-20)
 - `test/features/itinerary/move_sheet_test.dart` — tạo mới (TC-12 → TC-18)
 
-Tổng 22 file, trong trần 24. Hai file sinh ra từ `dart run build_runner build`. Test fixture đặt trong `leg_dto_test.dart` thay vì `test/fixtures_contract_test.dart` và kiểm override trong `fake_leg_repository_test.dart` thay vì `test/core/di/data_overrides_test.dart`, để không đụng file chung với phiếu khác.
+Tổng 22 file, trong trần 24. Hai file sinh ra từ `dart run build_runner build`. Kiểm fixture nằm trong `leg_dto_test.dart`, kiểm override nằm trong `fake_leg_repository_test.dart`; phiếu không sửa file test chung về fixture và override của các phiếu khác.

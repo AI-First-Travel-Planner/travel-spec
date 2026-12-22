@@ -108,6 +108,8 @@ Ngân sách một phiếu: ≤8h · ≤24 file · ≤6 FR-T · ≤3 endpoint · 
 
 Sang chốt 22/12: viết phiếu cho 10 màn chưa code của nhóm Chuyến đi (`travel-connect/docs/progress/MAN-CHUA-CODE.md`). Chỉ UI và repository giả, chưa nối staging: `remoteOverrides` tạm trỏ bản giả. Package được gật ngay trong phiếu, treo hard rule #5 theo `00-authority` §C. Phiếu viết xong commit luôn. Ledger: `travel-connect/docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`. `Nhóm việc`: **Hoàn thiện**.
 
+Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu sóng 3a chạy dữ liệu giả không áp trần "≤3 endpoint" của gate L; các trần khác (≤8h, ≤24 file, ≤6 FR-T, ≤2 màn) giữ nguyên. Phiếu nối backend sau này tách theo endpoint.
+
 | Phiếu | Màn · khung | Feature | Package thêm (ghim 22/12) | Phụ thuộc chính |
 |---|---|---|---|---|
 | TASK-028 | RD-57 xem, trùng giờ, chọn giờ, chuyển ngày, tuỳ chọn, thiếu thông tin | `itinerary` | — | — |
