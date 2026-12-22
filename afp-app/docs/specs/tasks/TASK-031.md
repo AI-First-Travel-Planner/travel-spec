@@ -3,7 +3,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: `docs/rd-spec/api-contracts/itinerary.md` v0.1-draft §2.18 (bản đồ) và §2.1 (giờ, đánh giá, chặng) (contract nháp, chưa có backend) — chạy bằng `FakeTripMapRepository` · TASK-030 (file) — cùng sửa `lib/features/itinerary/presentation/day_plan_view.dart` (tham số `tripId`), `lib/features/itinerary/presentation/itinerary_screen.dart`, `lib/core/di/data_overrides.dart`, `lib/core/l10n/strings.dart`, `pubspec.yaml` · TASK-028 (file) — cùng sửa `day_plan_view.dart`, `data_overrides.dart`, `strings.dart` · TASK-033, TASK-043 nhận seam `lib/core/map/` từ phiếu này (ở các phiếu đó ghi `TASK-031 (blocks)`). Dòng chặng ở RD-56c đọc từ dữ liệu bản đồ của phiếu này, không chờ repository chặng của TASK-030
-**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 030, 032, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044) · `lib/core/di/data_overrides.dart` (028, 029, 030, 032, 034, 035, 037, 038, 039, 040, 043) · `lib/core/l10n/strings.dart` (028, 029, 030, 032, 033, 034, 040, 041, 042) · `test/fixtures_contract_test.dart` (028, 029, 032, 034, 037, 038, 039) · `lib/features/itinerary/presentation/day_plan_view.dart` (028, 030, 032, 034, 039) · `.claude/rules/02-tech-stack.md` (034, 035, 040, 041, 044) · `lib/features/itinerary/presentation/itinerary_screen.dart` (028, 030, 039, 040) · `test/core/di/data_overrides_test.dart` (028) · `lib/core/map/mapbox_app_map.dart` (033) · `lib/core/map/app_map.dart` (033). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
+**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 030, 032, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044) · `lib/core/di/data_overrides.dart` (028, 029, 030, 032, 034, 035, 037, 038, 039, 040, 043) · `lib/core/l10n/strings.dart` (028, 029, 030, 032, 033, 034, 040, 041, 042) · `lib/features/itinerary/presentation/day_plan_view.dart` (028, 030, 032, 034, 039) · `.claude/rules/02-tech-stack.md` (034, 035, 040, 041, 044) · `lib/features/itinerary/presentation/itinerary_screen.dart` (028, 030, 039, 040) · `lib/core/map/mapbox_app_map.dart` (033) · `lib/core/map/app_map.dart` (033). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
 **Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`).
 
 ## 1. Mục đích & Phạm vi
@@ -174,7 +174,7 @@ Test mới theo TDD (`test(TASK-031)` đỏ trước `feat(TASK-031)`, trừ khi
 
 | # | Case | Kỳ vọng | Smoke |
 |---|---|---|---|
-| TC-01 | `decodePolyline5` với chuỗi chuẩn của tài liệu polyline (`_p~iF~ps\|U_ulLnnqC_mqNvxq@`) | Ba điểm (38.5, −120.2), (40.7, −120.95), (43.252, −126.453) | — |
+| TC-01 | `decodePolyline5` với chuỗi chuẩn của tài liệu polyline (``_p~iF~ps\|U_ulLnnqC_mqNvxq`@``, ký tự trước `@` là dấu backtick) | Ba điểm (38.5, −120.2), (40.7, −120.95), (43.252, −126.453) | — |
 | TC-02 | DTO + mapper với `trip_map.json` (thêm field lạ, một `type` lạ, một `transportMode` lạ) | Ngày 1 có 4 nơi theo `order`, "Quán D" `position = null` giữ `order` 3; đoạn 2→3 `routePoints = null`; đoạn 1→2 có điểm và phút, mét của chặng taxi; giá trị lạ → `null`; `mapVersionMatches = true` | — |
 | TC-03 | `FakeTripMapRepository`: kịch bản `error`, `offline`, `empty` · `setItineraryVersionDrift()` | `Err(ServerFailure)` · `Err(OfflineFailure)` · mọi ngày không có nơi · `mapVersionMatches = false` | — |
 | TC-04 | `ProviderContainer` với `devOverrides` và `remoteOverrides` | `tripMapRepositoryProvider` là `FakeTripMapRepository` ở cả hai | — |
@@ -209,7 +209,7 @@ Không gọi AI, không cần eval case (rule 07).
 
 **Cần Sang xác nhận khi duyệt:**
 - **A1 — Nhãn đoạn không có tuyến:** design page dùng "Không có dữ liệu tuyến đường", MASTER §7 dùng "không có dữ liệu" (design page "Ghi chú" đã nêu). Phiếu theo design page.
-- **A2 — Số màu ngày:** MASTER có 7 màu (`map-day-1` → `7`, "từ ngày 8 màu lặp lại"); `AppColors.mapDay` trong mã có 8 màu đều "⏳ chờ brand". Phiếu lặp theo `AppColors.mapDay.length`, không sửa token; khớp lại MASTER ở phiếu token.
+- **A2 — Số màu ngày:** MASTER có 7 màu (`map-day-1` → `7`, "từ ngày 8 màu lặp lại"); `AppColors.mapDay` trong mã có 14 màu mỗi theme (`app_colors.dart:71`, `:109`) đều "⏳ chờ brand". Phiếu lặp theo `AppColors.mapDay.length`, không sửa token; khớp lại MASTER ở phiếu token.
 - **Q4 — Bản đồ cho phương án đang xem:** design có, contract chưa có endpoint bản đồ cho phương án. Giữ snackbar cũ ở màn phương án.
 - **Q6 — Smoke path:** `TEST_PLAN.md` chưa có luồng bản đồ. Đề xuất: "RD-63 (lịch đã lưu) → bản đồ → đổi nơi → Tất cả → danh sách chặng → nơi không định vị được".
 
@@ -245,4 +245,4 @@ Không gọi AI, không cần eval case (rule 07).
 - `test/features/map/trip_map_data_test.dart` — tạo mới (TC-01 → TC-05)
 - `test/features/map/trip_map_screen_test.dart` — tạo mới (TC-06 → TC-15)
 
-Tổng 24 file, đúng trần 24. Hai file sinh ra từ `dart run build_runner build`. Test giải mã polyline, fixture và override gom vào `trip_map_data_test.dart` để không đụng `test/fixtures_contract_test.dart`, `test/core/di/data_overrides_test.dart`. Nếu §11 Q2 hoặc Q5 buộc sửa file Android trong repo, phiếu vượt trần một file: báo trước khi làm.
+Tổng 24 file, đúng trần 24. Hai file sinh ra từ `dart run build_runner build`. Test giải mã polyline, fixture và override gom vào `trip_map_data_test.dart`; phiếu không sửa file test chung về fixture và override của các phiếu khác. Nếu §11 Q2 hoặc Q5 buộc sửa file Android trong repo, phiếu vượt trần một file: báo trước khi làm.
