@@ -83,7 +83,8 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 | Nhãn "Đã xác minh", dải nhắc | `GET /account/me` → `emailVerification` | `not_required` (chỉ Google): không hiện dải nhắc |
 | Gửi lại email | `POST /account/me/email-verification` | Lỗi `429`, `503` hiện đúng `messageVi` |
 | Đăng xuất | `POST /account/sign-out` | Lỗi mạng vẫn xoá phiên trên máy |
-| Tên hiển thị, ảnh đại diện | Chưa có trong contract | Hình mặc định, ẩn tên |
+| Tên hiển thị | `GET /community/me/profile` → `displayName` (`community-api.md` v0.1.3 §2.1), cùng tên với `GET /account/me` → `displayName` (`account-api.md` v1.2 §3.1). Dùng chung bản hồ sơ đã tải ở Trang cá nhân (RD-36): đổi tên ở RD-36 thì khối tài khoản đổi theo | `null`: "Người dùng". Đang tải hoặc lỗi: ẩn tên, phần còn lại của khối vẫn hiện |
+| Ảnh đại diện | Chưa có trong contract | Ảnh đã chọn trên máy ở RD-36, chưa chọn thì hình mặc định |
 | Ngôn ngữ, tiền tệ, giao diện tối, tự dịch | Lưu trên máy | Mặc định Tiếng Việt, VND, sáng, tắt |
 | Loại thông báo | Chưa có trong contract | Ẩn màn con |
 | Chuyến đã tải, thay đổi chờ gửi | Chưa có trong contract (FL-22) | Ẩn dòng "Dùng khi mất mạng" |
