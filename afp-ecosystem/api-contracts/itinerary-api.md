@@ -1,5 +1,5 @@
 ---
-version: v0.10
+version: v0.11
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -28,6 +28,7 @@ consumers: [afp-app]
 | F-GD1-29 | Hoạt động cố định | Bật/tắt `isPinned` · AC-F29.1 → F29.3 |
 | F-GD1-30 | Tạo lại lịch trình | Job `kind = regenerate`, giữ hoạt động cố định/sửa tay · AC-F30.1 → F30.4 |
 | F-GD1-40 | Báo phương án không phù hợp | `POST …/report` · AC-F40.1 → F40.3 |
+| FL-37, FL-19 (một phần) | Sắp lại điểm dừng, gần hơn (CR-010) | Xem trước sắp lại cho bớt thời gian đi đường, áp dụng qua §2.8 · FR-ATP-42, 32 |
 
 F-GD1-12, 13 (phân tích yêu cầu, dữ liệu thiếu) chạy bên trong job — quy tắc giá trị hiệu lực ở `trip-api.md` §3.3. Lời nhắc số người (AC-F13.1) là màn App: bấm tạo lịch trình ⇒ App hỏi số người (có nút bỏ qua) ⇒ nhập thì `PATCH /trip/trips/{id}` trước, rồi mới tạo job.
 
@@ -232,6 +233,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `…activities[].startTime` | `HH:mm` | ✔ | Giờ địa phương |
 | `…activities[].endTime` | `HH:mm` | ✔ | Đưa địa điểm từ "gợi ý chưa xếp giờ" vào: App tính `endTime = startTime + thời lượng người dùng nhập` (AC-F28.5) |
 | `…activities[].isPinned` | boolean | — | Vắng = giữ giá trị cũ (mới: `false`) |
+| `…activities[].isManuallyEdited` | boolean | — | Vắng = Backend tự tính (xem quy tắc). Có = lưu đúng giá trị gửi lên. **Chỉ gửi khi Hoàn tác** sau §2.10; sửa lịch thường và Áp dụng phải bỏ field này, kể cả khi dựng body từ `GET`. Hoạt động mới (`id = null`) bỏ qua field này. Sai kiểu ⇒ `400 COMMON_BAD_REQUEST` |
 
 ```json
 { "version": 2, "days": [
@@ -249,7 +251,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - **Cảnh báo, không chặn:** chồng giờ (`time_overlap`), ngoài giờ mở cửa đã biết hoặc ngày đóng cửa (`outside_opening_hours`), thiếu giờ mở cửa (`opening_hours_unknown`) — AC-F28.2, F28.3, BRULE-ATP-35.
   - **Chặn:** giờ bắt đầu sau giờ kết thúc (AC-F28.4). Giờ bắt đầu bằng giờ kết thúc cũng bị chặn (CQ-IT-02 đã chốt 08/12/2026).
   - ⏳ Thứ tự hoạt động trong ngày = thứ tự `startTime`; "đổi thứ tự" trên App gửi lên dưới dạng đổi giờ. Đường 2: thứ tự theo mảng, độc lập với giờ — CQ-IT-03.
-  - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
+  - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1), còn lại giữ giá trị cũ. Hoạt động có sẵn gửi kèm `isManuallyEdited` ⇒ lấy đúng giá trị đó, kể cả khi đổi giờ; Backend không phân biệt được luồng, nên gửi `false` lúc sửa thường làm mất dấu sửa tay (trái AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
   - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
   - Hệ thống **không tự đổi** hoạt động nào khác (AC-F28.6). Chỉ phần suy ra được tính lại: chặng giữa các hoạt động liền kề (gọi INT-03; lỗi thì chặng ghi `unknown`, không chặn lưu) và chi phí ước tính, số tiền vượt (AC-F28.8).
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
@@ -272,6 +274,56 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 - **Response `200`:** `Itinerary`, `version` tăng 1. Đánh dấu cố định không tính là sửa tay (không đổi `isManuallyEdited`).
 - **Lỗi:** `404 ITINERARY_NOT_FOUND` · `404 ITINERARY_ACTIVITY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` · `422 COMMON_VALIDATION_FAILED`.
 - **Idempotency:** như §2.8.
+
+### 2.10 `POST /api/app/v1/itinerary/trips/{tripId}/itinerary/optimizations` — xem trước lịch trình sắp lại cho bớt thời gian đi đường
+
+- **Mục đích:** tính một đề xuất sắp lại thứ tự hoạt động trong từng ngày để bớt thời gian đi đường, kèm số trước và sau. Không đổi lịch trình, hoạt động, chặng đã lưu hay `version`; dịch vụ tuyến có thể ghi bộ nhớ đệm tuyến (`route_cache`) như mọi lần tính chặng. Người dùng bật tắt từng ngày trên App rồi áp dụng bằng §2.8 (CR-010).
+- **Phủ:** FL-37 (FR-ATP-42) · FL-19 phần "gần hơn" khi chưa đổi quán (FR-ATP-32) · màn RD-65.
+- **Header:** không cần `Idempotency-Key` — không đổi dữ liệu của chuyến đi, không gọi nhà cung cấp AI. Gọi lại cùng `version` cho cùng kết quả khi dữ liệu tuyến không đổi.
+- **Request body:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `version` | integer | ✔ | `Itinerary.version` App đang giữ |
+| `goal` | enum | ✔ | `less_travel_time` — bớt tổng thời gian đi đường nội thành. Giá trị khác ⇒ `422` |
+
+```json
+{ "version": 5, "goal": "less_travel_time" }
+```
+
+- **Response `200`:** `ItineraryOptimization` (§3.12).
+
+```json
+{ "success": true, "data": {
+  "baseVersion": 5, "goal": "less_travel_time", "outcome": "improved",
+  "travelMinutes": { "before": 95, "after": 70 },
+  "days": [
+    { "date": "2026-12-01", "dayIndex": 1, "status": "skipped", "skipReason": "not_upcoming",
+      "travelMinutes": null, "activities": [] },
+    { "date": "2026-12-02", "dayIndex": 2, "status": "changed", "skipReason": null,
+      "travelMinutes": { "before": 60, "after": 35 },
+      "activities": [
+        { "activityId": "01900000-0000-7000-8000-0000000a2001", "startTime": "08:30", "endTime": "10:00", "previousStartTime": "08:30", "isHeld": true },
+        { "activityId": "01900000-0000-7000-8000-0000000a2003", "startTime": "10:15", "endTime": "11:15", "previousStartTime": "13:40", "isHeld": false },
+        { "activityId": "01900000-0000-7000-8000-0000000a2002", "startTime": "13:30", "endTime": "15:00", "previousStartTime": "10:20", "isHeld": false }
+      ] },
+    { "date": "2026-12-03", "dayIndex": 3, "status": "unchanged", "skipReason": null,
+      "travelMinutes": { "before": 35, "after": 35 }, "activities": [] }
+  ]
+} }
+```
+
+- **Quy tắc:**
+  - **Ngày được xét:** ngày sau hôm nay theo giờ địa phương của lịch trình (`timezone`). Hôm nay và ngày đã qua ⇒ `skipped` + `not_upcoming`. Ngày di chuyển liên tỉnh ⇒ `skipped` + `intercity_travel_day`.
+  - **Giữ nguyên chỗ:** hoạt động `isPinned` hoặc `isManuallyEdited` giữ ngày, giờ và vị trí (`isHeld = true`). Chỉ hoạt động còn lại đổi chỗ, và chỉ trong đoạn giữa hai hoạt động được giữ liền kề. Không chuyển hoạt động sang ngày khác, không thêm, không bỏ hoạt động.
+  - **Giờ mới:** mỗi hoạt động giữ thời lượng của nó. Khoảng chờ ở mỗi vị trí trong đoạn (khoảng trống trừ thời gian chặng) giữ như lịch cũ, nên giờ nghỉ trưa vẫn ở chỗ cũ.
+  - **Không tệ hơn:** một đoạn chỉ đổi khi thời gian đi đường của đoạn (tính cả chặng tới và từ hai hoạt động được giữ hai đầu) giảm hẳn, không hoạt động nào có thêm loại cảnh báo `time_overlap` hay `outside_opening_hours` (§3.4), đi tiếp tới hoạt động được giữ kế tiếp không đến muộn hơn giờ bắt đầu của nó (hoặc không muộn hơn lịch cũ nếu lịch cũ đã đến muộn), và không kết thúc muộn hơn 21:00 (hoặc giờ kết thúc muộn nhất của lịch cũ nếu muộn hơn). Chặng mới không xác định ⇒ giữ đoạn đó như cũ. Ngày có ít nhất một đoạn đổi ⇒ `changed` (khi đó `after < before`); không đoạn nào đổi ⇒ `unchanged`, `after = before`.
+  - **Thời gian đi đường:** `before` = tổng `Leg.duration.minutes` của các chặng `intracity` đang lưu trong ngày. `after` = tổng thời gian chặng theo thứ tự mới, chặng mới lấy từ cùng dịch vụ tuyến và phương tiện với §2.8. Ngày có chặng đang lưu `unknown` hoặc thiếu, hoặc có hoạt động thiếu toạ độ ⇒ `skipped` + `route_data_missing`. Thứ tự trong đoạn chọn theo đường chim bay như lúc tạo phương án; hoạt động đầu ngày khi trước nó không có hoạt động được giữ thì giữ vị trí đầu.
+  - `outcome`: không ngày nào được xét ⇒ `no_days_left`. Có ngày được xét nhưng mọi ngày đều `route_data_missing` ⇒ `insufficient_data`. Không ngày nào `changed` ⇒ `no_improvement`. Ngược lại ⇒ `improved`.
+  - `travelMinutes` gốc = tổng của các ngày `changed` và `unchanged`; `null` khi không có ngày nào như vậy.
+  - Kết quả chỉ nói về thời gian đi đường. Chi phí chặng nội thành chưa tính (§3.6) nên không khẳng định tiền đi lại giảm (FR-ATP-42).
+- **Áp dụng (App):** gửi §2.8 với `version = baseVersion`, đầy đủ mọi ngày: ngày người dùng giữ bật lấy `startTime`, `endTime` mới; ngày tắt hoặc không `changed` gửi giờ như hiện tại; không gửi `isManuallyEdited`. §2.8 coi hoạt động đổi giờ là sửa tay (`isManuallyEdited = true`) và tính lại chặng của ngày đó. `version` đã đổi ⇒ `409`, App tính lại đề xuất. Ngày địa phương theo `Itinerary.timezone` đã đổi kể từ lúc xem trước ⇒ App gọi lại §2.10 trước khi áp dụng: ngày vừa thành hôm nay không được áp dụng giờ mới (§2.8 không kiểm việc này). Hoàn tác: App gửi lại §2.8 với giờ và `isManuallyEdited` của từng hoạt động như trước khi áp dụng, `version` = giá trị trả về từ chính lần Áp dụng thành công; khi đó hoạt động không bị giữ ở lần tạo lại hay tối ưu sau. `409` ⇒ lịch đã bị sửa sau khi áp dụng: App tải lịch mới và kết thúc Hoàn tác, không gửi lại ảnh chụp cũ với `version` mới hơn (§2.8 ghi đè mọi ngày). Ví dụ: Áp dụng trả `6`, thiết bị khác lưu thành `7` ⇒ Hoàn tác gửi `6` và nhận `409`.
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` (`goal` lạ, thiếu `version`).
 
 ## 3. Mô hình dữ liệu
 
@@ -441,6 +493,25 @@ Không có field "mức phù hợp sở thích" trong response — mức phù h�
 
 Nhà cung cấp lưu dữ liệu bao lâu: **Chờ quyết (OQ-27)**, gắn ADR-E03.
 
+### 3.12 `ItineraryOptimization` — đề xuất sắp lại (§2.10)
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `baseVersion` | integer | — | `Itinerary.version` dùng để tính |
+| `goal` | enum | — | `less_travel_time` |
+| `outcome` | enum | — | `improved` · `no_improvement` · `insufficient_data` · `no_days_left` |
+| `travelMinutes` | `{ before, after }` | ✔ | Tổng phút đi đường của các ngày `changed` và `unchanged` |
+| `days[]` | array | — | Mọi ngày của lịch trình, theo `dayIndex` |
+| `days[].date`, `dayIndex` | | — | Như `Day` §3.3 |
+| `days[].status` | enum | — | `changed` · `unchanged` · `skipped` |
+| `days[].skipReason` | enum | ✔ | Khi `skipped`: `not_upcoming` (hôm nay hoặc đã qua) · `intercity_travel_day` · `route_data_missing` |
+| `days[].travelMinutes` | `{ before, after }` | ✔ | `null` khi `skipped` |
+| `days[].activities[]` | array | — | Chỉ khi `changed`: mọi hoạt động của ngày theo thứ tự mới; rỗng ở trạng thái khác |
+| `…activities[].activityId` | UUIDv7 | — | Id hoạt động trong lịch trình |
+| `…activities[].startTime`, `endTime` | `HH:mm` | — | Giờ mới |
+| `…activities[].previousStartTime` | `HH:mm` | — | Giờ bắt đầu trong lịch hiện tại (App ghi "Trước ở {giờ}" khi khác) |
+| `…activities[].isHeld` | boolean | — | `true` khi hoạt động cố định hoặc đã sửa tay nên giữ nguyên chỗ |
+
 ## 4. Mã lỗi
 
 Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4.
@@ -498,6 +569,7 @@ Khác:
 - Chuyến đi mock `01900000-0000-7000-8000-0000000b0001` (Bearer `mock:user-a`) đã có lịch trình `version = 2`, 3 ngày Đà Nẵng – Hội An.
 - `PUT …/activities` có hai hoạt động giao giờ ⇒ `200` + cảnh báo `time_overlap`; `startTime` sau `endTime` ⇒ `422`; `version` khác hiện tại ⇒ `409`.
 - `POST …/report` lần hai cùng `optionId` ⇒ `200` cùng `reportId`.
+- `POST …/optimizations` với lịch trình mock: ngày 1 `not_upcoming` nếu là hôm nay, ngày còn lại tính theo quy tắc §2.10 với tuyến mock.
 
 ## 6. Changelog
 
@@ -513,6 +585,7 @@ Khác:
 | v0.8 | 12/12/2026 | §3.11 cột "Gửi" thêm id địa điểm của từng phương án ở lần gọi AI trước trong cùng job, chỉ khi gọi thêm vì các phương án quá giống nhau. Chỉ là id đã có trong danh sách ứng viên, không có dữ liệu người dùng mới. Không đổi endpoint, request, response hay mã lỗi (Bình chốt 12/12/2026, TASK-041) | CASC-E-019 |
 | v0.9 | 17/12/2026 | §2.2 ghi con số đang áp tạm cho OQ-22: 55 giây toàn job, mỗi lần gọi AI tối đa 25 giây, thử lại 1 lần khi AI lỗi máy chủ, lỗi mạng hoặc quá giờ (BUG-008); OQ-22 vẫn mở. Không đổi endpoint, request, response hay mã lỗi | CASC-E-022 |
 | v0.10 | 18/12/2026 | Gỡ §2.3 `POST …/plan-jobs/{jobId}/cancel` (scaffold, chưa build, App chưa dùng): DX-03 chốt GĐ1 không cho người dùng huỷ. Bỏ `user_request` khỏi `cancelReason`, bỏ mã `409 PLANNER_JOB_NOT_CANCELLABLE`, sơ đồ trạng thái bỏ nhánh người dùng huỷ. Không đổi endpoint đang chạy (Bình chốt 18/12/2026) | CASC-E-026 |
+| v0.11 | 21/12/2026 | Thêm §2.10 `POST …/itinerary/optimizations` (xem trước sắp lại thứ tự trong ngày cho bớt thời gian đi đường, không lưu; áp dụng qua §2.8) và kiểu §3.12 `ItineraryOptimization`. §2.8 thêm field tuỳ chọn `isManuallyEdited` (additive) để hoàn tác trả cả cờ. Không mã lỗi mới (CR-010) | CASC-E-032 |
 
 ## 7. Câu hỏi mở
 

@@ -85,13 +85,13 @@ Không có mã lỗi mới. Lỗi đọc hồ sơ (`ServerFailure`, `OfflineFail
 
 | TC | Bước | Kỳ vọng | AC | SP |
 |---|---|---|---|---|
-| TC-01 | Cài đặt với hồ sơ "Bình" | Khối tài khoản có "Bình", không có "Hoài An" | AC-01 | SP-11 |
+| TC-01 | Cài đặt với hồ sơ "Bình" | Khối tài khoản có "Bình", không có "Hoài An" | AC-01 | SP-12 |
 | TC-02 | Hồ sơ `displayName` null | "Người dùng" | AC-02 | — |
 | TC-03 | Hồ sơ đang tải (cổng chờ), rồi lỗi máy chủ | Không có dòng tên; email vẫn hiện | AC-03 | — |
-| TC-04 | Trang cá nhân → Sửa hồ sơ, đổi tên "Bình mới" → Lưu → bánh răng Cài đặt | Khối tài khoản có "Bình mới" | AC-04 | SP-11 |
+| TC-04 | Trang cá nhân → Sửa hồ sơ, đổi tên "Bình mới" → Lưu → bánh răng Cài đặt | Khối tài khoản có "Bình mới" | AC-04 | SP-12 |
 | TC-05 | Toàn suite, chữ 130% các cỡ màn (test sẵn có) | Không tràn, không hồi quy | — | — |
 
-SP-11 thêm vào `TEST_PLAN.md`.
+SP-12 thêm vào `TEST_PLAN.md`.
 
 ## 11. Giả định & Câu hỏi mở
 
@@ -117,4 +117,4 @@ SP-11 thêm vào `TEST_PLAN.md`.
 - specs/afp-app/docs/specs/TEST_PLAN.md → TASK-014 TASK-027
 ```
 
-Dòng `task-collision.sh` là do chính dòng lệnh này nằm trong §12, không phải file sửa. `TEST_PLAN.md` đụng TASK-014: làm nối tiếp trên nhánh TASK-014, chỉ thêm dòng SP-11 sau SP-10.
+Dòng `task-collision.sh` là do chính dòng lệnh này nằm trong §12, không phải file sửa. `TEST_PLAN.md` đụng TASK-014: làm nối tiếp trên nhánh TASK-014, chỉ thêm dòng SP-12 sau SP-10.

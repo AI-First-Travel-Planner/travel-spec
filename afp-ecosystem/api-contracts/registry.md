@@ -38,8 +38,9 @@
 | POST | `/api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-40 | So sánh phương án | `Idempotency-Key`; không trùng theo (tài khoản, phương án): đã báo ⇒ `200` kèm báo cáo cũ, báo lần đầu khi phương án đã bị bỏ ⇒ `410`; giữ bản chụp phương án (TASK-019) |
 | POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/selection` | `itinerary-api.md` v0.3 | impl | 1 | F-GD1-16, 26, 30 | So sánh phương án | `Idempotency-Key`; `201` chọn mới/thay, `200` đã chọn (TASK-016) |
 | GET | `/api/app/v1/itinerary/trips/{tripId}/itinerary` | `itinerary-api.md` v0.7 | impl | 1 | F-GD1-26, 24, 27 | Lịch trình | Chi phí, cảnh báo tính khi đọc theo ngân sách, số người hiện tại (TASK-016); `excludesIntercityTransport` khi có chặng liên tỉnh chưa tính tiền (TASK-038) |
-| PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-28, 29 | Sửa lịch trình | `version` (lệch ⇒ `409` + `currentVersion`); cảnh báo không chặn; thêm, sửa, xoá trong một lần lưu (TASK-025); nhận địa điểm từ gợi ý chưa xếp giờ rồi bỏ khỏi danh sách gợi ý (TASK-026); giờ bắt đầu bằng giờ kết thúc bị chặn (CQ-IT-02 chốt 08/12/2026) |
+| PUT | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.11 | impl | 1 | F-GD1-28, 29 | Sửa lịch trình | `version` (lệch ⇒ `409` + `currentVersion`); cảnh báo không chặn; thêm, sửa, xoá trong một lần lưu (TASK-025); nhận địa điểm từ gợi ý chưa xếp giờ rồi bỏ khỏi danh sách gợi ý (TASK-026); giờ bắt đầu bằng giờ kết thúc bị chặn (CQ-IT-02 chốt 08/12/2026); `isManuallyEdited` tuỳ chọn cho Hoàn tác (TASK-072) |
 | PATCH | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities/{activityId}` | `itinerary-api.md` v0.5 | impl | 1 | F-GD1-29 | Lịch trình | Ghim/bỏ ghim, không tính là sửa tay; `version` + 1 (TASK-027) |
+| POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/optimizations` | `itinerary-api.md` v0.11 | impl | — | FL-37, FL-19 (một phần) | RD-65 | Xem trước sắp lại cho bớt thời gian đi đường, không lưu; áp dụng qua `PUT …/activities` · CR-010 (TASK-071) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
 | GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.2 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; staging đã nạp bảng 09/12/2026 |
 | GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
@@ -85,5 +86,17 @@
 | PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 (TASK-064, travel-backend #97) |
 | DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-064, travel-backend #97) |
 | GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
+| POST | `/api/app/v1/media/uploads` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; trả chữ ký tải thẳng lên kho ảnh · CR-008, ADR-E11 · TASK-070 |
+| POST | `/api/app/v1/media/uploads/{mediaId}/complete` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; kiểm lại, kiểm nội dung · CR-008 · TASK-070 |
+| GET | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Hỏi 2 giây khi `processing` · CR-008 · TASK-070 |
+| DELETE | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Chỉ ảnh chưa gắn · CR-008 · TASK-070 |
+| GET | `/api/app/v1/notification/notifications` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Phân trang `limit`, `offset` · CR-009 · TASK-068 |
+| POST | `/api/app/v1/notification/notifications/{notificationId}/read` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Trả `target` để mở màn; dùng cả khi chạm đẩy · CR-009 · TASK-068 |
+| POST | `/api/app/v1/notification/notifications/read-all` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | AC-KP-76.1 · CR-009 · TASK-068 |
+| GET | `/api/app/v1/notification/unread-count` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | Chuông | Gọi khi trở lại màn hình, không hỏi định kỳ · CR-009 · TASK-068 |
+| PUT | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | impl | — | FR-KP-77 (RD) | RD-05e, 05f | Token FCM + trạng thái quyền; ADR-E12 · CR-009 · TASK-069 |
+| DELETE | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | impl | — | FR-KP-77 (RD) | — | Gọi trước khi đăng xuất · CR-009 · TASK-069 |
+| GET | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | 2 công tắc · CR-009 · TASK-068 |
+| PATCH | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | Chỉ gửi công tắc cần đổi · CR-009 · TASK-068 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
