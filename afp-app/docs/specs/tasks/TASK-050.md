@@ -2,12 +2,12 @@
 
 **Complexity**: S · **Nhóm việc**: Must còn lại · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-049-chia-se (2/2) — TASK-049 nền dữ liệu, tấm Chia sẻ, tấm Người xem thấy gì → **TASK-050 đăng, sửa, gỡ bài trên Khám phá**
-**Dependencies**: TASK-049 (blocks) — dùng `TripShareRepository`, `TripShareController`, tấm `share_trip_sheet.dart` và lời gọi `PUT …/share` có `caption` ba trạng thái mà TASK-049 dựng; cùng sửa `lib/features/share/presentation/share_trip_sheet.dart`, `lib/features/share/state/trip_share_controller.dart` · TASK-012, TASK-015, TASK-016, TASK-025, TASK-026, TASK-028, TASK-030, TASK-040, TASK-041, TASK-042 (file) — cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · TASK-045 → 048 (file) — chuỗi Chi tiêu, cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · `community-api.md` v0.1.3 §2.5, §2.7, §3.3 (contract, đã pin, `signed`, `impl` trên staging) — test chạy bằng repository giả
-**Parallel**: no — `blocks` sau TASK-049. `task-collision.sh` trên thư mục thật (kết quả nguyên văn ở cuối phiếu) báo đụng: `lib/core/l10n/strings.dart` với TASK-012, TASK-015, TASK-016, TASK-025, TASK-026, TASK-045 → 048, TASK-049 · `lib/features/share/state/trip_share_controller.dart`, `lib/features/share/presentation/share_trip_sheet.dart` với TASK-049 (cùng chuỗi). Dòng `task-collision.sh` là tên lệnh trong phần chữ cuối §12, không phải file. Ngoài nhóm: `strings.dart` với TASK-028, TASK-030, TASK-040, TASK-041, TASK-042 (Hoàn thiện, kiểm tay). Phiếu này không đụng `pubspec.yaml`, `data_overrides.dart`, `trips_screen.dart`
+**Dependencies**: TASK-049 (blocks) — dùng `TripShareRepository`, `TripShareController`, tấm `share_trip_sheet.dart` và lời gọi `PUT …/share` có `caption` ba trạng thái mà TASK-049 dựng; đọc cờ `shareLevelsEnabledProvider` do TASK-049 khai; cùng sửa `lib/features/share/presentation/share_trip_sheet.dart`, `lib/features/share/state/trip_share_controller.dart` · TASK-012, TASK-015, TASK-016, TASK-025, TASK-026 (file) — cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · TASK-028 → 034, TASK-040, TASK-041, TASK-042 (file, nhóm Hoàn thiện) — cùng `strings.dart`, chỉ thêm chuỗi · TASK-045 → 048 (file) — chuỗi Chi tiêu, cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · `community-api.md` v0.1.3 §1.3, §2.5, §2.7, §3.3 (contract, đã pin, `signed`, `impl` trên staging) — test chạy bằng repository giả (mocktail)
+**Parallel**: no — `blocks` sau TASK-049. `task-collision.sh` trên thư mục thật (kết quả nguyên văn ở cuối phiếu) báo đụng: `lib/core/l10n/strings.dart` với TASK-012, TASK-015, TASK-016, TASK-025, TASK-026, TASK-045 → 048, TASK-049 · `lib/features/share/state/trip_share_controller.dart`, `lib/features/share/presentation/share_trip_sheet.dart` với TASK-049 (cùng chuỗi). Dòng `task-collision.sh` là tên lệnh trong phần chữ cuối §12, không phải file. Ngoài nhóm (Hoàn thiện; đã đối chiếu §12 từng phiếu ngày 22/12): `strings.dart` với TASK-028, 029, 030, 031, 032, 033, 034, 040, 041, 042. Phiếu này không đụng `pubspec.yaml`, `data_overrides.dart`, `trips_screen.dart`, `config/staging.json`, ARB
 
 ## 1. Mục đích & Phạm vi
 
-Sang chốt ngày 22/12/2026: tách RD-14 thành 2 phiếu theo backend thật; phiếu này là phần đăng, sửa, gỡ bài trên Khám phá (ledger `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md`).
+Sang chốt ngày 22/12/2026: tách RD-14 thành 2 phiếu theo backend thật; phiếu này là phần đăng, sửa, gỡ bài trên Khám phá. Sau `/task-review`: code đủ nhưng "Công khai" ẩn sau cờ `SHARE_LEVELS_ENABLED` của TASK-049, tắt ở prod (ledger `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md`, "Quyết định lượt 3").
 
 Sau TASK-049, chủ chuyến đã để chuyến ở Riêng tư hoặc Chỉ link. Phiếu này cho chủ chuyến đăng chuyến lên Khám phá kèm một câu kể, sửa câu kể và phần người xem thấy, rồi gỡ bài khi không muốn hiện nữa. Trên backend, "đăng" là đặt mức Công khai cùng lời kể; bảng tin Khám phá đọc thẳng các chuyến đang Công khai. Không có bài đăng tách khỏi chuyến.
 
@@ -17,6 +17,7 @@ Sau TASK-049, chủ chuyến đã để chuyến ở Riêng tư hoặc Chỉ lin
 - Sửa bài: màn "Sửa bài đăng", nút "Lưu".
 - Gỡ bài: chuyển Công khai → Chỉ link trong tấm Chia sẻ (mở khoá nút "Chỉ link" mà TASK-049 khoá).
 - Hoàn tác sau đăng, sửa, gỡ.
+- Cờ tắt: không có lối vào đăng, sửa, gỡ (FR-T050-1).
 - Đủ trạng thái đang lưu, lỗi, mất mạng.
 
 **Ngoài phạm vi**
@@ -40,7 +41,7 @@ Sau TASK-049, chủ chuyến đã để chuyến ở Riêng tư hoặc Chỉ lin
 
 ## 3. Yêu cầu chức năng
 
-1. **FR-T050-1 · Mở màn Đăng.** Trong tấm Chia sẻ, nút "Công khai" mở khoá khi chuyến có lịch trình (cùng điều kiện RD-14g của TASK-049). Chạm "Công khai" khi đang Riêng tư hoặc Chỉ link mở màn toàn trang "Đăng lên Khám phá"; **chưa gọi máy chủ**. Đóng màn bằng nút đóng hoặc nút quay lại mà không bấm "Đăng" ⇒ mức giữ như cũ, không gửi gì.
+1. **FR-T050-1 · Mở màn Đăng.** Trong tấm Chia sẻ, nút "Công khai" mở khoá khi chuyến có lịch trình (cùng điều kiện RD-14g của TASK-049). Chạm "Công khai" khi đang Riêng tư hoặc Chỉ link mở màn toàn trang "Đăng lên Khám phá"; **chưa gọi máy chủ**. Đóng màn bằng nút đóng hoặc nút quay lại mà không bấm "Đăng" ⇒ mức giữ như cũ, không gửi gì. **Cờ `SHARE_LEVELS_ENABLED` tắt** (`shareLevelsEnabledProvider` = `false`, TASK-049 §5): không có nút "Công khai" khi mức khác Công khai (mức Công khai thì nút hiện đang chọn và khoá), không có dòng "Sửa bài đăng", nút "Chỉ link" không hiện nên không gỡ được qua Chỉ link; chuyến đang Công khai (bật ở bản khác) chỉ về được Riêng tư theo TASK-049 FR-T049-2. Màn Đăng không mở được bằng đường nào khi cờ tắt.
 2. **FR-T050-2 · Nội dung màn.** Thanh trên: nút đóng, tiêu đề ("Đăng lên Khám phá" hoặc "Sửa bài đăng"). Khung ảnh: một ảnh điểm đến có sẵn trong app (`PlaceImage` theo điểm đến đầu tiên), không có chấm vị trí. Chữ đè: tên chuyến, "{n} ngày" khi `TripSummary.calendarDays` có giá trị (null ⇒ bỏ), thêm khoảng ngày khi công tắc Ngày đi bật. Ô "Kể một câu về chuyến đi", tối đa 300 ký tự đếm theo code point (khớp `codePointCount` của backend), có bộ đếm. Mục "Người xem thấy gì?" với công tắc Ngày đi, Chi phí như TASK-049; ở màn này gạt chỉ đổi bản nháp, gửi khi bấm Đăng/Lưu. Chuyến chưa kết thúc (`endDate` từ hôm nay trở đi hoặc null) thì dòng phụ của Ngày đi là "Nên tắt tới khi bạn đi về" (AC-CD-48.4). Chân màn: nút "Đăng" (sửa bài thì "Lưu").
 3. **FR-T050-3 · Đăng.** Bấm "Đăng" gửi `PUT …/share` với `level = public`, `showDates`, `showCost` theo bản nháp, `caption` là chữ đã gõ, cắt khoảng trắng hai đầu (rỗng ⇒ gửi `null`). Trong lúc chờ: nút có vòng chờ, khoá bấm lặp. 200 ⇒ đóng màn, về tấm Chia sẻ, mức Công khai sáng, snackbar "Đã đăng lên Khám phá" + "Hoàn tác". Lỗi ⇒ giữ màn, giữ chữ đã gõ và công tắc.
 4. **FR-T050-4 · Sửa bài.** Khi mức là Công khai, tấm Chia sẻ có dòng "Sửa bài đăng" (đặt ở chỗ dòng "Xem bài đăng" của page spec, §11 Q2). Chạm mở màn ở chế độ sửa: ô kể điền sẵn `caption`, công tắc điền sẵn `showDates`, `showCost`. Bấm "Lưu" gửi `PUT …/share` với `level = public`, hai cờ và `caption` (rỗng ⇒ `null`). 200 ⇒ đóng màn, snackbar "Đã lưu bài đăng" + "Hoàn tác". Không đổi gì mà bấm Lưu ⇒ vẫn gửi, backend trả nguyên trạng, coi là thành công.
@@ -57,7 +58,8 @@ Màn: màn "Đăng lên Khám phá" / "Sửa bài đăng" (RD-14d, một màn ha
 | Thành công | Đóng màn | Công khai sáng; snackbar "Đã đăng lên Khám phá" / "Đã lưu bài đăng" / "Đã gỡ khỏi Khám phá" + "Hoàn tác". Có dòng "Sửa bài đăng" khi Công khai |
 | Lỗi (có thử lại) | Giữ màn, chữ đã gõ, công tắc; `422` tại `caption` hiện lỗi dưới ô; lỗi khác snackbar theo §7. Bấm lại Đăng/Lưu là thử lại | Gỡ lỗi: giữ Công khai, snackbar |
 | Mất mạng | Snackbar mất mạng, giữ màn và chữ | Snackbar mất mạng, giữ mức |
-| Chưa có lịch trình | — (không mở được màn) | "Công khai" khoá như RD-14g của TASK-049; PUT trả `409 COMMUNITY_TRIP_NOT_SHAREABLE` ⇒ đóng màn, tấm về RD-14g |
+| Cờ tắt | — (không mở được màn) | Không có "Sửa bài đăng"; mức khác Công khai thì không có nút "Công khai"; mức `public` từ bản khác thì "Công khai" đang chọn và khoá, không có "Chỉ link", chỉ "Riêng tư" bấm được (TASK-049) |
+| Chưa có lịch trình | — (không mở được màn) | "Công khai" khoá như RD-14g của TASK-049 (chỉ khoá sẵn khi `scheduleStatus == none`); PUT trả `409 COMMUNITY_TRIP_NOT_SHAREABLE` ⇒ đóng màn, tấm về RD-14g |
 
 Đang tải không áp cho màn Đăng vì màn mở bằng dữ liệu tấm Chia sẻ đã đọc (TASK-049 phủ đang tải). Chuỗi qua `L10n` (`lib/core/l10n/strings.dart`, rule 03 luật 5).
 
@@ -135,8 +137,9 @@ messageVi/messageEn lấy nguyên từ `travel-backend` 47385e4 `common/api/Erro
 - **AC-04** WHEN mức là Công khai và chủ chuyến chạm "Sửa bài đăng" THE SYSTEM SHALL mở màn "Sửa bài đăng" điền sẵn lời kể và hai công tắc; WHEN bấm "Lưu" thành công THE SYSTEM SHALL hiện "Đã lưu bài đăng" kèm "Hoàn tác".
 - **AC-05** WHEN mức là Công khai và chủ chuyến chọn "Chỉ link" THE SYSTEM SHALL gửi `PUT …/share` với `level = link` không có khoá `caption` và hiện "Đã gỡ khỏi Khám phá" kèm "Hoàn tác".
 - **AC-06** WHEN đăng hoặc lưu lỗi, kể cả mất mạng THE SYSTEM SHALL giữ màn, chữ đã gõ và công tắc; WHEN lỗi `422` tại `caption` THE SYSTEM SHALL hiện lỗi dưới ô kể.
-- **AC-07** WHEN chữ đã gõ vượt 300 ký tự THE SYSTEM SHALL không cho gõ thêm và hiện bộ đếm 300/300.
+- **AC-07** WHEN số ký tự trong ô kể đạt 300 THE SYSTEM SHALL không nhận thêm ký tự và hiện bộ đếm "300/300".
 - **AC-08** WHEN chủ chuyến chạm "Hoàn tác" sau đăng, sửa hoặc gỡ THE SYSTEM SHALL gửi lại `PUT …/share` với mức, hai cờ và lời kể trước đó theo bảng §5.
+- **AC-09** WHEN cờ `SHARE_LEVELS_ENABLED` tắt THE SYSTEM SHALL không mở được màn Đăng hay Sửa bài đăng và không hiện dòng "Sửa bài đăng"; WHEN cờ tắt và mức máy chủ trả là `public` THE SYSTEM SHALL hiện "Công khai" đang chọn và khoá, không hiện nút "Chỉ link".
 
 ## 10. Test Cases
 
@@ -153,12 +156,15 @@ messageVi/messageEn lấy nguyên từ `travel-backend` 47385e4 `common/api/Erro
 | TC-09 | widget | Mức `public`, `caption` "Đi biển" → "Sửa bài đăng" → đổi thành "Đi núi" → Lưu · sau đó chọn "Chỉ link" | Màn mở với "Đi biển" và tiêu đề "Sửa bài đăng", nút "Lưu"; thấy "Đã lưu bài đăng"; chọn Chỉ link thấy "Đã gỡ khỏi Khám phá" | AC-04, AC-05 |
 | TC-10 | widget | Đăng nhận `409 COMMUNITY_TRIP_NOT_SHAREABLE` | Màn đóng, tấm khoá "Chỉ link", "Công khai", thấy "Chọn xong lịch trình rồi mới chia sẻ được." | AC-06 |
 | TC-11 | staging | `test/staging/community_share_post_staging_test.dart`: chuyến có lịch trình; PUT `public` + caption ngẫu nhiên → GET → PUT `link` không caption → GET → PUT `private` | `caption` khớp sau đăng; sau gỡ `level link`, `caption` còn, `publishedAt` khác null; dọn về `private`. Không truyền URL thì tự bỏ qua | AC-02, AC-05 |
+| TC-12 | widget | `shareLevelsEnabledProvider` = `false`: tấm mức `link` · tấm mức `public` có `caption` "Đi biển" | Ca một: không có nút "Công khai", không có dòng "Sửa bài đăng". Ca hai: "Công khai" đang chọn và khoá, chạm không mở màn; không có "Chỉ link", không có "Sửa bài đăng". Repository giả không nhận PUT nào | AC-09 |
+
+Các test widget TC-04 → TC-10 override `shareLevelsEnabledProvider` = `true` (`flutter test` không truyền define nên cờ mặc định tắt). TC-12 đặt trong `share_trip_sheet_public_test.dart`.
 
 Map TEST_PLAN: **SP mới đề xuất**, nối tiếp SP của TASK-049: "Tấm Chia sẻ (staging) → Công khai → đóng màn (mức giữ) → Công khai → kể một câu → Đăng → Sửa bài đăng → Lưu → Chỉ link (gỡ)". Thêm vào `TEST_PLAN.md` cùng commit spec.
 
 ## 11. Giả định & Câu hỏi mở
 
-- **🔴 Q1 · Điều kiện bật mức Công khai (`community-api.md` §1.3).** Contract chỉ cho App mở mức `public` khi đã có contract quản trị báo cáo (AD-02, AD-03). Chưa có. Hai đường: (a) làm đủ, coi là cổng phát hành, ghi `docs/progress/BLOCKERS.md` lúc code; (b) giữ "Công khai" khoá tới khi có contract quản trị. **Đề xuất (a)**, cùng lý do Q1 của TASK-049 (Sang chốt theo backend, backend đã `impl`). Chưa chốt thì làm (a).
+- **✅ Q1 · Điều kiện bật mức Công khai (`community-api.md` §1.3) — Sang chốt 22/12: code đủ, ẩn bằng cờ.** Contract chỉ cho App mở mức `public` khi đã có contract quản trị báo cáo (AD-02, AD-03); chưa đủ thì App ẩn lựa chọn. Chưa có. Quyết định: phiếu code đủ đăng, sửa, gỡ; mọi lối vào nằm sau cờ `SHARE_LEVELS_ENABLED` của TASK-049 (`shareLevelsEnabledProvider`, tắt ở prod, bật ở dev/staging qua `config/staging.json`). Cờ tắt mà chuyến đang Công khai: hiện mức khoá, chỉ về Riêng tư (TASK-049 FR-T049-2). Bật cờ ở prod là việc của lượt phát hành khi đủ điều kiện §1.3.
 - **🔴 Q2 · Lối vào Sửa bài đăng.** Page spec đặt "Sửa bài đăng" ở menu bài của mình trong Khám phá (RD-60) và để dòng "Xem bài đăng" trong tấm. RD-60 chưa có. Hai đường: (a) dòng "Sửa bài đăng" trong tấm Chia sẻ, ở chỗ dòng "Xem bài đăng", tới khi có RD-60; (b) chạm lại nút "Công khai" đang chọn để mở màn sửa. **Đề xuất (a)**: thấy được, không phải đoán. Lệch design có chủ ý, ghi journal khi code. Chưa chốt thì làm (a).
 - **🟡 A1 · Lệch `docs/rd-spec/api-contracts/share.md` (Sang chốt theo backend).** `share.md` có `PUT …/share/post` và `DELETE …/share/post` riêng, `SharePost { id, caption, status, publishedAt }`, `caption` ≤ 500, `409 SHARE_LEVEL_NOT_PUBLIC`, `404 SHARE_POST_NOT_FOUND`, "gỡ bài giữ mức Công khai", gỡ là xoá bình luận và lượt thích. Backend: không có endpoint bài riêng; đăng = `PUT …/share` `level = public` + `caption` ≤ 300; gỡ = đổi mức khỏi `public`; bình luận, lượt thích giữ trong dữ liệu; không có `status` bị ẩn bởi quản trị. Phiếu theo backend.
 - **🟡 A2 · Bài bị quản trị ẩn.** `share.md` có `post.status = hidden`; backend chưa có. App không hiện trạng thái này. Khi contract quản trị có field thì làm phiếu sau.
@@ -180,7 +186,7 @@ Map TEST_PLAN: **SP mới đề xuất**, nối tiếp SP của TASK-049: "Tấm
 
 Tổng 8 file. Không thêm package, không sửa `data_overrides.dart` (provider đã có từ TASK-049).
 
-**Kết quả `task-collision.sh "Must còn lại" TASK-050`** (22/12/2026, chạy trên thư mục thật với `TASKS_DIR=specs/afp-app/docs/specs/tasks`):
+**Kết quả `task-collision.sh "Must còn lại" TASK-050`** (22/12/2026, chạy với `TASKS_DIR` là thư mục gộp phiếu nhóm Must còn lại và sóng 3a, sau khi sửa phiếu theo `/task-review`):
 
 ```
 # File TASK-050 đụng chung với task khác (nhóm việc Must còn lại)
