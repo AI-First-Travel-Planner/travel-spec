@@ -1,9 +1,9 @@
 # TASK-048: RD-22l Ví — chi tiêu gom mọi chuyến, mở từ Trang cá nhân (dữ liệu giả)
 
-**Complexity**: S · **Nhóm việc**: Must còn lại · **Estimate**: ~5h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Must còn lại · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-045-chi-tieu (4/4) — TASK-045 danh sách, ghi khoản chi, ba cách chia → TASK-046 sửa, xoá → TASK-047 ai đưa ai, đã đưa → **TASK-048 Ví**
-**Dependencies**: TASK-045, TASK-046, TASK-047 (blocks) — cùng kho chung đã mở rộng, bản giả và `expense_tab.dart`; chạy cuối chuỗi · TASK-029 (blocks, qua TASK-045, nhóm Hoàn thiện) — chủ kho `lib/core/shared/trip_expense/`; phiếu này thêm `fetchWallet` vào `TripExpenseRepository`, mapper và `FakeTripExpenseRepository` của kho đó (Sang chốt 22/12 lượt 3) · TASK-016 (file) — cùng sửa `lib/features/profile/presentation/me_screen.dart` và `test/me_screen_test.dart`; phiếu này chỉ đổi một callback, rebase sau TASK-016 · TASK-040 (file, nhóm Hoàn thiện) — chỉ cùng `trip_expense.dart`, `fake_trip_expense_repository.dart` (TASK-040 thêm `receiptMediaId`) và `strings.dart`; phiếu này mở biểu mẫu Thêm chi tiêu của TASK-045 nhưng không sửa hai file biểu mẫu · TASK-049, TASK-050, TASK-012, TASK-015, TASK-025, TASK-026 (file) — cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · `expense.md` v0.1-draft (contract, nháp, backend chưa có module chi tiêu) — chạy bằng bản giả
-**Parallel**: no — `blocks` sau TASK-047. `TASKS_DIR=<thư mục gộp> bash .claude/skills/_shared/task-collision.sh "Must còn lại" TASK-048` (kết quả nguyên văn cuối §12): `lib/features/profile/presentation/me_screen.dart`, `test/me_screen_test.dart` trùng TASK-016 · `lib/core/l10n/strings.dart` trùng TASK-012, TASK-015, TASK-016, TASK-025, TASK-026, TASK-049, TASK-050 · `test/fixtures_contract_test.dart` trùng TASK-004 (đã xong), TASK-045, TASK-047 · file kho chung và `expense_tab.dart` trùng TASK-045, TASK-046, TASK-047 (cùng chuỗi, tuần tự). **Nhóm Hoàn thiện (cùng lệnh trên thư mục gộp, bản chép phiếu này đổi nhãn nhóm, 22/12):** `lib/core/shared/trip_expense/domain/trip_expense.dart`, `fake_trip_expense_repository.dart` trùng TASK-029, TASK-040 · `expense_mapper.dart` trùng TASK-029 · `test/fixtures_contract_test.dart` trùng TASK-028 → 032, TASK-034, TASK-037, TASK-038, TASK-039 · `strings.dart` trùng TASK-028 → 034, TASK-040 → 042. Không đụng hai file biểu mẫu của TASK-040; `me_screen.dart` không trùng phiếu nào nhóm Hoàn thiện. Không sửa `lib/core/di/data_overrides.dart`, `pubspec.yaml`
+**Dependencies**: TASK-045, TASK-046, TASK-047 (blocks) — cùng kho chung đã mở rộng, bản giả và `expense_tab.dart`; chạy cuối chuỗi · TASK-029 (blocks, qua TASK-045, nhóm Hoàn thiện) — chủ kho `lib/core/shared/trip_expense/`; phiếu này thêm `fetchWallet` vào `TripExpenseRepository`, mapper và `FakeTripExpenseRepository` của kho đó (Sang chốt 22/12 lượt 3) · TASK-016 (file) — cùng sửa `lib/features/profile/presentation/me_screen.dart` và `test/me_screen_test.dart`; phiếu này chỉ đổi một callback, rebase sau TASK-016 · TASK-045, TASK-046 (file, trong nhóm) — cùng sửa `lib/features/expense/presentation/expense_form_screen.dart` (phiếu này thêm nhánh `startDate` null cho tấm Ngày chi, Sang chốt 22/12 lượt 4); tuần tự theo chuỗi · TASK-040 (file, nhóm Hoàn thiện) — cùng `trip_expense.dart`, `fake_trip_expense_repository.dart` (TASK-040 thêm `receiptMediaId`), `expense_form_screen.dart` (TASK-040 thêm ảnh hoá đơn) và `strings.dart`; phiếu nào vào sau thì rebase · TASK-049, TASK-050, TASK-012, TASK-015, TASK-025, TASK-026 (file) — cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · `expense.md` v0.1-draft (contract, nháp, backend chưa có module chi tiêu) — chạy bằng bản giả
+**Parallel**: no — `blocks` sau TASK-047. `TASKS_DIR=<thư mục gộp> bash .claude/skills/_shared/task-collision.sh "Must còn lại" TASK-048` (kết quả nguyên văn cuối §12): `lib/features/profile/presentation/me_screen.dart`, `test/me_screen_test.dart` trùng TASK-016 · `lib/core/l10n/strings.dart` trùng TASK-012, TASK-015, TASK-016, TASK-025, TASK-026, TASK-049, TASK-050 · `test/fixtures_contract_test.dart` trùng TASK-004 (đã xong), TASK-045, TASK-047 · file kho chung và `expense_tab.dart` trùng TASK-045, TASK-046, TASK-047 · `expense_form_screen.dart` trùng TASK-045, TASK-046 (cùng chuỗi, tuần tự). **Nhóm Hoàn thiện (cùng lệnh trên thư mục gộp, bản chép phiếu này đổi nhãn nhóm, 22/12):** `lib/core/shared/trip_expense/domain/trip_expense.dart`, `fake_trip_expense_repository.dart` trùng TASK-029, TASK-040 · `expense_mapper.dart` trùng TASK-029 · `test/fixtures_contract_test.dart` trùng TASK-028 → 032, TASK-034, TASK-037, TASK-038, TASK-039 · `strings.dart` trùng TASK-028 → 034, TASK-040 → 042 · `expense_form_screen.dart` trùng TASK-040 (grep §12 các phiếu TASK-028 → 044, 22/12). `me_screen.dart` không trùng phiếu nào nhóm Hoàn thiện; không sửa `expense_form_controller.dart`. Không sửa `lib/core/di/data_overrides.dart`, `pubspec.yaml`
 **Trạng thái**: Nháp, chờ Sang duyệt. Ledger: `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md`
 
 ## 1. Mục đích & Phạm vi
@@ -15,6 +15,7 @@ Nút "Ví" ở Trang cá nhân hiện chỉ báo "màn chưa xây". Phiếu này
 - Đọc `GET /expense/wallet`.
 - Lối vào: nút Ví ở `me_screen.dart` và mục menu "Chi tiêu các chuyến" của tab Chi tiêu.
 - Bấm một thẻ mở chi tiêu của chuyến đó (tab Chi tiêu của TASK-045 trong một màn có tên chuyến).
+- Chuyến có `startDate` null (Sang chốt 22/12 lượt 4: phiếu này tự xử lý): tấm Ngày chi của màn Thêm chi tiêu chỉ có "hôm nay"; tab không có nhóm "Trước chuyến đi".
 - Nút "+" ở Ví: từ 2 chuyến hỏi "Chi cho chuyến nào?" rồi mở Thêm chi tiêu của chuyến đã chọn; 1 chuyến thì mở thẳng.
 
 **Ngoài phạm vi**
@@ -43,7 +44,8 @@ Nút "Ví" ở Trang cá nhân hiện chỉ báo "màn chưa xây". Phiếu này
 - **FR-T048-4 — Mở chi tiêu một chuyến.** Bấm thẻ ⇒ `ExpenseTripScreen(tripId, title, startDate, endDate)`: thanh trên có tên chuyến, thân là `ExpenseTab` của TASK-045. Quay lại ⇒ Ví đọc lại `fetchWallet` để số khớp sau khi ghi, sửa, xoá.
 - **FR-T048-5 — Nút "+".** Ví có từ 2 chuyến ⇒ tấm "Chi cho chuyến nào?" liệt kê các chuyến theo thứ tự Ví; chọn một ⇒ mở màn Thêm chi tiêu (`ExpenseFormScreen` của TASK-045) của chuyến đó với `tripId`, `startDate`, `endDate` của `WalletTrip`. Đúng 1 chuyến ⇒ mở thẳng. Ví rỗng ⇒ không có nút "+" (không có chuyến để ghi). Biên:
   - **Danh sách người:** Ví chưa đọc khoản chi của chuyến (contract §2.9), mà biểu mẫu lấy người từ state `ExpenseController(tripId)` (TASK-045 FR-T045-5). Nên Ví gọi controller đó đọc trang khoản chi của chuyến **trước khi** mở biểu mẫu: nút "+" (hoặc dòng chuyến trong tấm) có vòng chờ, bấm lại không gọi lần hai. Đọc xong có từ 2 người: biểu mẫu có ba dòng "Người trả", "Chia với", cách chia như TASK-045. Dưới 2 người, đọc lỗi hoặc mất mạng: vẫn mở biểu mẫu, ba dòng ẩn, gửi không `paidByMemberId` và `split` (máy chủ mặc định người gọi trả, chia đều mọi thành viên); không chặn việc ghi.
-  - **Ngày chi:** `startDate` null (§11 Q2) ⇒ tấm Ngày chi không có "Trước chuyến đi" và không có ngày của chuyến, chỉ có hôm nay, mặc định hôm nay.
+  - **Ngày chi:** `startDate` null (§11 Q2) ⇒ tấm Ngày chi không có "Trước chuyến đi" và không có ngày của chuyến, chỉ có hôm nay, mặc định hôm nay. Phiếu này sửa `expense_form_screen.dart` của TASK-045: tham số `startDate` thành nullable (người gọi cũ truyền ngày vẫn chạy), tấm Ngày chi rẽ nhánh khi null, ngày mặc định đưa vào controller là hôm nay. Không sửa `expense_form_controller.dart`.
+  - **Tab khi `startDate` null:** `ExpenseTab` (và `ExpenseTripScreen`) nhận `startDate` nullable; null ⇒ không có nhóm "Trước chuyến đi", mọi khoản nhóm theo đúng ngày của nó (sửa `expense_tab.dart`, đã có ở §12).
   - **Quay về:** lưu xong hoặc bấm "Bỏ" ⇒ về Ví, Ví đọc lại `fetchWallet` (chuyến mới có khoản đầu tiên thì xuất hiện, tổng đổi).
 - **FR-T048-6 — Lối vào.** `me_screen.dart`: `onWallet` mở `WalletScreen` thay cho `_notBuilt`. `expense_tab.dart`: thêm mục menu ba chấm "Chi tiêu các chuyến" mở `WalletScreen`. `me_screen.dart` chỉ import `WalletScreen` (màn công khai của feature expense), như cách nó đang import `itinerary_screen.dart` để mở màn.
 
@@ -123,6 +125,7 @@ n/a — không lưu cục bộ; Ví của bản giả đọc fixture và sổ tr
 - **AC-07** WHEN Ví có từ 2 chuyến và người dùng bấm "+" THE SYSTEM SHALL hỏi "Chi cho chuyến nào?" rồi mở Thêm chi tiêu của chuyến đã chọn.
 - **AC-08** WHEN `endDate` là null THE SYSTEM SHALL chỉ hiện ngày đi trên thẻ, không hiện chuỗi trống.
 - **AC-09** WHEN người dùng mở Thêm chi tiêu từ Ví THE SYSTEM SHALL đọc khoản chi của chuyến để có danh sách người, IF dưới 2 người hoặc đọc lỗi THEN THE SYSTEM SHALL ẩn phần người trả và cách chia mà vẫn cho lưu; WHEN quay về Ví THE SYSTEM SHALL đọc lại Ví.
+- **AC-10** WHEN chuyến có `startDate` null THE SYSTEM SHALL chỉ cho chọn hôm nay ở tấm Ngày chi (mặc định hôm nay) và không hiện nhóm "Trước chuyến đi" ở tab Chi tiêu của chuyến đó.
 
 ## 10. Test Cases
 
@@ -137,25 +140,27 @@ n/a — không lưu cục bộ; Ví của bản giả đọc fixture và sổ tr
 | TC-07 | Widget Ví: hai chuyến, bấm "+" · một chuyến, bấm "+" | Tấm "Chi cho chuyến nào?" rồi màn Thêm chi tiêu · mở thẳng Thêm chi tiêu | AC-07 | — |
 | TC-08 | Widget Trang cá nhân: bấm icon Ví · tab Chi tiêu: menu "Chi tiêu các chuyến" | Cả hai mở `WalletScreen` | AC-01 | SP mới đề xuất |
 | TC-09 | Test cũ `test/me_screen_test.dart` dòng 362 "Ví báo màn chưa xây, Cài đặt mở màn Cài đặt" | Chờ Sang phán Type B (§11 Q4): kỳ vọng `L10n.meNotBuilt` không còn đúng. Chưa phán thì không sửa kỳ vọng, dừng ở bước đổi `onWallet` | — | — |
-| TC-10 | Bản giả: phân trang 55 chuyến (50 + 5) | Hai lần gọi, đủ 55 thẻ đúng thứ tự | AC-02 | — |
-| TC-11 | Bản giả: ghi một khoản vào một chuyến tạo trong app rồi `fetchWallet` | Chỉ có chuyến `…0b0001`; không có dòng cho chuyến cục bộ (§11 Q5) | AC-02 | — |
+| TC-10 | State `WalletController` với repository stub (không phải bản giả) trả 55 chuyến theo trang: `offset 0` 50 dòng, `offset 50` 5 dòng, `total = 55` | Hai lần gọi `fetchWallet` (`limit 50`, `offset 0` rồi `50`), state có đủ 55 chuyến đúng thứ tự | AC-02 | — |
+| TC-11 | Bản giả: ghi một khoản vào một chuyến tạo trong app rồi `fetchWallet` | Chỉ có chuyến `…0b0001`; không có dòng cho chuyến cục bộ (giới hạn Sang chốt, §11 Q5) | AC-02 | — |
 | TC-12 | Widget: Ví một chuyến, bấm "+" khi đọc khoản chi của chuyến gặp `OfflineFailure` · khi đọc xong (3 người) · lưu khoản 100.000 rồi về Ví | Nút "+" có vòng chờ rồi biểu mẫu mở, không có ba dòng người, lưu được · biểu mẫu có "Người trả", "Chia với" · Ví đọc lại, thẻ "2.250.000 đ" | AC-07, AC-09 | — |
+| TC-13 | Widget `ExpenseFormScreen` với `startDate = null`, `endDate = null`: mở tấm Ngày chi · widget `ExpenseTab` với `startDate = null`, sổ có khoản ngày 2027-01-05 và 2027-01-10 | Tấm chỉ có một dòng hôm nay (có ", hôm nay"), không có "Trước chuyến đi", ngày mặc định hôm nay · tab có hai nhóm ngày, không có "Trước chuyến đi" | AC-10 | — |
+| TC-14 | Widget Ví: thẻ chuyến có `startDate = null`, `endDate = null` · bấm "+" ở Ví một chuyến đó | Thẻ hiện "chưa xác định" · biểu mẫu mở, tấm Ngày chi chỉ có hôm nay | AC-08, AC-10 | — |
 
 Không có AI nên không cần eval case. Không có SP Ví trong `TEST_PLAN.md`: đề xuất một SP mới (Trang cá nhân → Ví → bấm chuyến → thêm khoản → quay lại thấy tổng đổi), mã do người duyệt cấp.
 
 ## 11. Giả định & Câu hỏi mở
 
-- **Q1 (ngân sách trên thẻ, lệch design) — ESCALATION cần mở.** Design thẻ chuyến có "{đã chi} / {ngân sách}" và thanh tiến độ; `WalletTrip` (§3.4) không có ngân sách chi tiêu. Không tự thêm field (rule 09). Phiếu này: thẻ chỉ hiện "{đã chi}" và "Phần của bạn {x}", không vẽ thanh. **ESCALATION cần mở** (phiên chính ghi vào `docs/progress/BLOCKERS.md` hoặc `ESCALATION.md` theo rule 09), nội dung đề xuất:
+- **Q1 (ngân sách trên thẻ, lệch design) — ESCALATION B-08.** Design thẻ chuyến có "{đã chi} / {ngân sách}" và thanh tiến độ; `WalletTrip` (§3.4) không có ngân sách chi tiêu. Không tự thêm field (rule 09). Phiếu này: thẻ chỉ hiện "{đã chi}" và "Phần của bạn {x}", không vẽ thanh. **ESCALATION đã ghi: `docs/progress/BLOCKERS.md` B-08** (Sang + Backend, cần CR contract). Nội dung:
   - Hệ: `afp-app` (consumer) → `afp-backend` (provider), contract `expense.md` v0.1-draft §2.9, §3.4.
   - Thiếu: `WalletTrip.spendingBudgetVnd` (integer > 0, **nullable**, null = chuyến chưa đặt ngân sách chi tiêu; cùng nghĩa `ExpenseSummary.budget.spendingBudgetVnd` §3.1, CQ-D14).
   - Vì sao: RD-22l vẽ "/ {ngân sách}" và thanh tiến độ trên từng thẻ; không có field thì app phải gọi §2.1 cho từng chuyến (N lời gọi) hoặc bỏ phần design.
   - Không chặn phiếu này: thẻ bỏ phần ngân sách tới khi contract có field; thêm field là thay đổi cộng thêm, không phá app cũ.
-- **Q2 (`startDate` có null không).** §3.4 chỉ ghi `endDate` "`null` nếu chưa có ngày". Giả định `startDate` cũng có thể null cùng lúc (chuyến chưa có ngày); app xử lý cả hai null ⇒ "chưa xác định", và màn chi tiêu một chuyến gom mọi khoản vào nhóm ngày bình thường, không có nhóm "Trước chuyến đi".
+- **Q2 (`startDate` có null không) — đã chốt.** §3.4 chỉ ghi `endDate` "`null` nếu chưa có ngày"; contract không nói `startDate` null. Phòng khi backend trả null (chuyến chưa có ngày), DTO đọc `startDate` nullable (đọc rộng không trái contract). Sang chốt 22/12 lượt 4 ("Thêm biểu mẫu vào §12"): **phiếu này tự xử lý** — thẻ "chưa xác định" khi cả hai null; tab không có nhóm "Trước chuyến đi"; tấm Ngày chi chỉ có "hôm nay". Sửa `expense_form_screen.dart` (TASK-045 tạo) và `expense_tab.dart`; không treo luật. Ledger `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md` mục "Quyết định lượt 4".
 - **Q3 (lối Ví ở RD-11).** Design có nút Ví ở thanh trên "Chuyến đi của tôi" khi có ít nhất một chuyến đã chọn lịch. Đụng `lib/features/trips/presentation/trips_screen.dart` (TASK-018, TASK-019). Đề xuất làm ở phiếu riêng hoặc gộp vào phiếu RD-11 kế tiếp.
 - **Q4 (Type B test cũ).** `test/me_screen_test.dart` dòng 362–364 kiểm Ví báo "màn chưa xây" (`L10n.meNotBuilt`). Phiếu này thay hành vi đó. Hard rule #3: cần Sang phán Type B để đổi kỳ vọng thành "mở màn Ví".
 - **A1** Bấm thẻ mở một màn riêng chứa tab Chi tiêu (không phải trang chuyến đầy đủ RD-63), vì Ví chỉ có `tripId` của máy chủ còn trang chuyến trong app cần `Trip` cục bộ. Khi trang chuyến đọc từ máy chủ, đổi lối này sang mở trang chuyến ở tab Chi tiêu.
 - **A2** "Phần của bạn" ở bản giả lấy theo fixture, không tính lại khi ghi khoản mới (TASK-045 §11 Q1: bản giả không biết người gọi là ai).
-- **Q5 (chuyến tạo trong app ở Ví, giới hạn bản giả).** Bản giả chỉ liệt kê chuyến có trong `wallet.json` (chuyến `…0b0001`). Chuyến tạo trong app có khoản chi (ghi ở tab hoặc RD-57h) không hiện ở Ví, vì kho chi tiêu không biết `title`, `startDate`, `endDate` và phần của người gọi cho chuyến cục bộ. Phương án khác: kho chi tiêu đọc danh sách chuyến từ `lib/core/shared/trip_list/` để ghép tên, ngày; cái giá là kho chi tiêu phụ thuộc kho chuyến và `my*` vẫn phải đoán. Đề xuất: giữ giới hạn, hết khi nối backend. Không cần Sang phán để làm phiếu này.
+- **Q5 (chuyến tạo trong app ở Ví, giới hạn bản giả).** Bản giả chỉ liệt kê chuyến có trong `wallet.json` (chuyến `…0b0001`). Chuyến tạo trong app có khoản chi (ghi ở tab hoặc RD-57h) không hiện ở Ví, vì kho chi tiêu không biết `title`, `startDate`, `endDate` và phần của người gọi cho chuyến cục bộ. Phương án khác: kho chi tiêu đọc danh sách chuyến từ `lib/core/shared/trip_list/` để ghép tên, ngày; cái giá là kho chi tiêu phụ thuộc kho chuyến và `my*` vẫn phải đoán. **Sang chốt 22/12 lượt 4: chấp nhận giới hạn** ("Chấp nhận giới hạn"): Ví bản giả chỉ hiện chuyến mẫu trong `wallet.json` tới khi có backend; chuyến thật (bản dev, staging đọc chuyến từ staging) ghi chi xong không hiện ở Ví bản giả. Lệch AC-CD-56.1 ("mọi chuyến mình là thành viên") chỉ ở bản giả, hết khi nối backend. Không treo luật. TC-11 khoá hành vi này. Ledger `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md` mục "Quyết định lượt 4".
 - **A3 (kho chung).** Theo Sang chốt 22/12 lượt 3, `WalletTrip` và `fetchWallet` nằm ở `lib/core/shared/trip_expense/`, vì Ví tính lại từ cùng sổ chi; màn và state ở `lib/features/expense/`.
 - Carry từ TASK-045: §11 A5 (vị trí code, import màn công khai từ feature khác), Q1 (danh sách người).
 
@@ -171,18 +176,19 @@ Không có AI nên không cần eval case. Không có SP Ví trong `TEST_PLAN.md
 - `lib/features/expense/state/wallet_controller.dart` — tạo mới
 - `lib/features/expense/presentation/wallet_screen.dart` — tạo mới (gồm tấm "Chi cho chuyến nào?")
 - `lib/features/expense/presentation/expense_trip_screen.dart` — tạo mới
-- `lib/features/expense/presentation/expense_tab.dart` — sửa (mục menu "Chi tiêu các chuyến")
+- `lib/features/expense/presentation/expense_tab.dart` — sửa (mục menu "Chi tiêu các chuyến"; `startDate` nullable, không nhóm "Trước chuyến đi" khi null)
+- `lib/features/expense/presentation/expense_form_screen.dart` — sửa (TASK-045 tạo; `startDate` nullable, tấm Ngày chi chỉ có hôm nay khi null)
 - `lib/features/profile/presentation/me_screen.dart` — sửa (`onWallet` mở `WalletScreen`)
 - `assets/fixtures/expense/wallet.json` — tạo mới
 - `lib/core/l10n/strings.dart` — sửa
 - `test/fixtures_contract_test.dart` — sửa (thêm case `wallet.json`)
 - `test/core/shared/trip_expense/fake_wallet_test.dart` — tạo mới
-- `test/features/expense/presentation/wallet_screen_test.dart` — tạo mới
+- `test/features/expense/presentation/wallet_screen_test.dart` — tạo mới (TC-03 → TC-08, TC-10, TC-12 → TC-14)
 - `test/me_screen_test.dart` — sửa (chỉ sau khi Sang phán Type B, §11 Q4)
 
-Tổng 18 file (2 sinh tự động). Biểu mẫu mở từ Ví dùng nguyên `ExpenseFormScreen` và controller tab của TASK-045 (truyền `tripId`, ngày), không sửa hai file đó. Ledger ghi vào `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md`.
+Tổng 19 file (2 sinh tự động), dưới trần 24. Biểu mẫu mở từ Ví dùng `ExpenseFormScreen` và controller tab của TASK-045 (truyền `tripId`, ngày); phiếu này chỉ sửa màn biểu mẫu cho nhánh `startDate` null (Sang chốt 22/12 lượt 4), không sửa controller biểu mẫu. TC-13, TC-14 để trong `wallet_screen_test.dart` để không thêm file test. Ledger ghi vào `docs/progress/journal/2026-12-22-phieu-rd22-rd14.md`.
 
-**Kết quả lệnh kiểm va chạm nhóm "Must còn lại" cho TASK-048** (lệnh ở dòng Parallel của header, chạy với `TASKS_DIR` trỏ thư mục gộp) (thư mục gộp: phiếu thật + sóng 3a TASK-028 → 044 + TASK-045 → 050 bản này, 22/12):
+**Kết quả lệnh kiểm va chạm nhóm "Must còn lại" cho TASK-048** (lệnh ở dòng Parallel của header, chạy với `TASKS_DIR` trỏ thư mục gộp) (thư mục gộp `review-tasks`: phiếu thật + sóng 3a TASK-028 → 044 + TASK-045 → 050 bản này; chạy lại 22/12 lượt 4 sau khi TASK-048 thêm màn biểu mẫu vào §12):
 
 ```
 # File TASK-048 đụng chung với task khác (nhóm việc Must còn lại)
@@ -192,11 +198,12 @@ Tổng 18 file (2 sinh tự động). Biểu mẫu mở từ Ví dùng nguyên `
 - lib/core/shared/trip_expense/domain/trip_expense.dart → TASK-045 TASK-046 TASK-047 TASK-048
 - lib/core/shared/trip_expense/data/fake_trip_expense_repository.dart → TASK-045 TASK-046 TASK-047 TASK-048
 - lib/core/shared/trip_expense/data/expense_mapper.dart → TASK-045 TASK-046 TASK-047 TASK-048
+- lib/features/expense/presentation/expense_form_screen.dart → TASK-045 TASK-046 TASK-048
 - test/me_screen_test.dart → TASK-016 TASK-048
 - lib/features/profile/presentation/me_screen.dart → TASK-016 TASK-048
 ```
 
-**Kiểm thêm nhóm Hoàn thiện** (cùng lệnh, nhóm "Hoàn thiện"; thư mục gồm 17 phiếu sóng 3a nhóm Hoàn thiện TASK-028 → 044 và bản chép TASK-045 → 048 đổi nhãn nhóm thành Hoàn thiện để lệnh so được, 22/12):
+**Kiểm thêm nhóm Hoàn thiện** (cùng lệnh, nhóm "Hoàn thiện"; thư mục gồm 17 phiếu sóng 3a nhóm Hoàn thiện TASK-028 → 044 và bản chép TASK-045 → 048 đổi nhãn nhóm thành Hoàn thiện để lệnh so được, 22/12; lượt 4 cập nhật dòng màn biểu mẫu bằng grep §12 các phiếu TASK-028 → 044 — chỉ TASK-040 có file này):
 
 ```
 # File TASK-048 đụng chung với task khác (nhóm việc Hoàn thiện)
@@ -206,4 +213,5 @@ Tổng 18 file (2 sinh tự động). Biểu mẫu mở từ Ví dùng nguyên `
 - lib/core/shared/trip_expense/data/fake_trip_expense_repository.dart → TASK-029 TASK-040 TASK-045 TASK-046 TASK-047 TASK-048
 - lib/core/shared/trip_expense/data/expense_mapper.dart → TASK-029 TASK-045 TASK-046 TASK-047 TASK-048
 - lib/features/expense/presentation/expense_tab.dart → TASK-045 TASK-046 TASK-047 TASK-048
+- lib/features/expense/presentation/expense_form_screen.dart → TASK-040 TASK-045 TASK-046 TASK-048
 ```
