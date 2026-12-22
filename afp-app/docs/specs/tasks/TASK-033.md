@@ -2,7 +2,7 @@
 
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-032-them-vao-lich (2/2) — TASK-032 tấm tìm và thêm nơi có sẵn → **TASK-033 nhập thủ công, ghim vị trí**
-**Dependencies**: TASK-032 (blocks) — dùng tấm RD-18 (`add_to_itinerary_sheet.dart`), tấm "Thêm vào chuyến đi" dùng chung (`lib/core/shared/schedule/schedule_sheet.dart`) và hàm `addActivity` của repository lịch trình giả · TASK-031 (blocks) — màn ghim vị trí vẽ bản đồ qua seam `lib/core/map/` (`AppMap`, `AppMapController`, `MapLatLng`, `appMapBuilderProvider`, `PlaceholderAppMap`) do TASK-031 dựng · TASK-031 (file) — phiếu này mở rộng seam (đọc tâm camera, mở ở một toạ độ, kéo được ở bản thay thế), sửa `lib/core/map/app_map.dart`, `lib/core/map/mapbox_app_map.dart`; TASK-031 §11 cho phép mở rộng như vậy · TASK-028 (blocks, qua TASK-032) — repository lịch trình giả · TASK-032, TASK-034 (file) — cùng sửa `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart` · các phiếu cùng nhóm (file) — cùng sửa `lib/core/l10n/strings.dart`
+**Dependencies**: TASK-032 (blocks) — dùng tấm RD-18 (`add_to_itinerary_sheet.dart`), tấm "Thêm vào chuyến đi" dùng chung (`lib/core/shared/schedule/schedule_sheet.dart`) và hàm `addActivity` của repository lịch trình giả · TASK-031 (blocks) — màn ghim vị trí vẽ bản đồ qua seam `lib/core/map/` (`AppMap`, `AppMapController`, `MapLatLng`, `appMapBuilderProvider`, `PlaceholderAppMap`) do TASK-031 dựng · TASK-031 (file) — phiếu này mở rộng seam (đọc tâm camera, mở ở một toạ độ, kéo được ở bản thay thế), sửa `lib/core/map/app_map.dart`, `lib/core/map/mapbox_app_map.dart`; TASK-031 §11 cho phép mở rộng như vậy · TASK-028 (blocks, qua TASK-032) — repository lịch trình giả · TASK-032, TASK-034 (file) — cùng sửa `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart`
 **Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `lib/core/l10n/strings.dart` (028, 029, 030, 031, 032, 034, 040, 041, 042) · `lib/features/itinerary/data/fake_itinerary_repository.dart` (028, 029, 032) · `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart` (032, 034) · `test/features/itinerary/add_to_itinerary_data_test.dart` (032) · `lib/core/shared/schedule/schedule_sheet.dart` (032) · `lib/core/map/mapbox_app_map.dart` (031) · `lib/core/map/app_map.dart` (031). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
 **Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`).
 
@@ -140,11 +140,11 @@ Test viết trước theo TDD (`test(TASK-033)` đỏ trước `feat(TASK-033)`,
 | TC-06 | Widget: "Quay lại tìm kiếm" | Tấm RD-18, ô tìm còn "zzz" | — |
 | TC-07 | Widget màn ghim (`PlaceholderAppMap`): kéo bản đồ để tâm sang toạ độ B → "Ghim ở đây" | Về tấm "Nhập thủ công", dòng "Đã ghim vị trí", phụ "Chạm để ghim lại"; controller giữ toạ độ B | — |
 | TC-08 | Widget màn ghim: bản thay thế chưa gọi `onReady` · dựng bản đồ lỗi | Khung xương · `StateView` lỗi + "Thử lại"; nút quay lại luôn chạm được | — |
-| TC-13 | Seam: `AppMap(initialCenter: A)` rồi `controller.center()` ở `PlaceholderAppMap` · kéo 50 px | Trả A · trả toạ độ khác A; widget RD-56 cũ (test TASK-031) vẫn xanh | — |
-| TC-09 | Widget: đã ghim → mở lại màn ghim → quay lại | Toạ độ giữ nguyên | — |
-| TC-10 | Widget: tên "Thăm nhà cô Ba", không ghim → "Chọn ngày và giờ" → chọn 1 giờ → "Thêm vào chuyến đi" | Không có cảnh báo giờ mở cửa; `addActivity` nhận `source = manual`; snackbar "Đã thêm vào {ngày}" | — |
-| TC-11 | Widget: đã ghim, chip Ăn uống lúc mở → thêm | `addActivity` nhận `source = pinned`, `custom.kind = dining`, toạ độ đã ghim | — |
-| TC-12 | Widget: bản giả trả `422 ITINERARY_CUSTOM_PLACE_INVALID` | Câu "Cần nhập tên nơi; nơi ghim cần có vị trí." dưới ô tên | — |
+| TC-09 | Seam: `AppMap(initialCenter: A)` rồi `controller.center()` ở `PlaceholderAppMap` · kéo 50 px | Trả A · trả toạ độ khác A; widget RD-56 cũ (test TASK-031) vẫn xanh | — |
+| TC-10 | Widget: đã ghim → mở lại màn ghim → quay lại | Toạ độ giữ nguyên | — |
+| TC-11 | Widget: tên "Thăm nhà cô Ba", không ghim → "Chọn ngày và giờ" → chọn 1 giờ → "Thêm vào chuyến đi" | Không có cảnh báo giờ mở cửa; `addActivity` nhận `source = manual`; snackbar "Đã thêm vào {ngày}" | — |
+| TC-12 | Widget: đã ghim, chip Ăn uống lúc mở → thêm | `addActivity` nhận `source = pinned`, `custom.kind = dining`, toạ độ đã ghim | — |
+| TC-13 | Widget: bản giả trả `422 ITINERARY_CUSTOM_PLACE_INVALID` | Câu "Cần nhập tên nơi; nơi ghim cần có vị trí." dưới ô tên | — |
 
 Không gọi AI, không cần eval case (rule 07). **Map TEST_PLAN:** dùng SP đề xuất ở TASK-032 §11 A2, thêm nhánh "Nhập thủ công → ghim → thêm".
 
@@ -177,4 +177,4 @@ Không gọi AI, không cần eval case (rule 07). **Map TEST_PLAN:** dùng SP �
 - `test/features/itinerary/pin_location_screen_test.dart` — tạo mới
 - `test/features/itinerary/add_to_itinerary_data_test.dart` — sửa
 
-Tổng 12 file. Màn ghim chỉ dùng `lib/core/map/`; `mapbox_maps_flutter` vẫn chỉ import ở `mapbox_app_map.dart`. Chữ mới trong `strings.dart` (đúng chữ design page): "Nhập thủ công", "Quay lại tìm kiếm", "Tên hoạt động", "Nhập tên hoạt động", "Đi dạo", "Mua sắm", "Gặp bạn bè", "Ghim vị trí trên bản đồ", "Chưa ghim thì nơi này không hiện trên bản đồ", "Đã ghim vị trí", "Chạm để ghim lại", "Chọn ngày và giờ", "Ghim vị trí", "Kéo bản đồ để đưa ghim tới đúng chỗ", "Ghim ở đây", "Bản đồ, kéo để chọn chỗ".
+Tổng 12 file. Màn ghim chỉ dùng `lib/core/map/`; `mapbox_maps_flutter` vẫn chỉ import ở `mapbox_app_map.dart`. Chữ mới trong file chuỗi ở `core/l10n` (đúng chữ design page): "Nhập thủ công", "Quay lại tìm kiếm", "Tên hoạt động", "Nhập tên hoạt động", "Đi dạo", "Mua sắm", "Gặp bạn bè", "Ghim vị trí trên bản đồ", "Chưa ghim thì nơi này không hiện trên bản đồ", "Đã ghim vị trí", "Chạm để ghim lại", "Chọn ngày và giờ", "Ghim vị trí", "Kéo bản đồ để đưa ghim tới đúng chỗ", "Ghim ở đây", "Bản đồ, kéo để chọn chỗ".
