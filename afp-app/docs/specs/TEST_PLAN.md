@@ -15,6 +15,7 @@
 | SP-07 | Mất mạng giữa lúc chờ AI | FL-07 | Trạng thái mất mạng + thử lại; không tạo trùng (Idempotency-Key) |
 | SP-08 | Mở Chuyến đi của tôi (staging) → xoá một chuyến → mở lại danh sách | F-40, F-41 (TASK-019) | Danh sách đúng nhóm Đang đi / Sắp đi / Đã đi, tên chuyến ghép từ điểm đến, dòng thiếu dữ liệu ẩn thay vì hiện 0; xoá có xác nhận, chuyến biến mất cả sau khi tải lại; mất mạng hoặc lỗi có thử lại |
 | SP-09 | Mở tab Tài khoản (staging) → Sửa hồ sơ, đổi tên người dùng sang một tên đã có người dùng rồi sang tên mới → Lưu → tắt app, mở lại | F-68 (TASK-016) | Trang hiện hồ sơ của chính tài khoản, không có dữ liệu mẫu; tên trùng báo "Tên này đã có người dùng" và khoá Lưu; lưu xong báo "Đã lưu hồ sơ", tên mới còn sau khi mở lại; mất mạng hoặc lỗi có thử lại |
+| SP-11 | Chuyến đi của tôi (staging) → Quản lý chuyến → Sửa thông tin → đổi ngân sách → Lưu thay đổi → mở lại; sửa cùng chuyến ở hai máy; tắt mạng rồi lưu | F-23 (TASK-026) | RD-31 hiện đúng thông tin chuyến; lưu xong báo "Đã lưu", mở lại còn đúng; máy lưu sau báo "Chuyến đi vừa được sửa ở thiết bị khác. Vui lòng tải lại." và Tải lại ra bản mới; mất mạng có thử lại, giữ dữ liệu đã nhập |
 
 ## (b) Automation
 
