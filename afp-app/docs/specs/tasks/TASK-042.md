@@ -3,7 +3,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-041-xuat-lich-trinh (2/2) — TASK-041 bảng lịch trình (RD-16, 16b, 16c) + seam `lib/core/export/` → **TASK-042 lịch trình xin visa (RD-16d, 16e, 16f)**
 **Dependencies**: TASK-041 (blocks) — dùng `buildA4Pdf`, `PdfFonts`, `FileExportService`, tấm `export_sheet.dart`, `A4Preview`, phông `assets/fonts/` · TASK-041 và các phiếu nhóm Chuyến đi khác (file) — cùng sửa `lib/core/l10n/strings.dart`
-**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 030, 031, 032, 034, 035, 037, 038, 039, 040, 041, 043, 044) · `lib/core/l10n/strings.dart` (028, 029, 030, 031, 032, 033, 034, 040, 041) · `lib/core/export/file_export_service.dart` (037, 041, 044) · `lib/features/trip_export/presentation/export_sheet.dart` (041). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
+**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 030, 031, 034, 035, 037, 038, 039, 040, 041, 043, 044) · `lib/core/l10n/strings.dart` (028, 029, 030, 031, 032, 033, 034, 040, 041) · `lib/core/export/file_export_service.dart` (037, 041, 044) · `lib/features/trip_export/presentation/export_sheet.dart` (041). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
 **Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`).
 
 ## 1. Mục đích & Phạm vi
