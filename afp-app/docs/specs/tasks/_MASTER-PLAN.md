@@ -141,6 +141,14 @@ Plan ở `travel-connect` `docs/progress/journal/2026-12-23-plan-noi-backend-luo
 | TASK-051 | RD-63, RD-57 đọc lịch trình thật | `itinerary` | `itinerary-api` v0.11 §2.7 GET itinerary | 028, 029, 022 (đã merge) |
 | (2/2, chưa cấp số) | Sửa lịch trình thật | `itinerary` | RD `itinerary.md` §2.4–2.8, §2.19 | 051 · ESC-005 (backend chưa có route) |
 
+### Màn theo artboard (24/12)
+
+Ledger ở `travel-connect` `docs/progress/journal/2026-12-23-rd-61-man-cho-theo-artboard.md`. Số 082 cấp sau TASK-081 của backend để không trùng.
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-082 | RD-61 màn chờ AI theo artboard | `itinerary_options` | Không gọi mới (đọc `PlanJob` qua TASK-021) | 021 (đã merge) · RD-62 cỡ S (file `place_image.dart`) |
+
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
