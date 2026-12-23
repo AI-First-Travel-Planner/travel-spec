@@ -1,6 +1,6 @@
 # ADR-E06: Danh tính, đăng nhập Google và email giao dịch
 
-**Status**: Proposed · **Scope**: afp-backend (`account`, `web`, `integrations`) · afp-app (`auth`, `profile`) · `account-api.md` (chưa có) · trang web xác minh email, đặt lại mật khẩu, xoá tài khoản · Data safety
+**Status**: Accepted (Sang 23/12/2026, cùng mục "Sửa 23/12/2026") · **Scope**: afp-backend (`account`, `web`, `integrations`) · afp-app (`auth`, `profile`) · `account-api.md` (chưa có) · trang web xác minh email, đặt lại mật khẩu, xoá tài khoản · Data safety
 **Người quyết**: Bình (P2) · **Đối trọng**: Nhi (P3) + agent `Backend Architect` · **Chặn**: F-GD1-01 → 06, 08, 09, 39 · INT-04, INT-05 · khung đăng nhập (nhóm Nền) · trang xoá tài khoản (nhóm Nền)
 
 > Soạn 24/10/2026. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (app), E02 (backend, CSDL), E07 (mock email), E09 (không log dữ liệu nhạy cảm), E10 (SHA-1 cho đăng nhập Google).

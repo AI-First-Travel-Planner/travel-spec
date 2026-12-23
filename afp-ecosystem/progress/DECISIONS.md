@@ -5,7 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
-| 23/12/2026 | Danh tính email, Google chạy phương án A: App đăng nhập thẳng Firebase rồi `POST /account/me` (18+, `displayName`); khoá sai mật khẩu email do Firebase; custom token (A') chỉ còn cho số điện thoại. Theo backend staging | Sang | travel-connect journal `2026-12-23-prd-theo-staging.md`; PRD v0.9 | ADR-E06 mục "Sửa 23/12/2026" |
+| 23/12/2026 | Danh tính email, Google chạy phương án A: App đăng nhập thẳng Firebase rồi `POST /account/me` (18+, `displayName`); khoá sai mật khẩu email do Firebase; custom token (A') chỉ còn cho số điện thoại. Theo backend staging. ADR-E06 chuyển `Accepted` | Sang | travel-connect journal `2026-12-23-prd-theo-staging.md`; PRD v0.9 | ADR-E06 mục "Sửa 23/12/2026" |
 | 21/12/2026 | Hoàn tác sau khi áp dụng tối ưu: `PUT …/activities` nhận thêm `isManuallyEdited` tuỳ chọn (vắng = tự tính như cũ) để trả cả giờ lẫn cờ, hoạt động không bị giữ khi tạo lại | Bình | CR-010 · `itinerary-api.md` v0.11 §2.8 | CASC-E-032 |
 | 21/12/2026 | Tối ưu lịch trình lượt đầu (CR-010): một mục tiêu `less_travel_time` cho cả "Gần hơn" và "Sắp lại điểm dừng", sắp lại trong ngày bằng code, xem trước không lưu, áp dụng qua `PUT …/activities`; chưa làm "Rẻ hơn", bỏ tab "Ít tiền đi lại" | Bình | CR-010 · `itinerary-api.md` v0.11 | CASC-E-032 |
 | 21/12/2026 | ADR-E11 `Accepted`: kho ảnh Cloudinary, app tải thẳng bằng chữ ký của Backend; demo kiểm nội dung bằng bản giả (mục 4), gọi REST tự ký (mục 8), hỏi lại kết quả kiểm theo lịch (mục 9). Chạm afp-backend, afp-app | Sang duyệt (Bình báo lại) | Thread backend 21/12 | CR-008 · ADR-E11 · TASK-070 |
