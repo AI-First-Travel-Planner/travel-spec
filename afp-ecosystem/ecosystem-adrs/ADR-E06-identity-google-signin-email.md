@@ -133,6 +133,22 @@ Bình chốt 18/12/2026 (TASK-066), Sang duyệt ở PR này (hard rule #6). Th�
 
 **Hệ quả.** `account-api.md` v1.1 (CASC-E-027, không breaking). AC-F04.5 sửa 18/12/2026. Migration cột `account.email_sign_in_valid_after`. App: `401 AUTH_SESSION_REVOKED` ở phiên mật khẩu cũ xử lý như đăng xuất, không cần màn mới.
 
+## Sửa 23/12/2026 — email, Google chạy phương án A; A' chỉ còn cho số điện thoại
+
+Sang chốt 23/12/2026 "Sửa PRD theo staging" khi đối chiếu PRD với backend staging (vết: travel-connect `docs/progress/journal/2026-12-23-prd-theo-staging.md`; PRD v0.9, TECH-ARCHITECTURE v0.4 Mục 4.4). Thay Decision 1 cho email và Google; mục "Sửa 18/12/2026" thành quyết định, không còn là ghi nhận lệch.
+
+**A1. Danh tính.** Email + mật khẩu và Google: **phương án A**. App đăng ký, đăng nhập thẳng với Firebase (`firebase_auth`, `google_sign_in`), rồi gọi `POST /account/me` với `consent { accepted, termsVersion }` và `displayName` (`account-api.md` v1.2 §2.2). Backend kiểm ID token mỗi request, nhận `sign_in_provider` `password`, `google.com`, `custom`, `phone`; không còn từ chối token khác `custom`. Hàng "Đăng ký email", "Đăng nhập mật khẩu", "Đăng nhập Google", "Phiên trên app" và "Kiểm mỗi request" của bảng Decision 1 **không áp dụng** cho email và Google.
+
+**A2. Số điện thoại giữ A'.** Mục "Sửa 16/12/2026" giữ nguyên: đăng nhập SĐT + mật khẩu qua `POST /account/sessions` (§2.12), Backend đếm sai và khoá 15 phút sau 5 lần, trả custom token.
+
+**A3. Khoá khi sai mật khẩu (email).** Firebase áp (`auth/too-many-requests`, REST `TOO_MANY_ATTEMPTS_TRY_LATER`), ngưỡng và thời gian của Firebase; Backend không đếm. AC-F03.4 "5 lần / 15 phút" chỉ còn đúng cho SĐT; PRD v0.9 FR-TK-05, AC-TK-05.1 ghi theo Firebase. Đăng nhập Google khi Firebase đang khoá mật khẩu: PRD v0.9 OQ-05 (mở), kiểm trên staging.
+
+**A4. Giữ.** 18+ và tên hiển thị kiểm ở `POST /account/me` (Backend chưa tạo tài khoản ATP khi chưa đồng ý; AC-F39.1 vẫn đạt ở máy chủ). Gộp Google vào email chưa xác minh theo G1–G3. Đăng xuất, khoá, xoá giữ `sessionsValidAfter`, `revoked_token`, thu hồi refresh token. Thư xác minh, đặt lại theo "Sửa 09/12/2026". Độ dài mật khẩu ≥8 đặt ở chính sách mật khẩu của Firebase (S2).
+
+**A5. Spike mục 4.** Điểm 1, 2 (đăng ký, đăng nhập qua Backend, từ chối token mật khẩu) và phần "Backend → gộp" của điểm 3 không còn kiểm; điểm 4–6 giữ. Điểm 6 (nơi SDK lưu phiên) vẫn là điều kiện cho rule 02 app.
+
+**Hệ quả.** Không đổi contract (`account-api.md` v1.2 đã mô tả đúng). App: rule 02 dòng Đăng nhập Google sửa theo A (travel-connect PR #61). Consequences "Backend nhận mật khẩu khi đăng ký/đăng nhập" chỉ còn cho SĐT; "token có được bằng đường thẳng vào Firebase bị Backend từ chối" bỏ cho email, Google.
+
 ## Consequences
 
 - Tốt: không tự lưu mật khẩu băm (giảm bề mặt NFR-ATP-01); mọi quy tắc tài khoản nằm một chỗ ở Backend, test được; một dịch vụ email cho cả 4 loại thư.
@@ -145,7 +161,7 @@ Bình chốt 18/12/2026 (TASK-066), Sang duyệt ở PR này (hard rule #6). Th�
 | Hệ / mục | Hệ quả |
 |---|---|
 | Backend | Module `account` + `web` (3 trang: xác minh, đặt lại, xoá); adapter `IdentityProvider`, `Mailer` + mock; lệnh xử lý yêu cầu xoá; rule 02 dòng Email, Đăng nhập Google |
-| App | Feature `auth`: `google_sign_in` + `firebase_auth` (chỉ custom token); màn đồng ý 18+ cho cả email và Google lần đầu; mã lỗi khoá 15 phút, yêu cầu đăng nhập mật khẩu trước khi gộp |
+| App | Feature `auth`: `google_sign_in` + `firebase_auth` (~~chỉ custom token~~ — từ 23/12/2026: email, Google đăng nhập Firebase trực tiếp, custom token chỉ cho SĐT); màn đồng ý 18+ cho cả email và Google lần đầu; ~~mã lỗi khoá 15 phút, yêu cầu đăng nhập mật khẩu trước khi gộp~~ — khoá email theo Firebase, gộp theo G1–G3 |
 | Contract | `account-api.md`: đăng ký, đăng nhập mật khẩu, đăng nhập Google, đăng xuất, gửi lại xác minh, quên mật khẩu, xoá tài khoản; surface `web`: yêu cầu xoá + xác minh mã; mã lỗi `ACCOUNT_LOCKED`, `ACCOUNT_LINK_PASSWORD_REQUIRED`… |
 | Data safety | Email, mã định danh tài khoản: thu thập, bắt buộc, quản lý tài khoản; chia sẻ với Firebase (xác thực) và dịch vụ email (gửi thư); mật khẩu không lưu ở dự án; xoá theo yêu cầu |
 | Phát hành | SHA-1 khoá ký Play + khoá upload đăng ký vào Firebase / OAuth client Android, nếu thiếu đăng nhập Google hỏng trên bản Play (ADR-E10) |
@@ -161,6 +177,8 @@ Bình chốt 18/12/2026 (TASK-066), Sang duyệt ở PR này (hard rule #6). Th�
 - **Cần OQ mới:** tên miền chính thức của sản phẩm (dùng cho trang chính sách, trang xoá tài khoản, địa chỉ gửi thư). Chặn: xác thực tên miền gửi thư; URL khai Play Console. Chủ: P1, hạn trước khi mở closed testing.
 
 ## Revisit khi
+
+- Firebase không cho đặt ngưỡng khoá đủ chặt, hoặc cần quy tắc tài khoản mà App đi thẳng Firebase không chặn được ⇒ xét lại A' cho email (mục "Sửa 23/12/2026").
 
 - Spike ở nhóm Nền không đạt điều kiện mục 4 ⇒ ADR mới chọn B.
 - Chủ dự án chốt OQ-20 với thời hạn Firebase không đáp ứng.
