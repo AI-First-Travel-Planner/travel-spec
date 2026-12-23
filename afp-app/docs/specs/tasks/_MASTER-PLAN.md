@@ -132,6 +132,15 @@ Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu
 
 Phụ thuộc đầy đủ và kết quả `task-collision.sh` ghi ở header từng phiếu. F-49, F-50, F-51, F-57 trong FEATURE-LIST là "Could · Cần CR".
 
+### Nối backend luồng chuyến đi (23/12)
+
+Plan ở `travel-connect` `docs/progress/journal/2026-12-23-plan-noi-backend-luong-chuyen.md`.
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-051 | RD-63, RD-57 đọc lịch trình thật | `itinerary` | `itinerary-api` v0.11 §2.7 GET itinerary | 028, 029, 022 (đã merge) |
+| (2/2, chưa cấp số) | Sửa lịch trình thật | `itinerary` | RD `itinerary.md` §2.4–2.8, §2.19 | 051 · ESC-005 (backend chưa có route) |
+
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
