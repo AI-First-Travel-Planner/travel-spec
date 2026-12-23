@@ -18,6 +18,7 @@
 | SP-10 | Cài đặt → Hồ sơ du lịch (staging) → chọn sở thích, Xe máy rồi Ô tô cá nhân, ngân sách 5 triệu → Lưu hồ sơ → tắt app, mở lại | F-07 (TASK-014) | Hồ sơ hiện giá trị của chính tài khoản; phương tiện chỉ còn một (Ô tô cá nhân sáng ở cả hai nhóm); lưu xong báo "Đã lưu hồ sơ du lịch.", mở lại còn đúng; mất mạng hoặc lỗi có thử lại |
 | SP-11 | Chuyến đi của tôi (staging) → Quản lý chuyến → Sửa thông tin → đổi ngân sách → Lưu thay đổi → mở lại; sửa cùng chuyến ở hai máy; tắt mạng rồi lưu | F-23 (TASK-026) | RD-31 hiện đúng thông tin chuyến; lưu xong báo "Đã lưu", mở lại còn đúng; máy lưu sau báo "Chuyến đi vừa được sửa ở thiết bị khác. Vui lòng tải lại." và Tải lại ra bản mới; mất mạng có thử lại, giữ dữ liệu đã nhập |
 | SP-12 | Trang cá nhân (staging) → Sửa hồ sơ, đổi tên → Lưu → bánh răng Cài đặt | FR-KP-68 (TASK-027) | Khối tài khoản hiện đúng tên vừa lưu, không còn tên mẫu; đang tải thì chưa hiện tên, email vẫn hiện |
+| SP-15 | Tạo mới (staging) → chọn 3 điểm đến, chưa chọn phương tiện → mở Thứ tự điểm đến → so hai tab → Dùng thứ tự này; đổi phương tiện sang Máy bay rồi mở lại; tắt mạng rồi đổi thứ tự | F-18 (TASK-083) | Tổng thời gian lấy từ máy chủ, làm tròn 15 phút; câu ghi "theo đường bộ", đổi sang Máy bay thì "theo máy bay"; thiếu dữ liệu ghi "chưa xác định"; dùng thứ tự nào thì điểm đến ở Thông tin chuyến đổi theo; dòng Phương tiện không tự đổi; mất mạng có "Thử lại", vẫn tự xếp được |
 
 ## (b) Automation
 
