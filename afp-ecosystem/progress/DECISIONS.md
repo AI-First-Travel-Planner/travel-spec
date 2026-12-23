@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 23/12/2026 | Lịch trình RD: gửi handoff để Backend thêm field hoạt động (`note`, `budgetVnd`, `backup`, `kind`…) và route sửa từng thao tác theo RD `itinerary.md`; app đọc `GET` v0.11 trước (TASK-051), sửa thật chờ Backend | Sang | travel-connect journal `2026-12-23-plan-noi-backend-luong-chuyen.md` | ESC-005 |
 | 21/12/2026 | Hoàn tác sau khi áp dụng tối ưu: `PUT …/activities` nhận thêm `isManuallyEdited` tuỳ chọn (vắng = tự tính như cũ) để trả cả giờ lẫn cờ, hoạt động không bị giữ khi tạo lại | Bình | CR-010 · `itinerary-api.md` v0.11 §2.8 | CASC-E-032 |
 | 21/12/2026 | Tối ưu lịch trình lượt đầu (CR-010): một mục tiêu `less_travel_time` cho cả "Gần hơn" và "Sắp lại điểm dừng", sắp lại trong ngày bằng code, xem trước không lưu, áp dụng qua `PUT …/activities`; chưa làm "Rẻ hơn", bỏ tab "Ít tiền đi lại" | Bình | CR-010 · `itinerary-api.md` v0.11 | CASC-E-032 |
 | 21/12/2026 | ADR-E11 `Accepted`: kho ảnh Cloudinary, app tải thẳng bằng chữ ký của Backend; demo kiểm nội dung bằng bản giả (mục 4), gọi REST tự ký (mục 8), hỏi lại kết quả kiểm theo lịch (mục 9). Chạm afp-backend, afp-app | Sang duyệt (Bình báo lại) | Thread backend 21/12 | CR-008 · ADR-E11 · TASK-070 |
