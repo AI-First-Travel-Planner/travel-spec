@@ -100,21 +100,59 @@ Ngân sách một phiếu: ≤8h · ≤24 file · ≤6 FR-T · ≤3 endpoint · 
 | TASK-015 | RD-39 Cài đặt + đăng xuất | `profile` | F-09, F-11, F-12 · FR-TK-09, 11, 12 | `account` 2.10 GET/PATCH settings · 2.9 sign-out | 011 (blocks: đăng xuất xoá phiên) |
 | TASK-016 | RD-36 Trang cá nhân | `profile` | F-68 · FR-KP-68 | `profile` 2.1 GET · 2.2 PATCH · 2.6 visited-cities | 002, 003 |
 | TASK-017 | RD-70 Hướng dẫn lần đầu (cờ đã xem lưu `shared_preferences`) | `onboarding` | F-06 · FR-TK-06 | 0 | 002 |
+| TASK-018 | RD-72d Dải nhắc xác minh email ở RD-11 và RD-39 (mang AC-02, AC-03 của TASK-012), sau Bước 0 gộp ui-v2 | `app` (`AccountScope`) + `core/widgets` | F-03 · FR-TK-03 | `account` v1.2 §2.3 GET me · §2.4 email-verification | Bước 0 (blocks) · 011 (blocks, commit `cd6f94f`, `f2dbfa6`, `eae0598`) · 012 (file) · 019 (file, `trips_screen.dart`; 019 đã vào trước ở `7880d2e`, 018 làm trên kết quả đó) — đã duyệt 22/12 |
 
 Đăng nhập Google (F-02, `account` 2.4) để sau: PRD gắn `[AT-RISK — E-01]`.
+
+### Sóng 3a — Nhóm Chuyến đi, UI dữ liệu giả (phiếu viết 22/12)
+
+Sang chốt 22/12: viết phiếu cho 10 màn chưa code của nhóm Chuyến đi (`travel-connect/docs/progress/MAN-CHUA-CODE.md`). Chỉ UI và repository giả, chưa nối staging: `remoteOverrides` tạm trỏ bản giả. Package được gật ngay trong phiếu, treo hard rule #5 theo `00-authority` §C. Phiếu viết xong commit luôn. Ledger: `travel-connect/docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`. `Nhóm việc`: **Hoàn thiện**.
+
+Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu sóng 3a chạy dữ liệu giả không áp trần "≤3 endpoint" của gate L; các trần khác (≤8h, ≤24 file, ≤6 FR-T, ≤2 màn) giữ nguyên. Phiếu nối backend sau này tách theo endpoint.
+
+| Phiếu | Màn · khung | Feature | Package thêm (ghim 22/12) | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-028 | RD-57 xem, trùng giờ, chọn giờ, chuyển ngày, tuỳ chọn, thiếu thông tin | `itinerary` | — | — |
+| TASK-029 | RD-57c, f, h: dự phòng, ngân sách, ghi chú, chi tiêu | `itinerary` | — | 028 |
+| TASK-030 | RD-58 di chuyển giữa hai nơi | `itinerary` | — | xem phiếu |
+| TASK-031 | RD-56 bản đồ chuyến đi + seam `lib/core/map/` | `map` | `mapbox_maps_flutter` 3.37.1 | — |
+| TASK-032 | RD-18 thêm nơi, quán, chỗ ở, tìm | `itinerary` | — | xem phiếu |
+| TASK-033 | RD-18g, h: nhập thủ công, ghim vị trí | `itinerary` | — | 032, 031 |
+| TASK-034 | RD-19 tour + RD-18d | `tour` | — | 032 |
+| TASK-035 | RD-66 nơi kế, thời tiết, gần bạn, quyền vị trí + seam `lib/core/location/` | `on_trip` | `geolocator` 14.2.0 | — |
+| TASK-036 | RD-66d, e, f: trễ giờ, đổi khi mưa | `on_trip` | — | 035 |
+| TASK-037 | RD-13 thành viên, mời, xin vào bằng mã, rời chuyến | `trip_collab` | — | — |
+| TASK-038 | RD-13e–h: bình chọn | `trip_collab` | — | 037 |
+| TASK-039 | RD-13i, m: hoạt động, hai người cùng sửa | `trip_collab` | — | 037 |
+| TASK-040 | RD-54 quét hoá đơn + seam `lib/core/media/` | `expense` | `image_picker` 1.2.4 | — |
+| TASK-041 | RD-16 bảng lịch trình PDF, gửi + seam `lib/core/export/` | `trip_export` | `pdf` 3.14.0, `printing` 6.0.0, `share_plus` 13.3.1, `path_provider` 2.1.7 | — |
+| TASK-042 | RD-16d–f: lịch trình xin visa | `trip_export` | — | 041 |
+| TASK-043 | RD-15 phim trên bản đồ | `trip_recap` | — | 031 |
+| TASK-044 | RD-15e–h: xuất video + seam `lib/core/video/` | `trip_recap` | Biến thể ffmpeg chờ Sang chọn (bản 6.0.0 là GPL, đề xuất `_min` 5.0.0 LGPL) · `gal` 3.0.2 | 043, 041 |
+
+Phụ thuộc đầy đủ và kết quả `task-collision.sh` ghi ở header từng phiếu. F-49, F-50, F-51, F-57 trong FEATURE-LIST là "Could · Cần CR".
+
+### Nối backend luồng chuyến đi (23/12)
+
+Plan ở `travel-connect` `docs/progress/journal/2026-12-23-plan-noi-backend-luong-chuyen.md`.
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-051 | RD-63, RD-57 đọc lịch trình thật | `itinerary` | `itinerary-api` v0.11 §2.7 GET itinerary | 028, 029, 022 (đã merge) |
+| (2/2, chưa cấp số) | Sửa lịch trình thật | `itinerary` | RD `itinerary.md` §2.4–2.8, §2.19 | 051 · ESC-005 (backend chưa có route) |
 
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
 |---|---|---|
-| Lịch trình còn lại | RD-57 chi tiết hoạt động · RD-58 chặng · RD-18 thêm vào lịch · RD-64 chi phí ước tính · RD-63 quản lý ngày, hoàn tác · RD-31 so thứ tự điểm đến (F-18) · RD-62d lên lịch lại (F-22) | Must/Should, contract `itinerary`, `trip` 2.6, `plan` |
-| Bản đồ | RD-56 bản đồ chuyến đi | Cần seam `mapbox_maps_flutter` |
+| Lịch trình còn lại | (RD-57, RD-58, RD-18 đã có phiếu ở sóng 3a) · RD-64 chi phí ước tính · RD-63 quản lý ngày, hoàn tác · RD-31 so thứ tự điểm đến (F-18) · RD-62d lên lịch lại (F-22) | Must/Should, contract `itinerary`, `trip` 2.6, `plan` |
+| Bản đồ | (RD-56 đã có phiếu TASK-031 ở sóng 3a) | Seam `lib/core/map/` dựng ở TASK-031 |
 | Tối ưu, trợ lý | RD-65 tối ưu · RD-28 La Cà · S05 hết hạn mức AI | `optimize`, `assistant` |
 | Địa điểm | RD-06 chi tiết địa điểm · RD-36m/n đã lưu | `place`, `saved` |
 | Thông báo, riêng tư | RD-05 hộp thông báo · RD-47 quyền riêng tư (F-71 chặn, báo cáo là Must) | `notification`, `safety` |
-| Chuyến chung | RD-13 đi cùng nhau · RD-14 chia sẻ · RD-22 chi tiêu | `collab`, `share`, `expense` |
+| Chuyến chung | (RD-13 đã có phiếu ở sóng 3a) · RD-14 chia sẻ · RD-22 chi tiêu | `share`, `expense` |
 | Cộng đồng | RD-60 khám phá · RD-09 bài đăng · RD-08 trang người khác · RD-10 chuyến được chia sẻ · RD-04 tìm · RD-03 trò chuyện | `feed`, `search`, `chat` |
-| Chờ duyệt package | RD-50 check-in, RD-54 quét hoá đơn (camera), RD-66 trên đường (vị trí), RD-15/16 xuất video, PDF, RD-02 bản đồ khám phá | Rule 02 mục "Hạng mục cần ADR-AP": hard rule #5 vẫn chặn |
+| Chờ duyệt package | RD-50 check-in, RD-02 bản đồ khám phá (RD-54, RD-66, RD-15, RD-16 đã có phiếu, package gật 22/12) | Rule 02 mục "Hạng mục cần ADR-AP": hard rule #5 vẫn chặn phần còn lại |
 | Nối backend | Mỗi file contract một phiếu `remote_<x>_repository.dart` + sửa một dòng `remoteOverrides` | Sau khi Sang đọc backend và chốt contract |
 
 ## 5. Thứ tự chạy song song

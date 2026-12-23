@@ -57,10 +57,12 @@ Chưa có trong MASTER: cảnh nền trời, đồi, đường trôi ngang; qu�
 | Đang lên lịch (`queued`, `running`) | Như Bố cục | Thu nhỏ |
 | Thu nhỏ về Trang chủ | Trang chủ, snackbar "AI vẫn đang lên lịch trình, xong sẽ báo". Dòng chuyến ghi "AI đang lên lịch trình" | Bấm dòng để mở lại màn chờ |
 | Xong khi đang xem (`succeeded`) | Ba thẻ xoè, "Lịch trình đã sẵn sàng", tự mở RD-62 | Bấm ba thẻ để mở ngay |
+| Xong mà máy chủ không trả số phương án (`optionCount` trống) | Như trên, câu không có số; nút "Xem phương án" | Bấm "Xem phương án" |
 | Xong khi ở màn khác | Snackbar "{tên chuyến}: đã có 3 phương án". Dòng chuyến ở Trang chủ đổi sang "Có 3 phương án, chọn một" | Bấm dòng chuyến |
 | Bấm lên lịch khi đang có lượt khác | Mở màn chờ của lượt đang chạy, snackbar "Chuyến này sắp xong. Bạn đợi một chút rồi lên chuyến tiếp nhé" | Đợi |
-| Thất bại (`failed`) | Mockup không vẽ. Hiện `failure.messageVi`, ví dụ "Chưa tạo được lịch trình do dịch vụ AI đang lỗi. Lịch trình đã lưu (nếu có) được giữ nguyên." | Thử lại · Sửa thông tin chuyến |
-| Bị huỷ do sửa chuyến (`cancelled`, `trip_changed`) | Mockup không vẽ. Lượt cũ bỏ, kết quả không hiện | Lên lịch lại từ RD-31 |
+| Thất bại (`failed`) | Mockup không vẽ. Tiêu đề "Chưa lên được lịch trình", dưới là `failure.messageVi`, ví dụ "Chưa tạo được lịch trình do dịch vụ AI đang lỗi. Lịch trình đã lưu (nếu có) được giữ nguyên." | Thử lại · Về Trang chủ (TASK-021 Q2; "Sửa thông tin chuyến" chờ TASK-026) |
+| Thất bại khi ở màn khác | Snackbar "{tên chuyến}: Chưa lên được lịch trình". Dòng chuyến ở Trang chủ báo lỗi | Bấm dòng để mở màn chờ ở trạng thái lỗi |
+| Bị huỷ do sửa chuyến (`cancelled`, `trip_changed`) | Mockup không vẽ. "Lượt lên lịch đã dừng vì chuyến đi vừa thay đổi." Lượt cũ bỏ, kết quả không hiện | Lên lịch lại từ RD-31 |
 | Chuyến bị xoá khi đang chờ | Không báo xong, không mở RD-62 | Không có |
 | Giới hạn số lần tạo (`429`) | Mockup không vẽ. Ngưỡng chờ quyết OQ-16 | Thử lại sau |
 | Mất mạng | Theo MASTER §6. Lượt trên máy chủ vẫn chạy; có mạng lại thì hỏi tiếp bằng `jobId` cũ | Thử lại |
