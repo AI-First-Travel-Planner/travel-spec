@@ -240,3 +240,5 @@ Smoke path liên quan trong `specs/afp-app/docs/specs/TEST_PLAN.md`: **SP-03** "
 - test/staging/itinerary_staging_test.dart — tạo mới
 - lib/features/trips/presentation/trips_screen.dart — sửa
 - test/features/itinerary_options/options_screen_remote_test.dart — sửa
+- test/core/di/data_overrides_test.dart — sửa (Type B TC-15 hai ca: kỳ vọng `RemoteItineraryRepository`, bỏ scope con của app theo AC-09; Sang chốt 23/12)
+- test/itinerary_flow_test.dart — sửa (Type B ba ca: RD-11 mở nhánh server theo AC-10, màn summary đọc máy chủ theo FR-T051-2; Sang chốt 23/12)
