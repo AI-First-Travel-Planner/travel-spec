@@ -22,14 +22,14 @@ Từ trên xuống, không có thanh điều hướng đáy:
 - Mục "Sở thích": lưới 8 ô ảnh, hai cột: Ẩm thực, Thiên nhiên, Biển, Văn hoá – lịch sử, Mua sắm, Vui chơi giải trí, Chụp ảnh, Nghỉ dưỡng. Ô đang chọn có viền đậm và dấu tích. Có ít nhất một ô chọn thì cạnh tiêu đề mục có nút chữ "Xoá".
 - Mục "Phong cách": ba nút liền nhau Tiết kiệm, Cân bằng, Thoải mái; chọn một, bấm lại nút đang chọn thì bỏ chọn. Có chọn thì cạnh tiêu đề có "Xoá".
 - Mục "Thông tin khác": ba dòng bấm được, mỗi dòng icon, nhãn nhỏ, giá trị, mũi tên:
-  - "Phương tiện yêu thích": tối đa hai tên rồi "và N mục khác".
+  - "Phương tiện yêu thích": tên một phương tiện đã chọn.
   - "Ngân sách thường dùng": số tiền dạng `5.000.000 ₫`.
   - "Tuổi": "{n} tuổi".
   - Chưa có giá trị thì ghi "Chưa chọn" màu nhạt.
 - Chân màn cố định: nút chính "Lưu hồ sơ", mờ khi chưa có thay đổi.
 
 Tấm trượt:
-- "Phương tiện yêu thích": nhóm "Đi giữa các thành phố" (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân) và "Đi trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân), chọn nhiều. Nút "Xong", có chọn thì thêm nút chữ "Xoá".
+- "Phương tiện yêu thích": nhóm "Đi giữa các thành phố" (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân) và "Đi trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân), **chọn một** trên cả hai nhóm: chọn chip khác thì chip cũ tắt, bấm lại chip đang chọn thì bỏ chọn. "Ô tô cá nhân" ở hai nhóm là cùng một lựa chọn: chọn ở nhóm nào thì cả hai chip cùng sáng. Nút "Xong", có chọn thì thêm nút chữ "Xoá".
 - "Ngân sách thường dùng", câu phụ "Cho một chuyến đi": ô số tiền có đơn vị ₫, năm chip 1, 3, 5, 10, 20 triệu, nút "Xong", có giá trị thì thêm "Xoá".
 - "Tuổi": ô số tối đa 3 chữ số, đơn vị "tuổi", nút "Xong", có giá trị thì thêm "Xoá".
 
@@ -59,7 +59,7 @@ Không có trạng thái rỗng riêng: hồ sơ trống chính là trạng thá
 |---|---|---|
 | Sở thích | `TravelProfile.interests` (`food`, `nature`, `beach`, `culture_history`, `shopping`, `entertainment`, `photography`, `relaxation`) | `null`: không ô nào chọn. Bỏ hết thì gửi `null`, không gửi mảng rỗng |
 | Phong cách | `TravelProfile.travelStyle` (`budget`, `balanced`, `comfort`) | `null`: không nút nào chọn |
-| Phương tiện yêu thích | `TravelProfile.preferredTransport` | `null`: "Chưa chọn". Contract chỉ nhận một giá trị, xem Ghi chú |
+| Phương tiện yêu thích | `TravelProfile.preferredTransport` (`plane`, `train`, `coach`, `private_car`, `walking`, `motorbike`, `taxi_ride_hailing`) | `null`: "Chưa chọn" |
 | Ngân sách thường dùng | `TravelProfile.usualBudgetVnd` | `null`: "Chưa chọn" |
 | Tuổi | `TravelProfile.age` | `null`: "Chưa chọn" |
 
@@ -82,6 +82,6 @@ Không có trạng thái rỗng riêng: hồ sơ trống chính là trạng thá
 | RD-73g | Chuyến mới dùng hồ sơ |
 
 ## Ghi chú
-- Mockup cho chọn nhiều phương tiện ở hai nhóm. Contract `TravelProfile.preferredTransport` chỉ nhận một giá trị (CQ-TR-07). Cần chốt: giữ một lựa chọn trên màn, hoặc xin đổi contract.
+- Phương tiện chọn một (Sang chốt 22/12/2026) để khớp `TravelProfile.preferredTransport` một giá trị (`account-api.md` v1.2 §3.2, CQ-TR-07 đã đóng). Mockup cũ vẽ chọn nhiều ở hai nhóm; khung RD-73c theo chữ ở trang này. PRD FR-TK-07 nói "đi xa và đi gần": hồ sơ chưa có field liên tỉnh riêng như `trip-api` `intercityTransport`, muốn có thì đi CR contract.
 - Mức tuổi 18–120 theo contract đang chờ quyết CQ-AC-05.
 - Lưu hồ sơ không đổi chuyến đi hay lịch trình đã có (`account-api.md` §2.8).

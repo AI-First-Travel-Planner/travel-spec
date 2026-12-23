@@ -13,6 +13,11 @@
 | SP-05 | Xem bản đồ + tuyến; địa điểm thiếu toạ độ | FL-17 | Báo thiếu dữ liệu, không crash |
 | SP-06 | Xoá tài khoản trong app (2 bước) → đăng nhập lại | FL-03 | Tài khoản cũ không còn |
 | SP-07 | Mất mạng giữa lúc chờ AI | FL-07 | Trạng thái mất mạng + thử lại; không tạo trùng (Idempotency-Key) |
+| SP-08 | Mở Chuyến đi của tôi (staging) → xoá một chuyến → mở lại danh sách | F-40, F-41 (TASK-019) | Danh sách đúng nhóm Đang đi / Sắp đi / Đã đi, tên chuyến ghép từ điểm đến, dòng thiếu dữ liệu ẩn thay vì hiện 0; xoá có xác nhận, chuyến biến mất cả sau khi tải lại; mất mạng hoặc lỗi có thử lại |
+| SP-09 | Mở tab Tài khoản (staging) → Sửa hồ sơ, đổi tên người dùng sang một tên đã có người dùng rồi sang tên mới → Lưu → tắt app, mở lại | F-68 (TASK-016) | Trang hiện hồ sơ của chính tài khoản, không có dữ liệu mẫu; tên trùng báo "Tên này đã có người dùng" và khoá Lưu; lưu xong báo "Đã lưu hồ sơ", tên mới còn sau khi mở lại; mất mạng hoặc lỗi có thử lại |
+| SP-10 | Cài đặt → Hồ sơ du lịch (staging) → chọn sở thích, Xe máy rồi Ô tô cá nhân, ngân sách 5 triệu → Lưu hồ sơ → tắt app, mở lại | F-07 (TASK-014) | Hồ sơ hiện giá trị của chính tài khoản; phương tiện chỉ còn một (Ô tô cá nhân sáng ở cả hai nhóm); lưu xong báo "Đã lưu hồ sơ du lịch.", mở lại còn đúng; mất mạng hoặc lỗi có thử lại |
+| SP-11 | Chuyến đi của tôi (staging) → Quản lý chuyến → Sửa thông tin → đổi ngân sách → Lưu thay đổi → mở lại; sửa cùng chuyến ở hai máy; tắt mạng rồi lưu | F-23 (TASK-026) | RD-31 hiện đúng thông tin chuyến; lưu xong báo "Đã lưu", mở lại còn đúng; máy lưu sau báo "Chuyến đi vừa được sửa ở thiết bị khác. Vui lòng tải lại." và Tải lại ra bản mới; mất mạng có thử lại, giữ dữ liệu đã nhập |
+| SP-12 | Trang cá nhân (staging) → Sửa hồ sơ, đổi tên → Lưu → bánh răng Cài đặt | FR-KP-68 (TASK-027) | Khối tài khoản hiện đúng tên vừa lưu, không còn tên mẫu; đang tải thì chưa hiện tên, email vẫn hiện |
 
 ## (b) Automation
 
