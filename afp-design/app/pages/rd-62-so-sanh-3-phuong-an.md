@@ -42,7 +42,7 @@ Tấm trượt báo phương án:
 - Câu "Báo để AI đề xuất tốt hơn. Phương án và lịch trình của bạn không bị thay đổi."
 - Ô chữ ba dòng "Lý do (không bắt buộc)", nút chính "Gửi báo cáo".
 
-Tấm trượt lên lịch lại:
+Tấm trượt lên lịch lại (tạm thay bằng hộp hỏi lại, Sang chốt 24/12, theo staging, xem Ghi chú):
 - Tiêu đề "Bạn muốn đổi gì?".
 - Năm chip chọn nhiều: Thong thả hơn, Ít di chuyển, Tiết kiệm hơn, Nhiều món ngon, Nhiều nơi ngoài trời.
 - Ô chữ "Hoặc kể thêm cho AI".
@@ -106,7 +106,7 @@ Chưa có trong MASTER: thẻ phương án dạng mở rộng một thẻ mỗi 
 
 ## Ghi chú
 - Tên phương án không có trong `PlanOption`. Cần chốt: bỏ tên, đánh số "Phương án 1, 2, 3", hoặc xin thêm field.
-- Năm chip và ô "Hoặc kể thêm cho AI" khi lên lịch lại chưa có field. Hiện contract chỉ tạo lại theo thông tin chuyến đã lưu, giữ hoạt động cố định và sửa tay.
+- Năm chip và ô "Hoặc kể thêm cho AI" khi lên lịch lại chưa có field. Hiện contract chỉ tạo lại theo thông tin chuyến đã lưu, giữ hoạt động cố định và sửa tay. **Sang chốt 24/12, theo staging:** bỏ tấm trượt, thay bằng hộp "Lên lịch lại?", "AI sẽ làm kết quả mới thay {N} phương án này. Khi AI bắt đầu, các phương án cũ không xem lại được.", nút "Xem lại" và "Lên lịch lại"; còn 1 phương án thì ghi "thay phương án này" và "phương án cũ". Dựng lại tấm trượt khi có field.
 - Câu "Hai phương án còn lại" và "ba phương án này" phải theo số phương án thật.
 - Mở từ lịch người khác (RD-10, "3 phương án từ lịch của {tên}") thuộc FL-26, GĐ3; contract chưa có.
 - DANH-MUC ghi còn thiếu khung phương án thay thế kèm các điểm vi phạm (FL-08). Cần vẽ trước khi viết task.
