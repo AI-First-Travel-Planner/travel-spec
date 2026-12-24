@@ -1,10 +1,10 @@
 # TASK-089: Nền cộng đồng: model, cổng dữ liệu, dữ liệu mẫu, điều hướng
 
-**Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-089-cong-dong (1/6) — TASK-089 nền → TASK-094 trạng thái dùng chung, phiên, tấm báo cáo → TASK-090 RD-60 · TASK-091 RD-09 · TASK-092 RD-08 · TASK-093 RD-10 (bốn phiếu cuối độc lập với nhau)
 **Dependencies**: none — tách từ `main` 4955272
-**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 090, 091, 092, 093, 094; đã merge: 032, 051, 052) · `lib/core/di/data_overrides.dart` (TASK-030, 034, 035, 037–040, 043, 086; đã merge: 028, 029, 032, 051, 083) · `lib/features/trip_create/presentation/home_screen.dart` (TASK-085; đã merge: 084) · `lib/core/design_system/tokens/app_icons.dart` (TASK-086; đã merge: 052) · khung chờ do phiếu này tạo, phiếu màn điền tiếp: `lib/features/explore/presentation/explore_screen.dart`, `lib/core/shared/community/presentation/post_card.dart` (TASK-090), `lib/features/post/presentation/post_screen.dart`, `lib/features/post/presentation/post_sheets.dart`, `lib/core/shared/community/presentation/comment_thread.dart` (TASK-091), `lib/features/people/presentation/person_screen.dart` (TASK-092), `lib/features/shared_trip/presentation/shared_trip_screen.dart` (TASK-093). Chạy trước 090–094. Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
-**Trạng thái**: Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
+**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 090, 091, 092, 093, 094; đã merge: 032, 051, 052) · `lib/core/di/data_overrides.dart` (TASK-030, 034, 035, 037–040, 043, 086, 094; đã merge: 028, 029, 032, 051, 083) · `lib/features/trip_create/presentation/home_screen.dart` (TASK-085; đã merge: 084) · `lib/core/design_system/tokens/app_icons.dart` (TASK-086; đã merge: 052) · khung chờ do phiếu này tạo, phiếu màn điền tiếp: `lib/features/explore/presentation/explore_screen.dart`, `lib/core/shared/community/presentation/post_card.dart` (TASK-090), `lib/features/post/presentation/post_screen.dart`, `lib/features/post/presentation/post_sheets.dart`, `lib/core/shared/community/presentation/comment_thread.dart` (TASK-091), `lib/features/people/presentation/person_screen.dart` (TASK-092), `lib/features/shared_trip/presentation/shared_trip_screen.dart` (TASK-093) · `lib/core/shared/community/state/community_providers.dart`, `lib/core/shared/community/presentation/community_widgets.dart`, `test/core/shared/community/community_foundation_test.dart` (TASK-094, làm sau). Chạy trước 090–094. Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
+**Trạng thái**: Quy trình cỡ L (rule 11). Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
 
 ## 1. Mục đích & Phạm vi
 
@@ -87,7 +87,7 @@ NFR-02 (không log nội dung bài, bình luận, tên) · NFR-10 (4 trạng th�
 |---|---|---|
 | TC-T089-1 | Tab nơi đang ở | `p5, p2, p6, p8, p1`, gần trước, trong 15 km |
 | TC-T089-2 | Trả lời `p2.1` | `parentCommentId = p2.0` |
-| TC-T089-3 | Đọc `t2` | Ngày và chi phí `null` |
+| TC-T089-5 | Đọc chuyến `mine` | Ngày và chi phí `null` |
 | TC-T089-4 | Chép `t1` hai lần | `isNew` lần lượt `true`, `false`, cùng `tripId` |
 
 Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng đồng; bổ sung khi nối backend.
@@ -95,7 +95,7 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 ## 11. Giả định & Câu hỏi mở
 
 - A1: dữ liệu mẫu chạy ở mọi bản, kể cả prod. Phải nối backend hoặc ẩn tab trước khi phát hành (BLOCKERS B-17).
-- A2: AC-T089-1, 2 và TC-T089-3 cũ chuyển nguyên văn sang TASK-094 (AC-T094-1, 2, TC-T094-1) khi tách phiếu cho vừa trần 24 file.
+- A2: AC-T089-1, 2 và TC-T089-3 cũ chuyển nguyên văn sang TASK-094 (AC-T094-1, 2, TC-T094-1), ba mã cũ bỏ trống khi tách phiếu cho vừa trần 24 file.
 - A3: contract cho `displayName` của hồ sơ và `publishedAt` là `null`; model đang bắt buộc. Phiếu nối backend đổi tên trống thành "Người dùng" và xử lý ngày trống.
 - Thư mục `lib/features/{explore,people,post,shared_trip}` chưa có trong bảng của rule 03; tên theo cách chia feature hiện có, Mobile TL bổ sung bảng.
 - Contract §1.3: bình luận và bài công khai chỉ mở cho người dùng khi đã có hàng chờ xử lý báo cáo. Bật thật là việc của phiếu nối backend, tách riêng (BLOCKERS B-17).

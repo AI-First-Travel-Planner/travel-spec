@@ -1,10 +1,10 @@
 # TASK-092: RD-08 — Trang người khác
 
-**Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-089-cong-dong (5/6) — TASK-089 nền → TASK-094 trạng thái dùng chung, phiên, tấm báo cáo → TASK-090 RD-60 · TASK-091 RD-09 · TASK-092 RD-08 · TASK-093 RD-10 (bốn phiếu cuối độc lập với nhau)
 **Dependencies**: TASK-089 (blocks) — model, cổng dữ liệu, dữ liệu mẫu, lớp điều hướng · TASK-094 (blocks) — `communityInteractionsProvider`, `showReportSheet` · `community-api.md` v0.1.3 (contract, đã có trên staging) — chạy bằng dữ liệu mẫu theo lời Sang
-**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 091, 093, 094; đã merge: 032, 051, 052) · `lib/features/people/presentation/person_screen.dart` (TASK-089, làm trước). Sang chốt mỗi màn một phần việc riêng nên bốn phiếu 090–093 vẫn chạy cùng lúc trên worktree riêng, chèn khoá ngay sau mốc của mình (`exploreTitle`, `postTitle`, `personTitle`, `sharedTripTitle`). Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
-**Trạng thái**: Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
+**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 091, 093, 094; đã merge: 032, 051, 052) · `lib/features/people/presentation/person_screen.dart` (TASK-089, làm trước) · `test/core/shared/community/community_session_test.dart` (TASK-091, 094). Sang chốt mỗi màn một phần việc riêng nên bốn phiếu 090–093 vẫn chạy cùng lúc trên worktree riêng, chèn khoá ngay sau mốc của mình (`exploreTitle`, `postTitle`, `personTitle`, `sharedTripTitle`). Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
+**Trạng thái**: Quy trình cỡ L (rule 11). Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
 
 ## 1. Mục đích & Phạm vi
 
@@ -70,7 +70,7 @@ n/a: không lưu cục bộ. Trạng thái mẫu chỉ sống trong phiên.
 | Thao tác lỗi (thích, lưu, theo dõi, ẩn, gửi…) | mọi `Failure` | Trả lại trạng thái cũ, snackbar `communityFailureText`: có `messageVi` thì hiện nguyên câu, không thì "Chưa làm được. Bạn thử lại nhé." |
 | Việc máy chủ chưa có | `UnsupportedFailure` | "Tính năng này sẽ có ở bản sau." |
 | Người không còn | `COMMUNITY_PROFILE_NOT_FOUND` (404) | Cả màn: "Không tìm thấy người dùng.", nút quay lại |
-| Hồ sơ riêng tư | `COMMUNITY_PROFILE_PRIVATE` (403) | Snackbar "Tài khoản này đang riêng tư." |
+| Hồ sơ riêng tư, lúc tải danh sách chuyến | `COMMUNITY_PROFILE_PRIVATE` (403) | Tại chỗ danh sách: "Tài khoản này đang riêng tư.", không có Thử lại |
 | Theo dõi người đang chặn | `COMMUNITY_BLOCKED` (409) | Snackbar "Bạn đã chặn người này. Bỏ chặn để tiếp tục." |
 | Nội dung bị báo không còn | `COMMUNITY_REPORT_TARGET_NOT_FOUND` (404) | Snackbar "Không tìm thấy nội dung cần báo cáo." |
 
@@ -97,6 +97,7 @@ NFR-02 (không log nội dung bài, bình luận, tên) · NFR-10 (4 trạng th�
 | TC-T092-6 | Báo cáo, chọn quảng cáo | Cổng nhận `spam` |
 | TC-T092-7 | Mất mạng rồi Thử lại | Trang hiện |
 | TC-T092-8 | Cỡ chữ 130%, rộng 360 | Không tràn |
+| TC-T092-9 | Tải bài trả `COMMUNITY_PROFILE_PRIVATE` | Câu của máy chủ ở chỗ danh sách, không có Thử lại |
 
 Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng đồng; bổ sung khi nối backend.
 
@@ -117,3 +118,4 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 - `lib/core/l10n/arb/app_vi.arb` — sửa
 - `lib/core/l10n/gen/app_localizations.dart` — sửa
 - `lib/core/l10n/gen/app_localizations_vi.dart` — sửa
+- `test/core/shared/community/community_session_test.dart` — sửa (thêm ca của phiếu này)

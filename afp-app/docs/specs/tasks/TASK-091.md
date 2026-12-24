@@ -1,10 +1,10 @@
 # TASK-091: RD-09 — Bài đăng, bình luận, gửi bài
 
-**Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-089-cong-dong (4/6) — TASK-089 nền → TASK-094 trạng thái dùng chung, phiên, tấm báo cáo → TASK-090 RD-60 · TASK-091 RD-09 · TASK-092 RD-08 · TASK-093 RD-10 (bốn phiếu cuối độc lập với nhau)
 **Dependencies**: TASK-089 (blocks) — model, cổng dữ liệu, dữ liệu mẫu, lớp điều hướng · TASK-094 (blocks) — `communityInteractionsProvider`, `showReportSheet` · `community-api.md` v0.1.3 (contract, đã có trên staging) — chạy bằng dữ liệu mẫu theo lời Sang
-**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 092, 093, 094; đã merge: 032, 051, 052) · `lib/core/shared/community/presentation/comment_thread.dart`, `lib/features/post/presentation/post_screen.dart`, `lib/features/post/presentation/post_sheets.dart` (TASK-089, làm trước). Sang chốt mỗi màn một phần việc riêng nên bốn phiếu 090–093 vẫn chạy cùng lúc trên worktree riêng, chèn khoá ngay sau mốc của mình (`exploreTitle`, `postTitle`, `personTitle`, `sharedTripTitle`). Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
-**Trạng thái**: Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
+**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 092, 093, 094; đã merge: 032, 051, 052) · `lib/core/shared/community/presentation/comment_thread.dart`, `lib/features/post/presentation/post_screen.dart`, `lib/features/post/presentation/post_sheets.dart` (TASK-089, làm trước) · `test/core/shared/community/community_order_test.dart` (TASK-090, 094), `test/core/shared/community/community_session_test.dart` (TASK-092, 094). Sang chốt mỗi màn một phần việc riêng nên bốn phiếu 090–093 vẫn chạy cùng lúc trên worktree riêng, chèn khoá ngay sau mốc của mình (`exploreTitle`, `postTitle`, `personTitle`, `sharedTripTitle`). Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
+**Trạng thái**: Quy trình cỡ L (rule 11). Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
 
 ## 1. Mục đích & Phạm vi
 
@@ -48,7 +48,7 @@ Màn không gọi API. Mọi dữ liệu đi qua cổng ở `lib/core/shared/com
 
 Dùng: `fetchPost`, `fetchComments`, `addComment`, `deleteComment`, `setCommentLiked`, `fetchTripsForPlace`, `addPlaceToTrip`, `removePlaceFromTrip`, `fetchSendTargets`, `sendPost`.
 
-Ngoài contract v0.1.3: đọc bài check-in, `fetchTripsForPlace`, `addPlaceToTrip`, `removePlaceFromTrip`, `fetchSendTargets`, `sendPost` (contract §1.2: chờ v0.2 và chat). Chỉ chạy bằng dữ liệu mẫu, ghi ở `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md`.
+Ngoài contract v0.1.3: đọc và lưu bài check-in, `fetchTripsForPlace`, `addPlaceToTrip`, `removePlaceFromTrip`, `fetchSendTargets`, `sendPost` (contract §1.2: chờ v0.2 và chat; gửi cho nhóm ở FR-KP-63 còn cần CR). Chỉ chạy bằng dữ liệu mẫu, ghi ở `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md`.
 
 ## 5b. Data model & Migration
 
@@ -127,3 +127,5 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 - `lib/core/l10n/arb/app_vi.arb` — sửa
 - `lib/core/l10n/gen/app_localizations.dart` — sửa
 - `lib/core/l10n/gen/app_localizations_vi.dart` — sửa
+- `test/core/shared/community/community_order_test.dart` — sửa (thêm ca của phiếu này)
+- `test/core/shared/community/community_session_test.dart` — sửa (thêm ca của phiếu này)

@@ -1,10 +1,10 @@
 # TASK-093: RD-10 — Chuyến được chia sẻ
 
-**Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-089-cong-dong (6/6) — TASK-089 nền → TASK-094 trạng thái dùng chung, phiên, tấm báo cáo → TASK-090 RD-60 · TASK-091 RD-09 · TASK-092 RD-08 · TASK-093 RD-10 (bốn phiếu cuối độc lập với nhau)
 **Dependencies**: TASK-089 (blocks) — model, cổng dữ liệu, dữ liệu mẫu, lớp điều hướng · TASK-094 (blocks) — `communityInteractionsProvider`, `showReportSheet` · `community-api.md` v0.1.3 (contract, đã có trên staging) — chạy bằng dữ liệu mẫu theo lời Sang
 **Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 091, 092, 094; đã merge: 032, 051, 052) · `lib/features/shared_trip/presentation/shared_trip_screen.dart` (TASK-089, làm trước). Sang chốt mỗi màn một phần việc riêng nên bốn phiếu 090–093 vẫn chạy cùng lúc trên worktree riêng, chèn khoá ngay sau mốc của mình (`exploreTitle`, `postTitle`, `personTitle`, `sharedTripTitle`). Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
-**Trạng thái**: Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
+**Trạng thái**: Quy trình cỡ L (rule 11). Sang chốt 24/12/2026: viết phiếu rồi code UI cho RD-60, RD-09, RD-08, RD-10, được dùng dữ liệu mẫu, mỗi màn một phần việc riêng, mục tiêu là nối backend dễ.
 
 ## 1. Mục đích & Phạm vi
 
@@ -76,8 +76,7 @@ n/a: không lưu cục bộ. Trạng thái mẫu chỉ sống trong phiên.
 | Chuyến không còn | `COMMUNITY_SHARED_TRIP_NOT_FOUND` (404) | Cả màn: "Không tìm thấy chuyến đi được chia sẻ.", nút quay lại |
 | Chuyến hết lịch trình lúc chép | `COMMUNITY_COPY_NO_ITINERARY` (409) | Dưới biểu mẫu: "Chuyến này chưa có lịch trình để chép." |
 | Chép chuyến của mình | `COMMUNITY_COPY_OWN_TRIP` (422) | Dưới biểu mẫu: "Đây là chuyến của bạn." (app đã ẩn nút ở chuyến của mình) |
-| Ngày đi đã qua | `TRIP_START_DATE_IN_PAST` (422) | Dưới biểu mẫu, câu `messageVi`; lịch chọn ngày đã khoá ngày trước hôm nay |
-| Ngân sách, số người sai | `TRIP_VALIDATION_FAILED` (422) | Dưới biểu mẫu, câu `messageVi`; giữ mọi ô đã nhập |
+| Ngày đi đã qua, ngân sách, số người sai | `TRIP_VALIDATION_FAILED` (422), lỗi từng ô ở `details.fieldErrors` (vd `TRIP_START_DATE_IN_PAST`) | Đích: câu của từng ô dưới đúng ô, giữ mọi ô đã nhập. Bản dữ liệu mẫu mới hiện câu chung dưới biểu mẫu (§11 A2) |
 | Theo dõi người đang chặn | `COMMUNITY_BLOCKED` (409) | Snackbar "Bạn đã chặn người này. Bỏ chặn để tiếp tục." |
 | Nội dung bị báo không còn | `COMMUNITY_REPORT_TARGET_NOT_FOUND` (404) | Snackbar "Không tìm thấy nội dung cần báo cáo." |
 
@@ -117,6 +116,7 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 - Q1: page spec ghi "Đã chi", contract nói đây là ước tính. Phiếu theo contract; Sang chốt nhãn cuối.
 - Q2: khác RD-10g: chép xong ở lại màn và báo snackbar, chưa mở chuyến mới, chưa có Hoàn tác. Lý do: mã chuyến của dữ liệu mẫu không có trên máy chủ, còn Hoàn tác cần xoá chuyến vừa tạo. Làm theo RD-10g khi nối backend; Sang chốt có chấp nhận tạm như vậy không.
 - A1: page spec RD-10 vẽ hộp thoại xác nhận báo cáo; phiếu theo AC-KP-71.3 (chọn lý do). Page spec cần sửa theo.
+- A2: đưa `fieldErrors` về dưới từng ô làm khi nối backend, đã ghi ở HANDOFF. Lịch chọn ngày đã khoá ngày trước hôm nay, ô thiếu đã báo tại chỗ.
 - Thư mục `lib/features/{explore,people,post,shared_trip}` chưa có trong bảng của rule 03; tên theo cách chia feature hiện có, Mobile TL bổ sung bảng.
 - Contract §1.3: bình luận và bài công khai chỉ mở cho người dùng khi đã có hàng chờ xử lý báo cáo. Bật thật là việc của phiếu nối backend, tách riêng (BLOCKERS B-17).
 

@@ -1,22 +1,22 @@
 # TASK-094: Cộng đồng: trạng thái dùng chung, phiên đăng nhập, tấm báo cáo
 
-**Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-089-cong-dong (2/6) — TASK-089 nền → TASK-094 trạng thái dùng chung, phiên, tấm báo cáo → TASK-090 RD-60 · TASK-091 RD-09 · TASK-092 RD-08 · TASK-093 RD-10 (bốn phiếu cuối độc lập với nhau)
 **Dependencies**: TASK-089 (blocks) — model và ba cổng dữ liệu · `community-api.md` v0.1.3 (contract, đã có trên staging) — chạy bằng dữ liệu mẫu theo lời Sang
-**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 091, 092, 093; đã merge: 032, 051, 052) · `lib/app/app.dart` (đã merge: TASK-028, 051). Chạy sau TASK-089, trước 090–093. Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
-**Trạng thái**: Tách từ TASK-089 ngày 24/12/2026 khi chấm phiếu, vì phần nền vượt trần 24 file. Mã đã viết dưới các commit `TASK-089`.
+**Parallel**: no — trùng: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (TASK-031, 035–039, 043, 044, 086, 087, 088, 089, 090, 091, 092, 093; đã merge: 032, 051, 052) · `lib/app/app.dart` (đã merge: TASK-028, 051) · `lib/core/di/data_overrides.dart` (TASK-030, 034, 035, 037–040, 043, 086, 089; đã merge: 028, 029, 032, 051, 083) · `lib/core/shared/community/state/community_providers.dart`, `lib/core/shared/community/presentation/community_widgets.dart`, `test/core/shared/community/community_foundation_test.dart` (TASK-089, làm trước) · `test/core/shared/community/community_order_test.dart` (TASK-090, 091), `test/core/shared/community/community_session_test.dart` (TASK-091, 092). Chạy sau TASK-089, trước 090–093. Phần đã merge không chặn. Phiếu chưa làm: ai merge sau thì rebase, giữ cả hai bên rồi chạy lại `flutter gen-l10n`
+**Trạng thái**: Quy trình cỡ L (rule 11). Tách từ TASK-089 ngày 24/12/2026 khi chấm phiếu, vì phần nền vượt trần 24 file. Mã đã viết dưới các commit `TASK-089`.
 
 ## 1. Mục đích & Phạm vi
 
 Bấm thích, lưu, theo dõi, ẩn hay chặn ở một màn thì ba màn kia đổi theo ngay; lỗi thì trở lại như cũ. Đăng xuất thì người sau không thấy lựa chọn của người trước. Báo cáo người, bài, bình luận dùng chung một tấm chọn lý do.
 
-**Ngoài phạm vi:** nội dung bốn màn (TASK-090 đến 093) · danh sách người đã chặn, đã ẩn ở RD-47 · gọi backend thật.
+**Ngoài phạm vi:** AC-KP-59.2 (báo "Đã bỏ lưu", thuộc màn Đã lưu RD-36) · tải lại bảng tin (TASK-090) · nội dung bốn màn (TASK-090 đến 093) · danh sách người đã chặn, đã ẩn ở RD-47 · gọi backend thật.
 
 ## 2. Truy vết
 
 | Nguồn | Phần dùng |
 |---|---|
-| PRD | FR-KP-59, 63, 69, 71: AC-KP-59.2, 69.2, 71.1, 71.3 |
+| PRD | FR-KP-59, 63, 69, 71: AC-KP-69.2, 71.1, 71.3 |
 | User flow | `docs/rd-spec/USERFLOW.md` UF-12, R-12.1, R-12.2 |
 | Design | `specs/afp-design/app/pages/rd-08-trang-nguoi-khac.md` (tấm báo cáo RD-08l); `MASTER.md` §5, §8 |
 | Contract | `afp-ecosystem/api-contracts/community-api.md` v0.1.3 (`registry.md`: impl) §2.2, §2.3, §2.4, §2.8, §2.10, §3.7, §4; schema staging `/v3/api-docs` đọc 24/12 |
@@ -25,7 +25,7 @@ Bấm thích, lưu, theo dõi, ẩn hay chặn ở một màn thì ba màn kia �
 ## 3. Yêu cầu chức năng
 
 - **FR-T094-1 — Trạng thái dùng chung** `communityInteractionsProvider`: thích, lưu, theo dõi, ẩn, chặn đổi ngay, lỗi thì trả lại; đổi ở một màn thì màn khác đổi theo.
-- **FR-T094-2 — Thứ tự**: bảng tin chỉ tải lại sau khi máy chủ ghi xong; lượt tải cũ về muộn không xoá thao tác mới hơn; bỏ chặn khi lệnh chặn chưa xong thì gửi nối tiếp.
+- **FR-T094-2 — Thứ tự**: `followRevision`, `hideRevision` chỉ tăng sau khi máy chủ ghi xong, để màn biết lúc nào tải lại; bỏ chặn khi lệnh chặn chưa xong thì gửi nối tiếp.
 - **FR-T094-3 — Phiên**: hết phiên hoặc đăng xuất thì bỏ trạng thái cộng đồng của người trước; thao tác của phiên cũ về muộn không ghi vào phiên mới.
 - **FR-T094-4 — Khoá gửi lại** `RequestKeys`: gửi hỏng thì lần sau dùng lại `Idempotency-Key`, gửi xong thì khoá mới.
 - **FR-T094-5 — Tấm báo cáo** `showReportSheet`: bốn lý do theo contract §3.7, chạm một lý do là gửi, đóng tấm là thôi.
@@ -84,14 +84,14 @@ NFR-02 (không log nội dung bài, bình luận, tên) · NFR-10 (4 trạng th�
 | Mã | Tình huống | Kỳ vọng |
 |---|---|---|
 | TC-T094-1 | Thích khi mất mạng | Số thích về 7, trả `OfflineFailure` |
-| TC-T094-2 | Đang theo dõi, chặn rồi bỏ chặn | Tab Bạn bè không hiện lại bài của người đó |
+| TC-T094-2 | Đang theo dõi, chặn rồi bỏ chặn | Trạng thái là chưa theo dõi, bài của người đó hết bị ẩn |
 | TC-T094-3 | Bỏ chặn khi lệnh chặn chưa xong | Hai lệnh gửi nối tiếp |
-| TC-T094-4 | Ẩn, tải lại, Hoàn tác | Bài trở lại |
-| TC-T094-5 | Đăng xuất | Lượt thích, ẩn, theo dõi của người trước không còn |
+| TC-T094-4 | Lệnh ghi lỗi | Trả lại trạng thái cũ, báo `Failure` |
+| TC-T094-5 | Đăng xuất | Số bình luận, ẩn bài, ẩn người, theo dõi của người trước không còn |
 | TC-T094-6 | Báo cáo hỏng rồi gửi lại | Cùng khoá; gửi xong thì khoá mới |
 | TC-T094-7 | Snackbar có Hoàn tác, chờ hết giờ | Tự tắt |
 
-Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng đồng; bổ sung khi nối backend. Tấm báo cáo kiểm thêm ở TC-T090-8, TC-T091-5, TC-T092-6.
+Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng đồng; bổ sung khi nối backend. `test/core/shared/community/community_order_test.dart` và `test/core/shared/community/community_session_test.dart` ở phiếu này chỉ có ca của trạng thái dùng chung; TASK-090, 091, 092 thêm ca cần bảng tin, bình luận, lời mời của mình. Tấm báo cáo kiểm thêm ở TC-T090-8, TC-T091-5, TC-T092-6.
 
 ## 11. Giả định & Câu hỏi mở
 
@@ -103,7 +103,11 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 - `lib/core/shared/community/state/community_interactions.dart` — tạo mới
 - `lib/core/shared/community/state/request_keys.dart` — tạo mới
 - `lib/core/shared/community/presentation/community_sheets.dart` — tạo mới
+- `lib/core/shared/community/state/community_providers.dart` — sửa (`communitySessionProvider`)
+- `lib/core/shared/community/presentation/community_widgets.dart` — sửa (snackbar tự tắt)
+- `lib/core/di/data_overrides.dart` — sửa (dữ liệu mẫu theo phiên)
 - `lib/app/app.dart` — sửa
+- `test/core/shared/community/community_foundation_test.dart` — sửa
 - `test/core/shared/community/community_order_test.dart` — tạo mới
 - `test/core/shared/community/community_session_test.dart` — tạo mới
 - `test/core/shared/community/community_snack_test.dart` — tạo mới
