@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -92,6 +92,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 | `pinned` | Đề xuất chạm hoạt động đã cố định | "Bạn đã cố định {nơi} nên mình giữ nguyên. Bỏ cố định trước rồi nhờ mình đổi nhé." |
 | `no_valid_schedule` | Đề xuất chồng giờ, ngoài giờ mở cửa đã biết, trước giờ đi ngày đầu, sau giờ về ngày cuối, sai ngày, sai địa điểm | "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên." |
 | `day_unclear` | Nhờ sửa hoặc hỏi về lịch đang có mà không rõ ngày nào, và cuộc trò chuyện trước đó cũng không nêu | "Bạn đang nói tới ngày nào? Ví dụ: Ngày 2 bắt đầu muộn hơn. Bạn cũng có thể nói cả chuyến." |
+| `meal_unclear` | Nhờ đổi quán ăn mà không rõ bữa trưa hay bữa tối, ngày đó có cả hai | "Bạn muốn đổi quán ăn trưa hay ăn tối? Ví dụ: Đổi quán ăn tối ngày 1." |
 | `destination_unclear` | Nhờ đổi chỗ ở ở chuyến nhiều điểm đến mà không rõ điểm nào | "Bạn muốn đổi chỗ ở tại điểm đến nào? Ví dụ: Đổi khách sạn ở Hội An rẻ hơn." |
 | `no_alternative` | Không có nơi khác hợp (sai loại, sai điểm đến, đóng cửa giờ ăn, trùng nơi đang chọn hoặc đã có trong lịch); hoặc nhờ rẻ hơn mà không xác định được là rẻ hơn | "Mình chưa tìm được nơi khác hợp hơn. Lựa chọn hiện tại giữ nguyên." |
 | `no_itinerary` | Chuyến chưa có lịch trình | "Chuyến này chưa có lịch trình để sửa. Bạn chọn một lịch trình trước nhé." |
@@ -102,13 +103,13 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 |---|---|---|
 | `baseVersion` | integer | `version` của lịch trình lúc đề xuất |
 | `expiresAt` | ISO UTC | Giờ sớm nhất trong: giờ bắt đầu của các hoạt động bị đổi (cả `before` lẫn `after`); hết ngày của quán được đổi; hết ngày cuối ở điểm đến có chỗ ở được đổi |
-| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc |
+| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc. Đề xuất lưu trước v0.2 (còn `diningPlaceIds`) luôn `true` (Bình chốt 25/12/2026) |
 | `changes` | `Change[]` | Để hiện thẻ cũ → mới; mỗi hoạt động một dòng |
-| `days` | mảng | **Đúng shape `days` của body** `PUT …/activities`: đủ mọi ngày, mọi hoạt động. `diningPlaceIds` khác `null` ở ngày có đổi quán |
+| `days` | mảng | **Đúng shape `days` của body** `PUT …/activities`: đủ mọi ngày, mọi hoạt động. `meals` có đúng bữa bị đổi ở ngày có đổi quán |
 | `lodgingOptions` | mảng | Đúng shape `lodgingOptions` của body đó; rỗng khi không đổi chỗ ở |
 | `cost` | object | `beforeVnd`, `afterVnd`: `costEstimate.totalVnd` của cả chuyến trước và sau khi đổi, cùng phép tính với lịch trình (gồm 10% dự phòng). `differenceVnd` = sau trừ trước; `null` ⇒ hiện "Chênh lệch: chưa xác định" vì chỗ ở, quán ăn hoặc nơi có vé được đổi chưa có giá (quán cà phê không tính vào tiền ăn). Không tự tính từ hai số kia |
 
-`Change`: `kind` (`change_time` · `move_day` · `replace_place` · `add` · `remove` · `change_dining` · `change_lodging`), `activityId` (null khi `add`, `change_dining`, `change_lodging`), `before` (null khi `add`, hoặc khi chưa chọn quán, chỗ ở), `after` (null khi `remove`), `openingHoursUnknown` (boolean: chưa biết giờ mở cửa của nơi ở `after`). `before`, `after`: `{ date, startTime, endTime, placeId, placeName }`; `change_dining`: `startTime`, `endTime` là null, `before` là nơi cùng loại (quán ăn hoặc quán cà phê) đang chọn; `change_lodging`: `date` cũng null. Một hoạt động đổi nhiều thứ ⇒ `kind` theo thứ tự ưu tiên `replace_place`, `move_day`, `change_time`.
+`Change`: `kind` (`change_time` · `move_day` · `replace_place` · `add` · `remove` · `change_dining` · `change_lodging`), `activityId` (null khi `add`, `change_dining`, `change_lodging`), `before` (null khi `add`, hoặc khi chưa chọn quán, chỗ ở), `after` (null khi `remove`), `openingHoursUnknown` (boolean: chưa biết giờ mở cửa của nơi ở `after`). `before`, `after`: `{ date, startTime, endTime, placeId, placeName }`; `change_dining`: `startTime`, `endTime` là null, có thêm `meal` (`lunch` · `dinner` · `cafe`), `before` là quán đang chọn của bữa đó (null khi thêm quán cà phê), `after` null khi bỏ quán cà phê; `change_lodging`: `date` cũng null. Một hoạt động đổi nhiều thứ ⇒ `kind` theo thứ tự ưu tiên `replace_place`, `move_day`, `change_time`.
 
 **Áp dụng (App):**
 1. `isExpired = true` ⇒ mờ nút "Đồng ý". Đây chỉ để hiển thị; máy chủ quyết ở bước 2.
@@ -117,7 +118,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 
 **Hoàn tác (App):** gửi `PUT …/activities` với lịch trước khi áp dụng, kèm `isPinned`, `isManuallyEdited` cũ, `version` = giá trị trả về từ chính lần Áp dụng, không gửi `validUntil`.
 - Hoạt động bị đề xuất xoá (`kind = remove`): gửi `"id": null`. Gửi ID cũ ⇒ `422 ITINERARY_ACTIVITY_NOT_FOUND`. Hoạt động được tạo lại với ID mới và luôn là sửa tay.
-- Đã đổi quán: gửi `diningPlaceIds` cũ của ngày đó. Đã đổi chỗ ở: gửi `lodgingOptions` với `placeIds` cũ của điểm đến đó. Danh sách cũ rỗng thì gửi `[]`.
+- Đã đổi quán: gửi `meals` cũ của những bữa bị đổi trong ngày đó, kể cả bữa trước đó rỗng (`selectedPlaceIds: []`, `alternativePlaceIds: []`). Không gửi `meals: []` vì mảng rỗng nghĩa là giữ mọi bữa. Tiền ăn chỉ phụ thuộc quán đang chọn (`itinerary-api.md` §3.8), nên đúng quán thì đúng tổng tiền. Đã đổi chỗ ở: gửi `lodgingOptions` với `placeIds` cũ của điểm đến đó. Danh sách cũ rỗng thì gửi `[]`.
 - Hoạt động do đề xuất thêm: không có trong lịch cũ nên bị xoá.
 - `409` ⇒ lịch đã bị sửa sau khi áp dụng, ví dụ từ thiết bị khác: App tải lịch mới và kết thúc Hoàn tác, không gửi lại bằng `version` mới hơn.
 
@@ -180,3 +181,4 @@ Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn m�
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 21/12/2026 | Tạo: 3 endpoint, đề xuất sửa lịch, hỏi chung, lượt mỗi ngày; cuộc trò chuyện chỉ giữ trong phiên | CASC-E-033 |
+| v0.2 | 21/12/2026 | Đổi quán theo bữa: `days[].meals[]` thay `diningPlaceIds`, `Change.meal`, lý do `meal_unclear` (TASK-081) | CASC-E-034 |

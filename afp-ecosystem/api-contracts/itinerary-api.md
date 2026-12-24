@@ -1,5 +1,5 @@
 ---
-version: v0.12
+version: v0.13
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -152,8 +152,8 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
         "routeStatus": "available" }
     ],
     "diningOptions": [
-      { "rank": 1, "isUsedForCost": true,  "place": { "id": "01900000-0000-7000-8000-0000000e0209", "type": "dining", "name": "Quán A" /* price.amountVnd = 80000, unit per_person */ } },
-      { "rank": 2, "isUsedForCost": false, "place": { "id": "01900000-0000-7000-8000-0000000e0210", "type": "dining", "name": "Quán B" /* price.status = unknown */ } }
+      { "meal": "lunch", "rank": 1, "isSelected": true, "isUsedForCost": true,  "place": { "id": "01900000-0000-7000-8000-0000000e0209", "type": "dining", "name": "Quán A" /* price.amountVnd = 80000, unit per_person */ } },
+      { "meal": "dinner", "rank": 1, "isSelected": true, "isUsedForCost": true, "place": { "id": "01900000-0000-7000-8000-0000000e0210", "type": "dining", "name": "Quán B" /* price.status = unknown */ } }
     ]
   } ],
   "unscheduledSuggestions": [
@@ -229,7 +229,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `days[]` | array | ✔ | Đúng tập ngày của lịch trình (mỗi `date` một lần) |
 | `days[].date` | `YYYY-MM-DD` | ✔ | |
 | `days[].activities[]` | array | ✔ | Có thể rỗng |
-| `days[].diningPlaceIds` | UUIDv7[] | — | Vắng hoặc `null` = giữ quán của ngày. Có = danh sách mới theo hạng, 0–3 nơi, không trùng: quán ăn chưa ẩn ở điểm đến của ngày, hoặc đang nằm trong `diningOptions` của ngày |
+| `days[].meals[]` | array | — | Quán theo bữa. Vắng hoặc `null` = giữ mọi quán của ngày; bữa không có trong mảng = giữ quán của bữa đó. Mỗi phần tử `{ "meal": "lunch" \| "dinner" \| "cafe", "selectedPlaceIds": [], "alternativePlaceIds": [] }`, mỗi bữa một lần. Bữa gửi với hai danh sách rỗng = xoá mọi quán của bữa đó (Hoàn tác một lần thêm quán dùng cách này). Trưa, tối: tối đa 1 đang chọn, 1 dự phòng; cà phê: tối đa 2 đang chọn, 1 dự phòng. Không trùng trong ngày; quán chưa ẩn ở điểm đến của ngày, hoặc đang nằm trong `diningOptions` của ngày. Thay `diningPlaceIds` của v0.12 (chưa có App dùng); body còn `diningPlaceIds` ⇒ `422 COMMON_VALIDATION_FAILED` tại field đó, không lưu gì |
 | `…activities[].id` | UUIDv7 \| null | ✔ | Hoạt động có sẵn: id cũ. Hoạt động mới: `null` |
 | `…activities[].placeId` | UUIDv7 | ✔ | Địa điểm thuộc dữ liệu các điểm đến của chuyến đi, hoặc trong "gợi ý chưa xếp giờ" (AC-F28.7) |
 | `…activities[].startTime` | `HH:mm` | ✔ | Giờ địa phương |
@@ -257,7 +257,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - **Chặn:** giờ bắt đầu sau giờ kết thúc (AC-F28.4). Giờ bắt đầu bằng giờ kết thúc cũng bị chặn (CQ-IT-02 đã chốt 08/12/2026).
   - ⏳ Thứ tự hoạt động trong ngày = thứ tự `startTime`; "đổi thứ tự" trên App gửi lên dưới dạng đổi giờ. Đường 2: thứ tự theo mảng, độc lập với giờ — CQ-IT-03.
   - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1), còn lại giữ giá trị cũ. Hoạt động có sẵn gửi kèm `isManuallyEdited` ⇒ lấy đúng giá trị đó, kể cả khi đổi giờ; Backend không phân biệt được luồng, nên gửi `false` lúc sửa thường làm mất dấu sửa tay (trái AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
-  - **Đổi quán, chỗ ở:** nơi đầu danh sách là hạng 1. Tính tiền theo chỗ ở hạng 1 và quán đầu tiên không phải quán cà phê. Không tạo hoạt động có giờ, không đổi `isManuallyEdited`. Hoàn tác = gửi lại danh sách cũ. Một nơi không hợp lệ ⇒ không lưu gì.
+  - **Đổi quán, chỗ ở:** nơi đầu danh sách là hạng 1. Tính tiền theo chỗ ở hạng 1 và theo quán đang chọn của bữa trưa, bữa tối như §3.8 (không gồm cà phê). Không tạo hoạt động có giờ, không đổi `isManuallyEdited`. Hoàn tác = gửi lại danh sách cũ. Một nơi không hợp lệ ⇒ không lưu gì.
   - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
   - Hệ thống **không tự đổi** hoạt động nào khác (AC-F28.6). Chỉ phần suy ra được tính lại: chặng giữa các hoạt động liền kề (gọi INT-03; lỗi thì chặng ghi `unknown`, không chặn lưu) và chi phí ước tính, số tiền vượt (AC-F28.8).
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `409 ITINERARY_PROPOSAL_EXPIRED` (`validUntil` đã qua; kiểm sau `version`) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
@@ -269,7 +269,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `ITINERARY_DAYS_MISMATCH` | Thiếu, thừa hoặc trùng `date` so với lịch trình |
 | `ITINERARY_ACTIVITY_NOT_FOUND` | `id` không thuộc lịch trình này |
 | `ITINERARY_ACTIVITY_DUPLICATED` | Một `id` xuất hiện hai lần |
-| `ITINERARY_PLACE_NOT_ALLOWED` | `placeId` không thuộc dữ liệu điểm đến của chuyến đi (AC-F28.7, R-01); `diningPlaceIds`, `lodgingOptions` sai loại, sai điểm đến, trùng hoặc quá 3 nơi |
+| `ITINERARY_PLACE_NOT_ALLOWED` | `placeId` không thuộc dữ liệu điểm đến của chuyến đi (AC-F28.7, R-01); `meals`, `lodgingOptions` sai loại, sai điểm đến, trùng hoặc quá số nơi |
 
 - **Idempotency:** PUT tự idempotent; gửi lại với `version` cũ sau khi lần đầu đã lưu ⇒ `409`, App `GET` lại để so. Không cần `Idempotency-Key`.
 
@@ -375,7 +375,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `isIntercityTravelDay` | boolean | Ngày di chuyển liên tỉnh (được miễn điều kiện ≥ 1 hoạt động có giờ) |
 | `activities` | `Activity[]` | Theo `startTime` tăng dần |
 | `legs` | `Leg[]` | Chặng giữa các hoạt động liền kề; ngày liên tỉnh có thêm chặng liên tỉnh |
-| `diningOptions` | `DiningOption[]` | Tối đa 3 lựa chọn ăn uống của ngày (§3.7) |
+| `diningOptions` | `DiningOption[]` | Quán ăn trưa, ăn tối, cà phê của ngày, tối đa 7 dòng (§3.7) |
 
 ### 3.4 `Activity`
 
@@ -420,7 +420,7 @@ Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE
 |---|---|---|
 | `LodgingOptions` | `destinationId`, `choices[]` | Mỗi điểm đến tối đa 3 lựa chọn, xếp theo mức phù hợp sở thích rồi đánh giá (AC-F22.1, BRULE-ATP-28); dữ liệu ít hơn 3 thì chỉ trả số có (AC-F22.3) |
 | `choices[]` | `rank` 1–3, `place`, `distance { meters, status }`, `isUsedForCost` | Thiếu giá, vị trí, đánh giá, khoảng cách ⇒ `null` + `unknown`, ghi rõ là thiếu (AC-F22.2). Mốc tính `distance`: CQ-IT-05. `isUsedForCost = true` ở `rank = 1` — "tính theo lựa chọn 1" (AC-F22.4) |
-| `DiningOption` | `rank` 1–3, `place`, `isUsedForCost` | Mỗi ngày tối đa 3, theo món, giá, đánh giá, vị trí (AC-F23.1, F23.3); giá thiếu là `null`, không phải 0 (AC-F23.2); `rank = 1` dùng tính chi phí (AC-F23.4) |
+| `DiningOption` | `meal`, `rank`, `isSelected`, `place`, `isUsedForCost` | `meal` ∈ `lunch` · `dinner` · `cafe`; `rank` từ 1 trong từng bữa. Trưa, tối: 1 quán đang chọn (`isSelected`), 1 dự phòng; cà phê: 2 đang chọn, 1 dự phòng; thiếu dữ liệu thì ít hơn. Bữa nằm ngoài giờ của ngày đầu, ngày cuối thì không có dòng. Xếp theo mở cửa đúng bữa, sở thích, đánh giá, vị trí (AC-F23.1, F23.3); giá thiếu là `null`, không phải 0 (AC-F23.2). `isUsedForCost = true` ở quán trưa và quán tối đang chọn, không bao giờ ở cà phê (AC-F23.4). Lịch và phương án lưu trước v0.13: quán ăn thứ nhất là trưa, thứ hai là tối, dòng đầu mỗi bữa là đang chọn; tiền ăn tính theo §3.8 từ v0.13 (Bình chốt 25/12/2026). `costEstimate` trong bản chụp phương án cũ giữ số đã tính lúc tạo |
 
 ### 3.8 `CostEstimate` — chi phí ước tính
 
@@ -443,9 +443,9 @@ Hiển thị khi `excludesIntercityTransport = true` (App): ghi "Chưa gồm chi
 
 `CostCategory`: `transport` di chuyển · `lodging` lưu trú · `dining` ăn uống · `attraction_tickets` vé tham quan · `parking` gửi xe · `contingency` dự phòng.
 
-Công thức (AC-F24.7, F24.2, F24.6; BRULE-ATP-38, 44, 46, 47): lưu trú = Σ theo từng điểm đến (giá phòng lựa chọn 1 của điểm đến × số đêm của điểm đến × số phòng), số phòng = ⌈số người ÷ 2⌉, số đêm của điểm đến = số ngày được chia cho điểm đó (điểm đến cuối trừ 1), tổng số đêm = ngày lịch − 1 · ăn uống = Σ theo từng ngày (giá lựa chọn 1 trong ngày × số người × 3 bữa), giá lựa chọn 1 dùng cho cả 3 bữa · vé = giá vé × số người · nội thành theo xe · dự phòng = 10% tổng các nhóm đã biết, làm tròn lên bội 1.000 VND. Mọi số là VND số nguyên.
+Công thức (AC-F24.7, F24.2, F24.6; BRULE-ATP-38, 44, 46, 47): lưu trú = Σ theo từng điểm đến (giá phòng lựa chọn 1 của điểm đến × số đêm của điểm đến × số phòng), số phòng = ⌈số người ÷ 2⌉, số đêm của điểm đến = số ngày được chia cho điểm đó (điểm đến cuối trừ 1), tổng số đêm = ngày lịch − 1 · ăn uống = Σ theo từng ngày, số người × (giá quán trưa + giá quán tối + bữa sáng); bữa sáng ước tính bằng giá thấp hơn trong hai quán đó; chỉ cộng bữa có giá, thiếu bữa nào ⇒ `partial`; bữa nằm ngoài giờ của ngày đầu, ngày cuối không tính; không gồm cà phê (v0.13) · vé = giá vé × số người · nội thành theo xe · dự phòng = 10% tổng các nhóm đã biết, làm tròn lên bội 1.000 VND. Mọi số là VND số nguyên.
 
-Ví dụ — một điểm đến, 3 người, 3 ngày lịch (2 đêm), phòng 600.000 VND/đêm (AC-F24.8), ăn uống lựa chọn 1 giá 80.000 VND mỗi ngày, một vé tham quan thiếu giá:
+Ví dụ — một điểm đến, 3 người, 3 ngày lịch (2 đêm), phòng 600.000 VND/đêm (AC-F24.8), quán trưa và quán tối cùng giá 80.000 VND mỗi ngày, một vé tham quan thiếu giá:
 
 ```json
 {
@@ -470,7 +470,7 @@ Ví dụ — một điểm đến, 3 người, 3 ngày lịch (2 đêm), phòng 
 }
 ```
 
-(Lưu trú 2 phòng × 2 đêm × 600.000 = 2.400.000; ăn uống 3 ngày × 80.000 × 3 người × 3 bữa = 2.160.000. 2.400.000 + 2.160.000 + 360.000 + 750.000 = 5.670.000; dự phòng 567.000; tổng 6.237.000.)
+(Lưu trú 2 phòng × 2 đêm × 600.000 = 2.400.000; ăn uống 3 ngày × 3 người × (trưa 80.000 + tối 80.000 + sáng 80.000) = 2.160.000. 2.400.000 + 2.160.000 + 360.000 + 750.000 = 5.670.000; dự phòng 567.000; tổng 6.237.000.)
 
 ### 3.9 `Itinerary` — lịch trình đã lưu
 
@@ -594,6 +594,7 @@ Khác:
 | v0.10 | 18/12/2026 | Gỡ §2.3 `POST …/plan-jobs/{jobId}/cancel` (scaffold, chưa build, App chưa dùng): DX-03 chốt GĐ1 không cho người dùng huỷ. Bỏ `user_request` khỏi `cancelReason`, bỏ mã `409 PLANNER_JOB_NOT_CANCELLABLE`, sơ đồ trạng thái bỏ nhánh người dùng huỷ. Không đổi endpoint đang chạy (Bình chốt 18/12/2026) | CASC-E-026 |
 | v0.11 | 21/12/2026 | Thêm §2.10 `POST …/itinerary/optimizations` (xem trước sắp lại thứ tự trong ngày cho bớt thời gian đi đường, không lưu; áp dụng qua §2.8) và kiểu §3.12 `ItineraryOptimization`. §2.8 thêm field tuỳ chọn `isManuallyEdited` (additive) để hoàn tác trả cả cờ. Không mã lỗi mới (CR-010) | CASC-E-032 |
 | v0.12 | 21/12/2026 | §2.8 thêm field tuỳ chọn `validUntil` và lỗi `409 ITINERARY_PROPOSAL_EXPIRED`: máy chủ kiểm hạn đề xuất của La Cà lúc lưu. CR-011 | CASC-E-033 |
+| v0.13 | 21/12/2026 | §3.7 `DiningOption` thêm `meal`, `isSelected`; mỗi ngày có quán trưa, quán tối, cà phê (tối đa 7 dòng thay vì 3), `isUsedForCost` ở quán trưa và tối. §3.8 tiền ăn cộng theo từng bữa. §2.8 `days[].meals[]` thay `days[].diningPlaceIds`. Không đổi endpoint, mã lỗi (Bình chốt 21/12/2026, TASK-080, 081; BRULE-ATP-28, 46 chờ Sang xác nhận) | CASC-E-034 |
 
 ## 7. Câu hỏi mở
 
