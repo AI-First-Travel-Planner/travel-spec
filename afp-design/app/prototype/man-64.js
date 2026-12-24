@@ -1,4 +1,4 @@
-/* RD-64 Chi phí ước tính: tổng, so với ngân sách, từng nhóm chạm để xem chi tiết, phần chưa gồm. Số ở đây cũng là số hiện ở màn so sánh phương án */
+/* RD-64 Chi phí ước tính: tổng, so với ngân sách, từng nhóm chạm để xem cách tính và nguồn, phần chưa gồm. Số ở đây cũng là số hiện ở màn so sánh phương án */
 /* Giá vé minh hoạ mỗi người; 0 là vào cửa tự do, không có trong bảng là nguồn chưa có giá */
 const TICK = { 'Phố cổ': 120000, 'Chùa Cầu': 0, 'Làng rau Trà Quế': 35000, 'Làng gốm Thanh Hà': 50000, 'Bảo tàng Chăm': 60000, 'Lớp nấu ăn Trà Quế': 350000, 'Cầu Rồng': 0, 'Bán đảo Sơn Trà': 0, 'Hải đăng': 10000, 'Tượng Chúa Kitô': 0, 'Bạch Dinh': 15000, 'Mũi Nghinh Phong': 0 };
 const FREE64 = /^(dạo|cà phê|chợ|mua|về|nghỉ|biển|bãi|đi dạo|một điểm ngắm|gặp|cẩm nam|chè)/i;
@@ -26,38 +26,41 @@ const cost64 = t => {
 };
 const total = t => cost64(t).total;
 STATE.c64 = () => -1;
+/* Cách tính và nguồn theo nhóm. Máy chủ chưa trả từng khoản, nên nhóm mở ra không có danh sách khoản */
+const SRC64 = '<p class="tp64">Nguồn: Nguồn dữ liệu địa điểm, cập nhật 20/10/2026</p>', TOP64 = '<p class="tp64">Tính theo lựa chọn dùng để tính chi phí</p>';
+const HOW64 = ['<p class="tp64">Chưa tính đường từ nhà tới điểm đến và về.</p><p class="tp64">Nguồn: Dịch vụ tuyến đường</p>', TOP64 + SRC64, TOP64 + SRC64, SRC64, SRC64, '<p class="tp64">10% các khoản đã biết, làm tròn lên 1.000 ₫.</p>'];
+/* Lịch đã lưu sửa ngân sách, số người ở RD-31; phương án đang xem thì chỉ xem */
 SCREEN.cost = S => {
-  const t = trip(S), { j } = t, c = cost64(t), b = j.money, over = b && c.total > b, max = Math.max(c.total, b || 0), w = v => `${(v / max * 100).toFixed(2)}%`;
-  const row = (k, ic, n, sum, sub, body) => `<div class="g64 ${S.c64 === k ? 'on' : ''}" style="--c:${DC(k)}"><button type="button" aria-expanded="${S.c64 === k}" ${a('open64', k)}><i>${I(ic)}</i><span><b>${n}</b>${sub}</span><strong>${sum}</strong>${I('caret-down')}</button><div class="more" ${S.c64 === k ? '' : 'inert'}><div>${body}</div></div></div>`;
+  const t = trip(S), { j } = t, c = cost64(t), b = j.money, over = b && c.total > b, max = Math.max(c.total, b || 0), w = v => `${(v / max * 100).toFixed(2)}%`, own = S.cur63, far = t.far64, less = c.miss.length || far;
+  const row = (k, ic, n, sum, sub) => `<div class="g64 ${S.c64 === k ? 'on' : ''}" style="--c:${DC(k)}"><button type="button" aria-expanded="${S.c64 === k}" ${a('open64', k)}><i>${I(ic)}</i><span><b>${n}</b>${sub}</span><strong>${sum}</strong>${I('caret-down')}</button><div class="more" ${S.c64 === k ? '' : 'inert'}><div>${HOW64[k]}</div></div></div>`;
+  const no = '<small class="far64">Chưa gồm chi phí di chuyển liên tỉnh</small>';
   return `<div class="c64"><header>${ib('arrow-left', 'Quay lại', a('back'))}<h1>Chi phí ước tính</h1></header><div class="scroll" data-k="c64">
-<section class="sum64"><p>${c.n} người, ${t.days.length} ngày${c.miss.length ? '<em>Ước tính chưa đủ</em>' : ''}</p><b>${money(c.total)}</b>
-<div class="bar64" aria-hidden="true">${c.rows.map(r => `<i style="width:${w(r.sum)};background:${DC(r.k)}"></i>`).join('')}<i style="width:${w(c.spare)};background:${DC(5)}"></i>${over ? `<u style="left:${w(b)}"></u>` : ''}</div>
-${b ? `<div class="bd64 ${over ? 'over' : ''}"><span>${over ? I('warning-circle', 1) : I('check-circle', 1)}<b>${over ? `Vượt ngân sách ${money(c.total - b)}` : 'Trong ngân sách'}</b>${over ? `Ngân sách ${money(b)}` : `Còn ${money(b - c.total)}`}</span>${ib('pencil-simple', 'Sửa ngân sách', a('money64'))}</div>${over ? `<button type="button" class="btn tonal block" ${a('save64')}>${I('sparkle', 1)}Nhờ AI tiết kiệm hơn</button>` : ''}` : `<button type="button" class="btn tonal block" ${a('money64')}>Đặt ngân sách</button>`}</section>
-${ppl(j) ? '' : `<button type="button" class="nt64" ${a('ppl64')}>${I('users')}<span><b>Tạm tính 1 người</b>Nhập số người để tính đúng hơn</span>${I('caret-right')}</button>`}
-<div class="gs64">${c.rows.map(r => row(r.k, GROUP64[r.k][0], GROUP64[r.k][1], r.sum || !r.miss ? money(r.sum) : 'chưa gồm', r.miss && r.sum ? `${r.miss} khoản chưa gồm` : '', r.l.map(([n, v, s]) => `<p><span>${n}${s ? `<small>${s}</small>` : ''}</span><b>${v == null ? 'chưa gồm' : money(v)}</b></p>`).join('') + (r.k ? '' : '<p class="tp64">Chưa tính đường từ nhà tới điểm đến và về.</p>'))).join('')}${row(5, 'shield-check', 'Dự phòng', money(c.spare), '', '<p class="tp64">10% các khoản đã biết, làm tròn lên 1.000 ₫.</p>')}</div>
-<p class="ft64">Chi phí ước tính, không phải giá đặt dịch vụ.<br>Nguồn: dữ liệu tham khảo, cập nhật 10/12/2026</p></div></div>`;
+${t.old64 ? `<div class="old64" role="status">${I('warning-circle', 1)}<span>Chi phí có thể đã cũ.</span><button type="button" class="btn text" ${a('again64')}>Thử lại</button></div>` : ''}<section class="sum64"><p>${c.n} người, ${t.days.length} ngày${less ? '<em>Ước tính chưa đủ</em>' : ''}</p><b>${money(c.total)}</b>${far ? no : ''}
+<div class="bar64" aria-hidden="true">${c.rows.filter(r => r.sum).map(r => `<i style="width:${w(r.sum)};background:${DC(r.k)}"></i>`).join('')}<i style="width:${w(c.spare)};background:${DC(5)}"></i>${over ? `<u style="left:${w(b)}"></u>` : ''}</div>
+${b ? `<div class="bd64 ${over ? 'over' : ''}"><span>${over ? I('warning-circle', 1) : I('check-circle', 1)}<b>${over ? `Vượt ngân sách ${money(c.total - b)}` : far ? 'Phần đã tính nằm trong ngân sách' : 'Trong ngân sách'}</b>${over ? `Ngân sách ${money(b)}` : `Còn ${money(b - c.total)}`}${far ? no : ''}</span>${own ? ib('pencil-simple', 'Sửa ngân sách', a('info64')) : ''}</div>` : ''}</section>
+${ppl(j) ? '' : own ? `<button type="button" class="nt64" ${a('info64')}>${I('users')}<span><b>Tạm tính 1 người</b>Nhập số người để tính đúng hơn</span>${I('caret-right')}</button>` : `<div class="nt64">${I('users')}<span><b>Tạm tính 1 người</b></span></div>`}
+<div class="gs64">${c.rows.map(r => row(r.k, GROUP64[r.k][0], GROUP64[r.k][1], r.sum || !r.miss ? money(r.sum) : 'chưa gồm', r.miss && r.sum ? 'Có khoản chưa gồm' : '')).join('')}${row(5, 'shield-check', 'Dự phòng', money(c.spare), '')}</div>
+<p class="ft64">Chi phí ước tính, không phải giá đặt dịch vụ.</p></div></div>`;
 };
+/* Tấm ngân sách này RD-22 còn dùng; RD-64 không mở nữa */
 OVER.money64 = S => form57('Ngân sách cả chuyến', '', cash(trip(S).j.money), 'set64', 'Lưu ngân sách');
-OVER.ppl64 = S => { const n = S.p64; return sheet63('Chuyến này mấy người?', '', `<div class="step63"><span>Số người</span><button type="button" class="iconbtn" aria-label="Bớt một người" ${n < 2 ? 'disabled' : ''} ${a('step64', -1)}>−</button><b aria-live="polite">${n}</b><button type="button" class="iconbtn" aria-label="Thêm một người" ${n > 19 ? 'disabled' : ''} ${a('step64', 1)}>+</button></div><button type="button" class="btn primary block" ${a('okppl64')}>Xong</button>`, 'p64'); };
 SCREEN.cost.input = SCREEN.stop.input;
 Object.assign(ACT, {
   /* Đổi lớp tại chỗ để nhóm mở ra mượt */
   open64(app, k) { const { S } = app; S.c64 = S.c64 === k ? -1 : k; app.el.querySelectorAll('.g64').forEach(g => { const b = g.firstChild, on = JSON.parse(b.dataset.a)[1] === S.c64; g.classList.toggle('on', on); b.setAttribute('aria-expanded', on); g.lastChild.inert = !on; }); },
   money64(app) { form(app, 'money64'); },
   set64(app) { trip(app.S).j.money = cash57(app); done57(app, 'Đã lưu ngân sách'); },
-  ppl64(app) { app.S.p64 = ppl(trip(app.S).j) || 2; app.open('ppl64'); },
-  step64(app, by) { app.S.p64 += by; still58(app, 'ppl64'); },
-  okppl64(app) { trip(app.S).j.p = app.S.p64; app.close(); app.draw(); },
-  /* Lịch đã lưu thì tìm cách rẻ hơn ngay trên lịch đó; phương án đang xem thì lên lịch lại */
-  save64(app) { if (app.S.cur63) return ACT.run65(app, 'cheap'); app.open('redo'); [...app.el.querySelectorAll('.osheet .chip')].find(x => x.textContent === 'Tiết kiệm hơn').setAttribute('aria-pressed', true); },
+  info64(app) { ACT.info31(app); },
+  again64(app) { trip(app.S).old64 = false; app.draw(); },
   cost64(app) { app.close(); app.S.c64 = -1; app.stack.push({ n: 'cost' }); app.draw(); },
 });
-const on64 = f => app => { kept63(app); f?.(trip(app.S), app); ACT.cost64(app); };
+const on64 = f => app => { kept63(app); const t = trip(app.S); t.j.money = 2000000; f?.(t, app); ACT.cost64(app); };
 MAN.push(['64', 'Chi phí ước tính', 'home', [
-  ['', 'Chưa đặt ngân sách', on64()],
-  ['b', 'Trong ngân sách, mở một nhóm', app => { on64(t => { t.j.money = 2000000; })(app); ACT.open64(app, 1); }],
+  ['', 'Trong ngân sách', on64()],
+  ['b', 'Mở một nhóm', app => { on64()(app); ACT.open64(app, 1); }],
   ['c', 'Vượt ngân sách', on64(t => { t.j.money = 1000000; })],
-  ['d', 'Thiếu số người và giá vé', app => { ready(app); const j = app.S.jobs[0]; j.n = 'Nhóm bạn'; j.sel = 1; ACT.go(app, 'detail'); ACT.cost64(app); ACT.open64(app, 3); }],
-  ['e', 'Đặt ngân sách', app => { on64()(app); tap(app, '[data-a*=money64]'); const e = app.el.querySelector('.mn57'); e.value = '2000000'; SCREEN.cost.input(app, e); }],
-  ['f', 'Nhập số người', app => { on64(t => { t.j.n = 'Cả nhà'; })(app); tap(app, '[data-a*=ppl64]'); }],
+  ['d', 'Tạm tính 1 người, thiếu giá', on64(t => { t.j.n = 'Nhóm bạn'; t.days[1].push({ id: ++uid, kind: 'spot', name: 'Rừng dừa Bảy Mẫu', t: 1200, len: 60 }); })],
+  ['g', 'Phương án đang xem, chỉ xem', app => { plan63(app); trip(app.S).j.money = 2000000; ACT.cost64(app); }],
+  ['h', 'Chưa gồm di chuyển liên tỉnh', on64(t => { t.far64 = true; })],
+  ['i', 'Đọc lại chi phí bị lỗi', on64(t => { t.old64 = true; })],
 ]]);
