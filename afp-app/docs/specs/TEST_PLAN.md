@@ -18,6 +18,7 @@
 | SP-10 | Cài đặt → Hồ sơ du lịch (staging) → chọn sở thích, Xe máy rồi Ô tô cá nhân, ngân sách 5 triệu → Lưu hồ sơ → tắt app, mở lại | F-07 (TASK-014) | Hồ sơ hiện giá trị của chính tài khoản; phương tiện chỉ còn một (Ô tô cá nhân sáng ở cả hai nhóm); lưu xong báo "Đã lưu hồ sơ du lịch.", mở lại còn đúng; mất mạng hoặc lỗi có thử lại |
 | SP-11 | Chuyến đi của tôi (staging) → Quản lý chuyến → Sửa thông tin → đổi ngân sách → Lưu thay đổi → mở lại; sửa cùng chuyến ở hai máy; tắt mạng rồi lưu | F-23 (TASK-026) | RD-31 hiện đúng thông tin chuyến; lưu xong báo "Đã lưu", mở lại còn đúng; máy lưu sau báo "Chuyến đi vừa được sửa ở thiết bị khác. Vui lòng tải lại." và Tải lại ra bản mới; mất mạng có thử lại, giữ dữ liệu đã nhập |
 | SP-12 | Trang cá nhân (staging) → Sửa hồ sơ, đổi tên → Lưu → bánh răng Cài đặt | FR-KP-68 (TASK-027) | Khối tài khoản hiện đúng tên vừa lưu, không còn tên mẫu; đang tải thì chưa hiện tên, email vẫn hiện |
+| SP-14 | Lịch trình từng ngày của chuyến đã có lịch (staging) → nút cộng → Địa điểm tham quan → gõ không dấu → chọn nơi → chọn ngày, giờ, thời lượng → Thêm vào chuyến đi → tắt app, mở lại; sửa cùng lịch ở hai máy; tắt mạng rồi thêm | F-30, F-25 (TASK-032) | Tìm ra nơi có dấu; báo "Đã thêm vào {ngày}", mở lại nơi mới còn, nơi cũ còn đủ và đúng giờ; máy lưu sau báo "Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại." và Tải lại ra bản mới; mất mạng có thử lại, giữ lựa chọn, không thêm hai lần |
 
 ## (b) Automation
 
