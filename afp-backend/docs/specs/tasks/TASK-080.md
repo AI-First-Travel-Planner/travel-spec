@@ -98,7 +98,7 @@ Test đang có mà expected đổi theo cách tính mới: liệt kê trong PR, 
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-1. **Sang chốt khi duyệt PR này:** BRULE-ATP-28, 46 (BRD), AC-F23.1, F23.4, F24.7 (PRD-GD1), AC-BE-28.1, 28.4, 30.2 (PRD hệ) được sửa ngay trong PR này thành: "mỗi ngày có quán ăn trưa, quán ăn tối và quán cà phê; tiền ăn tính theo quán đang chọn của từng bữa, bữa sáng ước tính theo giá thấp hơn". Merge PR = Sang duyệt quy tắc mới.
+1. **Sang đồng ý 25/12/2026:** BRULE-ATP-28, 46 (BRD), AC-F23.1, F23.4, F24.7 (PRD-GD1), AC-BE-28.1, 28.4, 30.2 (PRD hệ) được sửa ngay trong PR này thành: "mỗi ngày có quán ăn trưa, quán ăn tối và quán cà phê; tiền ăn tính theo quán đang chọn của từng bữa, bữa sáng ước tính theo giá thấp hơn". 
 2. **A1 — mốc bữa sáng** (đi sau 09:00, về trước 08:00) là giả định, chưa đo.
 3. **Dữ liệu** (đếm trên CSDL máy 21/12/2026): mỗi điểm đến có 11–15 quán ăn và 5–7 quán cà phê; 78/82 quán ăn biết giờ mở cửa; chỉ 15/82 có giá. Vì vậy tiền ăn thường `partial` hoặc `unknown`, và cà phê lặp lại từ ngày thứ 3–4 ở cùng một nơi. Bổ sung giá và quán là việc dữ liệu, làm song song, không chặn phiếu này.
 4. Cà phê không nằm trong tiền ăn (TASK-043 Q6). App ghi "chưa gồm cà phê" cạnh tiền ăn.
