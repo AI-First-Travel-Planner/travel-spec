@@ -94,6 +94,10 @@ const cov63 = (S, on) => {
   return `<header class="cov63 ${cur ? '' : 'no63'}" ${IMG(cover11(j))}><div><div class="ttl63"><div><h1>${city11(j)} <small>${t.name}</small></h1><p>${I('calendar-blank')}${cur ? `${dm(date63(S, 0))} – ${dm(end)}/${end.getFullYear()}` : `${t.days.length} ngày`}<i>•</i>${I('users')}${ppl(j) || j.n || 1}<i>•</i>${t.days.flat().length} hoạt động</p></div>${on === 'itinerary' ? ib('path', 'Xem đường đi trên bản đồ', a('map56')) : ''}</div>
 ${cur ? `<nav class="tabs63" aria-label="Các phần của chuyến đi">${TABS63.map(([n, t]) => `<button type="button" ${n === on ? `aria-current="page" ${a('top63')}` : a('tab11', n, t)}>${t}</button>`).join('')}</nav>` : ''}</div></header>`;
 };
+/* Quán gợi ý của ngày: hiện quán dùng để tính chi phí, chạm để xem đủ danh sách. Chỉ xem, không đổi */
+const per63 = (p, eat) => money(p * 1000) + (eat ? '/người' : '/phòng/đêm');
+const eat63 = day => { const s = day.find(x => x.opts); return s ? `<h2 class="sec">Ăn uống trong ngày</h2><button type="button" class="st63 eat63" ${a('see63', s.id)}><i>${I('fork-knife', 1)}</i><span><b>${s.opts[s.o][0]}</b><small>${per63(s.opts[s.o][1], 1)}</small><em>Dùng để tính chi phí</em><u>Xem ${s.opts.length} quán gợi ý</u></span>${I('caret-right')}</button>` : ''; };
+const RATE63 = [['4.6', '1.284'], ['4.4', '862'], null];
 const day63 = S => {
   const t = trip(S), d = Math.min(S.day, t.days.length - 1), day = t.days[d], last = d === t.days.length - 1, bed = t.bed.opts[t.bed.o];
   const j = job(S), w = where(j.q), name = w?.[0] || 'Chuyến mới', cur = S.cur63;
@@ -103,7 +107,7 @@ ${cur && j.off ? `<section class="off31" role="status">${I('warning-circle', 1)}
 ${note13(S)}${cur ? `<input class="desc63" aria-label="Mô tả chuyến đi" placeholder="Thêm mô tả" value="${esc(t.desc || '')}">${by10(t)}` : ''}
 <div class="rail days63" role="tablist" aria-label="Các ngày" data-k="days">${t.days.map((_, i) => `<button type="button" role="tab" aria-selected="${i === d}" ${a('day63', i)}>${dayName(S, i)}</button>${i === d ? ib('dots-three-vertical', `Tuỳ chọn ${dayName(S, i)}`, a('daymenu63'), 'dm63 dots') : ''}`).join('')}<button type="button" class="add" ${a('more63')}>${I('plus')}Thêm ngày</button></div>
 ${day.length ? `<ol>${day.map((s, i) => stop63(s, i, day, name, cur)).join('')}</ol>${after58(day)}` : after58(day) + (cur ? `<button type="button" class="state" ${a('fab63')}>${mascot('hi', 'still')}<b>Thêm hoạt động vào ngày ${d + 1}</b><p>Nhấn để chọn mục muốn thêm</p></button>` : `<div class="state">${mascot('hi', 'still')}<b>Ngày này chưa có hoạt động.</b></div><div class="plus63"><button type="button" class="btn text" ${a('less63')}>Bỏ ngày này</button></div>`)}
-${last || !day.length ? '' : `<div class="night63"><div class="ax63"><time>Đêm</time></div><button type="button" class="st63 bed63" ${a('swap63', 0)}><span><b>${bed[0]}</b><small>${full(ADDR[bed[0]] || name)}</small></span>${I('arrows-left-right')}</button></div>`}
+${eat63(day)}${last ? '' : `<div class="night63"><div class="ax63"><time>Đêm</time></div><button type="button" class="st63 bed63" ${a('see63', 0)}><span><b>${bed[0]}</b><small>${per63(bed[1], 0)}</small></span>${I('caret-right')}</button></div>`}
 ${cur && !j.off ? `<footer class="one63">${today11(j) < t.days.length - 1 ? `<button type="button" class="btn tonal block" ${a('goal65')}>${I('path')}Tối ưu</button>` : ''}<button type="button" class="btn tonal block" ${a('redo')}>${I('sparkle', 1)}Lên lịch lại</button></footer>` : ''}
 ${loose63('Chưa xếp giờ', t.ideas, 'put63')}${loose63('Dự phòng', t.spare, 'use63')}
 ${rail63('Mọi người hay đến', 'Được thêm và check-in nhiều nhất quanh đây', HOT[name], d, 'hot')}
@@ -205,8 +209,12 @@ ${idea == null ? `<div class="tools63">${tool('push-pin', 'Cố định', a('pin
 <button type="button" class="btn primary block" ${a('save63')}>${idea == null ? 'Xong' : 'Đưa vào lịch'}</button></section>`;
 };
 OVER.swap63 = (S, id) => {
-  const s = id ? list63(S).find(x => x.id === id) : trip(S).bed;
-  return `<section class="osheet s63" role="dialog" aria-label="Lựa chọn khác"><div class="sh"><b>${id ? 'Ăn ở đâu?' : 'Nghỉ đêm ở đâu?'}</b>${ib('x', 'Đóng', a('close'))}</div>${s.opts.map(([n, p], k) => `<button type="button" aria-pressed="${k === s.o}" ${a('set63', id, k)}><i>${I(id ? 'fork-knife' : 'bed', 1)}</i><span><b>${n}</b>${AWAY[k] ? AWAY[k] + ', ' : ''}${money(p * 1000)}</span>${k === s.o ? I('check-circle', 1) : ''}</button>`).join('')}</section>`;
+  const s = list63(S).find(x => x.id === id);
+  return `<section class="osheet s63" role="dialog" aria-label="Lựa chọn khác"><div class="sh"><b>Ăn ở đâu?</b>${ib('x', 'Đóng', a('close'))}</div>${s.opts.map(([n, p], k) => `<button type="button" aria-pressed="${k === s.o}" ${a('set63', id, k)}><i>${I('fork-knife', 1)}</i><span><b>${n}</b>${AWAY[k] ? AWAY[k] + ', ' : ''}${money(p * 1000)}</span>${k === s.o ? I('check-circle', 1) : ''}</button>`).join('')}</section>`;
+};
+OVER.see63 = (S, id) => {
+  const s = id ? list63(S).find(x => x.id === id) : trip(S).bed, h = id ? 'Quán ăn gợi ý' : 'Chỗ ở gợi ý';
+  return `<section class="osheet s63 v63" role="dialog" aria-label="${h}"><div class="sh"><b>${h}</b>${ib('x', 'Đóng', a('close'))}</div><ul>${s.opts.map(([n, p], k) => `<li><i>${I(id ? 'fork-knife' : 'bed', 1)}</i><span><b>${n}</b><small>${per63(p, id)}</small><small>${RATE63[k] ? star(...RATE63[k]) : 'Đánh giá: chưa xác định'}</small>${id ? '' : '<small>Khoảng cách: chưa xác định</small>'}${k === s.o ? '<em>Dùng để tính chi phí</em>' : ''}</span></li>`).join('')}</ul></section>`;
 };
 OVER.del63 = S => `<section class="dialog dlg" role="alertdialog" aria-label="Xoá hoạt động"><b>Xoá hoạt động ${nameOf(S.ed.s)}?</b><p>Các nơi khác giữ nguyên giờ.</p><div class="acts"><button type="button" class="btn text" ${a('close')}>Huỷ</button><button type="button" class="btn destructive" ${a('del63ok')}>Xoá</button></div></section>`;
 /* Vẽ lại bảng đang mở tại chỗ, không chạy lại hiệu ứng trượt lên */
@@ -273,7 +281,8 @@ Object.assign(ACT, {
     if (idea != null) app.toast(`Đã thêm vào ${S.cur63 ? dayName(S, d) : `ngày ${d + 1}`}`);
   },
   swap63(app, id) { app.open('swap63', id); },
-  set63(app, id, k) { const s = id ? list63(app.S).find(x => x.id === id) : trip(app.S).bed; if (id && s.o !== k) s.mine = true; s.o = k; app.close(); app.draw(); },
+  see63(app, id) { app.open('see63', id); },
+  set63(app, id, k) { const s = list63(app.S).find(x => x.id === id); if (s.o !== k) s.mine = true; s.o = k; app.close(); app.draw(); },
   /* Không chọn phương án mới thì lịch đang dùng còn nguyên */
   keepOld(app) { const j = job(app.S); j.fresh = false; app.S.day = 0; app.stack = [{ n: 'home' }, { n: 'itinerary' }]; app.draw(); app.toast('Vẫn dùng lịch cũ', () => { j.fresh = true; app.stack = [{ n: 'home' }, { n: 'options' }]; }); },
 });
@@ -286,12 +295,15 @@ MAN.push(['63', 'Lịch từng ngày, tùy chỉnh', 'home', [
   ['c', 'Đổi quán ăn', app => { kept63(app); tap(app, '.alt63'); }],
   ['d', 'Lên lịch lại, giữ nơi đã cố định', app => { kept63(app); tap(app, '[data-a*=redo]'); }],
   ['e', 'Xem và chỉnh trước khi chọn', plan63],
-  ['h', 'Cuộn xuống, bốn tab ở lại trên đầu', app => { kept63(app); const e = app.el.querySelector('.d63 .main'); e.scrollTop = 560; SCREEN.itinerary.scroll(app, e); }],
+  ['h', 'Cuộn xuống, bốn tab ở lại trên đầu', app => { kept63(app); const e = app.el.querySelector('.d63 .main'); e.scrollTop = 780; SCREEN.itinerary.scroll(app, e); }],
   ['i', 'Giữ lâu một nơi', app => { kept63(app); app.open('hold63', { id: list63(app.S)[1].id, at: { t: 440, b: 506 } }); }],
   ['k', 'Đổi phương tiện', app => { kept63(app); tap(app, '.leg63'); }],
   ['l', 'Nút cộng', app => { kept63(app); tap(app, '.fab63'); }],
   ['m', 'Thêm một nơi vào chuyến đi', app => { kept63(app); tap(app, '[data-a*=hot63]'); }],
   ['n', 'Chọn giờ', app => { kept63(app); tap(app, '[data-a*=hot63]'); tap(app, '[data-a*=time63]'); }],
   ['f', 'Tuỳ chọn của một ngày', app => { kept63(app); tap(app, '.dm63'); }],
+  ['o', 'Ăn uống trong ngày và dòng Đêm', app => { kept63(app); const e = app.el.querySelector('.d63 .main'); e.scrollTop = 520; SCREEN.itinerary.scroll(app, e); }],
+  ['p', 'Quán ăn gợi ý, chỉ xem', app => { kept63(app); tap(app, '.eat63'); }],
+  ['q', 'Chỗ ở gợi ý, chỉ xem', app => { kept63(app); tap(app, '.bed63'); }],
   ['g', 'Ngày còn trống', app => { kept63(app); tap(app, '.days63 .add'); }],
 ]]);
