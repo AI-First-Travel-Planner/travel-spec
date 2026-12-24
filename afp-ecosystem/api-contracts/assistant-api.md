@@ -103,7 +103,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 |---|---|---|
 | `baseVersion` | integer | `version` của lịch trình lúc đề xuất |
 | `expiresAt` | ISO UTC | Giờ sớm nhất trong: giờ bắt đầu của các hoạt động bị đổi (cả `before` lẫn `after`); hết ngày của quán được đổi; hết ngày cuối ở điểm đến có chỗ ở được đổi |
-| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc |
+| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc. Đề xuất lưu trước v0.2 (còn `diningPlaceIds`) luôn `true` (⏳ TASK-081 Q2) |
 | `changes` | `Change[]` | Để hiện thẻ cũ → mới; mỗi hoạt động một dòng |
 | `days` | mảng | **Đúng shape `days` của body** `PUT …/activities`: đủ mọi ngày, mọi hoạt động. `meals` có đúng bữa bị đổi ở ngày có đổi quán |
 | `lodgingOptions` | mảng | Đúng shape `lodgingOptions` của body đó; rỗng khi không đổi chỗ ở |
@@ -118,7 +118,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 
 **Hoàn tác (App):** gửi `PUT …/activities` với lịch trước khi áp dụng, kèm `isPinned`, `isManuallyEdited` cũ, `version` = giá trị trả về từ chính lần Áp dụng, không gửi `validUntil`.
 - Hoạt động bị đề xuất xoá (`kind = remove`): gửi `"id": null`. Gửi ID cũ ⇒ `422 ITINERARY_ACTIVITY_NOT_FOUND`. Hoạt động được tạo lại với ID mới và luôn là sửa tay.
-- Đã đổi quán: gửi `meals` cũ của những bữa bị đổi trong ngày đó. Đã đổi chỗ ở: gửi `lodgingOptions` với `placeIds` cũ của điểm đến đó. Danh sách cũ rỗng thì gửi `[]`.
+- Đã đổi quán: gửi `meals` cũ của những bữa bị đổi trong ngày đó, kể cả bữa trước đó rỗng (`selectedPlaceIds: []`, `alternativePlaceIds: []`). Không gửi `meals: []` vì mảng rỗng nghĩa là giữ mọi bữa. Tiền ăn chỉ phụ thuộc quán đang chọn (`itinerary-api.md` §3.8), nên đúng quán thì đúng tổng tiền. Đã đổi chỗ ở: gửi `lodgingOptions` với `placeIds` cũ của điểm đến đó. Danh sách cũ rỗng thì gửi `[]`.
 - Hoạt động do đề xuất thêm: không có trong lịch cũ nên bị xoá.
 - `409` ⇒ lịch đã bị sửa sau khi áp dụng, ví dụ từ thiết bị khác: App tải lịch mới và kết thúc Hoàn tác, không gửi lại bằng `version` mới hơn.
 

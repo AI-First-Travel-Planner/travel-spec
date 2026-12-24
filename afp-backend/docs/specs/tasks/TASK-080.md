@@ -17,8 +17,8 @@ Hiện mỗi ngày có một danh sách tối đa 3 gợi ý ăn uống, không 
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-GD1-23, F-GD1-24 · FL-12, FL-13 | |
-| BRD | FR-ATP-24 · BRULE-ATP-28, 46 | cần Sang xác nhận |
-| PRD hệ | FR-BE-28 · FR-BE-30 | sửa AC-BE-28.1, 28.4, 28.7, 30.2 khi làm phiếu |
+| BRD | FR-ATP-24 · BRULE-ATP-28, 46 | sửa trong PR này, Sang duyệt khi merge |
+| PRD hệ | FR-BE-28 · FR-BE-30 | AC-BE-28.1, 28.4, 30.2 sửa trong PR spec này |
 | Contract | `itinerary-api.md` v0.13 §3.7, §3.8 | CASC-E-034 |
 | Rule | 07 | code chọn quán, AI không chọn (OQ-BE-10) |
 | Design (consumer) | màn So sánh phương án, Lịch trình | |
@@ -53,7 +53,13 @@ Không migration. `diningOptions` đang lưu JSON; bản ghi mới có thêm hai
 - Bữa sáng = giá thấp hơn trong hai quán đang chọn; chỉ biết một giá thì dùng giá đó. Ngày đầu đi sau 09:00 hoặc ngày cuối về trước 08:00 thì không tính bữa sáng (giả định A1).
 - Bữa thiếu giá ⇒ chỉ cộng bữa có giá, nhóm `partial`. Không bữa nào có giá ⇒ `unknown`. Không bao giờ dùng 0 hay giá quán cà phê.
 
-**Dữ liệu cũ** (dòng không có `meal`): quán ăn thứ nhất thành trưa, thứ hai thành tối, cà phê giữ nguyên. Tiền ăn của ngày đó giữ cách tính cũ (giá quán `isUsedForCost` × 3 bữa) tới khi quán của ngày được đổi, để tổng tiền không tự đổi.
+**Một công thức cho mọi nơi:** tạo phương án, đọc lịch trình, xem trước đề xuất La Cà và kết quả sau Áp dụng đều tính tiền ăn bằng đúng công thức trên (`itinerary-api.md` §3.8), qua cùng một hàm `PlanCostInputs`. Không còn cách tính "giá một quán × 3 bữa".
+
+**Dữ liệu cũ** (dòng không có `meal`, ⏳ quyết-định-tạm Q1, đề xuất (a), chờ Bình chốt):
+- Suy ra lúc đọc ở **cả hai đường**: lịch đã chọn (`GET …/itinerary`) và danh sách phương án (`GET …/plan-jobs/{jobId}/options`, `PlanOptionService`). Quán ăn thứ nhất (không phải cà phê) thành trưa, thứ hai thành tối, cà phê giữ nguyên; dòng đầu mỗi bữa là `isSelected = true`, cà phê tối đa 2 dòng đang chọn.
+- (a) Từ lúc deploy, lịch cũ tính tiền ăn theo công thức mới; tổng tiền của lịch cũ đổi một lần, ghi vào `DEPLOYS.md`. Không có chế độ tính cũ, nên Hoàn tác chỉ cần gửi lại quán (TASK-081 §6).
+- (b) Giữ cách tính cũ tới khi quán của ngày được đổi: phải lưu cờ cách tính theo ngày và Hoàn tác phải gửi kèm cờ.
+- `costEstimate` trong bản chụp phương án cũ là số đã tính lúc tạo, giữ nguyên khi liệt kê; chọn phương án đó thì lịch trình tính lại theo công thức mới. App chưa phát hành, phương án cũ chỉ có ở staging.
 
 ## 7. Xử lý lỗi
 Không mã lỗi mới. Điểm đến không có quán ⇒ `diningOptions: []`.
@@ -69,7 +75,9 @@ NFR-ATP-11: không thêm truy vấn, lần gọi AI hay lần gọi bản đồ.
 - [ ] IF một bữa thiếu giá THEN THE SYSTEM SHALL cộng bữa còn lại và trả nhóm ăn uống `partial`.
 - [ ] IF ngày cuối về lúc 15:00 THEN THE SYSTEM SHALL không trả quán tối và không tính bữa tối của ngày đó.
 - [ ] WHEN code chèn địa điểm vào ngày đang có đủ giờ ăn tối THE SYSTEM SHALL giữ lại ít nhất 60 phút trống trong 17:00–21:00.
-- [ ] WHEN đọc lịch lưu trước phiếu này THE SYSTEM SHALL trả quán có `meal` và giữ nguyên tổng chi phí.
+- [ ] WHEN đọc lịch lưu trước phiếu này THE SYSTEM SHALL trả quán có `meal`, `isSelected` và tính tiền ăn theo công thức mới.
+- [ ] WHEN liệt kê phương án tạo trước phiếu này THE SYSTEM SHALL trả quán có `meal`, `isSelected` như lịch đã chọn.
+- [ ] WHEN cùng một ngày có cùng quán trưa, tối THE SYSTEM SHALL cho cùng tiền ăn ở phương án, lịch trình, xem trước của La Cà và sau Áp dụng.
 
 ## 10. Test Cases
 | # | Lớp | Tình huống | Kỳ vọng |
@@ -81,7 +89,9 @@ NFR-ATP-11: không thêm truy vấn, lần gọi AI hay lần gọi bản đồ.
 | TC-05 | Unit `CostCalculatorTest` | 2 người, trưa 100.000, tối 200.000 | 2 × (100.000 + 200.000 + 100.000) = 800.000 |
 | TC-06 | Unit | Tối thiếu giá, trưa 100.000, 2 người; cả hai thiếu | 2 × (100.000 + 100.000) = 400.000, `partial`; `unknown` |
 | TC-07 | Unit `GapFillerTest` | Chèn làm mất giờ ăn tối | Không chèn |
-| TC-08 | Integration `ItineraryQueryIT` | Bản ghi cũ 2 quán ăn, 1 cà phê | `lunch`, `dinner`, `cafe`; tổng tiền như trước |
+| TC-08 | Integration `ItineraryQueryIT` | Bản ghi cũ 2 quán ăn (100.000, 200.000), 1 cà phê, 2 người | `lunch`, `dinner`, `cafe`, đúng `isSelected`; tiền ăn ngày đó 800.000 |
+| TC-10 | Integration `ListPlanOptionsIT` | Bản chụp phương án cũ 2 quán ăn, 1 cà phê | `lunch`, `dinner`, `cafe`, đúng `isSelected`; `costEstimate` như đã lưu |
+| TC-11 | Unit `PlanCostInputsTest` | Cùng một ngày dựng từ phương án và từ lịch đã lưu | Cùng đầu vào tiền ăn |
 | TC-09 | Eval tất định (EVAL-02..04) | Bộ chuyến mẫu | Không quán nào đóng cửa đúng bữa khi còn quán khác |
 
 Test đang có mà expected đổi theo cách tính mới: liệt kê trong PR, chờ Bình chốt trước khi sửa (hard rule #3).
@@ -89,7 +99,7 @@ Test đang có mà expected đổi theo cách tính mới: liệt kê trong PR, 
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-1. **Sang xác nhận:** BRULE-ATP-28 và AC-F23.1 đang ghi "mỗi ngày 3 lựa chọn ăn uống"; BRULE-ATP-46, AC-F23.4, AC-F24.7 ghi "giá lựa chọn 1 × 3 bữa". Đề xuất sửa thành: "mỗi ngày có quán ăn trưa, quán ăn tối và quán cà phê; tiền ăn tính theo quán đang chọn của từng bữa, bữa sáng ước tính theo giá thấp hơn". Sau khi duyệt mới sửa BRD, PRD-GD1.
+1. **Sang chốt khi duyệt PR này:** BRULE-ATP-28, 46 (BRD), AC-F23.1, F23.4, F24.7 (PRD-GD1), AC-BE-28.1, 28.4, 30.2 (PRD hệ) được sửa ngay trong PR này thành: "mỗi ngày có quán ăn trưa, quán ăn tối và quán cà phê; tiền ăn tính theo quán đang chọn của từng bữa, bữa sáng ước tính theo giá thấp hơn". Merge PR = Sang duyệt quy tắc mới.
 2. **A1 — mốc bữa sáng** (đi sau 09:00, về trước 08:00) là giả định, chưa đo.
 3. **Dữ liệu** (đếm trên CSDL máy 21/12/2026): mỗi điểm đến có 11–15 quán ăn và 5–7 quán cà phê; 78/82 quán ăn biết giờ mở cửa; chỉ 15/82 có giá. Vì vậy tiền ăn thường `partial` hoặc `unknown`, và cà phê lặp lại từ ngày thứ 3–4 ở cùng một nơi. Bổ sung giá và quán là việc dữ liệu, làm song song, không chặn phiếu này.
 4. Cà phê không nằm trong tiền ăn (TASK-043 Q6). App ghi "chưa gồm cà phê" cạnh tiền ăn.
@@ -103,9 +113,12 @@ Test đang có mà expected đổi theo cách tính mới: liệt kê trong PR, 
 - `src/main/java/com/aitravelplanner/costing/application/PlanCostInputs.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryView.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/application/PlanOptionService.java` — sửa (suy ra `meal`, `isSelected` cho bản chụp cũ)
 - `src/test/java/com/aitravelplanner/planner/domain/DiningChoicesTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/domain/GapFillerTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiningTest.java` — sửa
 - `src/test/java/com/aitravelplanner/costing/domain/CostCalculatorTest.java` — sửa
 - `src/test/java/com/aitravelplanner/itinerary/api/ItineraryQueryIT.java` — sửa
-- `specs/afp-backend/docs/specs/PRD.md` — sửa (AC-BE-28.x, 30.2)
+- `src/test/java/com/aitravelplanner/planner/api/ListPlanOptionsIT.java` — sửa
+- `src/test/java/com/aitravelplanner/costing/application/PlanCostInputsTest.java` — sửa
+- PRD hệ AC-BE-28.1, 28.4, 30.2: đã sửa trong PR spec này
