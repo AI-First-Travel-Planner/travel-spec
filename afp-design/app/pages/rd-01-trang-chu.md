@@ -13,7 +13,7 @@
 ## Đi vào và đi ra
 - Vào: mở ứng dụng khi đã đăng nhập; sau đăng nhập; mục "Trang chủ" ở thanh đáy; sau khi chọn phương án ở RD-62.
 - Ra:
-  - "Lên lịch với AI" → RD-61. Đang có chuyến khác chờ AI thì mở chuyến đó.
+  - "Lên lịch với AI" → tạm thời RD-31 điền sẵn (Sang chốt 24/12, theo staging); khi máy chủ nhận câu kể thì → RD-61. Đang có chuyến khác chờ AI thì vẫn mở RD-31; bấm lên lịch ở đó thì báo đợi (Sang chốt 24/12).
   - "Hỏi La Cà" → RD-28.
   - Ảnh đại diện, "Chào {tên}" → Tài khoản. Chuông → Thông báo RD-05.
   - Mũi tên cạnh "Chuyến của bạn" → Chuyến đi của tôi RD-11.
@@ -66,7 +66,7 @@ Chưa có trong MASTER:
 | Đã có chuyến đi | Đủ các mục như Bố cục | Như Đi vào và đi ra |
 | Người mới, chưa có chuyến | Không có mục "Chuyến của bạn"; còn khối kể, "Thử một ý tưởng", "Lịch trình mọi người đã đi" | Kể chuyến đi, chọn ý tưởng |
 | Ô chữ trống | Nút "Lên lịch với AI" mờ | Gõ hoặc chọn ý tưởng |
-| Đang có chuyến chờ AI | Bấm "Lên lịch với AI" thì mở chuyến đang chờ, snackbar "Chuyến này sắp xong. Bạn đợi một chút rồi lên chuyến tiếp nhé" | Đợi |
+| Đang có chuyến chờ AI | Bấm "Lên lịch với AI" vẫn mở RD-31 điền sẵn; "Lưu, lên lịch sau" dùng được, bấm lên lịch ở RD-31 thì snackbar "AI đang lên lịch một chuyến khác. Bạn đợi một chút nhé" (Sang chốt 24/12) | Lưu chuyến hoặc đợi |
 | AI xong khi đang ở Trang chủ | Dòng chuyến đổi sang "Có 3 phương án, chọn một", snackbar "{tên chuyến}: đã có 3 phương án". Phần đang gõ không bị vẽ lại | Bấm dòng chuyến |
 | Đang tải danh sách chuyến | Khung xương ở mục "Chuyến của bạn" theo MASTER §6. Khối kể vẫn dùng được | Không có |
 | Lỗi, mất mạng | Theo MASTER §6, chỉ ở mục bị lỗi; khối kể giữ nguyên chữ đã gõ | Thử lại |
@@ -86,7 +86,7 @@ Chưa có trong MASTER:
 ## Tiêu chí hiển thị
 - Người dùng mới mở Trang chủ → không thấy mục "Chuyến của bạn", nút "Lên lịch với AI" mờ cho tới khi gõ chữ.
 - Người dùng bấm thẻ Đà Lạt ở "Thử một ý tưởng" → ô chữ có "Đà Lạt, thích cà phê và đi bộ", nút "Mấy ngày" ghi "3 ngày", "Mấy người" ghi "2 người".
-- Người dùng bấm "Lên lịch với AI" khi một chuyến khác đang chờ AI → mở màn chờ của chuyến đó, không tạo lượt thứ hai.
+- Người dùng bấm "Lên lịch với AI" khi một chuyến khác đang chờ AI → mở RD-31 điền sẵn; bấm lên lịch ở RD-31 thì báo đợi, không tạo chuyến, không tạo lượt thứ hai (Sang chốt 24/12).
 - Người dùng đang gõ ở Trang chủ khi AI xong → dòng chuyến đổi trạng thái, chữ đang gõ giữ nguyên.
 - Người dùng có bốn chuyến sắp đi → mục "Chuyến của bạn" chỉ có hai dòng, xem hết ở Chuyến đi của tôi.
 
@@ -98,8 +98,8 @@ Chưa có trong MASTER:
 | RD-01t | Chọn số ngày |
 
 ## Ghi chú
-- Lên lịch bằng một câu kể lấy từ OnDetour (OFL-38). Contract `POST /trip/trips` cần điểm đến, ngày đi, ngày về, ngân sách. Câu kể, "Mấy người" dạng chữ ("Nhóm bạn", "Cả nhà") và "Ngân sách" dạng mức (Tiết kiệm, Vừa phải, Thoải mái) chưa có field. Trước khi dựng cần chốt cách đổi câu kể thành chuyến đi: Backend nhận câu kể, hoặc ứng dụng mở RD-31 điền sẵn rồi người dùng điền nốt ngày và ngân sách.
-- "Lịch trình mọi người đã đi" thuộc FL-26, GĐ3. Không dựng ở GĐ1.
+- Lên lịch bằng một câu kể lấy từ OnDetour (OFL-38). Contract `POST /trip/trips` cần điểm đến, ngày đi, ngày về, ngân sách. Câu kể, "Mấy người" dạng chữ ("Nhóm bạn", "Cả nhà") và "Ngân sách" dạng mức (Tiết kiệm, Vừa phải, Thoải mái) chưa có field. Trước khi dựng cần chốt cách đổi câu kể thành chuyến đi: Backend nhận câu kể, hoặc ứng dụng mở RD-31 điền sẵn rồi người dùng điền nốt ngày và ngân sách. **Sang chốt 24/12, theo staging:** ứng dụng mở RD-31 điền sẵn nơi đến và số người ("Một mình", "2 người"); ngày, ngân sách, "Nhóm bạn", "Cả nhà" để trống. Snackbar: "Mình đã điền nơi đến. Phần kể thêm chưa gửi được cho AI." hoặc "Mình chưa nhận ra nơi đến, bạn chọn giúp nhé. Phần kể thêm chưa gửi được cho AI."
+- "Lịch trình mọi người đã đi" thuộc FL-26, GĐ3. Không dựng ở GĐ1. Ẩn mục tới khi có API (Sang chốt 24/12, theo staging).
 - Mockup luôn ghi "3 phương án". Contract trả 1 đến 3 phương án (`optionCount`). Câu nên theo số thật.
 - Thanh đáy trong mockup (Tạo mới ở giữa, Cộng đồng) khác MASTER §2 (nút AI ở giữa, Hành trình). Cần cập nhật MASTER trước khi dựng.
 - Điểm đến trong mockup là nơi bất kỳ ở Việt Nam (Huế, Nha Trang…). Contract `GET /trip/destinations` chỉ có 6 điểm đến.
