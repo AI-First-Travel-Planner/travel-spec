@@ -10,7 +10,7 @@
 
 Bấm thích, lưu, theo dõi, ẩn hay chặn ở một màn thì ba màn kia đổi theo ngay; lỗi thì trở lại như cũ. Đăng xuất thì người sau không thấy lựa chọn của người trước. Báo cáo người, bài, bình luận dùng chung một tấm chọn lý do.
 
-**Ngoài phạm vi:** AC-KP-59.2 (báo "Đã bỏ lưu", thuộc màn Đã lưu RD-36) · tải lại bảng tin (TASK-090) · nội dung bốn màn (TASK-090 đến 093) · danh sách người đã chặn, đã ẩn ở RD-47 · gọi backend thật.
+**Ngoài phạm vi:** AC-KP-59.2 (báo "Đã bỏ lưu", xem §11 Q1) · tải lại bảng tin (TASK-090) · nội dung bốn màn (TASK-090 đến 093) · danh sách người đã chặn, đã ẩn ở RD-47 · gọi backend thật.
 
 ## 2. Truy vết
 
@@ -95,6 +95,8 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 
 ## 11. Giả định & Câu hỏi mở
 
+- Q1: PRD AC-KP-59.2 nói bỏ lưu thì báo "Đã bỏ lưu", page spec RD-60, 09, 10 không vẽ câu này. Bản này chưa báo; Sang chốt có báo ở ba màn đó không.
+- Q2: nháp `safety.md` §3.2 giới hạn lý do theo loại đối tượng, `community-api.md` v0.1.3 thì không. Tấm hiện đủ bốn lý do; hỏi backend trước khi nối (HANDOFF).
 - A1: khe hẹp chưa xử lý: bấm Hoàn tác ẩn rồi kéo tải lại ngay thì bài có thể chưa hiện tới lần tải sau.
 - Contract §1.3: bình luận và bài công khai chỉ mở cho người dùng khi đã có hàng chờ xử lý báo cáo. Bật thật là việc của phiếu nối backend, tách riêng (BLOCKERS B-17).
 
