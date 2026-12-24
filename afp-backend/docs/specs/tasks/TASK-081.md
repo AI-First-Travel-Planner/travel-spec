@@ -22,7 +22,7 @@ Người dùng đổi quán của đúng một bữa, bằng tay hoặc bằng c
 
 ## 3. Yêu cầu chức năng
 - **FR-T081-1 — Lưu theo bữa.** `days[].meals[]` thay `days[].diningPlaceIds`. Bữa không gửi thì giữ nguyên. Bữa gửi với hai danh sách rỗng thì xoá mọi quán của bữa đó. Body còn `diningPlaceIds` ⇒ `422`, không lặng lẽ bỏ qua.
-- **FR-T081-5 — Đề xuất La Cà cũ.** Đề xuất lưu trước v0.2 (ngày có `diningPlaceIds`) ⇒ khi đọc lại trả `isExpired = true` (⏳ quyết-định-tạm Q2, đề xuất (a), chờ Bình chốt; (b) là máy chủ tự chuyển sang `meals` lúc đọc).
+- **FR-T081-5 — Đề xuất La Cà cũ.** Đề xuất lưu trước v0.2 (ngày có `diningPlaceIds`) ⇒ khi đọc lại trả `isExpired = true`, không tự chuyển sang `meals` (Bình chốt 25/12/2026 Q2).
 - **FR-T081-2 — Câu nói.** "Đổi quán ăn tối ngày 1", "Tìm quán cà phê khác cho ngày 2", "Bỏ một quán cà phê ngày 2" ra đề xuất đúng chỗ.
 - **FR-T081-3 — Không rõ bữa.** Nhờ đổi quán ăn mà không nói trưa hay tối, ngày có cả hai ⇒ `meal_unclear`, hỏi lại, hoàn lượt, không gọi AI.
 - **FR-T081-4 — Bỏ một nơi, tìm quán thay vào** (TASK-079). Quán cà phê ⇒ chỗ cà phê. Quán ăn ⇒ bữa có khung giờ chứa hoạt động bị bỏ; không thuộc khung nào thì hỏi lại bữa.
@@ -40,7 +40,7 @@ n/a — `diningOptions` và `assistant_message.proposal` là JSON.
 - Quán mới thành quán đang chọn; quán cũ thành dự phòng. Trưa, tối tối đa 1 đang chọn và 1 dự phòng; cà phê tối đa 2 đang chọn và 1 dự phòng.
 - Nhờ thêm quán cà phê: còn chỗ thì thêm, đủ 2 thì thay quán thứ hai. Nhờ đổi quán được gọi tên thì thay đúng quán đó.
 - Một quán không nằm ở hai bữa trong cùng ngày. Quán biết chắc đóng trong khung giờ của bữa ⇒ La Cà trả `no_alternative`; sửa tay vẫn lưu được.
-- Tiền ăn luôn tính theo công thức của TASK-080, kể cả ngày theo dữ liệu cũ (TASK-080 §6, Q1 (a)). Vì vậy đổi quán rồi Hoàn tác trả về đúng quán thì cũng trả về đúng tổng tiền; không có trạng thái cách tính nào phải khôi phục.
+- Tiền ăn luôn tính theo công thức của TASK-080, kể cả ngày theo dữ liệu cũ (TASK-080 §6, Bình chốt 25/12/2026). Vì vậy đổi quán rồi Hoàn tác trả về đúng quán thì cũng trả về đúng tổng tiền; không có trạng thái cách tính nào phải khôi phục.
 - Hoàn tác gửi mọi bữa đã bị đổi với danh sách cũ, **kể cả bữa trước đó rỗng**: `{ "meal": "cafe", "selectedPlaceIds": [], "alternativePlaceIds": [] }` xoá quán vừa thêm. Không gửi `meals: []`, vì mảng rỗng nghĩa là giữ mọi bữa.
 - Hai thao tác cho cùng một chỗ ⇒ bỏ cả đề xuất, như TASK-079.
 

@@ -55,10 +55,9 @@ Không migration. `diningOptions` đang lưu JSON; bản ghi mới có thêm hai
 
 **Một công thức cho mọi nơi:** tạo phương án, đọc lịch trình, xem trước đề xuất La Cà và kết quả sau Áp dụng đều tính tiền ăn bằng đúng công thức trên (`itinerary-api.md` §3.8), qua cùng một hàm `PlanCostInputs`. Không còn cách tính "giá một quán × 3 bữa".
 
-**Dữ liệu cũ** (dòng không có `meal`, ⏳ quyết-định-tạm Q1, đề xuất (a), chờ Bình chốt):
+**Dữ liệu cũ** (dòng không có `meal`; Bình chốt 25/12/2026 Q1 theo (a)):
 - Suy ra lúc đọc ở **cả hai đường**: lịch đã chọn (`GET …/itinerary`) và danh sách phương án (`GET …/plan-jobs/{jobId}/options`, `PlanOptionService`). Quán ăn thứ nhất (không phải cà phê) thành trưa, thứ hai thành tối, cà phê giữ nguyên; dòng đầu mỗi bữa là `isSelected = true`, cà phê tối đa 2 dòng đang chọn.
-- (a) Từ lúc deploy, lịch cũ tính tiền ăn theo công thức mới; tổng tiền của lịch cũ đổi một lần, ghi vào `DEPLOYS.md`. Không có chế độ tính cũ, nên Hoàn tác chỉ cần gửi lại quán (TASK-081 §6).
-- (b) Giữ cách tính cũ tới khi quán của ngày được đổi: phải lưu cờ cách tính theo ngày và Hoàn tác phải gửi kèm cờ.
+- Từ lúc deploy, lịch cũ tính tiền ăn theo công thức mới; tổng tiền của lịch cũ đổi một lần, ghi vào `DEPLOYS.md`. Không giữ cách tính cũ (giá một quán × 3 bữa), nên Hoàn tác chỉ cần gửi lại quán (TASK-081 §6).
 - `costEstimate` trong bản chụp phương án cũ là số đã tính lúc tạo, giữ nguyên khi liệt kê; chọn phương án đó thì lịch trình tính lại theo công thức mới. App chưa phát hành, phương án cũ chỉ có ở staging.
 
 ## 7. Xử lý lỗi

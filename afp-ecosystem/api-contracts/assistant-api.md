@@ -103,7 +103,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 |---|---|---|
 | `baseVersion` | integer | `version` của lịch trình lúc đề xuất |
 | `expiresAt` | ISO UTC | Giờ sớm nhất trong: giờ bắt đầu của các hoạt động bị đổi (cả `before` lẫn `after`); hết ngày của quán được đổi; hết ngày cuối ở điểm đến có chỗ ở được đổi |
-| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc. Đề xuất lưu trước v0.2 (còn `diningPlaceIds`) luôn `true` (⏳ TASK-081 Q2) |
+| `isExpired` | boolean | Tới `expiresAt` chưa, theo đồng hồ máy chủ lúc đọc. Đề xuất lưu trước v0.2 (còn `diningPlaceIds`) luôn `true` (Bình chốt 25/12/2026) |
 | `changes` | `Change[]` | Để hiện thẻ cũ → mới; mỗi hoạt động một dòng |
 | `days` | mảng | **Đúng shape `days` của body** `PUT …/activities`: đủ mọi ngày, mọi hoạt động. `meals` có đúng bữa bị đổi ở ngày có đổi quán |
 | `lodgingOptions` | mảng | Đúng shape `lodgingOptions` của body đó; rỗng khi không đổi chỗ ở |
