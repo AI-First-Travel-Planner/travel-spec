@@ -83,7 +83,7 @@ Lớp test: widget và unit, `flutter_test`. TEST_PLAN chưa có SP-* cho cộng
 
 ## 11. Giả định & Câu hỏi mở
 
-- A1: dữ liệu mẫu chạy ở mọi bản, kể cả prod. Phải nối backend hoặc ẩn tab trước khi phát hành (BLOCKERS B-16).
+- A1: dữ liệu mẫu chạy ở mọi bản, kể cả prod. Phải nối backend hoặc ẩn tab trước khi phát hành (BLOCKERS B-17).
 - Q2: hộp thoại "Báo cáo bài này?" không hỏi lý do nhưng máy chủ bắt buộc `reason`. Tạm gửi `offensive`; Sang chốt có thêm bước chọn lý do không.
 
 ## 12. Files to Create/Modify
