@@ -115,7 +115,9 @@ Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu
 | TASK-028 | RD-57 xem, trùng giờ, chọn giờ, chuyển ngày, tuỳ chọn, thiếu thông tin | `itinerary` | — | — |
 | TASK-029 | RD-57c, f, h: dự phòng, ngân sách, ghi chú, chi tiêu | `itinerary` | — | 028 |
 | TASK-030 | RD-58 di chuyển giữa hai nơi | `itinerary` | — | xem phiếu |
-| TASK-031 | RD-56 bản đồ chuyến đi + seam `lib/core/map/` | `map` | `mapbox_maps_flutter` 3.37.1 | — |
+| TASK-031 | RD-56 phần 1: seam `lib/core/map/` và Mapbox trên Android (viết lại 24/12, không dữ liệu giả) | `core/map` | `mapbox_maps_flutter` 3.37.1, `com.mapbox.common:common-ndk27` 24.37.1 | — |
+| TASK-086 | RD-56, 56b, 56d: bản đồ chuyến đi đọc staging | `map` | — | 031, 026 (file), 032 (file) |
+| TASK-087 | RD-56c, 56e: danh sách chặng, nơi không định vị được | `map` | — | 086 |
 | TASK-032 | RD-18 thêm nơi, quán, chỗ ở, tìm | `itinerary` | — | xem phiếu |
 | TASK-033 | RD-18g, h: nhập thủ công, ghim vị trí | `itinerary` | — | 032, 031 |
 | TASK-034 | RD-19 tour + RD-18d | `tour` | — | 032 |
@@ -154,7 +156,7 @@ Ledger ở `travel-connect` `docs/progress/journal/2026-12-23-rd-61-man-cho-theo
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
 |---|---|---|
 | Lịch trình còn lại | (RD-57, RD-58, RD-18 đã có phiếu ở sóng 3a) · RD-64 chi phí ước tính · RD-63 quản lý ngày, hoàn tác · RD-31 so thứ tự điểm đến (F-18) · RD-62d lên lịch lại (F-22) | Must/Should, contract `itinerary`, `trip` 2.6, `plan` |
-| Bản đồ | (RD-56 đã có phiếu TASK-031 ở sóng 3a) | Seam `lib/core/map/` dựng ở TASK-031 |
+| Bản đồ | (RD-56 đã có phiếu TASK-031, 086, 087 ở sóng 3a) | Seam `lib/core/map/` dựng ở TASK-031 |
 | Tối ưu, trợ lý | RD-65 tối ưu · RD-28 La Cà · S05 hết hạn mức AI | `optimize`, `assistant` |
 | Địa điểm | RD-06 chi tiết địa điểm · RD-36m/n đã lưu | `place`, `saved` |
 | Thông báo, riêng tư | RD-05 hộp thông báo · RD-47 quyền riêng tư (F-71 chặn, báo cáo là Must) | `notification`, `safety` |
