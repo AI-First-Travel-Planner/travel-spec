@@ -153,6 +153,14 @@ Bám `web-account-deletion.md`.
 
 **`intercity_leg`** — thời gian giữa hai điểm đến theo phương tiện, dùng chung cho gợi ý thứ tự (FR-BE-43) và chặng `intercity` của lịch trình (FR-BE-29). PK `(from_destination_id, to_destination_id, transport_mode)`, có chiều · `from_destination_id`, `to_destination_id → destination` (khác nhau) · `transport_mode varchar(32)` ∈ `plane·train·coach·private_car` · `duration_minutes integer > 0` · `distance_meters integer` (null được) · `source_name`, `source_url` · `note` (tuyến gộp, ví dụ bay tới Đà Nẵng rồi xe tới Hội An) · `updated_at`. Không có dòng = thiếu dữ liệu. Dòng `private_car` do lệnh nạp tính bằng Vietmap (ADR-E05 sửa 09/12/2026 lần 2 S15).
 
+### 4.7 Trợ lý La Cà (module `assistant`) 📝 TASK-073 → 075 (V37)
+
+**`assistant_conversation`** — `account_id → account CASCADE` · `trip_id → trip CASCADE`, trống khi hỏi chung · `created_at`, `last_message_at` (im 2 giờ ⇒ xoá hẳn).
+
+**`assistant_message`** — `conversation_id → assistant_conversation CASCADE` · `role` (`user` · `assistant`) · `status` (`pending` · `completed` · `unsupported` · `failed`) · `unsupported_reason` · `content` · `suggestions`, `proposal` jsonb · `quota_day` (ngày đã trừ lượt, để hoàn) · `seq` (thứ tự) · `created_at`, `completed_at`. Unique một phần: mỗi cuộc tối đa một dòng `pending`.
+
+**`assistant_quota`** — PK (`account_id`, `day`) · `used` (lượt, có hoàn) · `calls` (số lần gọi AI, không hoàn). `account_id → account CASCADE`; ngày theo giờ Việt Nam.
+
 ---
 
 ## 5. GĐ2 / GĐ3 — giữ ý của v1, chưa chốt cột
@@ -161,7 +169,7 @@ Chỉ ghi để cả nhóm biết hướng; **không tạo** trước khi có ph
 
 | Giai đoạn | Nhóm | Bảng v1 | Lưu ý khi làm |
 |---|---|---|---|
-| 🔵 GĐ2 | Chatbot chỉnh lịch (FL-21) | #34 `chat_conversation`, #35 `chat_message`, #36 `chat_proposal` | Đề xuất áp vào `itinerary` qua `version`; người dùng xác nhận mới áp |
+| 🔵 GĐ2 | Chatbot chỉnh lịch (FL-21) | #34 `chat_conversation`, #35 `chat_message`, #36 `chat_proposal` | Đã làm ở TASK-073 → 075 thành `assistant_*` (§4.7); đề xuất nằm trong `assistant_message.proposal` |
 | 🔵 GĐ2 | RAG | #37 `rag_document`, `vector_store` | **Cần ADR** (ADR-E02 Decision 8 đã gỡ pgvector) + số migration mới, image có pgvector |
 | 🔵 GĐ2 | Chi tiêu thực tế (FL-28) | #23 `category_budget`, #24 `expense` | `amount_vnd`; `expense.activity_id → itinerary_activity ON DELETE SET NULL` |
 | 🔵 GĐ2 | Nhắc lịch, thông báo (FL-29) | #9 `notification`, #10 `device_token` | FCM chỉ từ GĐ2 (DECISIONS 25/10/2026) |
@@ -196,7 +204,7 @@ Chỉ ghi để cả nhóm biết hướng; **không tạo** trước khi có ph
 | #23 category_budget, #24 expense | 🔵 GĐ2 | FL-28 |
 | #25 group_expense, #26 expense_split, #27 vote | 🟣 GĐ3 | FL-27 |
 | #28–#33 review … report | 🟣 GĐ3 | FL-25, FL-26 |
-| #34–#36 chat_* | 🔵 GĐ2 | FL-21 |
+| #34–#36 chat_* | → `assistant_*` (§4.7) | FL-21, TASK-073 → 075 |
 | #37 rag_document | 🔵 GĐ2, cần ADR | ADR-E02 Decision 8 |
 | #38 recommendation_log | → `plan_option_report` (+ `generation_run` cho nhật ký AI) | Cần chống trùng báo cáo; nhật ký AI theo ADR-E03 |
 | #39 planning_job | → `plan_job` | Trạng thái theo contract, bỏ idempotency riêng |
