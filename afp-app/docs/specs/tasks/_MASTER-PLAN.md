@@ -151,11 +151,21 @@ Ledger ở `travel-connect` `docs/progress/journal/2026-12-23-rd-61-man-cho-theo
 |---|---|---|---|---|
 | TASK-082 | RD-61 màn chờ AI theo artboard | `itinerary_options` | Không gọi mới (đọc `PlanJob` qua TASK-021) | 021 (đã merge) · RD-62 cỡ S (file `place_image.dart`) |
 
+### Chi phí, chỗ ở, quán ăn (25/12)
+
+Ledger ở `travel-connect` `docs/progress/journal/2026-12-25-phieu-chi-phi-cho-o-quan-an.md`. Số 089–094 đã cấp cho nhóm cộng đồng.
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-095 | RD-64 chi phí ước tính của lịch đã lưu | `itinerary` | `itinerary-api` v0.11 §2.7 (đã nối) | 088, 086, 085 (file) |
+| TASK-096 | RD-63 chỗ ở, quán ăn của lịch đã lưu, chỉ xem | `itinerary` | §2.7 (đã nối) | 095, 088, 086, 085 (file) |
+| TASK-097 | RD-63e, RD-64 cho phương án đang xem | `itinerary_options`, `itinerary` | §2.4 (đã nối) | 095, 096 · 085 (file) |
+
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
 |---|---|---|
-| Lịch trình còn lại | (RD-57, RD-58, RD-18 đã có phiếu ở sóng 3a) · RD-64 chi phí ước tính · RD-63 quản lý ngày, hoàn tác · RD-31 so thứ tự điểm đến (F-18) · RD-62d lên lịch lại (F-22) | Must/Should, contract `itinerary`, `trip` 2.6, `plan` |
+| Lịch trình còn lại | (RD-57, RD-58, RD-18 đã có phiếu ở sóng 3a) · (RD-64 đã có phiếu TASK-095, 097) · RD-63 quản lý ngày, hoàn tác · RD-31 so thứ tự điểm đến (F-18) · RD-62d lên lịch lại (F-22) | Must/Should, contract `itinerary`, `trip` 2.6, `plan` |
 | Bản đồ | (RD-56 đã có phiếu TASK-031, 086, 087 ở sóng 3a) | Seam `lib/core/map/` dựng ở TASK-031 |
 | Tối ưu, trợ lý | RD-65 tối ưu · RD-28 La Cà · S05 hết hạn mức AI | `optimize`, `assistant` |
 | Địa điểm | RD-06 chi tiết địa điểm · RD-36m/n đã lưu | `place`, `saved` |
