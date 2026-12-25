@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.3 · Ngày: 25/12/2026 (thay v2.2)
+> Schema: DEV-PRD-1.1 · Version: v2.5 · Ngày: 25/12/2026 (thay v2.3; v2.4 là PR CR-012, CR-013)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.5 — 25/12/2026 — FR-BE-23 thêm AC-BE-23.12: hết địa điểm dự phòng AI đề xuất thì bù bằng địa điểm chưa dùng trong danh mục (Bình đồng ý 25/12/2026, chờ Sang duyệt, TASK-105). Không đổi contract.
 > Change log: v2.3 — 25/12/2026 — FR-BE-23 thêm AC-BE-23.11: lấp khoảng trống cuối ngày bằng địa điểm dự phòng AI đề xuất (Bình chốt 25/12/2026, TASK-104). Không đổi contract.
 > Change log: v2.2 — 25/12/2026 — AC-BE-28.1, 28.4, 30.2: ba chỗ ăn uống theo bữa, tiền ăn theo quán trưa, quán tối, bữa sáng ước tính, không gồm cà phê (TASK-080, 081; BRULE-ATP-28, 46 sửa cùng PR).
 > Change log: v2.1 — 18/12/2026 — DX-03 chốt không làm ở GĐ1 (Bình): §1, §5, §7, §9 dòng 21, §10, §11.1, M-09, M-17 ghi đã chốt; endpoint huỷ gỡ khỏi contract (`itinerary-api.md` v0.10, CASC-E-026). Không đổi FR, AC
@@ -528,6 +529,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.9 — Given các địa điểm AI chọn trong một buổi có đủ toạ độ Then thứ tự đi trong buổi do code sắp theo khoảng cách, không làm giảm số hoạt động có giờ so với thứ tự AI; không chuyển địa điểm sang buổi hay ngày khác (TASK-040).
   - AC-BE-23.10 — Given giữa hai hoạt động có khoảng trống từ 2 giờ (đã trừ thời gian chặng) và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 (Bình chốt 12/12/2026, TASK-042).
   - AC-BE-23.11 — Given hoạt động cuối của ngày xong trước 17:00, còn từ 2 giờ tới cuối khung giờ của ngày và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và chặng Then hệ thống chèn địa điểm đó sau hoạt động cuối, tối đa 2 địa điểm chèn mỗi ngày tính chung với AC-BE-23.10, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 và 17:00–21:00 (Bình chốt 25/12/2026, TASK-104).
+  - AC-BE-23.12 — Given còn khoảng trống theo AC-BE-23.10 hoặc 23.11, hoặc còn địa điểm lặp, mà địa điểm dự phòng AI đề xuất không dùng được Then hệ thống lấy địa điểm chưa dùng trong danh mục cùng điểm đến, ưu tiên khớp sở thích rồi gần hoạt động trong ngày, giữ mọi điều kiện và giới hạn của hai AC đó (Bình đồng ý 25/12/2026, chờ Sang duyệt, TASK-105).
 - **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
 - **Priority:** Must · Luồng AI.
