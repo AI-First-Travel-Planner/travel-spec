@@ -26,6 +26,7 @@
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| v0.9 (hiệu chỉnh) | 25/12/2026 | BRULE-ATP-19, §17 Q-10: nơi không tìm được nguồn thời lượng được dùng mức đặt sẵn theo loại địa điểm, có nhãn ước tính (CR-012). Thêm BRULE-ATP-50: trang chi tiết địa điểm và bài giới thiệu (CR-013). Bình chốt, Sang đồng ý 25/12/2026 |
 | v0.9 (hiệu chỉnh) | 25/12/2026 | BRULE-ATP-28: mỗi ngày có quán ăn trưa, quán ăn tối, quán cà phê thay 3 lựa chọn ăn uống. BRULE-ATP-46: tiền ăn theo quán đang chọn của bữa trưa, bữa tối, bữa sáng ước tính bằng giá thấp hơn, không gồm cà phê (TASK-080, 081; chủ dự án duyệt khi merge travel-spec #110) |
 | v0.9 | 28/10/2026 | Thêm FR-ATP-29, FR-ATP-111, NFR-ATP-06, NFR-ATP-07 (báo phương án AI không phù hợp, đồng ý 18+ và điều khoản, mật khẩu từ 8 ký tự, khoá đăng nhập) và AC-ATP-04, 05, 06, 26, 27 theo quyết định 26/10/2026; thêm nguồn N5 (chính sách nội dung AI của Google Play). Sửa "thiết bị đang dùng" thành mọi thiết bị khi đăng nhập (mục 5, 14; khớp FR-ATP-34, BRULE-ATP-36). TR-ATP-01: nộp xin production "đến hết ngày cổng M1". RISK-ATP-01: đo khi luồng AI chạy được. Cập nhật tham chiếu SOW v0.6, PRD-GD1 v2.1. Từ 87 lên 91 mã yêu cầu, 29 lên 34 AC-ATP. Chủ dự án quyết 28/10/2026: phát hành Google Play chuyển sang GĐ3 (tài khoản cá nhân); TR-ATP-01 và 05 sang GĐ3, TR-ATP-04 ở lại GĐ1 (thuộc FL-31), TR-ATP-06 Withdrawn, RISK-ATP-09 bỏ, RISK-ATP-08 viết lại; closed testing chỉ còn là điều kiện ngoài của Google (mục 13b, 14); FR-ATP-29 chỉ còn thuộc FL-07; 90 yêu cầu hiệu lực. |
 | v0.8 | 24/10/2026 | BRULE-ATP-09, 36, 42 làm rõ; thêm BRULE-ATP-43 đến 49; mục 18 phương án hợp lệ có ít nhất 1 hoạt động có giờ mỗi ngày; thêm cột PRD ở mục 19a. |
@@ -248,7 +249,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-16 | Yêu cầu "rẻ hơn" phải giảm tổng chi phí nhưng giữ nguyên ngày đi và các sở thích chính. | Phỏng vấn 15/10/2026 "Yêu cầu rẻ hơn"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-32 (GĐ2) |
 | BRULE-ATP-17 | Xếp hạng phương án theo ngân sách: phương án không vượt đứng trước phương án vượt; trong nhóm không vượt, phương án có tổng chi phí ước tính cao nhất đứng đầu; nếu mọi phương án đều vượt, phương án vượt ít nhất đứng đầu. | Chủ dự án xác nhận 22/10/2026 (C4-Q2) | BR-ATP-20, FR-ATP-20, OBJ-ATP-20 |
 | BRULE-ATP-18 | Chỉ phương án người dùng chọn được lưu làm lịch trình của chuyến đi. | feature-list.md FL-07, FL-15 | FR-ATP-20, FR-ATP-34 |
-| BRULE-ATP-19 | Địa điểm thiếu thời lượng tham quan không được xếp vào lịch có giờ; hệ thống không tự ước tính thời lượng. | feature-list.md FL-11, FL-14 | FR-ATP-23, FR-ATP-28 |
+| BRULE-ATP-19 | Địa điểm thiếu thời lượng tham quan không được xếp vào lịch có giờ. Thời lượng lấy từ nguồn dữ liệu; nơi không tìm được nguồn thì đội dự án được đặt mức theo loại địa điểm đã duyệt, ghi nhãn ước tính và cho người dùng thấy. Hệ thống và AI không tự ước tính lúc tạo lịch trình. | feature-list.md FL-11, FL-14; CR-012 (25/12/2026) | FR-ATP-23, FR-ATP-28 |
 | BRULE-ATP-20 | Địa điểm gần được xếp theo thời gian di chuyển và phương tiện, không theo bán kính cố định. | Phỏng vấn 15/10/2026 "Địa điểm gần"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-51 (GĐ3) |
 | BRULE-ATP-21 | Cảnh báo trễ khi giờ đến dự kiến muộn hơn giờ bắt đầu hoạt động từ 15 phút trở lên. | Phỏng vấn 15/10/2026 "Cảnh báo trễ"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-52 (GĐ3) |
 | BRULE-ATP-22 | Đề xuất thay thế hoạt động ngoài trời khi xác suất mưa từ 60% trở lên trong khung giờ của hoạt động. | Phỏng vấn 15/10/2026 "Cảnh báo mưa"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-54 (GĐ3) |
@@ -278,6 +279,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-47 | Hai phương án có tổng ước tính bằng nhau: phương án ít khoản "chưa gồm" hơn đứng trước, vẫn bằng thì theo thứ tự sinh. Khoản dự phòng làm tròn lên bội 1.000 VND. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-19) | BRULE-ATP-17, BRULE-ATP-38 |
 | BRULE-ATP-48 | Đổi ngày, điểm đến hoặc thứ tự điểm đến khi chuyến đi đã có lịch trình: lịch trình cũ giữ nguyên, có cảnh báo không khớp và gợi ý tạo lại. Đổi ngân sách hoặc số người: hoạt động giữ nguyên, chi phí ước tính và số tiền vượt được tính lại. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-06) | FR-ATP-34, BRULE-ATP-01, BRULE-ATP-36 |
 | BRULE-ATP-49 | Yêu cầu xoá qua web: người gửi nhập email tài khoản và mã xác minh gửi tới email đó (áp cả tài khoản Google); yêu cầu hợp lệ được xử lý thủ công, dữ liệu đang dùng bị xoá và hoàn tất trong tối đa 7 ngày sau khi xác minh, rồi báo kết quả qua email. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-10); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | FR-ATP-110 |
+| BRULE-ATP-50 | Người dùng mở được trang chi tiết của một địa điểm: địa chỉ, loại nơi, bài giới thiệu, giờ mở cửa, giá, thời lượng, nơi gần đó. Bài giới thiệu do đội dự án viết bằng lời của mình từ nguồn có đường dẫn và có người duyệt trước khi dùng, không chép nguyên văn. Thông tin chưa có thì ghi rõ là chưa xác định hoặc ẩn phần đó. | CR-013 (25/12/2026) | FR-ATP-22, FR-ATP-23, FR-ATP-24 |
 | BRULE-ATP-60 | Đánh giá địa điểm dùng thang 1–5 sao; mỗi người một đánh giá cho mỗi địa điểm và được sửa, xoá đánh giá của mình. | Phỏng vấn 15/10/2026 "Đánh giá địa điểm"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-62 (GĐ3) |
 | BRULE-ATP-61 | Bài đăng cộng đồng mặc định công khai; người đăng chọn được riêng tư. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-60 (GĐ3) |
 | BRULE-ATP-62 | Người dùng báo cáo nội dung; quản trị viên xem xét và có thể ẩn hoặc gỡ nội dung vi phạm. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-64 (GĐ3) |
@@ -525,7 +527,7 @@ Quyết định chi tiết hơn ở tầng PRD (OQ-05 đến OQ-26) ghi tại `a
 | Q-04 | FL-13 cho phép vượt ngân sách; xếp theo BRULE-ATP-17 |
 | Q-05 | Bộ kiểm thử mục 16 |
 | Q-06 | 100 lần đo trên môi trường demo, loại lần dịch vụ ngoài báo lỗi (NFR-ATP-10, 11) |
-| Q-10 | Dự phòng 10% (BRULE-ATP-38); không có thời lượng mặc định (BRULE-ATP-19) |
+| Q-10 | Dự phòng 10% (BRULE-ATP-38); không có thời lượng mặc định do hệ thống tự gán; mức theo loại địa điểm theo CR-012 (BRULE-ATP-19) |
 | Q-11 | Dự án sản phẩm; tài liệu không đưa chi phí |
 | Q-12 | Ngày bắt đầu dự án là 23/10/2026 (S3) |
 | Q-13 | Chi phí ngoài phạm vi tài liệu; mốc tính từ ngày bắt đầu dự án (Q-12) |
@@ -691,9 +693,9 @@ feature-list.md:
 | FL-07 | Sinh và so sánh phương án | BR-ATP-20, FR-ATP-20, FR-ATP-29, SR-ATP-20, OBJ-ATP-02, BRULE-ATP-04, BRULE-ATP-10, BRULE-ATP-17, BRULE-ATP-18, BRULE-ATP-45, BRULE-ATP-47 |
 | FL-08 | Phương án thay thế | FR-ATP-26, BRULE-ATP-34 |
 | FL-09 | Phương tiện và chặng | FR-ATP-21, BRULE-ATP-32, BRULE-ATP-33 |
-| FL-10 | Gợi ý lưu trú | FR-ATP-22, BRULE-ATP-28 |
-| FL-11 | Gợi ý điểm tham quan | FR-ATP-23, BRULE-ATP-19, BRULE-ATP-28 |
-| FL-12 | Gợi ý ăn uống | FR-ATP-24, BRULE-ATP-28 |
+| FL-10 | Gợi ý lưu trú | FR-ATP-22, BRULE-ATP-28, BRULE-ATP-50 |
+| FL-11 | Gợi ý điểm tham quan | FR-ATP-23, BRULE-ATP-19, BRULE-ATP-28, BRULE-ATP-50 |
+| FL-12 | Gợi ý ăn uống | FR-ATP-24, BRULE-ATP-28, BRULE-ATP-50 |
 | FL-13 | Ước tính chi phí | BR-ATP-20, FR-ATP-25, BRULE-ATP-11, BRULE-ATP-17, BRULE-ATP-37, BRULE-ATP-38, BRULE-ATP-46, BRULE-ATP-47 |
 | FL-14 | Giờ mở cửa và thời lượng | FR-ATP-55, FR-ATP-28, BRULE-ATP-13, BRULE-ATP-19, BRULE-ATP-39 |
 | FL-15 | Lưu, mở lại, chọn lịch trình | BR-ATP-30, FR-ATP-34, BRULE-ATP-09, BRULE-ATP-18, BRULE-ATP-36, BRULE-ATP-48 |

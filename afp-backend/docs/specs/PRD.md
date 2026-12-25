@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.3 · Ngày: 25/12/2026 (thay v2.2)
+> Schema: DEV-PRD-1.1 · Version: v2.4 · Ngày: 25/12/2026 (thay v2.3)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.4 — 25/12/2026 — CR-012: §1, AC-BE-23.5, AC-BE-44.2, 44.3 cho phép mức thời lượng đặt sẵn theo loại địa điểm trong dữ liệu. CR-013: thêm FR-BE-58 (chi tiết địa điểm, nơi gần đó), AC-BE-44.8. `place-api.md` v0.2 (CASC-E-035). Bình chốt, Sang đồng ý 25/12/2026.
 > Change log: v2.3 — 25/12/2026 — FR-BE-23 thêm AC-BE-23.11: lấp khoảng trống cuối ngày bằng địa điểm dự phòng AI đề xuất (Bình chốt 25/12/2026, TASK-104). Không đổi contract.
 > Change log: v2.2 — 25/12/2026 — AC-BE-28.1, 28.4, 30.2: ba chỗ ăn uống theo bữa, tiền ăn theo quán trưa, quán tối, bữa sáng ước tính, không gồm cà phê (TASK-080, 081; BRULE-ATP-28, 46 sửa cùng PR).
 > Change log: v2.1 — 18/12/2026 — DX-03 chốt không làm ở GĐ1 (Bình): §1, §5, §7, §9 dòng 21, §10, §11.1, M-09, M-17 ghi đã chốt; endpoint huỷ gỡ khỏi contract (`itinerary-api.md` v0.10, CASC-E-026). Không đổi FR, AC
@@ -72,7 +73,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 **Non-goals** (Backend chủ đích KHÔNG làm ở GĐ1)
 
 - Mọi mục ngoài phạm vi của PRD-GD1 §5: đặt dịch vụ, thanh toán, affiliate, theo dõi lượt bấm; đồng bộ offline hoặc thời gian thực; iOS; điểm đến ngoài 6 điểm đến; tiền tệ khác VND; tự huấn luyện mô hình; chat, video, marketplace; tính năng GĐ2, GĐ3.
-- **Không tự ước tính thời lượng tham quan hay giờ mở cửa** (BRULE-ATP-19; Q-10 đã đóng).
+- **Không tự ước tính thời lượng tham quan hay giờ mở cửa lúc tạo lịch trình** (BRULE-ATP-19; Q-10). Mức thời lượng theo loại địa điểm nằm sẵn trong tệp dữ liệu, có nhãn ước tính (CR-012).
 - **Không có đường lui không-AI** trình bày như phương án AI khi nhà cung cấp lỗi — chỉ báo lỗi, giữ lịch trình đã lưu (ADR-E03 ⏳; AC-F14.3, F14.4).
 - **Không cho người dùng huỷ lượt tạo đang chạy** — DX-03 chốt không làm ở GĐ1 (Bình, 18/12/2026; PRD-GD1 §16). Endpoint huỷ đã gỡ khỏi contract (`itinerary-api.md` v0.10, §11.1).
 - Không thông báo đẩy, không analytics phía máy chủ, không truy vết phân tán ở GĐ1 (ADR-E09 ⏳; AC-F37.5).
@@ -521,7 +522,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.2 — Given có `departureTime` ⇒ ngày 1 bắt đầu từ giờ đi; có `returnTime` ⇒ ngày cuối kết thúc ở giờ về (AC-F14.7).
   - AC-BE-23.3 — Given ngày đi là hôm nay, không có giờ đi, tạo lúc 10:07 Then ngày 1 bắt đầu 10:30; tạo lúc 20:15 ⇒ ngày 1 không có hoạt động có giờ, địa điểm của ngày 1 nằm trong `unscheduledSuggestions` với `reason = no_time_slot` (AC-F14.7).
   - AC-BE-23.4 — Given điểm tham quan mở 08:00–17:00 Then chỉ được xếp trong 08:00–17:00; địa điểm đóng cả ngày (`isClosed` hoặc `closedDates`) không được xếp vào ngày đó (AC-F18.1, F18.4; AC-ATP-23).
-  - AC-BE-23.5 — Given địa điểm thiếu thời lượng (`visitDuration.status = unknown`) Then không vào lịch có giờ, nằm trong `unscheduledSuggestions` với `reason = visit_duration_unknown`; không gán thời lượng mặc định hay ước tính (AC-F19.1, F19.3; BRULE-ATP-19, 39).
+  - AC-BE-23.5 — Given địa điểm thiếu thời lượng (`visitDuration.status = unknown`) Then không vào lịch có giờ, nằm trong `unscheduledSuggestions` với `reason = visit_duration_unknown`; code và AI không tự gán thời lượng; mức theo loại chỉ đến từ tệp dữ liệu và dùng như thời lượng đã biết (AC-F19.1, F19.3; BRULE-ATP-19, 39; CR-012).
   - AC-BE-23.6 — Given chuyến nhiều điểm đến Then mỗi điểm đến có ≥1 ngày và tổng ngày = số ngày lịch (AC-F10.7, BRULE-ATP-44); tiêu chí đánh dấu "ngày di chuyển liên tỉnh" `[chờ xác nhận — OQ-BE-06]`.
   - AC-BE-23.7 — Given hai hoạt động liên tiếp Then giờ bắt đầu hoạt động sau ≥ giờ kết thúc hoạt động trước + thời gian chặng khi đã biết; chặng chưa xác định thì khoảng đệm `[chờ xác nhận — OQ-BE-03]`.
   - AC-BE-23.8 — Given AI đặt địa điểm vào buổi chiều/tối Then hoạt động bắt đầu không sớm hơn 12:00/17:00 giờ địa phương; mốc buổi là cận dưới, địa điểm buổi trước được tràn sang giờ của buổi sau (Bình chốt 11/12/2026, TASK-039).
@@ -843,6 +844,24 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Priority:** Must · Must còn lại.
 - **Nguồn:** F-GD1-28, 34, 25 · `place-api.md` §2.1, §3.
 
+### FR-BE-58 — Chi tiết địa điểm và nơi gần đó
+
+- **Mô tả:** Trả một địa điểm theo `id` kèm bài giới thiệu, và danh sách nơi trong 15 km.
+- **Actor:** ND.
+- **Module · Endpoint:** `place` · `GET /place/places/{placeId}` (`place-api.md` §2.2), `GET /place/places/{placeId}/nearby` (§2.3).
+- **Input/Output:** `placeId` → `PlaceDetail`; `placeId`, `type`, `limit`, `offset` → `NearbyPlace[]` + `pagination`.
+- **AC:**
+  - AC-BE-58.1 — Given địa điểm đang dùng Then trả đủ `Place` và `introduction`; chưa có địa chỉ, loại nơi hay bài giới thiệu thì field đó là `null` (AC-F21.5).
+  - AC-BE-58.2 — Given không có nơi này, `placeId` sai dạng, hoặc nơi đã ngừng dùng ⇒ `404 PLACE_NOT_FOUND`.
+  - AC-BE-58.3 — Given nơi có toạ độ When gọi `nearby` Then chỉ có nơi đang dùng trong 15 km, gần trước, không gồm chính nó và nơi thiếu toạ độ (AC-F21.6).
+  - AC-BE-58.4 — Given nơi đang mở không có toạ độ When gọi `nearby` Then `200` với danh sách rỗng.
+  - AC-BE-58.5 — Given `limit = 31` hoặc `type` lạ ⇒ `422 PLACE_QUERY_INVALID`.
+  - AC-BE-58.6 — Module `place` không gọi `community`; điểm đánh giá của người dùng lấy ở FR-BE-57.
+- **Business rules áp dụng:** BRULE-ATP-50 · R-BE-01.
+- **Phụ thuộc:** FR-BE-44.
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** F-GD1-21 · BRULE-ATP-50 · CR-013.
+
 ### FR-BE-41 — Đánh dấu hoạt động cố định
 
 - **Mô tả:** Bật/tắt cờ cố định trên một hoạt động, có `version`; không tính là sửa tay. Cờ cố định chỉ ràng buộc AI khi tạo lại.
@@ -908,12 +927,13 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Input/Output:** tệp dữ liệu một điểm đến → dữ liệu trên máy chủ + báo cáo độ phủ.
 - **AC:**
   - AC-BE-44.1 — Given mỗi điểm đến trong 6 điểm đến When tạo lịch trình cho một chuyến hợp lệ Then tạo được ≥1 phương án hợp lệ (AC-F34.1, TR-ATP-02) — EVAL-07.
-  - AC-BE-44.2 — Given mỗi số liệu từ nguồn ngoài Then lưu kèm nguồn và thời điểm cập nhật khi nguồn có; thời lượng do đội dự án nhập ghi nguồn `nhập tay` (AC-F34.3, F34.5).
-  - AC-BE-44.3 — Given chạy `validate` Then báo cáo % giờ mở cửa, % thời lượng điểm tham quan, % giá, % đánh giá, % nhãn theo điểm đến; trước khi nộp xin production mỗi điểm đến ≥80% điểm tham quan có thời lượng (AC-F34.5; ADR-E04 ⏳ bước 5).
+  - AC-BE-44.2 — Given mỗi số liệu từ nguồn ngoài Then lưu kèm nguồn và thời điểm cập nhật khi nguồn có; thời lượng do đội dự án nhập ghi nguồn `nhập tay`, mức đặt sẵn theo loại (CR-012 §5.1) ghi nguồn `ước tính theo loại địa điểm` (AC-F34.3, F34.5).
+  - AC-BE-44.3 — Given chạy `validate` Then báo cáo % giờ mở cửa, % thời lượng điểm tham quan, % giá, % đánh giá, % nhãn theo điểm đến; trước khi nộp xin production mỗi điểm đến ≥80% điểm tham quan có thời lượng, không tính nơi dùng mức theo loại; báo cáo ghi riêng số nơi này (AC-F34.5; CR-012; ADR-E04 ⏳ bước 5).
   - AC-BE-44.4 — Given điểm tham quan hoặc nơi ăn uống không có nhãn sở thích Then `validate` báo, và địa điểm đó có mức phù hợp = 0 (AC-F34.6).
   - AC-BE-44.5 — Given tệp hợp lệ When chạy `load` Then dữ liệu điểm đến đó được thay trong một giao dịch, giữ nguồn và thời điểm; tệp lỗi định dạng ⇒ không nạp phần nào (AC-F34.7).
   - AC-BE-44.6 — Given nạp lại một điểm đến Then địa điểm đã có giữ nguyên `id` (khoá ổn định theo mã nguồn của địa điểm), để lịch trình đã lưu không mất tham chiếu. `[derived]` — địa điểm bị bỏ khỏi dữ liệu khi lịch trình đã lưu hoặc phương án chờ chọn còn tham chiếu: giữ dòng và `id`, ẩn khỏi tìm kiếm và tập ứng viên mới (OQ-BE-12, Bình chốt 08/12/2026; TASK-029)
   - AC-BE-44.7 — Given dữ liệu mẫu 1 điểm đến (⏳ Hà Nội — OQ-03) Then có trên staging trước khi mở closed testing; đủ 6 điểm đến trước khi nộp xin production (AC-F34.4).
+  - AC-BE-44.8 — Given tệp có `address` quá 255 ký tự, `introduction.text` quá 1000 ký tự hoặc thiếu `sourceUrl`, `category` ngoài danh sách `place-api.md` §3.1 hoặc gán cho nơi không phải `attraction` Then `validate` báo lỗi và không nạp (AC-F34.8; CR-013).
 - **Business rules áp dụng:** BRULE-ATP-08, 14, 19 · R-05 · R-BE-01.
 - **Phụ thuộc:** INT-02 · ⏳ ADR-E04 · điều khoản lưu đánh giá `[chờ xác nhận — OQ-BE-05]` · địa điểm thiếu toạ độ vẫn được lưu (§11.4 M-03).
 - **Priority:** Must · Luồng AI (1 điểm đến) · Hoàn thiện (đủ 6).
@@ -1331,7 +1351,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-18 | Backend + App | F18.1 → F18.4 | FR-BE-23, 24 | Đã cover |
 | F-GD1-19 | Backend + App | F19.1 → F19.3 | FR-BE-23, 24 | Đã cover |
 | F-GD1-20 | Backend + App | F20.1 → F20.4 | FR-BE-29 · FR-BE-31 (AC-BE-31.6) | Đã cover (CQ-IT-04 chốt 09/12/2026: chi phí liên tỉnh `unknown` + cờ `excludesIntercityTransport`) |
-| F-GD1-21 | Backend + App | F21.1 → F21.4 | FR-BE-26 | Đã cover |
+| F-GD1-21 | Backend + App | F21.1 → F21.6 | FR-BE-26, 58 | Đã cover |
 | F-GD1-22 | Backend + App | F22.1 → F22.4 | FR-BE-27 | Đã cover · chờ OQ-BE-10, CQ-IT-05 |
 | F-GD1-23 | Backend + App | F23.1 → F23.4 | FR-BE-28 | Đã cover · chờ OQ-BE-10 |
 | F-GD1-24 | Backend + App | F24.1 → F24.9 | FR-BE-30, 31 | Đã cover · chờ OQ-BE-08 ⟨Δ 01/12: OQ-BE-07 đã đóng⟩ |
@@ -1344,7 +1364,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-31 | App | F31.1, F31.2 (dữ liệu bản đồ) · F31.3 phía App | FR-BE-42 | Một phần — bề mặt App |
 | F-GD1-32 | Backend + App | F32.1 → F32.4 | FR-BE-29, 42 | Đã cover |
 | F-GD1-33 | Backend + App | F33.1 → F33.5 | FR-BE-18, 35, 43 | Đã cover |
-| F-GD1-34 | Backend | F34.1 → F34.7 | FR-BE-14, 44 | Đã cover · chờ OQ-BE-05, 12 |
+| F-GD1-34 | Backend | F34.1 → F34.8 | FR-BE-14, 44 | Đã cover · chờ OQ-BE-05, 12 |
 | F-GD1-35 | App | — | — | Không cover — không có phần Backend (PRD-GD1 §7.10) |
 | F-GD1-36 | Backend + App | F36.1 → F36.3 | FR-BE-02, 13 | Đã cover · chờ Q-19, OQ-27 |
 | F-GD1-37 | App + vận hành | F37.2, F37.5 (Backend cung cấp danh sách dữ liệu, nhà cung cấp cho khai báo) | FR-BE-13 · NFR-BE-08 | Một phần — vận hành |
@@ -1387,6 +1407,8 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | 27 | `PATCH /itinerary/trips/{tripId}/itinerary/activities/{activityId}` | FR-BE-41 |
 | 28 | `GET /routing/trips/{tripId}/itinerary/map` | FR-BE-42 |
 | 29 | `GET /routing/destination-order` | FR-BE-43 |
+
+Thêm sau bảng này: `GET /place/places/{placeId}` và `GET /place/places/{placeId}/nearby` thuộc FR-BE-58 (CR-013).
 
 Ngoài contract (không phải JSON API): trang HTML FR-BE-09, 10, 11 (phần trang), 13 · lệnh vận hành FR-BE-12, 44 · `/healthz` (`_conventions.md` §2, NFR-BE-03).
 

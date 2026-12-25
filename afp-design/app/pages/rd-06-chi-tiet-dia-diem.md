@@ -5,8 +5,8 @@
 | Loại | Màn |
 | Tính năng | FL-10, FL-11, FL-12, FL-25 · OnDetour: OFL-19, OFL-29 |
 | Giai đoạn | FL-10, 11, 12: GĐ1 · FL-25: GĐ3 |
-| Mã BRD | FR-ATP-22, 23, 24; BRULE-ATP-19, 28, 39 · BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Một phần. Thông tin nơi có trong `Place` của `GET /api/app/v1/place/destinations/{destinationId}/places`; chưa có endpoint lấy một nơi theo `id`. Thêm vào chuyến: `PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities`. Chấm sao, check-in, lưu, đề xuất sửa, báo đóng cửa: chưa có trong contract |
+| Mã BRD | FR-ATP-22, 23, 24; BRULE-ATP-19, 28, 39, 50 · BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
+| Backend | Một phần. Chi tiết một nơi: `GET /api/app/v1/place/places/{placeId}`; nơi gần đó: `…/{placeId}/nearby` (`place-api.md` v0.2, CR-013; backend chưa làm). Thêm vào chuyến: `PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities`. Chấm sao, check-in, lưu, đề xuất sửa, báo đóng cửa: chưa có trong contract |
 | Export | [`rd-06-chi-tiet-dia-diem.png`](../exports/screens/rd-06-chi-tiet-dia-diem.png) · [`rd-06-chi-tiet-dia-diem@states.png`](../exports/screens/rd-06-chi-tiet-dia-diem@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=06`](../prototype/index.html?man=06) · mã `../prototype/man-06.js` |
 
@@ -19,9 +19,10 @@
 - Đầu trang: tên lớn; địa chỉ có icon ghim; sao, điểm, số lượt đánh giá và nhãn loại (Ăn uống, Chỗ ở, Bãi biển, Điểm đến, Mua sắm, Tâm linh, Thiên nhiên, Giải trí); dòng gạch chân "Có trong {n} lịch trình" khi có.
 - Dải cảnh báo khi cần: "Nơi này đang tạm đóng cửa." hoặc "Bạn đã báo: {lý do}. Đang chờ kiểm tra."
 - Dải ảnh vuốt ngang.
+- Bài giới thiệu ngắn, dưới dải ảnh, kèm liên kết tới trang nguồn. Chưa có bài thì ẩn cả phần (CR-013).
 - Bảng thông tin, mỗi dòng một icon:
   - "Giờ mở cửa": "07:00 – 21:00". Không có cho chỗ ở.
-  - "Thời lượng tham quan": chỉ nơi tham quan.
+  - "Thời lượng tham quan": chỉ nơi tham quan. Nguồn là "ước tính theo loại địa điểm" thì hiện nhãn đó cạnh số phút (CR-012).
   - "Món": chỉ quán ăn.
   - Chi phí: "Chi phí mỗi người" (quán ăn), "Phòng mỗi đêm" (chỗ ở), "Vé tham quan" (nơi khác). Giá trị là số tiền, "Miễn phí" hoặc "chưa xác định".
   - "Cách trung tâm": chỉ chỗ ở.
@@ -59,7 +60,10 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Tên, loại | `Place.name`, `Place.type` | Loại chi tiết (Bãi biển, Tâm linh…) chưa có trong contract, chỉ có ba loại |
+| Tên, loại | `Place.name`, `Place.type`, `Place.category` | `category` null hoặc lạ: nhãn chung theo `type` |
+| Địa chỉ | `Place.address` | null: "Địa chỉ: chưa xác định" |
+| Bài giới thiệu | `PlaceDetail.introduction` (`text`, `sourceUrl`) | null: ẩn phần |
+| Nơi gần đó | `NearbyPlace` (`place`, `distanceMeters`) | Rỗng: ẩn dải |
 | Giờ mở cửa | `Place.openingHours` (`status`, `weekly`) | `status` = `unknown`: nhãn thiếu giờ, xem Ghi chú |
 | Thời lượng | `Place.visitDuration.minutes` | null: dòng "Chưa có thời lượng — nằm trong Gợi ý chưa xếp giờ" |
 | Chi phí | `Place.price.amountVnd`, `unit` | null: "chưa xác định". 0 chỉ khi nguồn xác nhận miễn phí |
@@ -68,7 +72,7 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 | Toạ độ, bản đồ | `Place.coordinates` | null: "Không định vị được trên bản đồ." |
 | Trang nhà cung cấp | `Place.providerUrl` | null: ẩn dòng liên kết |
 | Ngày cập nhật | `Place.updatedAt`, `price.updatedAt` | Ẩn chữ "Cập nhật" |
-| Địa chỉ, ảnh, khoảng cách trung tâm | Chưa có trong contract | "Địa chỉ: chưa xác định"; ảnh thì khung theo loại |
+| Ảnh, khoảng cách trung tâm | Chưa có trong contract | Ảnh thì khung theo loại |
 | Check-in, lịch trình công khai, đánh giá của bạn | Chưa có trong contract | Ẩn khối |
 
 ## Tiêu chí hiển thị
