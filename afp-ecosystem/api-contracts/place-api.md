@@ -1,12 +1,12 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
 ---
 # place-api.md
 
-> Contract L3a cho dữ liệu địa điểm của 6 điểm đến: kiểu `Place` dùng trong phương án và lịch trình, và tìm địa điểm để thêm hoạt động khi sửa tay.
+> Contract L3a cho dữ liệu địa điểm của 6 điểm đến: kiểu `Place` dùng trong phương án và lịch trình, tìm địa điểm để thêm hoạt động khi sửa tay, chi tiết một địa điểm và các nơi gần đó.
 > Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. Mã lỗi và enum dùng chung: [`account-api.md`](./account-api.md) §3.3, §4.1.
 
 ## 1. Phạm vi
@@ -15,8 +15,8 @@ consumers: [afp-app]
 |---|---|---|
 | F-GD1-28 | Chỉnh sửa thủ công | Tìm địa điểm từ dữ liệu điểm đến để thêm hoạt động (AC-F28.7) |
 | F-GD1-18 | Giờ mở cửa | `Place.openingHours` — có / thiếu (AC-F18.2, F18.4) |
-| F-GD1-19 | Thời lượng tham quan | `Place.visitDuration` — không có giá trị mặc định (AC-F19.2, F19.3) |
-| F-GD1-21, 22, 23 | Gợi ý tham quan, lưu trú, ăn uống | Thông tin hiển thị của địa điểm: giá, vị trí, đánh giá, món, nhãn sở thích (AC-F22.2, F23.2) |
+| F-GD1-19 | Thời lượng tham quan | `Place.visitDuration` — hệ thống không tự gán; mức đặt sẵn theo loại có nhãn ở `source` (AC-F19.2, F19.3) |
+| F-GD1-21, 22, 23 | Gợi ý tham quan, lưu trú, ăn uống | Thông tin hiển thị của địa điểm: giá, vị trí, đánh giá, món, nhãn sở thích (AC-F22.2, F23.2); trang chi tiết và nơi gần đó (AC-F21.5, F21.6) |
 | F-GD1-25 | Liên kết nhà cung cấp | `Place.providerUrl` — App mở trang ngoài, không ghi lượt bấm, không gắn tham số (AC-F25.1 → F25.3) |
 | F-GD1-31 | Bản đồ | `Place.coordinates` — thiếu thì `null` (AC-F31.1) |
 | F-GD1-34 | Dữ liệu 6 điểm đến | Nguồn và thời điểm cập nhật của mỗi số liệu (AC-F34.3, NFR-ATP-05) |
@@ -78,6 +78,44 @@ Nạp dữ liệu (AC-F34.7) là lệnh vận hành của Backend, không có en
 - **Lỗi:** `404 PLACE_DESTINATION_NOT_FOUND` · `422 PLACE_QUERY_INVALID` (fieldError tại `type`, `q`, `limit`, `offset`) · `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED`.
 - **Idempotency:** GET.
 
+### 2.2 `GET /api/app/v1/place/places/{placeId}` — chi tiết một địa điểm
+
+- **Mục đích:** App mở trang chi tiết (màn RD-06) của một nơi bất kỳ theo `id`.
+- **Phủ:** F-GD1-21, 22, 23 (AC-F21.5) · BRULE-ATP-50 · CR-013.
+- **Auth:** Bearer.
+- **Path:** `placeId` — UUID.
+- **Response `200`:** `PlaceDetail` (§3.5).
+
+```json
+{ "success": true, "data": {
+  "place": { "id": "01900000-0000-7000-8000-0000000e0101", "name": "Chùa Cầu", "type": "attraction",
+             "address": "Nguyễn Thị Minh Khai, Hội An", "category": "landmark", "…": "đủ field như §3.1" },
+  "introduction": { "text": "Cây cầu có mái che bắc qua con lạch nhỏ trong phố cổ.", "sourceUrl": "https://example.org/chua-cau" }
+} }
+```
+
+- App gọi song song `GET /api/app/v1/community/places/{placeId}/review-summary` và `…/shared-trips` (`community-api.md` §2.11) cho điểm đánh giá của người dùng và "Có trong {n} lịch trình". Hai lời gọi đó lỗi thì ẩn khối tương ứng, trang vẫn mở.
+- **Lỗi:** `404 PLACE_NOT_FOUND` khi không có nơi này, `placeId` sai dạng, hoặc nơi đã ngừng dùng · `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED`. Nơi đã ngừng dùng vẫn có thể nằm trong lịch trình đã lưu: gặp `404` thì App hiện bằng `Place` có sẵn trong lịch trình, ẩn bài giới thiệu và nơi gần đó.
+- **Idempotency:** GET.
+
+### 2.3 `GET /api/app/v1/place/places/{placeId}/nearby` — các nơi gần đó
+
+- **Mục đích:** dải "Tham quan gần đây", "Ăn uống gần đây" ở màn RD-06.
+- **Phủ:** F-GD1-21, 22, 23 (AC-F21.6) · BRULE-ATP-50 · CR-013.
+- **Auth:** Bearer.
+- **Query:**
+
+| Tham số | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `type` | enum | — | `attraction` · `lodging` · `dining`; vắng = mọi loại |
+| `limit` | integer | — | 1–30, mặc định 10 |
+| `offset` | integer | — | ≥ 0, mặc định 0 |
+
+- **Response `200`:** danh sách `NearbyPlace` (§3.6) + `pagination`. Gồm các nơi đang dùng trong 15 km theo đường chim bay, kể cả thuộc điểm đến khác, không gồm chính nơi đang mở. Gần trước; bằng khoảng cách thì theo `id`.
+- Nơi không có toạ độ không nằm trong danh sách. Nơi đang mở không có toạ độ ⇒ danh sách rỗng, `total = 0`.
+- **Lỗi:** `404 PLACE_NOT_FOUND` như §2.2 · `422 PLACE_QUERY_INVALID` (fieldError tại `type`, `limit`, `offset`) · `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED`.
+- **Idempotency:** GET.
+
 ## 3. Mô hình dữ liệu
 
 ### 3.1 `Place`
@@ -90,6 +128,8 @@ Quy tắc chung: **thiếu ≠ 0** — dữ liệu không biết là `null` kèm
 | `destinationId` | UUIDv7 | — | |
 | `type` | enum | — | `attraction` tham quan · `lodging` lưu trú · `dining` ăn uống |
 | `name` | string | — | |
+| `address` | string | ✔ | Từ v0.2. Địa chỉ một dòng, tối đa 255 ký tự. `null` ⇒ App ghi "Địa chỉ: chưa xác định" |
+| `category` | enum | ✔ | Từ v0.2. Loại nơi để hiện nhãn: `beach` · `museum` · `temple_church` · `park_nature` · `market_shopping` · `bridge` · `entertainment` · `landmark`. Chỉ cho `attraction`; loại khác luôn `null`. `null` hoặc giá trị App chưa biết ⇒ hiện nhãn chung theo `type` |
 | `coordinates` | `{ lat, lng }` | ✔ | `null` = không định vị được (AC-F31.1) |
 | `interestTags` | `Interest[]` | — | Có thể rỗng; rỗng thì không dùng tính mức phù hợp (AC-F34.6) |
 | `dishes` | string[] | ✔ | Món — chỉ `dining`; loại khác luôn `null` |
@@ -117,9 +157,9 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
-| `minutes` | integer | ✔ | `null` khi thiếu — **không** có giá trị mặc định hay ước tính (BRULE-ATP-19, AC-F19.3) |
+| `minutes` | integer | ✔ | `null` khi thiếu — hệ thống **không** tự gán hay ước tính lúc tạo lịch trình (BRULE-ATP-19, AC-F19.3) |
 | `status` | enum | — | `known` · `unknown`. `unknown` ⇒ địa điểm chỉ nằm ở "gợi ý chưa xếp giờ" (AC-F19.1) |
-| `source` | string | ✔ | Nhãn nguồn; thời lượng do đội dự án bổ sung ghi `"nhập tay"` (AC-F34.5) |
+| `source` | string | ✔ | Nhãn nguồn; thời lượng do đội dự án bổ sung ghi `"nhập tay"`. Từ v0.2 có thể là `"ước tính theo loại địa điểm"` (mức đặt sẵn theo loại, CR-012): App hiện nhãn này cạnh thời lượng (AC-F19.2, F34.5) |
 | `updatedAt` | ISO UTC | ✔ | |
 
 ### 3.4 `PlacePrice`
@@ -132,6 +172,20 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 | `isEstimate` | boolean | — | Luôn `true` — mọi số tiền là chi phí ước tính (BRULE-ATP-14) |
 | `source`, `updatedAt` | string, ISO UTC | ✔ | |
 
+### 3.5 `PlaceDetail`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `place` | `Place` | — | §3.1 |
+| `introduction` | `{ text, sourceUrl }` | ✔ | `null` khi chưa có bài ⇒ App ẩn phần này. `text` tối đa 1000 ký tự, do đội dự án viết; `sourceUrl` luôn có, App mở trang ngoài (AC-F34.8) |
+
+### 3.6 `NearbyPlace`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `place` | `Place` | — | §3.1 |
+| `distanceMeters` | integer | — | Khoảng cách đường chim bay tới nơi đang mở, làm tròn tới mét; không phải quãng đường đi |
+
 ## 4. Mã lỗi
 
 Mã chung: `account-api.md` §4.1.
@@ -139,6 +193,7 @@ Mã chung: `account-api.md` §4.1.
 | Code | HTTP | messageVi | messageEn |
 |---|---|---|---|
 | `PLACE_DESTINATION_NOT_FOUND` | 404 | Không tìm thấy điểm đến. | Destination not found. |
+| `PLACE_NOT_FOUND` | 404 | Không tìm thấy địa điểm. | Place not found. |
 | `PLACE_QUERY_INVALID` | 422 | Điều kiện tìm kiếm chưa hợp lệ. | Invalid search parameters. |
 
 ## 5. Mock
@@ -158,11 +213,14 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 
 `q = "zzz"` ⇒ danh sách rỗng, `total = 0`. `destinationId` ngoài 6 id ⇒ `404 PLACE_DESTINATION_NOT_FOUND`.
 
+`…e0101` có `address`, `category`, `introduction`; các nơi mẫu khác để `null` cả ba. `nearby` tính từ toạ độ mẫu; `…e0105` (không toạ độ) ⇒ danh sách rỗng. `placeId` ngoài danh sách mẫu ⇒ `404 PLACE_NOT_FOUND`.
+
 ## 6. Changelog
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 1 endpoint tìm địa điểm theo điểm đến; kiểu `Place`, `OpeningHours`, `VisitDuration`, `PlacePrice` dùng chung cho `itinerary-api.md`, `route-api.md`. Nguồn: PRD-GD1 v2.0 | CASC-E-004 |
+| v0.2 | 25/12/2026 | Thêm `Place.address`, `Place.category`; §2.2 chi tiết địa điểm, §2.3 nơi gần đó; `PlaceDetail`, `NearbyPlace`; mã `PLACE_NOT_FOUND` (CR-013). §3.3 `source` có thể là "ước tính theo loại địa điểm" (CR-012). Không đổi hay bỏ field cũ | CASC-E-035 |
 
 ## 7. Câu hỏi mở
 

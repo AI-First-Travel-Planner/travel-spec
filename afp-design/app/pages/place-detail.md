@@ -45,7 +45,7 @@ Xem thông tin một địa điểm (tham quan, lưu trú, ăn uống) trong ph�
 | Vùng | Dữ liệu · ràng buộc | Nguồn | Field contract | Khi `null` |
 |---|---|---|---|---|
 | Giờ mở cửa | | BRULE-ATP-13 | ⏳ | "Chưa có giờ mở cửa — hãy kiểm tra trước khi đi" |
-| Thời lượng | Từ nguồn (có thể "nhập tay" — AC-F34.5, hiện nguồn) | BRULE-ATP-19 | ⏳ | "Chưa có thời lượng — nằm trong Gợi ý chưa xếp giờ" |
+| Thời lượng | Từ nguồn (có thể "nhập tay" hoặc "ước tính theo loại địa điểm" — AC-F34.5, hiện nguồn) | BRULE-ATP-19 | ⏳ | "Chưa có thời lượng — nằm trong Gợi ý chưa xếp giờ" |
 | Chi phí ước tính | VND số nguyên | AC-F23.2 | ⏳ | "chưa xác định" (DQ-02); **không** hiện `0 đ` |
 | Món, đánh giá, vị trí, khoảng cách | | AC-F22.2 | ⏳ | "chưa xác định" (DQ-02) |
 | Đường dẫn nhà cung cấp | Liên kết tĩnh đi kèm dữ liệu địa điểm | AC-F25.1, F25.3 | ⏳ | Ẩn liên kết |

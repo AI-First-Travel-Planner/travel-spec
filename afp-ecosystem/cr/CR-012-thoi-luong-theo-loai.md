@@ -1,6 +1,6 @@
 # CR-012 · Đặt sẵn thời lượng tham quan theo loại địa điểm
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Đề xuất sửa BRULE-ATP-19. **Chưa sửa BRD, PRD, contract hay dữ liệu**; các câu sửa đề xuất ở §6 chỉ áp sau khi chủ dự án chọn phương án.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Đề xuất sửa BRULE-ATP-19. Đã duyệt 25/12/2026; BRD, PRD, contract sửa theo §6. Dữ liệu nhập ở phiếu riêng.
 
 | Trường | Nội dung |
 |---|---|
@@ -110,7 +110,7 @@ BRULE-ATP-39 và AC-ATP-23 giữ nguyên: nơi vẫn thiếu thời lượng th�
 
 ## 7. Câu hỏi cho chủ dự án
 
-- **Q1.** Chọn A, B hay C? Đề xuất B. Bình chọn B ngày 25/12/2026, chờ Sang duyệt.
+- **Q1.** Chọn A, B hay C? Đề xuất B. Bình chọn B, Sang đồng ý 25/12/2026.
 - **Q2.** Nơi dùng mức đặt sẵn có được tính vào độ phủ 80% không? Đề xuất không, để con số 80% vẫn phản ánh dữ liệu có nguồn.
 - **Q3.** Đồng ý các mức ở §5.1 không?
 
@@ -118,8 +118,8 @@ BRULE-ATP-39 và AC-ATP-23 giữ nguyên: nơi vẫn thiếu thời lượng th�
 
 | | |
 |---|---|
-| **Phương án chọn** | Bình chọn B; chờ Sang duyệt vì đổi BRD |
-| **Người quyết · ngày** | Bình, 25/12/2026 (Q1). Sang: chờ. Q2, Q3 theo đề xuất, chờ Sang xác nhận |
+| **Phương án chọn** | B |
+| **Người quyết · ngày** | Bình và Sang, 25/12/2026 (Bình báo lại). Q2, Q3 theo đề xuất |
 | **Delta hồ sơ** | Nếu chọn B: BRD · PRD-GD1 · PRD backend · `place-api.md` + `CASC-E` · phiếu dữ liệu backend · phiếu hiện nhãn ở App |
 | **Branch / PR** | `ecosystem/spec/cr-012-thoi-luong-theo-loai` |
-| **Đã ghi DECISIONS** | Chưa |
+| **Đã ghi DECISIONS** | 25/12/2026 |
