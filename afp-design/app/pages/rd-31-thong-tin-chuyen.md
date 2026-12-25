@@ -62,7 +62,7 @@ Tấm trượt và hộp thoại:
 - "Ngày đi và về": lịch tháng có nút tháng trước và tháng sau, tiêu đề "Tháng {m}, {yyyy}", hàng T2…CN. Câu phụ "Chạm ngày đi, rồi chạm ngày về", sau ngày đi thì đổi thành "Chạm ngày về. Đi trong ngày thì chạm lại ngày này." Ngày đã qua bị khoá. Nút "Chọn {n} ngày", mờ khi chưa chọn ngày về hoặc quá 14 ngày. Ô ngày cao ít nhất 48dp.
 - "Ngân sách cả chuyến": ô số tiền ₫ cỡ lớn ở giữa, tự chèn dấu chấm phân nghìn khi gõ, chip 1, 3, 5, 10, 20 triệu, nút "Xong".
 - "Số người": nút trừ, số, nút cộng (1 đến 20, mở lần đầu là 2), nút "Xong".
-- "Giờ đi và về": hai dòng "Giờ đi", "Giờ về", mỗi dòng có nút × "Xoá giờ đi". Bấm dòng thì mở bảng chọn giờ. Nút "Xong".
+- "Giờ đi và về": hai dòng "Giờ đi", "Giờ về", mỗi dòng có nút × "Xoá giờ đi". Bấm dòng thì mở bảng chọn giờ hai cột cuộn như RD-57, nấc 5 phút, mở lần đầu ở 08:00 (giờ đi) và 18:00 (giờ về). Nút "Xong".
 - "Bạn thích gì?": 8 chip Ẩm thực, Thiên nhiên, Biển, Văn hoá – lịch sử, Mua sắm, Vui chơi giải trí, Chụp ảnh, Nghỉ dưỡng. Nút "Xong".
 - "Phương tiện": nhóm "Đi giữa các thành phố" (Máy bay, Tàu hoả, Xe khách, Ô tô cá nhân), chỉ hiện khi có từ 2 điểm đến, và "Đi trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô cá nhân). Mỗi nhóm chọn một: chạm mục khác thì thay, chạm lại mục đang chọn thì bỏ. Nút "Xong". (Sang chốt 22/12, TASK-025.)
 
@@ -82,7 +82,7 @@ Chưa có trong MASTER:
 | Chọn quá 5 nơi | Snackbar "Chọn tối đa 5 điểm đến." | Bỏ bớt |
 | Tìm không thấy nơi | La Cà suy nghĩ, "Chưa tìm thấy nơi này", "Thử tên thành phố hoặc tỉnh gần đó." | Gõ lại |
 | Quá 14 ngày | Trong lịch: "Chuyến đi tối đa 14 ngày, tính cả ngày đi và ngày về." Nút mờ | Chọn ngày khác |
-| Giờ về trước giờ đi, đi trong ngày | Snackbar "Đi trong ngày thì giờ về phải sau giờ đi." | Chọn lại giờ |
+| Giờ về bằng hoặc trước giờ đi, đi trong ngày | "Đi trong ngày thì giờ về phải sau giờ đi." Đang chọn giờ thì câu này ở đầu tấm, giữ giờ cũ. Đổi ngày làm giờ sai thì câu này ở dưới dòng "Giờ đi và về", giữ hai giờ, nút chính mờ và nút lưu không bấm được | Chọn lại giờ hoặc đổi ngày |
 | Thứ tự đã tối ưu | Tab AI đề xuất: "Thứ tự hiện tại đã là thứ tự AI đề xuất." Nút mờ | Quay lại |
 | Thiếu dữ liệu thứ tự | Tab AI đề xuất: La Cà suy nghĩ, "Chưa đủ dữ liệu để đề xuất", "Có chặng chưa xác định thời gian di chuyển. Bạn tự xếp ở Thứ tự hiện tại." Tổng thời gian ghi "chưa xác định" | Tự xếp |
 | Đang tính thứ tự | Dòng ở RD-31 và hai tab ghi "đang tính". Tab Thứ tự hiện tại vẫn xếp được; tab AI đề xuất hiện vòng chờ, nút "Dùng thứ tự này" mờ | Đợi hoặc tự xếp |
@@ -142,7 +142,7 @@ Chưa có trong MASTER:
 | RD-31o | Nơi chưa có ảnh, còn thiếu ngày và ngân sách |
 
 ## Ghi chú
-- Sang chốt 25/12 (travel-connect PR #89): mục bắt buộc còn thiếu nổi màu `primary`, mục không bắt buộc hiện gọn, hộp phẳng, thẻ nơi chưa có ảnh nền nhạt. App đã làm các điểm này. Dòng "Giờ đi và về" và tấm hỏi số người RD-31m app chưa làm, chờ phiếu riêng.
+- Sang chốt 25/12 (travel-connect PR #89): mục bắt buộc còn thiếu nổi màu `primary`, mục không bắt buộc hiện gọn, hộp phẳng, thẻ nơi chưa có ảnh nền nhạt. App đã làm các điểm này. Dòng "Giờ đi và về" và tấm hỏi số người RD-31m app chưa làm, xem TASK-099 và TASK-100.
 - Mockup có 17 nơi khắp Việt Nam (Huế, Nha Trang, Sa Pa…). Contract chỉ có 6 điểm đến (FL-35). Danh sách nơi phải lấy theo `GET /trip/destinations`.
 - Điểm đến từ `GET /trip/destinations` không có toạ độ: thời gian di chuyển ở dòng "Thứ tự điểm đến" và màn Thứ tự lấy từ `GET /routing/destination-order` (TASK-083); máy chủ thiếu dữ liệu thì ghi "chưa xác định".
 - Mockup cho chọn nhiều phương tiện mỗi nhóm. Contract nhận một `preferredTransport` và một `intercityTransport`. Đã chốt 22/12: mỗi nhóm chọn một (tấm "Phương tiện" ở trên).
