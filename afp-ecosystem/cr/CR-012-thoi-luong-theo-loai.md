@@ -35,7 +35,7 @@
 
 | Địa điểm | Số lần AI chọn | Hiện nay |
 |---|---|---|
-| Phố đi bộ đêm Kỳ đài Quang Trung | 11 | thiếu |
+| Phố đi bộ đêm Kỳ đài Quang Trung | 11 | thiếu; gần như đã ngừng hoạt động ([Báo Văn Hóa, 17/04/2026](https://baovanhoa.vn/du-lich/bai-1-tu-tram-hoa-khoe-sac-den-som-no-toi-tan-220121.html)), đề xuất bỏ khỏi dữ liệu |
 | Chợ đêm Nguyễn Hoàng | 9 | thiếu |
 | Cầu Nguyễn Văn Trỗi | 9 | thiếu |
 | Di San Vô Giá | 7 | đã có 60 phút |
@@ -91,7 +91,7 @@ Lấy trung vị của các nơi cùng loại đã có thời lượng, làm tr�
 
 ### 5.3 Kết quả dự kiến
 
-Mức đặt sẵn áp được cho 31 nơi. Cộng 3 nơi chợ đêm, phố đi bộ tìm nguồn riêng, số điểm tham quan có thời lượng từ 112/181 (62%) lên 146/181 (81%). Đà Lạt vẫn khoảng 64% và Vũng Tàu khoảng 77%, cần tìm nguồn thêm.
+Mức đặt sẵn áp được cho 31 nơi. Cộng 2 chợ đêm tìm nguồn riêng và bỏ Phố đi bộ đêm Kỳ đài Quang Trung khỏi dữ liệu, số điểm tham quan có thời lượng từ 112/181 (62%) lên 145/180 (81%). Đà Lạt vẫn khoảng 64% và Vũng Tàu khoảng 77%, cần tìm nguồn thêm.
 
 Phiếu này chỉ giúp địa điểm không bị rớt khỏi lịch. Lấp khoảng trống cuối ngày là TASK-104. AI đưa địa điểm dự phòng trùng là phiếu khác. Mức giảm số ngày hết sớm chưa đo; đo bằng EVAL-01 sau khi nạp dữ liệu.
 
