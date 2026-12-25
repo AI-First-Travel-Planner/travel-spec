@@ -51,11 +51,12 @@ Mọi phương án trong mô phỏng đều qua bộ kiểm. Số phương án m
 - **FR-T105-3 — Giữ nguyên mọi điều kiện cũ.** Chưa có trong phương án; biết thời lượng; không đóng cửa; nằm trong giờ mở cửa và khung giờ của ngày; giữ 60 phút giờ ăn; không làm hai phương án giống nhau hơn (FR-T042-5); tối đa **2 địa điểm chèn mỗi ngày, tính chung** cả ba nguồn.
 - **FR-T105-4 — Địa điểm lặp.** Nhánh riêng, chạy trước khi lấp khoảng trống:
   - Lần lặp được thay tại chỗ, thử địa điểm dự phòng AI trước rồi tới danh mục theo FR-T105-2. Địa điểm thay không tính vào giới hạn 2, vì nó thế chỗ một địa điểm AI đã chọn.
-  - Chỉ nhận địa điểm thay khi trên **lịch tính theo tuyến thật** nó được xếp giờ và mọi hoạt động đang có của ngày vẫn còn. Không đạt thì thử địa điểm kế tiếp. Lịch thử với đệm 15 phút chỉ dùng để loại sớm.
+  - Chỉ nhận địa điểm thay khi trên **lịch tính theo tuyến thật** nó được xếp giờ và mọi hoạt động đang có của ngày vẫn còn. Không đạt thì thử địa điểm kế tiếp. Trước khi gọi tuyến chỉ được loại sớm bằng cận dưới thời gian chặng theo đường chim bay, không dùng đệm 15 phút, để không loại nhầm địa điểm vừa với tuyến thật.
   - Hết ứng viên ⇒ bỏ lần lặp.
   - Giữ nguyên lịch cũ, kể cả chỗ lặp, khi bỏ sẽ làm ngày hết hoạt động, làm mất hẳn một địa điểm đang có trong lịch, làm lịch trùng hệt phương án khác, hoặc làm phương án không qua bộ kiểm.
 - **FR-T105-5 — Không đổi giờ hoạt động đã có** khi lấp khoảng trống.
 - **FR-T105-6 — Tắt được.** Cấu hình `app.planner.catalog-fill` (biến `PLANNER_CATALOG_FILL`), **mặc định tắt**. Tắt ⇒ không lấy địa điểm trong danh mục; phần kiểm tuyến thật ở FR-T105-4 vẫn áp dụng. Bật mặc định sau khi đạt nghiệm thu ở §10.
+- **FR-T105-7 — Đếm lượt gọi tuyến.** Log `plan pipeline` của mỗi lần tạo lịch tách ba số: `routeCalls` (mọi lần cần tuyến, gồm cả lấy từ lưu đệm), `routeRequests` (yêu cầu tuyến xe thật sự gửi tới nhà cung cấp) và `routeQuotaReached` (lần tạo lịch bị chặn vì đủ ngưỡng trong ngày).
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở máy chủ. App nhận ngày có thêm hoạt động, hình dạng response không đổi.
@@ -71,7 +72,7 @@ n/a — không đổi dữ liệu lưu.
 - **Thay thế luật cũ:** câu "Code không tự chọn địa điểm ngoài danh sách này" ở TASK-104 §6 và quyết định Q1 của TASK-042, TASK-104 không còn áp dụng cho phần còn trống.
 - **Tất định:** cùng đầu vào và cùng đầu ra AI ⇒ cùng kết quả (AC-BE-22.7).
 - **Lượt gọi tuyến:** bật thì tăng khoảng 67% (§1). Trần Vietmap là 450 lượt mỗi ngày, nên một lượt EVAL-01 có thể chạm trần nếu bộ đệm trên staging chưa có các chặng đó; khi đó chặng dùng đệm như hiện nay. Loại sớm bằng ước lượng trước khi gọi tuyến.
-- **Log:** thêm số địa điểm lấp từ danh mục (`insertedCatalog`). Không log ID.
+- **Log:** thêm số địa điểm lấp từ danh mục (`insertedCatalog`) và số lượt gọi tuyến ở FR-T105-7. Không log ID.
 
 ## 7. Xử lý lỗi
 | error_code | HTTP | messageVi | messageEn | Hành vi |
@@ -112,18 +113,27 @@ n/a — không đổi dữ liệu lưu.
 | TC-10 | Pipeline `PlanPipelineRepeatTest` | Địa điểm lặp; dự phòng đầu vừa với đệm 15 phút nhưng tuyến thật 150 phút đẩy một hoạt động ra ngoài giờ mở cửa | Bỏ qua, dùng dự phòng kế tiếp; hoạt động kia còn nguyên |
 | TC-11 | Pipeline | Như TC-10, ứng viên lấy từ danh mục | Dùng địa điểm kế tiếp trong danh mục |
 | TC-12 | Pipeline | Như TC-10, chỉ có 1 ứng viên | Bỏ lần lặp, hoạt động kia còn nguyên |
+| TC-13 | Pipeline | Dự phòng cần 120 phút, đóng cửa 17:00, hoạt động trước xong 14:55; tuyến thật 5 phút | Được nhận, 15:00–17:00; không bị đệm 15 phút loại |
+| TC-14 | Pipeline | Như TC-13, có thêm dự phòng thứ hai vừa cả với đệm 15 phút | Dùng dự phòng đầu, theo ưu tiên của AI |
+| TC-15 | Unit `JobRoutesTest`, `VietmapRouteProviderTest` | Tuyến có trong lưu đệm; tuyến gọi lỗi; đủ ngưỡng trong ngày | `routeRequests` không tính lưu đệm và lần bị chặn, có tính lần lỗi; `routeQuotaReached` chỉ đúng khi bị chặn |
 | EVAL | Eval tất định (rule 07) | Fixture mới `evals/fixtures/planner/eval-catalog.json`: 2 ngày, dự phòng AI đều trùng địa điểm đã chọn | Mỗi ngày 4 hoạt động, không lặp, không ngày nào hết lịch trước 15:00; 100% qua bộ kiểm. FAIL khi chưa có phần bù |
 
 Test có sẵn dựng `PlanPipeline` bằng constructor nên phần bù tắt, giữ nguyên expected.
 
-**Nghiệm thu sau deploy, trước khi bật mặc định:** chạy EVAL-01 trên staging hai lượt với cùng 20 chuyến, một lượt tắt và một lượt bật, ở hai ngày khác nhau để không chạm trần Vietmap. So trên cùng tập ngày đủ điều kiện lấp:
+**Nghiệm thu sau deploy, trước khi bật mặc định:** chạy EVAL-01 trên staging với cùng 20 chuyến, một lượt tắt và một lượt bật.
+- Theo mô phỏng, lượt bật cần tối đa khoảng 940 yêu cầu nếu lưu đệm rỗng, vượt trần 450. Vì vậy chia 20 chuyến thành 3 nhóm (7, 7, 6), mỗi ngày chạy một nhóm; cộng `routeRequests` sau mỗi nhóm.
+- Lần tạo lịch nào có `routeQuotaReached=true` thì kết quả không dùng để so, chạy lại nhóm đó ngày khác.
+- Chạy lượt bật trước, vì lượt chạy sau được hưởng lưu đệm của lượt trước.
+
+So trên cùng tập ngày đủ điều kiện lấp:
 
 | Chỉ số | Mục tiêu đề xuất khi bật |
 |---|---|
 | Ngày hết lịch ≤ 15:00 | Dưới 20% |
 | Địa điểm lặp | 0, trừ các trường hợp giữ lịch cũ ở FR-T105-4 |
 | Khoảng trống giữa ngày, cặp phương án giống nhau | Không tăng |
-| Lượt gọi tuyến mỗi chuyến (`routeCalls` trong log) | Ghi lại tổng và p95, không chạm trần Vietmap |
+| `routeRequests` mỗi lần tạo lịch | Ghi lại tổng và p95 của từng lượt, kèm `routeCalls` để biết phần lấy từ lưu đệm |
+| Số lần `routeQuotaReached=true` | 0 ở mọi lần tạo lịch dùng để so |
 | Thời gian tạo lịch, p95 (`latency.total`) | Dưới 55 giây và không tăng quá 5 giây so với khi tắt |
 | Tỉ lệ `PLANNER_TIMEOUT` | Không tăng |
 
@@ -142,10 +152,16 @@ Test có sẵn dựng `PlanPipeline` bằng constructor nên phần bù tắt, g
 - `src/main/java/com/aitravelplanner/planner/domain/GapFiller.java` — sửa
 - `src/main/java/com/aitravelplanner/planner/domain/RepeatedPlaces.java` — sửa
 - `src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java` — sửa
+- `src/main/java/com/aitravelplanner/routing/application/JobRoutes.java` — sửa (đếm yêu cầu, chạm trần)
+- `src/main/java/com/aitravelplanner/routing/application/RouteService.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/routes/RouteQuotaExceededException.java` — tạo mới
+- `src/main/java/com/aitravelplanner/integrations/routes/VietmapRouteProvider.java` — sửa
 - `src/main/resources/application.yaml` — sửa (thêm cấu hình)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineCatalogTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineEvalTest.java` — sửa (thêm case)
-- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineRepeatTest.java` — sửa (thêm TC-10 → 12)
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineRepeatTest.java` — sửa (thêm TC-10 → 14)
+- `src/test/java/com/aitravelplanner/routing/application/JobRoutesTest.java` — sửa (thêm TC-15)
+- `src/test/java/com/aitravelplanner/integrations/routes/VietmapRouteProviderTest.java` — sửa
 - `docs/progress/bugs/BUG-012.md` — sửa (ghi phần bổ sung)
 - `evals/fixtures/planner/eval-catalog.json` — tạo mới
 - `evals/README.md` — sửa
