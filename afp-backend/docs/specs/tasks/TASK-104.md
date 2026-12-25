@@ -4,7 +4,7 @@
 **Dependencies**: TASK-042 (file: `GapFiller.java`, `PlanPipeline.java`), TASK-080 (file: `GapFiller.java`, giờ ăn tối) — đều đã merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-104` (25/12/2026): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` với TASK-023, 024, 036, 037, 039 → 043, 080 và `GapFiller.java` với TASK-042, 080; các task này đều đã merge
 
-> Viết 25/12/2026, Bình đồng ý viết phiếu. **Chưa đủ điều kiện code**: chờ Bình chốt Q1–Q4 (§11).
+> Viết 25/12/2026. Bình chốt Q1–Q4 ngày 25/12/2026 (§11).
 
 ## 1. Mục đích & Phạm vi
 Nhiều ngày hết lịch từ đầu giờ chiều rồi để trống tới 21:00. TASK-042 chỉ chèn địa điểm vào giữa hai hoạt động, không chèn sau hoạt động cuối, và bỏ qua ngày chỉ có 1 hoạt động.
@@ -49,7 +49,7 @@ Nhiều ngày hết lịch từ đầu giờ chiều rồi để trống tới 2
 |---|---|---|
 | Feature | F-GD1-14 · FL-07 | |
 | BRD | FR-ATP-20 · BRULE-ATP-45 | Khung giờ ngày 08:00–21:00, giờ đi, giờ về |
-| PRD hệ | FR-BE-23 | Thêm AC-BE-23.11 (§9), sửa `PRD.md` sau khi Bình chốt §11 |
+| PRD hệ | FR-BE-23 | Thêm AC-BE-23.11, sửa `PRD.md` trong PR spec này |
 | NFR | NFR-AI-03 · NFR-AI-04 | |
 | ADR | ADR-E03 · ADR-E05 | Không quyết định kiến trúc mới |
 | Contract | `itinerary-api.md` | Không đổi request, response, mã lỗi |
@@ -63,7 +63,6 @@ Nhiều ngày hết lịch từ đầu giờ chiều rồi để trống tới 2
 - **FR-T104-4 — Giới hạn.** Tối đa **2 địa điểm chèn mỗi ngày, tính chung** với địa điểm lấp giữa ngày (Q2).
 - **FR-T104-5 — Giữ giờ ăn.** Không chèn nếu làm ngày mất 60 phút trống cuối cùng trong 11:00–14:00 hoặc trong 17:00–21:00. Dùng đúng cách tính đang có (TASK-042 FR-T042-3b, TASK-080 FR-T080-3).
 - **FR-T104-6 — Giữ các phương án khác nhau.** Áp FR-T042-5 như khi lấp giữa ngày. Lấp cuối ngày làm lịch trùng hệt một phương án khác ⇒ bỏ phần lấp cuối ngày của phương án đó, giữ phần đã lấp giữa ngày.
-- **FR-T104-7 — Log.** Log `info` tách số địa điểm lấp giữa ngày và cuối ngày. Không log ID.
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở máy chủ. App nhận ngày có thêm hoạt động, hình dạng response không đổi.
@@ -85,6 +84,7 @@ n/a — không đổi dữ liệu lưu.
 - **Chi phí và gợi ý ăn uống** tính sau khi lấp, như hiện nay. Quán ăn tối đo khoảng cách tới hoạt động cuối ngày nên có thể đổi theo.
 - **Lượt gọi Vietmap:** mỗi địa điểm chèn thêm một chặng. Loại sớm bằng ước lượng trước khi gọi tuyến, như TASK-042 §6. Theo mô phỏng, một lượt EVAL-01 thêm khoảng 62 chặng; trần là 450 lượt mỗi ngày.
 - **Tất định:** cùng đầu vào và cùng đầu ra AI ⇒ cùng kết quả (AC-BE-22.7).
+- **Log:** Log `info` tách số địa điểm lấp giữa ngày và cuối ngày. Không log ID.
 
 ## 7. Xử lý lỗi
 | error_code | HTTP | messageVi | messageEn | Hành vi |
@@ -134,14 +134,14 @@ Test đang có ở lớp pipeline có thể đổi expected vì ngày có thêm 
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — Lấy địa điểm từ đâu? Chờ Bình chốt.**
+- **Q1 — Lấy địa điểm từ đâu? Đã chốt 25/12/2026 (Bình): (b).** Câu hỏi gốc:
   - (a) Chỉ `extra` của ngày đó: ngày hết ≤ 15:00 còn 20%.
   - (b) Thêm `extra` của ngày khác trong cùng phương án: còn 17%. Vẫn là địa điểm AI đề xuất, không đổi prompt. Địa điểm có thể xa hơn vì AI chọn nó cho ngày khác.
   - (c) Code tự chọn trong toàn bộ dữ liệu: còn 12%. Trái rule 07 và quyết định Q1 của TASK-042.
   - **Đề xuất (b).**
-- **Q2 — Giới hạn 2 địa điểm mỗi ngày tính chung hay riêng? Chờ Bình chốt.** (a) Tính chung với giữa ngày. (b) Cuối ngày có thêm 2 suất riêng: theo cách (a) của Q1 thì tỉ lệ hết ≤ 15:00 vẫn 20%, chỉ thêm 4 địa điểm. **Đề xuất (a)**, ngày không bị quá dày.
-- **Q3 — Có hạ mức lấp giữa ngày từ 120 xuống 90 phút không? Chờ Bình chốt.** Mô phỏng thêm 13 địa điểm, không giảm số ngày hết sớm, còn dùng bớt địa điểm dự phòng của cuối ngày (17% thành 18%). Hạ mức cũng đổi quyết định Q2 của TASK-042. **Đề xuất giữ 120 phút.**
-- **Q4 — Có làm tiếp phiếu sửa đầu vào AI không? Chờ Bình chốt.** Hai nguyên nhân gốc nằm ở đó: AI chọn địa điểm thiếu thời lượng nên bị rớt khỏi lịch, và AI đưa địa điểm dự phòng trùng. Phiếu sau có thể yêu cầu mỗi buổi chọn địa điểm có thời lượng và xử lý `extra` trùng. Phải giữ AC-BE-23.5: địa điểm thiếu thời lượng vẫn hiện ở mục chưa xếp giờ. Hiệu quả chưa đo. **Đề xuất làm thành phiếu riêng ngay sau phiếu này**, để đo được tác dụng của từng phần.
+- **Q2 — Giới hạn 2 địa điểm mỗi ngày tính chung hay riêng? Đã chốt 25/12/2026 (Bình): (a) tính chung.** Câu hỏi gốc: (a) Tính chung với giữa ngày. (b) Cuối ngày có thêm 2 suất riêng: theo cách (a) của Q1 thì tỉ lệ hết ≤ 15:00 vẫn 20%, chỉ thêm 4 địa điểm. **Đề xuất (a)**, ngày không bị quá dày.
+- **Q3 — Có hạ mức lấp giữa ngày từ 120 xuống 90 phút không? Đã chốt 25/12/2026 (Bình): giữ 120 phút.** Mô phỏng thêm 13 địa điểm, không giảm số ngày hết sớm, còn dùng bớt địa điểm dự phòng của cuối ngày (17% thành 18%). Hạ mức cũng đổi quyết định Q2 của TASK-042. **Đề xuất giữ 120 phút.**
+- **Q4 — Có làm tiếp phiếu sửa đầu vào AI không? Đã chốt 25/12/2026 (Bình): có, thành phiếu riêng ngay sau phiếu này.** Hai nguyên nhân gốc nằm ở đó: AI chọn địa điểm thiếu thời lượng nên bị rớt khỏi lịch, và AI đưa địa điểm dự phòng trùng. Phiếu sau có thể yêu cầu mỗi buổi chọn địa điểm có thời lượng và xử lý `extra` trùng. Phải giữ AC-BE-23.5: địa điểm thiếu thời lượng vẫn hiện ở mục chưa xếp giờ. Hiệu quả chưa đo. **Đề xuất làm thành phiếu riêng ngay sau phiếu này**, để đo được tác dụng của từng phần.
 - **A1 — Mốc 17:00** lấy theo mốc buổi tối của TASK-039. Mô phỏng với mốc 15:00 cho cùng tỉ lệ hết ≤ 15:00 (17%) nhưng thêm ít địa điểm hơn (51 so với 62).
 - **A2 —** Số đo từ một lượt EVAL-01 ngày 17/12, trước TASK-080 và trước dữ liệu thời lượng đợt 3. Kết quả thật có thể khác; đo lại lúc nghiệm thu.
 
@@ -154,4 +154,4 @@ Test đang có ở lớp pipeline có thể đổi expected vì ngày có thêm 
 - `evals/fixtures/planner/eval-day-end.json` — tạo mới
 - `evals/README.md` — sửa
 
-PR spec kèm theo sửa `PRD.md` (AC-BE-23.11) sau khi Bình chốt §11.
+`PRD.md` (AC-BE-23.11): đã sửa trong PR spec này.
