@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: TASK-104 (file: `GapFiller.java`, `PlanPipeline.java`), BUG-012 (file: `RepeatedPlaces.java`) — đều đã merge
-**Parallel**: no — đụng `PlanPipeline.java`, `GapFiller.java`, `PlanPipelineEvalTest.java`, `evals/README.md` với các phiếu lập lịch trước (TASK-042, 080, 104), đều đã merge
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-105` (25/12/2026): đụng `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104; `PlanPipelineEvalTest.java` với TASK-023, 024, 039 → 042, 104; `evals/README.md` với TASK-024, 039 → 043, 104; `application.yaml` với TASK-034, 035, 037, 044, 052; `PRD.md` với TASK-041 → 043, 104; `GapFiller.java` với TASK-042, 080, 104. Các phiếu này đều đã merge
 
 > Viết 25/12/2026. Bình đồng ý hướng làm ngày 25/12/2026. **Chờ Sang duyệt** vì phiếu đổi luật "chỉ chèn địa điểm AI đề xuất" (§11 Q1).
 
@@ -11,14 +11,18 @@ Sau TASK-104 và BUG-012, địa điểm không còn lặp trong một phương 
 
 **Số đo EVAL-01 trên staging** (ngày hết lịch trước hoặc đúng 15:00): lượt `20261225-1534-lan1` 19/130 (15%), lượt `20261225-1612-lan1` 27/140 (19%), lượt `20261225-1640-lan1` 43/140 (31%). Hai lượt sau chạy khi đã có BUG-012.
 
-**Mô phỏng** bằng code của phiếu này, trên đầu ra AI đã lưu của hai lượt; không gọi AI, không gọi Vietmap, mọi chặng dùng đệm 15 phút, dữ liệu `data/places` hiện tại:
+**Mô phỏng** bằng code của phiếu này, trên đầu ra AI đã lưu của hai lượt, 20 chuyến mỗi lượt, dữ liệu `data/places` hiện tại; không gọi AI, không gọi Vietmap. Thời gian chặng ước lượng theo khoảng cách thật giữa hai địa điểm (đường chim bay × 1,4, khoảng 25 km/h):
 
-| Chỉ số | 17/12, hiện tại | 17/12, có bù | 25/12 16:40, hiện tại | 25/12 16:40, có bù |
+| Chỉ số | 17/12, tắt | 17/12, bật | 25/12 16:40, tắt | 25/12 16:40, bật |
 |---|---|---|---|---|
-| Ngày hết lịch ≤ 15:00 | 27/138 (20%) | 10/138 (7%) | 47/146 (32%) | 23/146 (16%) |
-| Hoạt động mỗi ngày | 3,94 | 4,82 | 3,92 | 4,73 |
+| Ngày hết lịch ≤ 15:00 | 25/138 (18%) | 9/138 (7%) | 46/146 (32%) | 23/146 (16%) |
+| Hoạt động mỗi ngày | 3,95 | 4,81 | 3,92 | 4,74 |
 | Địa điểm lặp trong một phương án | 40 | 0 | 0 | 0 |
 | Cặp phương án khác nhau dưới 3 địa điểm | 15/58 | 3/58 | 9/60 | 1/60 |
+| Lượt gọi tuyến, tổng | 544 | 916 | 560 | 937 |
+| Lượt gọi tuyến mỗi chuyến, p95 | 50 | 81 | 56 | 90 |
+
+Lượt gọi tuyến đếm khi mỗi chuyến bắt đầu với bộ đệm rỗng, nên là mức cao. Thời gian thật và tỉ lệ quá giờ chưa đo, xem §10.
 
 Mọi phương án trong mô phỏng đều qua bộ kiểm. Số phương án mỗi chuyến không đổi.
 
@@ -45,9 +49,13 @@ Mọi phương án trong mô phỏng đều qua bộ kiểm. Số phương án m
 - **FR-T105-1 — Khi nào dùng danh mục.** Sau khi mọi phương án đã lấp giữa ngày (TASK-042) và cuối ngày (TASK-104) bằng địa điểm dự phòng AI đề xuất, còn khoảng trống theo đúng hai luật đó thì lấy trong danh mục. Giữa ngày trước, cuối ngày sau.
 - **FR-T105-2 — Chọn địa điểm nào.** Chỉ điểm tham quan cùng `destinationId` với ngày, không trùng hoạt động giữ lại. Thứ tự: có ít nhất một sở thích của chuyến đi đứng trước; rồi gần hoạt động trong ngày hơn (đường chim bay, thiếu toạ độ đứng sau); bằng nhau thì theo id. Lấy địa điểm đầu tiên thoả FR-T105-3.
 - **FR-T105-3 — Giữ nguyên mọi điều kiện cũ.** Chưa có trong phương án; biết thời lượng; không đóng cửa; nằm trong giờ mở cửa và khung giờ của ngày; giữ 60 phút giờ ăn; không làm hai phương án giống nhau hơn (FR-T042-5); tối đa **2 địa điểm chèn mỗi ngày, tính chung** cả ba nguồn.
-- **FR-T105-4 — Địa điểm lặp.** Khi bỏ địa điểm lặp (BUG-012), hết địa điểm dự phòng AI thì thử danh mục theo cùng thứ tự trước khi bỏ hẳn. Địa điểm thay vào không tính vào giới hạn 2, như BUG-012 đang làm.
+- **FR-T105-4 — Địa điểm lặp.** Nhánh riêng, chạy trước khi lấp khoảng trống:
+  - Lần lặp được thay tại chỗ, thử địa điểm dự phòng AI trước rồi tới danh mục theo FR-T105-2. Địa điểm thay không tính vào giới hạn 2, vì nó thế chỗ một địa điểm AI đã chọn.
+  - Chỉ nhận địa điểm thay khi trên **lịch tính theo tuyến thật** nó được xếp giờ và mọi hoạt động đang có của ngày vẫn còn. Không đạt thì thử địa điểm kế tiếp. Lịch thử với đệm 15 phút chỉ dùng để loại sớm.
+  - Hết ứng viên ⇒ bỏ lần lặp.
+  - Giữ nguyên lịch cũ, kể cả chỗ lặp, khi bỏ sẽ làm ngày hết hoạt động, làm mất hẳn một địa điểm đang có trong lịch, làm lịch trùng hệt phương án khác, hoặc làm phương án không qua bộ kiểm.
 - **FR-T105-5 — Không đổi giờ hoạt động đã có** khi lấp khoảng trống.
-- **FR-T105-6 — Tắt được.** Cấu hình `app.planner.catalog-fill` (biến `PLANNER_CATALOG_FILL`), mặc định bật. Tắt ⇒ kết quả như trước phiếu này.
+- **FR-T105-6 — Tắt được.** Cấu hình `app.planner.catalog-fill` (biến `PLANNER_CATALOG_FILL`), **mặc định tắt**. Tắt ⇒ không lấy địa điểm trong danh mục; phần kiểm tuyến thật ở FR-T105-4 vẫn áp dụng. Bật mặc định sau khi đạt nghiệm thu ở §10.
 
 ## 4. Giao diện & Trạng thái
 Không có màn ở máy chủ. App nhận ngày có thêm hoạt động, hình dạng response không đổi.
@@ -62,7 +70,7 @@ n/a — không đổi dữ liệu lưu.
 - **AI được ưu tiên:** danh mục chỉ dùng khi địa điểm AI đề xuất không lấp được. Địa điểm AI chọn và giờ của chúng giữ nguyên.
 - **Thay thế luật cũ:** câu "Code không tự chọn địa điểm ngoài danh sách này" ở TASK-104 §6 và quyết định Q1 của TASK-042, TASK-104 không còn áp dụng cho phần còn trống.
 - **Tất định:** cùng đầu vào và cùng đầu ra AI ⇒ cùng kết quả (AC-BE-22.7).
-- **Lượt gọi Vietmap:** theo mô phỏng, một lượt EVAL-01 thêm khoảng 160 hoạt động, mỗi hoạt động thêm khoảng một chặng. Trần là 450 lượt mỗi ngày và từng bị chạm, nên một lượt EVAL-01 có thể chạm trần; khi đó chặng dùng đệm 15 phút như hiện nay. Vẫn loại sớm bằng ước lượng đường chim bay trước khi gọi tuyến.
+- **Lượt gọi tuyến:** bật thì tăng khoảng 67% (§1). Trần Vietmap là 450 lượt mỗi ngày, nên một lượt EVAL-01 có thể chạm trần nếu bộ đệm trên staging chưa có các chặng đó; khi đó chặng dùng đệm như hiện nay. Loại sớm bằng ước lượng trước khi gọi tuyến.
 - **Log:** thêm số địa điểm lấp từ danh mục (`insertedCatalog`). Không log ID.
 
 ## 7. Xử lý lỗi
@@ -81,9 +89,11 @@ n/a — không đổi dữ liệu lưu.
 - [ ] **AC-T105-3** — WHEN địa điểm dự phòng AI đề xuất lấp được, THE SYSTEM SHALL dùng địa điểm đó trước danh mục.
 - [ ] **AC-T105-4** — WHEN ngày đã được chèn 2 địa điểm, tính cả địa điểm AI đề xuất, THE SYSTEM SHALL không chèn thêm.
 - [ ] **AC-T105-5** — WHEN địa điểm lặp không có địa điểm dự phòng AI thay được, THE SYSTEM SHALL thử địa điểm trong danh mục.
+- [ ] **AC-T105-5b** — IF địa điểm thay làm mất một hoạt động khác của ngày trên lịch tính theo tuyến thật THEN THE SYSTEM SHALL bỏ qua địa điểm đó và thử địa điểm kế tiếp.
+- [ ] **AC-T105-5c** — WHEN không còn địa điểm thay hợp lệ, THE SYSTEM SHALL bỏ lần lặp, trừ các trường hợp giữ lịch cũ ở FR-T105-4.
 - [ ] **AC-T105-6** — IF chèn làm một cặp phương án giống nhau hơn và còn khác nhau dưới 3 địa điểm THEN THE SYSTEM SHALL bỏ qua địa điểm đó và thử địa điểm kế tiếp.
-- [ ] **AC-T105-7** — WHEN cấu hình tắt, THE SYSTEM SHALL cho kết quả như trước phiếu này.
-- Thêm vào PRD: **AC-BE-23.12** — Given còn khoảng trống theo AC-BE-23.10 hoặc 23.11, hoặc còn địa điểm lặp, mà địa điểm dự phòng AI đề xuất không dùng được Then hệ thống lấy địa điểm chưa dùng trong danh mục cùng điểm đến, ưu tiên khớp sở thích rồi gần hoạt động trong ngày, giữ mọi điều kiện và giới hạn của hai AC đó (TASK-105).
+- [ ] **AC-T105-7** — WHEN cấu hình tắt, THE SYSTEM SHALL không lấy địa điểm nào trong danh mục.
+- Thêm vào PRD: **AC-BE-23.12** (lấp khoảng trống từ danh mục, giữ giới hạn 2 địa điểm mỗi ngày) và **AC-BE-23.13** (thay hoặc bỏ địa điểm lặp, không tính vào giới hạn đó). Nội dung ở `PRD.md`.
 
 ## 10. Test Cases
 Điểm đến Đà Nẵng mẫu, một ngày 08:00–21:00, chặng chưa biết nên đệm 15 phút, trừ khi ghi khác.
@@ -99,11 +109,23 @@ n/a — không đổi dữ liệu lưu.
 | TC-07 | Pipeline | Tạo lại, có hoạt động giữ lại | Không chèn trùng; không lấy địa điểm điểm đến khác hoặc thiếu thời lượng |
 | TC-08 | Pipeline | Chạy hai lần cùng đầu vào | Kết quả giống hệt |
 | TC-09 | Pipeline | Cấu hình tắt | Không chèn gì |
+| TC-10 | Pipeline `PlanPipelineRepeatTest` | Địa điểm lặp; dự phòng đầu vừa với đệm 15 phút nhưng tuyến thật 150 phút đẩy một hoạt động ra ngoài giờ mở cửa | Bỏ qua, dùng dự phòng kế tiếp; hoạt động kia còn nguyên |
+| TC-11 | Pipeline | Như TC-10, ứng viên lấy từ danh mục | Dùng địa điểm kế tiếp trong danh mục |
+| TC-12 | Pipeline | Như TC-10, chỉ có 1 ứng viên | Bỏ lần lặp, hoạt động kia còn nguyên |
 | EVAL | Eval tất định (rule 07) | Fixture mới `evals/fixtures/planner/eval-catalog.json`: 2 ngày, dự phòng AI đều trùng địa điểm đã chọn | Mỗi ngày 4 hoạt động, không lặp, không ngày nào hết lịch trước 15:00; 100% qua bộ kiểm. FAIL khi chưa có phần bù |
 
 Test có sẵn dựng `PlanPipeline` bằng constructor nên phần bù tắt, giữ nguyên expected.
 
-**Nghiệm thu sau deploy:** chạy lại EVAL-01 hai lượt, so §1. Mục tiêu đề xuất: ngày hết lịch trước hoặc đúng 15:00 dưới 20% ở cả hai lượt, không có địa điểm lặp, khoảng trống giữa ngày và tỉ lệ cặp phương án giống nhau không tăng.
+**Nghiệm thu sau deploy, trước khi bật mặc định:** chạy EVAL-01 trên staging hai lượt với cùng 20 chuyến, một lượt tắt và một lượt bật, ở hai ngày khác nhau để không chạm trần Vietmap. So trên cùng tập ngày đủ điều kiện lấp:
+
+| Chỉ số | Mục tiêu đề xuất khi bật |
+|---|---|
+| Ngày hết lịch ≤ 15:00 | Dưới 20% |
+| Địa điểm lặp | 0, trừ các trường hợp giữ lịch cũ ở FR-T105-4 |
+| Khoảng trống giữa ngày, cặp phương án giống nhau | Không tăng |
+| Lượt gọi tuyến mỗi chuyến (`routeCalls` trong log) | Ghi lại tổng và p95, không chạm trần Vietmap |
+| Thời gian tạo lịch, p95 (`latency.total`) | Dưới 55 giây và không tăng quá 5 giây so với khi tắt |
+| Tỉ lệ `PLANNER_TIMEOUT` | Không tăng |
 
 **Map TEST_PLAN:** SP-01
 
@@ -111,8 +133,8 @@ Test có sẵn dựng `PlanPipeline` bằng constructor nên phần bù tắt, g
 - **Q1 — Code có được tự chọn địa điểm trong danh mục không? Bình đồng ý 25/12/2026; chờ Sang duyệt.** Trước đây bị loại ở TASK-042 Q1 (b) và TASK-104 Q1 (c) vì rule 07 ghi "AI đề xuất ứng viên; code quyết hợp lệ".
   - Lý do đổi: địa điểm AI đưa không đủ để lấp ngày, và số đo sau TASK-104 vẫn dao động 15% tới 31%.
   - Đánh đổi: một phần lịch do code chọn theo sở thích và khoảng cách, không theo lý do của AI. Lưu trú và ăn uống vốn đã do code chọn.
-  - Nếu Sang không đồng ý: đặt `PLANNER_CATALOG_FILL=false` hoặc không merge.
-- **A1 —** Kết quả thật có thể kém mô phỏng vì chặng thật dài ngắn khác 15 phút.
+  - Nếu Sang không đồng ý: giữ cấu hình tắt hoặc không merge.
+- **A1 —** Kết quả thật có thể khác mô phỏng vì chặng thật khác ước lượng theo khoảng cách.
 - **A2 —** Ngày nhiều hoạt động hơn, trung bình từ 3,9 lên khoảng 4,8. Giờ ăn vẫn giữ. Chưa hỏi người dùng về độ dày này.
 
 ## 12. Files to Create/Modify
@@ -123,7 +145,9 @@ Test có sẵn dựng `PlanPipeline` bằng constructor nên phần bù tắt, g
 - `src/main/resources/application.yaml` — sửa (thêm cấu hình)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineCatalogTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineEvalTest.java` — sửa (thêm case)
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineRepeatTest.java` — sửa (thêm TC-10 → 12)
+- `docs/progress/bugs/BUG-012.md` — sửa (ghi phần bổ sung)
 - `evals/fixtures/planner/eval-catalog.json` — tạo mới
 - `evals/README.md` — sửa
 
-`PRD.md` (AC-BE-23.12): đã sửa trong PR spec này.
+`PRD.md` (AC-BE-23.12, 23.13): đã sửa trong PR spec này.
