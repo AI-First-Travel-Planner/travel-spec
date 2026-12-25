@@ -1,128 +1,210 @@
 # TASK-015 — Đăng xuất và dọn phiên thật từ Cài đặt
 
-**Complexity**: M · **Nhóm việc**: Must còn lại · **Estimate**: ~8h cho Flutter staging · **Session**: 1 phiên triển khai
+**Complexity**: M · **Nhóm việc**: Must còn lại · **Estimate**: ~8h · **Session**: 1 phiên triển khai
 **Chain**: none
-**Dependencies**: TASK-012 (file) — lấy nền đồng bộ tài khoản và vòng đời phiên từ commit app xác định ở §2; TASK-004 (file) — giữ luồng chuyến đi hiện có khi đổi phiên; account-api v1.2 (contract) — dùng repository giả để kiểm thử.
-**Parallel**: no — chung app.dart với TASK-004 và TASK-012, chung settings_screen.dart và repository Auth với TASK-012.
-**Trạng thái**: Đã duyệt phạm vi Flutter staging · task-review PASS.
+**Dependencies**: none — nền TASK-012, TASK-018 đã ở `main` · `account-api.md` v1.2 §2.6 đã ghim, route đã có trên staging
+**Parallel**: no — `task-collision.sh "Must còn lại" TASK-015` (25/12, nguyên văn cuối phiếu). Trùng với phiếu chưa vào `main`: `lib/core/l10n/strings.dart` (TASK-045 đến 050), mỗi phiếu thêm dòng riêng. Ngoài nhóm: TASK-102, 103 trùng `settings_screen.dart`, `strings.dart`, `test/settings_screen_test.dart`, `test/privacy_delete_test.dart`; hai phiếu đó làm sau phiếu này
+**Trạng thái**: Viết lại 25/12/2026 trên `main` `9207f34`. Sang duyệt 25/12, gồm Q1, Q2, Q3 theo đề xuất và hai câu mới ở A2. Task-review: lần 1, lần 2 NEEDS-FIX, đã sửa hết; lần 2 ghi sửa xong ba điểm còn lại là PASS, không cần chấm lại toàn bộ. Bản trước (20/12) dựng trên `10f6278` và bản giả đã xoá ở `1b0f150`. Quy trình cỡ L (chạm phiên đăng nhập, rule 11).
 
 ## 1. Mục đích & Phạm vi
 
-Sang chốt “ok duyệt implement đi” sau bản đề xuất đăng xuất và dọn phiên. Người dùng xác nhận đăng xuất ở Cài đặt. App thu hồi token đang dùng trên staging khi liên lạc được với backend, đóng phiên Firebase trên máy, dọn trạng thái tài khoản cũ và trở về màn chào. Khi đăng nhập bằng tài khoản khác, app không hiển thị chuyến, hồ sơ hay yêu cầu còn chạy của tài khoản trước. Trường hợp phiên bị backend từ chối dùng cùng bước dọn phiên cục bộ và mở thông báo đăng nhập lại hiện có.
+Nút "Đăng xuất" ở Cài đặt hiện chỉ đưa app về màn chào. App chưa báo máy chủ thu hồi phiên và chưa đóng phiên Firebase, nên phiên cũ còn trên điện thoại. Dữ liệu trong bộ nhớ của người trước cũng còn khi người khác đăng nhập mà chưa tắt app. Phiếu này làm cho đăng xuất đóng phiên thật và dọn sạch dữ liệu của tài khoản đó.
 
-TASK-015 trong master plan còn ghi đồng bộ tuỳ chọn Cài đặt. Phạm vi đã duyệt của phiếu này là đăng xuất và dọn phiên. Đồng bộ tiền tệ, giao diện tối và thông báo (FR-TK-11/12), xoá tài khoản (TASK-013), dựng hàng đợi đồng bộ, đăng xuất mọi thiết bị và khôi phục chính xác màn đang sửa sau đăng nhập lại nằm ngoài phạm vi. Xem §11 cho phần PRD còn thiếu.
+**Trong phạm vi:** gọi máy chủ và đóng phiên Firebase khi đăng xuất · dọn dữ liệu theo tài khoản khi hết phiên · đóng phiên Firebase khi máy chủ báo phiên không còn hiệu lực.
+
+**Ngoài phạm vi:**
+- Tiền tệ, giao diện tối, loại thông báo (TASK-102 và phiếu khác) · xoá tài khoản (đã nối, BUG-008).
+- Hàng đợi khi mất mạng (F-13, chờ ADR-AP) và báo trước "Còn thay đổi chưa gửi": xem Q1.
+- Trở về đúng màn đang dùng sau khi đăng nhập lại (một vế của AC-TK-05.3; vế "bản đang sửa không mất" xem Q3).
+- Gỡ thiết bị nhận thông báo đẩy: app chưa đăng ký thiết bị (FCM chờ ADR-AP). Đăng xuất các máy khác.
 
 ## 2. Truy vết
 
-| Nguồn | Phần dùng |
+| Loại | Mục |
 |---|---|
-| docs/rd-spec/PRD.md v0.8 | F-09 / FR-TK-09, AC-TK-09.1–09.3; FR-TK-05, phần dẫn về RD-71f khi phiên hết hạn trong AC-TK-05.3 |
-| docs/rd-spec/USERFLOW.md | UF-13, R-13.3; UF-00/R-00.2 cho phiên hết hạn |
-| Design | specs/afp-design/app/pages/rd-39-cai-dat.md (RD-39o/p) và rd-71-dang-ky-dang-nhap.md (màn chào/RD-71f); đối chiếu export thường và @states trong exports/screens |
-| Contract Flutter staging | specs/afp-ecosystem/api-contracts/account-api.md v1.2 §2.6 và registry.md tại spec 1bcd61468220797f6c16614ff236805491b4fabf; backend đã đối chiếu ở 1f362a7 |
-| Contract RD tham chiếu | docs/rd-spec/api-contracts/account.md §2.9, §2.16. Kiểm tra phụ thuộc đăng ký/gỡ thiết bị theo §11 |
-| Nền app | TASK-011 ở cd6f94f644853456ea441529410b071f8d3ff0fb; TASK-012 ở 10f627859981c1faa03fc64f039fc2ff5e6ceec9 trên nhánh app/feat/task-012-email-recovery |
-| Kiến trúc | Giữ AuthRepository, IdentityClient, AccountScope, LaunchStore và LaunchPersistence. Kết thúc phiên qua seam Auth; không đưa SDK Firebase vào widget |
+| FR | PRD v0.9 FR-TK-09: AC-TK-09.1, 09.3; AC-TK-09.2 theo Q1 · FR-TK-05: AC-TK-05.3 phần mở RD-71f, giữ dữ liệu theo Q3 |
+| Quy tắc | USERFLOW v1.2 R-13.3 (theo Q1), R-00.2 |
+| FL | F-09 (Must), F-05 |
+| US + Journey | UF-13: RD-39 → RD-39o → RD-39p → RD-71 · UF-00: phiên hết hạn → RD-71f |
+| NFR | PRD v0.9 NFR-02, NFR-10, NFR-11 |
+| ADR | ADR-E06 (`Accepted`). Không có ADR mới |
+| Design | `specs/afp-design/app/pages/rd-39-cai-dat.md` (khung RD-39o, 39p) · `rd-71-dang-ky-dang-nhap.md` (màn chào, RD-71f) · export cùng tên trong `exports/screens/` |
+| Contract CONSUME | `account-api.md` v1.2 §2.6, §4.1 |
+| Consumer | Người dùng cuối |
+| Chain | none |
 
 ## 3. Yêu cầu chức năng
 
-1. **FR-T015-1 · Xác nhận đăng xuất.** Nút Đăng xuất mở RD-39o. Huỷ giữ phiên. Xác nhận chỉ mở một thao tác. Nếu biết có thay đổi chưa gửi, báo trước và giữ dữ liệu; chưa gọi endpoint cho tới khi người dùng giải quyết thay đổi theo hành vi ở §11.
-2. **FR-T015-2 · Đóng phiên thật.** Gọi AuthRepository.signOut() ở bản live khi người dùng xác nhận. Backend 200 hoặc 401 cho phép tiếp tục dọn phiên. Khi lỗi mạng hoặc backend trả lỗi khác, vẫn đóng phiên Firebase trên máy theo design RD-39. Phân biệt lỗi thu hồi từ xa với lỗi đóng phiên cục bộ. Chỉ báo đã đăng xuất khi dọn phiên trên máy thành công.
-3. **FR-T015-3 · Dọn trạng thái phiên.** Ngăn thao tác Auth mới ghi vào phiên đang đóng. Vô hiệu kết quả bất đồng bộ của phiên cũ, đóng route riêng tư, xoá AccountScope và cờ/email của phiên trên LaunchStore, dọn dữ liệu đã tải và bộ nhớ thuộc tài khoản cũ. Không gửi yêu cầu xoá chuyến hoặc xoá tài khoản lên máy chủ. Giữ tuỳ chọn theo thiết bị và không thay đổi luồng dữ liệu giả của main_dev.dart.
-4. **FR-T015-4 · Phiên đã hết hiệu lực.** Khi repository xác nhận 401 cuối cùng ở đường đọc tài khoản hoặc gửi lại thư đã có trong TASK-012, đóng phiên local và mở RD-71f. Với 403 ACCOUNT_NOT_REGISTERED và đổi ID tài khoản bất ngờ, phân biệt với token hết hạn và giữ đường điều hướng tài khoản đã có. Không gọi lại sign-out qua mạng chỉ để xử lý phiên đã invalid.
+- **FR-T015-1 — Xác nhận.** Bấm "Đăng xuất" mở RD-39o. "Huỷ" thì giữ phiên, không gọi máy chủ. Xác nhận thì hiện "Đang đăng xuất…", che màn và chặn Back cho tới khi xong. Bấm lặp chỉ tạo một lần đăng xuất.
+- **FR-T015-2 — Đóng phiên.** Gửi `POST /account/sign-out`, sau đó đóng phiên Firebase trên máy dù máy chủ trả gì. Chờ máy chủ tối đa 5 giây. Đóng được phiên trên máy thì coi là đã đăng xuất. Không đóng được thì ở lại Cài đặt, báo lỗi, cho bấm lại.
+- **FR-T015-3 — Dọn dữ liệu của tài khoản.** Đăng xuất hoặc xoá tài khoản: dọn ngay theo bảng ở §5b. Phiên hết hiệu lực: giữ phần ghi "theo Q3" tới lúc đăng nhập lại; cùng email thì giữ tiếp, khác email hoặc không rõ thì dọn trước khi mở Trang chủ. Mã tài khoản đọc lại khác thì dọn ngay, vì tài khoản xoá rồi đăng ký lại có thể cùng email. Kết quả của phiên cũ về muộn bị bỏ. Back không mở lại màn cũ. Lựa chọn của máy (giao diện tối, tiền tệ…) giữ nguyên.
+- **FR-T015-4 — Phiên không còn hiệu lực.** Ở các chỗ app đang kết thúc phiên theo phản hồi máy chủ (`401`; `403 ACCOUNT_NOT_REGISTERED`; mã tài khoản đọc lại khác), đóng thêm phiên Firebase trên máy trước khi mở màn đăng nhập. Không gọi `POST /account/sign-out`. Câu báo và điều hướng giữ như TASK-018.
 
 ## 4. Giao diện & Trạng thái
 
-| Trạng thái | Cài đặt RD-39o/p | Màn chào / RD-71f |
-|---|---|---|
-| Ban đầu | Hiện xác nhận với nội dung chuyến đã lưu vẫn còn sau khi đăng nhập lại. Có Huỷ và Đăng xuất | Màn chào khi chủ động đăng xuất, RD-71f khi phiên hết hiệu lực |
-| Đang xử lý | Khoá gửi lặp và hiển thị tiến trình trong điểm xác nhận, giữ phản hồi rõ bằng chữ | Không mở màn riêng tư của phiên đang đóng |
-| Có thay đổi chờ | Hiện cảnh báo theo design, cho quay lại xử lý dữ liệu | Giữ phiên và dữ liệu trong lúc người dùng xử lý |
-| Mất mạng / lỗi | Nếu đã đóng phiên local, chuyển màn chào và phân biệt trạng thái thu hồi từ xa nếu cần thông báo. Nếu đóng Firebase thất bại, báo rõ và cho thử lại | Không báo hoàn tất khi chưa xác nhận việc đóng phiên local |
-| Hoàn tất | RD-39p xác nhận đã đăng xuất theo design hiện có | Bấm Back không trở về Cài đặt hay màn dữ liệu cũ |
+Màn: RD-39 (khung 39o, 39p) theo page spec. Không thêm màn, không đổi bố cục.
+
+| Trạng thái | Hiển thị |
+|---|---|
+| Hỏi lại | Hộp thoại "Đăng xuất?" như hiện có |
+| Đang tải | Hộp chờ "Đang đăng xuất…" có vòng chờ; không đóng được bằng Back hay chạm ngoài |
+| Rỗng | Không áp dụng: thao tác, không có danh sách |
+| Lỗi | Phiên trên máy chưa đóng được: đóng hộp chờ, snackbar "Chưa đăng xuất được. Vui lòng thử lại." |
+| Mất mạng | Vẫn đăng xuất trên máy như bình thường (page spec: "Lỗi mạng vẫn xoá phiên trên máy") |
+| Xong | Màn chào RD-71 a, không kèm câu "Phiên đăng nhập đã hết hạn" |
 
 ## 5. Giao diện tích hợp & Dữ liệu
 
-| Endpoint | Request | Response |
-|---|---|---|
-| POST /api/app/v1/account/sign-out | Bearer ID token của phiên hiện tại. Không gửi body hoặc Idempotency-Key. Tái sử dụng AuthApi.signOut() | HTTP 200, envelope success/data, data.signedOutAt là chuỗi ISO UTC bắt buộc. HTTP 401 được coi là token không còn sử dụng được cho thao tác đăng xuất |
+**`POST /api/app/v1/account/sign-out`** (`account-api.md` v1.2 §2.6)
 
-Firebase sign-out là thao tác local qua IdentityClient. Khi backend chấp nhận, phạm vi thu hồi là ID token được gửi, theo §2.6. Xử lý lỗi nội bộ theo Result/Failure đang dùng và phân biệt kết quả local với kết quả backend. Không lưu token để thử lại sau khi đã đóng phiên Firebase, không phát sinh endpoint khác.
+- Request: `Authorization: Bearer <ID token>` bắt buộc. Không có body, không có `Idempotency-Key`. `AuthApi.signOut()` hiện gửi body `{}`: bỏ.
+- Response `200`, envelope `{ success, data }`:
+
+```ts
+interface SignOut { signedOutAt: string } // ISO UTC, không null
+```
+
+**Tầng dữ liệu (tên đề xuất, chữ ký chốt):**
+
+| Hàm của `AuthRepository` | Kết quả |
+|---|---|
+| `signOut()` (có sẵn, làm chặt nghĩa) | `Ok(thời điểm)`: máy chủ đã thu hồi. `Ok(null)`: đã đóng trên máy, máy chủ trả `401` hoặc chưa xác nhận. `Err`: **chỉ khi** chưa đóng được phiên trên máy |
+| `closeLocalSession()` (mới) | Chỉ đóng phiên trên máy, không gọi mạng. `Err` khi SDK lỗi |
+
+`IdentityClient.signOut()` giữ chữ ký; repository bắt lỗi và đổi về `Result` (rule 04). `deleteAccount()` cũng gọi hàm này: máy chủ đã xoá thì vẫn trả `Ok` dù SDK lỗi, để hộp thoại "đang xoá" không kẹt.
+
+`LaunchScope` có thêm hai thao tác: đăng xuất, trả `Future<bool>`, cho Cài đặt; và chạy một việc kết thúc phiên dưới cờ ở §6, cho màn Xoá tài khoản. `onSignOut` hiện có giữ nguyên nghĩa "dọn trên máy": màn Xoá tài khoản đang gọi sau khi repository đã đóng phiên, nên không gửi thêm yêu cầu nào.
 
 ## 5b. Data model & Migration
 
-Không thêm schema hay package. App chỉ cập nhật trường phiên trong LaunchStore: signedIn, expired, email, verified, google. Cờ chủ động đăng xuất và phiên không hợp lệ phải có trạng thái có thể khôi phục đúng khi mở lại app, kể cả khi nhánh đóng phiên gặp lỗi. Xác minh theo LaunchPersistence hiện có và trên Android. Dọn dữ liệu tài khoản trong AppState/nguồn chuyến hiện có sau khi kiểm tra dữ liệu chưa gửi, giữ tuỳ chọn cấp thiết bị. Không thêm lưu trữ nháp hoặc hàng đợi trong phiếu này.
+Không có CSDL, không migration, không thêm khoá lưu trữ. Bảng dọn khi kết thúc phiên:
+
+| Dữ liệu | Hiện nay | Sau phiếu này |
+|---|---|---|
+| Tài khoản đọc từ `GET /me`, khoá gửi lại email | Đã xoá | Giữ như cũ |
+| `LaunchStore`: `signedIn`, `email`, `verified`, `google` | Đã xoá | Giữ như cũ |
+| `LaunchStore`: `referralCode`, `aiNotes`, `aiMemory`, `shareOnGoogle`, `offline` | Còn lại | Về mặc định: là của tài khoản |
+| `LaunchStore`: `onboarded`, `language`, `currency`, `darkMode`, `autoTranslate`, `sendBugReports`, `pushKinds`, `notificationsOn`, `locationOn`, `locationBackground` | Còn lại | Giữ: lựa chọn của máy. TASK-102 đổi nguồn của `pushKinds`, `notificationsOn` |
+| `AppState` (chuyến trong máy, nháp hồ sơ, ảnh, đã lưu, check-in, thông báo, lượt lên lịch) | Còn lại | Thay bằng bản mới như lúc mở app (hết phiên: theo Q3). Không `dispose` bản cũ ngay: `profile_screen.dart:54` còn ghi vào nó sau khung hình |
+| Bản đang sửa hồ sơ, tương tác cộng đồng | Đã xoá | Giữ như cũ |
+| `planJobControllerProvider` | Còn chạy, giữ `AppState` cũ | Kết thúc lượt đang chạy trong `AppState` (`endPlanning`, như khi hỏi gặp `401`), dừng hỏi, về rảnh, bỏ tham chiếu `AppState` cũ. Hết phiên cũng làm; chỉ giữ `results` |
+| `unclearSavesProvider`, `itineraryNoticeProvider`, `recentPlaceSearchesProvider` | Còn lại | Xoá mọi chuyến (hết phiên: theo Q3) |
+| `tripManageRepositoryProvider`, `tripDeletionControllerProvider` | Giữ `AppState` cũ trong bộ nhớ | Làm mới cùng lúc thay `AppState` |
+
+Provider `autoDispose` tự mất khi màn đóng. Chuyến đi trên máy chủ không bị ảnh hưởng.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
-- Chỉ gửi POST sau xác nhận. Không retry vòng lặp sau 401. Nếu phải thử lại do đóng local lỗi, thao tác không gây xóa dữ liệu người dùng trên server.
-- Giới hạn thời gian chờ theo ApiClient hiện có. Nếu mất mạng, đóng phiên local sau khi nhận Failure. Trường hợp máy chủ chưa xác nhận thu hồi phải được thể hiện đúng trong test/nhật ký.
-- Vô hiệu kết quả GET /me, gửi lại thư và dữ liệu account cũ khi bắt đầu đóng phiên. Tài khoản mới chỉ nhận state từ phiên mới. Nếu việc dọn local thất bại, xử lý rõ trạng thái thử lại và không giao nhầm dữ liệu cho tài khoản khác.
-- Người dùng khác trên máy này không thấy dữ liệu phiên trước. Các chuyến đã lưu trên backend và phiên ở máy khác không bị ảnh hưởng. Bản dev giả giữ kịch bản và dữ liệu fixture hiện tại.
-- Không nâng quyền, không log token, email, nội dung nháp hoặc body lỗi. Mọi chuỗi hiển thị qua tài nguyên l10n hiện có.
+- Thứ tự: gọi máy chủ → đóng Firebase → dọn trên máy → mở màn chào. Chưa đóng được Firebase thì chưa dọn gì.
+- Quá 5 giây chưa có phản hồi: đi tiếp, không gửi lại. Không giữ token để thử sau.
+- **Cờ "đang kết thúc phiên"** dùng chung cho đăng xuất, xoá tài khoản và phiên hết hiệu lực. Khi cờ bật: không bắt đầu `GET /me` hay gửi lại email; bỏ kết quả của các yêu cầu đã gửi từ trước, kể cả `401`; không chạy lần kết thúc phiên thứ hai. Nhờ vậy màn đăng nhập không báo nhầm "Phiên đăng nhập đã hết hạn".
+- Đăng xuất hoặc xoá tài khoản không thành: gỡ cờ, trạng thái đang đọc và đang gửi email về bình thường, đọc lại `GET /me` một lần, có làm mới token vì máy chủ có thể đã thu hồi token cũ.
+- App bị tắt sau khi máy chủ thu hồi mà chưa đóng Firebase: lần mở sau `401` thì theo FR-T015-4. Nếu SDK đã lấy token mới thì người dùng vẫn còn đăng nhập và bấm lại; máy chủ chỉ thu hồi đúng token đã gửi.
+- Lần lưu lịch trình (`PUT`) của phiên cũ về sau khi đã dọn: không ném lỗi, không ghi vào phiên mới.
+- Đóng Firebase xong mới cho hiện màn đăng nhập, để việc đóng phiên cũ không đóng nhầm phiên người dùng vừa mở.
+- FR-T015-4 mà đóng Firebase lỗi: vẫn mở màn đăng nhập, vì máy chủ đã từ chối phiên; lần đăng nhập sau thay phiên cũ.
+- Đăng xuất Google chỉ là dọn phụ: lỗi hoặc quá 3 giây thì bỏ qua, để hộp chờ không treo.
+- Không log token, email hay nội dung lỗi thô.
 
 ## 7. Xử lý lỗi
 
-| Tình huống | Kết quả ứng dụng |
-|---|---|
-| 200, signedOutAt hợp lệ | Tiếp tục đóng phiên local và mở RD-39p khi hoàn tất |
-| 401 ở endpoint sign-out, chẳng hạn AUTH_TOKEN_EXPIRED, AUTH_SESSION_REVOKED, AUTH_TOKEN_INVALID | Coi bước server đã hoàn tất cho phía app, tiếp tục đóng phiên local |
-| Mất mạng/timeout, lỗi server, response sai shape/ngày | Vẫn thử đóng phiên local. Nếu thành công thì vào màn chào; không khẳng định backend đã thu hồi token |
-| Firebase sign-out lỗi | Quy về Failure có thể thử lại, thoát trạng thái đang xử lý. Không báo RD-39p thành công; không mở phiên mới khi local sign-out chưa hoàn tất |
-| GET /me hoặc gửi lại thư báo 401 cuối cùng | Xoá phiên local và mở RD-71f. Lỗi mạng ở hai API này giữ trạng thái đã biết của phiên hiện tại |
+| `error_code` | HTTP | messageVi | messageEn | UX |
+|---|---|---|---|---|
+| `AUTH_TOKEN_MISSING` | 401 | Vui lòng đăng nhập. | Please sign in. | Coi là đã đăng xuất, không hiện câu lỗi |
+| `AUTH_TOKEN_INVALID` | 401 | Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại. | Invalid session. Please sign in again. | Như trên |
+| `AUTH_TOKEN_EXPIRED` | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. | Session expired. Please sign in again. | Như trên |
+| `AUTH_SESSION_REVOKED` | 401 | Bạn đã đăng xuất. Vui lòng đăng nhập lại. | You have signed out. Please sign in again. | Như trên |
+| Lỗi máy chủ, sai hình dạng phản hồi | 5xx, 200 | Không hiện | Không hiện | Đăng xuất trên máy |
+| Mất mạng, quá 5 giây | — | Không hiện | Không hiện | Đăng xuất trên máy |
+| SDK Firebase không đóng được phiên | — | Chưa đăng xuất được. Vui lòng thử lại. | — | Ở lại Cài đặt, bấm lại được |
 
 ## 8. NFR liên quan
 
-Chạm ≥48 dp, kiểm tra cỡ chữ 130% trong hộp xác nhận và thông báo, nút và tiến trình có nhãn phù hợp cho trình đọc màn hình. Token do SDK quản lý, không ghi vào LaunchStore, log hay bằng chứng test. Giữ kết quả bất đồng bộ thuộc đúng phiên. Dùng chuỗi tiếng Việt của app.
+- NFR-02: token chỉ do SDK giữ; không ghi token, email vào log, `LaunchStore` hay bằng chứng test.
+- NFR-10, NFR-11: hộp chờ có nhãn cho trình đọc màn hình; chữ 130% ở bốn cỡ màn không tràn; vùng chạm ≥48dp.
+- Coverage dòng ≥85% cho `lib/features/profile/`, ≥70% toàn hệ.
 
 ## 9. Acceptance Criteria (EARS)
+
+AC-01 đến AC-05 giữ nguyên văn bản đã duyệt 20/12. Phần không còn đúng với `main` ghi ở Q1, Q2.
 
 - **AC-01.** WHEN người dùng Huỷ hộp xác nhận hoặc còn thay đổi chưa gửi đã nhận diện, THE SYSTEM SHALL giữ phiên và dữ liệu, không gửi POST. Với thay đổi chưa gửi, hiển thị cảnh báo đã duyệt.
 - **AC-02.** WHEN người dùng xác nhận ở bản live và không còn thay đổi chờ, THE SYSTEM SHALL gửi đúng một POST sign-out cho mỗi thao tác, xử lý 200 và 401 theo contract, đóng phiên SDK và đi từ RD-39p về màn chào.
 - **AC-03.** WHEN backend không liên lạc được, THE SYSTEM SHALL vẫn đóng phiên trên thiết bị nếu SDK thành công và không báo đã thu hồi từ xa. WHEN SDK không đóng được phiên, THE SYSTEM SHALL báo lỗi có thể thử lại và không báo thành công.
 - **AC-04.** WHEN người dùng mở lại app hoặc đăng nhập tài khoản B sau khi A đã đăng xuất, THE SYSTEM SHALL giữ trạng thái đăng xuất qua mở lại và không hiển thị dữ liệu phiên A cho B, kể cả kết quả từ yêu cầu A đến muộn. Back không mở được route riêng tư cũ.
 - **AC-05.** WHEN phiên đã mất hiệu lực qua đường Auth hiện có, THE SYSTEM SHALL mở RD-71f và dọn phiên local. WHEN dùng main_dev.dart, THE SYSTEM SHALL giữ hành vi đăng xuất giả hiện có.
+- **AC-06.** WHEN máy chủ chưa trả lời sau 5 giây, THE SYSTEM SHALL đóng phiên trên máy và về màn chào.
+- **AC-07.** WHEN app quay lại từ nền trong lúc đang đăng xuất, THE SYSTEM SHALL không đọc tài khoản và không báo phiên hết hạn.
+- **AC-08.** WHEN đăng xuất hoặc xoá tài khoản xong, THE SYSTEM SHALL dọn dữ liệu theo §5b và giữ lựa chọn của máy.
+- **AC-09.** WHEN xoá tài khoản xong, THE SYSTEM SHALL dọn trên máy mà không gửi `POST /account/sign-out`, kể cả khi SDK lỗi.
+- **AC-10.** WHEN phiên hết hiệu lực vì `401` hoặc `403` rồi đăng nhập lại, THE SYSTEM SHALL giữ phương án đang chờ và dữ liệu trong máy nếu cùng email, và dọn hết trước khi mở Trang chủ nếu khác email.
 
 ## 10. Test Cases
 
-| Case | Kiểm thử |
-|---|---|
-| TC-01 · AC-01/02 | Widget RD-39o: Huỷ và có dữ liệu chờ đều không gọi repository; xác nhận hợp lệ chỉ gọi một lần dù bấm lặp. Kiểm tra trạng thái chờ, RD-39p/màn chào và Back |
-| TC-02 · AC-02/03 | Repository giả Dio/IdentityClient: POST đúng path, Bearer và không Idempotency-Key; 200 và 401 đều đóng SDK một lần. Timeout/5xx và malformed response vẫn thử đóng local. SDK lỗi thành Failure và thử lại được |
-| TC-03 · AC-04 | Integration: đặt dữ liệu cho Account A, mở Settings và đăng xuất. Trả muộn GET /me hoặc email result của A sau khi đã đổi phiên. Mở lại với LaunchPersistence, đăng nhập B, kiểm tra route, AccountScope và bộ nhớ chuyến/hồ sơ của A không xuất hiện |
-| TC-04 · AC-05 | Phiên hết hiệu lực qua 401, so với mất mạng khi resume. Dọn local ở trường hợp đầu, giữ phiên ở trường hợp sau. Chạy lại email recovery của TASK-012 và test mock Cài đặt |
-| TC-05 · staging | Máy A đăng nhập rồi đăng xuất, đóng hẳn app và mở lại, thử Back và đăng nhập tài khoản B. Kiểm tra thiết bị B đang cùng tài khoản A vẫn đăng nhập nếu có thiết bị thứ hai. Kiểm tra mất mạng với dữ liệu thử. Chụp ảnh RD-39o/p và RD-71f đã che dữ liệu riêng, đối chiếu design |
+TC-01 đến TC-05 giữ mã và ý của bản trước, viết lại theo mã hiện tại. Bỏ ca "có dữ liệu chờ" của TC-01 (Q1) và ca đăng xuất giả của TC-04 (Q2).
 
-Smoke này mở rộng SP-01 quanh vòng đời phiên, chưa có mã SP riêng trong TEST_PLAN. Chạy test đỏ trước code, sau đó flutter analyze, toàn bộ flutter test, build APK dev debug và check-android.
+| Case | AC | Kiểm |
+|---|---|---|
+| TC-01 | 01, 02 | Widget: "Huỷ" thì không gọi repository. Xác nhận, bấm lặp: gọi đúng 1 lần. Đang chờ thì có "Đang đăng xuất…", Back không đóng. Xong thì về màn chào, Back không về Cài đặt |
+| TC-02 | 02, 03 | Repository: `POST` đúng đường dẫn, không body, không `Idempotency-Key`. `200` → `Ok(thời điểm)`; `401`, `500`, mất mạng, sai hình dạng → `Ok(null)`. Mỗi ca đóng SDK đúng 1 lần. SDK ném lỗi → `Err`, gọi lại được |
+| TC-03 | 04, 08 | App: tài khoản A có chuyến trong máy, ảnh, mã giới thiệu, ghi nhớ, lượt lên lịch đang hỏi, lần lưu chưa rõ. Đăng xuất, đăng nhập B: không còn gì của A; giao diện tối, tiền tệ giữ nguyên. `GET /me`, gửi lại email, lượt lên lịch của A về muộn: không ghi vào phiên B. `PUT` lịch trình của A về muộn: không ném lỗi. Mở lại app bằng `LaunchPersistence`: vẫn ở màn đăng nhập |
+| TC-04 | 05 | `401`, `403 ACCOUNT_NOT_REGISTERED`, đổi mã tài khoản: gọi `closeLocalSession` 1 lần, không gọi `signOut`; câu báo như TASK-018. Mất mạng khi quay lại app: giữ phiên. `closeLocalSession` lỗi: vẫn về đăng nhập. Bộ test gửi lại email của TASK-012, 018 vẫn xanh |
+| TC-05 | staging | Không token: `POST /account/sign-out` trả `401`. Có token thử: đăng xuất rồi dùng lại token cũ → `401 AUTH_SESSION_REVOKED`. Trên máy: đăng xuất, tắt hẳn, mở lại vẫn ở màn chào; tắt mạng vẫn đăng xuất được; máy thứ hai cùng tài khoản vẫn đăng nhập. Chụp RD-39o, 39p, 71f đã che dữ liệu riêng, đối chiếu export |
+| TC-06 | 06 | Repository, đồng hồ giả: máy chủ treo, sau 5 giây trả `Ok(null)`, SDK đã đóng |
+| TC-07 | 07 | Không có câu hết hạn và chỉ kết thúc phiên một lần khi: app quay lại từ nền lúc đang đăng xuất (không gọi `fetchAccount`) · `GET /me` hoặc gửi lại email đã gửi từ trước về `401` · app quay lại lúc đang xoá tài khoản, vẫn báo đã xoá · đang chờ `closeLocalSession` mà bấm Đăng xuất |
+| TC-08 | 03 | SDK lỗi: ở lại Cài đặt, dữ liệu còn nguyên, có câu lỗi, đọc lại tài khoản với `forceRefresh: true`; bấm lại thành công thì về màn chào |
+| TC-09 | 09 | Xoá tài khoản xong: không gọi `signOut`. Máy chủ `200` hoặc `401` mà SDK ném lỗi: vẫn `Ok`, hộp thoại đóng |
+| TC-10 | — | Hộp chờ ở 360×800, 393×852, 400×650, 430×932, chữ 130%, sáng và tối: không tràn; có nhãn đọc màn hình |
+| TC-11 | 10 | Hết phiên khi có phương án đang chờ: đăng nhập lại cùng email thì mở lại được từ dòng chờ ở Trang chủ; khác email, email trống hoặc mã tài khoản đọc lại khác thì không còn. Hết phiên khi AI đang lên lịch: đăng nhập lại không còn dòng đang chạy, lên lịch chuyến khác được |
+| TC-12 | — | `FirebaseIdentityClient`: đăng xuất Google treo thì sau 3 giây vẫn xong, Firebase đã đóng |
 
-## 11. Giả định & Câu hỏi mở
+Smoke: SP-22 (thêm vào TEST_PLAN). Test cũ không đổi giá trị kỳ vọng nào; `MockAuthRepository` thêm trả lời mặc định cho hai hàm đăng xuất.
 
-- **Q1 · Dữ liệu chỉ có trên máy.** AppState hiện chứa chuyến và nháp trong bộ nhớ, gồm nội dung người dùng có thể đã tạo; chưa có nguồn đáng tin cậy phân biệt mọi bản sửa đã gửi với thay đổi chưa gửi, cũng chưa có chức năng gửi chuyến thật. RD-39 yêu cầu cho người dùng gửi trước khi đăng xuất. Sang duyệt giữ phiên và cho quay lại khi nhận diện thay đổi chưa gửi. Dùng trạng thái hiện có và đánh dấu các thao tác chỉnh sửa đã biết trong AppState. Không hiện nút gửi nếu chưa có API gửi chuyến. Nghiệm thu đăng xuất staging với tài khoản không có thay đổi đang chờ. Bỏ nháp chủ động và lưu nháp theo tài khoản qua lần mở app khác cần phiếu riêng.
-- **Q2 · Thiết bị nhận thông báo.** RD account §2.9 gọi gỡ thiết bị §2.16 trước khi sign-out. Chưa thấy luồng đăng ký/gỡ thiết bị thông báo trong nền staging đang dùng. Phạm vi staging dùng endpoint sign-out đã pin, chưa gọi API gỡ thiết bị ngoài contract đang tiêu thụ. Cần nhiệm vụ tích hợp riêng khi có push thật.
-- **Q3 · Phạm vi master plan.** Sang duyệt TASK-015 cho lát cắt đăng xuất/dọn phiên. GET/PATCH me/settings của bản RD, tuỳ chọn hiển thị/thông báo và khôi phục đúng màn chỉnh sửa sau hết hạn cần phiếu tiếp nối; không đánh dấu hoàn tất trọn FR-TK-05, FR-TK-11 hoặc FR-TK-12.
-- Nhánh TASK-012 phải nằm trong lịch sử triển khai hoặc được tích hợp trước khi bắt đầu. Ghi commit app và spec được chọn vào nhật ký; chưa thay đổi gitlink khi viết nháp.
+## 11. Giả định & Câu hỏi đã chốt
+
+- **Q1 · "Còn thay đổi chưa gửi" (AC-01 vế hai, AC-TK-09.2).** Bản 20/12 yêu cầu giữ phiên khi còn thay đổi chưa gửi. App chưa có hàng đợi thật: mục "Chờ gửi" ở RD-39 chỉ mô phỏng. Lưu chuyến và lịch trình gửi thẳng máy chủ. Ảnh đại diện và quyền xem chuyến ở RD-36 chỉ nằm trong bộ nhớ, chưa có API, nên mất khi đăng xuất cũng như khi tắt app. **Sang chốt 25/12:** làm phần báo trước cùng F-13.
+- **Q2 · `main_dev.dart` (AC-05 vế hai).** Bản dev đã dùng Firebase và staging thật, không còn đăng xuất giả. **Sang chốt 25/12:** bản dev đăng xuất thật như bản thường.
+- **Q3 · Phiên hết hạn có dọn dữ liệu trong máy ngay không (AC-TK-05.3 "bản đang sửa không mất").** (a) Giữ tới lúc đăng nhập lại, cùng email thì giữ, khác thì dọn: không mất phương án AI đang chờ, thêm một bước so email. (b) Dọn ngay như đăng xuất: đơn giản hơn, nhưng đăng nhập lại thì dòng chờ chọn phương án ở Trang chủ không còn. **Sang chốt 25/12:** (a). Bản đang sửa hồ sơ vẫn bị xoá theo TASK-016 FR-T016-3.
+- **A1 ·** Chờ máy chủ tối đa 5 giây. Mặc định của app là 15 giây kết nối và 30 giây nhận, quá lâu cho đăng xuất.
+- **A2 ·** Hai câu mới "Đang đăng xuất…" và "Chưa đăng xuất được. Vui lòng thử lại." chưa có trong page spec.
+- **A3 ·** Máy chủ chưa xác nhận thu hồi thì không báo người dùng. ID token cũ tự hết hạn (Firebase: 1 giờ) và không còn trên máy.
+- Gỡ thiết bị nhận thông báo khi đăng xuất: làm cùng phiếu FCM.
 
 ## 12. Files to Create/Modify
 
-- lib/app/app.dart — sửa
-- lib/app/app_state.dart — sửa
-- lib/app/launch_store.dart — sửa
-- lib/app/launch_persistence.dart — sửa nếu cần cho kiểm thử khôi phục phiên
-- lib/core/l10n/strings.dart — sửa
-- lib/core/firebase/firebase_identity_client.dart — sửa
-- lib/features/auth/domain/auth_repository.dart — sửa
-- lib/features/auth/data/auth_api.dart — bỏ đối số body rỗng ở POST sign-out để khớp contract staging
-- lib/features/auth/data/remote_auth_repository.dart — sửa
-- lib/features/auth/data/fake_auth_repository.dart — sửa
-- lib/features/profile/presentation/settings_screen.dart — sửa
-- test/features/auth/remote_auth_repository_test.dart — sửa
-- test/features/auth/email_recovery_live_test.dart — sửa
-- test/features/auth/session_sign_out_live_test.dart — tạo mới
-- test/settings_screen_test.dart — sửa
-- docs/progress/journal/2026-12-20-task-015-sign-out.md — tạo khi triển khai, dùng ngày thực tế
+- `lib/app/app.dart` — sửa
+- `lib/app/launch_store.dart` — sửa
+- `lib/core/l10n/strings.dart` — sửa
+- `lib/features/auth/domain/auth_repository.dart` — sửa
+- `lib/features/auth/data/auth_api.dart` — sửa
+- `lib/features/auth/data/remote_auth_repository.dart` — sửa
+- `lib/core/firebase/firebase_identity_client.dart` — sửa
+- `lib/features/profile/presentation/settings_screen.dart` — sửa
+- `lib/features/profile/presentation/account_delete_screen.dart` — sửa
+- `lib/features/itinerary/state/saved_itinerary_controller.dart` — sửa
+- `lib/features/itinerary_options/state/plan_job_controller.dart` — sửa
+- `test/app/sign_out_test.dart` — tạo mới
+- `test/features/auth/data/remote_auth_repository_test.dart` — sửa
+- `test/core/firebase/firebase_identity_client_test.dart` — sửa
+- `test/settings_screen_test.dart` — sửa
+- `test/privacy_delete_test.dart` — sửa
+- `test/support/auth_mocks.dart` — sửa
+- `test/staging/sign_out_staging_test.dart` — tạo mới
+- `docs/progress/BLOCKERS.md` — sửa
+- `docs/progress/journal/2026-12-25-task-015-dang-xuat.md` — tạo mới
 
-### Kết quả task-review
+### Kết quả task-collision
 
-Bốn yêu cầu chức năng, một endpoint, hai màn đã có và 16 đường dẫn. PASS cho Flutter staging theo phạm vi đã duyệt. Q1 và Q3 đã chốt. Q2 và giới hạn khôi phục màn ghi rõ theo dõi tiếp.
-
-Đã chạy task-collision.sh cho nhóm Must còn lại. lib/app/app.dart trùng với TASK-004 và TASK-012. Tám tệp khác trong Cài đặt, Auth, l10n và test trùng TASK-012. Thực hiện sau khi đã lấy nền TASK-012.
+```
+# File TASK-015 đụng chung với task khác (nhóm việc Must còn lại)
+- lib/core/l10n/strings.dart → TASK-012 TASK-015 TASK-016 TASK-021 TASK-022 TASK-025 TASK-026 TASK-045 TASK-046 TASK-047 TASK-048 TASK-049 TASK-050
+- test/settings_screen_test.dart → TASK-012 TASK-014 TASK-015 TASK-018 TASK-027
+- lib/features/profile/presentation/settings_screen.dart → TASK-012 TASK-015 TASK-018 TASK-027
+- lib/app/app.dart → TASK-004 TASK-012 TASK-015 TASK-018
+- lib/features/itinerary_options/state/plan_job_controller.dart → TASK-015 TASK-021 TASK-022
+- lib/features/auth/domain/auth_repository.dart → TASK-012 TASK-015 TASK-018
+- lib/features/auth/data/remote_auth_repository.dart → TASK-012 TASK-015 TASK-018
+- test/support/auth_mocks.dart → TASK-015 TASK-018
+- test/privacy_delete_test.dart → TASK-015 TASK-027
+- test/features/auth/data/remote_auth_repository_test.dart → TASK-015 TASK-018
+```

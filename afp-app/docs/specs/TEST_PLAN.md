@@ -26,6 +26,7 @@
 | SP-19 | Cài đặt (staging, tài khoản đã chặn ít nhất một người) → Người đã chặn → Bỏ chặn → Hoàn tác → Bỏ chặn → tắt app, mở lại; tắt mạng rồi mở màn | F-71 (TASK-101) | Danh sách đúng của tài khoản; mở lại không còn người vừa bỏ chặn; mất mạng thì báo mất mạng, không báo "Bạn chưa chặn ai" |
 | SP-20 | Cài đặt (staging) → Thông báo → bật "Người theo dõi và bài mới" → tắt app, mở lại; tắt mạng rồi đổi công tắc; vào Quyền riêng tư | F-12 (TASK-102) | Chỉ có hai công tắc, giữ đúng lựa chọn; mất mạng thì công tắc về như cũ và báo lỗi; dòng Thông báo ghi đúng Đang bật hoặc Đang tắt |
 | SP-21 | Cài đặt và Quyền riêng tư (staging) → Chính sách quyền riêng tư, Điều khoản sử dụng → đóng; tắt mạng rồi bấm lại | F-10 (TASK-103) | Mở đúng trang thật trong app, đóng thì về màn cũ; mất mạng thì báo và có Thử lại; không còn dòng góp ý, mã giới thiệu, hoạt động của bạn |
+| SP-22 | Cài đặt (staging) → Đăng xuất → tắt hẳn app, mở lại → đăng nhập tài khoản khác; làm lại khi tắt mạng | F-09 (TASK-015) | Về màn chào, mở lại vẫn ở màn chào; tài khoản sau không thấy chuyến, ảnh, ghi nhớ của tài khoản trước; tắt mạng vẫn đăng xuất được |
 
 ## (b) Automation
 
