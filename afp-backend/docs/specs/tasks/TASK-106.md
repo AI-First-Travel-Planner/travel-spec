@@ -1,6 +1,6 @@
 # TASK-106: API chi tiết địa điểm và nơi gần đó
 **Priority**: P1
-**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 phiên
 **Chain**: CH-106-chi-tiet-dia-diem (1/2) — phiếu 2 là dữ liệu: địa chỉ, loại nơi, bài giới thiệu cho 6 điểm đến; chưa viết, chưa cấp số
 **Dependencies**: TASK-008 (file: `Place.java`, `PlaceResponse.java`, `PlaceSearchIT.java`) · TASK-020 (blocks: bảng `place`, tệp dữ liệu, lệnh `load`) · TASK-021 (blocks: đọc địa điểm từ CSDL) · TASK-029 (blocks: `retired_at` để loại nơi đã ngừng dùng) · TASK-054 (file: `SharedTripResponse.java`) · TASK-061 (file: `PlaceService.java`) · TASK-067 (file: `travel-backend.postman_collection.json`) · `place-api.md` v0.2 (contract, đã ký) — các phiếu này đều đã merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-106` (26/12/2026): đụng `ApiPaths.java` với TASK-035, 044 → 065; `ErrorCode.java` với TASK-035, 044 → 049, 051, 052, 054, 055, 057, 060, 061, 062, 064; `PlaceService.java` với TASK-061; `SharedTripResponse.java`, `SharedTripViewIT.java` với TASK-054; `travel-backend.postman_collection.json` với TASK-067. Các phiếu này đều đã merge. Phiếu 2 và phiếu của CR-014 nếu sửa `PlaceFile.java`, `PlaceStore.java` thì làm sau phiếu này
