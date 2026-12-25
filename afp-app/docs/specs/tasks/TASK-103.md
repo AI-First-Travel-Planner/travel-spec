@@ -4,7 +4,7 @@
 **Chain**: CH-101-cai-dat (3/3): TASK-101 người đã chặn → TASK-102 loại thông báo → **TASK-103 văn bản pháp lý và gỡ dòng chưa có máy chủ**
 **Dependencies**: TASK-102 (file) — cùng sửa `settings_screen.dart`, `privacy_screen.dart`; hai phiếu đổi các dòng khác nhau của cùng màn nên không tách tệp được
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-103` (25/12) ra tệp trùng với phiếu chưa làm: TASK-102 (`settings_screen.dart`, `privacy_screen.dart`, `test/privacy_delete_test.dart`, `test/settings_screen_test.dart`; làm trước) · TASK-101 (hai tệp test; làm trước) · `lib/core/di/data_overrides.dart` (TASK-030, 034, 035, 037–040, 043, 086) và `lib/core/l10n/strings.dart` (TASK-030, 033, 034, 040–042, 099, 100), mỗi phiếu chỉ thêm hoặc bớt dòng riêng, ai merge sau thì gộp. Các phiếu trùng còn lại đã merge
-**Trạng thái**: Task-review PASS (tự chấm 25/12). Chờ Sang duyệt, gồm phần Type B (§10) và giả định (§11). Quy trình cỡ M (rule 11).
+**Trạng thái**: Task-review PASS (tự chấm 25/12). Sang duyệt 25/12, gồm phần Type B (§10) và giả định (§11). Quy trình cỡ M (rule 11).
 
 ## 1. Mục đích & Phạm vi
 
@@ -118,7 +118,7 @@ n/a: không lưu cục bộ, không sửa `LaunchStore`.
 
 Eval AI: n/a.
 
-### Test cũ đổi (Type B, cần Sang duyệt)
+### Test cũ đổi (Type B, Sang duyệt 25/12)
 
 `test/settings_screen_test.dart`:
 - "a: đủ nhóm và hàng…": bỏ sáu chuỗi "Hoạt động của bạn", "Đóng góp địa điểm", "Đóng góp của tôi", "Lời mời", "Yêu cầu", "Góp ý và báo lỗi" khỏi danh sách phải có.

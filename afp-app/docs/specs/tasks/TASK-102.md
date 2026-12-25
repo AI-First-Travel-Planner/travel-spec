@@ -4,7 +4,7 @@
 **Chain**: CH-101-cai-dat (2/3): TASK-101 người đã chặn → **TASK-102 loại thông báo** → TASK-103 văn bản pháp lý và gỡ dòng chưa có máy chủ
 **Dependencies**: TASK-101 (file) — cùng thêm vào `data_overrides.dart`, `strings.dart` và hai tệp test cũ; hai phiếu nối hai nguồn khác nhau nên không tách tệp được
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-102` (25/12) ra tệp trùng với phiếu chưa làm: TASK-101 (`test/privacy_delete_test.dart`, `test/settings_screen_test.dart`; làm trước) · TASK-103 (`settings_screen.dart`, `privacy_screen.dart`, hai tệp test; làm sau) · `lib/core/di/data_overrides.dart` (TASK-030, 034, 035, 037–040, 043, 086) và `lib/core/l10n/strings.dart` (TASK-030, 033, 034, 040–042, 099, 100), mỗi phiếu chỉ thêm hoặc bớt dòng riêng, ai merge sau thì gộp. Các phiếu trùng còn lại đã merge
-**Trạng thái**: Task-review PASS (tự chấm 25/12). Chờ Sang duyệt, gồm phần Type B (§10) và giả định (§11). Quy trình cỡ M (rule 11).
+**Trạng thái**: Task-review PASS (tự chấm 25/12). Sang duyệt 25/12, gồm phần Type B (§10) và giả định (§11). Quy trình cỡ M (rule 11).
 
 ## 1. Mục đích & Phạm vi
 
@@ -131,7 +131,7 @@ n/a: không lưu cục bộ. `LaunchStore.pushKinds` không còn màn nào đọ
 
 Eval AI: n/a.
 
-### Test cũ đổi (Type B, cần Sang duyệt)
+### Test cũ đổi (Type B, Sang duyệt 25/12)
 
 `test/settings_screen_test.dart`:
 - "vùng bấm: màn Loại thông báo bấm nhãn hàng là tắt": "Trễ giờ và thời tiết" đổi thành "Thay đổi trong chuyến"; kỳ vọng `store.pushKinds` đổi thành đã gửi `tripChanges: false`.

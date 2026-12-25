@@ -4,7 +4,7 @@
 **Chain**: CH-101-cai-dat (1/3): **TASK-101 người đã chặn** → TASK-102 loại thông báo → TASK-103 văn bản pháp lý và gỡ dòng chưa có máy chủ
 **Dependencies**: none — `community-api.md` v0.1.3 đã ghim, route đã có trên staging
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-101` (25/12) ra tệp trùng với phiếu chưa làm: TASK-102, 103 (`test/privacy_delete_test.dart`, `test/settings_screen_test.dart`; làm sau phiếu này) · `lib/core/di/data_overrides.dart` (TASK-030, 034, 035, 037–040, 043, 086) và `lib/core/l10n/strings.dart` (TASK-030, 033, 034, 040–042, 099, 100), mỗi phiếu chỉ thêm hoặc bớt dòng riêng, ai merge sau thì gộp. Các phiếu trùng còn lại đã merge
-**Trạng thái**: Task-review PASS (tự chấm 25/12). Chờ Sang duyệt, gồm phần Type B (§10) và giả định (§11). Quy trình cỡ M (rule 11).
+**Trạng thái**: Task-review PASS (tự chấm 25/12). Sang duyệt 25/12, gồm phần Type B (§10) và giả định (§11). Quy trình cỡ M (rule 11).
 
 ## 1. Mục đích & Phạm vi
 
@@ -126,7 +126,7 @@ n/a: không lưu cục bộ. Rời màn là bỏ, mở lại đọc từ máy ch
 
 Eval AI: n/a.
 
-### Test cũ đổi (Type B, cần Sang duyệt)
+### Test cũ đổi (Type B, Sang duyệt 25/12)
 
 `test/privacy_delete_test.dart`:
 - "e: bỏ chặn từng người": nguồn đổi từ `AppState.block` sang repository giả. Kỳ vọng `state.blocked.length == 1` đổi thành còn 1 dòng và đã gọi bỏ chặn đúng người.
