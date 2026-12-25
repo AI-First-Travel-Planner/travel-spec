@@ -6,7 +6,7 @@
 | Tính năng | FL-01, FL-22, FL-29 · OnDetour: OFL-02, OFL-05, OFL-06, OFL-29 |
 | Giai đoạn | FL-01: GĐ1 · FL-22: GĐ2 · FL-29: GĐ2 |
 | Mã BRD | BR-ATP-01; FR-ATP-01, 02, 03, 06, 07, 08, 111; BRULE-ATP-41 · SR-ATP-43; FR-ATP-43, 44; NFR-ATP-04 · BR-ATP-100; FR-ATP-100; BRULE-ATP-31 |
-| Backend | Một phần. `GET /api/app/v1/account/me`, `POST /api/app/v1/account/me/email-verification`, `POST /api/app/v1/account/sign-out` (`account-api.md` v0.3). Loại thông báo, dùng khi mất mạng, mã giới thiệu, góp ý: chưa có trong contract |
+| Backend | Một phần. `GET /api/app/v1/account/me`, `POST /api/app/v1/account/me/email-verification`, `POST /api/app/v1/account/sign-out` (`account-api.md` v0.3). `GET`, `PATCH /api/app/v1/notification/settings` (`notification-api.md` v0.1): hai loại thông báo. Dùng khi mất mạng, góp ý: chưa có trong contract |
 | Export | [`rd-39-cai-dat.png`](../exports/screens/rd-39-cai-dat.png) · [`rd-39-cai-dat@states.png`](../exports/screens/rd-39-cai-dat@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=39`](../prototype/index.html?man=39) · mã `../prototype/man-39.js` |
 
@@ -86,10 +86,13 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 | Tên hiển thị | `GET /community/me/profile` → `displayName` (`community-api.md` v0.1.3 §2.1), cùng tên với `GET /account/me` → `displayName` (`account-api.md` v1.2 §3.1). Dùng chung bản hồ sơ đã tải ở Trang cá nhân (RD-36): đổi tên ở RD-36 thì khối tài khoản đổi theo | `null`: "Người dùng". Đang tải hoặc lỗi: ẩn tên, phần còn lại của khối vẫn hiện |
 | Ảnh đại diện | Chưa có trong contract | Ảnh đã chọn trên máy ở RD-36, chưa chọn thì hình mặc định |
 | Ngôn ngữ, tiền tệ, giao diện tối, tự dịch | Lưu trên máy | Mặc định Tiếng Việt, VND, sáng, tắt |
-| Loại thông báo | Chưa có trong contract | Ẩn màn con |
+| Loại thông báo | `GET`, `PATCH /notification/settings` (`notification-api.md` v0.1 §2.6): "Thay đổi trong chuyến" → `tripChanges`, câu phụ "Khi AI lên xong lịch trình"; "Người theo dõi và bài mới" → `community`, câu phụ "Người theo dõi mới, lượt thích, bình luận" | Bốn loại còn lại chưa có trong contract: ẩn công tắc, nhóm không còn công tắc nào thì ẩn cả nhóm |
 | Chuyến đã tải, thay đổi chờ gửi | Chưa có trong contract (FL-22) | Ẩn dòng "Dùng khi mất mạng" |
 | Số lời mời, yêu cầu, người đã chặn | Chưa có trong contract | Không hiện số |
-| Mã giới thiệu, góp ý | Chưa có trong contract | Ẩn dòng |
+| Góp ý | Chưa có trong contract | Ẩn dòng |
+| Mã giới thiệu | Không làm (FL F-14, Won't) | Không có dòng |
+| Đóng góp địa điểm, Đóng góp của tôi, Lời mời, Yêu cầu | Chưa có trong contract | Ẩn cả mục "Hoạt động của bạn" |
+| Chính sách, điều khoản ở chân trang | `GET /account/legal` → `privacyPolicyUrl`, `termsUrl` (`account-api.md` v1.2 §2.1) | Lỗi, mất mạng: snackbar có "Thử lại" |
 
 ## Tiêu chí hiển thị
 - Người dùng chưa xác minh email → thấy dải nhắc ngay dưới khối tài khoản.
