@@ -1,6 +1,6 @@
 # CR-014 · Ảnh, số điện thoại và loại quán ăn cho địa điểm
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Chờ duyệt. Tiếp theo [CR-013](./CR-013-chi-tiet-dia-diem.md), phần API chi tiết làm ở TASK-106.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Đã duyệt phương án B 26/12/2026; contract `place-api.md` v0.3 và phiếu TASK chưa viết. Tiếp theo [CR-013](./CR-013-chi-tiet-dia-diem.md), phần API chi tiết làm ở TASK-106.
 
 | Trường | Nội dung |
 |---|---|
@@ -106,7 +106,7 @@ Email, mạng xã hội, menu, đặt chỗ, đặt món, thẻ thanh toán, ti�
 | | |
 |---|---|
 | **Phương án chọn** | B |
-| **Người quyết · ngày** | Bình chọn 26/12/2026, chờ Sang đồng ý |
-| **Delta hồ sơ** | Nếu chọn B: BRD (BRULE-ATP-50 thêm ảnh, số điện thoại, loại quán) · `place-api.md` v0.3 + `CASC-E` · `registry.md` · PRD backend · ADR-E11 (ảnh địa điểm) · RD-06 và biểu tượng ghim RD-02 · 3 phiếu backend (API, lệnh nạp ảnh, dữ liệu) |
+| **Người quyết · ngày** | Bình và Sang, 26/12/2026 (Bình báo lại). Q2, Q3, Q4 còn mở |
+| **Delta hồ sơ** | BRD (BRULE-ATP-50 thêm ảnh, số điện thoại, loại quán) · `place-api.md` v0.3 + `CASC-E` · `registry.md` · PRD backend · ADR-E11 (ảnh địa điểm) · RD-06 và biểu tượng ghim RD-02 · 3 phiếu backend (API, lệnh nạp ảnh, dữ liệu) |
 | **Branch / PR** | `ecosystem/spec/cr-014-anh-dien-thoai-loai-quan`, travel-spec #151 |
-| **Đã ghi DECISIONS** | |
+| **Đã ghi DECISIONS** | 26/12/2026 |

@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 26/12/2026 | CR-014 phương án B: thêm loại quán ăn, số điện thoại và ảnh cho địa điểm; ảnh làm trước khoảng 60 nơi, đội nạp bằng lệnh riêng, không qua `media-api.md`. Chưa phân công người làm ảnh. Chạm afp-backend, afp-app, afp-design | Bình · Sang đồng ý (Bình báo lại) | CR-014 | `place-api.md` v0.3 và ADR-E11 cần sửa, chưa viết |
 | 25/12/2026 | CR-013 phương án B: thêm `address`, `category` vào `Place`, endpoint chi tiết địa điểm có bài giới thiệu, endpoint nơi gần trong 15 km; ảnh để sau. Bài giới thiệu đội tự viết, có nguồn, có người duyệt. Chạm afp-backend, afp-app, afp-design | Bình · Sang đồng ý (Bình báo lại) | CR-013 | `place-api.md` v0.2 · CASC-E-035 |
 | 25/12/2026 | CR-012 phương án B: nơi không tìm được nguồn thời lượng dùng mức theo loại địa điểm (CR-012 §5.1), ghi nguồn "ước tính theo loại địa điểm", App hiện nhãn; không tính vào độ phủ 80%. Sửa BRULE-ATP-19. Chạm afp-backend, afp-app | Bình · Sang đồng ý (Bình báo lại) | CR-012 | `place-api.md` v0.2 · CASC-E-035 |
 | 23/12/2026 | Danh tính email, Google chạy phương án A: App đăng nhập thẳng Firebase rồi `POST /account/me` (18+, `displayName`); khoá sai mật khẩu email do Firebase; custom token (A') chỉ còn cho số điện thoại. Theo backend staging. ADR-E06 chuyển `Accepted` | Sang | travel-connect journal `2026-12-23-prd-theo-staging.md`; PRD v0.9 | ADR-E06 mục "Sửa 23/12/2026" |
