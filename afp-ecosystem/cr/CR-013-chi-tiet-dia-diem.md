@@ -1,6 +1,6 @@
 # CR-013 · API chi tiết địa điểm cho màn RD-06
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Bản đề xuất, chưa đổi contract, chưa có phiếu TASK. Dựa trên bản nháp `docs/rd-spec/api-contracts/place.md` v0.3 ở repo App (chỉ tham khảo) và thiết kế [`rd-06-chi-tiet-dia-diem.md`](../../afp-design/app/pages/rd-06-chi-tiet-dia-diem.md).
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). Đã duyệt 25/12/2026, contract ở `place-api.md` v0.2; chưa có phiếu TASK. Dựa trên bản nháp `docs/rd-spec/api-contracts/place.md` v0.3 ở repo App (chỉ tham khảo) và thiết kế [`rd-06-chi-tiet-dia-diem.md`](../../afp-design/app/pages/rd-06-chi-tiet-dia-diem.md).
 
 | Trường | Nội dung |
 |---|---|
@@ -110,8 +110,8 @@ Người dùng bấm vào một địa điểm thì thấy trang chi tiết đ�
 
 | | |
 |---|---|
-| **Phương án chọn** | Bình chọn B; chờ Sang duyệt vì thêm bài giới thiệu ngoài BRD và RD-06 |
-| **Người quyết · ngày** | Bình, 25/12/2026 (Q1). Sang: chờ. Q2, Q3 theo đề xuất, chờ Sang xác nhận |
+| **Phương án chọn** | B |
+| **Người quyết · ngày** | Bình và Sang, 25/12/2026 (Bình báo lại). Q2, Q3 theo đề xuất |
 | **Delta hồ sơ** | Nếu chọn B: BRD (bài giới thiệu) · `place-api.md` v0.2 + `CASC-E` · `registry.md` · PRD backend · RD-06 · 2 phiếu backend |
 | **Branch / PR** | `ecosystem/spec/cr-013-chi-tiet-dia-diem` |
-| **Đã ghi DECISIONS** | Chưa |
+| **Đã ghi DECISIONS** | 25/12/2026 |
