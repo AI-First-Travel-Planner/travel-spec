@@ -170,6 +170,16 @@ Ledger ở `travel-connect` `docs/progress/journal/2026-12-25-gio-di-ve-so-nguoi
 | TASK-099 | RD-31 dòng và tấm "Giờ đi và về" | `trip_create`, `itinerary` (bảng giờ dùng chung) | `trip-api` v0.2 §2.2, 2.4, 2.5 (đã nối) | — |
 | TASK-100 | RD-31m hỏi số người trước khi lên lịch | `trip_create` | §2.2, 2.5 (đã nối) | 099 (file) |
 
+### Cài đặt nối backend (25/12)
+
+Ledger ở `travel-connect` `docs/progress/journal/2026-12-25-noi-backend-cai-dat.md`.
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-101 | RD-47e, 47f người đã chặn | `profile` | `community-api` v0.1.3 §2.3 GET me/blocks, PUT, DELETE blocks | — |
+| TASK-102 | RD-39e loại thông báo, nhãn ở RD-47 | `profile` | `notification-api` v0.1 §2.6 GET, PATCH settings | 101 (file) |
+| TASK-103 | RD-39, RD-47 văn bản pháp lý, gỡ dòng chưa có máy chủ | `profile` | `account-api` v1.2 §2.1 GET legal (đã nối ở `auth`) | 102 (file) |
+
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |

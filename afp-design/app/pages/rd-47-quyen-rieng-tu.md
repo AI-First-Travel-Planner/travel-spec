@@ -6,7 +6,7 @@
 | Tính năng | FL-31, FL-34 · OnDetour: OFL-03, OFL-28, OFL-39 |
 | Giai đoạn | FL-31: GĐ1 · FL-34: GĐ3 |
 | Mã BRD | FR-ATP-111; NFR-ATP-01, 03, 05, 06, 07; TR-ATP-04 · TR-ATP-01, 05 |
-| Backend | Một phần. Đường dẫn chính sách và điều khoản: `GET /api/app/v1/account/legal` (`account-api.md` v0.1, §2.1). Các công tắc, ghi nhớ của La Cà, người đã chặn: chưa có trong contract |
+| Backend | Một phần. Đường dẫn chính sách và điều khoản: `GET /api/app/v1/account/legal` (`account-api.md` v0.1, §2.1). Các công tắc, ghi nhớ của La Cà: chưa có trong contract. Người đã chặn: `community-api.md` v0.1.3 §2.3 |
 | Export | [`rd-47-quyen-rieng-tu.png`](../exports/screens/rd-47-quyen-rieng-tu.png) · [`rd-47-quyen-rieng-tu@states.png`](../exports/screens/rd-47-quyen-rieng-tu@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=47`](../prototype/index.html?man=47) · mã `../prototype/man-47.js` |
 
@@ -66,9 +66,10 @@ Chưa có trong MASTER: trang web xem trong ứng dụng (thanh trên có nút �
 | Phiên bản, ngày hiệu lực | Nằm trong nội dung trang web, không phải field | Không hiện dòng này |
 | Công tắc báo cáo lỗi | Lưu trên máy | Mặc định tắt |
 | Ghi nhớ của La Cà và danh sách điều đang nhớ | Chưa có trong contract | Ẩn cả mục ghi nhớ |
-| Hiện trên Google | Chưa có trong contract | Ẩn công tắc |
+| Hiện trên Google | Không làm (FL F-79, Won't) | Không có công tắc |
 | Vị trí, thông báo | Quyền của hệ điều hành trên máy | Không có |
-| Người đã chặn | Chưa có trong contract | Ẩn màn và dòng ở Cài đặt |
+| Người đã chặn | `GET /community/me/blocks`; bỏ chặn `DELETE`, hoàn tác `PUT /community/blocks/{accountId}` (`community-api.md` v0.1.3 §2.3) | Không có tên: "Người dùng". Không có tên người dùng: bỏ dòng "@". Ảnh: chữ cái đầu của tên |
+| Nhãn dòng "Thông báo" | `GET /notification/settings`: có ít nhất một loại bật là "Đang bật" | Chưa đọc được: không hiện nhãn |
 
 ## Tiêu chí hiển thị
 - Người dùng cài app lần đầu → công tắc "Gửi báo cáo lỗi" tắt, không có dữ liệu sử dụng nào được gửi.
