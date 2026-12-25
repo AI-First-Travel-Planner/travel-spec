@@ -110,7 +110,7 @@ BRULE-ATP-39 và AC-ATP-23 giữ nguyên: nơi vẫn thiếu thời lượng th�
 
 ## 7. Câu hỏi cho chủ dự án
 
-- **Q1.** Chọn A, B hay C? Đề xuất B.
+- **Q1.** Chọn A, B hay C? Đề xuất B. Bình chọn B ngày 25/12/2026, chờ Sang duyệt.
 - **Q2.** Nơi dùng mức đặt sẵn có được tính vào độ phủ 80% không? Đề xuất không, để con số 80% vẫn phản ánh dữ liệu có nguồn.
 - **Q3.** Đồng ý các mức ở §5.1 không?
 
@@ -118,8 +118,8 @@ BRULE-ATP-39 và AC-ATP-23 giữ nguyên: nơi vẫn thiếu thời lượng th�
 
 | | |
 |---|---|
-| **Phương án chọn** | Chờ Sang |
-| **Người quyết · ngày** | |
+| **Phương án chọn** | Bình chọn B; chờ Sang duyệt vì đổi BRD |
+| **Người quyết · ngày** | Bình, 25/12/2026 (Q1). Sang: chờ. Q2, Q3 theo đề xuất, chờ Sang xác nhận |
 | **Delta hồ sơ** | Nếu chọn B: BRD · PRD-GD1 · PRD backend · `place-api.md` + `CASC-E` · phiếu dữ liệu backend · phiếu hiện nhãn ở App |
 | **Branch / PR** | `ecosystem/spec/cr-012-thoi-luong-theo-loai` |
 | **Đã ghi DECISIONS** | Chưa |
