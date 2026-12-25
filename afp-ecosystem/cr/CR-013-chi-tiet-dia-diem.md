@@ -110,8 +110,8 @@ Người dùng bấm vào một địa điểm thì thấy trang chi tiết đ�
 
 | | |
 |---|---|
-| **Phương án chọn** | |
-| **Người quyết · ngày** | |
+| **Phương án chọn** | Bình chọn B; chờ Sang duyệt vì thêm bài giới thiệu ngoài BRD và RD-06 |
+| **Người quyết · ngày** | Bình, 25/12/2026 (Q1). Sang: chờ. Q2, Q3 theo đề xuất, chờ Sang xác nhận |
 | **Delta hồ sơ** | Nếu chọn B: BRD (bài giới thiệu) · `place-api.md` v0.2 + `CASC-E` · `registry.md` · PRD backend · RD-06 · 2 phiếu backend |
 | **Branch / PR** | `ecosystem/spec/cr-013-chi-tiet-dia-diem` |
 | **Đã ghi DECISIONS** | Chưa |
