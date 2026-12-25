@@ -161,6 +161,15 @@ Ledger ở `travel-connect` `docs/progress/journal/2026-12-25-phieu-chi-phi-cho-
 | TASK-096 | RD-63 chỗ ở, quán ăn của lịch đã lưu, chỉ xem | `itinerary` | §2.7 (đã nối) | 095, 088, 086, 085 (file) |
 | TASK-097 | RD-63e, RD-64 cho phương án đang xem | `itinerary_options`, `itinerary` | §2.4 (đã nối) | 095, 096 · 085 (file) |
 
+### Thông tin chuyến: giờ đi và về, hỏi số người (25/12)
+
+Ledger ở `travel-connect` `docs/progress/journal/2026-12-25-gio-di-ve-so-nguoi.md`.
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-099 | RD-31 dòng và tấm "Giờ đi và về" | `trip_create`, `itinerary` (bảng giờ dùng chung) | `trip-api` v0.2 §2.2, 2.4, 2.5 (đã nối) | — |
+| TASK-100 | RD-31m hỏi số người trước khi lên lịch | `trip_create` | §2.2, 2.5 (đã nối) | 099 (file) |
+
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
