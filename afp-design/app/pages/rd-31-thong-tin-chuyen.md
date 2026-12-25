@@ -22,23 +22,24 @@
 Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy:
 - Thanh trên: nút quay lại, tiêu đề "Chuyến đi mới" (chuyến mới) hoặc "Thông tin chuyến" (chuyến đã có).
 - Dải thẻ điểm đến trượt ngang theo thứ tự đi.
-  - Mỗi thẻ có ảnh nền (nơi chưa có ảnh thì icon ghim) và tên nơi.
+  - Mỗi thẻ có ảnh nền và tên nơi. Nơi chưa có ảnh: nền `primary-container`, icon ghim màu `primary`, tên nơi màu `on-primary-container`, không phủ tối, không dùng mảng xanh đặc.
+  - Cỡ thẻ: cao 184dp, rộng 236dp khi có 1 nơi, 148dp khi có từ 2 nơi. Thẻ "Chọn điểm đến" khi chưa chọn nơi nào rộng hết lề.
   - Từ 2 nơi thì thẻ có số thứ tự.
   - Cuối dải: thẻ "Chọn điểm đến" khi chưa chọn, "Thêm" khi đã chọn, ẩn khi đủ 5 nơi.
   - Bấm bất kỳ thẻ nào cũng mở Chọn điểm đến.
 - Dòng lỗi đỏ khi có (xem Trạng thái).
-- Hộp ba dòng bắt buộc. Mỗi dòng có icon, nhãn nhỏ, giá trị, mũi tên:
+- Hộp ba dòng bắt buộc, nền trắng, bo 24dp, phẳng (không bóng, không viền). Mỗi dòng cao ít nhất 72dp, có icon màu `primary`, nhãn nhỏ, giá trị, mũi tên. Mục chưa điền thì chữ gợi ý ("Chọn ngày", "Nhập số tiền") màu `primary`:
   - "Thứ tự điểm đến": "Di chuyển {tổng thời gian}", đang tính thì "Di chuyển đang tính". Chỉ hiện khi có từ 2 nơi.
-  - "Ngày đi và về": "{dd/mm – dd/mm/yyyy}" kèm "{n} ngày". Chưa chọn thì ghi "Chọn ngày".
+  - "Ngày đi và về": "{dd/mm – dd/mm/yyyy}" kèm nhãn nền nhạt "{n} ngày". Chưa chọn thì ghi "Chọn ngày".
   - "Ngân sách cả chuyến": `12.000.000 ₫`. Chưa nhập thì ghi "Nhập số tiền".
-- Mục "Không bắt buộc", hộp bốn dòng:
+- Mục "Không bắt buộc", tiêu đề nhỏ màu `text-secondary`, hộp bốn dòng cùng kiểu hộp trên. Mỗi dòng cao ít nhất 56dp, icon màu `text-secondary`, nhãn bên trái, giá trị bên phải cùng hàng. Giá trị dài thì xuống dưới nhãn, không cắt chữ:
   - "Số người": "{n} người".
   - "Giờ đi và về": "Đi 07:30, Về 18:00".
   - "Sở thích": tối đa hai mục rồi "và N mục khác".
   - "Phương tiện": như Sở thích.
-  - Chưa chọn thì ghi "Chưa chọn". Chuyến mới có hồ sơ du lịch thì Sở thích và Phương tiện ghi "Theo hồ sơ: …" (RD-73).
+  - Chưa chọn thì ghi "Chưa chọn", chữ mờ `text-muted`. Chuyến mới có hồ sơ du lịch thì Sở thích và Phương tiện ghi "Theo hồ sơ: …" (RD-73).
 - Chân màn cố định:
-  - Chuyến mới hoặc chuyến chưa có lịch: nút chính "Lên lịch với AI". Khi đủ thông tin, dưới đó có nút chữ "Lưu, lên lịch sau" (chuyến mới) hoặc "Lưu thay đổi" (chuyến chưa có lịch, đã sửa).
+  - Chuyến mới hoặc chuyến chưa có lịch: nút chính "Lên lịch với AI". Khi đủ thông tin, dưới đó có nút chữ "Lưu, lên lịch sau" (chuyến mới) hoặc "Lưu thay đổi" (chuyến chưa có lịch, đã sửa). Chưa đủ thông tin hoặc chưa sửa gì thì nút chữ không hiện, không để nút mờ. Đang gửi thì nút giữ nguyên chỗ, hiện vòng chờ.
   - Chuyến đã có lịch trình hoặc đang có phương án: chỉ có nút chính "Lưu thay đổi", mờ khi chưa sửa gì.
 
 Chọn điểm đến:
@@ -58,8 +59,8 @@ Thứ tự điểm đến:
 - Nút chính "Dùng thứ tự này", mờ khi trùng thứ tự đang có.
 
 Tấm trượt và hộp thoại:
-- "Ngày đi và về": lịch tháng có nút tháng trước và tháng sau, tiêu đề "Tháng {m}, {yyyy}", hàng T2…CN. Câu phụ "Chạm ngày đi, rồi chạm ngày về", sau ngày đi thì đổi thành "Chạm ngày về. Đi trong ngày thì chạm lại ngày này." Ngày đã qua bị khoá. Nút "Chọn {n} ngày".
-- "Ngân sách cả chuyến": ô số tiền ₫, chip 1, 3, 5, 10, 20 triệu, nút "Xong".
+- "Ngày đi và về": lịch tháng có nút tháng trước và tháng sau, tiêu đề "Tháng {m}, {yyyy}", hàng T2…CN. Câu phụ "Chạm ngày đi, rồi chạm ngày về", sau ngày đi thì đổi thành "Chạm ngày về. Đi trong ngày thì chạm lại ngày này." Ngày đã qua bị khoá. Nút "Chọn {n} ngày", mờ khi chưa chọn ngày về hoặc quá 14 ngày. Ô ngày cao ít nhất 48dp.
+- "Ngân sách cả chuyến": ô số tiền ₫ cỡ lớn ở giữa, tự chèn dấu chấm phân nghìn khi gõ, chip 1, 3, 5, 10, 20 triệu, nút "Xong".
 - "Số người": nút trừ, số, nút cộng (1 đến 20, mở lần đầu là 2), nút "Xong".
 - "Giờ đi và về": hai dòng "Giờ đi", "Giờ về", mỗi dòng có nút × "Xoá giờ đi". Bấm dòng thì mở bảng chọn giờ. Nút "Xong".
 - "Bạn thích gì?": 8 chip Ẩm thực, Thiên nhiên, Biển, Văn hoá – lịch sử, Mua sắm, Vui chơi giải trí, Chụp ảnh, Nghỉ dưỡng. Nút "Xong".
@@ -80,7 +81,7 @@ Chưa có trong MASTER:
 | Nhiều nơi hơn số ngày | Dòng đỏ: "Số điểm đến không được nhiều hơn số ngày của chuyến đi ({n} ngày)." Nút chính mờ | Bớt nơi hoặc thêm ngày |
 | Chọn quá 5 nơi | Snackbar "Chọn tối đa 5 điểm đến." | Bỏ bớt |
 | Tìm không thấy nơi | La Cà suy nghĩ, "Chưa tìm thấy nơi này", "Thử tên thành phố hoặc tỉnh gần đó." | Gõ lại |
-| Quá 14 ngày | Trong lịch: "Chuyến đi tối đa 14 ngày, tính cả ngày đi và ngày về." | Chọn ngày khác |
+| Quá 14 ngày | Trong lịch: "Chuyến đi tối đa 14 ngày, tính cả ngày đi và ngày về." Nút mờ | Chọn ngày khác |
 | Giờ về trước giờ đi, đi trong ngày | Snackbar "Đi trong ngày thì giờ về phải sau giờ đi." | Chọn lại giờ |
 | Thứ tự đã tối ưu | Tab AI đề xuất: "Thứ tự hiện tại đã là thứ tự AI đề xuất." Nút mờ | Quay lại |
 | Thiếu dữ liệu thứ tự | Tab AI đề xuất: La Cà suy nghĩ, "Chưa đủ dữ liệu để đề xuất", "Có chặng chưa xác định thời gian di chuyển. Bạn tự xếp ở Thứ tự hiện tại." Tổng thời gian ghi "chưa xác định" | Tự xếp |
@@ -115,6 +116,8 @@ Chưa có trong MASTER:
 
 ## Tiêu chí hiển thị
 - Người dùng chọn 3 nơi rồi chọn chuyến 2 ngày → thấy dòng lỗi số điểm đến, nút "Lên lịch với AI" mờ.
+- Người dùng mở chuyến mới → "Chọn ngày", "Nhập số tiền" màu `primary`, các dòng không bắt buộc chữ mờ, không có nút "Lưu, lên lịch sau".
+- Người dùng đặt cỡ chữ hệ thống 130% trên máy 360×640 → màn và các tấm trượt không tràn, không mất chữ.
 - Người dùng chọn ngày đi 24/12 → không chọn được ngày về sau 06/01, có dòng báo tối đa 14 ngày.
 - Người dùng đổi điểm đến của chuyến đã có lịch rồi lưu → lịch trình giữ nguyên, Lịch trình hiện "Lịch trình chưa khớp" kèm nút "Lên lịch lại".
 - Người dùng đổi ngân sách khi AI đang chạy → thấy hộp thoại; "Không lưu" giữ lượt đang chạy.
@@ -136,8 +139,10 @@ Chưa có trong MASTER:
 | RD-31l | Đổi khi còn phương án chờ chọn |
 | RD-31m | Hỏi số người trước khi lên lịch |
 | RD-31n | Tạo chuyến: kể hoặc tự điền |
+| RD-31o | Nơi chưa có ảnh, còn thiếu ngày và ngân sách |
 
 ## Ghi chú
+- Sang chốt 25/12 (travel-connect PR #89): mục bắt buộc còn thiếu nổi màu `primary`, mục không bắt buộc hiện gọn, hộp phẳng, thẻ nơi chưa có ảnh nền nhạt. App đã làm các điểm này. Dòng "Giờ đi và về" và tấm hỏi số người RD-31m app chưa làm, chờ phiếu riêng.
 - Mockup có 17 nơi khắp Việt Nam (Huế, Nha Trang, Sa Pa…). Contract chỉ có 6 điểm đến (FL-35). Danh sách nơi phải lấy theo `GET /trip/destinations`.
 - Điểm đến từ `GET /trip/destinations` không có toạ độ: thời gian di chuyển ở dòng "Thứ tự điểm đến" và màn Thứ tự lấy từ `GET /routing/destination-order` (TASK-083); máy chủ thiếu dữ liệu thì ghi "chưa xác định".
 - Mockup cho chọn nhiều phương tiện mỗi nhóm. Contract nhận một `preferredTransport` và một `intercityTransport`. Đã chốt 22/12: mỗi nhóm chọn một (tấm "Phương tiện" ở trên).

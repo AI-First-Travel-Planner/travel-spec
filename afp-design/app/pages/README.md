@@ -1,6 +1,6 @@
 # Mục lục màn app
 
-> Bộ màn hiện hành là bộ RD: 41 màn, 354 khung. Sang duyệt từng màn ngày 13 và 14/12/2026 và chốt viết page spec theo bộ này ngày 14/12/2026.
+> Bộ màn hiện hành là bộ RD: 41 màn, 355 khung. Sang duyệt từng màn ngày 13 và 14/12/2026 và chốt viết page spec theo bộ này ngày 14/12/2026.
 > Bản chạy thử: [`../prototype/index.html`](../prototype/index.html), thêm `?man=01` để mở một màn. Ảnh: `../exports/screens/<tệp>.png` là khung chính, `<tệp>@states.png` là mọi khung của màn.
 > Màn chỉ có mã OnDetour (OFL), không có FL: vẽ được, nhưng muốn dựng phải có phiếu CR (rule 08).
 
@@ -9,7 +9,7 @@
 | Mã | Màn | travel-connect | OnDetour | Khung |
 |---|---|---|---|---|
 | RD-01 | [Trang chủ](rd-01-trang-chu.md) | FL-07, FL-26 | OFL-38 | 3 |
-| RD-31 | [Thông tin chuyến](rd-31-thong-tin-chuyen.md) | FL-04, FL-05, FL-18 | OFL-07 | 13 |
+| RD-31 | [Thông tin chuyến](rd-31-thong-tin-chuyen.md) | FL-04, FL-05, FL-18 | OFL-07 | 14 |
 | RD-61 | [AI đang lên lịch trình](rd-61-ai-dang-len-lich-trinh.md) | FL-07 | OFL-38 | 3 |
 | RD-62 | [So sánh 3 phương án](rd-62-so-sanh-3-phuong-an.md) | FL-07, FL-08, FL-13, FL-20 | OFL-38 | 4 |
 | RD-63 | [Lịch từng ngày, tùy chỉnh](rd-63-lich-tung-ngay-tuy-chinh.md) | FL-10, FL-11, FL-12, FL-14, FL-15, FL-16, FL-20 | OFL-08, OFL-09, OFL-10, OFL-12 | 16 |
