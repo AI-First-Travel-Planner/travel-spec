@@ -1,9 +1,9 @@
 # TASK-106: API chi tiết địa điểm và nơi gần đó
 **Priority**: P1
-**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h
-**Chain**: CR-013 (1/2) — phiếu 2 là dữ liệu: địa chỉ, loại nơi, bài giới thiệu cho 6 điểm đến
-**Dependencies**: TASK-020, TASK-021, TASK-029 (đều đã merge)
-**Parallel**: không chạy cùng phiếu sửa `PlaceFile.java`, `PlaceStore.java`
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
+**Chain**: CH-106-chi-tiet-dia-diem (1/2) — phiếu 2 là dữ liệu: địa chỉ, loại nơi, bài giới thiệu cho 6 điểm đến; chưa viết, chưa cấp số
+**Dependencies**: TASK-008 (file: `Place.java`, `PlaceResponse.java`, `PlaceSearchIT.java`) · TASK-020 (blocks: bảng `place`, tệp dữ liệu, lệnh `load`) · TASK-021 (blocks: đọc địa điểm từ CSDL) · TASK-029 (blocks: `retired_at` để loại nơi đã ngừng dùng) · TASK-054 (file: `SharedTripResponse.java`) · TASK-061 (file: `PlaceService.java`) · TASK-067 (file: `travel-backend.postman_collection.json`) · `place-api.md` v0.2 (contract, đã ký) — các phiếu này đều đã merge
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-106` (26/12/2026): đụng `ApiPaths.java` với TASK-035, 044 → 065; `ErrorCode.java` với TASK-035, 044 → 049, 051, 052, 054, 055, 057, 060, 061, 062, 064; `PlaceService.java` với TASK-061; `SharedTripResponse.java`, `SharedTripViewIT.java` với TASK-054; `travel-backend.postman_collection.json` với TASK-067. Các phiếu này đều đã merge. Phiếu 2 và phiếu của CR-014 nếu sửa `PlaceFile.java`, `PlaceStore.java` thì làm sau phiếu này
 
 > Viết 25/12/2026. CR-013 phương án B đã duyệt 25/12/2026 (Bình, Sang).
 
@@ -16,7 +16,7 @@ Màn RD-06 mở một địa điểm bất kỳ theo `id`, có địa chỉ, lo�
 - Cột mới, tệp dữ liệu và bộ kiểm nhận ba field mới.
 
 **Out-of-scope:**
-- Nhập địa chỉ, loại nơi, bài giới thiệu vào `data/places/*.json`.
+- Nhập địa chỉ, loại nơi, bài giới thiệu vào `data/places/*.json`, và việc có người duyệt bài giới thiệu trước khi nạp (AC-F34.8): phiếu 2.
 - Ảnh, số điện thoại, loại quán ăn: CR-014.
 - Gộp điểm đánh giá, "Có trong {n} lịch trình", trạng thái đã lưu (CR-013 §3).
 - Báo cáo riêng số nơi dùng thời lượng theo loại (AC-BE-44.3, CR-012).
@@ -28,7 +28,7 @@ Màn RD-06 mở một địa điểm bất kỳ theo `id`, có địa chỉ, lo�
 | BRD | BRULE-ATP-50 |
 | PRD hệ | FR-BE-58 · FR-BE-44 (AC-BE-44.8) |
 | Contract | `place-api.md` v0.2 §2.2, §2.3, §3.1, §3.5, §3.6, §4, §5 · CASC-E-035 |
-| Design (consumer) | RD-06 |
+| Design (consumer) | `afp-design/app/pages/rd-06-chi-tiet-dia-diem.md` (RD-06) |
 
 ## 3. Yêu cầu chức năng
 - **FR-T106-1** — Chi tiết: trả `PlaceDetail` của địa điểm đang dùng, ở bất kỳ điểm đến nào.
@@ -36,6 +36,32 @@ Màn RD-06 mở một địa điểm bất kỳ theo `id`, có địa chỉ, lo�
 - **FR-T106-3** — `Place` ở mọi response có thêm `address`, `category`, luôn có mặt kể cả khi `null`. Chuyến chia sẻ ẩn giá vẫn giữ hai field này.
 - **FR-T106-4** — Tệp dữ liệu nhận `address`, `category`, `introduction {text, sourceUrl}`, đều không bắt buộc. `load` ghi đủ; nạp lại tệp đã bỏ field ⇒ cột về `NULL`.
 - **FR-T106-5** — Dữ liệu mẫu (mock): nơi thứ 01 của mỗi điểm đến có đủ ba field, nơi khác `null`.
+
+## 4. Giao diện & Trạng thái
+Không có màn ở máy chủ. Màn App dùng: RD-06. Trạng thái App cần nhận:
+- **loading:** App chờ response; hai endpoint đồng bộ, không có trạng thái trung gian.
+- **empty:** nơi gần trả danh sách rỗng, `total = 0` ⇒ App ẩn dải. `introduction = null` ⇒ ẩn phần giới thiệu. `address = null` ⇒ "Địa chỉ: chưa xác định". `category = null` ⇒ nhãn chung theo `type`.
+- **error:** mã lỗi §7.
+- **offline:** App không gọi, hiện theo `MASTER.md` §6.
+
+## 5. Giao diện tích hợp & Dữ liệu
+Trích `place-api.md` v0.2. Cả hai endpoint: Bearer, envelope `{ success, data }`.
+
+| Endpoint | Request | Response |
+|---|---|---|
+| `GET /api/app/v1/place/places/{placeId}` | `placeId` UUID, bắt buộc | `200 PlaceDetail` |
+| `GET /api/app/v1/place/places/{placeId}/nearby` | `placeId` UUID, bắt buộc · `type` enum, tuỳ chọn: `attraction`, `lodging`, `dining` · `limit` integer, tuỳ chọn, 1–30, mặc định 10 · `offset` integer, tuỳ chọn, ≥ 0, mặc định 0 | `200 NearbyPlace[]` + `pagination { limit, offset, total }` |
+
+| Kiểu | Field | Kiểu dữ liệu | Null |
+|---|---|---|---|
+| `PlaceDetail` (§3.5) | `place` | `Place` | — |
+| | `introduction` | `{ text: string, sourceUrl: string }` | ✔ |
+| `NearbyPlace` (§3.6) | `place` | `Place` | — |
+| | `distanceMeters` | integer, mét, đường chim bay | — |
+| `Place` (§3.1), field thêm ở v0.2 | `address` | string ≤ 255 | ✔ |
+| | `category` | enum: `beach`, `museum`, `temple_church`, `park_nature`, `market_shopping`, `bridge`, `entertainment`, `landmark`; chỉ cho `attraction` | ✔ |
+
+Các field khác của `Place` giữ như v0.1.
 
 ## 5b. Data model & Migration
 `V38__place_detail.sql`, chỉ thêm cột, đều cho `NULL`:
@@ -56,10 +82,16 @@ Màn RD-06 mở một địa điểm bất kỳ theo `id`, có địa chỉ, lo�
 - Ba field mới không gửi cho AI.
 
 ## 7. Xử lý lỗi
-| error_code | HTTP | messageVi | messageEn |
-|---|---|---|---|
-| `PLACE_NOT_FOUND` | 404 | Không tìm thấy địa điểm. | Place not found. |
-| `PLACE_QUERY_INVALID` | 422 | Điều kiện tìm kiếm chưa hợp lệ. | Invalid search parameters. |
+| error_code | HTTP | messageVi | messageEn | Hành vi |
+|---|---|---|---|---|
+| `PLACE_NOT_FOUND` | 404 | Không tìm thấy địa điểm. | Place not found. | App hiện bằng `Place` có sẵn trong lịch trình, ẩn bài giới thiệu và nơi gần đó |
+| `PLACE_QUERY_INVALID` | 422 | Điều kiện tìm kiếm chưa hợp lệ. | Invalid search parameters. | `fieldErrors` tại `type`, `limit`, `offset`; chỉ có ở nơi gần |
+
+Mã chung `401 AUTH_*`, `403 ACCOUNT_NOT_REGISTERED`: theo `account-api.md` §4.1.
+
+## 8. NFR liên quan
+- NFR-BE-02: thao tác thường p95 < 2 giây.
+- NFR-BE-16: mọi mã lỗi có `messageVi`.
 
 ## 9. Acceptance Criteria (EARS)
 - [ ] **AC-T106-1** — WHEN gọi chi tiết một nơi đang dùng, THE SYSTEM SHALL trả đủ `Place` và `introduction`; phần chưa có là `null` (AC-BE-58.1).
@@ -86,22 +118,37 @@ Màn RD-06 mở một địa điểm bất kỳ theo `id`, có địa chỉ, lo�
 | TC-11 | `PlaceDetailRealIT` | Nơi đã ngừng dùng | Chi tiết `404`; không có trong nơi gần của nơi khác |
 | TC-12 | `PlaceFileValidatorTest` | Từng lỗi ở AC-T106-6; đúng 255 và 1000 ký tự | Báo đúng field; đúng ngưỡng thì qua |
 | TC-13 | `PlaceSearchIT` | Tìm địa điểm | Response có thêm `address`, `category` |
+| TC-14 | `SharedTripViewIT` | Chuyến chia sẻ có `showCost = false` | `place.price = null`; `address`, `category` giữ đúng giá trị (FR-T106-3) |
 
 TC-13 đổi tập field mong đợi của test TASK-008 vì `place-api.md` v0.2 thêm hai field vào `Place`.
 
-**Map TEST_PLAN:** SP-01
+**Map TEST_PLAN:** SP-09
 
 ## 11. Giả định & Câu hỏi mở
-- **A1** — Khoảng cách tính trong mã trên danh sách địa điểm đang dùng (dưới 400 nơi), không truy vấn PostGIS, để bản mẫu và bản thật cùng một cách tính.
+- **A1** — Khoảng cách tính trong mã trên danh sách địa điểm đang dùng (411 nơi trong `data/places` ngày 25/12/2026), không truy vấn PostGIS, để bản mẫu và bản thật cùng một cách tính.
 - **A2** — `address` và `introduction.text` được bỏ khoảng trắng hai đầu khi nạp.
 
 ## 12. Files to Create/Modify
 - `src/main/resources/db/migration/V38__place_detail.sql` — tạo mới
-- `src/main/java/com/aitravelplanner/place/domain/Place.java`, `place/domain/GeoDistance.java` (tạo mới)
-- `src/main/java/com/aitravelplanner/place/application/{PlaceFile,PlaceFileValidator,PlaceLoadService,PlaceService}.java`
-- `src/main/java/com/aitravelplanner/place/persistence/{PlaceStore,DbPlaceSource}.java`
-- `src/main/java/com/aitravelplanner/place/api/PlaceController.java`, `api/dto/PlaceResponse.java`, `api/dto/{PlaceDetailResponse,NearbyPlaceResponse}.java` (tạo mới)
-- `src/main/java/com/aitravelplanner/integrations/places/MockPlaceSource.java`
-- `src/main/java/com/aitravelplanner/community/api/dto/SharedTripResponse.java`
-- `src/main/java/com/aitravelplanner/common/api/{ApiPaths,ErrorCode}.java`
-- `src/test/java/com/aitravelplanner/place/api/{PlaceDetailIT,PlaceDetailRealIT}.java` (tạo mới), `PlaceSearchIT.java`, `place/application/PlaceFileValidatorTest.java`
+- `src/main/java/com/aitravelplanner/place/domain/Place.java` — sửa
+- `src/main/java/com/aitravelplanner/place/domain/GeoDistance.java` — tạo mới
+- `src/main/java/com/aitravelplanner/place/application/PlaceFile.java` — sửa
+- `src/main/java/com/aitravelplanner/place/application/PlaceFileValidator.java` — sửa
+- `src/main/java/com/aitravelplanner/place/application/PlaceLoadService.java` — sửa
+- `src/main/java/com/aitravelplanner/place/application/PlaceService.java` — sửa
+- `src/main/java/com/aitravelplanner/place/persistence/PlaceStore.java` — sửa
+- `src/main/java/com/aitravelplanner/place/persistence/DbPlaceSource.java` — sửa
+- `src/main/java/com/aitravelplanner/place/api/PlaceController.java` — sửa
+- `src/main/java/com/aitravelplanner/place/api/dto/PlaceResponse.java` — sửa
+- `src/main/java/com/aitravelplanner/place/api/dto/PlaceDetailResponse.java` — tạo mới
+- `src/main/java/com/aitravelplanner/place/api/dto/NearbyPlaceResponse.java` — tạo mới
+- `src/main/java/com/aitravelplanner/integrations/places/MockPlaceSource.java` — sửa
+- `src/main/java/com/aitravelplanner/community/api/dto/SharedTripResponse.java` — sửa
+- `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — sửa
+- `src/main/java/com/aitravelplanner/common/api/ErrorCode.java` — sửa
+- `src/test/java/com/aitravelplanner/place/api/PlaceDetailIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/place/api/PlaceDetailRealIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/place/api/PlaceSearchIT.java` — sửa
+- `src/test/java/com/aitravelplanner/place/application/PlaceFileValidatorTest.java` — sửa
+- `src/test/java/com/aitravelplanner/community/SharedTripViewIT.java` — sửa
+- `postman/travel-backend.postman_collection.json` — sửa
