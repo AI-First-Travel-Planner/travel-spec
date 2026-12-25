@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.4 · 21/12/2026 (thêm SP-08 trợ lý La Cà, CR-011)
+# TEST_PLAN — afp-backend · v0.5 · 26/12/2026 (thêm SP-09 chi tiết địa điểm, CR-013)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -15,6 +15,7 @@
 | SP-06 | Chấm sao địa điểm → điểm trung bình đổi, `Place.rating` giữ nguyên → xoá tài khoản: đánh giá, dữ liệu cộng đồng mất | FL-25 · FR-KP-60 · §3.13 | | staging + mock |
 | SP-07 | Lịch đã lưu → xem trước tối ưu → lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → giờ mới được lưu (TASK-071) → hoàn tác: giờ và cờ sửa tay như trước (TASK-072) | FL-37, FL-19 (một phần) · FR-ATP-42, 32 | | staging + mock tuyến |
 | SP-08 | Nhờ La Cà sửa lịch → đề xuất cũ → mới, lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → việc không làm được thì lịch giữ nguyên, lượt được hoàn → hoàn tác một lần xoá → đề xuất đã quá giờ thì không áp dụng → đổi quán, đổi chỗ ở: tiền xem trước bằng tiền sau khi áp dụng (TASK-073, 074, 075, 078, 079) | FL-21 · FR-ATP-31 | AC-ATP-33 | staging + Gemini |
+| SP-09 | Mở chi tiết một địa điểm → thấy địa chỉ, loại nơi, bài giới thiệu nếu có → nơi gần trong 15 km, gần trước → mở một nơi trong danh sách đó → nơi đã ngừng dùng trả `404` (TASK-106) | FL-10, 11, 12 · FR-BE-58 | | staging + mock |
 
 ## (b) Automation
 
