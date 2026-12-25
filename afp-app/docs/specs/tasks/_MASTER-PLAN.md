@@ -127,8 +127,8 @@ Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu
 | TASK-038 | RD-13e–h: bình chọn | `trip_collab` | — | 037 |
 | TASK-039 | RD-13i, m: hoạt động, hai người cùng sửa | `trip_collab` | — | 037 |
 | TASK-040 | RD-54 quét hoá đơn + seam `lib/core/media/` | `expense` | `image_picker` 1.2.4 | — |
-| TASK-041 | RD-16 bảng lịch trình PDF, gửi + seam `lib/core/export/` | `trip_export` | `pdf` 3.14.0, `printing` 6.0.0, `share_plus` 13.3.1, `path_provider` 2.1.7 | — |
-| TASK-042 | RD-16d–f: lịch trình xin visa | `trip_export` | — | 041 |
+| TASK-041 | RD-16 bảng lịch trình PDF, gửi + seam `lib/core/export/` | `trip_export` | `pdf` 3.14.0, `share_plus` 13.3.1, `path_provider` 2.1.7 | — |
+| TASK-042 | RD-16d–f: lịch trình xin visa | `trip_export` | `printing` 6.0.0 | 041 |
 | TASK-043 | RD-15 phim trên bản đồ | `trip_recap` | — | 031 |
 | TASK-044 | RD-15e–h: xuất video + seam `lib/core/video/` | `trip_recap` | Biến thể ffmpeg chờ Sang chọn (bản 6.0.0 là GPL, đề xuất `_min` 5.0.0 LGPL) · `gal` 3.0.2 | 043, 041 |
 
