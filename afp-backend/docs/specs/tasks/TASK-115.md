@@ -78,7 +78,7 @@ Tệp `data/places/photos/<code>.json`: `{ destination, photos: [{ sourceRef, im
 - Không ghi URL ký vào log hay CSDL.
 
 ## 7. Xử lý lỗi
-Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát khác 0. `load-photos` với kho giả ⇒ từ chối, trừ khi chạy test.
+Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát khác 0. `load-photos` với kho giả ⇒ luôn từ chối.
 
 ## 8. NFR liên quan
 - NFR-BE-02: thao tác thường p95 < 2 giây. Ký URL không gọi mạng; đọc ảnh thêm một câu truy vấn cho mỗi điểm đến.
@@ -108,7 +108,7 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 | TC-11 | `SharedTripViewIT` | `showCost = false` | `coverPhoto` vẫn có |
 | TC-12 | `PlacePhotoFileTest` | Mọi tệp trong `data/places/photos` | Qua |
 | TC-13 | `HttpPhotoDownloaderTest` | Ảnh đúng 10 MB; ảnh lớn hơn 10 MB (§6) | Nhận; báo lỗi, không trả ảnh |
-| TC-14 | `PlaceDataCommandIT` | `load-photos` khi kho ảnh là bản giả, không ở chế độ test (§7) | Từ chối, mã thoát khác 0, CSDL giữ nguyên |
+| TC-14 | `PlaceDataCommandIT` | `load-photos` khi kho ảnh là bản giả (§7) | Từ chối, mã thoát khác 0, CSDL giữ nguyên |
 
 TC-01, TC-02 đổi tập field mong đợi của test TASK-008, TASK-106 vì `place-api.md` v0.4 thêm field.
 
