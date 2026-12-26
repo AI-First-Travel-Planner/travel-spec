@@ -2,8 +2,8 @@
 **Priority**: P1
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 phiên
 **Chain**: none
-**Dependencies**: TASK-070 (blocks: `MediaStorage`, ký URL) · TASK-108 (file: `Place.java`, `PlaceResponse.java`, `PlaceDetailResponse.java`, `PlaceStore.java`) · `place-api.md` v0.4 (contract) · ADR-E11 mục 10 (chờ Sang duyệt)
-**Parallel**: no — cùng sửa các tệp của TASK-108 (đã merge)
+**Dependencies**: TASK-070 (blocks: `MediaStorage`, ký URL) · TASK-108 (file: `Place.java`, `PlaceFile.java`, `PlaceResponse.java`, `PlaceDetailResponse.java`, `DbPlaceSource.java`) · `place-api.md` v0.4 (contract) · ADR-E11 mục 10 (chờ Sang duyệt)
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-115` và so theo tên file (26/12/2026), các phiếu này đều đã merge: `Place.java`, `PlaceResponse.java`, `MockPlaceSource.java`, `PlaceSearchIT.java` với TASK-008, 106, 108; `PlaceFile.java` với TASK-020, 106, 108; `PlaceDetailResponse.java`, `PlaceDetailIT.java` với TASK-106, 108; `DbPlaceSource.java` với TASK-021, 029, 106, 108; `PlaceDataCommand.java` với TASK-020, 029; `PlaceDataCommandIT.java` với TASK-020; `PlaceSourceConfig.java`, `PlaceSourceConfigTest.java` với TASK-008, 021; `SharedTripResponse.java`, `SharedTripViewIT.java` với TASK-054, 106, 108; `MediaStorage.java` với TASK-070; `PlanOptionSnapshotFactory.java` với TASK-012, 015, 023, 028, 036, 043, 080; `PlanOptionSnapshotFactoryTest.java` với TASK-012, 015, 023, 028; `PlanOptionService.java` với TASK-012, 016, 019, 038, 080; `ItineraryChoiceWriter.java` với TASK-078, 081; `ItineraryService.java` với TASK-016, 025, 028, 038, 043, 079, 080, 081; `travel-backend.postman_collection.json` với TASK-067, 073, 106, 108. TASK-116, 117 chỉ trùng tên `README.md`
 
 > Viết 26/12/2026. CR-014 phương án B đã duyệt 26/12/2026; Q4 do Bình chốt cùng ngày.
 
@@ -17,7 +17,6 @@ App hiện ảnh thật ở trang chi tiết RD-06, thẻ địa điểm và l�
 
 **Out-of-scope:**
 - Ảnh quán ăn, chỗ ở, ảnh đội tự chụp, ảnh người dùng.
-- Bản ảnh nhỏ riêng cho danh sách.
 - Chạy lệnh nạp trên staging: việc vận hành sau khi merge.
 
 ## 2. Truy vết
@@ -108,6 +107,8 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 | TC-10 | `CoverPhotoSnapshotIT` | Bản chụp phương án và lịch trình trong CSDL | Không chứa URL ảnh; response có ảnh |
 | TC-11 | `SharedTripViewIT` | `showCost = false` | `coverPhoto` vẫn có |
 | TC-12 | `PlacePhotoFileTest` | Mọi tệp trong `data/places/photos` | Qua |
+| TC-13 | `HttpPhotoDownloaderTest` | Ảnh đúng 10 MB; ảnh lớn hơn 10 MB (§6) | Nhận; báo lỗi, không trả ảnh |
+| TC-14 | `PlaceDataCommandIT` | `load-photos` khi kho ảnh là bản giả, không ở chế độ test (§7) | Từ chối, mã thoát khác 0, CSDL giữ nguyên |
 
 TC-01, TC-02 đổi tập field mong đợi của test TASK-008, TASK-106 vì `place-api.md` v0.4 thêm field.
 
@@ -115,7 +116,8 @@ TC-01, TC-02 đổi tập field mong đợi của test TASK-008, TASK-106 vì `p
 
 ## 11. Giả định & Câu hỏi mở
 - **A1** — Xoá địa điểm khỏi `data/places` thì dòng ảnh mất theo, ảnh ở kho còn lại. Chấp nhận vì là ảnh giấy phép tự do.
-- **A2** — Response chọn lịch trình lưu để phát lại (idempotency) có thể chứa URL ký tới 24 giờ. Chấp nhận vì là ảnh công khai.
+- **A2** — Response chọn lịch trình lưu để phát lại (idempotency) có thể chứa URL ký tới 24 giờ. Đề xuất chấp nhận vì là ảnh công khai. **Chờ Sang trả lời** (PR travel-spec 160, câu 2). Sang đồng ý thì ghi ngoại lệ này vào AC-T115-2 và §6; không đồng ý thì bỏ URL khỏi response được lưu.
+- **A3** — Phiếu vượt trần 24 file của `/task-review` mục L: §12 có 44 file, gồm 24 file mã, 12 file test, 6 tệp dữ liệu, Postman và README. Giữ một phiếu, không tách: mã đã viết xong ở PR travel-backend 144, và hai phần (trả ảnh, nạp ảnh) dùng chung bảng `place_photo`. Bình chốt 26/12/2026, Sang xem ở PR.
 
 ## 12. Files to Create/Modify
 - `src/main/resources/db/migration/V40__place_photo.sql` — tạo mới
@@ -128,14 +130,37 @@ TC-01, TC-02 đổi tập field mong đợi của test TASK-008, TASK-106 vì `p
 - `src/main/java/com/aitravelplanner/place/persistence/DbPlaceSource.java` — sửa
 - `src/main/java/com/aitravelplanner/place/api/dto/PlaceResponse.java` — sửa
 - `src/main/java/com/aitravelplanner/place/api/dto/PlaceDetailResponse.java` — sửa
-- `src/main/java/com/aitravelplanner/place/api/dto/CoverPhotos.java`, `PhotoResponse.java` — tạo mới
-- `src/main/java/com/aitravelplanner/integrations/places/PhotoDownloader.java`, `HttpPhotoDownloader.java` — tạo mới
+- `src/main/java/com/aitravelplanner/place/api/dto/CoverPhotos.java` — tạo mới
+- `src/main/java/com/aitravelplanner/place/api/dto/PhotoResponse.java` — tạo mới
+- `src/main/java/com/aitravelplanner/integrations/places/PhotoDownloader.java` — tạo mới
+- `src/main/java/com/aitravelplanner/integrations/places/HttpPhotoDownloader.java` — tạo mới
 - `src/main/java/com/aitravelplanner/integrations/places/PlaceSourceConfig.java` — sửa
 - `src/main/java/com/aitravelplanner/integrations/places/MockPlaceSource.java` — sửa
-- `src/main/java/com/aitravelplanner/integrations/media/MediaStorage.java`, `CloudinaryMediaStorage.java`, `MockMediaStorage.java` — sửa
-- `src/main/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactory.java`, `PlanOptionService.java` — sửa
-- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryChoiceWriter.java`, `ItineraryService.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/media/MediaStorage.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/media/CloudinaryMediaStorage.java` — sửa
+- `src/main/java/com/aitravelplanner/integrations/media/MockMediaStorage.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactory.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/application/PlanOptionService.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryChoiceWriter.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa
 - `src/main/java/com/aitravelplanner/community/api/dto/SharedTripResponse.java` — sửa
-- `src/test/java/com/aitravelplanner/place/**`, `community/SharedTripViewIT.java`, `planner/**`, `itinerary/**`, `integrations/**` — sửa, tạo mới theo §10
-- `data/places/photos/*.json` — tạo mới
-- `postman/travel-backend.postman_collection.json`, `README.md` — sửa
+- `src/test/java/com/aitravelplanner/place/api/PlaceDetailIT.java` — sửa
+- `src/test/java/com/aitravelplanner/place/api/PlaceSearchIT.java` — sửa
+- `src/test/java/com/aitravelplanner/place/api/CoverPhotosTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/place/application/PlacePhotoFileTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/place/application/PlacePhotoLoadIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/place/application/PlaceDataCommandIT.java` — sửa
+- `src/test/java/com/aitravelplanner/integrations/places/HttpPhotoDownloaderTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/integrations/places/PlaceSourceConfigTest.java` — sửa
+- `src/test/java/com/aitravelplanner/integrations/media/CloudinaryUploadTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactoryTest.java` — sửa
+- `src/test/java/com/aitravelplanner/itinerary/api/CoverPhotoSnapshotIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/community/SharedTripViewIT.java` — sửa
+- `data/places/photos/da_lat.json` — tạo mới
+- `data/places/photos/da_nang.json` — tạo mới
+- `data/places/photos/ha_noi.json` — tạo mới
+- `data/places/photos/hoi_an.json` — tạo mới
+- `data/places/photos/tp_hcm.json` — tạo mới
+- `data/places/photos/vung_tau.json` — tạo mới
+- `postman/travel-backend.postman_collection.json` — sửa
+- `README.md` — sửa
