@@ -1,5 +1,5 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -130,6 +130,7 @@ Quy tắc chung: **thiếu ≠ 0** — dữ liệu không biết là `null` kèm
 | `name` | string | — | |
 | `address` | string | ✔ | Từ v0.2. Địa chỉ một dòng, tối đa 255 ký tự. `null` ⇒ App ghi "Địa chỉ: chưa xác định" |
 | `category` | enum | ✔ | Từ v0.2. Loại nơi để hiện nhãn: `beach` · `museum` · `temple_church` · `park_nature` · `market_shopping` · `bridge` · `entertainment` · `landmark`. Chỉ cho `attraction`; loại khác luôn `null`. `null` hoặc giá trị App chưa biết ⇒ hiện nhãn chung theo `type` |
+| `diningCategory` | enum | ✔ | Từ v0.3. Loại quán để chọn biểu tượng và nhãn: `restaurant` quán ăn, nhà hàng · `cafe` cà phê · `street_food` quán vỉa hè, xe đẩy · `seafood` chuyên hải sản, ốc · `dessert_drinks` kem, chè, trà sữa, nước ép · `bar`. Chỉ cho `dining`; loại khác luôn `null`. Mỗi quán đúng một loại. `null` hoặc giá trị App chưa biết ⇒ dùng biểu tượng và nhãn chung của `dining`. Không dùng để xếp bữa (CR-014) |
 | `coordinates` | `{ lat, lng }` | ✔ | `null` = không định vị được (AC-F31.1) |
 | `interestTags` | `Interest[]` | — | Có thể rỗng; rỗng thì không dùng tính mức phù hợp (AC-F34.6) |
 | `dishes` | string[] | ✔ | Món — chỉ `dining`; loại khác luôn `null` |
@@ -178,6 +179,7 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 |---|---|---|---|
 | `place` | `Place` | — | §3.1 |
 | `introduction` | `{ text, sourceUrl }` | ✔ | `null` khi chưa có bài ⇒ App ẩn phần này. `text` tối đa 1000 ký tự, do đội dự án viết; `sourceUrl` luôn có, App mở trang ngoài (AC-F34.8) |
+| `phone` | string | ✔ | Từ v0.3. Số liên hệ công khai của cơ sở, chỉ có chữ số và dấu `+`: `+84…` hoặc tổng đài `1800…`, `1900…`. App gọi bằng `tel:`. `null` ⇒ App ẩn dòng này (CR-014) |
 
 ### 3.6 `NearbyPlace`
 
@@ -215,12 +217,15 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 
 `…e0101` có `address`, `category`, `introduction`; các nơi mẫu khác để `null` cả ba. `nearby` tính từ toạ độ mẫu; `…e0105` (không toạ độ) ⇒ danh sách rỗng. `placeId` ngoài danh sách mẫu ⇒ `404 PLACE_NOT_FOUND`.
 
+`…e0109` có `diningCategory = restaurant`, `phone = "+842412345678"`; các nơi mẫu khác để `null` cả hai.
+
 ## 6. Changelog
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 24/10/2026 | Khởi tạo: 1 endpoint tìm địa điểm theo điểm đến; kiểu `Place`, `OpeningHours`, `VisitDuration`, `PlacePrice` dùng chung cho `itinerary-api.md`, `route-api.md`. Nguồn: PRD-GD1 v2.0 | CASC-E-004 |
 | v0.2 | 25/12/2026 | Thêm `Place.address`, `Place.category`; §2.2 chi tiết địa điểm, §2.3 nơi gần đó; `PlaceDetail`, `NearbyPlace`; mã `PLACE_NOT_FOUND` (CR-013). §3.3 `source` có thể là "ước tính theo loại địa điểm" (CR-012). Không đổi hay bỏ field cũ | CASC-E-035 |
+| v0.3 | 26/12/2026 | Thêm `Place.diningCategory`, `PlaceDetail.phone` (CR-014, đợt 1). Ảnh (`coverPhoto`, `photos`) để bản sau, khi ADR-E11 có đường nạp ảnh địa điểm. Không đổi hay bỏ field cũ | CASC-E-036 |
 
 ## 7. Câu hỏi mở
 
