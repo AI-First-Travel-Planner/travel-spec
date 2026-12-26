@@ -117,7 +117,7 @@ n/a: không có màn. Thứ người dùng thấy là lời báo trong terminal 
 | `check-firebase-config.sh`, sản phẩm thiếu `google_app_id` | Một dòng "… thiếu cấu hình Firebase …" | 1 |
 | `check-firebase-config.sh`, không thấy hoặc không đọc được file | "Không thấy …" | 2 |
 | `check-android.sh stagingRelease`/`prodRelease`, sản phẩm thiếu `google_app_id` | Câu thiếu cấu hình Firebase, kèm lỗi quyền, lỗi thư viện nếu có | 1 |
-| `check-android.sh stagingRelease`/`prodRelease`, không thấy hoặc không đọc được APK/AAB | "Không thấy hoặc không đọc được … build lại trước đã." | 2 |
+| `check-android.sh stagingRelease`/`prodRelease`, không thấy hoặc không đọc được APK/AAB | "Không thấy hoặc không đọc được … build lại trước đã."; mã lạ thì câu báo nêu mã thoát của script con | 2 |
 | Đủ cấu hình | Dòng đạt như hiện nay | 0 |
 
 ## 5. Giao diện tích hợp & Dữ liệu
@@ -222,7 +222,7 @@ Các chỗ khác đã sửa:
 
 Không sửa (Minor còn lại của lần 4): `tasks.named { … }` thay `tasks.matching` (chỉ ảnh hưởng tốc độ cấu hình, Flutter plugin cũng dùng `matching`); TC cho APK `prodRelease`, AAB `stagingRelease` (nối chung qua `pre<Variant>Build`); dẫn thêm NFR-AP-05.
 
-AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05, TC-07, TC-08, TC-09, TC-11, TC-13, TC-14 đổi chữ ở bản nháp chưa duyệt. Phiếu chưa qua `/task-review` PASS và chưa có mã, nên đây không phải đổi giá trị kỳ vọng của test đã chạy (hard rule #3).
+AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05, TC-07, TC-08, TC-09, TC-11, TC-13, TC-14 đổi chữ ở bản nháp chưa duyệt. Các chữ này đổi trước khi có mã, nên đây không phải đổi giá trị kỳ vọng của test đã chạy (hard rule #3).
 
 **Còn chờ Sang:** không còn.
 
