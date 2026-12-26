@@ -84,7 +84,7 @@ Chỉ làm FR-T031-2 trở đi khi K1, K2 đạt (K3 chỉ báo số).
 - `mapKeyProvider`, `mapKeyProbeProvider` và `appMapBuilderProvider`: test thay bằng bản ghi lại lời gọi ở `test/support/`, không dựng SDK.
 - `vietmap_app_map.dart`: file duy nhất import `vietmap_flutter_gl`. Dựng `VietmapGL` trong một `Stack` cùng `MarkerLayer` (bắt buộc `trackCameraPosition: true`); ghim là `MapPinMarker` với vòng màu `AppColors.mapDay[colorIndex % độ dài]`, ghim `selected` to hơn và nằm trên; tuyến vẽ bằng `addPolyline` nét liền cùng màu ngày. Kéo một ngón, phóng hai ngón dùng cử chỉ của SDK; `rotateGesturesEnabled: false`, `tiltGesturesEnabled: false`.
 - Logo và nút ghi công của Vietmap luôn thấy, dời lên trên phần bị che theo `MapInsets` (`logoViewMargins`, `attributionButtonMargins`), vẫn nằm trong bản đồ.
-- `onStyleLoadedCallback` có thể chạy nhiều lần (Vietmap sửa lỗi liên quan ở 4.1.2): `onReady` và việc vẽ ghim, tuyến chỉ chạy đúng một lần cho mỗi lần dựng `VietmapGL`.
+- `onStyleLoadedCallback` có thể chạy nhiều lần (Vietmap sửa lỗi liên quan ở 4.1.2, và SDK nạp lại kiểu bản đồ sau khi mất mạng): `onReady` chỉ chạy đúng một lần cho mỗi lần dựng `VietmapGL`. Plugin dựng lại bộ quản lý tuyến mỗi lần nạp kiểu bản đồ nên tuyến cũ mất theo: lần nạp sau lần đầu đặt lại danh sách tuyến đã vẽ rồi vẽ lại tuyến (Sang chốt 26/12/2026, theo review TASK-031 M3); ghim là widget Flutter nên không cần vẽ lại.
 - Ghim, tuyến đổi theo props: lần đổi sau khi đã sẵn sàng xoá cái cũ rồi vẽ lại.
 
 **FR-T031-6: Phát hiện lỗi và khi không có bản đồ.** SDK Vietmap không báo lỗi tải: khoá sai thì `style.json` vẫn trả 200, ô bản đồ trả 401, SDK vẫn báo "nạp xong" và ghim, tuyến hiện trên nền trống (bản thử). Vì vậy app tự kiểm.
@@ -237,6 +237,7 @@ Không gọi AI, không cần eval case (rule 07).
 **Sang chốt 26/12/2026**
 - "dung vietmap" → App hiển thị bản đồ bằng Vietmap thay Mapbox; ADR-E05 sửa lần 3 (PR #153 đã merge) và DECISIONS 26/12. Các chốt 24/12 về telemetry Mapbox, `ACCESS_WIFI_STATE` của Mapbox và API nội bộ `TelemetryUtils` hết đối tượng; ý chính còn lại (không thêm quyền, thiếu khoá thì báo lỗi) đã đưa sang FR-T031-3, FR-T031-6.
 - "Duyệt cả bảng" (Q10, Type B) → áp bảng đổi AC/TC của §11 Q10, kèm TASK-107 TC-34; treo hard rule #3 cho đúng các dòng trong bảng. "Chấp nhận" (Q11) → không phát hiện lỗi tải giữa phiên, danh sách là đường lui. Sang yêu cầu gộp phần sửa Mapbox ở phiếu khác vào cùng PR.
+- "Vẽ lại ở các lần nạp sau" (review M3, 26/12) → sửa FR-T031-5: lần nạp kiểu bản đồ sau lần đầu vẽ lại tuyến, `onReady` vẫn một lần; AC và TC không đổi (TC-51 vẫn kỳ vọng `onReady` một lần).
 
 **Còn mở**
 - **Q10, đổi AC/TC cũ (Type B, treo #3 theo `00-authority` §A): Sang duyệt cả bảng dưới đây ngày 26/12.** Giá trị kỳ vọng cũ không bị sửa cho khớp mã: mỗi mục thay đều có dòng thay thế kèm lý do.
