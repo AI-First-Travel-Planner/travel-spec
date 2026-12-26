@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.5 · Ngày: 25/12/2026 (thay v2.4)
+> Schema: DEV-PRD-1.1 · Version: v2.8 · Ngày: 26/12/2026 (thay v2.6)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.8 — 26/12/2026 — FR-AI-02 thêm AC-AI-02.6 (mã ngắn trong dữ liệu trao đổi với AI, TASK-117); FR-AI-04 thêm AC-AI-04.6 (đổi prompt hoặc mô hình thì chạy EVAL-06, TASK-116) (Bình đồng ý hướng 26/12/2026, chờ Sang duyệt). Không đổi contract.
 > Change log: v2.6 — 26/12/2026 — CR-014 đợt 1: thêm AC-BE-58.7 (loại quán ăn, số điện thoại), AC-BE-44.9. `place-api.md` v0.3 (CASC-E-036). Ảnh địa điểm làm sau.
 > Change log: v2.5 — 25/12/2026 — FR-BE-23 thêm AC-BE-23.12 (hết địa điểm dự phòng AI đề xuất thì lấp bằng địa điểm chưa dùng trong danh mục) và AC-BE-23.13 (thay hoặc bỏ địa điểm lặp, BUG-012) (Bình đồng ý 25/12/2026, chờ Sang duyệt, TASK-105). Không đổi contract.
 > Change log: v2.4 — 25/12/2026 — CR-012: §1, AC-BE-23.5, AC-BE-44.2, 44.3 cho phép mức thời lượng đặt sẵn theo loại địa điểm trong dữ liệu. CR-013: thêm FR-BE-58 (chi tiết địa điểm, nơi gần đó), AC-BE-44.8. `place-api.md` v0.2 (CASC-E-035). Bình chốt, Sang đồng ý 25/12/2026.
@@ -1009,6 +1010,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-02.3 — Given schema đầu ra Then không có field giờ, giá, chi phí, xếp hạng, cờ hợp lệ — các giá trị đó do code tính (rule 07).
   - AC-AI-02.4 — Given dữ liệu địa điểm đưa vào prompt Then được đóng khung là dữ liệu, tách khỏi chỉ dẫn (chống chèn lệnh) (ADR-E03 ⏳ Decision 6).
   - AC-AI-02.5 — Given câu lý do AI trả (nếu schema có) Then chỉ lưu ở bản ghi chạy AI, không trả qua contract vì `PlanOption` không có field này (`itinerary-api.md` §3.2). `[derived]`
+  - AC-AI-02.6 — Given lần gọi AI tạo phương án Then địa điểm và điểm đến được gửi bằng mã ngắn riêng của lần gọi đó; đầu ra đổi lại thành ID thật trước khi kiểm; mã lạ xử lý theo AC-BE-22.2 (TASK-117).
 - **Phụ thuộc:** FR-BE-20 · ⏳ ADR-E03 · lựa chọn lưu trú/ăn uống trong schema `[chờ xác nhận — OQ-BE-10]`.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · `itinerary-api.md` §3.11 · ADR-E03.
@@ -1040,6 +1042,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-04.3 — Given bản ghi Then không chứa email, họ tên, mã danh tính IdP (rule 07).
   - AC-AI-04.4 — Given prompt đổi Then là file version mới trong `prompts/`, commit `spec(prompt)`, các eval trong front-matter chạy lại (rule 07; `prompts/README.md`).
   - AC-AI-04.5 — Given log ứng dụng Then không chứa prompt hay đầu ra AI (ADR-E09 ⏳; rule 04).
+  - AC-AI-04.6 — Given đổi prompt hoặc mô hình tạo phương án Then chạy EVAL-06 (Gemini thật, không gọi Vietmap) với bản cũ và bản mới, ghi kết quả so sánh trong PR (TASK-116).
 - **Phụ thuộc:** FR-BE-22 · ⏳ ADR-E03, E09.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · ADR-E03 Decision 3 · ADR-E09.
