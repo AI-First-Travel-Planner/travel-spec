@@ -181,6 +181,19 @@ Ledger ở `travel-connect` `docs/progress/journal/2026-12-25-noi-backend-cai-da
 | TASK-102 | RD-39e loại thông báo, nhãn ở RD-47 | `profile` | `notification-api` v0.1 §2.6 GET, PATCH settings | 101 (file) |
 | TASK-103 | RD-39, RD-47 văn bản pháp lý, gỡ dòng chưa có máy chủ | `profile` | `account-api` v1.2 §2.1 GET legal (đã nối ở `auth`) | 102 (file) |
 
+### Cộng đồng nối backend (26/12) · CH-108-noi-cong-dong
+
+Ledger ở `travel-connect` `docs/progress/journal/2026-12-26-task-108-noi-cong-dong.md`. Thay dữ liệu mẫu của TASK-089 đến 094 (BLOCKERS B-17).
+
+| Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
+|---|---|---|---|---|
+| TASK-108 | Nền: DTO, mapper, tách cổng bình luận và an toàn | `core/shared/community` | `community-api` v0.1.3 §2.6 GET shared-trips/{id} | — |
+| TASK-109 | RD-60 bảng tin, thích, lưu chuyến | `core/shared/community` | §2.7 GET feed · §2.8 PUT, DELETE like · §2.10 PUT, DELETE saved/shared-trips | 108 |
+| TASK-110 | RD-09 bình luận | `core/shared/community` | §2.8 GET, POST comments · DELETE comment · PUT, DELETE comment like | 108 |
+| TASK-111 | RD-08 hồ sơ người khác, chuyến của họ, theo dõi | `core/shared/community` | §2.1 GET profiles/{id} · §2.6 GET profiles/{id}/shared-trips · §2.2 PUT, DELETE follow | 108 |
+| TASK-112 | Ẩn bài, ẩn người, chặn, báo cáo | `core/shared/community` | §2.3 hidden-posts, hidden-authors, blocks · §2.4 POST reports | 108 |
+| TASK-113 | RD-10 chuyến được chia sẻ, chép chuyến | `core/shared/community`, `shared_trip`, `app` | §2.9 POST copies · `place-api` v0.2 §2.2 GET places/{id} | 108 (blocks, file) |
+
 ### Sóng 3 trở đi — chưa viết phiếu (viết khi xong sóng 2, cùng khuôn)
 
 | Nhóm | Màn (ưu tiên trước) | Ghi chú |
