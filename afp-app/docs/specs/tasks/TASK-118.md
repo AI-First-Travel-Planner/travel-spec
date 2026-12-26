@@ -9,13 +9,13 @@
 - Các phiếu này sửa chỗ khác trong cùng file, nên phiếu nào merge sau thì rebase.
 - `android/app/build.gradle.kts` và `.github/workflows/ci.yml` không phiếu nào khác nhận.
 
-**Trạng thái**: Nháp 26/12, Sang yêu cầu viết ngày 26/12 sau khi bản APK staging 1.0.0+11 tới tay người thử mà không có cấu hình Firebase. Sang chốt Q1–Q3 ngày 26/12 (§11). `/task-review` lần 1, 2, 3 (26/12): NEEDS-FIX. Đã sửa theo cả ba báo cáo, chờ chấm lại
+**Trạng thái**: Nháp 26/12, Sang yêu cầu viết ngày 26/12 sau khi bản APK staging 1.0.0+11 tới tay người thử mà không có cấu hình Firebase. Sang chốt Q1–Q3 ngày 26/12 (§11). `/task-review` lần 1, 2, 3 (26/12): NEEDS-FIX. Lần 4 (26/12, trên `6dad3c8`): **PASS**; sửa thêm bốn mục Minor của lần 4 (§11)
 
 ## 1. Mục đích & Phạm vi
 
 Ngày 26/12/2026, bản APK staging 1.0.0+11 build trong worktree `tc-task-086` đã gửi tới nhóm người thử `test-app` mà không có cấu hình Firebase. Hậu quả: đăng nhập không chạy được.
 
-Nguyên nhân: `android/app/google-services.json` không được commit (`android/.gitignore`). `android/app/build.gradle.kts` thấy thiếu file thì lặng lẽ bỏ plugin Google Services. Build vẫn xanh, và `scripts/ci/check-android.sh stagingRelease` cũng không bắt được lỗi. Bản đó phải build lại thành 1.0.0+12. Hai dòng +11, +12 ghi ở `docs/progress/DEPLOYS.md` trên nhánh `app/feat/task-086` (PR #121, chưa merge). Dòng 1.0.0+13 trên `main` ghi "bỏ số 12" cho một bản thử khác; hai sổ gộp lại khi PR #121 merge.
+Nguyên nhân: `android/app/google-services.json` không được commit (`android/.gitignore`). `android/app/build.gradle.kts` thấy thiếu file thì lặng lẽ bỏ plugin Google Services. Build vẫn xanh, và `scripts/ci/check-android.sh stagingRelease` cũng không bắt được lỗi. Bản đó phải build lại thành 1.0.0+12. Hai dòng +11, +12 ghi ở `docs/progress/DEPLOYS.md` trên nhánh `app/feat/task-086` (PR #121, chưa merge). Dòng 1.0.0+13 trên `main` ghi "bỏ số 12" cho một bản thử khác; hai dòng +11, +12 chỉ tới `main` khi PR #121 (base là nhánh của PR #114) và PR #114 cùng merge. Số 12 bị dùng hai nghĩa ở hai sổ; việc gộp sổ nằm ngoài phiếu này.
 
 Phiếu này biến lỗi lặng lẽ thành lỗi dừng build, ở hai lớp:
 1. Build release của flavor `staging` hoặc `prod` dừng trước khi biên dịch Dart, nếu thiếu file.
@@ -82,7 +82,7 @@ Phiếu này biến lỗi lặng lẽ thành lỗi dừng build, ở hai lớp:
 - Biến thể khác (`devDebug`…) giữ nguyên hành vi.
 - Mã thoát:
   - Script con trả 1: cộng vào `fail` chung như lỗi quyền và lỗi thư viện cấm. Script chạy tiếp, in đủ các lỗi loại này rồi thoát 1.
-  - Script con trả 2 (không thấy sản phẩm): `check-android.sh` in câu báo rồi thoát 2 ngay, như hai chỗ `exit 2` đang có (không thấy manifest gộp, không lấy được cây phụ thuộc).
+  - Script con trả 2 (không thấy sản phẩm), hoặc **bất kỳ mã nào khác 0 và 1** (127 khi thiếu script, 141, lỗi `set -u`…): `check-android.sh` in câu báo rồi thoát 2 ngay, như hai chỗ `exit 2` đang có (không thấy manifest gộp, không lấy được cây phụ thuộc). Không có mã lạ nào được bỏ qua lặng lẽ.
 - `check-android.sh` chạy với `set -euo pipefail`. Phải lấy mã thoát của script con mà không để `set -e` cắt ngang, ví dụ `rc=0; bash scripts/ci/check-firebase-config.sh "$artifact" || rc=$?`.
 
 **FR-T118-4: Test và CI.**
@@ -156,7 +156,7 @@ n/a: không có mã lỗi API. Mã thoát ở §4.
 
 ## 10. Test Cases
 
-Quy trình cỡ L: `test(TASK-118)` đỏ trước `feat(TASK-118)`. TC-05 là test tự động. Các TC còn lại là lệnh chạy tay trên máy build, dán log vào PR.
+Quy trình cỡ L: `test(TASK-118)` đỏ trước `feat(TASK-118)`. TC-05 là test tự động, TC-09 chạy trên CI. Các TC còn lại là lệnh chạy tay trên máy build, dán log vào PR.
 
 Lệnh build theo `main` (rule 05, `cd-staging.yml`): bản staging build với `-t lib/main_staging.dart`. Nhánh thi công phải tách từ `main` có `lib/main_staging.dart`.
 
@@ -173,13 +173,13 @@ Lệnh build theo `main` (rule 05, `cd-staging.yml`): bản staging build với 
 | TC-05 | `bash scripts/ci/check-firebase-config.test.sh` | Đủ bảy ca ở FR-T118-4 đúng mã thoát; ca có `AIzaFAKE` ra đúng một dòng, không chứa `AIza` | — |
 | TC-06 | `bash scripts/ci/check-firebase-config.sh build/deploys/app-staging-1.0.0+11-26eaad6.apk`, rồi chạy với `build/deploys/app-staging-1.0.0+12-26eaad6.apk` (APK thật của sự cố) | +11 → 1 · +12 → 0 | — |
 | TC-07 | Có file, có `android/key.properties` và keystore staging (SHA phải khớp Firebase để SP-01 đăng nhập Google được) → `flutter build apk --flavor staging --release -t lib/main_staging.dart --dart-define-from-file=config/staging.json` rồi `bash scripts/ci/check-android.sh stagingRelease` | Cả hai đạt (AC-3) | SP-01 trên APK này: đăng nhập được |
-| TC-08 | Sau TC-07 (thư mục `build/app/generated/res/processStagingReleaseGoogleServices` có `google_app_id`), chép `build/deploys/app-staging-1.0.0+11-26eaad6.apk` đè lên `build/app/outputs/flutter-apk/app-staging-release.apk`, rồi chạy `bash scripts/ci/check-android.sh stagingRelease` | Thoát 1, báo thiếu cấu hình Firebase (AC-4) | — |
+| TC-08 | Sau TC-07 (thư mục `build/app/generated/res/processStagingReleaseGoogleServices` có `google_app_id`), chép `build/deploys/app-staging-1.0.0+11-26eaad6.apk` đè lên `build/app/outputs/flutter-apk/app-staging-release.apk`, rồi chạy `bash scripts/ci/check-android.sh stagingRelease` | Thoát 1, báo thiếu cấu hình Firebase (AC-4); output của `check-android.sh` không khớp `AIza` (AC-6) | — |
 | TC-09 | CI `ci.yml` trên PR | Xanh; log có bước chạy TC-05. GitHub Actions đang tắt vì lỗi thanh toán (dòng 1.0.0+13 của `DEPLOYS.md` trên `main`): ô "CI xanh" trong PR để trống, ghi "chờ CI" (rule 06), dán log TC-05 chạy tay; TC-09 đóng khi Actions chạy lại | — |
 | TC-10 | Tạm bỏ file → `cd android && ./gradlew :app:assembleStagingRelease --console=plain` | Build dừng; log không có dòng `> Task :app:compileFlutterBuildStagingRelease` (AC-1) | — |
 | TC-11 | `bash scripts/ci/check-firebase-config.sh build/deploys/app-staging-1.0.0+12-26eaad6.apk`, ghi output ra file | Output đúng một dòng; không khớp `AIza` và không khớp regex `1:[0-9]+:android:[0-9a-f]+` (AC-6) | — |
 | TC-12 | Có file → `flutter build appbundle --flavor prod --release --obfuscate --split-debug-info=build/symbols` rồi `bash scripts/ci/check-android.sh prodRelease` | Build đạt, AAB nằm đúng `build/app/outputs/bundle/prodRelease/app-prod-release.aab`, thư mục `build/app/intermediates/merged_manifests/prodRelease` có; `check-android.sh prodRelease` đạt (AC-3, A1, A2) | — |
 | TC-13 | Tạm bỏ file → `flutter build apk --flavor staging --debug -t lib/main_staging.dart`, `flutter build apk --flavor prod --debug`, `flutter build apk --flavor dev --release`, `flutter build apk --flavor staging --profile -t lib/main_staging.dart` | Cả bốn build đạt (AC-2) | — |
-| TC-14 | Sau TC-12, chép AAB giả không có `google_app_id` (tạo như ca AAB của TC-05) đè lên `build/app/outputs/bundle/prodRelease/app-prod-release.aab`, rồi chạy `bash scripts/ci/check-android.sh prodRelease` | Thoát 1, báo thiếu cấu hình Firebase (AC-4 nhánh AAB) | — |
+| TC-14 | Sau TC-12, chép AAB giả không có `google_app_id` (tạo như ca AAB của TC-05) đè lên `build/app/outputs/bundle/prodRelease/app-prod-release.aab`, rồi chạy `bash scripts/ci/check-android.sh prodRelease` | Thoát 1, báo thiếu cấu hình Firebase (AC-4 nhánh AAB); output không khớp `AIza` (AC-6) | — |
 
 ## 11. Giả định & Câu hỏi mở
 
@@ -214,7 +214,15 @@ Các chỗ khác đã sửa:
 - TC-13 thêm `--profile`. Thêm TC-14 cho AC-4 nhánh AAB.
 - §4 câu mã 2, FR-T118-1 chỗ đặt `val`, FR-T118-5 chữ, header `Parallel` thêm PR #121.
 
-AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05, TC-07, TC-09, TC-11, TC-13 đổi chữ ở bản nháp chưa duyệt. Phiếu chưa qua `/task-review` PASS và chưa có mã, nên đây không phải đổi giá trị kỳ vọng của test đã chạy (hard rule #3).
+**Sau `/task-review` lần 4 (26/12/2026, PASS)**, sửa bốn mục Minor, không đổi thiết kế:
+- FR-T118-3: mã lạ khác 0 và 1 của script con cũng ra mã 2.
+- §1: nói đúng đường đi của dòng DEPLOYS +11, +12 tới `main`.
+- TC-08, TC-14: thêm kiểm output không khớp `AIza`.
+- Câu mở đầu §10: TC-09 chạy trên CI.
+
+Không sửa (Minor còn lại của lần 4): `tasks.named { … }` thay `tasks.matching` (chỉ ảnh hưởng tốc độ cấu hình, Flutter plugin cũng dùng `matching`); TC cho APK `prodRelease`, AAB `stagingRelease` (nối chung qua `pre<Variant>Build`); dẫn thêm NFR-AP-05.
+
+AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05, TC-07, TC-08, TC-09, TC-11, TC-13, TC-14 đổi chữ ở bản nháp chưa duyệt. Phiếu chưa qua `/task-review` PASS và chưa có mã, nên đây không phải đổi giá trị kỳ vọng của test đã chạy (hard rule #3).
 
 **Còn chờ Sang:** không còn.
 
