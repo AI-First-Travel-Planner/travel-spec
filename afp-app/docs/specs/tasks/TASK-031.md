@@ -3,12 +3,12 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-031-ban-do-chuyen-di (1/3): **TASK-031 seam `lib/core/map/` và Vietmap trên Android** → TASK-086 màn RD-56 đọc staging → TASK-087 danh sách chặng, nơi không định vị được
 **Dependencies**: ADR-E05 "Sửa 26/12/2026 lần 3" (blocks, đã merge PR #153) — nhà cung cấp bản đồ App là Vietmap · Khoá `public tile` của Vietmap (data) — Sang đã tạo 26/12 cho bản thử; cần thêm secret `VIETMAP_TILE_KEY` ở environment `staging` (§11 "Việc Sang làm"); bước kiểm K2 cần khoá trên máy thật, phần còn lại làm được trước
-**Parallel**: no — `TASKS_DIR=<thư mục phiếu trên travel-spec 716f0d9> task-collision.sh "Hoàn thiện" TASK-031` (26/12) ra: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (032, 033, 035–039, 041, 043, 044, 051, 052, 086–096, 107) · `pubspec.yaml` (028–030, 034, 035, 037–044, 052, 082) · `.claude/rules/02-tech-stack.md` (034, 035, 040, 044) · `docs/tech-stack-deps.md` (041, 082) · `android/app/src/main/AndroidManifest.xml` (035, 044) · `lib/core/map/app_map.dart`, `lib/core/map/map_types.dart`, `test/core/map/app_map_test.dart`, `test/support/recording_app_map.dart` (107, có dep `blocks` vào phiếu này nên làm sau, không chạy song song). Phiếu 028, 029, 051, 052 đã merge nên không chặn. Không còn đụng `MainActivity.kt` (TASK-041) và `android/app/build.gradle.kts`
+**Parallel**: no — `TASKS_DIR=<thư mục phiếu trên travel-spec 716f0d9> task-collision.sh "Hoàn thiện" TASK-031` (26/12) ra: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (032, 033, 035–039, 041, 043, 044, 051, 052, 086–096, 107) · `pubspec.yaml` (028–030, 034, 035, 037–044, 052, 082) · `.claude/rules/02-tech-stack.md` (034, 035, 040, 044) · `docs/tech-stack-deps.md` (041, 082) · `android/app/src/main/AndroidManifest.xml` (035, 044) · `lib/core/map/app_map.dart`, `lib/core/map/map_types.dart`, `lib/core/map/vietmap_app_map.dart`, `test/core/map/app_map_test.dart`, `test/support/recording_app_map.dart` (107, có dep `blocks` vào phiếu này nên làm sau, không chạy song song). Phiếu 028, 029, 051, 052 đã merge nên không chặn. Không còn đụng `MainActivity.kt` (TASK-041) và `android/app/build.gradle.kts`
 **Trạng thái**: Viết lại 26/12 từ bản Mapbox 24/12 sau khi Sang chốt dùng Vietmap (ADR-E05 sửa 26/12/2026 lần 3). Sang duyệt cả bảng Type B ở §11 Q10 và chấp nhận Q11 ngày 26/12. **Chưa chấm `/task-review`** (cần phiên độc lập). Bước K2, K3 cần khoá và máy thật
 
 ## 1. Mục đích & Phạm vi
 
-App chưa có bản đồ thật. Phiếu này đưa Vietmap Tilemap vào app một lần cho mọi màn cần bản đồ: RD-56 (TASK-086), ghim vị trí RD-18h (TASK-033), phim RD-15 (TASK-043). Người dùng chưa thấy màn mới nào; kết quả đo được là bản dev và staging build được, vẽ được bản đồ trên máy thật, không thêm quyền, khoá bản đồ không lọt ra logcat bản release.
+App chưa có bản đồ thật. Phiếu này đưa Vietmap Tilemap vào app một lần cho mọi màn cần bản đồ: RD-56 (TASK-086), ghim vị trí RD-18h (TASK-107), phim RD-15 (TASK-043). Người dùng chưa thấy màn mới nào; kết quả đo được là bản dev và staging build được, vẽ được bản đồ trên máy thật, không thêm quyền, khoá bản đồ không lọt ra logcat bản release.
 
 **Trong phạm vi**
 - Kiểm rủi ro của SDK trên máy thật trước khi viết phần còn lại.
@@ -22,7 +22,7 @@ App chưa có bản đồ thật. Phiếu này đưa Vietmap Tilemap vào app m�
 - Bản đồ thay thế trong `lib/`: Sang chốt 24/12 không làm. Bản giả chỉ ở `test/support/`.
 - Vị trí người dùng: không bật lớp vị trí, không xin quyền.
 - Khai Data safety trên Play Console: phiếu phát hành. Phiếu này chỉ ghi danh sách cần khai vào journal.
-- Sửa lời nhắc Mapbox ở TASK-033, 043, 044, 086, 087, 107 và design page: §11 A1.
+- Sửa lời nhắc Mapbox ở TASK-043, 044, 086, 087, 107 và design page: §11 A1 (đã sửa).
 
 ## 2. Truy vết
 
@@ -30,14 +30,14 @@ App chưa có bản đồ thật. Phiếu này đưa Vietmap Tilemap vào app m�
 |---|---|
 | PRD v0.9 (`docs/rd-spec/PRD.md:585`) | FR-LT-35 (Must), phần ghim và tuyến của AC-LT-35.1, AC-LT-35.3; phụ thuộc E-05 (bản đồ hiển thị). NFR-07: không thu analytics, Data safety khai đúng mọi SDK |
 | FEATURE-LIST v1.6 | F-35 (Must) · SCR-EU-56 |
-| USERFLOW v1.2 | RD-63 → RD-56 (`USERFLOW.md:249`), R-05.10 (`:263`) |
+| USERFLOW v1.2 | RD-63 → RD-56 (`USERFLOW.md:247`), R-05.10 (`:261`) |
 | PRD-GD1 | AC-F31.3: dịch vụ bản đồ lỗi thì app báo lỗi, lịch trình vẫn xem được dạng danh sách (nêu lại ở `route-api.md` §1) |
 | ADR | ADR-E05 mục 1 (seam duy nhất trong `core`, không quyền vị trí, **phần nhà cung cấp thay bởi S19**), **S19 đến S25 của "Sửa 26/12/2026 lần 3"** (Vietmap, khoá, quyền, báo lỗi, hạn mức, ghi công, Data safety) · ADR-E10 (kiểm manifest, khoá theo môi trường) |
 | Design | `specs/afp-design/app/pages/rd-56-ban-do-chuyen-di.md` "Bố cục" (ghim, tuyến, chọn một nơi) · export `specs/afp-design/app/exports/screens/rd-56-ban-do-chuyen-di.png` · `MASTER.md` §4 `MapView` |
 | Contract | `route-api.md` v0.2 §3.1: `polylineEncoding = polyline5`. Phiếu này không gọi endpoint của Backend |
 | Rule | 02 (stack, không analytics) · 03 luật 4 (một file import package) · 04 (không log token) · 00 §C, §D |
 | Số đo | `docs/progress/journal/2026-12-26-thu-ban-do-vietmap.md` (nhánh `app/spike/vietmap`, bản thử có nhãn ở `spikes/vietmap`) |
-| Consumer của seam | TASK-086, TASK-087 · TASK-033 (mở rộng `app_map.dart`, `vietmap_app_map.dart`, làm sau phiếu này) · TASK-043. Phiếu 033, 043 phải sửa theo seam này trước khi thi công (§11 A1) |
+| Consumer của seam | TASK-086, TASK-087 · TASK-107 (ghim vị trí RD-18h; mở rộng `app_map.dart`, `vietmap_app_map.dart`, làm sau phiếu này) · TASK-043. Lời nhắc ở phiếu 043, 107 đã sửa theo seam này (§11 A1) |
 | Chain | TASK-086: màn và dữ liệu RD-56 · TASK-087: danh sách chặng |
 
 ## 3. Yêu cầu chức năng
@@ -281,7 +281,7 @@ Không gọi AI, không cần eval case (rule 07).
 - Thư viện native căn trang 16 KB.
 
 **Giả định**
-- A1: Lời nhắc Mapbox ở các phiếu và tài liệu khác **đã sửa trong cùng PR này**: TASK-043 (§Dependencies, §11 "Rủi ro package", ghi chú ảnh máy thật), TASK-044 (§11 Q2), TASK-086 (chain, "Kiểm trên máy thật", bảng trạng thái), TASK-087 (chain), TASK-107 (§4, §7, §12, AC không đổi), `_MASTER-PLAN.md`, `afp-backend/docs/specs/architecture.md`, `afp-design/app/MASTER.md` §12, `afp-design/app/pages/rd-02-ban-do-kham-pha.md`, ADR-E01 (hai con trỏ), ADR-E10 (một con trỏ). Chỉ đổi tên nhà cung cấp, tên file, tên khoá; giá trị AC/TC không đổi, trừ một chữ ở TASK-107 TC-34 (dòng cuối bảng Q10). **Chưa sửa (kho khác):** `docs/rd-spec/PRD.md` (E-05) và `docs/rd-spec/TECH-ARCHITECTURE.md` ở `travel-connect`, đi PR riêng. TASK-033, 043, 107 còn dựa vào `PlaceholderAppMap` hoặc cần seam đặt camera theo tâm và mức phóng, tắt cử chỉ, độ mờ của tuyến mà phiếu này chưa làm: giữ nguyên ghi chú 24/12; TASK-044 Q2 cần hàm chụp ảnh bản đồ, TASK-031 không làm.
+- A1: Lời nhắc Mapbox ở các phiếu và tài liệu khác **đã sửa trong cùng PR này**: TASK-043 (§Dependencies, §11 "Rủi ro package", ghi chú ảnh máy thật), TASK-044 (§11 Q2), TASK-086 (chain, "Kiểm trên máy thật", bảng trạng thái), TASK-087 (chain), TASK-107 (§4, §7, §12, AC không đổi), `_MASTER-PLAN.md`, `afp-backend/docs/specs/architecture.md`, `afp-design/app/MASTER.md` §12, `afp-design/app/pages/rd-02-ban-do-kham-pha.md`, ADR-E01 (hai con trỏ), ADR-E10 (một con trỏ). Chỉ đổi tên nhà cung cấp, tên file, tên khoá; giá trị AC/TC không đổi, trừ một chữ ở TASK-107 TC-34 (dòng cuối bảng Q10). **Chưa sửa (kho khác):** `docs/rd-spec/PRD.md` (E-05) và `docs/rd-spec/TECH-ARCHITECTURE.md` ở `travel-connect`, đi PR riêng. TASK-043, 107 cần thêm ở seam việc đặt camera theo tâm và mức phóng, tắt cử chỉ, độ mờ của tuyến mà phiếu này chưa làm: mỗi phiếu tự mở rộng `app_map.dart`, `vietmap_app_map.dart` khi tới lượt (TASK-107 làm sau phiếu này). Không có `PlaceholderAppMap` trong `lib/` (Sang chốt 24/12: không bản đồ thay thế); bản giả chỉ ở `test/support/`. TASK-033 không còn dùng seam, vì ghim vị trí đã tách sang TASK-107. TASK-044 Q2 cần hàm chụp ảnh bản đồ, TASK-031 không làm.
 - A2: `AppColors.mapDay` có 14 màu, MASTER §3 có 7 màu. Seam lặp theo độ dài danh sách trong mã; khớp lại MASTER là việc của phiếu token.
 - A3: SDK native tải từ JitPack khi build (plugin tự khai kho `jitpack.io`, không cần sửa `android/build.gradle.kts`). JitPack không có khoá checksum do app ghim: nếu muốn khoá bản, cần phiếu riêng. Bản thử build được không cần token nào.
 - A4: Giấy phép của SDK native `maps-sdk-android` 4.1.1 chưa đọc được (kho GitHub của Vietmap, JitPack). Cần đọc trước khi ghi vào `docs/tech-stack-deps.md`; chưa đọc được thì ghi "chưa xác nhận", không điền suy đoán.
