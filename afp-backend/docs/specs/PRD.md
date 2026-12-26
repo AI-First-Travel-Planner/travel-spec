@@ -3,6 +3,7 @@
 > Schema: DEV-PRD-1.1 · Version: v2.5 · Ngày: 25/12/2026 (thay v2.4)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.7 — 26/12/2026 — CR-014 đợt 2: thêm AC-BE-58.8 (ảnh địa điểm), AC-BE-44.10 (nạp ảnh). `place-api.md` v0.4 (CASC-E-037).
 > Change log: v2.6 — 26/12/2026 — CR-014 đợt 1: thêm AC-BE-58.7 (loại quán ăn, số điện thoại), AC-BE-44.9. `place-api.md` v0.3 (CASC-E-036). Ảnh địa điểm làm sau.
 > Change log: v2.5 — 25/12/2026 — FR-BE-23 thêm AC-BE-23.12 (hết địa điểm dự phòng AI đề xuất thì lấp bằng địa điểm chưa dùng trong danh mục) và AC-BE-23.13 (thay hoặc bỏ địa điểm lặp, BUG-012) (Bình đồng ý 25/12/2026, chờ Sang duyệt, TASK-105). Không đổi contract.
 > Change log: v2.4 — 25/12/2026 — CR-012: §1, AC-BE-23.5, AC-BE-44.2, 44.3 cho phép mức thời lượng đặt sẵn theo loại địa điểm trong dữ liệu. CR-013: thêm FR-BE-58 (chi tiết địa điểm, nơi gần đó), AC-BE-44.8. `place-api.md` v0.2 (CASC-E-035). Bình chốt, Sang đồng ý 25/12/2026.
@@ -862,6 +863,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-58.5 — Given `limit = 31` hoặc `type` lạ ⇒ `422 PLACE_QUERY_INVALID`.
   - AC-BE-58.6 — Module `place` không gọi `community`; điểm đánh giá của người dùng lấy ở FR-BE-57.
   - AC-BE-58.7 — Given quán ăn có loại quán Then mọi `Place` trả `diningCategory`; Given địa điểm có số điện thoại Then `PlaceDetail` trả `phone`; chưa có thì field đó là `null` (CR-014).
+  - AC-BE-58.8 — Given địa điểm có ảnh Then mọi `Place` trả `coverPhoto`, `PlaceDetail` trả `photos` (tối đa 5; `coverPhoto` là bản thu nhỏ 320×320 của ảnh đầu), kèm tác giả và giấy phép; chưa có ảnh thì `null` và danh sách rỗng. Phương án, lịch trình đã lưu không giữ URL ảnh (CR-014).
 - **Business rules áp dụng:** BRULE-ATP-50 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44.
 - **Priority:** Should · Hoàn thiện.
@@ -940,6 +942,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-44.7 — Given dữ liệu mẫu 1 điểm đến (⏳ Hà Nội — OQ-03) Then có trên staging trước khi mở closed testing; đủ 6 điểm đến trước khi nộp xin production (AC-F34.4).
   - AC-BE-44.8 — Given tệp có `address` quá 255 ký tự, `introduction.text` quá 1000 ký tự hoặc thiếu `sourceUrl`, `category` ngoài danh sách `place-api.md` §3.1 hoặc gán cho nơi không phải `attraction` Then `validate` báo lỗi và không nạp (AC-F34.8; CR-013).
   - AC-BE-44.9 — Given tệp có `diningCategory` ngoài danh sách `place-api.md` §3.1 hoặc gán cho nơi không phải `dining`, hoặc `phone` sai dạng ở §3.5 Then `validate` báo lỗi và không nạp (CR-014).
+  - AC-BE-44.10 — Given tệp ảnh thiếu tác giả, giấy phép hoặc trang nguồn, hoặc giấy phép không cho dùng lại Then báo lỗi và không nạp; Given tệp hợp lệ Then ảnh vào kho trước, CSDL chỉ ghi khi mọi ảnh của tệp đã có ở kho (CR-014).
 - **Business rules áp dụng:** BRULE-ATP-08, 14, 19 · R-05 · R-BE-01.
 - **Phụ thuộc:** INT-02 · ⏳ ADR-E04 · điều khoản lưu đánh giá `[chờ xác nhận — OQ-BE-05]` · địa điểm thiếu toạ độ vẫn được lưu (§11.4 M-03).
 - **Priority:** Must · Luồng AI (1 điểm đến) · Hoàn thiện (đủ 6).

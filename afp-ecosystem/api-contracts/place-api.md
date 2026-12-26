@@ -1,5 +1,5 @@
 ---
-version: v0.3
+version: v0.4
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -131,6 +131,7 @@ Quy tắc chung: **thiếu ≠ 0** — dữ liệu không biết là `null` kèm
 | `address` | string | ✔ | Từ v0.2. Địa chỉ một dòng, tối đa 255 ký tự. `null` ⇒ App ghi "Địa chỉ: chưa xác định" |
 | `category` | enum | ✔ | Từ v0.2. Loại nơi để hiện nhãn: `beach` · `museum` · `temple_church` · `park_nature` · `market_shopping` · `bridge` · `entertainment` · `landmark`. Chỉ cho `attraction`; loại khác luôn `null`. `null` hoặc giá trị App chưa biết ⇒ hiện nhãn chung theo `type` |
 | `diningCategory` | enum | ✔ | Từ v0.3. Loại quán để chọn biểu tượng và nhãn: `restaurant` quán ăn, nhà hàng · `cafe` cà phê · `street_food` quán vỉa hè, xe đẩy · `seafood` chuyên hải sản, ốc · `dessert_drinks` kem, chè, trà sữa, nước ép · `bar`. Chỉ cho `dining`; loại khác luôn `null`. Mỗi quán đúng một loại. `null` hoặc giá trị App chưa biết ⇒ dùng biểu tượng và nhãn chung của `dining`. Không dùng để xếp bữa (CR-014) |
+| `coverPhoto` | `Photo` | ✔ | Từ v0.4, §3.7. Bản thu nhỏ 320×320 của ảnh đầu, cho thẻ và danh sách. `null` ⇒ App hiện khung theo loại (CR-014) |
 | `coordinates` | `{ lat, lng }` | ✔ | `null` = không định vị được (AC-F31.1) |
 | `interestTags` | `Interest[]` | — | Có thể rỗng; rỗng thì không dùng tính mức phù hợp (AC-F34.6) |
 | `dishes` | string[] | ✔ | Món — chỉ `dining`; loại khác luôn `null` |
@@ -180,6 +181,7 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 | `place` | `Place` | — | §3.1 |
 | `introduction` | `{ text, sourceUrl }` | ✔ | `null` khi chưa có bài ⇒ App ẩn phần này. `text` tối đa 1000 ký tự, do đội dự án viết; `sourceUrl` luôn có, App mở trang ngoài (AC-F34.8) |
 | `phone` | string | ✔ | Từ v0.3. Số liên hệ công khai của cơ sở, chỉ có chữ số và dấu `+`: `+84…` hoặc tổng đài `1800…`, `1900…`. App gọi bằng `tel:`. `null` ⇒ App ẩn dòng này (CR-014) |
+| `photos` | `Photo[]` | — | Từ v0.4, §3.7. Tối đa 5, bản lớn; phần tử đầu cùng ảnh với `place.coverPhoto` nhưng khác `url`, `width`, `height`; rỗng khi chưa có ảnh ⇒ App hiện khung theo loại (CR-014) |
 
 ### 3.6 `NearbyPlace`
 
@@ -187,6 +189,21 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 |---|---|---|---|
 | `place` | `Place` | — | §3.1 |
 | `distanceMeters` | integer | — | Khoảng cách đường chim bay tới nơi đang mở, làm tròn tới mét; không phải quãng đường đi |
+
+### 3.7 `Photo`
+
+Từ v0.4 (CR-014). Ảnh do đội dự án chọn và nạp, không phải ảnh người dùng.
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `url` | string `https` | — | URL ký do Backend sinh mỗi lần trả dữ liệu; App không lưu lâu dài (`media-api.md` §1, ADR-E11 mục 5) |
+| `width`, `height` | integer | — | Kích thước ảnh ở `url`, px. `coverPhoto`: 320×320, cắt giữa. `photos`: cạnh dài tối đa 2048 |
+| `author` | string | — | Tác giả ảnh hoặc tên đội |
+| `license` | string | ✔ | Tên giấy phép, ví dụ `CC BY-SA 4.0`. `null` = ảnh đội tự chụp |
+| `licenseUrl` | string (URL) | ✔ | Trang giấy phép; `null` khi giấy phép không có trang |
+| `sourceUrl` | string (URL) | ✔ | Trang ảnh gốc; `null` = ảnh đội tự chụp |
+
+App **phải** hiện `author`, `license` và mở được `licenseUrl`, `sourceUrl` ở trang chi tiết (điều kiện của giấy phép CC). Trường `null` thì ẩn.
 
 ## 4. Mã lỗi
 
@@ -219,6 +236,8 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 
 `…e0109` có `diningCategory = restaurant`, `phone = "+842412345678"`; các nơi mẫu khác để `null` cả hai.
 
+`…e0101` có `coverPhoto` và một phần tử `photos`; `url` là địa chỉ mẫu, không mở được ảnh. Các nơi mẫu khác có `coverPhoto = null`, `photos` rỗng.
+
 ## 6. Changelog
 
 | Version | Ngày | Thay đổi | CASC-E |
@@ -226,6 +245,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.1 | 24/10/2026 | Khởi tạo: 1 endpoint tìm địa điểm theo điểm đến; kiểu `Place`, `OpeningHours`, `VisitDuration`, `PlacePrice` dùng chung cho `itinerary-api.md`, `route-api.md`. Nguồn: PRD-GD1 v2.0 | CASC-E-004 |
 | v0.2 | 25/12/2026 | Thêm `Place.address`, `Place.category`; §2.2 chi tiết địa điểm, §2.3 nơi gần đó; `PlaceDetail`, `NearbyPlace`; mã `PLACE_NOT_FOUND` (CR-013). §3.3 `source` có thể là "ước tính theo loại địa điểm" (CR-012). Không đổi hay bỏ field cũ | CASC-E-035 |
 | v0.3 | 26/12/2026 | Thêm `Place.diningCategory`, `PlaceDetail.phone` (CR-014, đợt 1). Ảnh (`coverPhoto`, `photos`) để bản sau, khi ADR-E11 có đường nạp ảnh địa điểm. Không đổi hay bỏ field cũ | CASC-E-036 |
+| v0.4 | 26/12/2026 | Thêm `Place.coverPhoto`, `PlaceDetail.photos`, kiểu `Photo` §3.7 (CR-014, đợt 2). Không đổi hay bỏ field cũ | CASC-E-037 |
 
 ## 7. Câu hỏi mở
 

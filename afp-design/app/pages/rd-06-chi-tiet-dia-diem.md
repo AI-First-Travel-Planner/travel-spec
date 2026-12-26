@@ -74,7 +74,9 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 | Toạ độ, bản đồ | `Place.coordinates` | null: "Không định vị được trên bản đồ." |
 | Trang nhà cung cấp | `Place.providerUrl` | null: ẩn dòng liên kết |
 | Ngày cập nhật | `Place.updatedAt`, `price.updatedAt` | Ẩn chữ "Cập nhật" |
-| Ảnh, khoảng cách trung tâm | Chưa có trong contract | Ảnh thì khung theo loại |
+| Ảnh | `PlaceDetail.photos`; thẻ nơi gần đây dùng `Place.coverPhoto` (`place-api.md` v0.4) | Rỗng hoặc null: khung theo loại |
+| Tác giả, giấy phép ảnh (bố cục chưa vẽ, CR-014) | `Photo.author`, `license`, `licenseUrl`, `sourceUrl` | Ẩn trường null |
+| Khoảng cách trung tâm | Chưa có trong contract | Ẩn dòng |
 | Check-in, lịch trình công khai, đánh giá của bạn | Chưa có trong contract | Ẩn khối |
 
 ## Tiêu chí hiển thị
