@@ -48,6 +48,14 @@ Chọn **A**.
    - **Đường 1 (chọn)**: Backend hỏi lại Admin API theo lịch cho ảnh `processing` (một replica, không mở endpoint công khai), quá 60 giây ⇒ `failed`. Admin API gói Free cho 500 lượt mỗi giờ ⇒ hỏi theo lô hoặc giãn nhịp, không hỏi 2 giây một lần cho từng ảnh.
    - **Đường 2 (không chọn)**: webhook `notification_url` của Cloudinary về `/internal/media/moderation` có kiểm chữ ký. Giá: mở đường công khai, cần chống giả mạo.
 
+10. **Ảnh địa điểm do đội nạp** (bổ sung 26/12/2026 theo CR-014; Bình đề xuất, **chờ Sang duyệt**):
+   - Nguồn đợt đầu: Wikimedia Commons, chỉ giấy phép `CC0`, `Public domain`, `CC BY`, `CC BY-SA`. Không lấy `NC`, `ND`, không lấy từ Google Maps.
+   - Đường nạp: lệnh vận hành ở Backend tải ảnh về rồi đẩy lên kho bằng tham số đã ký ở mục 2, không qua App, không có endpoint mới. Đây là ngoại lệ duy nhất cho việc byte ảnh đi qua Backend; lệnh chạy ở tiến trình riêng.
+   - Thư mục `<MEDIA_FOLDER>/places/`, tách khỏi thư mục tài khoản. Ảnh không có dòng trong bảng `media`, nên không bị dọn sau 24 giờ và không mất khi xoá tài khoản.
+   - Không kiểm nội dung bằng add-on: đội chọn và người duyệt từng ảnh.
+   - Phát ảnh bằng URL ký như mục 5. Phương án và lịch trình đã lưu không giữ URL, Backend điền lại theo `id` địa điểm khi trả.
+   - Bỏ ảnh khỏi tệp rồi chạy lại lệnh ⇒ xoá dòng CSDL, sau đó xoá ở kho.
+
 ## Consequences
 
 - Tốt: Backend không chịu tải byte ảnh; một luồng tải dùng chung cho mọi tính năng; contract chỉ trao `mediaId`.
