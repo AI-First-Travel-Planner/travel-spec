@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 26/12/2026 | TASK-031 viết lại cho Vietmap: duyệt bảng Type B (7 AC, 8 TC gắn Mapbox thay bằng AC-19→25, TC-46→54; treo #3 cho các dòng đó); chấp nhận không phát hiện lỗi tải giữa phiên; sửa lời nhắc Mapbox ở TASK-043, 044, 086, 087, 107. Chạm afp-app, afp-design | Sang | Phiên 26/12/2026 | TASK-031 · ADR-E05 sửa 26/12/2026 lần 3 |
 | 26/12/2026 | App hiển thị bản đồ bằng Vietmap Tilemap (`vietmap_flutter_gl`, khoá `public tile`), thay Mapbox, sau bản thử 26/12; tuyến và chặng ở Backend giữ nguyên. Còn mở: hạn mức Tilemap, hạn chế khoá theo ứng dụng, ghi công, telemetry. Chạm afp-app, afp-design | Sang | Phiên 26/12/2026; travel-connect journal `2026-12-26-thu-ban-do-vietmap.md` | ADR-E05 sửa 26/12/2026 lần 3 |
 | 25/12/2026 | CR-013 phương án B: thêm `address`, `category` vào `Place`, endpoint chi tiết địa điểm có bài giới thiệu, endpoint nơi gần trong 15 km; ảnh để sau. Bài giới thiệu đội tự viết, có nguồn, có người duyệt. Chạm afp-backend, afp-app, afp-design | Bình · Sang đồng ý (Bình báo lại) | CR-013 | `place-api.md` v0.2 · CASC-E-035 |
 | 25/12/2026 | CR-012 phương án B: nơi không tìm được nguồn thời lượng dùng mức theo loại địa điểm (CR-012 §5.1), ghi nguồn "ước tính theo loại địa điểm", App hiện nhãn; không tính vào độ phủ 80%. Sửa BRULE-ATP-19. Chạm afp-backend, afp-app | Bình · Sang đồng ý (Bình báo lại) | CR-012 | `place-api.md` v0.2 · CASC-E-035 |
