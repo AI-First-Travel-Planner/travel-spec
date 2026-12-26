@@ -3,13 +3,13 @@
 **Complexity**: S (ngân sách task-write) · quy trình cỡ L (rule 11: Gradle, flavor) · **Nhóm việc**: Nền · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: none — sửa build và script kiểm đang có, không chờ contract, dữ liệu hay phiếu khác
-**Parallel**: yes — `TASKS_DIR=<thư mục phiếu travel-spec e52db8f> task-collision.sh "Nền" TASK-118` (26/12) ra "không có". Soát tay các nhóm khác:
+**Parallel**: yes — `TASKS_DIR=<thư mục phiếu travel-spec, nhánh app/spec/task-118-chan-build-thieu-firebase> task-collision.sh "Nền" TASK-118` (26/12, chạy lại sau mỗi lần sửa phiếu) ra "không có". Soát tay các nhóm khác:
 - `scripts/ci/check-android.sh` trùng TASK-035, TASK-044 (nhóm Hoàn thiện, chưa có commit trên `main`).
 - `.claude/rules/05-commands.md` trùng TASK-031 (PR #114 đang mở) và TASK-019 (đã merge).
 - Các phiếu này sửa chỗ khác trong cùng file, nên phiếu nào merge sau thì rebase.
 - `android/app/build.gradle.kts` và `.github/workflows/ci.yml` không phiếu nào khác nhận.
 
-**Trạng thái**: Nháp 26/12, Sang yêu cầu viết ngày 26/12 sau khi bản APK staging 1.0.0+11 tới tay người thử mà không có cấu hình Firebase. Sang chốt Q1–Q3 ngày 26/12 (§11). `/task-review` lần 1 (26/12): NEEDS-FIX. Đã sửa theo báo cáo, chờ chấm lại
+**Trạng thái**: Nháp 26/12, Sang yêu cầu viết ngày 26/12 sau khi bản APK staging 1.0.0+11 tới tay người thử mà không có cấu hình Firebase. Sang chốt Q1–Q3 ngày 26/12 (§11). `/task-review` lần 1 và lần 2 (26/12): NEEDS-FIX. Đã sửa theo cả hai báo cáo, chờ chấm lại
 
 ## 1. Mục đích & Phạm vi
 
@@ -40,9 +40,9 @@ Phiếu này biến lỗi lặng lẽ thành lỗi dừng build, ở hai lớp:
 | Nguồn | Phần dùng |
 |---|---|
 | PRD, FEATURE-LIST | Không có FR riêng. Việc vận hành phục vụ yêu cầu bắt buộc phát hành Google Play (`CLAUDE.md` Project) |
-| ADR | ADR-E10 Decision: bảng môi trường (dòng staging, prod: mỗi môi trường một dự án Firebase), bảng CI/CD dòng "Merge `main`", mục khoá ký staging (APK ký khoá staging phải đăng ký SHA vào Firebase staging, nếu không đăng nhập Google hỏng) · ADR-E06 (đăng nhập qua Firebase) · ADR-E09 (Crashlytics) |
+| ADR | ADR-E10 Decision: bảng môi trường (dòng staging, prod: mỗi môi trường một dự án Firebase), bảng CI/CD của App dòng "Merge `main`" (ghi CD build `appbundle --flavor staging`; `cd-staging.yml` thật chỉ build APK staging, phiếu theo workflow thật), mục khoá ký staging (APK ký khoá staging phải đăng ký SHA vào Firebase staging, nếu không đăng nhập Google hỏng) · ADR-E06 (đăng nhập qua Firebase) · ADR-E09 (Crashlytics) |
 | Sự cố | `docs/progress/DEPLOYS.md` dòng 1.0.0+11 (hỏng) và 1.0.0+12 (26/12/2026) |
-| CI/CD | `.github/workflows/cd-staging.yml`: bước kiểm đủ secret (dừng khi thiếu), bước "Đặt google-services.json và khoá ký staging", `check-android.sh stagingRelease` · `.github/workflows/ci.yml`: build `devDebug` |
+| CI/CD | `.github/workflows/cd-staging.yml` trên `main`: bước kiểm đủ secret (dừng khi thiếu), bước "Đặt google-services.json và khoá ký staging", build `flutter build apk --flavor staging --release -t lib/main_staging.dart …`, `check-android.sh stagingRelease` · `.github/workflows/ci.yml`: build `devDebug` |
 | Flutter | Task biên dịch Dart của từng biến thể tên `compileFlutterBuild<Variant>` (`packages/flutter_tools/gradle/src/main/kotlin/FlutterPlugin.kt:542`, Flutter 3.47.9 theo `.fvmrc`) |
 | Design | n/a: không có màn |
 | Contract | n/a: không gọi API |
@@ -65,7 +65,10 @@ Phiếu này biến lỗi lặng lẽ thành lỗi dừng build, ở hai lớp:
   - APK: tìm byte `google_app_id` trong mục `resources.arsc`.
   - AAB: tìm byte `google_app_id` trong mục `base/resources.pb`. Mục này bị nén nên phải giải nén ra luồng trước, không tìm thẳng trong file zip.
 - Không đọc thư mục `build/app/generated/res/process*GoogleServices`, vì thư mục này có thể còn sót từ lần build trước có file.
-- Tìm bằng `grep -a -q` hoặc `grep -a -c`. Không bao giờ in phần khớp: pool chuỗi trong `resources.arsc` có cả khoá API (`AIza…`). Script chỉ in câu của chính nó.
+- Nhận loại sản phẩm theo đuôi file: `.apk` đọc `resources.arsc`, `.aab` đọc `base/resources.pb`. Đuôi khác: mã 2.
+- Script chạy với `set -euo pipefail` như các script khác trong `scripts/ci/`. Đếm bằng `grep -a -c google_app_id`, kèm `|| true` vì `grep -c` thoát 1 khi đếm ra 0. **Cấm `grep -q` trong ống dẫn:** `grep -q` thoát ngay khi gặp chuỗi, `unzip` đang ghi thì nhận SIGPIPE, và `pipefail` làm cả ống trả 141. Đo 26/12 trên APK +12: `grep -q` trả 141, tức báo sai là thiếu cấu hình; `grep -c` ra 1. Cũng được giải nén mục ra file tạm rồi đếm.
+- Mã 2 tách khỏi mã 1 như sau: kiểm file tồn tại trước; rồi `unzip -l` xác nhận có mục cần đọc (`unzip` trả 9 khi file không phải zip, 11 khi thiếu mục) trước khi đếm. Chỉ khi mục có mà đếm ra 0 mới là mã 1.
+- Không bao giờ in phần khớp: pool chuỗi trong `resources.arsc` có cả khoá API (`AIza…`). Chặn stderr của `unzip` (`2>/dev/null`) để không lọt dòng như "caution: filename not matched". Script chỉ in câu của chính nó.
 - Mã thoát:
   - Có `google_app_id`: 0, in một dòng đạt.
   - Không có: 1, in một dòng báo sản phẩm thiếu cấu hình Firebase.
@@ -83,7 +86,7 @@ Phiếu này biến lỗi lặng lẽ thành lỗi dừng build, ở hai lớp:
 - `check-android.sh` chạy với `set -euo pipefail`. Phải lấy mã thoát của script con mà không để `set -e` cắt ngang, ví dụ `rc=0; bash scripts/ci/check-firebase-config.sh "$artifact" || rc=$?`.
 
 **FR-T118-4: Test và CI.**
-- `scripts/ci/check-firebase-config.test.sh` tạo trong thư mục tạm các file zip nhỏ bằng `jar cfM` (JDK 17+ đã bắt buộc cho `gradlew` theo rule 05, CI cài JDK 21 bằng `actions/setup-java`). Không cần build Flutter, không cần mạng.
+- `scripts/ci/check-firebase-config.test.sh` tạo trong thư mục tạm các file zip nhỏ bằng `jar cfM` (JDK 17+ đã bắt buộc cho `gradlew` theo rule 05, CI cài JDK 21 bằng `actions/setup-java`). Tìm `jar` trên PATH, không có thì dùng `"$JAVA_HOME/bin/jar"`, cả hai đều không có thì báo và thoát 2. Không cần build Flutter, không cần mạng.
 - Kiểm các ca:
 
   | Ca | Mã thoát mong đợi |
@@ -94,6 +97,7 @@ Phiếu này biến lỗi lặng lẽ thành lỗi dừng build, ở hai lớp:
   | AAB không có `google_app_id` | 1 |
   | Đường dẫn không tồn tại | 2 |
   | Zip thiếu mục `resources.arsc` | 2 |
+  | File đuôi khác `.apk`, `.aab` | 2 |
 
 - Ca APK có `google_app_id`: mục `resources.arsc` giả chứa thêm chuỗi `AIzaFAKE`. Test kiểm output của script đúng một dòng và không chứa `AIza`.
 - `ci.yml` chạy test này trong job đang có, trước bước build.
@@ -126,8 +130,8 @@ n/a: không lưu cục bộ.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
-1. Chỉ kiểm có hay không, không kiểm đúng môi trường (§1 "Giới hạn"). Plugin Google Services chỉ dừng build khi file có mà không chứa client trùng tên gói ("No matching client found…"). Lỗi đó không bảo vệ trường hợp file chứa client của mọi gói trong cùng một dự án, như file hiện nay.
-2. CD (`cd-staging.yml`) đã dừng khi secret `STAGING_GOOGLE_SERVICES_JSON_BASE64` rỗng, và luôn ghi file trước khi build. Lớp kiểm mới chủ yếu bảo vệ bản build tay. Ở CD, nó thêm một lần kiểm sản phẩm thật, phòng secret có giá trị nhưng giải mã ra file hỏng.
+1. Chỉ kiểm có hay không, không kiểm đúng môi trường (§1 "Giới hạn"). Khi có file, plugin Google Services tự dừng build nếu file hỏng, thiếu trường, hoặc không có client trùng tên gói ("No matching client found…"). Các lỗi đó không bảo vệ trường hợp file chứa client của mọi gói trong cùng một dự án, như file hiện nay.
+2. CD (`cd-staging.yml`) đã dừng khi secret `STAGING_GOOGLE_SERVICES_JSON_BASE64` rỗng, và luôn ghi file trước khi build. Secret giải mã ra file hỏng thì plugin Google Services đã dừng build (§6.1). Lớp kiểm mới chủ yếu bảo vệ bản build tay. Ở CD, nó chỉ thêm một lần kiểm trên sản phẩm thật.
 3. Lời báo và log không in nội dung `google-services.json`, khoá API, mật khẩu keystore, kể cả khi kiểm đạt (00 §D).
 4. Không có cờ bỏ qua kiểm. Cần build thử release khi không có file thì dùng bản `dev` hoặc bản debug (§11 Q2).
 5. Thư mục `build/app/generated` còn sót từ lần build có file không được làm bước kiểm báo đạt sai (FR-T118-2).
@@ -154,23 +158,27 @@ n/a: không có mã lỗi API. Mã thoát ở §4.
 
 Quy trình cỡ L: `test(TASK-118)` đỏ trước `feat(TASK-118)`. TC-05 là test tự động. Các TC còn lại là lệnh chạy tay trên máy build, dán log vào PR.
 
+Lệnh build theo `main` (rule 05, `cd-staging.yml`): bản staging build với `-t lib/main_staging.dart`. Nhánh thi công phải tách từ `main` có `lib/main_staging.dart`.
+
+`android/gradlew` không commit (gitignore), chỉ có sau một lần `flutter build` trong worktree. Chạy TC-04, TC-10 sau TC-03 hoặc TC-07.
+
 "Tạm bỏ file" nghĩa là đổi tên `android/app/google-services.json` sang chỗ khác, chạy xong thì trả lại. Hai APK của sự cố nằm ở `C:/Users/SF/project/tc-task-086/build/deploys/`. Chép sang `build/deploys/` của worktree thi công trước khi chạy TC-06, TC-08, TC-11.
 
 | # | Case | Kỳ vọng | Smoke |
 |---|---|---|---|
-| TC-01 | Tạm bỏ file → `flutter build apk --flavor staging --release --dart-define-from-file=config/staging.json` | Build dừng; log có "google-services.json" và "stagingRelease" | — |
+| TC-01 | Tạm bỏ file → `flutter build apk --flavor staging --release -t lib/main_staging.dart --dart-define-from-file=config/staging.json` | Build dừng; log có "google-services.json" và "stagingRelease" | — |
 | TC-02 | Tạm bỏ file → `flutter build appbundle --flavor prod --release --obfuscate --split-debug-info=build/symbols` | Build dừng; log có "google-services.json" và "prodRelease" | — |
 | TC-03 | Tạm bỏ file → `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug` | Cả hai đạt như trước phiếu (AC-2, AC-5) | — |
 | TC-04 | Tạm bỏ file → `cd android && ./gradlew -q :app:dependencies --configuration stagingReleaseRuntimeClasspath` | Chạy đạt: cấu hình Gradle không ném lỗi | — |
 | TC-05 | `bash scripts/ci/check-firebase-config.test.sh` | Đủ sáu ca ở FR-T118-4 đúng mã thoát; ca có `AIzaFAKE` ra đúng một dòng, không chứa `AIza` | — |
 | TC-06 | `bash scripts/ci/check-firebase-config.sh build/deploys/app-staging-1.0.0+11-26eaad6.apk`, rồi chạy với `build/deploys/app-staging-1.0.0+12-26eaad6.apk` (APK thật của sự cố) | +11 → 1 · +12 → 0 | — |
-| TC-07 | Có file → `flutter build apk --flavor staging --release --dart-define-from-file=config/staging.json` rồi `bash scripts/ci/check-android.sh stagingRelease` | Cả hai đạt (AC-3) | SP-01 trên APK này: đăng nhập được |
+| TC-07 | Có file → `flutter build apk --flavor staging --release -t lib/main_staging.dart --dart-define-from-file=config/staging.json` rồi `bash scripts/ci/check-android.sh stagingRelease` | Cả hai đạt (AC-3) | SP-01 trên APK này: đăng nhập được |
 | TC-08 | Sau TC-07 (thư mục `build/app/generated/res/processStagingReleaseGoogleServices` có `google_app_id`), chép `build/deploys/app-staging-1.0.0+11-26eaad6.apk` đè lên `build/app/outputs/flutter-apk/app-staging-release.apk`, rồi chạy `bash scripts/ci/check-android.sh stagingRelease` | Thoát 1, báo thiếu cấu hình Firebase (AC-4) | — |
 | TC-09 | CI `ci.yml` trên PR | Xanh; log có bước chạy TC-05 | — |
 | TC-10 | Tạm bỏ file → `cd android && ./gradlew :app:assembleStagingRelease --console=plain` | Build dừng; log không có dòng `> Task :app:compileFlutterBuildStagingRelease` (AC-1) | — |
-| TC-11 | `bash scripts/ci/check-firebase-config.sh build/deploys/app-staging-1.0.0+12-26eaad6.apk`, ghi output ra file | Output đúng một dòng; không chứa `AIza`, không chứa `google_app_id` dạng giá trị `1:` (AC-6) | — |
+| TC-11 | `bash scripts/ci/check-firebase-config.sh build/deploys/app-staging-1.0.0+12-26eaad6.apk`, ghi output ra file | Output đúng một dòng; không khớp `AIza` và không khớp regex `1:[0-9]+:android:[0-9a-f]+` (AC-6) | — |
 | TC-12 | Có file → `flutter build appbundle --flavor prod --release --obfuscate --split-debug-info=build/symbols` rồi `bash scripts/ci/check-android.sh prodRelease` | Build đạt, AAB nằm đúng `build/app/outputs/bundle/prodRelease/app-prod-release.aab`, thư mục `build/app/intermediates/merged_manifests/prodRelease` có; `check-android.sh prodRelease` đạt (AC-3, A1, A2) | — |
-| TC-13 | Tạm bỏ file → `flutter build apk --flavor staging --debug`, `flutter build apk --flavor prod --debug`, `flutter build apk --flavor dev --release` | Cả ba build đạt (AC-2) | — |
+| TC-13 | Tạm bỏ file → `flutter build apk --flavor staging --debug -t lib/main_staging.dart`, `flutter build apk --flavor prod --debug`, `flutter build apk --flavor dev --release` | Cả ba build đạt (AC-2) | — |
 
 ## 11. Giả định & Câu hỏi mở
 
@@ -193,7 +201,13 @@ Các chỗ khác đã sửa:
 - TC-06, TC-08: nêu chỗ lấy hai APK.
 - Header ghi rõ cỡ. `Parallel` thêm TASK-019.
 
-AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05 đổi chữ ở bản nháp chưa duyệt. Phiếu chưa qua `/task-review` PASS và chưa có mã, nên đây không phải đổi giá trị kỳ vọng của test đã chạy (hard rule #3).
+**Sửa sau `/task-review` lần 2 (26/12/2026, NEEDS-FIX).** Sang yêu cầu như trên:
+- FR-T118-2: dùng `grep -a -c`, cấm `grep -q` trong ống dẫn dưới `pipefail` (đã đo rc 141); nhận loại theo đuôi file; chặn stderr của `unzip`; cách tách mã 2 với mã 1.
+- TC-01, TC-07, TC-13: lệnh staging thêm `-t lib/main_staging.dart` theo `main`. Ghi điều kiện `android/gradlew` cho TC-04, TC-10.
+- FR-T118-4: dự phòng `"$JAVA_HOME/bin/jar"`; thêm ca đuôi file khác.
+- §6.1, §6.2, regex TC-11, câu trích ADR-E10, A3 theo cây `android/app/src/` trên `main`, header `Parallel`.
+
+AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05, TC-07, TC-11, TC-13 đổi chữ ở bản nháp chưa duyệt. Phiếu chưa qua `/task-review` PASS và chưa có mã, nên đây không phải đổi giá trị kỳ vọng của test đã chạy (hard rule #3).
 
 **Còn chờ Sang:** không còn.
 
@@ -208,7 +222,7 @@ AC-1, AC-2, AC-3, AC-6 và TC-01, TC-05 đổi chữ ở bản nháp chưa duy�
 **Giả định**
 - A1: Đường dẫn sản phẩm theo bản Flutter đang ghim (`.fvmrc`): APK `build/app/outputs/flutter-apk/app-staging-release.apk`, AAB `build/app/outputs/bundle/prodRelease/app-prod-release.aab`. TC-12 kiểm đường dẫn AAB; khác thì sửa theo thực tế, ghi journal.
 - A2: Byte `google_app_id` xuất hiện trong `resources.arsc` của APK có cấu hình: đã đo 26/12, bản +12 có, bản +11 không. Trong `base/resources.pb` của AAB, tên tài nguyên là chuỗi UTF-8 trong protobuf; TC-12 (AAB thật) và TC-05 (AAB giả) kiểm. Nếu pool chuỗi ở dạng khác thì chỉ ra âm tính sai, tức chặn nhầm, không lọt bản hỏng.
-- A3: Plugin Google Services còn tìm file ở `android/app/src/<flavor>/` và `src/<flavor><BuildType>/`. Hiện `android/app/src/` chỉ có `debug`, `main`, `profile`, không có file theo flavor, nên task kiểm chỉ xét `android/app/google-services.json`. Sau này đặt file theo flavor (ví dụ khi tách prod) thì phải sửa task kiểm cùng lúc, nếu không sẽ chặn nhầm.
+- A3: Plugin Google Services còn tìm file ở `android/app/src/<flavor>/` và `src/<flavor><BuildType>/`. Trên `main` (26/12), `android/app/src/` có `debug`, `debugTools`, `main`, `noDebugTools`, `profile`; không thư mục nào chứa `google-services.json`, nên task kiểm chỉ xét `android/app/google-services.json`. Sau này đặt file theo flavor (ví dụ khi tách prod) thì phải sửa task kiểm cùng lúc, nếu không sẽ chặn nhầm.
 
 ## 12. Files to Create/Modify
 
