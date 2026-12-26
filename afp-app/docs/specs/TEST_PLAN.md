@@ -27,6 +27,8 @@
 | SP-20 | Cài đặt (staging) → Thông báo → bật "Người theo dõi và bài mới" → tắt app, mở lại; tắt mạng rồi đổi công tắc; vào Quyền riêng tư | F-12 (TASK-102) | Chỉ có hai công tắc, giữ đúng lựa chọn; mất mạng thì công tắc về như cũ và báo lỗi; dòng Thông báo ghi đúng Đang bật hoặc Đang tắt |
 | SP-21 | Cài đặt và Quyền riêng tư (staging) → Chính sách quyền riêng tư, Điều khoản sử dụng → đóng; tắt mạng rồi bấm lại | F-10 (TASK-103) | Mở đúng trang thật trong app, đóng thì về màn cũ; mất mạng thì báo và có Thử lại; không còn dòng góp ý, mã giới thiệu, hoạt động của bạn |
 | SP-22 | Cài đặt (staging) → Đăng xuất → tắt hẳn app, mở lại → đăng nhập tài khoản khác; làm lại khi tắt mạng | F-09 (TASK-015) | Về màn chào, mở lại vẫn ở màn chào; tài khoản sau không thấy chuyến, ảnh, ghi nhớ của tài khoản trước; tắt mạng vẫn đăng xuất được |
+| SP-23 | Lịch trình từng ngày (staging) → nút cộng → Địa điểm tham quan → gõ "zzz" → Nhập thủ công → Chọn ngày và giờ → Thêm vào chuyến đi → tắt app, mở lại → thêm tiếp một nơi có sẵn; tắt mạng rồi thêm, bật lại, Thử lại | F-30 (TASK-033) | Tên điền sẵn "zzz"; báo "Đã thêm vào {ngày}", mở lại nơi tự nhập còn đúng giờ, thêm nơi có sẵn sau đó vẫn được; Thử lại không thêm hai lần |
+| SP-24 | Như SP-23, thêm bước Ghim vị trí trên bản đồ → kéo bản đồ → Ghim ở đây; tắt mạng rồi mở màn ghim | F-30 (TASK-107) | "Đã ghim vị trí", nơi lưu đúng chỗ đã ghim; mất mạng thì báo không tải được bản đồ, quay lại vẫn thêm được nơi không ghim |
 
 ## (b) Automation
 

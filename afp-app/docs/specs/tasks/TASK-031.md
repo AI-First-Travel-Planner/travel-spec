@@ -8,7 +8,7 @@
 
 ## 1. Mục đích & Phạm vi
 
-App chưa có bản đồ thật. Phiếu này đưa Mapbox vào app một lần cho mọi màn cần bản đồ: RD-56 (TASK-086), ghim vị trí RD-18h (TASK-033), phim RD-15 (TASK-043). Người dùng chưa thấy màn mới nào; kết quả đo được là bản dev và staging build được, vẽ được bản đồ trên máy thật, không thêm quyền và không gửi telemetry tuỳ chọn.
+App chưa có bản đồ thật. Phiếu này đưa Mapbox vào app một lần cho mọi màn cần bản đồ: RD-56 (TASK-086), ghim vị trí RD-18h (TASK-107), phim RD-15 (TASK-043). Người dùng chưa thấy màn mới nào; kết quả đo được là bản dev và staging build được, vẽ được bản đồ trên máy thật, không thêm quyền và không gửi telemetry tuỳ chọn.
 
 **Trong phạm vi**
 - Kiểm rủi ro của SDK trên máy thật trước khi viết phần còn lại.
@@ -35,7 +35,7 @@ App chưa có bản đồ thật. Phiếu này đưa Mapbox vào app một lần
 | Design | `specs/afp-design/app/pages/rd-56-ban-do-chuyen-di.md` "Bố cục" (ghim, tuyến, chọn một nơi) · export `specs/afp-design/app/exports/screens/rd-56-ban-do-chuyen-di.png` · `MASTER.md` §4 `MapView` |
 | Contract | `specs/afp-ecosystem/api-contracts/route-api.md` v0.2 §3.1: `polylineEncoding = polyline5`. Phiếu này không gọi endpoint |
 | Rule | 02 (stack, không analytics) · 03 luật 4 (một file import package) · 00 §C, §D |
-| Consumer của seam | TASK-086, TASK-087 · TASK-033 (mở rộng `app_map.dart`, `mapbox_app_map.dart`, làm sau phiếu này) · TASK-043. Phiếu 033, 043 phải sửa theo seam này trước khi thi công (§11 A1) |
+| Consumer của seam | TASK-086, TASK-087 · TASK-107 (tách từ TASK-033; mở rộng `app_map.dart`, `mapbox_app_map.dart`, làm sau phiếu này) · TASK-043. Phiếu 043 phải sửa theo seam này trước khi thi công (§11 A1) |
 | Chain | TASK-086: màn và dữ liệu RD-56 · TASK-087: danh sách chặng |
 
 ## 3. Yêu cầu chức năng
@@ -234,7 +234,7 @@ Bậc miễn phí theo trang giá Mapbox: 25.000 người dùng hoạt động m
 - Loại lỗi tải của plugin: `STYLE`, `SPRITE`, `SOURCE`, `GLYPHS`, `TILE`.
 
 **Giả định**
-- A1: Hai phiếu phải sửa trước khi thi công. TASK-033 dựa vào `PlaceholderAppMap` trong `lib/`. TASK-043 (§11 Q6) cần seam có đặt camera theo tâm và mức phóng, độ mờ của tuyến, tắt cử chỉ, mà phiếu này không làm; phiếu đó cũng cấm mình sửa `lib/core/map/` và còn dùng dữ liệu giả trong `lib/`.
+- A1: TASK-033 dựa vào `PlaceholderAppMap` đã viết lại 26/12, phần ghim ở TASK-107. TASK-043 phải sửa trước khi thi công. TASK-043 (§11 Q6) cần seam có đặt camera theo tâm và mức phóng, độ mờ của tuyến, tắt cử chỉ, mà phiếu này không làm; phiếu đó cũng cấm mình sửa `lib/core/map/` và còn dùng dữ liệu giả trong `lib/`.
 - A2: `AppColors.mapDay` có 14 màu, MASTER §3 có 7 màu. Seam lặp theo độ dài danh sách trong mã; khớp lại MASTER là việc của phiếu token.
 - A3: Nếu Gradle không tìm thấy `com.mapbox.common` cho module `app` (kho Maven do plugin khai), khai kho ở `android/build.gradle.kts`, thêm file này vào §12 (thành 21 file) và báo trong journal.
 
