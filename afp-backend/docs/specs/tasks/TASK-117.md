@@ -97,7 +97,7 @@ n/a — không đổi dữ liệu lưu. `generation_run` cũ và mới cùng d�
 | TC-03 | Adapter | AI trả `p99`, `P1`, một UUID có thật, một tên | Cả bốn thành `null`, phần còn lại giữ nguyên |
 | TC-04 | Adapter | `extra` có mã lạ, phần tử không phải chuỗi, không phải mảng | Như hành vi hiện tại của `extra` |
 | TC-05 | Adapter | Hai lần gọi, thứ tự ứng viên khác nhau | Mỗi lần dịch theo bảng của mình |
-| TC-06 | Pipeline `PlanPipelineTest` có sẵn | ID lạ | Không đổi expected |
+| TC-06 | Pipeline `PlanPipelineTest`, `GenerationRunLogTest` có sẵn | ID lạ; bản ghi `generation_run` | Không đổi expected, bản ghi vẫn là UUID |
 | TC-07 | Eval EVAL-02, EVAL-03 | Fixture dùng UUID | Đạt, không sửa fixture |
 | EVAL | EVAL-06, 30 tình huống × 2 lần | v10 so với mốc v9 | Bảng dưới |
 
@@ -108,12 +108,14 @@ Test có sẵn trong `GeminiPlannerModelTest` đang giả lập AI trả UUID. D
 | Chỉ số | Yêu cầu với v10 |
 |---|---|
 | `well_formed` | ≥ 98% |
-| `ids_valid` | ≥ 99% số lần gọi, và cao hơn mốc v9 |
+| `ids_valid` | Tối đa 1 lần gọi trượt, và ít hơn mốc v9 |
 | `right_place`, `no_repeat`, `no_empty_day`, `extra_ok`, `options_differ` | Không kém mốc v9 quá 5 điểm phần trăm |
 | Token vào, token ra | Thấp hơn mốc v9 |
 | Độ trễ p95 | Không cao hơn mốc v9 quá 10% |
 
-Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại. Đạt thì `ids_valid` ≥ 99% thành chỉ số chặn của EVAL-06.
+Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại. Đạt thì `ids_valid` (tối đa 1 lần gọi trượt trong một lượt đủ) thành chỉ số chặn của EVAL-06.
+
+Một lượt có khoảng 60 đến 100 lần gọi, nên lệch vài điểm phần trăm có thể do ngẫu nhiên. Nếu một chỉ số báo cáo kém quá 5 điểm, chạy thêm một lượt cho mỗi bản, gộp hai lượt rồi mới kết luận.
 
 **Map TEST_PLAN:** SP-01
 
