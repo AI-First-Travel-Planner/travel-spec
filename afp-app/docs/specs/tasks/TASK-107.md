@@ -3,7 +3,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-032-them-vao-lich (3/4) — TASK-032 tấm tìm và thêm nơi có sẵn → TASK-033 nhập thủ công → **TASK-107 ghim vị trí** · TASK-088 mục "Chưa xếp giờ" (chỉ cần TASK-032)
 **Dependencies**: TASK-033 (blocks) — tấm "Nhập thủ công", `CustomActivityRepository` · TASK-031 (blocks, chưa có mã) — seam `lib/core/map/`, bản giả `test/support/recording_app_map.dart` · travel-backend issue #117 mục 2, tức dòng 3 của bảng handoff 24/12 (contract, **chưa ký**, staging chưa có) — `source = pinned`; test chạy bằng adapter HTTP giả trong `test/`
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-107` (26/12, trên `travel-spec` `91eaa4c` cộng hai nháp này) ra, với phiếu chưa có mã ở `main`: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (031, 033, 035–039, 043, 044, 086–088) · `lib/core/map/app_map.dart`, `lib/core/map/mapbox_app_map.dart`, `lib/core/map/map_types.dart`, `test/support/recording_app_map.dart`, `test/core/map/app_map_test.dart` (031) · `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart` (033, 034, 088) · `lib/features/itinerary/presentation/day_plan_view.dart` (030, 033, 034, 039, 086, 088) · `lib/features/itinerary/data/itinerary_mapper.dart` (033, 088) · `lib/features/itinerary/domain/itinerary_save.dart`, `test/staging/itinerary_staging_test.dart`, `test/features/itinerary/add_to_itinerary_data_test.dart`, `test/features/itinerary/add_to_itinerary_sheet_test.dart`, `test/features/itinerary/manual_entry_sheet_test.dart`, `lib/features/itinerary/presentation/manual_entry_sheet.dart`, `lib/features/itinerary/state/add_to_itinerary_controller.dart` (033). Làm sau 031 và 033 nên các file này xếp lượt
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-107` (26/12, trên `travel-spec` `91eaa4c` cộng hai nháp này) ra, với phiếu chưa có mã ở `main`: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (031, 033, 035–039, 043, 044, 086–088) · `lib/core/map/app_map.dart`, `lib/core/map/vietmap_app_map.dart`, `lib/core/map/map_types.dart`, `test/support/recording_app_map.dart`, `test/core/map/app_map_test.dart` (031) · `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart` (033, 034, 088) · `lib/features/itinerary/presentation/day_plan_view.dart` (030, 033, 034, 039, 086, 088) · `lib/features/itinerary/data/itinerary_mapper.dart` (033, 088) · `lib/features/itinerary/domain/itinerary_save.dart`, `test/staging/itinerary_staging_test.dart`, `test/features/itinerary/add_to_itinerary_data_test.dart`, `test/features/itinerary/add_to_itinerary_sheet_test.dart`, `test/features/itinerary/manual_entry_sheet_test.dart`, `lib/features/itinerary/presentation/manual_entry_sheet.dart`, `lib/features/itinerary/state/add_to_itinerary_controller.dart` (033). Làm sau 031 và 033 nên các file này xếp lượt
 **Trạng thái**: Viết 26/12, tách từ TASK-033, Sang duyệt 26/12 cùng §11. Cỡ L (chạm contract).
 
 ## 1. Mục đích & Phạm vi
@@ -31,13 +31,13 @@ Sau TASK-033, nơi tự nhập có trong lịch nhưng không có trên bản đ
 | USERFLOW v1.2 | UF-05 |
 | Design | `specs/afp-design/app/pages/rd-18-them-vao-lich.md` (màn "Ghim vị trí", khung RD-18h) · export `specs/afp-design/app/exports/screens/rd-18-them-vao-lich@states.png` · prototype `spikes/design/man-18.js` (`OVER.pin18`) · `MASTER.md` §4 `MapView`, §6 |
 | Contract CONSUME | **Nháp, chưa ký:** `docs/rd-spec/api-contracts/itinerary.md` §2.3, §3.3, §4 |
-| ADR | ADR-E05 (seam bản đồ, không quyền vị trí, ghi công Mapbox), ADR-E07 |
+| ADR | ADR-E05 (seam bản đồ, không quyền vị trí, ghi công Vietmap, S24), ADR-E07 |
 | Consumer | `afp-app` |
 | Chain | TASK-033: tấm nhập tay, đường lưu. TASK-107: toạ độ |
 
 ## 3. Yêu cầu chức năng
 
-**FR-T107-1: Mở rộng seam.** `AppMap` thêm tham số tuỳ chọn `initialCamera` (tâm `MapLatLng` và mức phóng) và `onCameraMoved` (gọi khi người dùng kéo hoặc phóng, không gọi khi app tự đặt camera). `AppMapController` thêm `center()` trả `Future<MapLatLng>`. Chỉ `mapbox_app_map.dart` gọi SDK. Không truyền tham số mới thì hành vi như TASK-031. Bản giả `recording_app_map.dart` trong `test/support/` ghi được `initialCamera` và cho test đặt tâm.
+**FR-T107-1: Mở rộng seam.** `AppMap` thêm tham số tuỳ chọn `initialCamera` (tâm `MapLatLng` và mức phóng) và `onCameraMoved` (gọi khi người dùng kéo hoặc phóng, không gọi khi app tự đặt camera). `AppMapController` thêm `center()` trả `Future<MapLatLng>`. Chỉ `vietmap_app_map.dart` gọi SDK. Không truyền tham số mới thì hành vi như TASK-031. Bản giả `recording_app_map.dart` trong `test/support/` ghi được `initialCamera` và cho test đặt tâm.
 
 **FR-T107-2: Màn "Ghim vị trí".**
 - Toàn màn: `AppMap`; ghim cố định, **mũi ghim** đúng tâm vùng bản đồ; thanh trên có "Quay lại" và tên điểm đến (thiếu thì "điểm đến này"); chân có "Kéo bản đồ để đưa ghim tới đúng chỗ" và nút "Ghim ở đây".
@@ -65,7 +65,7 @@ Màn RD-18h theo page spec và export ở §2. Ghim cố định giữa màn ch�
 | Có bản đồ (RD-18h) | Sau `onReady` | Bản đồ, ghim giữa | Kéo, "Ghim ở đây" |
 | Rỗng: không biết toạ độ điểm đến | Không có trong danh mục, hoặc có mà thiếu toạ độ (Phú Quốc, Lý Sơn) | Khung nhìn cả nước, "Ghim ở đây" khoá | Kéo hoặc phóng thì mở |
 | Lỗi, mất mạng | Seam báo lỗi trước khi nạp xong | "Không tải được bản đồ." và "Thử lại" của seam, "Ghim ở đây" khoá. Ghim chỉ hiện sau `onReady` nên không cần seam báo lỗi ra ngoài | "Thử lại", quay lại |
-| Thiếu token Mapbox | Bản build không có token | "Không tải được bản đồ.", không có "Thử lại" (TASK-031), không có ghim | Quay lại, thêm không ghim |
+| Thiếu khoá bản đồ hoặc khoá bị từ chối | Bản build không có khoá, hoặc Vietmap trả 401, 403 | "Không tải được bản đồ.", không có "Thử lại" (TASK-031), không có ghim | Quay lại, thêm không ghim |
 
 ## 5. Giao diện tích hợp & Dữ liệu
 
@@ -78,7 +78,7 @@ Màn RD-18h theo page spec và export ở §2. Ghim cố định giữa màn ch�
 
 Phản hồi: hoạt động mới có `place.origin = user_pinned`. §2.3 không ghi kiểu con của `coordinates`; `{lat, lng}` lấy theo `place.md` và schema `Coordinates` trên staging (kiểm 26/12), chờ backend xác nhận (handoff H4).
 
-Bản đồ nền gọi thẳng Mapbox qua seam (ngoại lệ ADR-E05). Không gửi tên nơi, `tripId` cho Mapbox.
+Bản đồ nền gọi thẳng Vietmap qua seam (ngoại lệ ADR-E05). Không gửi tên nơi, `tripId` cho Vietmap.
 
 ## 5b. Data model & Migration
 
@@ -89,7 +89,7 @@ n/a: không lưu cục bộ, không thêm package.
 1. Toạ độ là chỗ người dùng chọn, không đọc GPS, không xin quyền.
 2. Không log toạ độ, tên nơi.
 3. Không ghim được thì người dùng vẫn thêm nơi không ghim; không gán toạ độ điểm đến thay.
-4. Logo và nút thông tin Mapbox không bị chân màn che (ADR-E05 mục 6).
+4. Logo Vietmap và nút ghi công không bị chân màn che (ADR-E05 S24).
 5. Không chặn toạ độ xa điểm đến: contract không có luật này.
 
 ## 7. Xử lý lỗi
@@ -149,7 +149,7 @@ Thêm mới:
 | TC-40 | Hết giờ chờ → đóng RD-63m → mở màn ghim khi đang đọc lại → đọc xong, lịch đã có · đọc lại lỗi | Màn ghim còn mở; ghim xong về "Nhập thủ công"; bấm thêm thì báo đã thêm, không có `POST` thứ hai · về "Nhập thủ công" thấy câu "Chưa rõ…" kèm "Tải lại" | — |
 | TC-41 | Đọc lại lỗi, có câu "Chưa rõ…" → ghim lại ở B → "Tải lại", lịch đã có với A | Báo "Vị trí vừa ghim chưa được lưu.", không báo "Đã thêm vào {ngày}" | — |
 | TC-33 | RD-18 gõ "zzz" → nút chân "Ghim vị trí" → "Ghim ở đây" | Tấm "Nhập thủ công", tên "zzz", "Đã ghim vị trí" | — |
-| TC-34 | Chữ 1.3 trên 360×640 | Không tràn; ghim, nút chân, logo Mapbox không đè nhau | — |
+| TC-34 | Chữ 1.3 trên 360×640 | Không tràn; ghim, nút chân, logo Vietmap không đè nhau | — |
 | TC-35 | Staging, như TC-26 của TASK-033 | Thêm nơi đã ghim, đọc lại có `origin = user_pinned` | SP-24 |
 
 **Kiểm trên máy thật (ghi journal):** ghim một chỗ dễ nhận ra ở hai mức phóng; toạ độ `center()` lệch mũi ghim không quá 5 px màn hình.
@@ -195,7 +195,7 @@ Không gọi AI, không cần eval case (rule 07). SP-24 thêm vào `TEST_PLAN.m
 ## 12. Files to Create/Modify
 
 - `lib/core/map/app_map.dart` — sửa
-- `lib/core/map/mapbox_app_map.dart` — sửa
+- `lib/core/map/vietmap_app_map.dart` — sửa
 - `lib/core/map/map_types.dart` — sửa
 - `lib/features/itinerary/domain/itinerary_save.dart` — sửa
 - `lib/features/itinerary/data/itinerary_mapper.dart` — sửa

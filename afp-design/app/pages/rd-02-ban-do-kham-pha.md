@@ -93,4 +93,4 @@ Chưa có trong MASTER: hàng lớp bản đồ có icon, ghim có tên và ghim
 - Màn ngoài Feature List. Rule 08 áp khi viết task: cần phiếu CR trước khi dựng.
 - Mockup cho đổi sang thành phố ngoài sáu điểm đến của backend (Huế, Nha Trang, Hà Tiên). Backend hiện chỉ có sáu điểm đến; RD-02l là cách hiện khi một lớp không có dữ liệu.
 - Lớp Đề xuất dùng icon lấp lánh; MASTER §1 nguyên tắc 2 ghi không dùng icon lấp lánh. Cần chốt icon.
-- Bản đồ hiển thị theo ADR-E05 (Mapbox). Ghim lệch toạ độ trong mockup chỉ là minh hoạ.
+- Bản đồ hiển thị theo ADR-E05 (Vietmap, sửa 26/12/2026). Ghim lệch toạ độ trong mockup chỉ là minh hoạ.

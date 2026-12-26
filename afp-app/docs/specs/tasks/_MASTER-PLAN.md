@@ -115,7 +115,7 @@ Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu
 | TASK-028 | RD-57 xem, trùng giờ, chọn giờ, chuyển ngày, tuỳ chọn, thiếu thông tin | `itinerary` | — | — |
 | TASK-029 | RD-57c, f, h: dự phòng, ngân sách, ghi chú, chi tiêu | `itinerary` | — | 028 |
 | TASK-030 | RD-58 di chuyển giữa hai nơi | `itinerary` | — | xem phiếu |
-| TASK-031 | RD-56 phần 1: seam `lib/core/map/` và Mapbox trên Android (viết lại 24/12, không dữ liệu giả) | `core/map` | `mapbox_maps_flutter` 3.37.1, `com.mapbox.common:common-ndk27` 24.37.1 | — |
+| TASK-031 | RD-56 phần 1: seam `lib/core/map/` và Vietmap trên Android (viết lại 24/12, đổi sang Vietmap 26/12, không dữ liệu giả) | `core/map` | `vietmap_flutter_gl` 4.1.3 | — |
 | TASK-086 | RD-56, 56b, 56d: bản đồ chuyến đi đọc staging | `map` | — | 031, 026 (file), 032 (file) |
 | TASK-087 | RD-56c, 56e: danh sách chặng, nơi không định vị được | `map` | — | 086 |
 | TASK-032 | RD-18 thêm nơi, quán, chỗ ở, tìm | `itinerary` | — | xem phiếu |
