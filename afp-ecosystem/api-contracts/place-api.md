@@ -131,7 +131,7 @@ Quy tắc chung: **thiếu ≠ 0** — dữ liệu không biết là `null` kèm
 | `address` | string | ✔ | Từ v0.2. Địa chỉ một dòng, tối đa 255 ký tự. `null` ⇒ App ghi "Địa chỉ: chưa xác định" |
 | `category` | enum | ✔ | Từ v0.2. Loại nơi để hiện nhãn: `beach` · `museum` · `temple_church` · `park_nature` · `market_shopping` · `bridge` · `entertainment` · `landmark`. Chỉ cho `attraction`; loại khác luôn `null`. `null` hoặc giá trị App chưa biết ⇒ hiện nhãn chung theo `type` |
 | `diningCategory` | enum | ✔ | Từ v0.3. Loại quán để chọn biểu tượng và nhãn: `restaurant` quán ăn, nhà hàng · `cafe` cà phê · `street_food` quán vỉa hè, xe đẩy · `seafood` chuyên hải sản, ốc · `dessert_drinks` kem, chè, trà sữa, nước ép · `bar`. Chỉ cho `dining`; loại khác luôn `null`. Mỗi quán đúng một loại. `null` hoặc giá trị App chưa biết ⇒ dùng biểu tượng và nhãn chung của `dining`. Không dùng để xếp bữa (CR-014) |
-| `coverPhoto` | `Photo` | ✔ | Từ v0.4, §3.7. Ảnh cho thẻ và danh sách. `null` ⇒ App hiện khung theo loại (CR-014) |
+| `coverPhoto` | `Photo` | ✔ | Từ v0.4, §3.7. Bản thu nhỏ 320×320 của ảnh đầu, cho thẻ và danh sách. `null` ⇒ App hiện khung theo loại (CR-014) |
 | `coordinates` | `{ lat, lng }` | ✔ | `null` = không định vị được (AC-F31.1) |
 | `interestTags` | `Interest[]` | — | Có thể rỗng; rỗng thì không dùng tính mức phù hợp (AC-F34.6) |
 | `dishes` | string[] | ✔ | Món — chỉ `dining`; loại khác luôn `null` |
@@ -181,7 +181,7 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 | `place` | `Place` | — | §3.1 |
 | `introduction` | `{ text, sourceUrl }` | ✔ | `null` khi chưa có bài ⇒ App ẩn phần này. `text` tối đa 1000 ký tự, do đội dự án viết; `sourceUrl` luôn có, App mở trang ngoài (AC-F34.8) |
 | `phone` | string | ✔ | Từ v0.3. Số liên hệ công khai của cơ sở, chỉ có chữ số và dấu `+`: `+84…` hoặc tổng đài `1800…`, `1900…`. App gọi bằng `tel:`. `null` ⇒ App ẩn dòng này (CR-014) |
-| `photos` | `Photo[]` | — | Từ v0.4, §3.7. Tối đa 5, phần tử đầu là `place.coverPhoto`; rỗng khi chưa có ảnh ⇒ App hiện khung theo loại (CR-014) |
+| `photos` | `Photo[]` | — | Từ v0.4, §3.7. Tối đa 5, bản lớn; phần tử đầu cùng ảnh với `place.coverPhoto` nhưng khác `url`, `width`, `height`; rỗng khi chưa có ảnh ⇒ App hiện khung theo loại (CR-014) |
 
 ### 3.6 `NearbyPlace`
 
@@ -197,7 +197,7 @@ Từ v0.4 (CR-014). Ảnh do đội dự án chọn và nạp, không phải ả
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
 | `url` | string `https` | — | URL ký do Backend sinh mỗi lần trả dữ liệu; App không lưu lâu dài (`media-api.md` §1, ADR-E11 mục 5) |
-| `width`, `height` | integer | — | Kích thước ảnh ở `url`, px; cạnh dài tối đa 2048 |
+| `width`, `height` | integer | — | Kích thước ảnh ở `url`, px. `coverPhoto`: 320×320, cắt giữa. `photos`: cạnh dài tối đa 2048 |
 | `author` | string | — | Tác giả ảnh hoặc tên đội |
 | `license` | string | ✔ | Tên giấy phép, ví dụ `CC BY-SA 4.0`. `null` = ảnh đội tự chụp |
 | `licenseUrl` | string (URL) | ✔ | Trang giấy phép; `null` khi giấy phép không có trang |

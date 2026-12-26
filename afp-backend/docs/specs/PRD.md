@@ -863,7 +863,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-58.5 — Given `limit = 31` hoặc `type` lạ ⇒ `422 PLACE_QUERY_INVALID`.
   - AC-BE-58.6 — Module `place` không gọi `community`; điểm đánh giá của người dùng lấy ở FR-BE-57.
   - AC-BE-58.7 — Given quán ăn có loại quán Then mọi `Place` trả `diningCategory`; Given địa điểm có số điện thoại Then `PlaceDetail` trả `phone`; chưa có thì field đó là `null` (CR-014).
-  - AC-BE-58.8 — Given địa điểm có ảnh Then mọi `Place` trả `coverPhoto`, `PlaceDetail` trả `photos` (tối đa 5, ảnh đầu là `coverPhoto`), kèm tác giả và giấy phép; chưa có ảnh thì `null` và danh sách rỗng. Phương án, lịch trình đã lưu không giữ URL ảnh (CR-014).
+  - AC-BE-58.8 — Given địa điểm có ảnh Then mọi `Place` trả `coverPhoto`, `PlaceDetail` trả `photos` (tối đa 5; `coverPhoto` là bản thu nhỏ 320×320 của ảnh đầu), kèm tác giả và giấy phép; chưa có ảnh thì `null` và danh sách rỗng. Phương án, lịch trình đã lưu không giữ URL ảnh (CR-014).
 - **Business rules áp dụng:** BRULE-ATP-50 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44.
 - **Priority:** Should · Hoàn thiện.

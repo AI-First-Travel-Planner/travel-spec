@@ -31,7 +31,7 @@ App hiện ảnh thật ở trang chi tiết RD-06, thẻ địa điểm và l�
 | Design (consumer) | `afp-design/app/pages/rd-06-chi-tiet-dia-diem.md` (RD-06) |
 
 ## 3. Yêu cầu chức năng
-- **FR-T115-1** — `Place.coverPhoto` là ảnh đầu của địa điểm, `null` khi chưa có. `PlaceDetail.photos` theo thứ tự trong tệp, rỗng khi chưa có. Hai field luôn có mặt.
+- **FR-T115-1** — `Place.coverPhoto` là bản thu nhỏ 320×320 của ảnh đầu, cùng tác giả và giấy phép, `null` khi chưa có. `PlaceDetail.photos` là bản lớn, theo thứ tự trong tệp, rỗng khi chưa có. Hai field luôn có mặt.
 - **FR-T115-2** — Bản chụp phương án, `diningOptions`, `lodgingOptions`, `unscheduledSuggestions` lưu `coverPhoto = null`; khi trả thì điền theo `id` địa điểm. Bản đã lưu trước phiếu này cũng được điền.
 - **FR-T115-3** — Lệnh `validate-photos` kiểm tệp, không cần kho. Lệnh `load-photos` kiểm tệp, tải ảnh chưa có vào kho, rồi ghi CSDL.
 - **FR-T115-4** — Chạy lại `load-photos` với cùng tệp ⇒ không tải lại ảnh nào, dữ liệu không đổi.
@@ -96,10 +96,10 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
 |---|---|---|---|
-| TC-01 | `PlaceDetailIT` (mock) | Chi tiết `…e0301`, `…e0302` | Có một ảnh, `coverPhoto` bằng `photos[0]`; nơi kia `null`, rỗng |
+| TC-01 | `PlaceDetailIT` (mock) | Chi tiết `…e0301`, `…e0302` | Có một ảnh; `coverPhoto` cùng tác giả, giấy phép, nguồn với `photos[0]`, khác `url`, cỡ 320×320; nơi kia `null`, rỗng |
 | TC-02 | `PlaceSearchIT` | Tìm địa điểm | Response có thêm `coverPhoto` |
 | TC-03 | `PlacePhotoFileTest` | Tệp đúng; từng lỗi ở §6 | Qua; báo đúng field |
-| TC-04 | `PlacePhotoLoadIT` (CSDL) | Nạp hai ảnh, đọc chi tiết | Đúng thứ tự, tác giả, giấy phép, kích thước |
+| TC-04 | `PlacePhotoLoadIT` (CSDL) | Nạp hai ảnh, đọc chi tiết | Đúng thứ tự, tác giả, giấy phép, kích thước; `coverPhoto` là URL bản thu nhỏ |
 | TC-05 | `PlacePhotoLoadIT` | Nạp lại cùng tệp | Không tải thêm |
 | TC-06 | `PlacePhotoLoadIT` | Ảnh thứ hai tải lỗi | CSDL giữ nguyên |
 | TC-07 | `PlacePhotoLoadIT` | Bỏ một ảnh; xoá ở kho lỗi | Dòng mất, ảnh ở kho mất; khi lỗi thì báo mã ảnh |
