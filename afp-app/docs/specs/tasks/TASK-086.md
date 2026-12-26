@@ -1,7 +1,7 @@
 # TASK-086: RD-56 — Bản đồ chuyến đi đọc staging: ngày, cả chuyến, thẻ một nơi
 
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
-**Chain**: CH-031-ban-do-chuyen-di (2/3): TASK-031 seam `lib/core/map/` và Mapbox trên Android → **TASK-086 màn RD-56 đọc staging** → TASK-087 danh sách chặng, nơi không định vị được
+**Chain**: CH-031-ban-do-chuyen-di (2/3): TASK-031 seam `lib/core/map/` và Vietmap trên Android → **TASK-086 màn RD-56 đọc staging** → TASK-087 danh sách chặng, nơi không định vị được
 **Dependencies**: TASK-031 (blocks) — dùng `AppMap`, `AppMapController`, `decodePolyline5` · `route-api.md` v0.2 §2.1, §3.1 và `itinerary-api.md` v0.11 §2.7, §3.3, §3.4, §3.6 (contract, đã ký, backend `47385e4` đã có) · TASK-026 (file) — cùng sửa `lib/core/di/data_overrides.dart`; làm sau khi TASK-026 merge · TASK-032 (file) — bản viết lại 24/12 cùng sửa `lib/features/itinerary/presentation/day_plan_view.dart`, `lib/core/di/data_overrides.dart`, `lib/core/l10n/arb/app_vi.arb` và hai file sinh; phiếu này chỉ đổi dòng `onMap`, thêm một hàm mở màn, thêm một override; phiếu nào merge sau thì rebase và sinh lại l10n
 **Parallel**: no — `TASKS_DIR=specs/afp-app/docs/specs/tasks task-collision.sh "Hoàn thiện" TASK-086` (24/12) ra: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (031, 035–039, 043, 044, 051, 052, 087) · `lib/core/di/data_overrides.dart` (028–030, 034, 035, 037–040, 043, 051) · `lib/features/itinerary/presentation/day_plan_view.dart` (028, 030, 032, 034, 039, 051, 052) · `lib/core/design_system/tokens/app_icons.dart` (052) · `test/support/trip_map_sample.dart`, `lib/features/map/state/trip_map_controller.dart`, `lib/features/map/presentation/trip_map_sheet.dart`, `lib/features/map/presentation/trip_map_screen.dart` (087). TASK-026 thuộc nhóm "Must còn lại" nên script không so; đối chiếu tay: trùng `data_overrides.dart`. 028, 029, 051, 052 đã merge nên không chặn
 **Trạng thái**: Nháp 24/12, tách từ TASK-031. Sang chốt Q8, Q9 ngày 24/12 (§11). Chấm độc lập PASS (lần 3, 24/12)
@@ -93,7 +93,7 @@ Design page và export ở §2. Token lấy từ `AppColors`, `AppRadius`, `AppS
 | — | Không nơi nào có toạ độ | "Chưa có địa điểm nào định vị được trên bản đồ.", thẻ vẫn xem được, nút "Xem dạng danh sách" | Về RD-63 |
 | — | Lỗi | `StateView.failure` trong tấm dưới: "Đã có lỗi xảy ra. Vui lòng thử lại." | "Thử lại" |
 | — | Mất mạng | `StateView.failure`: "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | "Thử lại" |
-| — | Không có bản đồ | "Không tải được bản đồ." và nút "Thử lại" ở vùng bản đồ (TASK-031; thiếu token thì không có nút), thẻ và tab ngày vẫn dùng | "Thử lại", đổi nơi, đổi ngày |
+| — | Không có bản đồ | "Không tải được bản đồ." và nút "Thử lại" ở vùng bản đồ (TASK-031; thiếu khoá hoặc khoá bị từ chối thì không có nút), thẻ và tab ngày vẫn dùng | "Thử lại", đổi nơi, đổi ngày |
 
 Trợ năng: mọi nút chỉ có icon có nhãn đọc và vùng chạm ≥48dp; đổi nơi có nút, không chỉ vuốt; cỡ chữ 130% không vỡ thẻ. Thẻ một nơi đọc "Nơi {i}, ngày {n}: {tên}".
 
@@ -238,7 +238,7 @@ Thêm mới:
 | TC-43 | Widget: dữ liệu có, bản đồ nền lỗi `STYLE` → chạm "Thử lại" ở vùng bản đồ, rồi bản ghi lời gọi báo nạp xong. Ca riêng: `onReady` đến trước, dữ liệu về sau | `load` không gọi thêm; bản đồ có ghim của ngày đang chọn; `fitAll` gọi đúng một lần sau khi dựng lại, với các ghim đang hiện; thẻ đang chọn không đổi · ca riêng: `fitAll` gọi đúng một lần, sau khi dữ liệu về | — |
 | TC-29 | Staging, `test/staging/trip_map_staging_test.dart`: không token · có `STAGING_ID_TOKEN`, `STAGING_TRIP_ID` | `UnauthenticatedFailure` · đọc trọn, số nơi mỗi ngày bằng số hoạt động của lịch. Thiếu biến thì tự bỏ qua | SP-05 |
 
-**Kiểm trên máy thật:** chạy SP-05 với staging; chụp RD-56, 56b, 56d đặt cạnh export; logo và nút thông tin Mapbox không bị tấm dưới che.
+**Kiểm trên máy thật:** chạy SP-05 với staging; chụp RD-56, 56b, 56d đặt cạnh export; logo Vietmap và nút ghi công không bị tấm dưới che.
 
 Không gọi AI, không cần eval case (rule 07).
 

@@ -306,6 +306,6 @@ Trang màn theo cột Backend. BRD v1.3 cần sửa theo qua phiếu CR, hoặc 
 | Ba nhóm chi phí, có tổng theo ngày (FR-ATP2-50) | Sáu nhóm, không có tổng theo ngày | 22 |
 | Năm lý do báo cáo lịch trình (FR-ATP2-82) | Một ô lý do tự nhập, báo theo phương án | 30 |
 | Tạo lại từng ngày (FR-ATP2-26) | Không có | 20 |
-| Bản đồ MapLibre (FR-ATP2-40) | Backend trả toạ độ và tuyến, không phụ thuộc loại bản đồ. ADR-E05 đang chọn Mapbox | 21 |
+| Bản đồ MapLibre (FR-ATP2-40) | Backend trả toạ độ và tuyến, không phụ thuộc loại bản đồ. ADR-E05 (sửa 26/12/2026) chọn Vietmap cho phần hiển thị | 21 |
 
 Dữ liệu thật hiện chưa có điểm đánh giá nào và phần lớn địa điểm chưa có giá, nên "Ước tính chưa đủ" và "chưa xác định" là trạng thái thường gặp. Mockup phải vẽ cả hai.

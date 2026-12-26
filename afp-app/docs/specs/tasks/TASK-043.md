@@ -2,7 +2,7 @@
 
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-043-nhin-lai-chuyen-di (1/2) — **TASK-043 phim trên bản đồ, trạng thái rỗng** → TASK-044 tuỳ chọn phim, xuất video
-**Dependencies**: TASK-031 (blocks) — dùng seam bản đồ `lib/core/map/` (vẽ ghim, tuyến, điều khiển camera); không import `mapbox_maps_flutter` trực tiếp · TASK-041 (file) — cùng thêm lối vào trong menu chuyến ở `lib/features/trips/presentation/trips_screen.dart` (dòng "Xuất lịch trình" cạnh "Nhìn lại chuyến đi") · TASK-026, TASK-018 (file) — cùng sửa `trips_screen.dart` · các phiếu nhóm Chuyến đi (file) — cùng sửa `lib/core/di/data_overrides.dart`, `lib/core/l10n/arb/app_vi.arb` và hai file sinh, `pubspec.yaml` (dòng asset) · `itinerary.md` v0.1-draft §2.1, §2.18 (contract nháp, chạy bằng bản giả)
+**Dependencies**: TASK-031 (blocks) — dùng seam bản đồ `lib/core/map/` (vẽ ghim, tuyến, điều khiển camera); không import `vietmap_flutter_gl` trực tiếp · TASK-041 (file) — cùng thêm lối vào trong menu chuyến ở `lib/features/trips/presentation/trips_screen.dart` (dòng "Xuất lịch trình" cạnh "Nhìn lại chuyến đi") · TASK-026, TASK-018 (file) — cùng sửa `trips_screen.dart` · các phiếu nhóm Chuyến đi (file) — cùng sửa `lib/core/di/data_overrides.dart`, `lib/core/l10n/arb/app_vi.arb` và hai file sinh, `pubspec.yaml` (dòng asset) · `itinerary.md` v0.1-draft §2.1, §2.18 (contract nháp, chạy bằng bản giả)
 **Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 030, 031, 034, 035, 037, 038, 039, 040, 041, 042, 044) · `lib/core/di/data_overrides.dart` (028, 029, 030, 031, 034, 035, 037, 038, 039, 040) · `lib/core/l10n/gen/app_localizations_vi.dart` (035, 036, 037, 038, 039, 044) · `lib/core/l10n/gen/app_localizations.dart` (035, 036, 037, 038, 039, 044) · `lib/core/l10n/arb/app_vi.arb` (035, 036, 037, 038, 039, 044) · `lib/features/trips/presentation/trips_screen.dart` (035, 037, 041) · `lib/features/trip_recap/state/recap_controller.dart` (044) · `lib/features/trip_recap/presentation/recap_screen.dart` (044). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
 **Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`).
 
@@ -189,7 +189,7 @@ Test mới theo TDD (`test(TASK-043)` đỏ trước `feat(TASK-043)`, trừ khi
 | TC-15 | `devOverrides`, `remoteOverrides` resolve `recapRepositoryProvider` | Đều là `FakeRecapRepository` | — |
 | TC-16 | Widget 360dp, chữ 130% | Không tràn ở thẻ dưới khung, thanh điều khiển | — |
 
-Không gọi AI, không cần eval case (rule 07). Ảnh máy thật đối chiếu export (rule 08) chụp khi có seam bản đồ thật và access token.
+Không gọi AI, không cần eval case (rule 07). Ảnh máy thật đối chiếu export (rule 08) chụp khi có seam bản đồ thật và khoá bản đồ Vietmap.
 
 ## 11. Giả định & Câu hỏi mở
 
@@ -207,7 +207,7 @@ Không gọi AI, không cần eval case (rule 07). Ảnh máy thật đối chi�
 - **Q4 (ảnh, địa chỉ):** contract chưa có ảnh và địa chỉ nơi trong `ItineraryMap` lẫn `Activity` mà phiếu đọc. Thẻ nơi hiện icon ghim và "Địa chỉ: chưa xác định" như design. Không tự chế field.
 - **Q5 (trùng dto với RD-56):** TASK-031 cũng đọc `ItineraryMap`. Hai feature không import chéo (rule 03), nên phiếu này giữ dto con trong `trip_recap`, chỉ các field phim cần. Khi nối backend, nếu cả hai dùng chung thì gom về `lib/core/shared/itinerary_map/` ở phiếu nối backend.
 - **Q6 (seam bản đồ):** phiếu cần seam TASK-031 có: đặt camera (tâm, mức phóng, có hoặc không chuyển động), ghim tròn có số và màu, tuyến nhiều điểm có màu và độ mờ, tắt cử chỉ. Seam thiếu một trong các thứ này thì DỪNG và báo, không sửa `lib/core/map/` trong phiếu này.
-- **Rủi ro package:** không thêm package. Bản đồ thật cần access token Mapbox qua `--dart-define` (TASK-031), không ghi token vào repo.
+- **Rủi ro package:** không thêm package. Bản đồ thật cần khoá `public tile` của Vietmap (`VIETMAP_TILE_KEY`) qua `--dart-define` (TASK-031), không ghi khoá vào repo.
 
 ## 12. Files to Create/Modify
 
