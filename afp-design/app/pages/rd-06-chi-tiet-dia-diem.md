@@ -62,6 +62,8 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 |---|---|---|
 | Tên, loại | `Place.name`, `Place.type`, `Place.category` | `category` null hoặc lạ: nhãn chung theo `type` |
 | Địa chỉ | `Place.address` | null: "Địa chỉ: chưa xác định" |
+| Loại quán ăn | `Place.diningCategory` (`place-api.md` v0.3) | null hoặc lạ: nhãn "Ăn uống" |
+| Số điện thoại (bố cục chưa vẽ, CR-014) | `PlaceDetail.phone` | null: ẩn dòng |
 | Bài giới thiệu | `PlaceDetail.introduction` (`text`, `sourceUrl`) | null: ẩn phần |
 | Nơi gần đó | `NearbyPlace` (`place`, `distanceMeters`) | Rỗng: ẩn dải |
 | Giờ mở cửa | `Place.openingHours` (`status`, `weekly`) | `status` = `unknown`: nhãn thiếu giờ, xem Ghi chú |
