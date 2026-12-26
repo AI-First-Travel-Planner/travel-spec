@@ -1,6 +1,6 @@
 # ADR-E05: Bản đồ và tuyến đường
 
-**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe · sửa 09/12/2026 (lần 2): chặng liên tỉnh và thứ tự điểm đến theo phương tiện, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety
+**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe · sửa 09/12/2026 (lần 2): chặng liên tỉnh và thứ tự điểm đến theo phương tiện, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety · sửa 26/12/2026 (lần 3): App hiển thị bản đồ bằng Vietmap thay Mapbox, chờ Sang duyệt ở PR này
 **Người quyết**: Nhi (P3) · **Đối trọng**: Bình (P2) + agent `Mobile App Builder` · **Chặn**: F-GD1-20, 31, 32, 33 · INT-03 · OQ-01 (phần bản đồ)
 
 > Soạn 24/10/2026 · sửa 26/10/2026: đổi từ Google Maps/Routes sang **Mapbox** theo `AI_Travel_Planner_TechStack_v1.1.docx` (Sang chốt, DECISIONS 26/10). Sửa tại chỗ vì ADR còn `Proposed`. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (app), E02 (cache Postgres), E03 (bộ xếp giờ dùng thời gian chặng), E04 (toạ độ, bảng liên tỉnh), E10 (token theo môi trường).
@@ -10,6 +10,8 @@
 > Sửa 09/12/2026 (Bình chốt theo đề nghị của nhóm trưởng, Sang duyệt ở PR này): tuyến **xe máy, taxi/xe công nghệ, ô tô** gọi **Vietmap Route v4**; chặng đi bộ dùng Valhalla khi có, không có thì ước lượng. Phần thay thế ở mục "Sửa 09/12/2026".
 
 > Sửa 09/12/2026 lần 2 (Bình chốt, Sang duyệt ở PR này): thời gian liên tỉnh lấy theo **phương tiện liên tỉnh người dùng chọn**, một nguồn cho cả gợi ý thứ tự điểm đến và chặng trong lịch trình; thay S6. Phần thay thế ở mục "Sửa 09/12/2026 lần 2".
+
+> Sửa 26/12/2026 lần 3 (Sang chốt tại chỗ "dùng vietmap" sau bản thử 26/12, Sang duyệt ở PR này): phần **App hiển thị** chuyển từ Mapbox sang **Vietmap Tilemap**; tuyến và chặng ở Backend giữ nguyên. Phần thay thế ở mục "Sửa 26/12/2026".
 
 ## Context
 
@@ -38,8 +40,8 @@
 
 Chọn **B — Mapbox** (Sang chốt 26/10/2026, theo doc v1.1), với ranh giới sau:
 
-1. **App — hiển thị:** plugin `mapbox_maps_flutter` (Mapbox Maps SDK) đặt sau một seam duy nhất trong `core` (rule 03 app luật 4). Marker đánh số theo thứ tự lịch trình; polyline giải mã từ đường vẽ do Backend trả (encoded polyline); đoạn không có tuyến hiện nhãn "không có dữ liệu tuyến", không nối thẳng. Tab danh sách luôn có, là đường lui khi bản đồ lỗi (AC-F31.3). **Không** bật lớp vị trí người dùng, **không** xin quyền vị trí.
-2. **Token trên app:** chỉ token công khai (public token), giới hạn theo ứng dụng/URL khi nhà cung cấp hỗ trợ; **không** có token bí mật trong app. Nếu plugin cần token bí mật để tải SDK lúc build thì token đó nằm ở CI, không đóng vào gói. *(Cách giới hạn token và yêu cầu tải SDK: kiểm tra tài liệu Mapbox hiện hành ở spike. Khác Google, Mapbox không dùng SHA-1 chứng chỉ để giới hạn khoá — ADR-E10 bỏ bước đăng ký SHA-1 cho bản đồ.)*
+1. **App — hiển thị:** *(thay bởi "Sửa 26/12/2026" S19, S21)* plugin `mapbox_maps_flutter` (Mapbox Maps SDK) đặt sau một seam duy nhất trong `core` (rule 03 app luật 4). Marker đánh số theo thứ tự lịch trình; polyline giải mã từ đường vẽ do Backend trả (encoded polyline); đoạn không có tuyến hiện nhãn "không có dữ liệu tuyến", không nối thẳng. Tab danh sách luôn có, là đường lui khi bản đồ lỗi (AC-F31.3). **Không** bật lớp vị trí người dùng, **không** xin quyền vị trí.
+2. **Token trên app:** *(thay bởi "Sửa 26/12/2026" S20)* chỉ token công khai (public token), giới hạn theo ứng dụng/URL khi nhà cung cấp hỗ trợ; **không** có token bí mật trong app. Nếu plugin cần token bí mật để tải SDK lúc build thì token đó nằm ở CI, không đóng vào gói. *(Cách giới hạn token và yêu cầu tải SDK: kiểm tra tài liệu Mapbox hiện hành ở spike. Khác Google, Mapbox không dùng SHA-1 chứng chỉ để giới hạn khoá — ADR-E10 bỏ bước đăng ký SHA-1 cho bản đồ.)*
 3. **Backend — tuyến và chặng (`routing`):** *(thay bởi "Sửa 08/12/2026" S1–S3, S5, S6)*
    - Gọi Mapbox Directions **một lần cho mỗi chặng** với profile của chặng; lưu cùng lúc đường vẽ, thời gian, khoảng cách ⇒ một nguồn cho F-GD1-20 và F-GD1-32 (AC-F32.4).
    - Ánh xạ phương tiện: đi bộ → `walking`; taxi/xe công nghệ, ô tô cá nhân → `driving`; xe máy: Mapbox không có profile xe máy (theo hiểu biết, cần kiểm tra tài liệu hiện hành) ⇒ "chưa xác định" cho chặng xe máy, không đổi sang ô tô âm thầm (xem OQ mới). Chặng liên tỉnh máy bay, tàu hoả, xe khách: không gọi Mapbox; lấy bảng `intercity_leg` (ADR-E04), thiếu ⇒ "chưa xác định". Ô tô cá nhân liên tỉnh → `driving`.
@@ -50,7 +52,7 @@ Chọn **B — Mapbox** (Sang chốt 26/10/2026, theo doc v1.1), với ranh gi�
    - Gọi REST Mapbox bằng HTTP client của Spring; không thêm thư viện (ADR-E02 Decision 8).
 4. **Lưu đệm:** *(thay bởi "Sửa 08/12/2026" S4)* bảng `route_cache` trong Postgres theo (địa điểm đi, địa điểm đến, profile); thời hạn đặt **trong giới hạn điều khoản Mapbox về lưu kết quả** — spike đọc điều khoản và ghi thời hạn vào rule 02 backend; không đọc được điều khoản rõ ⇒ chỉ lưu đệm trong phạm vi một job và không bật `route_cache` (doc v1.1 mục 5.7, 17-12).
 5. **Adapter và dự phòng:** *(nguồn thật đổi sang Valhalla — "Sửa 08/12/2026" S1, S7)* interface `RouteProvider` (thật + mock — ADR-E07). GĐ1 **chưa** tích hợp nhà cung cấp dự phòng thật; adapter giữ chỗ để thêm Google Routes hoặc máy chủ OSM ở GĐ2 (FL-37 dùng định tuyến nhiều hơn). Khi Mapbox lỗi: chặng "chưa xác định", đoạn bản đồ "không có dữ liệu tuyến" — đúng AC-F20.2, F32.2.
-6. **Ghi công:** hiển thị logo/ghi công Mapbox và OpenStreetMap theo yêu cầu SDK. *(bổ sung ở "Sửa 08/12/2026" S8)*
+6. **Ghi công:** *(thay bởi "Sửa 26/12/2026" S24)* hiển thị logo/ghi công Mapbox và OpenStreetMap theo yêu cầu SDK. *(bổ sung ở "Sửa 08/12/2026" S8)*
 
 Spike ≤4h (nhóm Nền hoặc Luồng AI, P3 + P2): `mapbox_maps_flutter` với polyline từ backend trên máy thật bản release (kiểm manifest không có quyền vị trí); Directions cho 10 cặp địa điểm Hà Nội hoặc Đà Nẵng × các profile, ghi độ trễ và tỷ lệ có kết quả; Matrix với số điểm thực tế; đọc điều khoản lưu đệm và giá/quota.
 
@@ -118,6 +120,41 @@ Bình chốt, Sang duyệt ở PR này. Thay S6; bổ sung Decision mục 3 cho 
 
 **S18. Cách chọn thứ tự.** Tất định, không gọi AI. Vét cạn mọi hoán vị (≤ 120 với 5 điểm đến), không cố định điểm đầu. Tổng = cộng thời gian các cặp liên tiếp theo chiều đi, không tính chặng quay về. Thứ tự nhập thiếu bất kỳ cặp nào ⇒ `insufficient_data`; hoán vị có cặp thiếu bị bỏ qua. Chỉ đề xuất thứ tự khác khi tổng ngắn hơn hẳn thứ tự nhập; nhiều thứ tự cùng tổng nhỏ nhất ⇒ lấy thứ tự gặp trước khi liệt kê hoán vị theo thứ tự nhập.
 
+## Sửa 26/12/2026 lần 3 — App hiển thị bằng Vietmap (thay Mapbox)
+
+Sang chốt tại chỗ 26/12/2026 ("dùng vietmap") sau bản thử `spikes/vietmap` của travel-connect (số đo ở `docs/progress/journal/2026-12-26-thu-ban-do-vietmap.md`, nhánh `app/spike/vietmap`). Sang duyệt ở PR này (hard rule #6). Thay Decision mục 1, 2, 6; mục 3 đến 5 (Backend) và S1 đến S18 giữ nguyên. Đóng việc "App thử bản đồ Vietmap rồi quyết có đổi mục 1, 2" ở mục "Sửa 09/12/2026".
+
+**Vì sao đổi.**
+- Bản thử, app rỗng, Flutter 3.47.9, arm64 release: Vietmap thêm 10.660.143 byte, Mapbox (đo ở TASK-031 bước K1, trong app thật) thêm 22.701.520 byte. Hai con số khác điều kiện đo, chưa so cùng app.
+- Một nhà cung cấp cho cả ô bản đồ và tuyến xe (S9): cùng tài khoản, cùng điều khoản.
+- Không phải tắt telemetry bằng API nội bộ của SDK như phương án Mapbox (TASK-031 FR-T031-3). SDK Vietmap không có lớp telemetry theo tên, hàm bật tắt của plugin là hàm rỗng. Chưa bắt gói tin để xác nhận (S25).
+- Hiện đúng ô bản đồ, ghim, tuyến, logo trên giả lập Android 16 với khoá `public tile` thật (12 ô trả 200). Chưa chạy trên máy thật.
+
+**Cái giá, đã thấy ở bản thử.**
+- Plugin không có callback lỗi tải. Khoá sai: `style.json` vẫn trả 200, ô bản đồ trả 401, SDK vẫn báo "nạp xong" và ghim, tuyến vẫn vẽ trên nền trống.
+- SDK ghi URL kèm khoá ra logcat, cả bản release.
+- Flutter cảnh báo plugin còn áp Kotlin Gradle Plugin; bản Flutter sau này có thể không build được nếu plugin chưa chuyển.
+- Hai gói phụ thuộc là bản `pre` (`vietmap_gl_platform_interface` 1.1.0-pre.2, `vietmap_flutter_gl_web` 0.0.2-pre.2).
+
+**S19. Nhà cung cấp hiển thị.** Plugin `vietmap_flutter_gl` 4.1.3 (BSD-3-Clause, nhà phát hành `maps.vietmap.vn`, phát hành 04/12/2026), SDK Android `com.github.vietmap-company:maps-sdk-android` 4.1.1 tải từ JitPack. Kiểu bản đồ `https://maps.vietmap.vn/maps/styles/tm/style.json`. Đặt sau một seam duy nhất trong `core` (rule 03 app luật 4); không còn `mapbox_maps_flutter`. Đổi phiên bản plugin phải kiểm lại quyền ở S21 và manifest gộp (ADR-E10).
+
+**S20. Khoá.** App dùng khoá loại **`public tile`** của Vietmap, riêng cho từng môi trường (ADR-E10), qua `--dart-define`; secret CD tên `VIETMAP_TILE_KEY`. **Không** dùng khoá `default` của Backend trên app (tài liệu Vietmap: khoá `default` chỉ cho gọi máy chủ, không đưa lên máy khách). Khoá nằm trong URL của kiểu bản đồ và ô bản đồ, SDK ghi ra logcat ⇒ coi là công khai: chỉ cấp quyền tile, không dùng chung với khoá khác, đổi được ở Console mà không phải sửa Backend. Vietmap nêu hạn chế khoá bằng danh sách HTTP referer và giới hạn theo IP; chưa rõ có hạn chế được theo ứng dụng Android (OQ-VM2).
+
+**S21. Quyền và vị trí.** SDK Android khai `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` trong manifest. App gỡ cả ba bằng `tools:node="remove"`, không bật lớp vị trí (`myLocationEnabled = false`), không xin quyền vị trí; danh sách cho phép trong `scripts/ci/check-android.sh` không đổi. SDK khai OpenGL ES 2.0 bắt buộc (Mapbox là 3.0): Play lọc máy ít hơn. Thư viện native `libmapbox-gl.so` của SDK Vietmap căn trang 16 KB (đo ở bản thử, arm64 và x86_64). Quy tắc "không thêm quyền vào manifest gộp" của Decision mục 1 giữ nguyên.
+
+**S22. Báo lỗi tải.** Vì SDK không báo lỗi (xem "Cái giá"), App phải tự phát hiện khoá sai, hết hạn mức và mất mạng, rồi hiện lỗi và cho thử lại (AC-F31.3, tab danh sách vẫn xem được). Cách phát hiện (kiểm một ô bản đồ cố định trước khi dựng, hay đặt giờ chờ nạp kiểu bản đồ, hay cả hai) do phiếu TASK của App chọn và đo; lưu ý mỗi lần kiểm tốn một yêu cầu của hạn mức ở S23. Bản thử dùng giờ chờ 12 giây, chưa đủ để phân biệt khoá sai với mạng chậm.
+
+**S23. Hạn mức.** Tài liệu Vietmap (đọc 26/12/2026): tài khoản Trial giới hạn 500 yêu cầu mỗi ngày và 100 đến 200 mỗi phút **cho mỗi API**; hết hạn mức thì dịch vụ tạm dừng. Chưa đọc được hạn mức riêng của Tilemap. Một lần mở bản đồ ở bản thử tải khoảng 12 ô; nếu mỗi ô tính một yêu cầu thì 500 yêu cầu mỗi ngày chỉ đủ cho vài chục lần mở trên toàn hệ (suy luận, chưa đo), không đủ cho closed testing với từ 12 người thử (ADR-E08). Cần Sang xem bảng "Per-API Limits" trong Console trước khi thi công (OQ-VM1). Nếu Tilemap bị tính: nâng cấp tài khoản trả phí, hoặc quay lại Mapbox qua seam (chỉ sửa một chỗ, rule 03 luật 4).
+
+**S24. Ghi công.** Kiểu `tm` không khai trường `attribution` ở nguồn dữ liệu; SDK hiện logo Vietmap. Chưa xác nhận Vietmap có yêu cầu thêm ghi công (dữ liệu nền, OpenStreetMap) hay không (OQ-VM3); S8 (ODbL cho thời gian, khoảng cách, đường vẽ dẫn xuất từ OSM) giữ nguyên. Logo Vietmap không được ẩn hay che, vùng bản đồ chừa chỗ cho logo và nút ghi công.
+
+**S25. Data safety.** App gửi cho Vietmap yêu cầu ô bản đồ của vùng đang xem và địa chỉ IP của máy; không gửi tài khoản, `tripId`, tên nơi. Telemetry của SDK: chưa bắt gói tin, chưa xác nhận (OQ-VM4); chưa xác nhận thì ghi "chưa xác nhận", không khai theo suy đoán. Khai báo trên Play Console: phiếu phát hành.
+
+**Việc phát sinh sau sửa 26/12/2026.**
+- Viết lại TASK-031 (seam `lib/core/map/`, nhà cung cấp Vietmap, bỏ phần Mapbox, telemetry, `common-ndk27`, token Mapbox). Sửa TASK-033, 043, 086, 087 (nhắc Mapbox, `appMapBuilderProvider`) và các design page nhắc Mapbox.
+- Rule 02 app, bảng "Dịch vụ phía app" dòng bản đồ; `docs/tech-stack-deps.md`; ADR-E10 (khoá bản đồ theo môi trường); `docs/rd-spec` nếu nhắc Mapbox.
+- Thêm dòng DECISIONS 26/12/2026.
+
 ## Consequences
 
 - Tốt: token bí mật không lộ trên app; một lần gọi cho cả chặng và tuyến nên hai màn không lệch số; lưu đệm (nếu điều khoản cho phép) giảm độ trễ cho bộ xếp giờ (NFR-ATP-11).
@@ -145,6 +182,10 @@ Bình chốt, Sang duyệt ở PR này. Thay S6; bổ sung Decision mục 3 cho 
 - ~~**Cần OQ mới:** chặng xe máy khi Mapbox không có profile xe máy~~ — đóng 08/12/2026: Valhalla `motor_scooter` (Sửa 08/12/2026 S2).
 - ~~**Cần OQ mới:** giá, quota, giới hạn Matrix và điều khoản lưu đệm của Mapbox~~ — đóng 08/12/2026: §2.10.1 cấm lưu ⇒ tuyến chuyển sang Valhalla, `route_cache` không hạn (S4). Hạn mức Mapbox còn áp cho phần hiển thị trên App.
 - ⏳ Hệ số hiệu chỉnh thời gian `auto`, `motor_scooter` nội thành (S3): tạm 1,5, chốt sau khi đo thêm. Chủ: Bình.
+- ⏳ OQ-VM1: hạn mức Tilemap của tài khoản Trial, có tính từng ô bản đồ không (S23). Chủ: Sang, xem Console.
+- ⏳ OQ-VM2: khoá `public tile` có hạn chế được theo ứng dụng Android không, hay chỉ theo referer và IP (S20). Chủ: Sang hoặc hỏi Vietmap.
+- ⏳ OQ-VM3: yêu cầu ghi công ngoài logo Vietmap, kể cả OpenStreetMap (S24). Chủ: đọc điều khoản Vietmap.
+- ⏳ OQ-VM4: SDK Vietmap còn gửi gì ngoài yêu cầu ô bản đồ (S25). Chủ: App, bắt gói tin trên máy thật.
 
 ## Revisit khi
 
@@ -154,3 +195,6 @@ Bình chốt, Sang duyệt ở PR này. Thay S6; bổ sung Decision mục 3 cho 
 - Hạ tầng staging không chạy nổi Valhalla (RAM, ổ) ⇒ cân nhắc tuyến `auto`, `pedestrian` bằng Mapbox gọi mỗi lần không lưu đệm, xe máy "chưa xác định".
 - Vietmap đổi hạn mức Trial, đòi trả phí, hoặc cấm lưu kết quả ⇒ quay lại `INTEGRATION_ROUTES=real` (Valhalla), không phải sửa code.
 - GĐ2 (FL-37 tối ưu mọi điểm dừng) hoặc GĐ3 (FL-23 giờ đến dự kiến) ⇒ đánh giá nhà cung cấp dự phòng thật.
+- (26/12/2026) Hạn mức Tilemap không đủ cho closed testing và Sang không muốn trả phí ⇒ quay lại Mapbox qua seam (S23).
+- Plugin `vietmap_flutter_gl` chưa chuyển khỏi Kotlin Gradle Plugin khi Flutter chặn plugin loại này, hoặc không cập nhật hơn 6 tháng ⇒ đánh giá lại Mapbox hoặc MapLibre.
+- Vietmap đổi điều khoản, giá, hoặc đòi trả phí cho Tilemap ⇒ như trên.
