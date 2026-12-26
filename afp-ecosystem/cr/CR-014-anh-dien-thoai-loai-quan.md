@@ -106,8 +106,8 @@ Email, mạng xã hội, menu, đặt chỗ, đặt món, thẻ thanh toán, ti�
 | | |
 |---|---|
 | **Phương án chọn** | B |
-| **Người quyết · ngày** | Bình và Sang, 26/12/2026 (Bình báo lại). Q2, Q3, Q4 còn mở |
+| **Người quyết · ngày** | Bình và Sang, 26/12/2026 (Bình báo lại). Q4 Bình chốt 26/12/2026. Q2, Q3 còn mở |
 | **Delta hồ sơ** | BRD (BRULE-ATP-50 thêm ảnh, số điện thoại, loại quán) · `place-api.md` v0.3 + `CASC-E` · `registry.md` · PRD backend · ADR-E11 (ảnh địa điểm) · RD-06 và biểu tượng ghim RD-02 · 3 phiếu backend (API, lệnh nạp ảnh, dữ liệu) |
 | **Branch / PR** | `ecosystem/spec/cr-014-anh-dien-thoai-loai-quan`, travel-spec #151 |
 | **Đã ghi DECISIONS** | 26/12/2026 |
-| **Chia đợt** | Đợt 1: loại quán ăn, số điện thoại (`place-api.md` v0.3, CASC-E-036, TASK-108). Đợt 2: ảnh, sau khi sửa ADR-E11 và chốt Q4; field ảnh vào bản contract sau v0.3. Q2 tạm dùng sáu loại ở §5.1 |
+| **Chia đợt** | Đợt 1: loại quán ăn, số điện thoại (`place-api.md` v0.3, CASC-E-036, TASK-108). Đợt 2: ảnh, sau khi sửa ADR-E11 và chốt Q4; field ảnh vào bản contract sau v0.3. Q2 tạm dùng sáu loại ở §5.1. Đợt 2 làm ngày 26/12/2026: `place-api.md` v0.4, CASC-E-037, ADR-E11 mục 10, TASK-115; Q4 (Bình chốt 26/12/2026): chọn ảnh giấy phép tự do trên Wikimedia Commons cho 85 điểm tham quan (98 ảnh), Bình duyệt; quán ăn, chỗ ở để sau |
