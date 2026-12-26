@@ -5,6 +5,8 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 26/12/2026 | Duyệt TASK-108→113 (cả 6 PASS `/task-review` lần 3) và bảng Type B: TASK-111 §11 A7 (ẩn thẻ Check-in, 3 dòng test), TASK-113 §11 A5 (chép xong mở chuyến, 2 dòng); treo #3 cho đúng các dòng đó | Sang | journal app 26/12 `task-108-noi-cong-dong` | — |
+| 26/12/2026 | Cộng đồng nối staging (TASK-108→113). Bình luận mở cả 3 bản dù `community-api` §1.3 cần contract quản trị; chưa lên track Google Play nào tới khi có CR sửa §1.3 | Sang | journal app 26/12 `task-108-noi-cong-dong` | ESC-006 |
 | 26/12/2026 | TASK-031 viết lại cho Vietmap: duyệt bảng Type B (7 AC, 8 TC gắn Mapbox thay bằng AC-19→25, TC-46→54; treo #3 cho các dòng đó); chấp nhận không phát hiện lỗi tải giữa phiên; sửa lời nhắc Mapbox ở TASK-043, 044, 086, 087, 107. Chạm afp-app, afp-design | Sang | Phiên 26/12/2026 | TASK-031 · ADR-E05 sửa 26/12/2026 lần 3 |
 | 26/12/2026 | App hiển thị bản đồ bằng Vietmap Tilemap (`vietmap_flutter_gl`, khoá `public tile`), thay Mapbox, sau bản thử 26/12; tuyến và chặng ở Backend giữ nguyên. Còn mở: hạn mức Tilemap, hạn chế khoá theo ứng dụng, ghi công, telemetry. Chạm afp-app, afp-design | Sang | Phiên 26/12/2026; travel-connect journal `2026-12-26-thu-ban-do-vietmap.md` | ADR-E05 sửa 26/12/2026 lần 3 |
 | 25/12/2026 | CR-013 phương án B: thêm `address`, `category` vào `Place`, endpoint chi tiết địa điểm có bài giới thiệu, endpoint nơi gần trong 15 km; ảnh để sau. Bài giới thiệu đội tự viết, có nguồn, có người duyệt. Chạm afp-backend, afp-app, afp-design | Bình · Sang đồng ý (Bình báo lại) | CR-013 | `place-api.md` v0.2 · CASC-E-035 |
