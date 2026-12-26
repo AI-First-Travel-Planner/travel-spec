@@ -119,7 +119,8 @@ Ngoại lệ ngân sách (Sang chốt 22/12, lúc task-review TASK-030): phiếu
 | TASK-086 | RD-56, 56b, 56d: bản đồ chuyến đi đọc staging | `map` | — | 031, 026 (file), 032 (file) |
 | TASK-087 | RD-56c, 56e: danh sách chặng, nơi không định vị được | `map` | — | 086 |
 | TASK-032 | RD-18 thêm nơi, quán, chỗ ở, tìm | `itinerary` | — | xem phiếu |
-| TASK-033 | RD-18g, h: nhập thủ công, ghim vị trí | `itinerary` | — | 032, 031 |
+| TASK-033 | RD-18g: nhập thủ công (viết lại 26/12, nối backend) | `itinerary` | — | 032 · travel-backend #117 mục 2 |
+| TASK-107 | RD-18h: ghim vị trí (tách từ TASK-033, 26/12) | `itinerary` | — | 033, 031 · travel-backend #117 mục 2 |
 | TASK-034 | RD-19 tour + RD-18d | `tour` | — | 032 |
 | TASK-035 | RD-66 nơi kế, thời tiết, gần bạn, quyền vị trí + seam `lib/core/location/` | `on_trip` | `geolocator` 14.2.0 | — |
 | TASK-036 | RD-66d, e, f: trễ giờ, đổi khi mưa | `on_trip` | — | 035 |
