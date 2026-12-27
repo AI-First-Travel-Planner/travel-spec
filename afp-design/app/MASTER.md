@@ -12,7 +12,7 @@
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
 | 14/12/2026 | v1.4 | Bộ màn RD thay bộ SCR-APP: 41 màn, 350 khung, bản chạy thử ở `prototype/`, ảnh ở `exports/screens/`, page spec `pages/rd-*.md`. Bảng SCR-APP ở §2 giữ lại để tra, không dùng dựng màn mới |
 | 17/12/2026 | v1.5 | Xoá bộ SCR-APP: 52 tệp `pages/scr-app-*.md` và bảng 52 màn ở §2; còn trong lịch sử git. Bộ RD là bộ duy nhất. 27 màn tên cũ của PRD-GD1 vẫn giữ vì nhiều TASK còn dẫn tới |
-| 27/12/2026 | v1.6 | Chế độ tối đề xuất ở §3.1b (chờ duyệt), thêm bộ màu bản đồ vào §3.1. RD-56 làm lại theo OnDetour: thẻ nổi trên ghim, dải ảnh có ảnh ló, hai nút ngang hàng, khung RD-56f giao diện tối |
+| 27/12/2026 | v1.6 | Chế độ tối ở §3.1b (Sang duyệt 27/12/2026), thêm bộ màu bản đồ vào §3.1. RD-56 làm lại theo OnDetour: thẻ nổi trên ghim, dải ảnh có ảnh ló, hai nút ngang hàng, khung RD-56f giao diện tối |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -94,11 +94,11 @@ Không viết mã màu hay cỡ chữ trực tiếp trong màn. Đổi giá tr�
 
 Bảy màu ngày dùng cho ngày 1 đến 7, ngày 8 đến 14 lặp lại từ đầu; ghim và đường luôn kèm số ngày nên không lẫn.
 
-Chữ đạt tương phản 4,5:1, viền và icon 3:1. Chế độ tối: xem §3.1b (đề xuất 27/12/2026, chờ Sang duyệt).
+Chữ đạt tương phản 4,5:1, viền và icon 3:1. Chế độ tối: xem §3.1b (Sang duyệt 27/12/2026).
 
-### 3.1b Chế độ tối (đề xuất 27/12/2026)
+### 3.1b Chế độ tối (Sang duyệt 27/12/2026)
 
-> Ghi nhận: Sang chốt 27/12/2026 làm lại RD-56 theo OnDetour, màn Bản đồ đổi theo chế độ sáng, tối của máy. Giá trị lấy từ bản thử `.view.dark` trong `prototype/app.css`, trước đó chưa phải đề xuất. Bản này thêm bộ màu bản đồ tối. Các màn khác chưa vẽ bản tối: chỉ RD-56 dùng bảng này cho tới khi có phiếu riêng. Chờ Sang duyệt.
+> Ghi nhận: Sang chốt 27/12/2026 làm lại RD-56 theo OnDetour, màn Bản đồ đổi theo chế độ sáng, tối của máy. Giá trị lấy từ bản thử `.view.dark` trong `prototype/app.css`, trước đó chưa phải đề xuất. Bản này thêm bộ màu bản đồ tối. Các màn khác chưa vẽ bản tối: chỉ RD-56 dùng bảng này cho tới khi có phiếu riêng. Sang duyệt bảng màu 27/12/2026.
 
 Token đặt theo vai trò, bản tối chỉ đổi giá trị. Mọi cặp chữ và nền dưới đây đạt tương phản 4,5:1; ghim, tuyến, viền đạt 3:1.
 
