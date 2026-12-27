@@ -9,7 +9,7 @@
 - `test/features/itinerary/data/remote_itinerary_repository_test.dart`: trùng TASK-123, 124. `test/staging/itinerary_staging_test.dart`: trùng TASK-107. Chỉ thêm ca mới ở cuối file.
 - `scripts/dashboard/data.mjs`: trùng TASK-138, một dòng JOBS mỗi phiếu.
 - `lib/features/itinerary/presentation/activity_detail_screen.dart`, `test/features/itinerary/activity_detail_screen_test.dart`: các phiếu trùng (TASK-028, 029, 051, 120) đều đã vào `main`.
-**Trạng thái**: Nháp 27/12, đã sửa theo `/task-review` (NEEDS-FIX). Quy trình **cỡ L** (rule 11): §12 có 13 file, vượt trần ≤12 file của cỡ M; Sang chốt 27/12 "Nâng lên cỡ L". Hard rule #1, #2, #4 giữ nguyên văn: commit `test(TASK-142)` đỏ đứng riêng trước `feat(TASK-142)`. `Complexity` ở trên là ngân sách công (~4h), không phải cỡ quy trình. Lời chốt ở journal `docs/progress/journal/2026-12-27-task-142-anh-the-rd57.md`
+**Trạng thái**: Nháp 27/12. `/task-review` vòng 1 NEEDS-FIX (8 lệch), vòng 2 NEEDS-FIX một chỗ (TC-T142-14 dùng `HttpOverrides`), người soát ghi "sửa xong chỗ này thì phiếu đạt PASS"; đã sửa đúng cách người soát nêu, chưa soát vòng 3. Quy trình **cỡ L** (rule 11): §12 có 13 file, vượt trần ≤12 file của cỡ M; Sang chốt 27/12 "Nâng lên cỡ L". Hard rule #1, #2, #4 giữ nguyên văn: commit `test(TASK-142)` đỏ đứng riêng trước `feat(TASK-142)`. `Complexity` ở trên là ngân sách công (~4h), không phải cỡ quy trình. Lời chốt ở journal `docs/progress/journal/2026-12-27-task-142-anh-the-rd57.md`
 
 ## 1. Mục đích & Phạm vi
 
@@ -150,12 +150,12 @@ Không thêm mã lỗi. Lỗi của §2.7, §2.8, §2.9 (`ITINERARY_NOT_FOUND`, 
 | TC-T142-5 | unit, `remote_itinerary_repository_test.dart` | `url: '  https://media.example/p.jpg '` (có khoảng trắng hai đầu) | `coverPhotoUrl == null` (không cắt, cùng luật TASK-138 §6.1) |
 | TC-T142-6 | unit, `remote_itinerary_repository_test.dart` | `PlaceDto.fromJson(...)` có `coverPhoto` rồi `toJson()` | Kết quả không có khoá `coverPhoto` |
 | TC-T142-7 | widget, `activity_detail_screen_test.dart` | Lịch máy chủ, nơi `b` có `coverPhotoUrl` | Trong `_PlaceCard` có đúng một `Image` với `NetworkImage` đúng URL, `excludeFromSemantics == true`; tên "Chợ Hàn" vẫn hiện |
-| TC-T142-8 | widget, `tester.runAsync` | Như TC-T142-7, để ảnh tải lỗi (HTTP giả của `flutter_test` trả lỗi) | Thẻ hiện icon theo loại; `tester.takeException() == null`; `FlutterError.onError` (ghi đè trong ca) không nhận lỗi nào |
+| TC-T142-8 | widget, `tester.runAsync` | Như TC-T142-7, để ảnh tải lỗi: không đặt `debugNetworkImageHttpClientProvider`, HTTP giả của `flutter_test` trả 400 | Thẻ hiện icon theo loại; `tester.takeException() == null`; `FlutterError.onError` (ghi đè trong ca) không nhận lỗi nào |
 | TC-T142-9 | widget | Nơi `b` có `coverPhotoUrl == null` | Không có `Image` trong `_PlaceCard`; icon theo loại hiện |
 | TC-T142-10 | widget | Có ảnh, chữ 130%, màn 1080×2340 | `tester.takeException() == null` (không tràn) |
 | TC-T142-11 | widget | Có ảnh, nơi `origin = catalog`, chạm thẻ | `FakeCommunityNavigator.placeIds == ['p-b']` (giữ AC-1 của PR #154) |
 | TC-T142-12 | staging, `test/staging/itinerary_staging_test.dart` | Cần `API_BASE_URL`, `STAGING_ID_TOKEN`, `STAGING_TRIP_ID`; thiếu một trong ba thì bỏ qua | `GET` lịch thật trả `Ok`; mọi `coverPhotoUrl` khác `null` có `scheme == 'https'` và `host` khác rỗng. Chỉ in số nơi có ảnh trên tổng số nơi, **không in URL** |
-| TC-T142-14 | widget, `activity_detail_screen_test.dart` | Có `coverPhotoUrl`; `HttpOverrides` trả PNG 1×1 dựng sẵn trong file test (như TC-T138-16). (a) Ngay sau `pump`, chưa giải mã; (b) chờ giải mã bằng `tester.runAsync` rồi `pump` | (a) `_PlaceCard` hiện icon theo loại (nhánh `frameBuilder`, `frame == null`); (b) ảnh đã hiện, không còn icon theo loại (AC-T142-1) |
+| TC-T142-14 | widget, `activity_detail_screen_test.dart` | Có `coverPhotoUrl`; trong ca đặt `debugNetworkImageHttpClientProvider` trả một `HttpClient` giả (viết trong file test) phục vụ PNG 1×1 dựng sẵn, và trả lại `null` trong `try/finally` trước khi ca kết thúc. **Không dùng `HttpOverrides`**: `NetworkImage` giữ `static final _sharedHttpClient` tạo ở lần tải đầu trong isolate (`painting/_network_image_io.dart:97-107`, SDK 3.47.9), nên `HttpOverrides` làm kết quả phụ thuộc thứ tự chạy các ca trong file. (a) Ngay sau `pump`, chưa giải mã; (b) chờ giải mã bằng `tester.runAsync` rồi `pump` | (a) `_PlaceCard` hiện icon theo loại (nhánh `frameBuilder`, `frame == null`); (b) ảnh đã hiện, không còn icon theo loại (AC-T142-1) |
 | TC-T142-13 | hồi quy | Toàn bộ `flutter test`, gồm TC-07 của TASK-028 (bốn trạng thái RD-57) | Xanh, không sửa giá trị kỳ vọng nào |
 
 ## 11. Giả định & Câu hỏi mở
