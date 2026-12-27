@@ -130,11 +130,11 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
 
   | Chỗ | Trước | Sau |
   |---|---|---|
-  | BRULE-ATP-28, F-GD1-22 | Mọi gợi ý xếp theo sở thích, rồi đánh giá | Chỗ ở và quán xếp theo §6; điểm tham quan như cũ |
+  | BRULE-ATP-28, F-GD1-22, SOW-23, FL-10 | Mọi gợi ý xếp theo sở thích, rồi đánh giá | Chỗ ở và quán xếp theo §6; điểm tham quan như cũ |
   | `itinerary-api.md` §3.7 | `LodgingOptions` theo sở thích rồi đánh giá; `DiningOption` theo mở cửa, sở thích, đánh giá, vị trí | Theo §6 (v0.15) |
   | `place-api.md` §3.1 | `diningCategory` "Không dùng để xếp bữa" | Backend dùng để chia quán vào bữa (v0.5) |
 
-  Còn hai chỗ ghi thứ tự chỗ ở theo cách cũ, chưa sửa: SOW-23 và FL-10 (Feature List). ⏳ Đường 1: sửa cùng PR này. Đường 2: để lần đồng bộ hồ sơ sau.
+  SOW-23 và FL-10 (Feature List) cũng ghi thứ tự chỗ ở theo cách cũ; Bình chốt sửa cùng PR này ngày 28/12/2026, nay ghi nơi có giá xếp trước.
 - **Q2 — Lặp quán hay thiếu giá.** Bình chọn 27/12/2026: không lặp quán đứng trước có giá. Mô phỏng 4 ngày ở một điểm đến, 8 bữa trưa, tối đang chọn, dữ liệu máy 27/12/2026:
 
   | Điểm đến | Có giá trước hết: có giá / lặp | Thứ tự ở §6: có giá / lặp |
