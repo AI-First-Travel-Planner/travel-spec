@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-138-ba-nhip-di (1/3) — **TASK-138 nhịp đi trong pipeline** → TASK-139 prompt v12 và cách dùng lại địa điểm → TASK-140 thứ tự và `pace` qua API
 **Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — chờ Sang duyệt S1, S2, S4 trước khi code
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-138` (27/12/2026): đụng `PlanPipeline.java`, `GapFiller.java`, `GeneratedOption.java`, `PlanPipelineEvalTest.java`, `PlanOptionSnapshotFactoryTest.java`, `evals/README.md` với TASK-139, 140 trong chain; các phiếu ngoài chain đã đóng, trừ `evals/README.md` của TASK-116, 117 còn chờ merge ⇒ làm sau hai phiếu đó
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-138` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-139, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-140; `PlanOptionSnapshotFactoryTest.java` với TASK-140, 141; `PRD.md` với TASK-141; `evals/README.md` với TASK-116, 117 còn chờ merge; các phiếu còn lại đã đóng ⇒ làm sau TASK-116, 117, 141
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
 
@@ -167,6 +167,7 @@ Không thêm mã lỗi.
 - `src/test/java/com/aitravelplanner/planner/domain/GapFillerTest.java` — sửa (thêm case)
 - `src/test/java/com/aitravelplanner/planner/domain/GapFillerDayEndTest.java` — sửa (thêm case)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelinePaceTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineTest.java` — sửa (`defaultMock_threeRankedValidOptions_stagesInOrder`, chỉ sau khi chốt Q3)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineEvalTest.java` — sửa (thêm case)
 - `src/test/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactoryTest.java` — sửa (dựng `GeneratedOption` có `pace`)
 - `src/test/java/com/aitravelplanner/integrations/ai/MockPlannerModelTest.java` — sửa (thêm case)

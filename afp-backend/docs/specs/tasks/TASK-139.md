@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-138-ba-nhip-di (2/3) — TASK-138 nhịp đi trong pipeline → **TASK-139 prompt v12 và cách dùng lại địa điểm** → TASK-140 thứ tự và `pace` qua API
 **Dependencies**: TASK-138 (blocks) — cần `OptionPace`, `PaceSelector` · TASK-117 (blocks) — v12 viết trên nền v11 và mã ngắn · TASK-116 (blocks) — đo bằng EVAL-06
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-139` (27/12/2026): đụng `PlanPipeline.java`, `GapFiller.java`, `PlanPipelineEvalTest.java`, `evals/README.md` với TASK-138, 140; `GeminiPlannerModel.java`, `prompts/README.md`, `GeminiPlannerModelTest.java`, `PlannerModelLiveEval.java` với TASK-117; `PlannerOutputScorer.java`, `PlannerOutputScorerTest.java`, `compare.mjs` với TASK-116 ⇒ chạy tuần tự sau các phiếu đó
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-139` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-138; `itinerary-api.md` với TASK-140; `PRD.md` với TASK-141; `GeminiPlannerModel.java`, `prompts/README.md`, `GeminiPlannerModelTest.java` với TASK-117; `PlannerModelLiveEval.java`, `evals/README.md` với TASK-116, 117; `PlannerOutputScorer.java`, `PlannerOutputScorerTest.java`, `compare.mjs` với TASK-116; các phiếu còn lại đã đóng ⇒ chạy tuần tự sau các phiếu đó
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
 
@@ -142,7 +142,9 @@ Một nhịp tính là có thể đạt khi trần của nó khác nhịp thưa 
 
 Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại.
 
-**Test có sẵn đổi nghĩa, cần Sang duyệt cùng phiếu (hard rule #3):** `OptionDiversityTest` (ngưỡng 3 địa điểm và 2 × ngày + 2), các case so độ giống ở `PlanPipelineDiversityTest`, `PlanPipelineGapTest`, `PlanPipelineRepeatTest`, `PlanPipelineCatalogTest`, eval `evalDiversity_…`, và mọi chỗ kiểm chuỗi version `v11`. PR liệt kê từng dòng trước và sau.
+**Test có sẵn đổi nghĩa, cần Sang duyệt cùng phiếu (hard rule #3):** `OptionDiversityTest` (ngưỡng 3 địa điểm và 2 × ngày + 2), các case so độ giống ở `PlanPipelineDiversityTest`, `PlanPipelineGapTest`, `PlanPipelineRepeatTest`, `PlanPipelineCatalogTest`, eval `evalDiversity_…`, `GapFillerDayEndTest.tooSimilarToOtherOption_notInserted`, và mọi chỗ kiểm chuỗi version `v11`. PR liệt kê từng dòng trước và sau.
+
+`tooSimilarToOtherOption_notInserted`: phương án {1}, phương án kia {2, 3}, chèn nơi 3. Ngưỡng cũ (khác nhau từ 3 địa điểm) không cho chèn. Theo FR-T139-3, sau khi chèn hai phương án chung 1 trong 2 địa điểm, không quá nửa, nên được chèn. `GapFillerTest.ac6_wouldMakePairTooSimilar_skipped` giữ nguyên kết quả khi đủ địa điểm.
 
 **Map TEST_PLAN:** SP-01 · Eval tất định
 
@@ -162,6 +164,8 @@ Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại.
 - `src/main/java/com/aitravelplanner/planner/domain/RepeatedPlaces.java` — sửa
 - `src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/domain/OptionDiversityTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/domain/GapFillerTest.java` — sửa (thêm điều kiện đủ địa điểm; giữ expected)
+- `src/test/java/com/aitravelplanner/planner/domain/GapFillerDayEndTest.java` — sửa (thêm điều kiện đủ địa điểm; 1 case đổi nghĩa, §10)
 - `src/test/java/com/aitravelplanner/integrations/ai/GeminiPlannerModelTest.java` — sửa
 - `src/test/java/com/aitravelplanner/integrations/ai/MockPlannerModelTest.java` — sửa (dựng `Day` có `targetPlaces`)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiversityTest.java` — sửa
@@ -176,4 +180,4 @@ Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại.
 - `evals/fixtures/planner/eval-pace-reuse.json` — tạo mới
 - `evals/README.md` — sửa
 
-`docs/specs/PRD.md` (AC-BE-22.8, 22.9, AC-AI-02.7) và `itinerary-api.md` §3.11: đã sửa trong PR spec này.
+`docs/specs/PRD.md` (AC-BE-22.8, 22.9, AC-AI-02.7) và `../afp-ecosystem/api-contracts/itinerary-api.md` §3.11: đã sửa trong PR spec này.

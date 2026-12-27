@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-138-ba-nhip-di (3/3) — TASK-138 nhịp đi trong pipeline → TASK-139 prompt v12 và cách dùng lại địa điểm → **TASK-140 thứ tự và `pace` qua API**
 **Dependencies**: TASK-138 (blocks) — cần `GeneratedOption.pace` · TASK-139 (file) — cùng sửa `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` · `itinerary-api.md` v0.14 (contract) — breaking, App ACK CASC-E-038 trước khi merge
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026): đụng `PlanPipeline.java`, `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineEvalTest.java`, `PlanOptionSnapshotFactoryTest.java`, `evals/README.md` với TASK-138, 139; các phiếu ngoài chain đã đóng ⇒ làm cuối chain
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-138; `itinerary-api.md` với TASK-139; `PlanOptionSnapshotFactoryTest.java` với TASK-138, 141; `PRD.md`, `registry.md` với TASK-141; `evals/README.md` với TASK-116, 117; các phiếu còn lại đã đóng ⇒ làm cuối chain
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt, và chờ App ACK.**
 
@@ -152,4 +152,4 @@ Không migration. `pace` nằm trong `plan_option.snapshot` (`jsonb`). `UNIQUE (
 - `evals/fixtures/planner/eval-pace-order.json` — tạo mới
 - `evals/README.md` — sửa
 
-`itinerary-api.md` v0.14, `CASCADE-ALERTS.md`, `docs/specs/PRD.md`: đã sửa trong PR spec này. `registry.md`: đổi version của `GET …/options` khi đóng phiếu.
+`../afp-ecosystem/api-contracts/itinerary-api.md` v0.14, `../afp-ecosystem/progress/CASCADE-ALERTS.md`, `docs/specs/PRD.md`: đã sửa trong PR spec này. `../afp-ecosystem/api-contracts/registry.md`: đổi version của `GET …/options` khi đóng phiếu.
