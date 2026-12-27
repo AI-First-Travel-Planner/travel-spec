@@ -9,7 +9,7 @@
 ## 1. Mục đích & Phạm vi
 Quán ăn và khách sạn do code chọn. Cách xếp hiện tại không xét giá và nhận quán cà phê theo tên. Dữ liệu địa điểm hiện có nhiều nơi có đánh giá sao nhưng chưa có giá, nên các nơi này luôn đứng trên.
 
-**Bằng chứng** (tạo thử ngày 27/12/2026 trên CSDL máy, Gemini thật, tuyến đường giả lập; mỗi chuyến 3 phương án, 2 người):
+**Bằng chứng** (tạo thử ngày 27/12/2026 trên CSDL máy có thêm 593 nơi thử nghiệm có điểm sao, chưa có giá, không nằm trong `data/places`; Gemini thật, tuyến đường giả lập; mỗi chuyến 3 phương án, 2 người):
 
 | | Hà Nội 3 ngày | Đà Nẵng + Hội An 4 ngày |
 |---|---|---|
@@ -118,6 +118,7 @@ Khoảng cách là đường chim bay tới mốc của bữa (TASK-080 §6). Ng
 | TC-14 | Unit `DiningChoicesTest` | Quán có giá cách 3.100 m; quán chưa giá cách 100 m; quán có giá cách 2.900 m | Thứ tự 2.900 m, 100 m, 3.100 m |
 | TC-15 | Unit | 3 ngày; 2 quán có giá, 4 quán chưa giá | Ngày 2 đang chọn hai quán chưa gợi ý dù chưa có giá; ngày 3 hết quán mới, chọn lại hai quán có giá |
 | TC-16 | Unit | Quán khớp sở thích cách 5.000 m và quán không khớp cách 100 m; 2 ngày, quán khớp hai sở thích và khớp một | Quán khớp đứng trước; ngày 2 lấy quán chưa gợi ý dù khớp ít hơn |
+| TC-18 | Pipeline `PlanPipelineDiningTest` | Hai quán cùng chưa có giá; có và không có địa điểm chèn thêm ngay trước giờ trưa | Quán trưa đổi sang quán gần địa điểm chèn thêm |
 | TC-17 | Eval tất định `StayChoicesEvalTest` có sẵn | 6 điểm đến, 3 ngày | Đạt, không đổi expected |
 
 Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng trước và sau.
@@ -149,7 +150,7 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
   | `PlanPipelineDiningTest.tc10_tc11…` | Trưa dự phòng `Quán Tây 2` (chưa giá) | Trưa dự phòng `Quán Tây 1` (có giá); quán đang chọn không đổi |
   | `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape` | Trưa lấy quán 4,7 sao chưa giá | Trưa lấy quán 4,1 sao có giá |
 
-  Tiêu chí 3.000 m không giữ được expected cũ của hai test đầu, vì các quán được so cùng ở trong hoặc cùng ở ngoài 3.000 m. Với expected mới, `tc12…` cho cùng kết quả dù có hay không có địa điểm chèn thêm, nên không còn kiểm được việc địa điểm chèn thêm được tính vào khoảng cách; cần một test khác cho việc này.
+  Tiêu chí 3.000 m không giữ được expected cũ của hai test đầu, vì các quán được so cùng ở trong hoặc cùng ở ngoài 3.000 m. Với expected mới, `tc12…` cho cùng kết quả dù có hay không có địa điểm chèn thêm, nên TC-18 kiểm riêng việc địa điểm chèn thêm được tính vào khoảng cách.
 - **Q4 — Vị trí của "khớp sở thích".** Đặt trước 3.000 m để giữ hành vi cũ (`interestThenRatingBeforeChainAndDistance`). Đây là đề xuất kỹ thuật, chờ Sang duyệt. Dữ liệu máy hiện chỉ gắn thẻ `food` cho quán, nên chưa ảnh hưởng kết quả thật.
 - **A1 — 3.000 m** là đề xuất, chưa đo ngoài hai chuyến thử.
 - **A2 — Quán chưa có loại** vẫn nhận theo tên, nên quán trà không có từ khoá trong tên và chưa có loại vẫn có thể vào bữa chính. Điền `diningCategory` là việc dữ liệu.
