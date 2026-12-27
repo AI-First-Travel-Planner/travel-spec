@@ -3,8 +3,8 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-121-la-ca (3/3): TASK-121 hỏi đáp → TASK-122 thẻ đề xuất, Đồng ý, Giữ nguyên → **TASK-124 Hoàn tác**
 **Dependencies**:
-- TASK-122 (blocks, chưa code): `ProposalApplier`, `ItineraryProposalApplier`, `AppliedProposalHandle`, kiểu `ProposalDay`, `ProposalLodging`, trạng thái "Đã đổi lịch trình" của thẻ.
-- TASK-120 (blocks, chưa code): `SavedItineraryController.save`, chốt `_saving`, `ItinerarySaveDraft.undoOnto` và `isReflectedIn` (FR-T120-1, 120-2, §6 luật 5). Trùng `itinerary_save.dart`, `saved_itinerary_controller.dart`, `saved_itinerary_controller_test.dart`, `remote_itinerary_repository_test.dart`.
+- TASK-122 (blocks, mã đã merge ở travel-connect PR #164, `a95df1e`): `ProposalApplier`, `ItineraryProposalApplier`, `AppliedProposalHandle`, kiểu `ProposalDay`, `ProposalLodging`, trạng thái "Đã đổi lịch trình" của thẻ.
+- TASK-120 (blocks, mã đã merge ở travel-connect PR #144, `3de7322`): `SavedItineraryController.save`, chốt `_saving`, `ItinerarySaveDraft.undoOnto` và `isReflectedIn` (FR-T120-1, 120-2, §6 luật 5). Trùng `itinerary_save.dart`, `saved_itinerary_controller.dart`, `saved_itinerary_controller_test.dart`, `remote_itinerary_repository_test.dart`.
 - `assistant-api.md` v0.2 §3.4 phần Hoàn tác (contract, signed). `itinerary-api.md` v0.13 §2.8 (`isManuallyEdited`, `meals`, `lodgingOptions`), §3.4 (`Activity.isManuallyEdited`), §3.7 (`DiningOption.meal`, `rank`, `isSelected`), §4 (contract, signed).
 
 **Parallel**: no. Đã chạy `TASKS_DIR=specs/afp-app/docs/specs/tasks task-collision.sh "Hoàn thiện" TASK-124` ngày 27/12 và đối chiếu với `origin/main` (`b2d1513`; 6 commit sau `8b1a683` chỉ là docs và `scripts/dashboard`). Còn trùng với phiếu chưa merge:
@@ -17,11 +17,12 @@
   - TASK-142 (RD-57 ảnh bìa, phiếu đã merge, chưa code) trùng `lib/features/itinerary/data/dto/itinerary_dto.dart` (cùng hai file sinh mã), `lib/features/itinerary/data/itinerary_mapper.dart`, `lib/features/itinerary/domain/itinerary.dart`, `test/features/itinerary/data/remote_itinerary_repository_test.dart`.
   - TASK-135, TASK-138 (chưa code) chỉ trùng ba file l10n, chỉ thêm khoá như dòng trên.
   - TASK-125 cũng trùng ba file l10n, nhưng mã đã merge trước nền `a95df1e` của nhánh TASK-124, nên không còn va chạm.
+  - TASK-120, TASK-122: mã đã merge (`3de7322`, `a95df1e`), nền của nhánh TASK-124 đã gồm, nên không còn va chạm.
   - Mã TASK-124 đã mở PR (travel-connect #165). Phiếu nào merge sau thì rebase lên `main`.
 - Cùng chain: `assistant_chat_controller.dart`, `assistant_screen.dart`, `change_proposal.dart`, `assistant_screen_test.dart`, `assistant_staging_test.dart`, `itinerary_save_proposal_test.dart`, journal `la-ca` với TASK-121, 122.
 
-Phải đợi TASK-120 và TASK-122 merge (dep `blocks`).
-**Trạng thái**: Sang duyệt 27/12/2026. Viết và chấm dưới số TASK-123; đổi sang 124 lúc commit vì số 123 đã được phiếu RD-65 (PR #165) dùng. Quy trình cỡ L (rule 11) vì chạm luồng sửa lịch; `Complexity` M theo ngân sách `/task-write`: 1 endpoint, 24 file. Không chạm contract, không thêm package. Sang chốt 27/12/2026 tách Hoàn tác khỏi TASK-122 vì gộp vượt trần 24 file (journal `docs/progress/journal/2026-12-27-task-121-122-tro-ly-la-ca.md` ở travel-connect). `/task-review` 27/12 vòng 1: BLOCKED (§12 thiếu 2 file, thực tế 26), đã cắt theo đề xuất của review. Vòng 2, 3 NEEDS-FIX (4xx kết thúc handle, đồng hồ ở core, handle chỉ lộ `undoUntil`, nhánh đối chiếu không cho Hoàn tác, TC đề xuất chỉ đổi quán), vòng 4 **PASS**. Sửa 28/12 sau review triển khai (travel-connect PR #165, Type B): FR-T124-2, §4, §6 luật 1, §11 A2, thêm TC-T124-25, `Parallel` thêm TASK-142, 125, 135, 138. Lịch app lệch `baseVersion` thì không có Hoàn tác (Sang chốt 28/12); `/task-review` phần sửa PASS.
+TASK-120 và TASK-122 (dep `blocks`) đã merge mã, nên điều kiện vào đã đạt.
+**Trạng thái**: Sang duyệt 27/12/2026. Viết và chấm dưới số TASK-123; đổi sang 124 lúc commit vì số 123 đã được phiếu RD-65 (travel-spec PR #165) dùng. Quy trình cỡ L (rule 11) vì chạm luồng sửa lịch; `Complexity` M theo ngân sách `/task-write`: 1 endpoint, 24 file. Không chạm contract, không thêm package. Sang chốt 27/12/2026 tách Hoàn tác khỏi TASK-122 vì gộp vượt trần 24 file (journal `docs/progress/journal/2026-12-27-task-121-122-tro-ly-la-ca.md` ở travel-connect). `/task-review` 27/12 vòng 1: BLOCKED (§12 thiếu 2 file, thực tế 26), đã cắt theo đề xuất của review. Vòng 2, 3 NEEDS-FIX (4xx kết thúc handle, đồng hồ ở core, handle chỉ lộ `undoUntil`, nhánh đối chiếu không cho Hoàn tác, TC đề xuất chỉ đổi quán), vòng 4 **PASS**. Sửa 28/12 sau review triển khai (travel-connect PR #165, Type B): FR-T124-2, §4, §6 luật 1, §11 A2, thêm TC-T124-25, `Parallel` thêm TASK-142, 125, 135, 138. Lịch app lệch `baseVersion` thì không có Hoàn tác (Sang chốt 28/12). `/task-review` 28/12: PASS trên `3013b1b` (FR-T124-2, §11 A2, TC-T124-25). Chấm lại `3190d7b`, `a3ffdba` (§4, §6 luật 1, `Parallel`): NEEDS-FIX ở §6 luật 1 và dòng này, đã sửa. Kết quả lần chấm sau ghi ở travel-spec PR #179.
 
 ## 1. Mục đích & Phạm vi
 
@@ -148,7 +149,7 @@ n/a. Không lưu trên máy. Bản trước chỉ ở `AppliedProposalHandle` tr
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
-1. **Chụp trước khi lưu.** Bản trước lấy ngay trước `save`, không lấy lúc nhận đề xuất. Lịch đổi giữa hai lúc đó thì Áp dụng nhận `409` và không có gì để hoàn tác. Lịch app đã cũ hơn `baseVersion` từ trước lúc nhận đề xuất thì Áp dụng vẫn `200` nhưng không có Hoàn tác (§11 A2).
+1. **Chụp trước khi lưu.** Bản trước lấy ngay trước `save`, không lấy lúc nhận đề xuất. Lịch đổi giữa hai lúc đó thì Áp dụng nhận `409` và không có gì để hoàn tác. Lúc chụp mà lịch app có `version` khác `baseVersion` thì không giữ bản trước. Nếu máy chủ còn ở `baseVersion`, tức app giữ bản cũ hơn, thì Áp dụng vẫn `200` nhưng không có Hoàn tác (§11 A2).
 2. **Một lần.** Mỗi handle chỉ kết thúc một lần (`ProposalUndone`, `ProposalUndoConflict` hoặc `ProposalUndoRejected`). Gọi tiếp thì `ProposalUndoExpired`, không gửi gì.
 3. **`409` không gửi đè.** Xung đột lúc Hoàn tác nghĩa là lịch đã bị sửa sau khi áp dụng. Riêng trường hợp lần trước chưa rõ kết quả thì đối chiếu bằng `isReflectedIn` trước khi báo xung đột (FR-T124-4).
 4. **Hoạt động bị xoá được tạo lại** với id mới và luôn là sửa tay (contract §3.4). App chấp nhận, không cố giữ id cũ.
