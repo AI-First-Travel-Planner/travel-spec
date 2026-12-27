@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: none — TASK-028, 043, 080, 081, 108 đã merge
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026): đụng `PRD.md` với TASK-041 → 043, 104, 105, 116, 117; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java`, `PlanPipelineDiningTest.java` với TASK-043, 080; `PlanOptionSnapshotFactoryTest.java` với TASK-023, 115; `StayChoices.java` với TASK-043 (TASK-116, 117 đang mở và chỉ chung `PRD.md`; các phiếu còn lại đã merge)
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026, gồm cả TASK-138 → 140 ở PR riêng): đụng `PlanOptionSnapshotFactoryTest.java` với TASK-138, 140 (chưa làm) và TASK-023, 115; `PRD.md` với TASK-138, 139, 140, 041 → 043, 104, 105, 116, 117; `registry.md` với TASK-140; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java`, `PlanPipelineDiningTest.java` với TASK-043, 080; `StayChoices.java` với TASK-043. TASK-116, 117 đang mở và chỉ chung `PRD.md`; TASK-138 → 140 làm sau phiếu này; các phiếu còn lại đã merge
 
 > Viết 27/12/2026. Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026 (ưu tiên nơi có giá, bữa chính không chọn quán trà, bánh). Ghi nhận: Bình chọn "Không lặp quán giữa các ngày" ngày 27/12/2026: không lặp quán đứng trước có giá. **Chờ Sang duyệt**, gồm cả ba câu ở contract và BRD nêu ở §11 Q1.
 
@@ -166,4 +166,4 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiningTest.java` — sửa (2 expected, §11 Q3)
 - `src/test/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactoryTest.java` — sửa (1 expected, §11 Q3)
 
-`PRD.md` (AC-BE-27.1, 27.5, 28.7, 28.8), `TEST_PLAN.md` (SP-01), `registry.md` (ghi chú route phương án): đã sửa trong PR spec này.
+`docs/specs/PRD.md` (AC-BE-27.1, 27.5, 28.7, 28.8), `docs/specs/TEST_PLAN.md` (SP-01), `../afp-ecosystem/api-contracts/registry.md` (ghi chú route phương án): đã sửa trong PR spec này.
