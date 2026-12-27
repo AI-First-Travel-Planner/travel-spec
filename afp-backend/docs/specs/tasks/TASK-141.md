@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: none — TASK-028, 043, 080, 081, 108 đã merge
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026): đụng `PRD.md` với TASK-041 → 043, 104, 105, 116, 117; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java` với TASK-043, 080; `StayChoices.java` với TASK-043 (TASK-116, 117 đang mở và chỉ chung `PRD.md`; các phiếu còn lại đã merge)
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026): đụng `PRD.md` với TASK-041 → 043, 104, 105, 116, 117; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java`, `PlanPipelineDiningTest.java` với TASK-043, 080; `PlanOptionSnapshotFactoryTest.java` với TASK-023, 115; `StayChoices.java` với TASK-043 (TASK-116, 117 đang mở và chỉ chung `PRD.md`; các phiếu còn lại đã merge)
 
 > Viết 27/12/2026. Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026 (ưu tiên nơi có giá, bữa chính không chọn quán trà, bánh). Ghi nhận: Bình chọn "Không lặp quán giữa các ngày" ngày 27/12/2026: không lặp quán đứng trước có giá. **Chờ Sang duyệt**, gồm cả ba câu ở contract và BRD nêu ở §11 Q1.
 
@@ -141,15 +141,15 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
   | Vũng Tàu | 8 / 6 | 2 / 0 |
 
   Muốn nhiều bữa có giá hơn thì bổ sung giá, là việc dữ liệu.
-- **Q3 — Ba test cũ đổi kết quả theo luật mới.** Chưa sửa expected (hard rule #3), nên ba test này đang đỏ, chờ Bình chốt. Cả ba đổi vì "có giá" đứng trước đánh giá và khoảng cách:
+- **Q3 — Ba test cũ đổi kết quả theo luật mới.** Ghi nhận: Bình chốt 27/12/2026 ("Sửa 3 dòng test theo luật mới"), treo hard rule #3 cho đúng ba dòng này; đã sửa expected. Cả ba đổi vì "có giá" đứng trước đánh giá và khoảng cách:
 
-  | Test | Expected cũ | Kết quả theo §6 |
+  | Test | Expected cũ | Expected mới, theo §6 |
   |---|---|---|
   | `PlanPipelineDiningTest.tc12…` | Trưa `Quán Bắc 2` (50 m, chưa giá), tối `Quán Tây 1` | Trưa `Quán Tây 1` (khoảng 570 m, có giá), tối `Quán Bắc 2` |
   | `PlanPipelineDiningTest.tc10_tc11…` | Trưa dự phòng `Quán Tây 2` (chưa giá) | Trưa dự phòng `Quán Tây 1` (có giá); quán đang chọn không đổi |
   | `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape` | Trưa lấy quán 4,7 sao chưa giá | Trưa lấy quán 4,1 sao có giá |
 
-  Tiêu chí 3.000 m không giữ được expected cũ của hai test đầu, vì các quán được so cùng ở trong hoặc cùng ở ngoài 3.000 m.
+  Tiêu chí 3.000 m không giữ được expected cũ của hai test đầu, vì các quán được so cùng ở trong hoặc cùng ở ngoài 3.000 m. Với expected mới, `tc12…` cho cùng kết quả dù có hay không có địa điểm chèn thêm, nên không còn kiểm được việc địa điểm chèn thêm được tính vào khoảng cách; cần một test khác cho việc này.
 - **Q4 — Vị trí của "khớp sở thích".** Đặt trước 3.000 m để giữ hành vi cũ (`interestThenRatingBeforeChainAndDistance`). Đây là đề xuất kỹ thuật, chờ Sang duyệt. Dữ liệu máy hiện chỉ gắn thẻ `food` cho quán, nên chưa ảnh hưởng kết quả thật.
 - **A1 — 3.000 m** là đề xuất, chưa đo ngoài hai chuyến thử.
 - **A2 — Quán chưa có loại** vẫn nhận theo tên, nên quán trà không có từ khoá trong tên và chưa có loại vẫn có thể vào bữa chính. Điền `diningCategory` là việc dữ liệu.
@@ -162,5 +162,7 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
 - `src/test/java/com/aitravelplanner/planner/domain/DiningChoicesTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/domain/StayChoicesTest.java` — sửa
 - `src/test/java/com/aitravelplanner/assistant/domain/ChangeDraftTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiningTest.java` — sửa (2 expected, §11 Q3)
+- `src/test/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactoryTest.java` — sửa (1 expected, §11 Q3)
 
 `PRD.md` (AC-BE-27.1, 27.5, 28.7, 28.8), `TEST_PLAN.md` (SP-01), `registry.md` (ghi chú route phương án): đã sửa trong PR spec này.
