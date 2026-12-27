@@ -147,7 +147,7 @@ Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 - **S4 — ⏳ Khi chỉ dựng được 1–2 nhịp.** (a) Trả 1–2 phương án. (b) Trả đủ 3, cho phép hai phương án cùng nhịp nhưng khác địa điểm. **Đề xuất (a)**: đúng ý "mỗi phương án một nhịp". Cái giá là chuyến dài ở điểm đến ít địa điểm, hoặc chuyến chỉ còn vài giờ, sẽ ít lựa chọn hơn nay.
 - **S5 — ⏳ Ngày hết lịch sớm.** (a) Mục tiêu chỉ áp cho Khám phá nhiều và Vừa phải; Thong thả chỉ ghi số. (b) Áp cho cả ba. **Đề xuất (a)**: áp cho Thong thả thì phải chèn thêm nơi, tức mất nhịp.
 
-- **S6 — ⏳ Điều kiện merge của prompt mới (đề xuất 28/12/2026, chờ Bình rồi Sang duyệt).** (a) Chấm lịch cuối cùng người dùng nhận, ngưỡng ở TASK-139 §10. (b) Giữ mức AI trả đúng số nơi ≥ 80% và làm thêm một vòng prompt. (c) Dừng phần prompt, giữ v11. **Đề xuất (a)**; ưu, nhược điểm ở TASK-139 §10 và Q1, Q2.
+- **S6 — ⏳ Điều kiện merge của prompt mới (đề xuất 28/12/2026; Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt).** (a) Chấm lịch cuối cùng người dùng nhận, ngưỡng ở TASK-139 §10. (b) Giữ mức AI trả đúng số nơi ≥ 80% và làm thêm một vòng prompt. (c) Dừng phần prompt, giữ v11. **Đề xuất (a)**; ưu, nhược điểm ở TASK-139 §10 và Q1, Q2.
 
 ## 7. Kết cục
 

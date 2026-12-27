@@ -6,7 +6,7 @@
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
 >
-> **Đề xuất sửa 28/12/2026, chờ Bình rồi Sang duyệt:** (1) FR-T139-1 gửi số nơi kèm tên phương án thay mảng ba số, prompt v13 thay v12; (2) điều kiện merge ở §10 chấm lịch cuối cùng thay câu trả lời thô của AI. Lý do (1): AI đọc `[4, 3, 2]` thành số nơi của ngày 1, 2, 3 (EVAL-06, v12). Bản v12 chỉ dùng để đo, chưa phát hành.
+> **Đề xuất sửa 28/12/2026. Bình chọn hướng 28/12/2026, chờ Sang duyệt:** (1) FR-T139-1 gửi số nơi kèm tên phương án thay mảng ba số, prompt v13 thay v12; (2) điều kiện merge ở §10 chấm lịch cuối cùng thay câu trả lời thô của AI. Lý do (1): AI đọc `[4, 3, 2]` thành số nơi của ngày 1, 2, 3 (EVAL-06, v12). Bản v12 chỉ dùng để đo, chưa phát hành.
 
 ## 1. Mục đích & Phạm vi
 Prompt v11 xin "2 đến 4 địa điểm mỗi ngày" cho cả ba phương án, nên AI cho cả ba khoảng 4 nơi. Code cắt được phương án dày thành thưa, nhưng không tự làm thưa thành dày. Phiếu này nói cho AI biết mỗi phương án cần bao nhiêu nơi, và thay thước đo "giống nhau" cũ vốn không còn nghĩa khi số nơi khác nhau.
@@ -133,7 +133,7 @@ Một nhịp tính là có thể đạt khi trần của nó khác nhịp thưa 
 - `options_differ`: đổi sang "không cặp nào dùng lại quá nửa", chỉ tính khi đủ địa điểm.
 - Chỉ số khác giữ cách tính.
 
-**Điều kiện merge — ⏳ ĐỀ XUẤT 28/12/2026, chờ Bình rồi Sang duyệt (Q1).** Chưa duyệt thì điều kiện cũ ở cuối mục này vẫn có hiệu lực, và v13 chưa đạt điều kiện đó.
+**Điều kiện merge — ⏳ ĐỀ XUẤT 28/12/2026. Bình chọn hướng 28/12/2026, chờ Sang duyệt (Q1).** Chưa duyệt thì điều kiện cũ ở cuối mục này vẫn có hiệu lực, và v13 chưa đạt điều kiện đó.
 
 Chấm lịch cuối cùng sau khi code cắt, thay và lấp địa điểm, vì đó là thứ người dùng nhận. Câu trả lời thô của AI chỉ chặn ở phần code không sửa được.
 
@@ -163,7 +163,7 @@ Lý do chọn ngưỡng:
 | `pace_ok`, `options_differ`, `no_repeat`, `extra_ok`, `no_retained` | Ghi lại, so với v11 | Không. Code sửa được; hậu quả còn lại đã nằm trong bảng trên |
 | Tỉ lệ lượt gọi AI lần hai; tổng thời gian AI mỗi lượt, p95 | Ghi lại, so với v11 | Không, nhưng PR phải nêu |
 
-*Lỗi mạng:* gồm mất kết nối, quá thời gian chờ và HTTP lỗi, tức không có phản hồi của AI. Không tính vào `well_formed`, `ids_valid`, nhưng phải ghi số lần. Phản hồi rỗng, bị cắt hoặc bị chặn nội dung **không** phải lỗi mạng, tính là trượt `well_formed`. Lượt gặp lỗi mạng được chạy lại đúng một lần; vẫn lỗi thì loại khỏi bảng lịch cuối cùng và ghi tên.
+*Lỗi mạng:* gồm mất kết nối, quá thời gian chờ, HTTP 408, 429 và 5xx, tức không có phản hồi của AI. HTTP 4xx khác (vd `400 INVALID_ARGUMENT`) là yêu cầu của mình sai, tính là trượt `well_formed` và `ids_valid`. Lỗi mạng không tính vào `well_formed`, `ids_valid`, nhưng phải ghi số lần. Phản hồi rỗng, bị cắt hoặc bị chặn nội dung **không** phải lỗi mạng, tính là trượt `well_formed`. Lượt gặp lỗi mạng được chạy lại đúng một lần; vẫn lỗi thì loại khỏi bảng lịch cuối cùng và ghi tên.
 
 *Mẫu và cách đo:*
 1. 30 tình huống EVAL-06 × 2 lần. Chạy xong cả 30 tình huống lần 1 rồi mới sang lần 2. Không gộp 10 lượt thử v13.
@@ -172,14 +172,15 @@ Lý do chọn ngưỡng:
 4. Mỗi lượt gọi Gemini một lần rồi cho cùng đầu ra qua pipeline hai lần: bù tắt, bù bật. Việc gọi AI lần hai xét trước bước bù nên hai cấu hình dùng chung đầu ra.
 5. "Đủ dữ liệu cho ba nhịp": tình huống có `pace_ok` (§6.3), hiện 29/30, thiếu `EV06-23`. "Đủ địa điểm": tình huống có `options_differ`, hiện 28/30, thiếu `EV06-22`, `EV06-23`. Địa điểm giữ lại không tính khi so cặp và khi so trần.
 6. Không gọi Vietmap: mọi chặng dùng đệm 15 phút.
+7. Công cụ: `./gradlew evalAi` ghi cả lịch cuối cùng; `./gradlew evalAi -Preplay=<lượt>` chấm lại lượt đã lưu, không gọi AI. Số v11, v12, v13 trong bảng lấy từ lệnh này.
 
 *Nhược điểm phải chấp nhận nếu duyệt:*
 - **Đổi điều kiện sau khi đã thấy kết quả.** v12 đạt `pace_ok` 22%, lượt thử v13 đạt 30%, đều trượt mức 80% cũ. Bản đầu của phiếu có ghi mức 80% được chỉnh sau lượt đo đầu nếu cần, nhưng đây vẫn là đổi điều kiện khi đã biết số. Bù lại: ngưỡng mới chốt trước khi đo đủ, và v12 vẫn trượt hai trong bốn ngưỡng chặn ở cột bù tắt.
 - **Mẫu v13 mới có 10 lượt.** Với cặp quá nửa, khoảng tin cậy 95% là 11–50% (bù tắt), nên chưa biết v13 có đạt hay không.
 - **Mẫu 60 lượt vẫn nhỏ.** 90% nghĩa là tối đa 5 trong 58 lượt thiếu nhịp. Nếu tỉ lệ thật đúng bằng 90% thì cơ hội đạt chỉ khoảng một nửa. Nới xuống 85% (tối đa 8 lượt) thì cơ hội đó là 88%, nhưng thấp hơn cả v11.
 - **Phụ thuộc cấu hình bù.** Muốn bật mặc định thì phải làm riêng: chạy EVAL-01 bật và tắt trên staging theo TASK-105 §10 (3 nhóm, 3 ngày, vì trần Vietmap 450 lượt mỗi ngày), đạt cột bù bật ở trên, Sang duyệt, đặt `PLANNER_CATALOG_FILL=true` và ghi DEPLOYS. Bật làm số lượt gọi tuyến tăng khoảng 67%. Bù tắt trượt mà bù bật đạt thì vẫn **không merge**, trừ khi các bước này xong trước.
-- **Gọi AI nhiều hơn hiện nay.** Theo luật cũ v11 gọi lần hai ở 69/120 lượt (57,5%). Theo luật của phiếu này: v11 104/120 (86,7%), v12 36/50 (72%), v13 7/10. Với 72%, số lần gọi mỗi chuyến tăng từ khoảng 1,58 lên 1,72, tức tiền AI tăng khoảng 9%. Tổng thời gian AI p95 mỗi lượt: v11 7,5 giây, v12 6,5 giây.
-- **Mốc v11 có chỗ thiếu.** Một phần lượt v11 cần gọi lần hai theo luật mới nhưng không có đầu ra lưu, nên dùng lần đầu.
+- **Gọi AI nhiều hơn hiện nay.** Theo luật cũ v11 gọi lần hai ở 69/120 lượt (57,5%). Theo luật của phiếu này: v11 104/120 (86,7%), v12 36/50 (72%), v13 7/10. Với 72%, số lần gọi mỗi chuyến tăng từ khoảng 1,58 lên 1,72, tức tiền AI tăng khoảng 9%. Tổng thời gian AI p95 mỗi lượt: v11 7,5 giây, v12 7,1 giây.
+- **Mốc v11 có chỗ thiếu.** 41/120 lượt v11 cần gọi lần hai theo luật mới nhưng không có đầu ra lưu, nên dùng lần đầu.
 - **Chưa đo với tuyến thật.** Chặng dài hơn 15 phút có thể làm rớt thêm địa điểm. EVAL-01 trên staging sau merge kiểm phần này.
 
 Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại.
@@ -206,7 +207,7 @@ v12 (50 lượt): `pace_ok` 11/49 (22,4%), `no_repeat` 61,2% so với 78,3% củ
 **Map TEST_PLAN:** SP-01 · Eval tất định
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Điều kiện merge (Sang quyết, sau khi Bình đồng ý).** Đề xuất ngày 28/12/2026, thay câu hỏi cũ về ngưỡng 80%.
+- **Q1 — ⏳ Điều kiện merge (Sang quyết; Bình chọn (a) ngày 28/12/2026).** Đề xuất ngày 28/12/2026, thay câu hỏi cũ về ngưỡng 80%.
   - (a) **Chấm lịch cuối cùng** theo bảng đề xuất ở §10, `pace_ok` thô chỉ ghi lại. Đo đủ v13 một lượt, khoảng 100 lần gọi Gemini, tối đa 120.
   - (b) **Giữ `pace_ok` ≥ 80%** và làm thêm một vòng prompt. Tốn thêm khoảng 20 lần gọi để thử, rồi tối đa 120 lần để đo đủ. Lỗi còn lại chủ yếu là phương án 2 chép số nơi của phương án 1. Ưu điểm: không đổi điều kiện giữa chừng, AI đúng hơn thì ít phải cắt và ít gọi lần hai. Rủi ro: hai bản prompt mới đạt 22% và 30%, còn xa 80%, có thể tốn tiền mà vẫn trượt.
   - (c) **Dừng phần prompt, giữ v11** với code của TASK-138 và luật dùng lại ở phiếu này. Không tốn tiền đo, nhưng gần hai phần ba số cặp phương án vẫn giống nhau quá nửa và gọi lần hai nhiều nhất (86,7%).
