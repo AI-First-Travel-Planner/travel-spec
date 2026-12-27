@@ -64,6 +64,8 @@ Phải đợi TASK-120 và TASK-122 merge (dep `blocks`).
 
   Provider chưa có giá trị thì vẫn áp dụng, nhưng handle không có bản trước và snackbar không có "Hoàn tác".
 
+  Lịch đang giữ có `version` khác `proposal.baseVersion` (app còn giữ bản cũ hơn bản đề xuất dựa vào) thì cũng vậy: vẫn áp dụng, nhưng handle không giữ bản trước, `undoUntil = null`, không có "Hoàn tác" (§11 A2, Sang chốt 28/12).
+
   `ProposalApplied` đến từ nhánh đối chiếu (FR-T122-4 bước 5, không có lần `200` nào) ⇒ `undoUntil = null`, không giữ bản trước, không có "Hoàn tác".
 - **FR-T124-3 — Dựng thân Hoàn tác.** `ItinerarySaveDraft.undoProposal(before, proposal, applied)`:
   1. Lấy `ItinerarySaveDraft.from(before)`, thêm `isPinned` và `isManuallyEdited` cũ của từng hoạt động.
@@ -201,6 +203,7 @@ Thân Hoàn tác không có `validUntil`, nên không bao giờ gặp `ITINERARY
 | TC-T124-23 | state, cùng file | `apply` lần 1 `OfflineFailure`, lần 2 `409`, đối chiếu khớp ⇒ `ProposalApplied`; rồi `undo(handle)` | `handle.undoUntil == null`; `undo` ⇒ `ProposalUndoExpired`, không có request | — |
 | TC-T124-24 | state, cùng file | Đề xuất chỉ có `change_dining`; `undo` lần 1 trả `OfflineFailure`, lần 2 trả `409` | `ProposalUndoConflict` (không gọi `isReflectedIn` để kết luận); `reload()` được gọi | AC-05 |
 | TC-T124-21 | state, cùng file | `undo(handle)` trả `422 ITINERARY_VALIDATION_FAILED` | `ProposalUndoRejected`; `undo` lần nữa ⇒ `ProposalUndoExpired`, không có request | — |
+| TC-T124-25 | state, cùng file | App giữ lịch `version 7`; máy chủ đã sửa ở nơi khác (`version 8`); đề xuất `baseVersion 8`; `apply` trả `200` | `ProposalApplied`; `handle.undoUntil == null`; `undo` ⇒ `ProposalUndoExpired`; chỉ một lần `PUT` | — |
 | TC-T124-22 | widget, `test/features/assistant/assistant_screen_test.dart` | Bấm "Hoàn tác", applier giả trả `ProposalUndoRejected(ApiFailure(code: "ITINERARY_VALIDATION_FAILED", messageVi: "X"))` | Snackbar "X", không có "Hoàn tác"; thẻ còn "Đã đổi lịch trình" | — |
 | TC-T124-15 | widget, `test/features/assistant/assistant_screen_test.dart` | Đồng ý thành công; bấm "Hoàn tác"; applier giả treo một lúc rồi trả `ProposalUndone` | Trong lúc chờ: snackbar đã đóng, thẻ vẫn "Đã đổi lịch trình". Sau đó: thẻ "Lịch trình giữ nguyên", không nút; snackbar "Đã hoàn tác"; `applier.undo` được gọi một lần | AC-04 |
 | TC-T124-16 | widget, cùng file | Bấm "Hoàn tác", applier giả trả `ProposalUndoConflict` | Snackbar "Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại."; thẻ còn "Đã đổi lịch trình" và "Xem lịch trình" | AC-05 |
@@ -214,7 +217,7 @@ Map TEST_PLAN: **SP-26** (đã có trong `TEST_PLAN.md` cùng commit spec, có b
 ## 11. Giả định & Câu hỏi mở
 
 - **A1:** Phiếu viết theo FR-T120-1, 120-2, TASK-120 §6 luật 5, FR-T122-3 và 122-4. Hai phiếu đó merge mà khác tên hàm hay chữ ký thì cập nhật §3, §12 trước khi code. Không đổi hành vi.
-- **A2:** Bản trước lấy từ lịch app đang giữ, không gọi `GET` riêng. Lịch đó cũ hơn bản trên máy chủ thì `version` khác `baseVersion`, Áp dụng nhận `409`, nên không có Hoàn tác sai.
+- **A2:** Bản trước lấy từ lịch app đang giữ, không gọi `GET` riêng. Thân Áp dụng gửi `version = proposal.baseVersion`, không phải `version` của lịch app. Vì vậy lịch app cũ hơn bản trên máy chủ thì Áp dụng vẫn nhận `200`, và Hoàn tác từ bản đó sẽ xoá phần sửa ở nơi khác (NFR-13). Chỉ giữ bản trước khi `version` của lịch app bằng `proposal.baseVersion`; lệch thì không có Hoàn tác (FR-T124-2, TC-T124-25). Sang chốt 28/12 "Tắt Hoàn tác" khi sửa sau review triển khai (travel-connect PR #165); bản trước của A2 cho rằng trường hợp này nhận `409`.
 - **A3:** `meal` lạ (ngoài ba giá trị của §3.7) đọc thành `null`. Quán đó không vào thân Hoàn tác. Máy chủ không gửi giá trị lạ theo contract, nên đây là lỗi dữ liệu.
 - **A4:** Chữ "Đã hoàn tác" là chữ của app, design không ghi. Sang đổi được ở L4.
 - **A5:** 5 giây theo `PRD.md:431`, như TASK-120. Snackbar hiện lại sau lỗi chỉ sống phần còn lại tới `undoUntil`.
