@@ -131,6 +131,8 @@ Giới hạn theo dữ liệu, khi mọi ngày đều là ngày thường và ch
 
 Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 
+**Đo lại 28/12/2026** bằng pipeline của TASK-138, 139, cùng đầu ra AI đã lưu, tính cả giờ mở cửa và lần gọi AI thứ hai, chưa có tuyến thật. Số lượt ra đủ ba nhịp trên các lượt đủ dữ liệu: prompt v11 là 87% (bù danh mục tắt) và 99% (bật); v12 là 88% và 98%. Ước lượng trên thấp hơn vì chưa tính lần gọi thứ hai và phần code cắt, chia nhịp. Lợi ích chính của prompt mới vì vậy là **các phương án ít giống nhau hơn**: cặp dùng lại quá nửa địa điểm giảm từ 65% xuống 24% khi bù tắt.
+
 ### 5.9 Ngoài phạm vi
 
 - Bổ sung giá chỗ ở: việc dữ liệu riêng. Không chặn CR này.
@@ -144,6 +146,8 @@ Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 - **S3 — ⏳ `rank`.** (a) Đổi nghĩa `rank` thành thứ tự theo nhịp: breaking, App phải ACK trước merge. (b) Giữ `rank` theo ngân sách, thêm `displayOrder`: không breaking, nhưng bản App cũ vẫn hiện theo ngân sách và máy chủ phải nuôi hai cách xếp. **Đề xuất (a)**: App đang sắp đúng theo `rank`, không phải sửa mã để đúng thứ tự mới.
 - **S4 — ⏳ Khi chỉ dựng được 1–2 nhịp.** (a) Trả 1–2 phương án. (b) Trả đủ 3, cho phép hai phương án cùng nhịp nhưng khác địa điểm. **Đề xuất (a)**: đúng ý "mỗi phương án một nhịp". Cái giá là chuyến dài ở điểm đến ít địa điểm, hoặc chuyến chỉ còn vài giờ, sẽ ít lựa chọn hơn nay.
 - **S5 — ⏳ Ngày hết lịch sớm.** (a) Mục tiêu chỉ áp cho Khám phá nhiều và Vừa phải; Thong thả chỉ ghi số. (b) Áp cho cả ba. **Đề xuất (a)**: áp cho Thong thả thì phải chèn thêm nơi, tức mất nhịp.
+
+- **S6 — ⏳ Điều kiện merge của prompt mới (đề xuất 28/12/2026, chờ Bình rồi Sang duyệt).** (a) Chấm lịch cuối cùng người dùng nhận, ngưỡng ở TASK-139 §10. (b) Giữ mức AI trả đúng số nơi ≥ 80% và làm thêm một vòng prompt. (c) Dừng phần prompt, giữ v11. **Đề xuất (a)**; ưu, nhược điểm ở TASK-139 §10 và Q1, Q2.
 
 ## 7. Kết cục
 
