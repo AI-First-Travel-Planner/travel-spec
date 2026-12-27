@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.9 · 28/12/2026 (thêm dòng EVAL-06, đề xuất chờ duyệt, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
+# TEST_PLAN — afp-backend · v0.9 · 28/12/2026 (thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -25,7 +25,7 @@
 | Integration | Module + lưu trữ + adapter mock | Mỗi PR |
 | Contract | Response khớp `api-contracts/*` | Mỗi PR |
 | Eval tất định | Schema đầu ra AI, ràng buộc, chi phí trên chuyến mẫu | Mỗi PR chạm planner/prompts |
-| Eval AI thật | EVAL-06, 30 tình huống × 2 lần: câu trả lời thô của AI; ⟨đề xuất 28/12, chờ duyệt⟩ thêm lịch cuối cùng sau pipeline, điều kiện ở TASK-139 §10 | Đổi prompt hoặc mô hình (AC-AI-04.6); chạy tay, không vào CI |
+| Eval AI thật | EVAL-06, 30 tình huống × 2 lần: câu trả lời thô của AI; và lịch cuối cùng sau pipeline, điều kiện ở TASK-139 §10 | Đổi prompt hoặc mô hình (AC-AI-04.6); chạy tay, không vào CI |
 | Eval người chấm | EVAL-01 bộ 20 chuyến (NFR-ATP-20) | Cuối nhóm Luồng AI, nhóm Hoàn thiện, trước cổng M1 |
 | Hiệu năng | p95 tạo lịch trình, thao tác thường | Nhóm Hoàn thiện |
 

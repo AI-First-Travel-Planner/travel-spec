@@ -6,7 +6,7 @@
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
 >
-> **Đề xuất sửa 28/12/2026. Bình chọn hướng 28/12/2026, chờ Sang duyệt:** (1) FR-T139-1 gửi số nơi kèm tên phương án thay mảng ba số, prompt v13 thay v12; (2) điều kiện merge ở §10 chấm lịch cuối cùng thay câu trả lời thô của AI. Lý do (1): AI đọc `[4, 3, 2]` thành số nơi của ngày 1, 2, 3 (EVAL-06, v12). Bản v12 chỉ dùng để đo, chưa phát hành.
+> **Sửa 28/12/2026.** Bình chọn hướng, **Sang duyệt, Bình báo lại 28/12/2026**: (1) FR-T139-1 gửi số nơi kèm tên phương án thay mảng ba số, prompt v13 thay v12; (2) điều kiện merge ở §10 chấm lịch cuối cùng thay câu trả lời thô của AI. Lý do (1): AI đọc `[4, 3, 2]` thành số nơi của ngày 1, 2, 3 (EVAL-06, v12). Bản v12 chỉ dùng để đo, chưa phát hành.
 
 ## 1. Mục đích & Phạm vi
 Prompt v11 xin "2 đến 4 địa điểm mỗi ngày" cho cả ba phương án, nên AI cho cả ba khoảng 4 nơi. Code cắt được phương án dày thành thưa, nhưng không tự làm thưa thành dày. Phiếu này nói cho AI biết mỗi phương án cần bao nhiêu nơi, và thay thước đo "giống nhau" cũ vốn không còn nghĩa khi số nơi khác nhau.
@@ -124,7 +124,7 @@ Một nhịp tính là có thể đạt khi trần của nó khác nhịp thưa 
 | TC-11 | Pipeline | Điểm đến chỉ đủ dữ liệu cho `relaxed`, lần một ra `relaxed` | Không gọi thêm |
 | TC-12 | Pipeline `PlanPipelineGapTest`, `PlanPipelineRepeatTest` | Ứng viên đầu làm cặp thành quá nửa; đủ địa điểm, rồi không đủ | Lấy ứng viên kế; lấy ứng viên đầu |
 | TC-13 | Unit `PlannerOutputScorerTest` | Đầu ra đúng 4, 3, 2; đầu ra 4, 4, 4; đầu ra 2, 2, 2 | `pace_ok` đạt; trượt; trượt |
-| TC-14 ⟨đề xuất⟩ | Unit `PlanOutcomeScorerTest` | Lịch cuối đủ ba nhịp; thiếu một nhịp; cặp chung 1/2 rồi 2/2 địa điểm; một địa điểm ở hai ngày; ngày quá trần một nơi; có nơi giữ lại | Đếm đúng bốn chỉ số lịch cuối cùng; nơi giữ lại không tính khi so cặp và so trần |
+| TC-14 | Unit `PlanOutcomeScorerTest` | Lịch cuối đủ ba nhịp; thiếu một nhịp; cặp chung 1/2 rồi 2/2 địa điểm; một địa điểm ở hai ngày; ngày quá trần một nơi; có nơi giữ lại | Đếm đúng bốn chỉ số lịch cuối cùng; nơi giữ lại không tính khi so cặp và so trần |
 | EVAL | Eval tất định (rule 07), `PlanPipelineEvalTest` case `evalPaceReuse_…` | Fixture mới `evals/fixtures/planner/eval-pace-reuse.json`: lần một phương án 2, 3 nằm trọn trong phương án 1; lần hai dùng nơi mới | Trả lần hai, ba nhịp, không cặp nào dùng lại quá nửa, 100% qua bộ kiểm. **Viết trước và FAIL** |
 | EVAL-06 | Gemini thật, 30 tình huống × 2 lần | v13 so với v11, chấm lại v11 bằng cùng bộ chỉ số mới | Bảng dưới |
 
@@ -133,7 +133,7 @@ Một nhịp tính là có thể đạt khi trần của nó khác nhịp thưa 
 - `options_differ`: đổi sang "không cặp nào dùng lại quá nửa", chỉ tính khi đủ địa điểm.
 - Chỉ số khác giữ cách tính.
 
-**Điều kiện merge — ⏳ ĐỀ XUẤT 28/12/2026. Bình chọn hướng 28/12/2026, chờ Sang duyệt (Q1).** Chưa duyệt thì điều kiện cũ ở cuối mục này vẫn có hiệu lực, và v13 chưa đạt điều kiện đó.
+**Điều kiện merge (28/12/2026).** Bình chọn hướng, **Sang duyệt, Bình báo lại 28/12/2026** (Q1 (a), Q2 (a)). Thay điều kiện cũ ở cuối mục này.
 
 Chấm lịch cuối cùng sau khi code cắt, thay và lấp địa điểm, vì đó là thứ người dùng nhận. Câu trả lời thô của AI chỉ chặn ở phần code không sửa được.
 
@@ -185,7 +185,38 @@ Lý do chọn ngưỡng:
 
 Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại.
 
-<details><summary>Điều kiện cũ (27/12/2026), còn hiệu lực tới khi đề xuất trên được duyệt</summary>
+### Kết quả đo đủ v13, 28/12/2026: không đạt, không merge
+
+Lượt `20261228-052243-v13`, 30 tình huống × 2 lần, 98 lần gọi, không lỗi mạng.
+
+| Lịch cuối cùng, bù danh mục tắt | Ngưỡng | v11 | v13, đủ 60 lượt | |
+|---|---|---|---|---|
+| Đủ ba nhịp, trên lượt đủ dữ liệu | ≥ 90% | 101/116 (87,1%) | 52/58 (89,7%) | không đạt, thiếu 1 lượt |
+| Cặp dùng lại quá nửa | ≤ 25% | 198/305 (64,9%) | 46/160 (28,8%) | **không đạt** |
+| Phương án có địa điểm lặp | ≤ 5% | 23/338 (6,8%) | 10/173 (5,8%) | **không đạt** |
+| Ngày vượt trần của nhịp | 0 | 0/1214 | 0/637 | đạt |
+
+| Câu trả lời thô | Yêu cầu | v11 | v13 | |
+|---|---|---|---|---|
+| `well_formed`, `ids_valid` | ≥ 98%; tối đa 1 lần trượt | 189/189 | 98/98 | đạt |
+| `right_place` | Không kém v11 quá 5 điểm | 189/189 (100%) | 92/98 (93,9%) | **không đạt** (−6,1) |
+| `no_empty_day` | Không kém v11 quá 5 điểm | 100% | 98/98 (100%) | đạt |
+| Độ trễ p95 một lần gọi | Không cao hơn v11 quá 10% | 4,1 giây | 4,1 giây | đạt |
+| `pace_ok`, lần gọi một | chỉ ghi | 0/116 | 26/58 (44,8%) | |
+| `no_repeat` · `extra_ok` · `options_differ` | chỉ ghi | 78,3% · 42,9% · 10,9% | 79,6% · 40,8% · 43,6% | |
+| Lượt gọi AI lần hai | chỉ ghi | 104/120 (86,7%) | 38/60 (63,3%) | |
+
+Khi **bật** bù danh mục: đủ ba nhịp 56/58 (96,6%, đạt), cặp dùng lại quá nửa 43/164 (26,2%, cần ≤ 25%), phương án lặp 5/177 (2,8%, cần ≤ 2%), vượt trần 0. Cũng chưa đạt.
+
+- **Lần gọi hai ít sửa được lặp giữa các phương án.** 25 lượt có cặp dùng lại quá nửa; ở 20 lượt, cả hai lần AI trả về đều có cặp như vậy. 10 lượt có cả ba cặp trùng, chiếm 30 trong 46 cặp.
+- **Chuyến từ 5 ngày kéo kết quả xuống.** Chuyến 1–4 ngày: đủ ba nhịp 43/46, cặp trùng 28/132 (21%), không phương án nào lặp. Chuyến từ 5 ngày: 9/12, 18/28 (64%), 10/38. Cách chia này làm sau khi thấy số, nên chỉ để tìm nguyên nhân, không dùng để kết luận đạt.
+- **Địa điểm lặp** nằm ở `EV06-23` (Hà Nội 14 ngày), `EV06-28` (Vũng Tàu 5 ngày), `EV06-18` lần 1 (TP.HCM, Đà Lạt).
+- **`right_place`:** 5 trong 6 lần trượt ở lần gọi hai, chủ yếu đặt địa điểm của điểm đến này vào ngày của điểm đến kia; có lần chọn cả khách sạn, quán cà phê.
+- **`pace_ok`:** phương án 2 vượt số nơi ở 31 trong 32 lần gọi một bị trượt.
+
+Hướng xử lý tiếp: chờ bàn.
+
+<details><summary>Điều kiện cũ (27/12/2026), đã thay</summary>
 
 | Chỉ số | Yêu cầu với bản prompt mới |
 |---|---|
@@ -207,12 +238,12 @@ v12 (50 lượt): `pace_ok` 11/49 (22,4%), `no_repeat` 61,2% so với 78,3% củ
 **Map TEST_PLAN:** SP-01 · Eval tất định
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Điều kiện merge (Sang quyết; Bình chọn (a) ngày 28/12/2026).** Đề xuất ngày 28/12/2026, thay câu hỏi cũ về ngưỡng 80%.
+- **Q1 — ✅ (a). Điều kiện merge.** **Sang duyệt, Bình báo lại 28/12/2026**. Đề xuất ngày 28/12/2026, thay câu hỏi cũ về ngưỡng 80%.
   - (a) **Chấm lịch cuối cùng** theo bảng đề xuất ở §10, `pace_ok` thô chỉ ghi lại. Đo đủ v13 một lượt, khoảng 100 lần gọi Gemini, tối đa 120.
   - (b) **Giữ `pace_ok` ≥ 80%** và làm thêm một vòng prompt. Tốn thêm khoảng 20 lần gọi để thử, rồi tối đa 120 lần để đo đủ. Lỗi còn lại chủ yếu là phương án 2 chép số nơi của phương án 1. Ưu điểm: không đổi điều kiện giữa chừng, AI đúng hơn thì ít phải cắt và ít gọi lần hai. Rủi ro: hai bản prompt mới đạt 22% và 30%, còn xa 80%, có thể tốn tiền mà vẫn trượt.
   - (c) **Dừng phần prompt, giữ v11** với code của TASK-138 và luật dùng lại ở phiếu này. Không tốn tiền đo, nhưng gần hai phần ba số cặp phương án vẫn giống nhau quá nửa và gọi lần hai nhiều nhất (86,7%).
   - **Đề xuất (a).** Người dùng nhận lịch sau khi code sửa, và điều kiện này vẫn có thể đánh trượt v13.
-- **Q2 — ⏳ Chấm ở cấu hình nào.** (a) Chặn merge theo bù tắt, là mặc định hiện nay; bật là việc riêng theo TASK-105 §10. (b) Chặn theo bù bật, và chỉ merge cùng lúc với bật mặc định: lịch đủ ba nhịp hơn, nhưng phải chờ EVAL-01 trên staging trước. **Đề xuất (a).**
+- **Q2 — ✅ (a). Chấm ở cấu hình nào.** **Sang duyệt, Bình báo lại 28/12/2026**. (a) Chặn merge theo bù tắt, là mặc định hiện nay; bật là việc riêng theo TASK-105 §10. (b) Chặn theo bù bật, và chỉ merge cùng lúc với bật mặc định: lịch đủ ba nhịp hơn, nhưng phải chờ EVAL-01 trên staging trước. **Đề xuất (a).**
 - **A1 —** Dùng lại tối đa một nửa: phương án thưa vẫn giữ được điểm nổi bật nhất của nơi đến, mà không phải bản rút gọn của phương án dày.
 - **A2 —** Cần nhiều địa điểm khác nhau hơn nên lượt gọi tuyến có thể tăng ở `packed` và giảm ở `relaxed`. Trần Vietmap 450 lượt mỗi ngày: chạy EVAL-01 theo nhóm như TASK-105 §10.
 - **A3 —** Kiểm số dư Gemini trước khi chạy EVAL-06.
@@ -239,10 +270,10 @@ v12 (50 lượt): `pace_ok` 11/49 (22,4%), `no_repeat` 61,2% so với 78,3% củ
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineEvalTest.java` — sửa (thêm case)
 - `src/test/java/com/aitravelplanner/planner/application/PlannerOutputScorer.java` — sửa (`pace_ok`, `options_differ`)
 - `src/test/java/com/aitravelplanner/planner/application/PlannerOutputScorerTest.java` — sửa
-- `src/test/java/com/aitravelplanner/planner/application/PlannerModelLiveEval.java` — sửa ⟨đề xuất: ghi thêm lịch cuối cùng, bù tắt và bật⟩
-- `src/test/java/com/aitravelplanner/planner/application/PlanOutcomeScorer.java` — tạo mới ⟨đề xuất⟩
-- `src/test/java/com/aitravelplanner/planner/application/PlanOutcomeScorerTest.java` — tạo mới ⟨đề xuất⟩
-- `evals/eval-06/compare.mjs` — sửa ⟨đề xuất: thêm bảng lịch cuối cùng⟩
+- `src/test/java/com/aitravelplanner/planner/application/PlannerModelLiveEval.java` — sửa (ghi thêm lịch cuối cùng, bù tắt và bật)
+- `src/test/java/com/aitravelplanner/planner/application/PlanOutcomeScorer.java` — tạo mới
+- `src/test/java/com/aitravelplanner/planner/application/PlanOutcomeScorerTest.java` — tạo mới
+- `evals/eval-06/compare.mjs` — sửa (thêm bảng lịch cuối cùng)
 - `evals/fixtures/planner/eval-pace-reuse.json` — tạo mới
 - `evals/README.md` — sửa
 
