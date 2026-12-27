@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 28/12/2026 | Chỗ ở, quán ăn có giá được ưu tiên; không lặp quán đứng trước có giá; trưa, tối không lấy quán cà phê, tráng miệng, bar. Sửa BRULE-ATP-28. Chạm afp-backend, contract | Bình chốt · **chờ Sang duyệt** qua PR | travel-spec #171 | TASK-141 · CASC-E-039 |
 | 27/12/2026 | Ba phương án là ba nhịp đi, thứ tự cố định; ngân sách là thông tin trên từng phương án (thay cách xếp của BRULE-ATP-17) | Bình chốt hướng · **chờ Sang duyệt** | CR-015 §6 (S1 → S5) | CR-015 · CASC-E-038 |
 | 26/12/2026 | TASK-115 vượt ngân sách `/task-review` mục L (44 file): giữ một phiếu, không tách trả ảnh và nạp ảnh, vì mã đã viết xong và dùng chung bảng `place_photo`. Chỉ afp-backend | Bình chốt · Sang xem ở PR | travel-spec #160 | TASK-115 §11 A3 |
 | 26/12/2026 | CR-014 Q4: đợt đầu dùng ảnh giấy phép tự do trên Wikimedia Commons cho 85 điểm tham quan (98 ảnh); quán ăn, chỗ ở để sau. Chạm afp-backend, afp-app | Bình chốt | CR-014 §7 | `place-api.md` v0.4 · CASC-E-037 · TASK-115 |

@@ -1,5 +1,5 @@
 ---
-version: v0.4
+version: v0.5
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -130,7 +130,7 @@ Quy tắc chung: **thiếu ≠ 0** — dữ liệu không biết là `null` kèm
 | `name` | string | — | |
 | `address` | string | ✔ | Từ v0.2. Địa chỉ một dòng, tối đa 255 ký tự. `null` ⇒ App ghi "Địa chỉ: chưa xác định" |
 | `category` | enum | ✔ | Từ v0.2. Loại nơi để hiện nhãn: `beach` · `museum` · `temple_church` · `park_nature` · `market_shopping` · `bridge` · `entertainment` · `landmark`. Chỉ cho `attraction`; loại khác luôn `null`. `null` hoặc giá trị App chưa biết ⇒ hiện nhãn chung theo `type` |
-| `diningCategory` | enum | ✔ | Từ v0.3. Loại quán để chọn biểu tượng và nhãn: `restaurant` quán ăn, nhà hàng · `cafe` cà phê · `street_food` quán vỉa hè, xe đẩy · `seafood` chuyên hải sản, ốc · `dessert_drinks` kem, chè, trà sữa, nước ép · `bar`. Chỉ cho `dining`; loại khác luôn `null`. Mỗi quán đúng một loại. `null` hoặc giá trị App chưa biết ⇒ dùng biểu tượng và nhãn chung của `dining`. Không dùng để xếp bữa (CR-014) |
+| `diningCategory` | enum | ✔ | Từ v0.3. Loại quán để chọn biểu tượng và nhãn: `restaurant` quán ăn, nhà hàng · `cafe` cà phê · `street_food` quán vỉa hè, xe đẩy · `seafood` chuyên hải sản, ốc · `dessert_drinks` kem, chè, trà sữa, nước ép · `bar`. Chỉ cho `dining`; loại khác luôn `null`. Mỗi quán đúng một loại. `null` hoặc giá trị App chưa biết ⇒ dùng biểu tượng và nhãn chung của `dining`. Backend dùng loại quán để chia quán vào bữa: trưa, tối không lấy `cafe`, `dessert_drinks`, `bar`; chỗ cà phê lấy `cafe`, `dessert_drinks`; `null` thì nhận theo tên (CR-014, TASK-141) |
 | `coverPhoto` | `Photo` | ✔ | Từ v0.4, §3.7. Bản thu nhỏ 320×320 của ảnh đầu, cho thẻ và danh sách. `null` ⇒ App hiện khung theo loại (CR-014) |
 | `coordinates` | `{ lat, lng }` | ✔ | `null` = không định vị được (AC-F31.1) |
 | `interestTags` | `Interest[]` | — | Có thể rỗng; rỗng thì không dùng tính mức phù hợp (AC-F34.6) |
@@ -246,6 +246,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.2 | 25/12/2026 | Thêm `Place.address`, `Place.category`; §2.2 chi tiết địa điểm, §2.3 nơi gần đó; `PlaceDetail`, `NearbyPlace`; mã `PLACE_NOT_FOUND` (CR-013). §3.3 `source` có thể là "ước tính theo loại địa điểm" (CR-012). Không đổi hay bỏ field cũ | CASC-E-035 |
 | v0.3 | 26/12/2026 | Thêm `Place.diningCategory`, `PlaceDetail.phone` (CR-014, đợt 1). Ảnh (`coverPhoto`, `photos`) để bản sau, khi ADR-E11 có đường nạp ảnh địa điểm. Không đổi hay bỏ field cũ | CASC-E-036 |
 | v0.4 | 26/12/2026 | Thêm `Place.coverPhoto`, `PlaceDetail.photos`, kiểu `Photo` §3.7 (CR-014, đợt 2). Không đổi hay bỏ field cũ | CASC-E-037 |
+| v0.5 | 28/12/2026 | §3.1 `diningCategory`: Backend dùng để chia quán vào bữa, thay câu "Không dùng để xếp bữa". Không đổi field, kiểu, giá trị (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171) | CASC-E-039 |
 
 ## 7. Câu hỏi mở
 

@@ -47,7 +47,7 @@
 | FL-07 | M3 | Sinh và so sánh phương án | Người dùng lập chuyến đi | Tối đa 3 phương án theo ngày, kể cả phương án thay thế; ba phương án là ba nhịp đi (Khám phá nhiều, Vừa phải, Thong thả), thứ tự cố định, mỗi phương án nêu chi phí so với ngân sách; hoạt động có giờ nằm trong 08:00–21:00 và mỗi ngày có ít nhất 1 hoạt động có giờ; chỉ lưu phương án được chọn; người dùng báo được phương án không phù hợp. | BR-ATP-20; FR-ATP-20, 29; SR-ATP-20; OBJ-ATP-02; BRULE-ATP-04, 10, 17, 18, 45, 51 | Trong phạm vi | Must | GĐ1 | Dịch vụ AI; FL-06, FL-14 | AI đề xuất; mục tiêu số một của GĐ1 |
 | FL-08 | M3 | Phương án thay thế | Người dùng lập chuyến đi | Khi không có phương án hợp lệ, trả phương án ít vi phạm giờ mở cửa nhất, rồi ít trùng giờ nhất, kèm danh sách vi phạm. | FR-ATP-26; BRULE-ATP-34 | Trong phạm vi | Should | GĐ1 | FL-07 | Tính trong tối đa 3 phương án; AI đề xuất |
 | FL-09 | M3 | Phương tiện và chặng di chuyển | Người dùng lập chuyến đi | Liên tỉnh: máy bay, tàu hoả, xe khách, ô tô; nội thành: đi bộ, xe máy, taxi hoặc xe công nghệ, ô tô. Dữ liệu thiếu ghi "chưa xác định". | FR-ATP-21; BRULE-ATP-07, 32, 33 | Trong phạm vi | Must | GĐ1 | Dịch vụ bản đồ và tuyến đường | Chặng thiếu dữ liệu không làm phương án mất hợp lệ |
-| FL-10 | M3 | Gợi ý lưu trú | Người dùng lập chuyến đi | 3 lựa chọn mỗi điểm đến, xếp theo mức phù hợp rồi theo đánh giá. | FR-ATP-22; BRULE-ATP-28, 50 | Trong phạm vi | Should | GĐ1 | Dữ liệu lưu trú | AI đề xuất |
+| FL-10 | M3 | Gợi ý lưu trú | Người dùng lập chuyến đi | 3 lựa chọn mỗi điểm đến, nơi có giá xếp trước, rồi theo mức phù hợp, đánh giá. | FR-ATP-22; BRULE-ATP-28, 50 | Trong phạm vi | Should | GĐ1 | Dữ liệu lưu trú | AI đề xuất |
 | FL-11 | M3 | Gợi ý điểm tham quan | Người dùng lập chuyến đi | Xếp theo mức phù hợp sở thích rồi theo đánh giá; thiếu thời lượng thì vào "gợi ý chưa xếp giờ". | FR-ATP-23; BRULE-ATP-19, 28, 39, 50 | Trong phạm vi | Must | GĐ1 | Dữ liệu địa điểm | AI đề xuất |
 | FL-12 | M3 | Gợi ý ăn uống | Người dùng lập chuyến đi | 3 lựa chọn mỗi ngày; phân biệt thông tin thiếu với giá trị bằng không. | FR-ATP-24; BRULE-ATP-28, 50 | Trong phạm vi | Should | GĐ1 | Dữ liệu nhà hàng | AI đề xuất |
 | FL-13 | M3 | Ước tính chi phí | Người dùng lập chuyến đi | Tổng và các nhóm có dữ liệu, tính bằng VND theo công thức phòng, bữa, vé, xe (BRULE-ATP-46); dự phòng 10% làm tròn lên bội 1.000 VND; nêu phần vượt ngân sách và các khoản "chưa gồm". | BR-ATP-20; FR-ATP-25; BRULE-ATP-02, 11, 14, 17, 37, 38, 46, 47 | Trong phạm vi | Must | GĐ1 | Dữ liệu giá | Ngân sách là giới hạn mềm; đổi ngân sách hoặc số người thì tính lại chi phí và số tiền vượt |
@@ -115,6 +115,9 @@
 | PRD | Chọn nhà cung cấp AI, bản đồ, dữ liệu địa điểm, email, thông báo đẩy, thời tiết, lưu trữ ảnh | FL-01, 07 đến 14, 17, 24, 25, 29, 35 |
 
 ## 7. Lịch sử thay đổi
+
+**v2.3 hiệu chỉnh (28/12/2026)**
+- FL-10: nơi lưu trú có giá xếp trước (BRULE-ATP-28, TASK-141). Bình chốt 28/12/2026, chờ Sang duyệt qua PR travel-spec #171.
 
 **v2.3 hiệu chỉnh (27/12/2026)**
 - FL-07: ba phương án là ba nhịp đi, thứ tự cố định, không còn xếp theo ngân sách (CR-015). Bình chốt hướng 27/12/2026, chờ Sang duyệt.

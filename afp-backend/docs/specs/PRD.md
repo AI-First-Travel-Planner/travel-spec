@@ -1,9 +1,10 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.9 · Ngày: 27/12/2026 (thay v2.8)
+> Schema: DEV-PRD-1.1 · Version: v2.10 · Ngày: 28/12/2026 (thay v2.9)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
-> Change log: v2.9 — 27/12/2026 — CR-015, ba nhịp đi: FR-BE-32 viết lại (AC-BE-32.1 → 32.6 thay bằng 32.7 → 32.11); sửa G-BE-04, AC-BE-22.8, AC-BE-33.1, AC-BE-45.4, NFR-AI-04; thêm AC-BE-22.9, AC-BE-23.14, AC-BE-33.7, AC-BE-35.8, AC-AI-02.7. `itinerary-api.md` v0.14 (CASC-E-038). TASK-138 → 140. Bình chốt hướng 27/12/2026, chờ Sang duyệt.
+> Change log: v2.10 — 28/12/2026 — CR-015, ba nhịp đi: FR-BE-32 viết lại (AC-BE-32.1 → 32.6 thay bằng 32.7 → 32.11); sửa G-BE-04, AC-BE-22.8, AC-BE-33.1, AC-BE-45.4, NFR-AI-04; thêm AC-BE-22.9, AC-BE-23.14, AC-BE-33.7, AC-BE-35.8, AC-AI-02.7. `itinerary-api.md` v0.14 (CASC-E-038). TASK-138 → 140. Bình chốt hướng 27/12/2026, chờ Sang duyệt.
+> Change log: v2.9 — 27/12/2026 — FR-BE-27, FR-BE-28: nơi ở có giá xếp trước; quán trong 3 km, chưa gợi ý ở ngày trước, rồi có giá xếp trước; quán chia vào bữa theo loại quán (AC-BE-27.1, 27.5, 28.7; thêm AC-BE-28.8, TASK-141). Đồng bộ BRULE-ATP-28, F-GD1-22, `itinerary-api.md` v0.15, `place-api.md` v0.5 (CASC-E-039). Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171.
 > Change log: v2.8 — 26/12/2026 — FR-AI-02 thêm AC-AI-02.6 (mã ngắn trong dữ liệu trao đổi với AI, TASK-117); FR-AI-04 thêm AC-AI-04.6 (đổi prompt hoặc mô hình thì chạy EVAL-06, TASK-116) (Bình đồng ý hướng 26/12/2026, chờ Sang duyệt). Không đổi contract.
 > Change log: v2.7 — 26/12/2026 — CR-014 đợt 2: thêm AC-BE-58.8 (ảnh địa điểm), AC-BE-44.10 (nạp ảnh). `place-api.md` v0.4 (CASC-E-037).
 > Change log: v2.6 — 26/12/2026 — CR-014 đợt 1: thêm AC-BE-58.7 (loại quán ăn, số điện thoại), AC-BE-44.9. `place-api.md` v0.3 (CASC-E-036). Ảnh địa điểm làm sau.
@@ -599,16 +600,16 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 
 ### FR-BE-27 — Gợi ý lưu trú `[AT-RISK — INT-01, INT-02]`
 
-- **Mô tả:** Mỗi điểm đến của chuyến đi có tối đa 3 lựa chọn lưu trú, sắp theo mức phù hợp sở thích rồi đánh giá; lựa chọn 1 dùng để tính chi phí.
+- **Mô tả:** Mỗi điểm đến của chuyến đi có tối đa 3 lựa chọn lưu trú, nơi có giá trước, rồi theo mức phù hợp sở thích, đánh giá; lựa chọn 1 dùng để tính chi phí.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` + `place` · `PlanOption.lodgingOptions`, `Itinerary.lodgingOptions` (`itinerary-api.md` §3.7).
 - **Input/Output:** điểm đến + sở thích hiệu lực → `LodgingOptions { destinationId, choices[≤3] }`.
 - **AC:**
-  - AC-BE-27.1 — Given mỗi điểm đến có ≥3 nơi lưu trú trong dữ liệu Then `choices` có đúng 3 lựa chọn, `rank` 1–3 theo mức phù hợp rồi đánh giá (AC-F22.1, BRULE-ATP-28).
+  - AC-BE-27.1 — Given mỗi điểm đến có ≥3 nơi lưu trú trong dữ liệu Then `choices` có đúng 3 lựa chọn, `rank` 1–3: nơi có giá trước, rồi theo mức phù hợp, đánh giá (AC-F22.1, BRULE-ATP-28; TASK-141).
   - AC-BE-27.2 — Given dữ liệu lưu trú của điểm đến ít hơn 3 Then chỉ trả số thực có (AC-F22.3).
   - AC-BE-27.3 — Given lựa chọn thiếu giá, toạ độ, đánh giá hoặc khoảng cách Then field là `null` kèm `status = unknown` (AC-F22.2); mốc đo khoảng cách `[chờ xác nhận — CQ-IT-05]`.
   - AC-BE-27.4 — Given 3 lựa chọn Then chỉ `rank = 1` có `isUsedForCost = true` (AC-F22.4, OQ-18).
-  - AC-BE-27.5 — Tập lựa chọn do code chọn top 3 (không giao AI): lưu trú theo điểm đến, ăn uống theo ngày; xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ; thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `place.id` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có (OQ-BE-10, chốt 08/12/2026, Bình; khoá `place.id` chốt cùng ngày ở TASK-028). Ăn uống: ngày sau ưu tiên quán phù hợp chưa gợi ý ở ngày trước cùng điểm đến (TASK-028 §6).
+  - AC-BE-27.5 — Tập lựa chọn do code chọn top 3 (không giao AI): lưu trú theo điểm đến, ăn uống theo ngày; lưu trú có giá trước (giá đã biết, đúng đơn vị; TASK-141, chờ Sang duyệt), rồi xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ; thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `place.id` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có (OQ-BE-10, chốt 08/12/2026, Bình; khoá `place.id` chốt cùng ngày ở TASK-028). Ăn uống: ngày sau ưu tiên quán phù hợp chưa gợi ý ở ngày trước cùng điểm đến (TASK-028 §6).
 - **Business rules áp dụng:** BRULE-ATP-28 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
 - **Priority:** Should · Luồng AI (Backend).
@@ -627,7 +628,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-28.4 — Given lựa chọn ăn uống của một ngày Then quán trưa và quán tối đang chọn có `isUsedForCost = true`, quán cà phê không bao giờ (AC-F23.4; TASK-080).
   - AC-BE-28.5 — Given ngày thuộc điểm đến X Then mọi lựa chọn ăn uống của ngày thuộc dữ liệu điểm đến X. `[derived]` — R-01
   - AC-BE-28.6 — Mỗi ngày một tập, do code chọn (OQ-BE-10, chốt 08/12/2026, Bình); cách chọn theo AC-BE-28.7 (TASK-043), thay "như AC-BE-27.5".
-  - AC-BE-28.7 — Given một ngày của phương án Then gợi ý tính theo địa điểm trong ngày của chính phương án đó; quán ăn đứng trước quán cà phê, tối đa 1 quán cà phê khi đủ quán ăn; trong mỗi nhóm: quán chưa gợi ý ở ngày trước, rồi mức khớp sở thích, rồi đánh giá, rồi quán không phải chuỗi, rồi gần địa điểm trong ngày; quán biết chắc đóng cửa giờ ăn xếp cuối; dữ liệu có từ 3 quán thì vẫn đủ 3 (TASK-043, Bình chốt 17/12/2026; cách hiểu BRULE-ATP-28 chờ Sang xác nhận).
+  - AC-BE-28.7 — Given một ngày của phương án Then gợi ý tính theo địa điểm trong ngày của chính phương án đó; quán ăn đứng trước quán cà phê, tối đa 1 quán cà phê khi đủ quán ăn; trong mỗi nhóm: quán có khớp sở thích, rồi quán trong 3 km, rồi quán chưa gợi ý ở ngày trước, rồi quán có giá, rồi quán khớp nhiều sở thích hơn, rồi đánh giá, rồi quán không phải chuỗi, rồi gần địa điểm trong ngày; quán biết chắc đóng cửa giờ ăn xếp cuối; không còn quán phù hợp thì để thiếu, theo AC-BE-28.8 (TASK-043, Bình chốt 17/12/2026; cách hiểu BRULE-ATP-28 chờ Sang xác nhận; thứ tự này theo TASK-141 §6, chờ Sang duyệt).
+  - AC-BE-28.8 — Given quán có loại quán Then bữa trưa, tối không lấy `cafe`, `dessert_drinks`, `bar`; chỗ cà phê lấy `cafe`, `dessert_drinks`; quán chưa có loại thì nhận theo tên. Không có quán ăn phù hợp thì để thiếu bữa đó (TASK-141, chờ Sang duyệt).
 - **Business rules áp dụng:** BRULE-ATP-28 · R-01 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
 - **Priority:** Should · Luồng AI (Backend).

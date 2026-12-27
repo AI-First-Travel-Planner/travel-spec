@@ -151,6 +151,6 @@ Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 |---|---|
 | **Phương án chọn** | B — Bình chốt hướng 27/12/2026, **chờ Sang duyệt** |
 | **Người quyết · ngày** | Chờ Sang |
-| **Delta hồ sơ** | BRD, Feature List, SOW, Master Plan (hiệu chỉnh) · PRD-GD1 v2.2 (hiệu chỉnh) · PRD backend v2.9 · `itinerary-api.md` v0.14 · `registry.md` · CASC-E-038 · TEST_PLAN backend, app · ADR-E03 (hai câu dẫn mã) · trang thiết kế so sánh phương án · con trỏ trên TASK-010, 012, 041, 042, 104, 105 và app TASK-022 · TASK-138, 139, 140 |
+| **Delta hồ sơ** | BRD, Feature List, SOW, Master Plan (hiệu chỉnh) · PRD-GD1 v2.2 (hiệu chỉnh) · PRD backend v2.10 · `itinerary-api.md` v0.14 · `registry.md` · CASC-E-038 · TEST_PLAN backend, app · ADR-E03 (hai câu dẫn mã) · trang thiết kế so sánh phương án · con trỏ trên TASK-010, 012, 041, 042, 104, 105 và app TASK-022 · TASK-138, 139, 140 |
 | **Branch / PR** | `ecosystem/spec/cr-015-ba-nhip-di`, chưa mở PR |
 | **Đã ghi DECISIONS** | Có, ghi rõ chờ Sang duyệt |

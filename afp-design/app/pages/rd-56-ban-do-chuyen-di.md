@@ -26,26 +26,32 @@ Từ trên xuống:
 - Ghim trên bản đồ:
   - Mỗi ghim có số thứ tự trong ngày và tên nơi. Xem "Tất cả" thì số ghi "{ngày}·{thứ tự}" (vd "2·3").
   - Màu ghim theo ngày, từ ngày 8 màu lặp lại.
-  - Ghim đang chọn nổi hơn ghim khác.
+  - Ghim đang chọn nổi hơn ghim khác và có thẻ nổi ngay trên ghim: tên nơi, hai phần đầu của địa chỉ, "Ngày {n} · {thứ, ngày}". Viền thẻ theo màu ngày. Thẻ không nhận chạm, không che nút ở thanh trên.
+  - Ghim chưa chọn: tên nơi nằm dưới ghim, như trước.
 - Tuyến: nối hai nơi liền nhau trong cùng ngày, cùng màu ngày. Đoạn không có tuyến thì không vẽ, không vẽ đường thẳng thay.
 - Tấm dưới, thu gọn (một nơi):
   - Dòng "{k}/{n} · Lịch trình" với nút "Nơi trước", "Nơi sau".
   - Số, tên nơi, "Ngày {n} · {thứ, ngày} · {giờ}".
   - Điểm đánh giá hoặc "Đánh giá: chưa xác định", kèm loại nơi.
   - Địa chỉ; nơi không định vị được thì ghi "Không định vị được trên bản đồ".
-  - Ảnh (một tới hai ảnh) nếu có.
-  - Hai nút: "Xem chi tiết" hoặc "Sửa nơi này", và nút chính "Chỉ đường" (khoá khi không định vị được).
-- Vuốt ngang tấm để đổi nơi. Kéo tay nắm lên để mở danh sách chặng, kéo xuống để thu.
+  - Ảnh nếu có: một dải cuộn ngang, ảnh đầu rộng khoảng 2/3 khung, ảnh kế ló ra để gợi vuốt. Chỉ một ảnh thì ảnh rộng hết khung.
+  - Hai nút ngang hàng, viền mảnh, cùng bậc, mỗi nút có biểu tượng: "Xem chi tiết" (biểu tượng liên kết ra) hoặc "Sửa nơi này", và "Chỉ đường" (khoá khi không định vị được). Màn này không có nút chính vì hai việc ngang nhau; đây là chỗ khác `Button` ở MASTER (một nút chính mỗi màn).
+- Vuốt ngang trên tấm (trừ dải ảnh) để đổi nơi; vuốt ngang trên dải ảnh để cuộn ảnh. Nút "Nơi trước", "Nơi sau" ở dòng "{k}/{n} · Lịch trình" vẫn giữ cho người không vuốt được và cho trình đọc màn hình (khác OnDetour, vì MASTER §9 không cho thao tác chỉ làm được bằng cử chỉ). Kéo tay nắm lên để mở danh sách chặng, kéo xuống để thu.
 - Tấm dưới, mở (danh sách chặng):
   - Mỗi nơi: số màu theo ngày, tên, giờ.
   - Giữa hai nơi: "{phương tiện} · {n} phút · {quãng đường}". Thiếu thời gian thì ghi "thời gian chưa xác định"; không có tuyến thì "Không có dữ liệu tuyến đường".
   - Xem "Tất cả" thì có tiêu đề từng ngày.
   - Cuối danh sách: "Không định vị được ({số})", mỗi dòng ghi "Nơi thứ {i} của ngày {n}".
-- Chọn một nơi: bản đồ đứng yên nếu ghim đã thấy rõ; ghim bị che hoặc ra ngoài thì bản đồ lướt tới.
+- Chọn một nơi: bản đồ đứng yên nếu ghim đã thấy rõ; ghim bị che hoặc ra ngoài thì bản đồ lướt tới. Vùng "thấy rõ" chừa chỗ cho thẻ nổi (khoảng 70dp phía trên ghim), nên ghim sát hàng chọn ngày cũng được lướt xuống.
+
+## Sáng, tối
+- Màn này đổi sáng, tối theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), cùng nguồn với mọi màn khác; không đọc riêng chế độ của máy. Chế độ tối: nền bản đồ đêm, tấm dưới, thanh trên, hàng ngày và thẻ nổi dùng bảng màu tối ở MASTER §3.1b. Màu ngày, màu số trên ghim, viền ghim, viền tuyến đổi theo bảng đó để ghim và tuyến đạt 3:1 trên nền bản đồ.
+- Bố cục, chữ, khoảng cách giống bản sáng. Các màn khác đã đổi theo cùng công tắc, nên mở từ màn khác sang không lệch tông.
+- Mockup: khung RD-56f. Xem bản sáng và tối bằng cách bật "Giao diện tối" ở RD-39 rồi mở lại RD-56.
 
 ## Component
 `MapView`, `DayTabs`, `LegRow`, `PlaceRow`, `BottomSheet`, `Button`, `IconButton`, `StateView`.
-Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh sách) có vuốt ngang đổi nơi; ghim có tên kèm số "{ngày}·{thứ tự}".
+Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh sách) có vuốt ngang đổi nơi; ghim có tên kèm số "{ngày}·{thứ tự}"; thẻ nổi trên ghim đang chọn; dải ảnh cuộn ngang có ảnh ló; hai nút ngang hàng không có nút chính. Bộ màu bản đồ sáng, tối đã thêm vào MASTER §3.1 và §3.1b.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
@@ -59,6 +65,7 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 | Không nơi nào định vị được | "Chưa có địa điểm nào định vị được trên bản đồ.", danh sách, nút "Xem dạng danh sách" | Về RD-63 |
 | Lịch vừa đổi ở nơi khác | `itineraryVersion` khác bản đang giữ: tải lại lịch | Không có |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6, tấm dưới hiện trạng thái | Thử lại |
+| Giao diện tối (RD-56f) | Cùng nội dung RD-56, màu theo MASTER §3.1b | Như RD-56 |
 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
@@ -86,8 +93,10 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 | RD-56c | Danh sách chặng |
 | RD-56d | Cả chuyến |
 | RD-56e | Có nơi không định vị được |
+| RD-56f | Giao diện tối |
 
 ## Ghi chú
+- Ghi nhận: Sang chốt 27/12/2026 làm lại bản đồ chuyến đi theo OnDetour, đổi cả bố cục; sáng, tối ban đầu ghi theo chế độ của máy, cùng ngày Sang chốt lại là theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), vì app đã có công tắc này. Nguồn mô tả: ảnh chụp màn bản đồ OnDetour do Sang cung cấp (không đưa ảnh vào repo); không đọc được trang web của họ. Phần lấy từ ảnh: thẻ nổi trên ghim, tông tối, dải ảnh có ảnh ló, hai nút viền ngang hàng. Ảnh không có hàng chọn ngày nên hàng ngày giữ nguyên, vì spec RD-56 (FL-17) cần chọn ngày.
 - Phần lấy từ OnDetour, vượt FL-17: thẻ từng nơi có ảnh và điểm, nút "Chỉ đường" mở Google Maps (OFL-17). Bản đồ hiển thị đi thẳng tới nhà cung cấp bản đồ theo ADR-E05.
 - Mockup ghi "Không có dữ liệu tuyến đường"; MASTER §7 dùng nhãn "không có dữ liệu". Cần chọn một bản.
 - MASTER §9: bản đồ phải có danh sách thay thế. Tấm danh sách chặng là danh sách đó.
