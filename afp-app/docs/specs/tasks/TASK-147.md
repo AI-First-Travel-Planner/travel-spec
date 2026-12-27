@@ -133,14 +133,14 @@ Cỡ M: `test(TASK-147)` viết trước và chạy đỏ trước khi code; đ�
 
 **Sang chốt 28/12/2026:** tách địa chỉ thật (phiếu này) và ảnh (TASK-145); vết ở journal `2026-12-28-task-145-146-147-ban-do-anh-dia-chi.md`.
 
-- **Q1, đổi giá trị test cũ (Type B), cần Sang nói tại chỗ trước khi làm:** TASK-143 ghi dòng địa chỉ tạm là tên điểm đến, và có hai chỗ kỳ vọng đúng giá trị đó:
+- **Q1, đổi giá trị test cũ (Type B). Sang duyệt 28/12/2026 ("Q1 và Q7 đều ổn"), được sửa hai test dưới đây theo bảng; không sửa test nào khác:** TASK-143 ghi dòng địa chỉ tạm là tên điểm đến, và có hai chỗ kỳ vọng đúng giá trị đó:
 
 | Test | Đang kỳ vọng | Đề xuất |
 |---|---|---|
 | `test/features/map/trip_map_screen_test.dart:204` (thẻ: ngày, giờ, đánh giá, loại, địa chỉ là tên điểm đến) | `find.text('Đà Nẵng')` trong tấm dưới | Địa chỉ mẫu của Bán đảo Sơn Trà |
 | `test/features/map/trip_map_screen_test.dart:725` (TASK-143 TC-06) | `selected.calloutSubtitle == 'Đà Nẵng'` | Hai phần đầu của địa chỉ mẫu |
 
-  Lý do: phiếu TASK-143 §1 ghi rõ tên điểm đến chỉ là tạm. Sang duyệt bảng này thì agent được sửa; chưa duyệt thì chưa sửa (hard rule #3).
+  Lý do: phiếu TASK-143 §1 ghi rõ tên điểm đến chỉ là tạm. Sang đã duyệt bảng này tại chỗ (`00-authority` §A), vết ở journal `2026-12-28-task-145-146-147-ban-do-anh-dia-chi.md`.
 - **Q2, thẻ nổi khi thiếu địa chỉ:** đề xuất hiện nhãn "Địa chỉ: chưa xác định" ở dòng địa chỉ để thẻ vẫn đủ hai dòng. Đường khác: bỏ dòng địa chỉ, thẻ chỉ còn tên và ngày (đổi `MapPin.hasCallout`). Chọn nhãn vì nguyên tắc "hiện rõ dữ liệu thiếu" (CLAUDE.md). Không quyết thì làm đường nhãn.
 - **Q3, staging đã trả địa chỉ chưa:** chưa kiểm được. Token staging hết hạn lúc viết phiếu (401). OpenAPI staging (`/v3/api-docs`, 28/12) có `PlaceResponse.address`, `coverPhoto`, nhưng schema `Activity` của lịch trình chỉ liệt kê `placeId` (không có `place`), trong khi app đã đọc `place` nhúng trong lịch trình và chạy được (TASK-086 đọc `rating` từ đó, có test staging). Cách làm: TC-T147-9 kiểm thật khi làm; nếu staging chưa trả `address` thì mọi nơi hiện "Địa chỉ: chưa xác định" và ghi handoff cho Backend (theo memory dự án: UI có mà staging chưa có thì ghi handoff chờ Sang duyệt), không chặn phiếu.
 - **Giả định:** `place.address` của lịch trình là cùng giá trị `Place.address` của chi tiết địa điểm (cùng kiểu `Place`, `place-api.md` §3.1).
