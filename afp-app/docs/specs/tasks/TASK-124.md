@@ -17,6 +17,7 @@
   - TASK-142 (RD-57 ảnh bìa, phiếu đã merge, chưa code) trùng `lib/features/itinerary/data/dto/itinerary_dto.dart` (cùng hai file sinh mã), `lib/features/itinerary/data/itinerary_mapper.dart`, `lib/features/itinerary/domain/itinerary.dart`, `test/features/itinerary/data/remote_itinerary_repository_test.dart`.
   - TASK-135, TASK-138 (chưa code) chỉ trùng ba file l10n, chỉ thêm khoá như dòng trên.
   - TASK-125 cũng trùng ba file l10n, nhưng mã đã merge trước nền `a95df1e` của nhánh TASK-124, nên không còn va chạm.
+  - TASK-120, TASK-122: mã đã merge (`3de7322`, `a95df1e`), nền của nhánh TASK-124 đã gồm, nên không còn va chạm.
   - Mã TASK-124 đã mở PR (travel-connect #165). Phiếu nào merge sau thì rebase lên `main`.
 - Cùng chain: `assistant_chat_controller.dart`, `assistant_screen.dart`, `change_proposal.dart`, `assistant_screen_test.dart`, `assistant_staging_test.dart`, `itinerary_save_proposal_test.dart`, journal `la-ca` với TASK-121, 122.
 
