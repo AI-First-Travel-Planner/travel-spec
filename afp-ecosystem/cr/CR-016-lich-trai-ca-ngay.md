@@ -10,7 +10,7 @@
 | **Sức ép thời gian** (deadline thật, vì sao) | Chưa có hạn riêng |
 | **Nấc vào** (`WORKFLOW.md` §8) | L1 — đổi khung giờ và nội dung một ngày (BRULE-ATP-45, 28) |
 | **Hệ bị chạm** | backend · app · design |
-| **Contract đổi?** | Có, chỉ thêm field ở `itinerary-api.md` (`Day.timeline`, `Day.title`, `Day.knownCostVnd`, `PlanOption.assumptions`, `meal = breakfast`) |
+| **Contract đổi?** | Có. `itinerary-api.md` thêm field (`Day.timeline`, `Day.title`, `Day.knownCostVnd`, `PlanOption.assumptions`, `meal = breakfast`). `departureTime` ở `trip-api.md` đổi cách dùng, có thể tính là **đổi nghĩa** (§5.8) |
 | **Feature / mã BRD liên quan** | FL-05, 07 · F-GD1-11, 14, 22, 23, 24 · BRULE-ATP-28, 45, 46, 51 |
 
 ## 1. Cần gì
@@ -47,7 +47,7 @@ Người dùng mở lịch và thấy cả ngày của mình: ăn sáng ở đâ
 | **TL thẩm định** | Backend, 27/12/2026 |
 | **Người đối trọng** (bắt buộc nếu TL kiêm người đề xuất) | Chờ P5 |
 | **Ảnh hưởng cổng M1/M2/M3** | Đổi khung giờ của phương án hợp lệ nên phải chạy lại EVAL-01, EVAL-02 |
-| **Ảnh hưởng contract / cascade** | Chỉ thêm field, App cũ vẫn chạy. Cần một CASC-E và phiếu App để hiện dòng thời gian |
+| **Ảnh hưởng contract / cascade** | Phần dòng thời gian chỉ thêm field, App cũ vẫn chạy. Phần `departureTime` có thể là đổi nghĩa: App ACK **trước** khi merge PR contract. Cần CASC-E và phiếu App (dòng thời gian, câu ghi chú ở ô giờ đi) |
 | **Phát hành / quyền riêng tư** | Không thu thêm dữ liệu của người dùng |
 
 ## 4. Phương án
@@ -55,22 +55,33 @@ Người dùng mở lịch và thấy cả ngày của mình: ăn sáng ở đâ
 | | Nội dung | Công | Rủi ro |
 |---|---|---|---|
 | **A** | Chỉ nới khung giờ và chèn thêm nơi tham quan | 1 phiếu | Ngày đầy hơn nhưng vẫn không có bữa ăn, nhận phòng |
-| **B** (đề xuất) | Đặt các mốc cố định trước, rồi xếp nơi tham quan vào khoảng còn lại | 3 phiếu backend, 1 phiếu App | Đụng bộ xếp giờ mà CR-015 và TASK-141 cũng đang sửa, phải làm sau hai việc đó |
+| **B** (đề xuất) | Đặt các mốc cố định trước, rồi xếp nơi tham quan vào khoảng còn lại | 3 phiếu backend, 1 phiếu App | Đụng bộ xếp giờ mà code của CR-015 (TASK-138 → 140) cũng sửa, phải làm sau |
 | **C** | Để AI viết cả ngày, gồm bữa ăn và giờ | 2 phiếu | Giờ và quán có thể sai, trái nguyên tắc code kiểm ràng buộc |
 
 ## 5. Chi tiết phương án B
 
 ### 5.1 Khung giờ của ngày
 
-Không thêm ô nhập nào. Ngày 1 trải như các ngày khác.
+Không thêm ô nhập nào. Chuyến từ 2 ngày: ngày 1 trải như các ngày khác. Bình chọn 28/12/2026, chờ Sang duyệt (S2).
 
 | Ngày | Khung giờ |
 |---|---|
-| Ngày thường, gồm cả ngày 1 | 08:00–21:00 |
-| Ngày 1 là hôm nay | Từ giờ tạo làm tròn lên mốc 30 phút, như hiện nay, để không xếp vào giờ đã qua. Tạo sau 20:00 giữ cách hiện có |
+| Ngày thường, gồm cả ngày 1 của chuyến từ 2 ngày | 08:00–21:00 |
+| Chuyến đi trong ngày (1 ngày), có `departureTime` | Bắt đầu từ `departureTime` nếu sau 08:00, như hiện nay |
+| Ngày 1 là hôm nay, trừ chuyến trong ngày có `departureTime` | Từ giờ tạo làm tròn lên mốc 30 phút, như hiện nay, để không xếp vào giờ đã qua. Tạo sau 20:00 giữ cách hiện có |
 | Ngày cuối, có `returnTime` | Kết thúc ở `returnTime`, như hiện nay |
 
-- `departureTime` vẫn được lưu và trả về như cũ, nhưng **không còn cắt ngày 1**. Sửa BRULE-ATP-45, AC-BE-23.2 và AC-F14.7.
+- `departureTime` vẫn được lưu và trả về như cũ, nhưng với chuyến từ 2 ngày thì **không còn cắt ngày 1**.
+- **App phải làm:** ô "Giờ đi và về" ở RD-31 (app TASK-099) đang được thêm với lý do để ngày đầu không bị xếp trọn khi khách tới nơi buổi chiều. Lý do đó không còn đúng với chuyến từ 2 ngày. App giữ ô, thêm câu ghi rõ giờ đi không đổi lịch; chuyến trong ngày không hiện câu này. Câu chữ do App chốt.
+- `returnTime` không đổi.
+
+**Luật phải sửa theo** (sửa ở PR spec sau khi Sang duyệt):
+
+| Mã | Đổi gì |
+|---|---|
+| BRULE-ATP-45 · AC-F14.7 · AC-BE-23.2 | "Có giờ đi thì ngày đầu bắt đầu từ giờ đi" chỉ còn cho chuyến trong ngày |
+| AC-F14.9 · AC-BE-24.4 · "Phương án hợp lệ" (BRD, PRD-GD1 §2, `itinerary-api.md` §3.2) | Miễn ngày có khung dưới 2 giờ "do giờ đi" chỉ còn cho chuyến trong ngày; "do giờ về" giữ nguyên |
+| Bữa ăn theo khung ngày (TASK-080 §6, `MealSlots`; dùng chung cho chọn quán, tính tiền và trợ lý La Cà) | Bỏ bữa sáng khi đi sau 09:00, và bỏ bữa trưa, tối vì giờ đi, chỉ còn cho chuyến trong ngày. Tiền ăn ngày 1 của các chuyến khác vì vậy có thể tăng |
 
 ### 5.2 Các mốc trong ngày
 
@@ -80,7 +91,7 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 |---|---|---|---|
 | Ăn sáng | Còn đủ thời gian trước 09:30 | 08:00–09:30 | 45 phút |
 | Ăn trưa | Còn đủ 60 phút trong khung | 11:00–14:00 | 60 phút |
-| Cà phê | Còn chỗ trống phù hợp | Linh hoạt | 45 phút |
+| Cà phê (1 mốc mỗi ngày) | Còn chỗ trống phù hợp | Linh hoạt | 45 phút |
 | Nhận phòng, nghỉ | Ngày đầu ở mỗi điểm đến có qua đêm | Từ 14:00; ngày chuyển điểm đến mà tới muộn hơn thì lúc tới | 60 phút |
 | Trả phòng | Ngày rời mỗi điểm đến | Trước 12:00 | 30 phút |
 | Ăn tối | Còn đủ 60 phút trong khung | 17:00–21:00 | 60 phút |
@@ -88,7 +99,8 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 
 - Giờ nhận phòng 14:00 và trả phòng 12:00 là **mức mặc định của hệ thống**, vì dữ liệu chưa có giờ riêng của từng khách sạn. App ghi rõ "giờ nhận phòng thường từ 14:00, hỏi lại khách sạn".
 - Chuyến đi về trong ngày không có nhận phòng, trả phòng.
-- Thiếu quán hoặc khách sạn trong dữ liệu thì vẫn giữ mốc, ghi "chưa có gợi ý". Không bịa nơi.
+- **Cà phê (đề xuất):** mỗi ngày đang có 2 quán đang chọn và 1 dự phòng. Mốc lấy quán đang chọn có `rank` nhỏ nhất. Quán đang chọn còn lại và quán dự phòng vẫn nằm ở `diningOptions` như hiện nay, không có giờ. Đổi hạng quán thì mốc đổi theo.
+- Thiếu quán hoặc khách sạn trong dữ liệu thì vẫn giữ mốc với `place = null`, App ghi "chưa có gợi ý". `diningOptions` vẫn không có dòng cho bữa đó (AC-BE-28.8). Không bịa nơi.
 
 ### 5.3 Trải đều, không dồn
 
@@ -104,15 +116,16 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 
 ### 5.5 Quán, khách sạn và tiền
 
-- Mỗi ngày thêm quán ăn sáng: 1 đang chọn, 1 dự phòng. Sửa BRULE-ATP-28. Thứ tự chọn quán theo TASK-141 khi được duyệt.
+- Mỗi ngày thêm quán ăn sáng: 1 đang chọn, 1 dự phòng. Sửa BRULE-ATP-28. Thứ tự chọn quán theo TASK-141 (đã merge).
 - Tiền bữa sáng lấy theo quán đang chọn; quán chưa có giá thì ước tính như hiện nay (giá thấp hơn trong hai quán trưa, tối). Sửa BRULE-ATP-46.
 - Tiền phòng giữ nguyên cách tính theo số đêm. Không tự cộng phí nhận phòng sớm.
 - Giá thiếu vẫn là "chưa có giá", không phải 0.
-- **Dữ liệu bữa sáng còn mỏng:** trong `data/places` có 189 quán, chỉ 35 quán không phải cà phê, đồ ngọt, quán bar được biết là mở từ 07:00 trở về trước; Hội An chỉ có 2. Ăn sáng bắt đầu từ 08:00 nên số quán dùng được có thể cao hơn, chưa đếm lại.
+- **Dữ liệu bữa sáng còn mỏng:** trong `data/places` có 189 quán, chỉ 35 quán không phải cà phê, đồ ngọt, quán bar được biết là mở từ 07:00 trở về trước; Hội An chỉ có 2. Tính tới 08:00 thì có 44 quán, Hội An 3 (đếm 28/12/2026, lấy giờ mở sớm nhất trong tuần).
 
 ### 5.6 Khớp với CR-015 (ba nhịp đi)
 
 - Số nơi tham quan mỗi ngày của ba nhịp giữ nguyên. Các mốc ở §5.2 không tính là nơi tham quan.
+- **Tra bảng trần của CR-015 §5.1 (đề xuất):** dùng khung giờ của ngày **trước khi** trừ các mốc ở §5.2, chỉ trừ chặng liên tỉnh như CR-015. Trừ các mốc trước thì ngày thường dễ tụt xuống dưới 8 giờ và mất một nơi.
 - CR-015 §5.5 cho Thong thả hết lịch lúc 14:00. Phiếu này thay câu đó: Thong thả vẫn 2 nơi, nhưng một nơi buổi sáng, một nơi buổi chiều hoặc tối, và ngày kéo tới bữa tối.
 - Câu S5 của CR-015 vì vậy nên được trả lời cùng phiếu này.
 
@@ -148,37 +161,47 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 
 | Thay đổi | Loại |
 |---|---|
-| `DiningOption.meal` thêm `breakfast` | Additive, App xác nhận bỏ qua được giá trị lạ khi ACK |
+| `DiningOption.meal` thêm `breakfast`; `Day.diningOptions` tối đa 7 → 9 dòng (thêm 1 đang chọn, 1 dự phòng) | Additive, App xác nhận bỏ qua được giá trị lạ khi ACK |
+| Sửa lịch (§2.8) `days[].meals[].meal` nhận thêm `breakfast` | Additive |
 | `Day.timeline[]`: `{ kind, startTime, endTime, activityId, place, isDefaultTime, legFromPrevious }` | Additive |
 | `Day.title`, `Day.knownCostVnd`; `PlanOption.assumptions[]` | Additive |
 
 - `kind`: `breakfast` · `lunch` · `dinner` · `cafe` · `check_in` · `check_out` · `free_time` · `activity` · `departure`.
 - `kind = activity` trỏ tới `activities[]` bằng `activityId`. `activities[]` giữ nguyên nghĩa: chỉ điểm tham quan.
 - `legFromPrevious`: quãng đường, thời gian từ mục liền trước. Tính cho quán và khách sạn sẽ tăng lượt gọi tuyến, phải đo với trần 450 lượt mỗi ngày của Vietmap trước khi bật.
-- `trip-api.md` không đổi field. `departureTime` chỉ đổi cách dùng khi xếp lịch (§5.1), báo App trong cùng CASC-E.
+- `place = null` khi mốc chưa có gợi ý, hoặc mốc không gắn với nơi nào (`free_time`, `departure`).
+- **`departureTime` có thể là đổi nghĩa.** `trip-api.md` không đổi field, kiểu, nhưng giờ này thôi cắt ngày 1 của chuyến từ 2 ngày. Theo `_conventions.md` §7, đổi nghĩa là breaking: **App ACK trước khi merge PR contract**, trong cùng CASC-E.
 - `isDefaultTime = true` khi giờ là mức mặc định của hệ thống (nhận phòng, trả phòng).
 - Phương án và lịch lưu trước bản này: `timeline` rỗng, App hiện như nay.
+
+**Khi người dùng sửa lịch bằng tay (đề xuất):**
+- Backend dựng lại các mốc và `free_time` **mỗi lần đọc lịch**, từ hoạt động, quán và chỗ ở đang chọn. Cách này giống chi phí ước tính hiện nay, nên dòng thời gian không bị cũ so với lịch.
+- `legFromPrevious` cần gọi tuyến nên không tính lúc đọc: tính lại **sau khi lưu**, chỉ cho ngày bị sửa, như chặng giữa các hoạt động (TASK-033). Lỗi tuyến thì ghi "chưa xác định", không chặn lưu.
+- Hệ thống không tự dời hoạt động của người dùng (AC-F28.6). Mốc không còn chỗ đủ dài thì không hiện; quán và chỗ ở vẫn còn ở danh sách của nó.
 
 ### 5.9 Nghiệm thu
 
 | Chỉ số | Mục tiêu đề xuất |
 |---|---|
 | Ngày thường có đủ bữa trưa và bữa tối có giờ | 100% khi điểm đến còn quán phù hợp |
-| Ngày thường hết lịch trước 18:00 | Dưới 5% |
+| Ngày thường hết lịch trước 18:00, tính cả bữa ăn | Dưới 5%. Riêng số này chưa đủ: bữa tối kết thúc từ 18:00 nên gần như luôn đạt |
+| Ngày có nơi tham quan cuối cùng kết thúc từ 15:00 trở về trước, ghi riêng từng nhịp | Chốt sau khi đo. Mốc cũ: 15%, 19%, 31% (§2, đo khi chưa có ba nhịp) |
 | Khoảng trống từ 2 giờ không ghi "Thời gian tự do" | 0 |
 | Nhận phòng trước 14:00 | 0 |
-| Ngày 1 không phải hôm nay có khung bắt đầu lúc 08:00, dù có hay không có `departureTime` | 100% |
+| Chuyến từ 2 ngày: ngày 1 không phải hôm nay có khung bắt đầu lúc 08:00, dù có hay không có `departureTime` | 100% |
+| Chuyến trong ngày có `departureTime`: không có mục nào trước giờ đi | 100% |
+| Sau khi sửa tay, dòng thời gian khớp với hoạt động, quán, chỗ ở đang chọn | 100% |
 | Mục trong ngày có đủ giờ, địa chỉ, và giá hoặc nhãn "chưa có giá" | 100% |
 | Quán lặp trong một phương án khi còn quán khác phù hợp | 0 |
 
 ### 5.10 Chia phiếu
 
 1. Khung giờ ngày 1, các mốc trong ngày và cách trải đều nơi tham quan.
-2. Quán ăn sáng, tiền bữa sáng.
-3. Trả `timeline` qua API, chạy lại EVAL-01, EVAL-02.
-4. App: màn dòng thời gian.
+2. Quán ăn sáng, tiền bữa sáng, sửa quán bữa sáng ở §2.8.
+3. Trả `timeline` qua API, dựng lại sau khi sửa tay, chạy lại EVAL-01, EVAL-02.
+4. App: màn dòng thời gian, câu ghi chú ở ô giờ đi.
 
-Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau CR-015 và TASK-141 vì cùng sửa bộ xếp giờ và cách chọn quán.
+Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau code của CR-015 (TASK-138 → 140) vì cùng sửa bộ xếp giờ. Spec của CR-015 và TASK-141 (spec, code) đã merge.
 
 ### 5.11 Ngoài phạm vi
 
@@ -191,10 +214,10 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau CR-
 ## 6. Câu hỏi cho Sang
 
 - **S1 — ⏳ Duyệt hướng.** Lịch có mốc ăn, nghỉ, nhận phòng, và ngày 1 trải từ sáng như ngày khác. Sửa BRULE-ATP-28, 45, 46.
-- **S2 — ⏳ Giờ đi.** (a) `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Đề xuất (a)**, Bình chọn ngày 28/12/2026: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
+- **S2 — ⏳ Giờ đi.** (a) Chuyến từ 2 ngày: `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi, App ghi rõ giờ này không đổi lịch; chuyến trong ngày vẫn bắt đầu từ giờ đi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt**: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
 - **S3 — ⏳ Giờ nhận phòng, trả phòng mặc định.** **Đề xuất** 14:00 và 12:00, có ghi chú là giờ thường gặp.
 - **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. **Đề xuất** đồng ý, trả lời cùng S5 của CR-015.
-- **S5 — ⏳ Thứ tự làm.** (a) Sau CR-015 và TASK-141. (b) Gộp với CR-015. **Đề xuất (a)**: hai phiếu kia đã viết xong, gộp lại sẽ chậm cả hai.
+- **S5 — ⏳ Thứ tự làm.** (a) Sau code của CR-015 (TASK-138 → 140). (b) Gộp với CR-015. **Đề xuất (a)**: phiếu của CR-015 đã viết xong và spec đã merge, gộp lại sẽ chậm cả hai. TASK-141 đã merge nên không còn phải chờ.
 
 ## 7. Kết cục
 
@@ -202,6 +225,6 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau CR-
 |---|---|
 | **Phương án chọn** | Đề xuất B, không hỏi giờ tới nơi — Bình đồng ý 27/12 và 28/12/2026, **chờ Sang duyệt** |
 | **Người quyết · ngày** | Chờ Sang |
-| **Delta hồ sơ** | Dự kiến: BRD · PRD-GD1 · PRD backend (FR-BE-23, 24, 28, 30) · `itinerary-api.md` · `registry.md` · CASC-E mới · TEST_PLAN · trang thiết kế lịch trình |
+| **Delta hồ sơ** | Dự kiến: BRD · PRD-GD1 · PRD backend (FR-BE-23, 24, 28, 30) · `itinerary-api.md` · `trip-api.md` · `registry.md` · CASC-E mới · TEST_PLAN · trang thiết kế lịch trình, RD-31 |
 | **Branch / PR** | `ecosystem/spec/cr-016-lich-trai-ca-ngay` |
 | **Đã ghi DECISIONS** | Chưa |
