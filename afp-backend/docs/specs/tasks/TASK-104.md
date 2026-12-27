@@ -6,6 +6,8 @@
 
 > Viết 25/12/2026. Bình chốt Q1–Q4 ngày 25/12/2026 (§11).
 
+> ⚠️ **Thay một phần bởi [TASK-138](TASK-138.md), [TASK-140](TASK-140.md) (27/12/2026, CR-015): ngừng chèn khi ngày đạt số nơi tối đa của nhịp đi; mục tiêu ngày hết lịch ≤ 15:00 chỉ tính Khám phá nhiều và Vừa phải. Phần còn lại vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 Nhiều ngày hết lịch từ đầu giờ chiều rồi để trống tới 21:00. TASK-042 chỉ chèn địa điểm vào giữa hai hoạt động, không chèn sau hoạt động cuối, và bỏ qua ngày chỉ có 1 hoạt động.
 

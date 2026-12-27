@@ -1,0 +1,179 @@
+# TASK-139: Prompt v12 theo ba nhịp đi và cách dùng lại địa điểm giữa các phương án
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
+**Chain**: CH-138-ba-nhip-di (2/3) — TASK-138 nhịp đi trong pipeline → **TASK-139 prompt v12 và cách dùng lại địa điểm** → TASK-140 thứ tự và `pace` qua API
+**Dependencies**: TASK-138 (blocks) — cần `OptionPace`, `PaceSelector` · TASK-117 (blocks) — v12 viết trên nền v11 và mã ngắn · TASK-116 (blocks) — đo bằng EVAL-06
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-139` (27/12/2026): đụng `PlanPipeline.java`, `GapFiller.java`, `PlanPipelineEvalTest.java`, `evals/README.md` với TASK-138, 140; `GeminiPlannerModel.java`, `prompts/README.md`, `GeminiPlannerModelTest.java`, `PlannerModelLiveEval.java` với TASK-117; `PlannerOutputScorer.java`, `PlannerOutputScorerTest.java`, `compare.mjs` với TASK-116 ⇒ chạy tuần tự sau các phiếu đó
+
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
+
+## 1. Mục đích & Phạm vi
+Prompt v11 xin "2 đến 4 địa điểm mỗi ngày" cho cả ba phương án, nên AI cho cả ba khoảng 4 nơi. Code cắt được phương án dày thành thưa, nhưng không tự làm thưa thành dày. Phiếu này nói cho AI biết mỗi phương án cần bao nhiêu nơi, và thay thước đo "giống nhau" cũ vốn không còn nghĩa khi số nơi khác nhau.
+
+**In-scope:**
+- Prompt v12; gửi kèm số nơi mục tiêu của từng ngày.
+- Thước đo dùng lại địa điểm mới; điều kiện gọi AI lần hai theo nhịp.
+- Cập nhật chỉ số EVAL-06 theo nhịp.
+
+**Out-of-scope:**
+- Tăng số lần gọi AI (vẫn tối đa 2) hoặc giới hạn thời gian.
+- AI tự gắn tên nhịp; đổi schema đầu ra AI.
+- Trộn phương án của hai lần gọi.
+- Thứ tự và response (TASK-140).
+
+## 2. Truy vết
+| Loại | ID | Ghi chú |
+|---|---|---|
+| Feature | F-GD1-14, 15 · FL-07 | |
+| BRD | BRULE-ATP-10, 51 · FR-ATP-20 | |
+| PRD hệ | FR-BE-22 (AC-BE-22.8, 22.9) · FR-AI-02 (AC-AI-02.3, 02.7) · FR-AI-04 (AC-AI-04.4, 04.6) | Đã sửa trong PR spec này |
+| NFR | NFR-AI-02, 03, 04 | |
+| ADR | ADR-E03 | Không đổi nhà cung cấp, mô hình |
+| Contract | `itinerary-api.md` v0.14 §3.11 | Thêm "số nơi mục tiêu mỗi ngày" vào cột Gửi |
+| Rule | `07-ai-project.md` | Đổi prompt = version mới, commit `spec(prompt)`, chạy lại eval |
+| Design (consumer) | `plan-compare.md`, `rd-62-so-sanh-3-phuong-an.md` | Không đổi ở phiếu này |
+
+## 3. Yêu cầu chức năng
+- **FR-T139-1 — Số nơi mục tiêu.** Mỗi phần tử `days` gửi AI thêm `targetPlaces`: ba số nguyên, là trần của `packed`, `balanced`, `relaxed` cho ngày đó (TASK-138 §6.1), **đã trừ** số nơi giữ lại của ngày, không âm.
+- **FR-T139-2 — Prompt v12.** Nội dung theo §6.1. Schema đầu ra không đổi.
+- **FR-T139-3 — Thước đo dùng lại.** Với mỗi cặp phương án, đếm số địa điểm chung trên bộ địa điểm chính (không tính `extra`, không tính nơi giữ lại). Cặp **dùng lại quá nửa** khi số chung lớn hơn một nửa số địa điểm của phương án ít địa điểm hơn. Chỉ xét khi đủ địa điểm theo §6.2.
+- **FR-T139-4 — Gọi AI lần hai.** Thay điều kiện 1 và 3 của TASK-041 FR-T041-2; các điều kiện còn lại (mới dùng 1 lần gọi, lần đầu xong trong 20 giây) giữ nguyên. Gọi thêm khi có một trong hai:
+  1. xếp thử lần đầu ra ít nhịp hơn số nhịp có thể đạt với dữ liệu (§6.3);
+  2. đủ địa điểm mà có ít nhất một cặp dùng lại quá nửa.
+- **FR-T139-5 — Chọn kết quả.** Lấy trọn đầu ra của lần có nhiều nhịp hơn. Bằng nhau thì lần có ít cặp dùng lại quá nửa hơn. Vẫn bằng thì giữ lần đầu. Lần hai lỗi hoặc sai schema ⇒ giữ lần đầu (như FR-T041-5).
+- **FR-T139-6 — Khi chèn hoặc thay địa điểm.** Đủ địa điểm: bỏ qua ứng viên làm một cặp thành dùng lại quá nửa. Không đủ: không xét điều kiện này. Thay `wouldBeTooSimilar` ở `GapFiller` và `RepeatedPlaces`. Vẫn cấm hai phương án có lịch trùng hệt.
+
+## 4. Giao diện & Trạng thái
+Không có màn ở máy chủ. Giai đoạn job vẫn là `generating_candidates` trong lần gọi hai.
+
+## 5. Giao diện tích hợp & Dữ liệu
+Không đổi endpoint, response hay schema đầu ra AI.
+
+Dữ liệu gửi AI, một phần tử `days`:
+
+```json
+{ "dayIndex": 1, "date": "2027-03-02", "destinationId": "d1", "windowStart": "08:00", "windowEnd": "21:00", "targetPlaces": [4, 3, 2] }
+```
+
+`targetPlaces` tính từ khung giờ, không phải dữ liệu người dùng.
+
+## 5b. Data model & Migration
+n/a — `generation_run` không đổi cột; `prompt_version` ghi `v12`.
+
+## 6. Quy tắc nghiệp vụ & Biên
+
+### 6.1 Thay đổi của prompt v12 so với v11
+| Quy tắc v11 | v12 |
+|---|---|
+| Ý nghĩa dữ liệu | Thêm `targetPlaces`: số địa điểm cần chọn trong ngày cho phương án 1, 2, 3 theo thứ tự |
+| 7 "Mỗi ngày có 2 đến 4 địa điểm" | Phương án thứ i chọn **đúng** `targetPlaces[i]` địa điểm cho ngày đó; chỉ ít hơn khi không còn địa điểm mở cửa vừa khung giờ. Đã trừ `retained`. Ngày có mục tiêu 0 để ba buổi rỗng |
+| 12 "đúng 3 phương án" | Giữ; thêm: phương án 1 dày nhất, phương án 3 thưa nhất |
+| 13 (chia nguồn địa điểm, mỗi cặp khác ≥ 3 địa điểm) | Phương án 1 chọn nơi phù hợp nhất. Phương án 2 và 3 lấy ít nhất một nửa từ nơi phương án khác chưa dùng, khi còn địa điểm. Thiếu địa điểm thì được dùng lại |
+| 14, 15 | Bỏ; ba phương án đã khác số nơi |
+| 16 (`previousOptions`) | Giữ ý tránh chép lại; thay "3 địa điểm" bằng "ít nhất một nửa"; nhắc lại phải đủ `targetPlaces` |
+| Mới | Ngày có mục tiêu 2: chọn hai nơi ở hai buổi khác nhau, một sáng một chiều hoặc tối, để ngày thong thả không dồn hết vào buổi sáng |
+| 17 (`extra`) | Giữ nguyên: đúng 3 `extra` mỗi ngày ở cả ba phương án |
+
+Các quy tắc khác giữ nguyên văn. AI không trả tên nhịp; code tự đếm.
+
+### 6.2 Đủ địa điểm để làm khác
+Với **từng** điểm đến, số điểm tham quan có thời lượng, không nằm trong nơi giữ lại, ≥ T(`packed`) + ⌈T(`balanced`) / 2⌉, T tính trên các ngày của điểm đến đó theo `targetPlaces`. Ngày từ 8 giờ là 5,5 địa điểm mỗi ngày: 3 ngày cần 17, 5 ngày cần 28.
+
+### 6.3 Số nhịp có thể đạt với dữ liệu
+Một nhịp tính là có thể đạt khi trần của nó khác nhịp thưa hơn (TASK-138 §6.3) và tổng địa điểm dùng được, cộng theo từng điểm đến và mỗi điểm đến không quá trần của nhịp tại đó, cộng nơi giữ lại, ≥ mức tối thiểu của nhịp. Không thể đạt thì gọi lại cũng vô ích nên không gọi vì lý do 1.
+
+### 6.4 Biên
+- Xếp thử không gọi tuyến và không lấp chỗ trống, nên có thể đếm thiếu nhịp mà bước lấp sau đó bù được. Hậu quả chỉ là một lần gọi AI thừa.
+- Điểm đến không đủ địa điểm: dùng lại tự do, kể cả khi phương án thưa nằm trọn trong phương án dày.
+- `targetPlaces` hai nhịp bằng nhau (ngày ngắn): AI vẫn trả 3 phương án, TASK-138 gộp nhịp.
+
+## 7. Xử lý lỗi
+| error_code | HTTP | messageVi | messageEn | Hành vi |
+|---|---|---|---|---|
+| — | — | — | — | Không thêm mã lỗi. Lần một lỗi: như AC-AI-03.1. Lần hai lỗi: giữ lần một |
+
+## 8. NFR liên quan
+- NFR-AI-02: không gửi thêm dữ liệu người dùng.
+- NFR-AI-03: tối đa 2 lần gọi, job ≤ 55 giây.
+- NFR-AI-04: EVAL-02, EVAL-03 đạt 100%.
+- Coverage ≥ 85% cho phần sửa ở `OptionDiversity`.
+
+## 9. Acceptance Criteria (EARS)
+- [ ] **AC-T139-1** — WHEN gọi AI, THE SYSTEM SHALL gửi `targetPlaces` đúng ba số cho mỗi ngày, đã trừ nơi giữ lại, không âm.
+- [ ] **AC-T139-2** — WHEN đủ địa điểm và một cặp dùng lại quá nửa, THE SYSTEM SHALL gọi AI thêm đúng một lần.
+- [ ] **AC-T139-3** — WHEN đầu ra lần một có ít nhịp hơn số nhịp có thể đạt với dữ liệu, THE SYSTEM SHALL gọi AI thêm đúng một lần.
+- [ ] **AC-T139-4** — WHEN không đủ địa điểm và số nhịp đã bằng số có thể đạt, THE SYSTEM SHALL không gọi thêm dù các phương án dùng lại địa điểm của nhau.
+- [ ] **AC-T139-5** — WHEN có hai đầu ra, THE SYSTEM SHALL chọn đầu ra nhiều nhịp hơn, bằng nhau thì đầu ra ít cặp dùng lại quá nửa hơn, vẫn bằng thì đầu ra lần một.
+- [ ] **AC-T139-6** — IF chèn hoặc thay một địa điểm làm cặp phương án thành dùng lại quá nửa trong khi đủ địa điểm THEN THE SYSTEM SHALL thử địa điểm kế tiếp.
+
+## 10. Test Cases
+| # | Lớp | Case | Kỳ vọng |
+|---|---|---|---|
+| TC-01 | Unit `OptionDiversityTest` | 8 và 4 địa điểm, chung 2; rồi chung 3 | Không quá nửa; quá nửa |
+| TC-02 | Unit | 3 địa điểm (phương án ít hơn), chung 1; rồi chung 2 | Không; có |
+| TC-03 | Unit | 5 ngày thường: 28 địa điểm; rồi 27 | Đủ; không đủ |
+| TC-04 | Unit | Hai điểm đến, một điểm đến thiếu 1 địa điểm | Không đủ |
+| TC-05 | Adapter `GeminiPlannerModelTest` | Ngày thường; ngày giữ 3 nơi; ngày không khung giờ | `[4,3,2]`; `[1,0,0]`; `[0,0,0]` |
+| TC-06 | Pipeline `PlanPipelineDiversityTest` | Lần một ba phương án 2 nơi mỗi ngày, đủ dữ liệu; lần hai 4, 3, 2 | 2 lần gọi; dùng lần hai; ba nhịp |
+| TC-07 | Pipeline | Lần một 4, 3, 2 nhưng phương án thưa nằm trọn trong phương án dày, đủ địa điểm | Gọi lần hai |
+| TC-08 | Pipeline | Như TC-07, không đủ địa điểm | 1 lần gọi; giữ cả ba nhịp |
+| TC-09 | Pipeline | Lần hai nhiều nhịp hơn nhưng dùng lại nhiều hơn; rồi hai lần bằng nhau | Dùng lần hai; giữ lần một |
+| TC-10 | Pipeline | Lần hai lỗi; lần hai sai schema | Giữ lần một, job thành công |
+| TC-11 | Pipeline | Điểm đến chỉ đủ dữ liệu cho `relaxed`, lần một ra `relaxed` | Không gọi thêm |
+| TC-12 | Pipeline `PlanPipelineGapTest`, `PlanPipelineRepeatTest` | Ứng viên đầu làm cặp thành quá nửa; đủ địa điểm, rồi không đủ | Lấy ứng viên kế; lấy ứng viên đầu |
+| TC-13 | Unit `PlannerOutputScorerTest` | Đầu ra đúng 4, 3, 2; đầu ra 4, 4, 4; đầu ra 2, 2, 2 | `pace_ok` đạt; trượt; trượt |
+| EVAL | Eval tất định (rule 07), `PlanPipelineEvalTest` case `evalPaceReuse_…` | Fixture mới `evals/fixtures/planner/eval-pace-reuse.json`: lần một phương án 2, 3 nằm trọn trong phương án 1; lần hai dùng nơi mới | Trả lần hai, ba nhịp, không cặp nào dùng lại quá nửa, 100% qua bộ kiểm. **Viết trước và FAIL** |
+| EVAL-06 | Gemini thật, 30 tình huống × 2 lần | v12 so với v11, chấm lại v11 bằng cùng bộ chỉ số mới | Bảng dưới |
+
+**Chỉ số EVAL-06 đổi theo nhịp:**
+- `pace_ok` (mới): không ngày nào có nhiều địa điểm chính hơn `targetPlaces`, và tổng của phương án 1, 2 đạt mức tối thiểu của `packed`, `balanced`. Chỉ tính khi dữ liệu cho phép đủ ba nhịp.
+- `options_differ`: đổi sang "không cặp nào dùng lại quá nửa", chỉ tính khi đủ địa điểm.
+- Chỉ số khác giữ cách tính.
+
+**Điều kiện merge:**
+
+| Chỉ số | Yêu cầu với v12 |
+|---|---|
+| `well_formed` | ≥ 98% |
+| `ids_valid` | Tối đa 1 lần gọi trượt |
+| `pace_ok` | ≥ 80% lần gọi một (đề xuất, Q1) |
+| `options_differ` | Cao hơn v11 chấm theo cách mới |
+| `right_place`, `no_retained`, `no_repeat`, `no_empty_day`, `extra_ok` | Không kém v11 quá 5 điểm phần trăm; kém hơn thì chạy thêm một lượt mỗi bản, gộp lại rồi kết luận |
+| Độ trễ p95 | Không cao hơn v11 quá 10% |
+
+Không đạt thì không merge, ghi kết quả vào phiếu và bàn lại.
+
+**Test có sẵn đổi nghĩa, cần Sang duyệt cùng phiếu (hard rule #3):** `OptionDiversityTest` (ngưỡng 3 địa điểm và 2 × ngày + 2), các case so độ giống ở `PlanPipelineDiversityTest`, `PlanPipelineGapTest`, `PlanPipelineRepeatTest`, `PlanPipelineCatalogTest`, eval `evalDiversity_…`, và mọi chỗ kiểm chuỗi version `v11`. PR liệt kê từng dòng trước và sau.
+
+**Map TEST_PLAN:** SP-01 · Eval tất định
+
+## 11. Giả định & Câu hỏi mở
+- **Q1 — ⏳ Ngưỡng `pace_ok`.** (a) 80%: phần còn lại nhờ cắt, lấp và lần gọi hai. (b) Chỉ ghi số, không chặn, như các chỉ số báo cáo khác. **Đề xuất (a)**, vì đây là lý do có v12; chỉnh sau lượt đo đầu nếu cần.
+- **A1 —** Dùng lại tối đa một nửa: phương án thưa vẫn giữ được điểm nổi bật nhất của nơi đến, mà không phải bản rút gọn của phương án dày.
+- **A2 —** Cần nhiều địa điểm khác nhau hơn nên lượt gọi tuyến có thể tăng ở `packed` và giảm ở `relaxed`. Trần Vietmap 450 lượt mỗi ngày: chạy EVAL-01 theo nhóm như TASK-105 §10.
+- **A3 —** Kiểm số dư Gemini trước khi chạy EVAL-06.
+
+## 12. Files to Create/Modify
+- `prompts/plan-options.v12.md` — tạo mới (commit riêng `spec(prompt)`)
+- `prompts/README.md` — sửa
+- `src/main/java/com/aitravelplanner/integrations/ai/PlannerModel.java` — sửa (`targetPlaces`)
+- `src/main/java/com/aitravelplanner/integrations/ai/GeminiPlannerModel.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/domain/OptionDiversity.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/domain/GapFiller.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/domain/RepeatedPlaces.java` — sửa
+- `src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/domain/OptionDiversityTest.java` — sửa
+- `src/test/java/com/aitravelplanner/integrations/ai/GeminiPlannerModelTest.java` — sửa
+- `src/test/java/com/aitravelplanner/integrations/ai/MockPlannerModelTest.java` — sửa (dựng `Day` có `targetPlaces`)
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiversityTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineGapTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineRepeatTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineCatalogTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineEvalTest.java` — sửa (thêm case)
+- `src/test/java/com/aitravelplanner/planner/application/PlannerOutputScorer.java` — sửa (`pace_ok`, `options_differ`)
+- `src/test/java/com/aitravelplanner/planner/application/PlannerOutputScorerTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlannerModelLiveEval.java` — sửa
+- `evals/eval-06/compare.mjs` — sửa
+- `evals/fixtures/planner/eval-pace-reuse.json` — tạo mới
+- `evals/README.md` — sửa
+
+`docs/specs/PRD.md` (AC-BE-22.8, 22.9, AC-AI-02.7) và `itinerary-api.md` §3.11: đã sửa trong PR spec này.

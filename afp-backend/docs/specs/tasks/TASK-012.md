@@ -6,6 +6,8 @@
 
 > Viết lại từ phiếu khung 13/11/2026 (01/12/2026). Test Cases của phiếu khung giữ nguyên, chỉ bổ sung. Quyết định Bình chốt 01/12/2026: ngày liên tỉnh có chặng liên tỉnh với phương tiện `unknown` ⇒ `itinerary-api.md` v0.3 (CASC-E-010, `transportMode` nullable với chặng `intercity`).
 
+> ⚠️ **Thay một phần bởi [TASK-140](TASK-140.md) (27/12/2026, CR-015): `rank` ở FR-T012-1 đổi nghĩa sang thứ tự theo nhịp đi, `PlanOption` thêm `pace`. Phần còn lại vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 App đọc được các phương án sau khi job xong và thấy trạng thái tạo phương án ngay trên chuyến đi. Sửa thông tin cốt lõi của chuyến đi (ngày, điểm đến, ngân sách, số người) khi đang tạo hoặc còn phương án chờ chọn thì huỷ lượt tạo và bỏ phương án, để người dùng không chọn phải phương án lệch thông tin.
 

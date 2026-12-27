@@ -6,6 +6,8 @@
 
 > ⏳ **Phiếu khung** (13/11/2026, duyệt tách chain). FRS đầy đủ viết bằng `/task-write TASK-010`, PASS `/task-review` trước khi thi công.
 
+> ⚠️ **Thay một phần bởi [TASK-140](TASK-140.md) (27/12/2026, CR-015): phần `PlanRanker` và `PlanRankerTest` (xếp theo ngân sách) bị bỏ, thứ tự theo nhịp đi. Phần `CostCalculator` vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 Hàm thuần (rule 03 luật 2, rule 07 "chi phí, xếp hạng tính bằng code"): `CostCalculator` ra `CostEstimate` theo công thức `itinerary-api.md` §3.8; `PlanRanker` xếp ≤3 phương án theo BRULE-ATP-17, 47.
 **Out-of-scope:** chọn lựa chọn lưu trú/ăn uống (FR-BE-27, 28) — nhận vào lựa chọn `rank = 1` như tham số; chi phí chặng liên tỉnh (CQ-IT-04).
