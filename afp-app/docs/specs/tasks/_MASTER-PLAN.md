@@ -142,7 +142,7 @@ Plan ở `travel-connect` `docs/progress/journal/2026-12-23-plan-noi-backend-luo
 | Phiếu | Màn | Feature | Endpoint | Phụ thuộc chính |
 |---|---|---|---|---|
 | TASK-051 | RD-63, RD-57 đọc lịch trình thật | `itinerary` | `itinerary-api` v0.11 §2.7 GET itinerary | 028, 029, 022 (đã merge) |
-| (2/2, chưa cấp số) | Sửa lịch trình thật | `itinerary` | RD `itinerary.md` §2.4–2.8, §2.19 | 051 · ESC-005 (backend chưa có route) |
+| TASK-120 (2/2) | RD-57 sửa hoạt động trên lịch thật: đổi giờ, chuyển ngày, xoá, cố định, hoàn tác | `itinerary` | `itinerary-api` v0.13 §2.8 PUT activities, §2.9 PATCH activity | 051, 028, 029, 032, 033 (đã merge) · 107 (file) |
 
 ### Màn theo artboard (24/12)
 
