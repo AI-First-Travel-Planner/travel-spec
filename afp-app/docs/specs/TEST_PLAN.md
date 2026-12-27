@@ -29,6 +29,8 @@
 | SP-22 | Cài đặt (staging) → Đăng xuất → tắt hẳn app, mở lại → đăng nhập tài khoản khác; làm lại khi tắt mạng | F-09 (TASK-015) | Về màn chào, mở lại vẫn ở màn chào; tài khoản sau không thấy chuyến, ảnh, ghi nhớ của tài khoản trước; tắt mạng vẫn đăng xuất được |
 | SP-23 | Lịch trình từng ngày (staging) → nút cộng → Địa điểm tham quan → gõ "zzz" → Nhập thủ công → Chọn ngày và giờ → Thêm vào chuyến đi → tắt app, mở lại → thêm tiếp một nơi có sẵn; tắt mạng rồi thêm, bật lại, Thử lại | F-30 (TASK-033) | Tên điền sẵn "zzz"; báo "Đã thêm vào {ngày}", mở lại nơi tự nhập còn đúng giờ, thêm nơi có sẵn sau đó vẫn được; Thử lại không thêm hai lần |
 | SP-24 | Như SP-23, thêm bước Ghim vị trí trên bản đồ → kéo bản đồ → Ghim ở đây; tắt mạng rồi mở màn ghim | F-30 (TASK-107) | "Đã ghim vị trí", nơi lưu đúng chỗ đã ghim; mất mạng thì báo không tải được bản đồ, quay lại vẫn thêm được nơi không ghim |
+| SP-25 | Trang chủ (staging) → Hỏi La Cà → bấm "Gợi ý nơi đi cuối tuần" → chạm một thẻ nơi đi; quay lại, gõ "đặt vé máy bay"; tắt mạng rồi gửi | F-37 (TASK-121) | Thấy "La Cà đang nghĩ" rồi câu trả lời; thẻ mở RD-06; câu đặt vé nhận lời "chưa trả lời được", lịch không đổi; mất mạng thì báo, câu còn trong ô |
+| SP-26 | Lịch trình chuyến đã có lịch (staging) → nút La Cà → "Ngày 2 bắt đầu muộn hơn" → Đồng ý → Hoàn tác; nhờ lại → Đồng ý → Xem lịch trình; nhờ lại → sửa lịch ở máy khác → Đồng ý | F-37 (TASK-122, TASK-124) | Thẻ cũ → mới, lịch chưa đổi trước khi Đồng ý; Đồng ý thì RD-63 đổi; Hoàn tác trong 5 giây thì về như cũ, báo "Đã hoàn tác"; Xem lịch trình về đúng ngày 2; lịch đã sửa ở máy khác thì báo "Lịch trình đã khác lúc đề xuất…", không ghi đè |
 
 ## (b) Automation
 
