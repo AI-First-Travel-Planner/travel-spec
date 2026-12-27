@@ -34,7 +34,7 @@ Từ trên xuống:
   - Số, tên nơi, "Ngày {n} · {thứ, ngày} · {giờ}".
   - Điểm đánh giá hoặc "Đánh giá: chưa xác định", kèm loại nơi.
   - Địa chỉ; nơi không định vị được thì ghi "Không định vị được trên bản đồ".
-  - Ảnh nếu có: một dải cuộn ngang, ảnh đầu rộng khoảng 2/3 khung, ảnh kế ló ra để gợi vuốt. Chỉ một ảnh thì ảnh rộng hết khung.
+  - Ảnh nếu có: một dải cuộn ngang, ảnh đầu rộng khoảng 2/3 khung, ảnh kế ló ra để gợi vuốt. Chỉ một ảnh thì ảnh rộng hết khung. Dải ảnh cao 128dp. Màn thấp, nơi cộng dải ảnh vào tấm dưới khiến vùng bản đồ thấy được còn dưới 160dp (đủ một ghim và thẻ nổi), thì không hiện dải ảnh.
   - Hai nút ngang hàng, viền mảnh, cùng bậc, mỗi nút có biểu tượng: "Xem chi tiết" (biểu tượng liên kết ra) hoặc "Sửa nơi này", và "Chỉ đường" (khoá khi không định vị được). Màn này không có nút chính vì hai việc ngang nhau; đây là chỗ khác `Button` ở MASTER (một nút chính mỗi màn).
 - Vuốt ngang trên tấm (trừ dải ảnh) để đổi nơi; vuốt ngang trên dải ảnh để cuộn ảnh. Nút "Nơi trước", "Nơi sau" ở dòng "{k}/{n} · Lịch trình" vẫn giữ cho người không vuốt được và cho trình đọc màn hình (khác OnDetour, vì MASTER §9 không cho thao tác chỉ làm được bằng cử chỉ). Kéo tay nắm lên để mở danh sách chặng, kéo xuống để thu.
 - Tấm dưới, mở (danh sách chặng):
@@ -76,7 +76,8 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 | Thời gian, quãng đường, phương tiện từng đoạn | `Leg.duration`, `Leg.distance`, `Leg.transportMode` theo `segments[].legId` | "thời gian chưa xác định" |
 | Giờ, ngày của nơi | `Activity.startTime`, `Activity.date` | Không thiếu |
 | Điểm đánh giá | `Place.rating`, `ratingCount` | "Đánh giá: chưa xác định" |
-| Địa chỉ, ảnh | Chưa có trong contract | Ẩn ảnh; địa chỉ ghi tên thành phố |
+| Địa chỉ | `Place.address` của hoạt động trong lịch trình (`itinerary-api.md` §3.4, `place-api.md` §3.1) | "Địa chỉ: chưa xác định" |
+| Ảnh | `PlaceDetail.photos` (tối đa 5, `https`) của `GET /place/places/{placeId}`, tải khi thẻ nơi hiện ra (`place-api.md` §2.2, §3.5) | Ẩn dải ảnh, không báo lỗi |
 
 ## Tiêu chí hiển thị
 - Người dùng mở bản đồ ngày 1 → ghim đánh số đúng thứ tự giờ trong ngày, tuyến nối nơi liền nhau.
@@ -97,6 +98,7 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 
 ## Ghi chú
 - Ghi nhận: Sang chốt 27/12/2026 làm lại bản đồ chuyến đi theo OnDetour, đổi cả bố cục; sáng, tối ban đầu ghi theo chế độ của máy, cùng ngày Sang chốt lại là theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), vì app đã có công tắc này. Nguồn mô tả: ảnh chụp màn bản đồ OnDetour do Sang cung cấp (không đưa ảnh vào repo); không đọc được trang web của họ. Phần lấy từ ảnh: thẻ nổi trên ghim, tông tối, dải ảnh có ảnh ló, hai nút viền ngang hàng. Ảnh không có hàng chọn ngày nên hàng ngày giữ nguyên, vì spec RD-56 (FL-17) cần chọn ngày.
+- Ghi nhận: Sang chốt 28/12/2026 ảnh ở tấm dưới lấy nhiều ảnh từ chi tiết địa điểm, và **không ghi công ảnh ở màn này** (tác giả, giấy phép ghi ở trang chi tiết RD-06). Đây là ngoại lệ so với MASTER §3.5 và `place-api.md` §3.7, rủi ro giấy phép do Sang nhận; nếu cần ghi công thì thêm một dòng dưới dải ảnh, sửa spec và mockup trước. Phiếu: TASK-147 (địa chỉ), TASK-145 (ảnh).
 - Phần lấy từ OnDetour, vượt FL-17: thẻ từng nơi có ảnh và điểm, nút "Chỉ đường" mở Google Maps (OFL-17). Bản đồ hiển thị đi thẳng tới nhà cung cấp bản đồ theo ADR-E05.
 - Mockup ghi "Không có dữ liệu tuyến đường"; MASTER §7 dùng nhãn "không có dữ liệu". Cần chọn một bản.
 - MASTER §9: bản đồ phải có danh sách thay thế. Tấm danh sách chặng là danh sách đó.
