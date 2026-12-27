@@ -134,6 +134,15 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
   | Vũng Tàu | 8 / 6 | 2 / 0 |
 
   Cột trái biết giá đủ mọi bữa nhưng ở Vũng Tàu cả 4 ngày cùng một cặp quán. Cột phải không lặp nhưng nhiều bữa thiếu giá. Đổi sang cột phải là đổi chỗ tiêu chí 2 và 3 ở §6. Bình, Sang chọn khi duyệt; bổ sung giá thì hai cách dần giống nhau.
+- **Q3 — Ba test cũ đổi kết quả theo luật mới.** Chưa sửa expected (hard rule #3), nên ba test này đang đỏ, chờ Bình chốt:
+
+  | Test | Expected cũ | Kết quả theo §6 |
+  |---|---|---|
+  | `PlanPipelineDiningTest.tc10_tc11…` | Tối lấy quán chưa giá cách 300 m | Tối lấy quán có giá cách khoảng 11 km |
+  | `PlanPipelineDiningTest.tc12…` | Trưa lấy quán chưa giá cách 50 m | Trưa lấy quán có giá ở khu khác, cách khoảng 11 km |
+  | `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape` | Trưa lấy quán 4,7 sao chưa giá | Trưa lấy quán 4,1 sao có giá |
+
+  Hai test đầu cho thấy quán có giá ở xa vẫn thắng quán gần chưa giá. Nếu đưa "trong 3.000 m" lên trước "có giá" thì theo suy luận hai test đó giữ được expected cũ, chỉ test thứ ba phải đổi (chưa chạy thử). Bữa nào quanh mốc không có quán có giá thì sẽ thiếu giá.
 - **A1 — 3.000 m** là đề xuất, chưa đo ngoài hai chuyến thử.
 - **A2 — Quán chưa có loại** vẫn nhận theo tên, nên quán trà không có từ khoá trong tên và chưa có loại vẫn có thể vào bữa chính. Điền `diningCategory` là việc dữ liệu.
 
