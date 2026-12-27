@@ -34,7 +34,7 @@
 | Consumer | Người dùng cuối (EU) |
 | ADR | ADR-E05 (bản đồ hiển thị) |
 | Rule | 03 luật 2, 3, 5 · 04 (dữ liệu thiếu, 4 trạng thái) · 08 (nhãn dữ liệu thiếu dùng đúng chữ) · 09 |
-| Chain | TASK-145 đọc tiếp `Place` của cùng lời gọi (thêm `placeId`) và sửa cùng tấm dưới |
+| Chain | TASK-145 đọc `placeId` từ lời gọi bản đồ (`route-api.md` v0.2 §3.1), không dùng lời gọi lịch trình của phiếu này; hai phiếu chỉ chung việc sửa tấm dưới |
 
 ## 3. Yêu cầu chức năng
 
@@ -78,7 +78,7 @@ Request: không đổi. Response `200` `{ success, data: Itinerary }`. App dùng
 |---|---|---|---|
 | `days[].activities[].place.address` | string (một dòng, ≤ 255 ký tự) | ✔ | Địa chỉ hiện ở thẻ tấm dưới và thẻ nổi; `null` ⇒ "Địa chỉ: chưa xác định" (`place-api.md` §3.1) |
 
-Các field khác của `Place` (`id`, `coverPhoto`, `category`, …) bỏ qua ở phiếu này (TASK-145 đọc thêm `id`).
+Các field khác của `Place` (`id`, `coverPhoto`, `category`, …) bỏ qua ở phiếu này (`id` không dùng ở phiếu này; TASK-145 lấy `placeId` từ lời gọi bản đồ).
 
 ## 5b. Data model & Migration
 
