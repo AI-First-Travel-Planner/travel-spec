@@ -4,7 +4,7 @@
 **Chain**: CH-032-them-vao-lich (4/4) — TASK-032 tấm tìm và thêm nơi có sẵn → **TASK-088 mục "Chưa xếp giờ"** (không phụ thuộc TASK-033 nhập thủ công, TASK-107 ghim vị trí)
 **Dependencies**: TASK-032 (blocks) — dùng tấm RD-18, tấm RD-63m, hàm lưu và cách đối chiếu lần lưu chưa rõ · `itinerary-api.md` v0.11 §2.7, §2.8, §3.5 (contract, đã ký, backend `47385e4` đã chạy) — test dùng adapter HTTP giả · TASK-086 (file) — cùng sửa `lib/features/itinerary/presentation/day_plan_view.dart` (dòng `onMap`), tệp ARB và hai file sinh; bên nào merge sau thì gộp
 **Parallel**: no — còn dep `blocks` TASK-032. `task-collision.sh "Hoàn thiện" TASK-088` (24/12, chạy như ở TASK-032) ra, với phiếu chưa làm: `lib/core/l10n/arb/app_vi.arb` (031, 032, 035, 036, 037, 038, 039, 043, 044, 086, 087) · `lib/core/l10n/gen/app_localizations.dart` (031, 032, 035, 036, 037, 038, 039, 043, 044, 086, 087) · `lib/core/l10n/gen/app_localizations_vi.dart` (031, 032, 035, 036, 037, 038, 039, 043, 044, 086, 087) · `lib/features/itinerary/presentation/day_plan_view.dart` (030, 032, 034, 039, 086) · `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart` (032, 033, 034) · `lib/features/itinerary/domain/itinerary.dart`, `lib/features/itinerary/data/itinerary_mapper.dart`, `lib/features/itinerary/data/dto/itinerary_dto.dart`, `lib/features/itinerary/data/dto/itinerary_dto.freezed.dart`, `lib/features/itinerary/data/dto/itinerary_dto.g.dart` (032). Phần còn lại chỉ trùng phiếu đã merge (028, 029, 051, 052)
-**Trạng thái**: Nháp 24/12, tách từ TASK-032 (FR-T032-6 cũ) vì phiếu gộp vượt trần 8h. Sang chốt tách 24/12 ("Tách TASK-088", TASK-032 §11 Q8). Quy trình cỡ M (rule 11): phiếu này → `/task-review` PASS → `/implement-task` → agent `reviewer` một lần → `/finish-task`.
+**Trạng thái**: Nháp 24/12, tách từ TASK-032 (FR-T032-6 cũ) vì phiếu gộp vượt trần 8h. Sang chốt tách 24/12 ("Tách TASK-088", TASK-032 §11 Q8). 28/12: §7 và TC-39 sửa `ITINERARY_PLACE_NOT_ALLOWED` thành mã cấp trường của `ITINERARY_VALIDATION_FAILED`, theo mã backend `f48ea1f` (`ActivityEdits`, `ErrorCode`); giá trị kỳ vọng không đổi. Quy trình cỡ M (rule 11): phiếu này → `/task-review` PASS → `/implement-task` → agent `reviewer` một lần → `/finish-task`.
 
 ## 1. Mục đích & Phạm vi
 
@@ -82,7 +82,7 @@ n/a. Không lưu cục bộ, không thêm package.
 
 ## 7. Xử lý lỗi
 
-Dùng nguyên bảng TASK-032 §7. Riêng `ITINERARY_PLACE_NOT_ALLOWED` (422, "Địa điểm không thuộc điểm đến của chuyến đi." / "Place is not in this trip's destinations.") gặp khi nơi trong gợi ý đã bị ẩn khỏi dữ liệu: banner, không có "Thử lại", dòng gợi ý giữ nguyên.
+Dùng nguyên bảng TASK-032 §7. Riêng `ITINERARY_PLACE_NOT_ALLOWED`: đây là mã cấp trường (`fieldErrors[].code`) trong `422 ITINERARY_VALIDATION_FAILED` (`itinerary-api.md` §4.1), không phải mã lỗi chính. Gặp khi nơi trong gợi ý đã bị ẩn khỏi dữ liệu: banner hiện câu của trường ("Địa điểm không thuộc điểm đến của chuyến đi." / "Place is not in this trip's destinations."), không có "Thử lại", dòng gợi ý giữ nguyên.
 
 ## 8. NFR liên quan
 
@@ -111,7 +111,7 @@ Test viết trước theo TDD. TC-16, TC-25 giữ nguyên giá trị từ TASK-0
 | TC-25 | widget | Gợi ý có `date` là ngày 2, bấm "Đưa vào lịch", xác nhận | Ngày 2 chọn sẵn; `PUT` có `placeId` của gợi ý; phản hồi không còn gợi ý thì mục ẩn | AC-10 |
 | TC-37 | unit, data | Lịch có một gợi ý hợp lệ, một gợi ý thiếu `place.name`, một gợi ý có `reason` lạ · lịch không có khoá `unscheduledSuggestions` | Còn hai gợi ý, không lỗi, các ngày còn đủ · danh sách rỗng | AC-26 |
 | TC-38 | widget | Đang xem ngày 3: gợi ý `date = null` · gợi ý có `date` không còn trong lịch | Cả hai chọn sẵn ngày 3 | AC-27 |
-| TC-39 | widget | Đưa vào lịch khi mất mạng · khi máy chủ trả `ITINERARY_PLACE_NOT_ALLOWED` | Banner, dòng gợi ý và lựa chọn còn · như trên, không có "Thử lại" | AC-28 |
+| TC-39 | widget | Đưa vào lịch khi mất mạng · khi máy chủ trả `422 ITINERARY_VALIDATION_FAILED` có `ITINERARY_PLACE_NOT_ALLOWED` | Banner, dòng gợi ý và lựa chọn còn · như trên, không có "Thử lại" | AC-28 |
 
 TC-16 map AC-10; TC-25 map thêm AC-27. **Map TEST_PLAN:** đi kèm SP-14 (nền ghi lịch), không thêm SP. Không gọi AI, không cần eval case.
 
