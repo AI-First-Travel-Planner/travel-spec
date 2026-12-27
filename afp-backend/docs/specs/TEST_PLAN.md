@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.6 · 26/12/2026 (SP-09 thêm ảnh địa điểm, CR-014)
+# TEST_PLAN — afp-backend · v0.7 · 27/12/2026 (SP-01 thêm kiểm quán, chỗ ở có giá, TASK-141)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -7,7 +7,7 @@
 
 | SP | Kịch bản | F-GD1 / FL | AC BRD | Môi trường |
 |---|---|---|---|---|
-| SP-01 | Tạo chuyến đi 1 điểm đến → nhận ≤3 phương án hợp lệ, xếp đúng BRULE-ATP-17 | FL-04, 07, 13, 14 | <!-- --> | staging + mock AI |
+| SP-01 | Tạo chuyến đi 1 điểm đến → nhận ≤3 phương án hợp lệ, xếp đúng BRULE-ATP-17 → chỗ ở có giá đứng trước; quán trưa, tối không lặp giữa các ngày khi quanh đó còn quán mới phù hợp; bữa trưa, tối không có quán cà phê, tráng miệng, bar (TASK-141) | FL-04, 07, 13, 14 | <!-- --> | staging + mock AI |
 | SP-02 | Chọn và lưu phương án → mở lại được | FL-15 | | |
 | SP-03 | Xoá tài khoản qua web → dữ liệu đang dùng mất ngay | FL-03 | | |
 | SP-04 | Đặt hồ sơ, tên người dùng → người khác theo dõi → chặn: hai bên mất theo dõi, không thấy hồ sơ, chuyến, bình luận của nhau | FL-25 · FR-KP-68, 69, 71 | | staging + mock |
