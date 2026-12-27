@@ -1,5 +1,5 @@
 ---
-version: v0.13
+version: v0.15
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -418,9 +418,9 @@ Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE
 
 | Kiểu | Field | Ghi chú |
 |---|---|---|
-| `LodgingOptions` | `destinationId`, `choices[]` | Mỗi điểm đến tối đa 3 lựa chọn, xếp theo mức phù hợp sở thích rồi đánh giá (AC-F22.1, BRULE-ATP-28); dữ liệu ít hơn 3 thì chỉ trả số có (AC-F22.3) |
+| `LodgingOptions` | `destinationId`, `choices[]` | Mỗi điểm đến tối đa 3 lựa chọn, nơi có giá dùng được (đã biết, `per_room_night`) trước, rồi mức phù hợp sở thích, đánh giá (AC-F22.1, BRULE-ATP-28); dữ liệu ít hơn 3 thì chỉ trả số có (AC-F22.3) |
 | `choices[]` | `rank` 1–3, `place`, `distance { meters, status }`, `isUsedForCost` | Thiếu giá, vị trí, đánh giá, khoảng cách ⇒ `null` + `unknown`, ghi rõ là thiếu (AC-F22.2). Mốc tính `distance`: CQ-IT-05. `isUsedForCost = true` ở `rank = 1` — "tính theo lựa chọn 1" (AC-F22.4) |
-| `DiningOption` | `meal`, `rank`, `isSelected`, `place`, `isUsedForCost` | `meal` ∈ `lunch` · `dinner` · `cafe`; `rank` từ 1 trong từng bữa. Trưa, tối: 1 quán đang chọn (`isSelected`), 1 dự phòng; cà phê: 2 đang chọn, 1 dự phòng; thiếu dữ liệu thì ít hơn. Bữa nằm ngoài giờ của ngày đầu, ngày cuối thì không có dòng. Xếp theo mở cửa đúng bữa, sở thích, đánh giá, vị trí (AC-F23.1, F23.3); giá thiếu là `null`, không phải 0 (AC-F23.2). `isUsedForCost = true` ở quán trưa và quán tối đang chọn, không bao giờ ở cà phê (AC-F23.4). Lịch và phương án lưu trước v0.13: quán ăn thứ nhất là trưa, thứ hai là tối, dòng đầu mỗi bữa là đang chọn; tiền ăn tính theo §3.8 từ v0.13 (Bình chốt 25/12/2026). `costEstimate` trong bản chụp phương án cũ giữ số đã tính lúc tạo |
+| `DiningOption` | `meal`, `rank`, `isSelected`, `place`, `isUsedForCost` | `meal` ∈ `lunch` · `dinner` · `cafe`; `rank` từ 1 trong từng bữa. Trưa, tối: 1 quán đang chọn (`isSelected`), 1 dự phòng; cà phê: 2 đang chọn, 1 dự phòng; thiếu dữ liệu thì ít hơn. Bữa nằm ngoài giờ của ngày đầu, ngày cuối thì không có dòng. Trong từng bữa xếp lần lượt theo: mở cửa đúng bữa, có khớp sở thích, trong 3 km, chưa gợi ý ở ngày trước, có giá, khớp nhiều sở thích hơn, đánh giá, không phải chuỗi, gần hơn; có giá là đã biết, `per_person`. Trưa, tối không có quán loại `cafe`, `dessert_drinks`, `bar`; không có quán ăn phù hợp thì bữa đó không có dòng (AC-F23.1, F23.3; TASK-141); giá thiếu là `null`, không phải 0 (AC-F23.2). `isUsedForCost = true` ở quán trưa và quán tối đang chọn, không bao giờ ở cà phê (AC-F23.4). Lịch và phương án lưu trước v0.13: quán ăn thứ nhất là trưa, thứ hai là tối, dòng đầu mỗi bữa là đang chọn; tiền ăn tính theo §3.8 từ v0.13 (Bình chốt 25/12/2026). `costEstimate` trong bản chụp phương án cũ giữ số đã tính lúc tạo |
 
 ### 3.8 `CostEstimate` — chi phí ước tính
 
@@ -595,6 +595,7 @@ Khác:
 | v0.11 | 21/12/2026 | Thêm §2.10 `POST …/itinerary/optimizations` (xem trước sắp lại thứ tự trong ngày cho bớt thời gian đi đường, không lưu; áp dụng qua §2.8) và kiểu §3.12 `ItineraryOptimization`. §2.8 thêm field tuỳ chọn `isManuallyEdited` (additive) để hoàn tác trả cả cờ. Không mã lỗi mới (CR-010) | CASC-E-032 |
 | v0.12 | 21/12/2026 | §2.8 thêm field tuỳ chọn `validUntil` và lỗi `409 ITINERARY_PROPOSAL_EXPIRED`: máy chủ kiểm hạn đề xuất của La Cà lúc lưu. CR-011 | CASC-E-033 |
 | v0.13 | 21/12/2026 | §3.7 `DiningOption` thêm `meal`, `isSelected`; mỗi ngày có quán trưa, quán tối, cà phê (tối đa 7 dòng thay vì 3), `isUsedForCost` ở quán trưa và tối. §3.8 tiền ăn cộng theo từng bữa. §2.8 `days[].meals[]` thay `days[].diningPlaceIds`. Không đổi endpoint, mã lỗi (Bình chốt 21/12/2026, TASK-080, 081; BRULE-ATP-28, 46 chờ Sang xác nhận) | CASC-E-034 |
+| v0.15 | 28/12/2026 | §3.7 ghi lại thứ tự `LodgingOptions`, `DiningOption`: ưu tiên nơi có giá; bữa trưa, tối không lấy quán cà phê, tráng miệng, bar. Không đổi field, kiểu, endpoint, mã lỗi (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171). v0.14 để cho CR-015 ở PR travel-spec #168 | CASC-E-039 |
 
 ## 7. Câu hỏi mở
 

@@ -2,9 +2,9 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: none — TASK-028, 043, 080, 081, 108 đã merge
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026, gồm cả TASK-138 → 140 ở PR riêng): đụng `PlanOptionSnapshotFactoryTest.java` với TASK-138, 140 (chưa làm) và TASK-023, 115; `PRD.md` với TASK-138, 139, 140, 041 → 043, 104, 105, 116, 117; `registry.md` với TASK-140; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java`, `PlanPipelineDiningTest.java` với TASK-043, 080; `StayChoices.java` với TASK-043. TASK-116, 117 đang mở và chỉ chung `PRD.md`; TASK-138 → 140 làm sau phiếu này; các phiếu còn lại đã merge
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026, gồm cả TASK-138 → 140 ở PR riêng): đụng `PlanOptionSnapshotFactoryTest.java` với TASK-138, 140 (chưa làm) và TASK-023, 115; `PRD.md` với TASK-138, 139, 140, 041 → 043, 104, 105, 116, 117; `itinerary-api.md` với TASK-139, 140; `registry.md` với TASK-140; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java`, `PlanPipelineDiningTest.java` với TASK-043, 080; `StayChoices.java` với TASK-043. TASK-116, 117 đang mở và chỉ chung `PRD.md`; TASK-138 → 140 làm sau phiếu này; các phiếu còn lại đã merge
 
-> Viết 27/12/2026. Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026 (ưu tiên nơi có giá, bữa chính không chọn quán trà, bánh). Ghi nhận: Bình chọn "Không lặp quán giữa các ngày" ngày 27/12/2026: không lặp quán đứng trước có giá. **Chờ Sang duyệt**, gồm cả ba câu ở contract và BRD nêu ở §11 Q1.
+> Viết 27/12/2026. Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026 (ưu tiên nơi có giá, bữa chính không chọn quán trà, bánh). Ghi nhận: Bình chọn "Không lặp quán giữa các ngày" ngày 27/12/2026: không lặp quán đứng trước có giá. Ghi nhận: Bình chốt nội dung ba câu ở BRD và contract ngày 28/12/2026 (§11 Q1). **Chờ Sang duyệt** qua PR travel-spec #171.
 
 ## 1. Mục đích & Phạm vi
 Quán ăn và khách sạn do code chọn. Cách xếp hiện tại không xét giá và nhận quán cà phê theo tên. Dữ liệu địa điểm hiện có nhiều nơi có đánh giá sao nhưng chưa có giá, nên các nơi này luôn đứng trên.
@@ -30,10 +30,10 @@ Quán ăn và khách sạn do code chọn. Cách xếp hiện tại không xét 
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-GD1-22 · F-GD1-23 · FL-10 · FL-12 | |
-| BRD | FR-ATP-22 · FR-ATP-24 · BRULE-ATP-28 | BRULE-ATP-28 ghi "xếp theo mức phù hợp sở thích, rồi theo đánh giá": xem §11 Q1 |
+| BRD | FR-ATP-22 · FR-ATP-24 · BRULE-ATP-28 | BRULE-ATP-28 đã sửa theo §6 trong PR spec này |
 | PRD hệ | FR-BE-27 · FR-BE-28 | Sửa AC-BE-27.1, 27.5, 28.7; thêm AC-BE-28.8 trong PR spec này |
 | Phiếu cũ | TASK-028 §6 · TASK-043 §6 · TASK-080 §6 · TASK-081 §6 | Giữ nguyên văn; thứ tự ở §6 phiếu này thay cho phần tương ứng |
-| Contract | `itinerary-api.md` §3.7 · `place-api.md` §3.1 | Không đổi field; hai câu mô tả cần sửa: §11 Q1 |
+| Contract | `itinerary-api.md` §3.7 · `place-api.md` §3.1 | v0.15 · v0.5. Không đổi field; hai câu mô tả đã sửa trong PR spec này (CASC-E-039) |
 | Rule | `03-structure.md` · R-BE-01 (thiếu khác 0) | |
 
 ## 3. Yêu cầu chức năng
@@ -126,10 +126,15 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — Ba câu cần Sang duyệt sửa trước khi merge code.** Phiếu này không tự sửa ba chỗ dưới, vì thuộc BRD và contract:
-  - BRULE-ATP-28: "Mọi gợi ý xếp theo mức phù hợp sở thích, rồi theo đánh giá". Đề xuất thêm: nơi ở và quán có giá đứng trước. F-GD1-22 của PRD-GD1 ghi cùng ý.
-  - `itinerary-api.md` §3.7: `LodgingOptions` "xếp theo mức phù hợp sở thích rồi đánh giá", `DiningOption` "xếp theo mở cửa đúng bữa, sở thích, đánh giá, vị trí". Đề xuất ghi theo §6.
-  - `place-api.md` §3.1: `diningCategory` "Không dùng để xếp bữa". Đề xuất bỏ câu này. TASK-108 đặt việc xếp bữa ngoài phạm vi, nên phiếu này là bước tiếp theo.
+- **Q1 — Ba câu trái luật mới: đã viết vào PR spec này, có hiệu lực khi Sang duyệt và merge PR.** Ghi nhận: Bình chốt nội dung ngày 28/12/2026. Chưa merge code trước lúc đó.
+
+  | Chỗ | Trước | Sau |
+  |---|---|---|
+  | BRULE-ATP-28, F-GD1-22 | Mọi gợi ý xếp theo sở thích, rồi đánh giá | Chỗ ở và quán xếp theo §6; điểm tham quan như cũ |
+  | `itinerary-api.md` §3.7 | `LodgingOptions` theo sở thích rồi đánh giá; `DiningOption` theo mở cửa, sở thích, đánh giá, vị trí | Theo §6 (v0.15) |
+  | `place-api.md` §3.1 | `diningCategory` "Không dùng để xếp bữa" | Backend dùng để chia quán vào bữa (v0.5) |
+
+  Còn hai chỗ ghi thứ tự chỗ ở theo cách cũ, chưa sửa: SOW-23 và FL-10 (Feature List). ⏳ Đường 1: sửa cùng PR này. Đường 2: để lần đồng bộ hồ sơ sau.
 - **Q2 — Lặp quán hay thiếu giá.** Bình chọn 27/12/2026: không lặp quán đứng trước có giá. Mô phỏng 4 ngày ở một điểm đến, 8 bữa trưa, tối đang chọn, dữ liệu máy 27/12/2026:
 
   | Điểm đến | Có giá trước hết: có giá / lặp | Thứ tự ở §6: có giá / lặp |
@@ -166,4 +171,4 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiningTest.java` — sửa (2 expected, §11 Q3)
 - `src/test/java/com/aitravelplanner/planner/application/PlanOptionSnapshotFactoryTest.java` — sửa (1 expected, §11 Q3)
 
-`docs/specs/PRD.md` (AC-BE-27.1, 27.5, 28.7, 28.8), `docs/specs/TEST_PLAN.md` (SP-01), `../afp-ecosystem/api-contracts/registry.md` (ghi chú route phương án): đã sửa trong PR spec này.
+`docs/specs/PRD.md` (AC-BE-27.1, 27.5, 28.7, 28.8), `docs/specs/TEST_PLAN.md` (SP-01), `../afp-ecosystem/api-contracts/registry.md` (ghi chú route phương án), `../afp-ecosystem/api-contracts/itinerary-api.md`, `../afp-ecosystem/api-contracts/place-api.md`, `../afp-ecosystem/progress/CASCADE-ALERTS.md`: đã sửa trong PR spec này.
