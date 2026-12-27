@@ -4,7 +4,7 @@
 **Dependencies**: none — TASK-028, 043, 080, 081, 108 đã merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-141` (27/12/2026): đụng `PRD.md` với TASK-041 → 043, 104, 105, 116, 117; `Place.java` với TASK-106, 108, 115; `DiningChoices.java`, `DiningChoicesTest.java` với TASK-043, 080; `StayChoices.java` với TASK-043 (TASK-116, 117 đang mở và chỉ chung `PRD.md`; các phiếu còn lại đã merge)
 
-> Viết 27/12/2026. Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026 (ưu tiên nơi có giá, bữa chính không chọn quán trà, bánh). **Chờ Sang duyệt**, gồm cả ba câu ở contract và BRD nêu ở §11 Q1.
+> Viết 27/12/2026. Ghi nhận: Bình chọn "Sửa code chọn quán và khách sạn" ngày 27/12/2026 (ưu tiên nơi có giá, bữa chính không chọn quán trà, bánh). Ghi nhận: Bình chọn "Không lặp quán giữa các ngày" ngày 27/12/2026: không lặp quán đứng trước có giá. **Chờ Sang duyệt**, gồm cả ba câu ở contract và BRD nêu ở §11 Q1.
 
 ## 1. Mục đích & Phạm vi
 Quán ăn và khách sạn do code chọn. Cách xếp hiện tại không xét giá và nhận quán cà phê theo tên. Dữ liệu địa điểm hiện có nhiều nơi có đánh giá sao nhưng chưa có giá, nên các nơi này luôn đứng trên.
@@ -38,9 +38,9 @@ Quán ăn và khách sạn do code chọn. Cách xếp hiện tại không xét 
 
 ## 3. Yêu cầu chức năng
 - **FR-T141-1 — Nơi ở có giá trước.** Nơi ở có giá dùng được đứng trước nơi chưa có giá. Trong mỗi nhóm giữ thứ tự cũ: sở thích, đánh giá, `id`.
-- **FR-T141-2 — Quán có giá trước.** Trong mỗi chỗ (trưa, tối, cà phê), sau tiêu chí mở cửa, quán có giá dùng được đứng trước quán chưa có giá, rồi tới các tiêu chí còn lại theo §6.
+- **FR-T141-2 — Quán có giá trước.** Trong mỗi chỗ (trưa, tối, cà phê), giữa các quán ngang nhau về mở cửa, có khớp sở thích, trong 3 km và chưa gợi ý ở ngày trước, quán có giá dùng được đứng trước quán chưa có giá.
 - **FR-T141-3 — Loại quán quyết định chỗ.** Trưa, tối không lấy quán loại `cafe`, `dessert_drinks`, `bar`. Chỗ cà phê lấy `cafe`, `dessert_drinks`. Quán chưa có loại thì nhận theo tên như TASK-080.
-- **FR-T141-4 — Quán trong 3 km trước.** Quán cách mốc của bữa không quá 3.000 m đứng trước quán xa hơn, rồi mới so đánh giá.
+- **FR-T141-4 — Quán trong 3 km trước.** Quán cách mốc của bữa không quá 3.000 m đứng trước quán xa hơn, kể cả khi quán xa hơn có giá.
 - **FR-T141-5 — La Cà cùng cách chia.** Khi đổi quán, La Cà nhận quán cà phê hay quán ăn theo FR-T141-3.
 
 ## 4. Giao diện & Trạng thái
@@ -59,23 +59,26 @@ n/a — đọc `price`, `dining_category` đã có.
 
 **Thứ tự trong một chỗ ăn uống:**
 1. Biết chắc đóng cửa ở bữa đó thì xếp cuối.
-2. Có giá trước.
-3. Quán phù hợp chưa gợi ý ở ngày trước.
-4. Mức khớp sở thích.
-5. Trong 3.000 m trước.
-6. Đánh giá.
-7. Quán không phải chuỗi.
-8. Gần hơn.
-9. `id`.
+2. Khớp ít nhất một sở thích của chuyến.
+3. Trong 3.000 m.
+4. Chưa gợi ý ở ngày trước.
+5. Có giá.
+6. Khớp nhiều sở thích hơn.
+7. Đánh giá.
+8. Quán không phải chuỗi.
+9. Gần hơn.
+10. `id`.
 
-Khoảng cách là đường chim bay tới mốc của bữa (TASK-080 §6). Ngày không có mốc thì bỏ qua tiêu chí 5. Quán thiếu toạ độ coi như ngoài 3.000 m.
+Sở thích tách làm hai: "có khớp" đứng trước như TASK-028, còn "khớp nhiều hơn" đứng sau tiêu chí 4, để quán khớp nhiều sở thích không lặp lại mỗi ngày.
+
+Khoảng cách là đường chim bay tới mốc của bữa (TASK-080 §6). Ngày không có mốc thì bỏ qua tiêu chí 3. Quán thiếu toạ độ coi như ngoài 3.000 m.
 
 **Biên:**
 - Không còn nơi nào có giá thì vẫn chọn nơi chưa có giá; giá là `null`, `status = unknown`.
 - Không có quán ăn phù hợp thì bữa đó thiếu dòng như hiện nay, không lấy quán trà, tráng miệng, bar để lấp.
 - Quán `bar` không được tự chọn vào chỗ nào. Người dùng vẫn tự thêm được.
 - Một quán không lặp trong cùng ngày, như TASK-080.
-- **Hệ quả phải chấp nhận nếu duyệt thứ tự này:** "có giá" đứng trước "chưa gợi ý ở ngày trước", nên nơi có ít quán có giá sẽ lặp quán giữa các ngày. Số đo và phương án thay thế ở §11 Q2.
+- **Hệ quả đã chấp nhận:** "chưa gợi ý ở ngày trước" đứng trước "có giá", nên nơi ít quán có giá sẽ có nhiều bữa chưa có giá (§11 Q2). Quán vẫn lặp khi quanh mốc không còn quán mới phù hợp.
 
 ## 7. Xử lý lỗi
 | error_code | HTTP | messageVi | messageEn | Hành vi |
@@ -87,18 +90,19 @@ Khoảng cách là đường chim bay tới mốc của bữa (TASK-080 §6). Ng
 
 ## 9. Acceptance Criteria (EARS)
 - [ ] **AC-T141-1** — WHEN điểm đến có nơi ở có giá dùng được, THE SYSTEM SHALL xếp các nơi đó trước nơi chưa có giá.
-- [ ] **AC-T141-2** — WHEN còn quán có giá đang mở, đúng loại, chưa dùng trong ngày, THE SYSTEM SHALL chọn quán đó trước quán chưa có giá.
+- [ ] **AC-T141-2** — WHEN các quán ngang nhau ở tiêu chí 1 đến 4 của §6, THE SYSTEM SHALL chọn quán có giá trước quán chưa có giá.
 - [ ] **AC-T141-3** — IF mọi nơi đều chưa có giá THEN THE SYSTEM SHALL vẫn chọn theo các tiêu chí còn lại và trả giá `null`.
 - [ ] **AC-T141-4** — IF biết chắc quán có giá đóng cửa ở bữa đó THEN THE SYSTEM SHALL xếp quán đó sau quán chưa có giá đang mở.
 - [ ] **AC-T141-5** — WHEN chọn quán trưa, tối, THE SYSTEM SHALL không lấy quán loại `cafe`, `dessert_drinks`, `bar`; quán chưa có loại thì nhận theo tên.
 - [ ] **AC-T141-6** — IF điểm đến không còn quán ăn phù hợp THEN THE SYSTEM SHALL để thiếu bữa đó.
-- [ ] **AC-T141-7** — WHEN hai quán ngang nhau tới mức khớp sở thích, THE SYSTEM SHALL xếp quán trong 3.000 m trước quán xa hơn, bất kể đánh giá.
+- [ ] **AC-T141-7** — WHEN hai quán ngang nhau về mở cửa và có khớp sở thích, THE SYSTEM SHALL xếp quán trong 3.000 m trước quán xa hơn, bất kể giá và đánh giá.
 - [ ] **AC-T141-8** — WHEN La Cà đổi quán, THE SYSTEM SHALL xác định chỗ của quán theo loại quán, chưa có loại thì theo tên.
+- [ ] **AC-T141-9** — WHEN còn quán phù hợp trong 3.000 m chưa gợi ý ở ngày trước, THE SYSTEM SHALL chọn quán đó trước quán đã gợi ý, kể cả khi quán đã gợi ý có giá.
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
 |---|---|---|---|
-| TC-01 | Unit `DiningChoicesTest` | Quán chưa giá có 5,0 sao, khớp sở thích, gần 100 m; hai quán có giá xa hơn | Trưa, tối đang chọn là hai quán có giá |
+| TC-01 | Unit `DiningChoicesTest` | Quán chưa giá có 5,0 sao, khớp hai sở thích, cách 100 m; hai quán có giá khớp một sở thích, cách 1.000 m và 2.000 m | Trưa, tối đang chọn là hai quán có giá |
 | TC-02 | Unit | Không quán nào có giá; một quán giá 0 đồng | Vẫn chọn, theo đánh giá; quán 0 đồng đứng trước |
 | TC-03 | Unit | Giá sai đơn vị; giá `unknown` | Như thiếu giá |
 | TC-04 | Unit | Quán có giá đóng ngày đó | Đứng sau quán chưa giá đang mở |
@@ -111,7 +115,10 @@ Khoảng cách là đường chim bay tới mốc của bữa (TASK-080 §6). Ng
 | TC-11 | Unit `StayChoicesTest` | Bốn nơi ở, ba nơi có giá | Có giá trước, trong nhóm theo sở thích, đánh giá, `id` |
 | TC-12 | Unit | Không nơi ở nào có giá dùng được | Thứ tự như cũ |
 | TC-13 | Unit `ChangeDraftTest` | Đổi sang quán trà loại `dessert_drinks`; nhà hàng tên có chữ "Cafe" | Đúng chỗ theo loại; sai chỗ ⇒ `no_alternative` |
-| TC-14 | Eval tất định `StayChoicesEvalTest` có sẵn | 6 điểm đến, 3 ngày | Đạt, không đổi expected |
+| TC-14 | Unit `DiningChoicesTest` | Quán có giá cách 3.100 m; quán chưa giá cách 100 m; quán có giá cách 2.900 m | Thứ tự 2.900 m, 100 m, 3.100 m |
+| TC-15 | Unit | 3 ngày; 2 quán có giá, 4 quán chưa giá | Ngày 2 đang chọn hai quán chưa gợi ý dù chưa có giá; ngày 3 hết quán mới, chọn lại hai quán có giá |
+| TC-16 | Unit | Quán khớp sở thích cách 5.000 m và quán không khớp cách 100 m; 2 ngày, quán khớp hai sở thích và khớp một | Quán khớp đứng trước; ngày 2 lấy quán chưa gợi ý dù khớp ít hơn |
+| TC-17 | Eval tất định `StayChoicesEvalTest` có sẵn | 6 điểm đến, 3 ngày | Đạt, không đổi expected |
 
 Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng trước và sau.
 
@@ -122,9 +129,9 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
   - BRULE-ATP-28: "Mọi gợi ý xếp theo mức phù hợp sở thích, rồi theo đánh giá". Đề xuất thêm: nơi ở và quán có giá đứng trước. F-GD1-22 của PRD-GD1 ghi cùng ý.
   - `itinerary-api.md` §3.7: `LodgingOptions` "xếp theo mức phù hợp sở thích rồi đánh giá", `DiningOption` "xếp theo mở cửa đúng bữa, sở thích, đánh giá, vị trí". Đề xuất ghi theo §6.
   - `place-api.md` §3.1: `diningCategory` "Không dùng để xếp bữa". Đề xuất bỏ câu này. TASK-108 đặt việc xếp bữa ngoài phạm vi, nên phiếu này là bước tiếp theo.
-- **Q2 — Lặp quán giữa các ngày.** Số quán ăn có giá còn ít. Mô phỏng 4 ngày ở một điểm đến, 8 bữa trưa, tối đang chọn, dữ liệu máy 27/12/2026:
+- **Q2 — Lặp quán hay thiếu giá.** Bình chọn 27/12/2026: không lặp quán đứng trước có giá. Mô phỏng 4 ngày ở một điểm đến, 8 bữa trưa, tối đang chọn, dữ liệu máy 27/12/2026:
 
-  | Điểm đến | Giá trước (phiếu này): có giá / lặp | Chưa gợi ý trước, rồi giá: có giá / lặp |
+  | Điểm đến | Có giá trước hết: có giá / lặp | Thứ tự ở §6: có giá / lặp |
   |---|---|---|
   | Hà Nội | 8 / 1 | 6 / 0 |
   | Đà Nẵng | 8 / 4 | 3 / 0 |
@@ -133,16 +140,17 @@ Kiểm tay trước khi merge: tạo lại hai chuyến ở §1 rồi so bảng 
   | TP.HCM | 8 / 5 | 2 / 0 |
   | Vũng Tàu | 8 / 6 | 2 / 0 |
 
-  Cột trái biết giá đủ mọi bữa nhưng ở Vũng Tàu cả 4 ngày cùng một cặp quán. Cột phải không lặp nhưng nhiều bữa thiếu giá. Đổi sang cột phải là đổi chỗ tiêu chí 2 và 3 ở §6. Bình, Sang chọn khi duyệt; bổ sung giá thì hai cách dần giống nhau.
-- **Q3 — Ba test cũ đổi kết quả theo luật mới.** Chưa sửa expected (hard rule #3), nên ba test này đang đỏ, chờ Bình chốt:
+  Muốn nhiều bữa có giá hơn thì bổ sung giá, là việc dữ liệu.
+- **Q3 — Ba test cũ đổi kết quả theo luật mới.** Chưa sửa expected (hard rule #3), nên ba test này đang đỏ, chờ Bình chốt. Cả ba đổi vì "có giá" đứng trước đánh giá và khoảng cách:
 
   | Test | Expected cũ | Kết quả theo §6 |
   |---|---|---|
-  | `PlanPipelineDiningTest.tc10_tc11…` | Tối lấy quán chưa giá cách 300 m | Tối lấy quán có giá cách khoảng 11 km |
-  | `PlanPipelineDiningTest.tc12…` | Trưa lấy quán chưa giá cách 50 m | Trưa lấy quán có giá ở khu khác, cách khoảng 11 km |
+  | `PlanPipelineDiningTest.tc12…` | Trưa `Quán Bắc 2` (50 m, chưa giá), tối `Quán Tây 1` | Trưa `Quán Tây 1` (khoảng 570 m, có giá), tối `Quán Bắc 2` |
+  | `PlanPipelineDiningTest.tc10_tc11…` | Trưa dự phòng `Quán Tây 2` (chưa giá) | Trưa dự phòng `Quán Tây 1` (có giá); quán đang chọn không đổi |
   | `PlanOptionSnapshotFactoryTest.snapshot_hasPlanOptionFieldsInContractShape` | Trưa lấy quán 4,7 sao chưa giá | Trưa lấy quán 4,1 sao có giá |
 
-  Hai test đầu cho thấy quán có giá ở xa vẫn thắng quán gần chưa giá. Nếu đưa "trong 3.000 m" lên trước "có giá" thì theo suy luận hai test đó giữ được expected cũ, chỉ test thứ ba phải đổi (chưa chạy thử). Bữa nào quanh mốc không có quán có giá thì sẽ thiếu giá.
+  Tiêu chí 3.000 m không giữ được expected cũ của hai test đầu, vì các quán được so cùng ở trong hoặc cùng ở ngoài 3.000 m.
+- **Q4 — Vị trí của "khớp sở thích".** Đặt trước 3.000 m để giữ hành vi cũ (`interestThenRatingBeforeChainAndDistance`). Đây là đề xuất kỹ thuật, chờ Sang duyệt. Dữ liệu máy hiện chỉ gắn thẻ `food` cho quán, nên chưa ảnh hưởng kết quả thật.
 - **A1 — 3.000 m** là đề xuất, chưa đo ngoài hai chuyến thử.
 - **A2 — Quán chưa có loại** vẫn nhận theo tên, nên quán trà không có từ khoá trong tên và chưa có loại vẫn có thể vào bữa chính. Điền `diningCategory` là việc dữ liệu.
 
