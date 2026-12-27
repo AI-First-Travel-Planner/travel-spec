@@ -122,15 +122,15 @@ Không migration. `pace` nằm trong `plan_option.snapshot` (`jsonb`). `UNIQUE (
 |---|---|
 | AC-BE-45.4 | 100% |
 | Chuyến có đủ ba nhịp | Ghi số, so với ước lượng CR-015 §5.8 |
-| Ngày hết lịch ≤ 15:00, chỉ `packed` và `balanced` | Dưới 20% như TASK-105 (⏳ CR-015 S5) |
+| Ngày hết lịch ≤ 15:00, chỉ `packed` và `balanced` | Dưới 20% như TASK-105 (CR-015 S5) |
 | Ngày của `relaxed` hết lịch trước 12:00 | Ghi số |
 | Thời gian tạo lịch p95 | Dưới 55 giây |
 
 **Map TEST_PLAN:** SP-01 (backend) · SP-02 (app)
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Đổi nghĩa `rank` hay thêm `displayOrder`.** CR-015 S3. Phiếu viết theo đề xuất (a) đổi nghĩa `rank`.
-- **Q2 — ⏳ Ngày hết lịch sớm của Thong thả.** CR-015 S5. Phiếu viết theo đề xuất (a).
+- **Q1 — ✅ (a), Sang duyệt, Bình báo lại 28/12/2026. Đổi nghĩa `rank` hay thêm `displayOrder`.** CR-015 S3. Phiếu viết theo đề xuất (a) đổi nghĩa `rank`.
+- **Q2 — ✅ (a), Sang duyệt, Bình báo lại 28/12/2026; xem lại nếu CR-016 S4 được duyệt. Ngày hết lịch sớm của Thong thả.** CR-015 S5. Phiếu viết theo đề xuất (a).
 - **A1 —** App hiện tại sắp theo `rank`, đặt tên "Phương án {rank}" và bỏ qua field lạ (app TASK-022 §3, §5.1). Backend lên trước App thì màn vẫn chạy, chỉ thiếu tên nhịp.
 - **A2 —** App cần phiếu riêng: đọc `pace`, đổi tên thẻ, bỏ câu "xếp theo ngân sách của bạn", thêm câu "Phần đã tính nằm trong ngân sách". Chưa giữ số phiếu.
 

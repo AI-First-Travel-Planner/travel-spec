@@ -1,7 +1,7 @@
 # TASK-138: Chia phương án theo ba nhịp đi, code kiểm số nơi mỗi ngày
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-138-ba-nhip-di (1/3) — **TASK-138 nhịp đi trong pipeline** → TASK-139 prompt v13 và cách dùng lại địa điểm → TASK-140 thứ tự và `pace` qua API
-**Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — chờ Sang duyệt S1, S2, S4 trước khi code
+**Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — S1, S2, S4 Sang duyệt, Bình báo lại 28/12/2026
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-138` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-139, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-140; `PlanOptionSnapshotFactoryTest.java` với TASK-140, 141; `PRD.md` với TASK-141; `evals/README.md` với TASK-116, 117 còn chờ merge; các phiếu còn lại đã đóng ⇒ làm sau TASK-116, 117, 141
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
@@ -149,8 +149,8 @@ Không thêm mã lỗi.
 **Map TEST_PLAN:** SP-01 · Unit "nhịp đi và thứ tự phương án"
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Số nơi mỗi ngày và bảng ngày ngắn.** Hai đường và đề xuất ở CR-015 S2. Phiếu viết theo đề xuất (a) 4 / 3 / 2. Đổi số chỉ đổi một bảng hằng trong `OptionPace` và kỳ vọng của test liên quan.
-- **Q2 — ⏳ Chỉ dựng được 1–2 nhịp.** CR-015 S4. Phiếu viết theo đề xuất (a) trả ít phương án hơn.
+- **Q1 — ✅ (a), Sang duyệt, Bình báo lại 28/12/2026. Số nơi mỗi ngày và bảng ngày ngắn.** Hai đường và đề xuất ở CR-015 S2. Phiếu viết theo đề xuất (a) 4 / 3 / 2. Đổi số chỉ đổi một bảng hằng trong `OptionPace` và kỳ vọng của test liên quan.
+- **Q2 — ✅ (a), Sang duyệt, Bình báo lại 28/12/2026. Chỉ dựng được 1–2 nhịp.** CR-015 S4. Phiếu viết theo đề xuất (a) trả ít phương án hơn.
 - **Q3 — ⏳ Dữ liệu mẫu không đủ ba nhịp cho chuyến nhiều ngày** (Bình chốt, không chặn Sang duyệt). (a) Giữ 10 địa điểm mẫu; test cần 3 phương án thì đổi sang chuyến 1 ngày. (b) Thêm điểm tham quan mẫu: App thử được 3 phương án ở chuyến dài, nhưng phải sửa `place-api.md` §5 và các test đang đếm 10 địa điểm. **Đề xuất (a)**, vì staging và App đều chạy dữ liệu thật.
 - **A1 —** Mức tối thiểu là trung điểm giữa hai nhịp liền kề: đủ rộng để một ngày thiếu dữ liệu không làm mất nhịp, đủ chặt để hai phương án khác nhau thật.
 - **A2 —** Ước lượng ở CR-015 §5.8: với prompt v11, 58% (không lấp) tới 74% (có lấp) lần gọi đủ ba nhịp. Vì vậy nên phát hành cùng TASK-139; lên staging một mình thì số chuyến chỉ có 1–2 phương án sẽ tăng.
