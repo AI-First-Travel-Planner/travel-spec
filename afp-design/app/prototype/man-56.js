@@ -54,7 +54,7 @@ const card56 = (S, x, k, n) => {
 <div class="cd56"><h2>${num56(S, x)}<span>${nm}<small>Ngày ${x.d + 1}${S.cur63 ? ` · ${dayLine(S, x.d)}` : ''} · ${clock(s.t)}</small></span></h2>
 <p>${r ? star(r[1], r[2]) : 'Đánh giá: chưa xác định'}<i>•</i>${KIND[kindOf(s)][1]}</p><p>${I('map-pin')}<span>${x.p ? full(ADDR[nm] || city) : 'Không định vị được trên bản đồ'}</span></p>
 ${pics.length ? `<div class="ph56 n${pics.length}">${pics.map(p => `<i ${IMG(p)}></i>`).join('')}</div>` : ''}
-<div class="two"><button type="button" class="btn tonal" ${a('see56', s.id, x.d)}>${S.cur63 ? 'Xem chi tiết' : 'Sửa nơi này'}</button><button type="button" class="btn primary" ${x.p ? '' : 'disabled'} ${a('map57')}>${I('navigation-arrow')}Chỉ đường</button></div></div>`;
+<div class="two"><button type="button" class="btn secondary" ${a('see56', s.id, x.d)}>${S.cur63 ? `${I('arrow-square-out')}Xem chi tiết` : 'Sửa nơi này'}</button><button type="button" class="btn secondary" ${x.p ? '' : 'disabled'} ${a('map57')}>${I('navigation-arrow')}Chỉ đường</button></div></div>`;
 };
 const list56 = (S, l) => {
   const lost = l.filter(x => !x.p), row = (x, w) => `<button type="button" class="rw56" ${a(x.p ? 'pick56' : 'see56', x.s.id, x.d)}>${num56(S, x)}<span><b>${nameOf(x.s)}</b>${w !== 1 ? '' : `Nơi thứ ${x.i + 1} của ngày ${x.d + 1}`}</span><time>${clock(x.s.t)}</time></button>`;
@@ -68,7 +68,7 @@ const svg56 = (S, routes) => {
 SCREEN.tripmap = S => {
   const b = base56(S), t = trip(S), l = all56(S), on = l.filter(x => x.p), k = Math.max(0, l.findIndex(x => x.s.id === S.m.id)), sel = l[k], seen = {}, city = where(job(S).q)?.[0] || 'Chuyến mới';
   return `<div class="m56"><div class="map56" aria-label="Bản đồ, kéo để di chuyển">${svg56(S, l.map((x, i) => { const q = l[i + 1], g = q && seg56(x, q), w = g && way56(b, x.p, q.p).map(p => p.slice(0, 2)).join('L'); return g ? `<path class="rt0" d="M${w}"/><path class="rt" style="stroke:${DC(x.d)}" d="M${w}"/>` : ''; }).join(''))}
-${on.map(x => { const c = seen[x.p] = (seen[x.p] || 0) + 1; return `<button type="button" class="pn56 ${S.m.d < 0 ? 'all' : ''} ${x.p[3] ? 'over' : ''}" style="--c:${DC(x.d)};--k:${c - 1}" data-p="${x.p[0]},${x.p[1]}" ${x === sel ? 'aria-current="true"' : ''} aria-label="Nơi ${x.i + 1}, ngày ${x.d + 1}: ${nameOf(x.s)}" ${a('pick56', x.s.id)}><i>${no56(S, x)}</i><span>${nameOf(x.s)}</span></button>`; }).join('')}</div>
+${on.map(x => { const c = seen[x.p] = (seen[x.p] || 0) + 1; return `<button type="button" class="pn56 ${S.m.d < 0 ? 'all' : ''} ${x.p[3] ? 'over' : ''}" style="--c:${DC(x.d)};--k:${c - 1}" data-p="${x.p[0]},${x.p[1]}" ${x === sel ? 'aria-current="true"' : ''} aria-label="Nơi ${x.i + 1}, ngày ${x.d + 1}: ${nameOf(x.s)}" ${a('pick56', x.s.id)}><i>${no56(S, x)}</i><span>${x === sel ? `<s>${nameOf(x.s)}<small>${full(ADDR[nameOf(x.s)] || city).split(', ').slice(0, 2).join(', ')}</small><small>Ngày ${x.d + 1}${S.cur63 ? ` · ${dayLine(S, x.d)}` : ''}</small></s>` : nameOf(x.s)}</span></button>`; }).join('')}</div>
 <header>${ib('arrow-left', 'Quay lại', a('back'))}<b>${city}</b>${ib('crosshair', 'Thấy hết các nơi', a('fit56'))}</header>
 <div class="rail dy56" role="tablist" aria-label="Các ngày" data-k="days56">${[-1, ...t.days.keys()].map(d => `<button type="button" role="tab" aria-selected="${d === S.m.d}" ${a('mday56', d)}>${d < 0 ? 'Tất cả' : dayName(S, d)}</button>`).join('')}</div>
 <section class="sh56 ${S.m.up ? 'up' : ''}" aria-label="${S.m.up ? 'Danh sách chặng' : 'Nơi đang xem'}"><button type="button" class="hd56" aria-expanded="${S.m.up}" aria-label="${S.m.up ? 'Thu gọn' : 'Xem danh sách chặng'}" ${a('up56')}></button>
@@ -80,9 +80,9 @@ const fit56 = S => {
   const p = all56(S).filter(x => x.p).map(x => spin56(S, x.p));
   if (!p.length) p.push([980, 1180]);
   const X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
-  /* Vùng thấy được nằm giữa hàng chọn ngày và tấm dưới lúc cao nhất */
-  const z = Math.min(250 / (x1 - x0 || 1), 140 / (y1 - y0 || 1), 1);
-  return { z, x: 180 - z * (x0 + x1) / 2, y: 262 - z * (y0 + y1) / 2 };
+  /* Vùng thấy được nằm giữa hàng chọn ngày và tấm dưới lúc cao nhất, chừa chỗ cho thẻ nổi trên ghim */
+  const z = Math.min(250 / (x1 - x0 || 1), 130 / (y1 - y0 || 1), 1);
+  return { z, x: 180 - z * (x0 + x1) / 2, y: 285 - z * (y0 + y1) / 2 };
 };
 const cam56 = (app, c) => {
   const m = app.el.querySelector('.map56'); if (!m) return;
@@ -131,6 +131,7 @@ SCREEN.tripmap.after = app => {
   pan56(app, m);
   /* Tấm dưới: vuốt ngang đổi nơi, kéo tay nắm lên xuống để mở hoặc thu danh sách */
   sh.addEventListener('pointerdown', e => {
+    if (e.target.closest('.ph56')) return;
     const [x, y] = at56(app, e), grip = e.target.closest('.hd56,.nv56') || !S.m.up;
     const end = v => {
       ['pointerup', 'pointercancel'].forEach(n => removeEventListener(n, end));
@@ -146,7 +147,7 @@ const pick56 = (app, id) => {
   const { S } = app; S.m.id = id; S.m.up = false; app.draw();
   const x = all56(S).find(x => x.s.id === id); if (!x?.p) return;
   const [u, v] = spin56(S, x.p), c = S.cam, X = c.x + c.z * u, Y = c.y + c.z * v, low = 780 - app.el.querySelector('.sh56').offsetHeight - 40;
-  if (X < 30 || X > 330 || Y < 165 || Y > low) glide56(app, { z: c.z, x: c.x + 180 - X, y: c.y + (165 + low) / 2 - Y });
+  if (X < 30 || X > 330 || Y < 235 || Y > low) glide56(app, { z: c.z, x: c.x + 180 - X, y: c.y + (235 + low) / 2 - Y });
 };
 Object.assign(ACT, {
   map56(app, id) { const { S } = app; app.close(); S.run = null; S.m = { d: S.day, id: typeof id === 'number' ? id : 0, up: false }; S.cam = null; app.stack.push({ n: 'tripmap' }); app.draw(); },
@@ -165,4 +166,5 @@ MAN.push(['56', 'Bản đồ chuyến đi', 'home', [
   ['c', 'Danh sách chặng', on56(null, app => tap(app, '.hd56'))],
   ['d', 'Cả chuyến', on56(null, app => tap(app, '.dy56 button'))],
   ['e', 'Có nơi không định vị được', on56(app => { list63(app.S)[2].lost = true; }, app => tap(app, '.hd56'))],
+  ['f', 'Giao diện tối', on56(app => ACT.dark39(app))],
 ]]);

@@ -19,6 +19,7 @@
   --color-success:#16703F;--color-success-container:#E2F4E9;--color-on-success-container:#0D4B29;
   --color-info:#1F5FA8;--color-focus:#0B57D0;
   --color-map-day-1:#0862D2;--color-map-day-2:#B3400F;--color-map-day-3:#16703F;--color-map-day-4:#7A3FA8;--color-map-day-5:#A3195B;--color-map-day-6:#0B6576;--color-map-day-7:#6B5200;
+  --color-map-on-day:#FFFFFF;--color-map-land:#F7F9FB;--color-map-water:#DCEBFA;--color-map-green:#DDF0E0;--color-map-road:#DCE4EC;--color-map-road-main:#D3DDE7;--color-map-label:#6B7C8F;--color-map-casing:#FFFFFF;--color-map-ring:#FFFFFF;
   /* Chữ: cỡ / dòng / độ đậm */
   --type-family:"Be Vietnam Pro",Roboto,"Noto Sans",system-ui,sans-serif;
   /* Khoảng cách, bo góc, kích thước */
