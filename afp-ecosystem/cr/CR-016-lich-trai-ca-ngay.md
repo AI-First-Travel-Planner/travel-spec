@@ -47,7 +47,7 @@ Người dùng mở lịch và thấy cả ngày của mình: ăn sáng ở đâ
 | **TL thẩm định** | Backend, 27/12/2026 |
 | **Người đối trọng** (bắt buộc nếu TL kiêm người đề xuất) | Chờ P5 |
 | **Ảnh hưởng cổng M1/M2/M3** | Đổi khung giờ của phương án hợp lệ nên phải chạy lại EVAL-01, EVAL-02 |
-| **Ảnh hưởng contract / cascade** | Phần dòng thời gian chỉ thêm field, App cũ vẫn chạy. Phần `departureTime` có thể là đổi nghĩa: App ACK **trước** khi merge PR contract. Cần CASC-E và phiếu App (dòng thời gian, câu ghi chú ở ô giờ đi) |
+| **Ảnh hưởng contract / cascade** | Phần dòng thời gian chỉ thêm field, App cũ vẫn chạy. Phần `departureTime` có thể là đổi nghĩa: App ACK **trước** khi merge PR contract. Cần CASC-E và phiếu App để hiện dòng thời gian |
 | **Phát hành / quyền riêng tư** | Không thu thêm dữ liệu của người dùng |
 
 ## 4. Phương án
@@ -72,7 +72,7 @@ Không thêm ô nhập nào. Chuyến từ 2 ngày: ngày 1 trải như các ng�
 | Ngày cuối, có `returnTime` | Kết thúc ở `returnTime`, như hiện nay |
 
 - `departureTime` vẫn được lưu và trả về như cũ, nhưng với chuyến từ 2 ngày thì **không còn cắt ngày 1**.
-- **App phải làm:** ô "Giờ đi và về" ở RD-31 (app TASK-099) đang được thêm với lý do để ngày đầu không bị xếp trọn khi khách tới nơi buổi chiều. Lý do đó không còn đúng với chuyến từ 2 ngày. App giữ ô, thêm câu ghi rõ giờ đi không đổi lịch; chuyến trong ngày không hiện câu này. Câu chữ do App chốt.
+- **App:** giữ nguyên ô "Giờ đi và về" ở RD-31, không thêm câu ghi chú (Bình chọn 28/12/2026, chờ Sang duyệt). TASK-099 của App thêm ô này để ngày đầu không bị xếp trọn khi khách tới nơi buổi chiều. Lý do đó không còn đúng với chuyến từ 2 ngày, App cần biết khi ACK.
 - `returnTime` không đổi.
 
 **Luật phải sửa theo** (sửa ở PR spec sau khi Sang duyệt):
@@ -199,7 +199,7 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 1. Khung giờ ngày 1, các mốc trong ngày và cách trải đều nơi tham quan.
 2. Quán ăn sáng, tiền bữa sáng, sửa quán bữa sáng ở §2.8.
 3. Trả `timeline` qua API, dựng lại sau khi sửa tay, chạy lại EVAL-01, EVAL-02.
-4. App: màn dòng thời gian, câu ghi chú ở ô giờ đi.
+4. App: màn dòng thời gian.
 
 Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau code của CR-015 (TASK-138 → 140) vì cùng sửa bộ xếp giờ. Spec của CR-015 và TASK-141 (spec, code) đã merge.
 
@@ -214,7 +214,7 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau cod
 ## 6. Câu hỏi cho Sang
 
 - **S1 — ⏳ Duyệt hướng.** Lịch có mốc ăn, nghỉ, nhận phòng, và ngày 1 trải từ sáng như ngày khác. Sửa BRULE-ATP-28, 45, 46.
-- **S2 — ⏳ Giờ đi.** (a) Chuyến từ 2 ngày: `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi, App ghi rõ giờ này không đổi lịch; chuyến trong ngày vẫn bắt đầu từ giờ đi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt**: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
+- **S2 — ⏳ Giờ đi.** (a) Chuyến từ 2 ngày: `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi; chuyến trong ngày vẫn bắt đầu từ giờ đi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt**: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
 - **S3 — ⏳ Giờ nhận phòng, trả phòng mặc định.** **Đề xuất** 14:00 và 12:00, có ghi chú là giờ thường gặp.
 - **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. **Đề xuất** đồng ý, trả lời cùng S5 của CR-015.
 - **S5 — ⏳ Thứ tự làm.** (a) Sau code của CR-015 (TASK-138 → 140). (b) Gộp với CR-015. **Đề xuất (a)**: phiếu của CR-015 đã viết xong và spec đã merge, gộp lại sẽ chậm cả hai. TASK-141 đã merge nên không còn phải chờ.
@@ -225,6 +225,6 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau cod
 |---|---|
 | **Phương án chọn** | Đề xuất B, không hỏi giờ tới nơi — Bình đồng ý 27/12 và 28/12/2026, **chờ Sang duyệt** |
 | **Người quyết · ngày** | Chờ Sang |
-| **Delta hồ sơ** | Dự kiến: BRD · PRD-GD1 · PRD backend (FR-BE-23, 24, 28, 30) · `itinerary-api.md` · `trip-api.md` · `registry.md` · CASC-E mới · TEST_PLAN · trang thiết kế lịch trình, RD-31 |
+| **Delta hồ sơ** | Dự kiến: BRD · PRD-GD1 · PRD backend (FR-BE-23, 24, 28, 30) · `itinerary-api.md` · `trip-api.md` · `registry.md` · CASC-E mới · TEST_PLAN · trang thiết kế lịch trình |
 | **Branch / PR** | `ecosystem/spec/cr-016-lich-trai-ca-ngay` |
 | **Đã ghi DECISIONS** | Chưa |
