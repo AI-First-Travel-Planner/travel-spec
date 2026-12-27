@@ -45,8 +45,8 @@ Từ trên xuống:
 - Chọn một nơi: bản đồ đứng yên nếu ghim đã thấy rõ; ghim bị che hoặc ra ngoài thì bản đồ lướt tới. Vùng "thấy rõ" chừa chỗ cho thẻ nổi (khoảng 70dp phía trên ghim), nên ghim sát hàng chọn ngày cũng được lướt xuống.
 
 ## Sáng, tối
-- Màn này theo chế độ sáng hoặc tối của máy. Chế độ tối: nền bản đồ đêm, tấm dưới, thanh trên, hàng ngày và thẻ nổi dùng bảng màu tối ở MASTER §3.1b. Màu ngày, màu số trên ghim, viền ghim, viền tuyến đổi theo bảng đó để ghim và tuyến đạt 3:1 trên nền bản đồ.
-- Bố cục, chữ, khoảng cách giống bản sáng. Các màn khác chưa có bản tối: khi mở từ màn khác sang, chỉ màn này đổi tông.
+- Màn này đổi sáng, tối theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), cùng nguồn với mọi màn khác; không đọc riêng chế độ của máy. Chế độ tối: nền bản đồ đêm, tấm dưới, thanh trên, hàng ngày và thẻ nổi dùng bảng màu tối ở MASTER §3.1b. Màu ngày, màu số trên ghim, viền ghim, viền tuyến đổi theo bảng đó để ghim và tuyến đạt 3:1 trên nền bản đồ.
+- Bố cục, chữ, khoảng cách giống bản sáng. Các màn khác đã đổi theo cùng công tắc, nên mở từ màn khác sang không lệch tông.
 - Mockup: khung RD-56f. Xem bản sáng và tối bằng cách bật "Giao diện tối" ở RD-39 rồi mở lại RD-56.
 
 ## Component
@@ -96,7 +96,7 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 | RD-56f | Giao diện tối |
 
 ## Ghi chú
-- Ghi nhận: Sang chốt 27/12/2026 làm lại bản đồ chuyến đi theo OnDetour, đổi cả bố cục, theo chế độ sáng, tối của máy. Nguồn mô tả: ảnh chụp màn bản đồ OnDetour do Sang cung cấp (không đưa ảnh vào repo); không đọc được trang web của họ. Phần lấy từ ảnh: thẻ nổi trên ghim, tông tối, dải ảnh có ảnh ló, hai nút viền ngang hàng. Ảnh không có hàng chọn ngày nên hàng ngày giữ nguyên, vì spec RD-56 (FL-17) cần chọn ngày.
+- Ghi nhận: Sang chốt 27/12/2026 làm lại bản đồ chuyến đi theo OnDetour, đổi cả bố cục; sáng, tối ban đầu ghi theo chế độ của máy, cùng ngày Sang chốt lại là theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), vì app đã có công tắc này. Nguồn mô tả: ảnh chụp màn bản đồ OnDetour do Sang cung cấp (không đưa ảnh vào repo); không đọc được trang web của họ. Phần lấy từ ảnh: thẻ nổi trên ghim, tông tối, dải ảnh có ảnh ló, hai nút viền ngang hàng. Ảnh không có hàng chọn ngày nên hàng ngày giữ nguyên, vì spec RD-56 (FL-17) cần chọn ngày.
 - Phần lấy từ OnDetour, vượt FL-17: thẻ từng nơi có ảnh và điểm, nút "Chỉ đường" mở Google Maps (OFL-17). Bản đồ hiển thị đi thẳng tới nhà cung cấp bản đồ theo ADR-E05.
 - Mockup ghi "Không có dữ liệu tuyến đường"; MASTER §7 dùng nhãn "không có dữ liệu". Cần chọn một bản.
 - MASTER §9: bản đồ phải có danh sách thay thế. Tấm danh sách chặng là danh sách đó.

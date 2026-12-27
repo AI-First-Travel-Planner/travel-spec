@@ -98,7 +98,7 @@ Chữ đạt tương phản 4,5:1, viền và icon 3:1. Chế độ tối: xem �
 
 ### 3.1b Chế độ tối (Sang duyệt 27/12/2026)
 
-> Ghi nhận: Sang chốt 27/12/2026 làm lại RD-56 theo OnDetour, màn Bản đồ đổi theo chế độ sáng, tối của máy. Giá trị lấy từ bản thử `.view.dark` trong `prototype/app.css`, trước đó chưa phải đề xuất. Bản này thêm bộ màu bản đồ tối. Các màn khác chưa vẽ bản tối: chỉ RD-56 dùng bảng này cho tới khi có phiếu riêng. Sang duyệt bảng màu 27/12/2026.
+> Ghi nhận: Sang chốt 27/12/2026 làm lại RD-56 theo OnDetour, màn Bản đồ đổi sáng, tối theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), cùng nguồn với mọi màn khác; Sang chốt lại cùng ngày, bỏ "theo hệ thống" vì app đã có công tắc này. Giá trị lấy từ bản thử `.view.dark` trong `prototype/app.css`. Bản này thêm bộ màu bản đồ tối. Bảng màu nền, chữ, viền ở dưới trùng bảng tối app đang dùng (`AppColorPalette.dark`); màu ngày bản đồ khác nhau, xem ghi chú cuối mục. Sang duyệt bảng màu 27/12/2026.
 
 Token đặt theo vai trò, bản tối chỉ đổi giá trị. Mọi cặp chữ và nền dưới đây đạt tương phản 4,5:1; ghim, tuyến, viền đạt 3:1.
 
@@ -134,6 +134,8 @@ Token đặt theo vai trò, bản tối chỉ đổi giá trị. Mọi cặp ch�
 Các vai trò còn lại (`color.error`, `color.success`, `color.warning` và nền của chúng) lấy từ khối `.view.dark` trong `prototype/app.css` cho tới khi duyệt từng màn.
 
 Màu ngày bản tối đạt tương phản với nền bản đồ tối từ 7,6:1 (ngày 1) đến 9,9:1 (ngày 6), số trên ghim màu #0B1828 đạt từ 7,9:1. Đường phố và nhãn nền là chi tiết trang trí, không mang thông tin.
+
+Lưu ý: `AppColorPalette.dark.mapDay` trong app hiện có 14 màu, bảy màu đầu khác bảng `map-day-1..7` ở trên. Chưa đối chiếu tương phản bộ màu trong app với nền bản đồ tối; phiếu RD-56 nêu việc này ở mục câu hỏi mở để Sang chọn bộ nào là chuẩn.
 
 ### 3.2 Chữ
 
