@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 28/12/2026 | Các phương án trùng nhau thì code thay địa điểm, không gọi AI lần hai vì trùng. Chạm afp-backend | Bình chọn · **chờ Sang duyệt** | TASK-144 §11 (Q1 → Q4) | CR-015 S7 |
 | 28/12/2026 | Chỗ ở, quán ăn có giá được ưu tiên; không lặp quán đứng trước có giá; trưa, tối không lấy quán cà phê, tráng miệng, bar. Sửa BRULE-ATP-28. Chạm afp-backend, contract | Bình chốt · **chờ Sang duyệt** qua PR | travel-spec #171 | TASK-141 · CASC-E-039 |
 | 27/12/2026 | Ba phương án là ba nhịp đi, thứ tự cố định; ngân sách là thông tin trên từng phương án (thay cách xếp của BRULE-ATP-17) | Bình chốt hướng · Sang duyệt (Bình báo lại 28/12) | CR-015 §6 (S1 → S5) | CR-015 · CASC-E-038 |
 | 26/12/2026 | TASK-115 vượt ngân sách `/task-review` mục L (44 file): giữ một phiếu, không tách trả ảnh và nạp ảnh, vì mã đã viết xong và dùng chung bảng `place_photo`. Chỉ afp-backend | Bình chốt · Sang xem ở PR | travel-spec #160 | TASK-115 §11 A3 |

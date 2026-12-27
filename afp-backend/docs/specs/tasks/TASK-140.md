@@ -1,6 +1,6 @@
 # TASK-140: Thứ tự phương án theo nhịp đi và trả `pace` qua API
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
-**Chain**: CH-138-ba-nhip-di (3/3) — TASK-138 nhịp đi trong pipeline → TASK-139 prompt v13 và cách dùng lại địa điểm → **TASK-140 thứ tự và `pace` qua API**
+**Chain**: CH-138-ba-nhip-di (4/4) — TASK-138 nhịp đi trong pipeline → TASK-139 prompt v13 và cách dùng lại địa điểm → TASK-144 thay địa điểm trùng → **TASK-140 thứ tự và `pace` qua API**
 **Dependencies**: TASK-138 (blocks) — cần `GeneratedOption.pace` · TASK-139 (file) — cùng sửa `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` · `itinerary-api.md` v0.14 (contract) — breaking, App ACK CASC-E-038 trước khi merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-138; `itinerary-api.md` với TASK-139; `PlanOptionSnapshotFactoryTest.java` với TASK-138, 141; `PRD.md`, `registry.md` với TASK-141; `evals/README.md` với TASK-116, 117; các phiếu còn lại đã đóng ⇒ làm cuối chain
 
