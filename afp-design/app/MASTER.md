@@ -1,4 +1,4 @@
-# Design system Travel Connect (app) · v1.5 · 17/12/2026
+# Design system Travel Connect (app) · v1.6 · 27/12/2026
 
 > Ghi nhận: Sang duyệt design system ngày 12/12/2026. Nguồn token, component, mẫu tương tác và sơ đồ màn cho app từ M1 đến M3.
 > Ghi nhận: Sang chốt sửa design spec theo backend ngày 12/12/2026. Chỗ nào backend đã có thì theo contract đã ký và mã nhánh `main` (`25b341f`). Chỗ chưa có thì theo BRD v1.3 và Feature List v1.2, cả hai còn là bản nháp chưa ký. Các chỗ lệch BRD ở §12.
@@ -12,6 +12,7 @@
 | 12/12/2026 | v1.3 | SCR-APP-10 đổi thành Điều khoản khi vào bằng Google, thay màn Đồng ý lại điều khoản và thay cách đồng ý ở Đăng ký của v1.2. 52 màn |
 | 14/12/2026 | v1.4 | Bộ màn RD thay bộ SCR-APP: 41 màn, 350 khung, bản chạy thử ở `prototype/`, ảnh ở `exports/screens/`, page spec `pages/rd-*.md`. Bảng SCR-APP ở §2 giữ lại để tra, không dùng dựng màn mới |
 | 17/12/2026 | v1.5 | Xoá bộ SCR-APP: 52 tệp `pages/scr-app-*.md` và bảng 52 màn ở §2; còn trong lịch sử git. Bộ RD là bộ duy nhất. 27 màn tên cũ của PRD-GD1 vẫn giữ vì nhiều TASK còn dẫn tới |
+| 27/12/2026 | v1.6 | Chế độ tối đề xuất ở §3.1b (chờ duyệt), thêm bộ màu bản đồ vào §3.1. RD-56 làm lại theo OnDetour: thẻ nổi trên ghim, dải ảnh có ảnh ló, hai nút ngang hàng, khung RD-56f giao diện tối |
 | 12/12/2026 | v1.0 | Có giá trị cho mọi token. Bộ component mới. 52 màn M1 đến M3. Thanh điều hướng năm mục. Một chuyến tối đa 7 ngày |
 
 ## 1. Nguyên tắc
@@ -81,10 +82,58 @@ Không viết mã màu hay cỡ chữ trực tiếp trong màn. Đổi giá tr�
 | `color.map-day-5` | #A3195B |
 | `color.map-day-6` | #0B6576 |
 | `color.map-day-7` | #6B5200 |
+| `color.map-on-day` | #FFFFFF |
+| `color.map-land` | #F7F9FB |
+| `color.map-water` | #DCEBFA |
+| `color.map-green` | #DDF0E0 |
+| `color.map-road` | #DCE4EC |
+| `color.map-road-main` | #D3DDE7 |
+| `color.map-label` | #6B7C8F |
+| `color.map-casing` | #FFFFFF |
+| `color.map-ring` | #FFFFFF |
 
 Bảy màu ngày dùng cho ngày 1 đến 7, ngày 8 đến 14 lặp lại từ đầu; ghim và đường luôn kèm số ngày nên không lẫn.
 
-Chữ đạt tương phản 4,5:1, viền và icon 3:1. Chưa làm chế độ tối.
+Chữ đạt tương phản 4,5:1, viền và icon 3:1. Chế độ tối: xem §3.1b (đề xuất 27/12/2026, chờ Sang duyệt).
+
+### 3.1b Chế độ tối (đề xuất 27/12/2026)
+
+> Ghi nhận: Sang chốt 27/12/2026 làm lại RD-56 theo OnDetour, màn Bản đồ đổi theo chế độ sáng, tối của máy. Giá trị lấy từ bản thử `.view.dark` trong `prototype/app.css`, trước đó chưa phải đề xuất. Bản này thêm bộ màu bản đồ tối. Các màn khác chưa vẽ bản tối: chỉ RD-56 dùng bảng này cho tới khi có phiếu riêng. Chờ Sang duyệt.
+
+Token đặt theo vai trò, bản tối chỉ đổi giá trị. Mọi cặp chữ và nền dưới đây đạt tương phản 4,5:1; ghim, tuyến, viền đạt 3:1.
+
+| Token | Sáng | Tối |
+|---|---|---|
+| `color.primary` | #0862D2 | #4C95EE |
+| `color.on-primary` | #FFFFFF | #0F2137 |
+| `color.background` | theo bảng §3.1 | #0B1828 |
+| `color.surface` | theo bảng §3.1 | #15263B |
+| `color.surface-variant` | theo bảng §3.1 | #21354D |
+| `color.border` | theo bảng §3.1 | #8799AE |
+| `color.divider` | theo bảng §3.1 | #2A3E56 |
+| `color.text-primary` | theo bảng §3.1 | #EEF4FB |
+| `color.text-secondary` | theo bảng §3.1 | #B4C3D4 |
+| `color.text-muted` | #52647B | #9DAEC1 |
+| `color.map-day-1` | #0862D2 | #6FB0FF |
+| `color.map-day-2` | #B3400F | #FF9B6B |
+| `color.map-day-3` | #16703F | #5FD79B |
+| `color.map-day-4` | #7A3FA8 | #C79BFF |
+| `color.map-day-5` | #A3195B | #FF8EC0 |
+| `color.map-day-6` | #0B6576 | #4FD6E8 |
+| `color.map-day-7` | #6B5200 | #E6C04A |
+| `color.map-on-day` (số trên ghim) | #FFFFFF | #0B1828 |
+| `color.map-land` | #F7F9FB | #101C2C |
+| `color.map-water` | #DCEBFA | #0C2A45 |
+| `color.map-green` | #DDF0E0 | #12301F |
+| `color.map-road` | #DCE4EC | #1B2D44 |
+| `color.map-road-main` | #D3DDE7 | #2C4663 |
+| `color.map-label` | #6B7C8F | #9FB2C6 |
+| `color.map-casing` (viền tuyến) | #FFFFFF | #0B1828 |
+| `color.map-ring` (viền ghim) | #FFFFFF | #EEF4FB |
+
+Các vai trò còn lại (`color.error`, `color.success`, `color.warning` và nền của chúng) lấy từ khối `.view.dark` trong `prototype/app.css` cho tới khi duyệt từng màn.
+
+Màu ngày bản tối đạt tương phản với nền bản đồ tối từ 7,6:1 (ngày 1) đến 9,9:1 (ngày 6), số trên ghim màu #0B1828 đạt từ 7,9:1. Đường phố và nhãn nền là chi tiết trang trí, không mang thông tin.
 
 ### 3.2 Chữ
 
