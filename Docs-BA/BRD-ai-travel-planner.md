@@ -26,6 +26,7 @@
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| v0.9 (hiệu chỉnh) | 27/12/2026 | Ba phương án là ba nhịp đi, thứ tự cố định, ngân sách thành thông tin trên từng phương án: đổi OBJ-ATP-20, BRULE-ATP-17, 37, 47, AC-ATP-21, 22, §16 tiêu chí 4; thêm BRULE-ATP-51 (CR-015). Bình chốt hướng 27/12/2026, chờ Sang duyệt |
 | v0.9 (hiệu chỉnh) | 25/12/2026 | BRULE-ATP-19, §17 Q-10: nơi không tìm được nguồn thời lượng được dùng mức đặt sẵn theo loại địa điểm, có nhãn ước tính (CR-012). Thêm BRULE-ATP-50: trang chi tiết địa điểm và bài giới thiệu (CR-013). Bình chốt, Sang đồng ý 25/12/2026 |
 | v0.9 (hiệu chỉnh) | 25/12/2026 | BRULE-ATP-28: mỗi ngày có quán ăn trưa, quán ăn tối, quán cà phê thay 3 lựa chọn ăn uống. BRULE-ATP-46: tiền ăn theo quán đang chọn của bữa trưa, bữa tối, bữa sáng ước tính bằng giá thấp hơn, không gồm cà phê (TASK-080, 081; chủ dự án duyệt khi merge travel-spec #110) |
 | v0.9 | 28/10/2026 | Thêm FR-ATP-29, FR-ATP-111, NFR-ATP-06, NFR-ATP-07 (báo phương án AI không phù hợp, đồng ý 18+ và điều khoản, mật khẩu từ 8 ký tự, khoá đăng nhập) và AC-ATP-04, 05, 06, 26, 27 theo quyết định 26/10/2026; thêm nguồn N5 (chính sách nội dung AI của Google Play). Sửa "thiết bị đang dùng" thành mọi thiết bị khi đăng nhập (mục 5, 14; khớp FR-ATP-34, BRULE-ATP-36). TR-ATP-01: nộp xin production "đến hết ngày cổng M1". RISK-ATP-01: đo khi luồng AI chạy được. Cập nhật tham chiếu SOW v0.6, PRD-GD1 v2.1. Từ 87 lên 91 mã yêu cầu, 29 lên 34 AC-ATP. Chủ dự án quyết 28/10/2026: phát hành Google Play chuyển sang GĐ3 (tài khoản cá nhân); TR-ATP-01 và 05 sang GĐ3, TR-ATP-04 ở lại GĐ1 (thuộc FL-31), TR-ATP-06 Withdrawn, RISK-ATP-09 bỏ, RISK-ATP-08 viết lại; closed testing chỉ còn là điều kiện ngoài của Google (mục 13b, 14); FR-ATP-29 chỉ còn thuộc FL-07; 90 yêu cầu hiệu lực. |
@@ -33,7 +34,7 @@
 
 ## 1 · Tóm tắt điều hành
 
-Người tự lên lịch trình du lịch trong nước phải tra cứu nhiều nguồn riêng lẻ, dễ vượt ngân sách và nhận lịch trình không hợp với mình. AI Travel Planner là ứng dụng Android phát hành trên Google Play, tạo tới 3 phương án lịch trình theo ngày cho chuyến đi một hoặc nhiều điểm đến tại Việt Nam, dựa trên hồ sơ du lịch của từng người và xếp phương án gần ngân sách nhất lên đầu. Người dùng chọn một phương án, sửa bằng tay, xem trên bản đồ và luôn là người quyết định cuối cùng. Mục tiêu: ít nhất 2/3 phương án hiển thị được đánh giá phù hợp, tạo lịch trình dưới 60 giây, phương án đầu tiên luôn gần ngân sách nhất, máy chủ sẵn sàng 99,5% mỗi tháng. Sản phẩm triển khai qua 3 giai đoạn: Giai đoạn 1 (cổng M1 12/11/2026) có mục tiêu số một là AI tạo được lịch trình cho chuyến đi trên 6 điểm đến; Giai đoạn 2 (cổng M2 26/11/2026) thêm chatbot, offline, chi tiêu thực tế, nhắc lịch; Giai đoạn 3 (cổng M3 10/12/2026) thêm GPS, thời tiết, mạng xã hội, gợi ý cộng đồng, chuyến đi nhóm và nộp xin production trên Google Play (công khai sau khi Google duyệt). Giai đoạn 1 và 2 phân phối bản thử ngoài Google Play.
+Người tự lên lịch trình du lịch trong nước phải tra cứu nhiều nguồn riêng lẻ, dễ vượt ngân sách và nhận lịch trình không hợp với mình. AI Travel Planner là ứng dụng Android phát hành trên Google Play, tạo tới 3 phương án lịch trình theo ngày cho chuyến đi một hoặc nhiều điểm đến tại Việt Nam, dựa trên hồ sơ du lịch của từng người; ba phương án khác nhau ở nhịp đi, mỗi phương án nêu rõ chi phí ước tính so với ngân sách. Người dùng chọn một phương án, sửa bằng tay, xem trên bản đồ và luôn là người quyết định cuối cùng. Mục tiêu: ít nhất 2/3 phương án hiển thị được đánh giá phù hợp, tạo lịch trình dưới 60 giây, các phương án đúng nhịp đi và đúng thứ tự, máy chủ sẵn sàng 99,5% mỗi tháng. Sản phẩm triển khai qua 3 giai đoạn: Giai đoạn 1 (cổng M1 12/11/2026) có mục tiêu số một là AI tạo được lịch trình cho chuyến đi trên 6 điểm đến; Giai đoạn 2 (cổng M2 26/11/2026) thêm chatbot, offline, chi tiêu thực tế, nhắc lịch; Giai đoạn 3 (cổng M3 10/12/2026) thêm GPS, thời tiết, mạng xã hội, gợi ý cộng đồng, chuyến đi nhóm và nộp xin production trên Google Play (công khai sau khi Google duyệt). Giai đoạn 1 và 2 phân phối bản thử ngoài Google Play.
 
 ## 2 · Business Need
 
@@ -62,7 +63,7 @@ Mục tiêu số một của Giai đoạn 1 là **AI tạo được lịch trìn
 | OBJ-ATP-02 | AI tạo được lịch trình cho chuyến đi thật | Tỷ lệ chuyến đi trong bộ 20 chuyến đi mẫu (6 điểm đến) nhận được ít nhất 1 phương án theo ngày do AI tạo | Chưa có (hệ thống mới) | 100% | Cổng M1 (12/11/2026) | Tốn thời gian lập kế hoạch |
 | OBJ-ATP-01 | Gợi ý lịch trình phù hợp với người dùng | Số phương án phù hợp trong các phương án hiển thị, trên bộ kiểm thử mục 16 | Chưa có (hệ thống mới) | ≥ 2/3, trung bình trên 20 chuyến đi mẫu | Cổng M1 (12/11/2026) | Lịch trình ít phù hợp sở thích |
 | OBJ-ATP-10 | Người dùng có lịch trình nhanh | Thời gian tạo lịch trình AI, phân vị 95%, đo 100 lần | Chưa có (hệ thống mới) | < 60 giây khi nhà cung cấp AI bình thường | Cổng M1 (12/11/2026) | Tốn thời gian lập kế hoạch |
-| OBJ-ATP-20 | Phương án đầu tiên là phương án gần ngân sách nhất | Tỷ lệ lần tạo lịch trình có phương án đầu tiên đúng quy tắc BRULE-ATP-17, trên bộ kiểm thử | Chưa có (hệ thống mới) | 100% | Cổng M1 (12/11/2026) | Dễ vượt ngân sách |
+| OBJ-ATP-20 | Các phương án khác nhau ở nhịp đi, hiện đúng thứ tự và nêu rõ chi phí so với ngân sách | Tỷ lệ lần tạo lịch trình có mọi phương án đúng nhịp (BRULE-ATP-51) và đúng thứ tự (BRULE-ATP-17), trên bộ kiểm thử | Chưa có (hệ thống mới) | 100% | Cổng M1 (12/11/2026) | Khó so sánh phương án, dễ vượt ngân sách |
 | OBJ-ATP-30 | Người dùng dùng được ứng dụng bất cứ lúc nào | Độ sẵn sàng phía máy chủ mỗi tháng, không tính bảo trì đã báo | Chưa có (hệ thống mới) | 99,5% | Tháng đầu sau khi công khai trên Google Play | Cần kế hoạch khi cần |
 
 Bản đầu không đặt KPI kinh doanh (lượt cài, giữ chân, chuyển đổi) vì chưa có baseline; đặt sau 1 tháng vận hành (Q-28).
@@ -247,7 +248,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-14 | Chi phí do hệ thống đưa ra là ước tính; nêu nguồn và thời điểm cập nhật nếu có. | Phỏng vấn 15/10/2026 "Giá"; feature-list.md FL-13 | FR-ATP-25, NFR-ATP-05 |
 | BRULE-ATP-15 | Tạo lại lịch trình giữ nguyên hoạt động đã sửa tay hoặc cố định, chỉ tạo lại phần còn lại. | Phỏng vấn 15/10/2026 "Tạo lại lịch trình" | FR-ATP-33 |
 | BRULE-ATP-16 | Yêu cầu "rẻ hơn" phải giảm tổng chi phí nhưng giữ nguyên ngày đi và các sở thích chính. | Phỏng vấn 15/10/2026 "Yêu cầu rẻ hơn"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-32 (GĐ2) |
-| BRULE-ATP-17 | Xếp hạng phương án theo ngân sách: phương án không vượt đứng trước phương án vượt; trong nhóm không vượt, phương án có tổng chi phí ước tính cao nhất đứng đầu; nếu mọi phương án đều vượt, phương án vượt ít nhất đứng đầu. | Chủ dự án xác nhận 22/10/2026 (C4-Q2) | BR-ATP-20, FR-ATP-20, OBJ-ATP-20 |
+| BRULE-ATP-17 | Thứ tự hiển thị phương án cố định theo nhịp đi: Khám phá nhiều, Vừa phải, Thong thả. Ngân sách không đổi thứ tự; mỗi phương án nêu rõ trong ngân sách hay vượt bao nhiêu và khoản nào chưa có giá. (Trước 27/12/2026: xếp theo ngân sách, C4-Q2 22/10/2026.) | CR-015 (Bình chốt hướng 27/12/2026, chờ Sang duyệt) | BR-ATP-20, FR-ATP-20, OBJ-ATP-20 |
 | BRULE-ATP-18 | Chỉ phương án người dùng chọn được lưu làm lịch trình của chuyến đi. | feature-list.md FL-07, FL-15 | FR-ATP-20, FR-ATP-34 |
 | BRULE-ATP-19 | Địa điểm thiếu thời lượng tham quan không được xếp vào lịch có giờ. Thời lượng lấy từ nguồn dữ liệu; nơi không tìm được nguồn thì đội dự án được đặt mức theo loại địa điểm đã duyệt, ghi nhãn ước tính và cho người dùng thấy. Hệ thống và AI không tự ước tính lúc tạo lịch trình. | feature-list.md FL-11, FL-14; CR-012 (25/12/2026) | FR-ATP-23, FR-ATP-28 |
 | BRULE-ATP-20 | Địa điểm gần được xếp theo thời gian di chuyển và phương tiện, không theo bán kính cố định. | Phỏng vấn 15/10/2026 "Địa điểm gần"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-51 (GĐ3) |
@@ -267,7 +268,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-34 | Phương án thay thế là phương án có ít vi phạm giờ mở cửa nhất; nếu bằng nhau thì xét ít lần trùng giờ nhất. | feature-list.md FL-08; Chủ dự án xác nhận 22/10/2026 (P1-Q6) | FR-ATP-26 |
 | BRULE-ATP-35 | Khi người dùng sửa tay tạo chồng giờ hoặc xếp ngoài giờ mở cửa, hệ thống cảnh báo nhưng không chặn; giờ bắt đầu sau giờ kết thúc thì bị chặn. | Chủ dự án xác nhận 22/10/2026 (P1-Q13) | FR-ATP-30 |
 | BRULE-ATP-36 | Chuyến đi được lưu tới khi người dùng xoá; người dùng sửa và xoá được chuyến đi; đăng nhập lại trên bất kỳ thiết bị nào vẫn mở được. | Chủ dự án xác nhận 22/10/2026 (P1-Q14); Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-05) | FR-ATP-34 |
-| BRULE-ATP-37 | Khi thiếu giá: tổng chỉ cộng các khoản có giá, kèm dòng "chưa gồm" liệt kê khoản thiếu; thiếu số người thì tạm tính 1 người và ghi rõ tạm tính; phương án có khoản thiếu gắn nhãn "ước tính chưa đủ" và vẫn xếp hạng theo tổng đã biết. | Chủ dự án xác nhận 22/10/2026 (P2-Q8) | FR-ATP-25, BRULE-ATP-17 |
+| BRULE-ATP-37 | Khi thiếu giá: tổng chỉ cộng các khoản có giá, kèm dòng "chưa gồm" liệt kê khoản thiếu; thiếu số người thì tạm tính 1 người và ghi rõ tạm tính; phương án có khoản thiếu gắn nhãn "ước tính chưa đủ", và khi chưa vượt thì chỉ được ghi là phần đã tính nằm trong ngân sách. | Chủ dự án xác nhận 22/10/2026 (P2-Q8) · CR-015 (chờ Sang duyệt) | FR-ATP-25, BRULE-ATP-17 |
 | BRULE-ATP-38 | Khoản dự phòng bằng 10% tổng các khoản đã biết. | Chủ dự án xác nhận 22/10/2026 (P2-Q8) | FR-ATP-25 |
 | BRULE-ATP-39 | Địa điểm thiếu thời lượng nằm trong danh sách "gợi ý chưa xếp giờ"; người dùng tự đưa vào lịch có giờ và nhập thời lượng. | Chủ dự án xác nhận 22/10/2026 (P1-Q5) | FR-ATP-28, FR-ATP-30 |
 | BRULE-ATP-41 | Xác minh email chỉ áp dụng cho tài khoản đăng ký bằng email; tài khoản Google không cần. | Chủ dự án xác nhận 22/10/2026 (P1-Q3) | FR-ATP-07 |
@@ -276,10 +277,11 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-44 | Với chuyến nhiều điểm đến, hệ thống tự chia số ngày giữa các điểm đến; mỗi điểm đến có ít nhất 1 ngày. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-21) | FR-ATP-10, FR-ATP-20 |
 | BRULE-ATP-45 | Hoạt động có giờ nằm trong 08:00–21:00 giờ địa phương; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay mà không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút; tạo sau 20:00 thì ngày đầu chỉ có gợi ý chưa xếp giờ; ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về được miễn điều kiện có ít nhất 1 hoạt động có giờ (chủ dự án xác nhận 26/10/2026). | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-07) | FR-ATP-20, FR-ATP-11 |
 | BRULE-ATP-46 | Chi phí ước tính: lưu trú = giá phòng của lựa chọn xếp đầu tại điểm đến đó × số đêm của điểm đến × số phòng (số phòng = số người chia 2, làm tròn lên; số đêm của điểm đến = số ngày hệ thống chia cho điểm đó theo BRULE-ATP-44, riêng điểm đến cuối trừ 1 đêm; tổng số đêm cả chuyến = số ngày lịch trừ 1); ăn uống = Σ theo từng ngày, số người × (giá quán trưa đang chọn + giá quán tối đang chọn + bữa sáng ước tính bằng giá thấp hơn trong hai quán đó), chỉ cộng bữa có giá, không gồm cà phê, bữa nằm ngoài giờ của ngày đầu, ngày cuối không tính; vé tham quan = giá vé × số người; di chuyển nội thành tính theo xe. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-18 và phản biện PRD); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | FR-ATP-25 |
-| BRULE-ATP-47 | Hai phương án có tổng ước tính bằng nhau: phương án ít khoản "chưa gồm" hơn đứng trước, vẫn bằng thì theo thứ tự sinh. Khoản dự phòng làm tròn lên bội 1.000 VND. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-19) | BRULE-ATP-17, BRULE-ATP-38 |
+| BRULE-ATP-47 | Khoản dự phòng làm tròn lên bội 1.000 VND. (Vế thứ tự khi bằng tổng bỏ theo CR-015.) | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-19) · CR-015 (chờ Sang duyệt) | BRULE-ATP-17, BRULE-ATP-38 |
 | BRULE-ATP-48 | Đổi ngày, điểm đến hoặc thứ tự điểm đến khi chuyến đi đã có lịch trình: lịch trình cũ giữ nguyên, có cảnh báo không khớp và gợi ý tạo lại. Đổi ngân sách hoặc số người: hoạt động giữ nguyên, chi phí ước tính và số tiền vượt được tính lại. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-06) | FR-ATP-34, BRULE-ATP-01, BRULE-ATP-36 |
 | BRULE-ATP-49 | Yêu cầu xoá qua web: người gửi nhập email tài khoản và mã xác minh gửi tới email đó (áp cả tài khoản Google); yêu cầu hợp lệ được xử lý thủ công, dữ liệu đang dùng bị xoá và hoàn tất trong tối đa 7 ngày sau khi xác minh, rồi báo kết quả qua email. | Chủ dự án xác nhận 23/10/2026 (PRD-GD1 checkpoint, OQ-10); Chủ dự án xác nhận 26/10/2026 (kiểm tài liệu) | FR-ATP-110 |
 | BRULE-ATP-50 | Người dùng mở được trang chi tiết của một địa điểm: địa chỉ, loại nơi (quán ăn có loại quán), số điện thoại, ảnh, bài giới thiệu, giờ mở cửa, giá, thời lượng, nơi gần đó. Số điện thoại là số liên hệ công khai của cơ sở kinh doanh. Ảnh phải có quyền dùng và hiện tác giả, giấy phép. Bài giới thiệu do đội dự án viết bằng lời của mình từ nguồn có đường dẫn và có người duyệt trước khi dùng, không chép nguyên văn. Thông tin chưa có thì ghi rõ là chưa xác định hoặc ẩn phần đó. | CR-013 (25/12/2026) · CR-014 (26/12/2026) | FR-ATP-22, FR-ATP-23, FR-ATP-24 |
+| BRULE-ATP-51 | Ba phương án là ba nhịp đi, mỗi nhịp tối đa một phương án. Số điểm tham quan mỗi ngày thường tối đa: Khám phá nhiều 4, Vừa phải 3, Thong thả 2; ngày ngắn và ngày di chuyển liên tỉnh ít hơn. Hoạt động người dùng đã giữ luôn được giữ, kể cả khi vượt số này. Hệ thống kiểm số nơi rồi mới gắn tên nhịp; không đạt thì không mang tên nhịp đó. Các phương án được dùng lại địa điểm của nhau khi điểm đến không đủ địa điểm. ⏳ Con số chờ Sang xác nhận. | CR-015 (Bình chốt hướng 27/12/2026, chờ Sang duyệt) | FR-ATP-20, OBJ-ATP-20, BRULE-ATP-10, BRULE-ATP-15, BRULE-ATP-17 |
 | BRULE-ATP-60 | Đánh giá địa điểm dùng thang 1–5 sao; mỗi người một đánh giá cho mỗi địa điểm và được sửa, xoá đánh giá của mình. | Phỏng vấn 15/10/2026 "Đánh giá địa điểm"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-62 (GĐ3) |
 | BRULE-ATP-61 | Bài đăng cộng đồng mặc định công khai; người đăng chọn được riêng tư. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-60 (GĐ3) |
 | BRULE-ATP-62 | Người dùng báo cáo nội dung; quản trị viên xem xét và có thể ẩn hoặc gỡ nội dung vi phạm. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-64 (GĐ3) |
@@ -294,7 +296,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 ```mermaid
 flowchart LR
   A[Tạo tài khoản và hồ sơ du lịch] --> B[Tạo chuyến đi: điểm đến, ngày đi, ngày về, ngân sách]
-  B --> C[Hệ thống tạo tối đa 3 phương án, gần ngân sách nhất đứng đầu]
+  B --> C[Hệ thống tạo tối đa 3 phương án theo ba nhịp đi]
   C --> D[Người dùng chọn một phương án]
   D --> E[Lưu phương án đã chọn]
   E --> F{Cần sửa?}
@@ -321,7 +323,7 @@ sequenceDiagram
   AI-->>S: Các phương án lịch trình
   S->>M: Lấy thời gian, khoảng cách, tuyến
   M-->>S: Dữ liệu tuyến hoặc báo không có dữ liệu
-  S-->>App: Tối đa 3 phương án đã xếp theo ngân sách
+  S-->>App: Tối đa 3 phương án theo nhịp đi, kèm chi phí so với ngân sách
   App-->>U: Hiển thị để so sánh và chọn
 ```
 
@@ -348,7 +350,7 @@ Hai sơ đồ trên là luồng chính của Giai đoạn 1. Luồng của Giai 
 |---|---|---|---|---|
 | Thu thập thông tin | Tra cứu nhiều nguồn riêng lẻ | Một ứng dụng tổng hợp đề xuất | Bỏ bước tự tra cứu và ghép | Du khách |
 | Lập lịch trình | Tự sắp xếp theo ngày, khó khi đi nhiều điểm đến | Hệ thống tạo tối đa 3 phương án, đề xuất thứ tự điểm đến | Người dùng chuyển từ tự làm sang chọn và sửa | Du khách |
-| Ngân sách | Tự cộng, dễ vượt | Mỗi phương án có chi phí ước tính, phần vượt được nêu rõ, phương án gần ngân sách nhất đứng đầu | Biết chi phí từ lúc lập kế hoạch | Du khách |
+| Ngân sách | Tự cộng, dễ vượt | Mỗi phương án có chi phí ước tính, phần vượt và khoản chưa có giá được nêu rõ | Biết chi phí từ lúc lập kế hoạch | Du khách |
 | Thông tin thiếu | Tự đoán giờ mở cửa, thời lượng | Hệ thống cảnh báo và để vào "gợi ý chưa xếp giờ" thay vì đoán | Minh bạch dữ liệu thiếu | Du khách |
 | Lưu kế hoạch | Ghi chú rời rạc | Lưu phương án đã chọn trong tài khoản | Kế hoạch ở một nơi | Du khách |
 | Chi tiêu trong chuyến đi (GĐ2) | Ghi chép riêng hoặc không ghi | Ghi khoản chi, xem số dư, nhận cảnh báo 80% và 100% | Theo dõi ngân sách thực | Du khách |
@@ -368,7 +370,7 @@ Hai sơ đồ trên là luồng chính của Giai đoạn 1. Luồng của Giai 
 
 - Du khách gặp khó khi tự lập lịch như mô tả ở mục 2–3 — nếu sai: Business Need yếu — ai xác nhận: chưa kiểm chứng (RISK-ATP-04).
 - Có nguồn dữ liệu địa điểm, giờ mở cửa, thời lượng, giá đủ phủ 6 điểm đến — nếu sai: FR-ATP-20 đến 28 và FR-ATP-55 không làm được như yêu cầu — ai xác nhận: chủ dự án, ở PRD.
-- Dữ liệu giá đủ để xếp hạng phương án theo ngân sách — nếu sai: OBJ-ATP-20 chỉ đo được trên tổng đã biết (BRULE-ATP-37) — ai xác nhận: chủ dự án.
+- Dữ liệu giá đủ để so chi phí phương án với ngân sách — nếu sai: chỉ so được phần đã biết giá (BRULE-ATP-37) — ai xác nhận: chủ dự án.
 - Chính sách Google Play đã đối chiếu ngày 22/10/2026 không đổi tới lúc nộp — nếu sai: TR-ATP-01, 04, 05 và FR-ATP-110 phải chỉnh — ai xác nhận: chủ dự án, xem lại trước khi nộp xin production.
 - Tài khoản nhà phát triển là tài khoản cá nhân tạo sau 13/11/2023 nên Google bắt closed testing 12 người × 14 ngày trước khi xin production — nếu sai (dùng tài khoản tổ chức hoặc tài khoản cũ hơn) thì bước này được miễn — ai xác nhận: chủ dự án khi tạo tài khoản (OQ-02).
 - Giai đoạn 2, 3 dùng lại tài khoản, chuyến đi và lịch trình của Giai đoạn 1 — nếu sai: phải sửa dữ liệu Giai đoạn 1 trước khi làm Giai đoạn 2 — ai xác nhận: chủ dự án, ở Technical Spec.
@@ -432,7 +434,7 @@ Khả năng và tác động là đánh giá sơ bộ của BA, chờ chủ dự
 1. 100% chuyến đi trong bộ kiểm thử nhận được ít nhất 1 phương án theo ngày do AI tạo → OBJ-ATP-02.
 2. Ít nhất 2/3 phương án hiển thị được đánh giá phù hợp, trung bình trên bộ kiểm thử → OBJ-ATP-01.
 3. 95% lần tạo lịch trình xong dưới 60 giây trong 100 lần đo trên môi trường demo → OBJ-ATP-10.
-4. 100% lần tạo lịch trình trên bộ kiểm thử có phương án đầu tiên đúng quy tắc BRULE-ATP-17 → OBJ-ATP-20.
+4. 100% lần tạo lịch trình trên bộ kiểm thử có mọi phương án đúng nhịp đi (BRULE-ATP-51) và đúng thứ tự (BRULE-ATP-17) → OBJ-ATP-20.
 5. Đã nộp xin production trên Google Play đến hết ngày cổng M3 (10/12/2026); công khai sau khi Google duyệt → TR-ATP-01.
 6. Độ sẵn sàng phía máy chủ đạt 99,5% trong tháng đầu sau khi công khai → OBJ-ATP-30.
 7. Toàn bộ tiêu chí nghiệm thu ở mục 16b của giai đoạn tương ứng đạt; cổng M1, M2, M3 theo SOW mục 5.
@@ -455,8 +457,8 @@ Khả năng và tác động là đánh giá sơ bộ của BA, chờ chủ dự
 | AC-ATP-13 | **Given** người dùng nhập ngày đi 01/12 và ngày về 15/12 (15 ngày lịch) · **When** lưu · **Then** hệ thống báo lỗi vượt 14 ngày và không tạo chuyến đi. | BR-ATP-10, FR-ATP-10, BRULE-ATP-24 |
 | AC-ATP-14 | **Given** người dùng nhập ngày về trước ngày đi · **When** lưu · **Then** hệ thống báo lỗi tại trường ngày về và không tạo chuyến đi. | BR-ATP-10, FR-ATP-10, BRULE-ATP-25 |
 | AC-ATP-20 | **Given** một chuyến đi hợp lệ · **When** hệ thống tạo lịch trình · **Then** trả tối đa 3 phương án; có ít hơn 3 phương án thì chỉ trả số đó; phương án vượt ngân sách nêu rõ số tiền vượt. | BR-ATP-20, FR-ATP-20, BRULE-ATP-10, BRULE-ATP-11 |
-| AC-ATP-21 | **Given** ngân sách 10 triệu VND, phương án A ước tính 7 triệu, phương án B ước tính 10,5 triệu · **When** hệ thống xếp hạng · **Then** A đứng đầu, B đứng sau và ghi vượt 0,5 triệu. | BR-ATP-20, BRULE-ATP-17, OBJ-ATP-20 |
-| AC-ATP-22 | **Given** mọi phương án đều vượt ngân sách, C vượt 2 triệu, D vượt 1 triệu · **When** hệ thống xếp hạng · **Then** D đứng đầu. | BR-ATP-20, BRULE-ATP-17, OBJ-ATP-20 |
+| AC-ATP-21 | **Given** ngân sách 10 triệu VND, phương án Khám phá nhiều ước tính 10,5 triệu, phương án Thong thả ước tính 7 triệu · **When** người dùng xem phương án · **Then** Khám phá nhiều đứng trước và ghi vượt 0,5 triệu; Thong thả đứng sau và ghi trong ngân sách. ⟨Δ 27/12 CR-015⟩ | BR-ATP-20, BRULE-ATP-11, BRULE-ATP-17, OBJ-ATP-20 |
+| AC-ATP-22 | **Given** chuyến 3 ngày đủ giờ, đủ địa điểm · **When** hệ thống trả 3 phương án · **Then** không ngày nào có quá 4, 3, 2 điểm tham quan theo thứ tự Khám phá nhiều, Vừa phải, Thong thả. ⟨Δ 27/12 CR-015⟩ | BR-ATP-20, BRULE-ATP-17, BRULE-ATP-51, OBJ-ATP-20 |
 | AC-ATP-23 | **Given** một điểm tham quan mở cửa 8:00–17:00 và một điểm không có dữ liệu thời lượng tham quan · **When** hệ thống tạo lịch trình · **Then** điểm thứ nhất chỉ được xếp trong 8:00–17:00; điểm thứ hai có cảnh báo và nằm trong "gợi ý chưa xếp giờ". | BR-ATP-20, FR-ATP-23, FR-ATP-28, FR-ATP-55, BRULE-ATP-13, BRULE-ATP-19, BRULE-ATP-39 |
 | AC-ATP-24 | **Given** phương án có vé tham quan chưa có giá · **When** hệ thống ước tính chi phí · **Then** tổng chỉ gồm các khoản có giá, có dòng "chưa gồm: vé tham quan" và nhãn "ước tính chưa đủ". | BR-ATP-20, FR-ATP-25, BRULE-ATP-37 |
 | AC-ATP-25 | **Given** bộ 20 chuyến đi mẫu rải trên 6 điểm đến · **When** hệ thống tạo lịch trình cho từng chuyến · **Then** mỗi chuyến nhận được ít nhất 1 phương án theo ngày do AI tạo, có hoạt động theo ngày và giờ. | OBJ-ATP-02, BR-ATP-20, FR-ATP-20, TR-ATP-02 |
@@ -485,7 +487,7 @@ Quy tắc ưu tiên đã chốt (22/10/2026): feature-list.md thắng requiremen
 | Điểm vênh | Nguồn A nói | Nguồn B nói | Ưu tiên theo quy tắc | Ai quyết | Hạn |
 |---|---|---|---|---|---|
 | Số phương án | Phỏng vấn 15/10/2026, requirements.md FR-09: tối đa 5 | feature-list.md FL-07: tối đa 3 | Áp dụng 3 | Chủ dự án — đã quyết | Đã đóng |
-| Ngân sách | Phỏng vấn 15/10/2026: tổng ước tính không vượt ngân sách | feature-list.md FL-13: được vượt, nêu phần vượt | Áp dụng FL-13 và BRULE-ATP-17 | Chủ dự án — đã quyết | Đã đóng |
+| Ngân sách | Phỏng vấn 15/10/2026: tổng ước tính không vượt ngân sách | feature-list.md FL-13: được vượt, nêu phần vượt | Áp dụng FL-13 và BRULE-ATP-11 (thứ tự phương án: BRULE-ATP-17, CR-015) | Chủ dự án — đã quyết | Đã đóng |
 | Chatbot | requirements.md FR-16: High, Core | feature-list.md FL-21: ngoài phiên bản đầu | Giai đoạn 2 (S1-Q1) | Chủ dự án — đã quyết | Đã đóng |
 | Offline, GPS, thời tiết, chi tiêu, nhắc lịch | requirements.md: Optional | feature-list.md FL-22 đến 24, 28, 29: ngoài phiên bản đầu | Offline, chi tiêu, nhắc lịch: Giai đoạn 2; GPS, thời tiết: Giai đoạn 3 (S1-Q1) | Chủ dự án — đã quyết | Đã đóng |
 | Đăng nhập Google | requirements.md FR-03: Optional | feature-list.md FL-01: trong phạm vi dự kiến | Should, trong phạm vi | Chủ dự án — đã quyết | Đã đóng |
@@ -524,7 +526,7 @@ Quyết định chi tiết hơn ở tầng PRD (OQ-05 đến OQ-26) ghi tại `a
 | Q-01 | BRULE-ATP-24, 25, 26 |
 | Q-02 | BRULE-ATP-28 |
 | Q-03 | Chọn nhà cung cấp ở PRD |
-| Q-04 | FL-13 cho phép vượt ngân sách; xếp theo BRULE-ATP-17 |
+| Q-04 | FL-13 cho phép vượt ngân sách; thứ tự phương án theo BRULE-ATP-17 (nhịp đi, CR-015) |
 | Q-05 | Bộ kiểm thử mục 16 |
 | Q-06 | 100 lần đo trên môi trường demo, loại lần dịch vụ ngoài báo lỗi (NFR-ATP-10, 11) |
 | Q-10 | Dự phòng 10% (BRULE-ATP-38); không có thời lượng mặc định do hệ thống tự gán; mức theo loại địa điểm theo CR-012 (BRULE-ATP-19) |
@@ -690,13 +692,13 @@ feature-list.md:
 | FL-04 | Thông tin chuyến đi bắt buộc | BR-ATP-10, FR-ATP-10, BRULE-ATP-08, BRULE-ATP-24, BRULE-ATP-25, BRULE-ATP-26, BRULE-ATP-43, BRULE-ATP-44 |
 | FL-05 | Tuỳ chọn và dữ liệu thiếu | BR-ATP-10, FR-ATP-11, FR-ATP-13, BRULE-ATP-05, BRULE-ATP-06, BRULE-ATP-07, BRULE-ATP-29 |
 | FL-06 | Phân tích yêu cầu chuyến đi | FR-ATP-12 |
-| FL-07 | Sinh và so sánh phương án | BR-ATP-20, FR-ATP-20, FR-ATP-29, SR-ATP-20, OBJ-ATP-02, BRULE-ATP-04, BRULE-ATP-10, BRULE-ATP-17, BRULE-ATP-18, BRULE-ATP-45, BRULE-ATP-47 |
+| FL-07 | Sinh và so sánh phương án | BR-ATP-20, FR-ATP-20, FR-ATP-29, SR-ATP-20, OBJ-ATP-02, BRULE-ATP-04, BRULE-ATP-10, BRULE-ATP-17, BRULE-ATP-18, BRULE-ATP-45, BRULE-ATP-51 |
 | FL-08 | Phương án thay thế | FR-ATP-26, BRULE-ATP-34 |
 | FL-09 | Phương tiện và chặng | FR-ATP-21, BRULE-ATP-32, BRULE-ATP-33 |
 | FL-10 | Gợi ý lưu trú | FR-ATP-22, BRULE-ATP-28, BRULE-ATP-50 |
 | FL-11 | Gợi ý điểm tham quan | FR-ATP-23, BRULE-ATP-19, BRULE-ATP-28, BRULE-ATP-50 |
 | FL-12 | Gợi ý ăn uống | FR-ATP-24, BRULE-ATP-28, BRULE-ATP-50 |
-| FL-13 | Ước tính chi phí | BR-ATP-20, FR-ATP-25, BRULE-ATP-11, BRULE-ATP-17, BRULE-ATP-37, BRULE-ATP-38, BRULE-ATP-46, BRULE-ATP-47 |
+| FL-13 | Ước tính chi phí | BR-ATP-20, FR-ATP-25, BRULE-ATP-11, BRULE-ATP-37, BRULE-ATP-38, BRULE-ATP-46, BRULE-ATP-47 |
 | FL-14 | Giờ mở cửa và thời lượng | FR-ATP-55, FR-ATP-28, BRULE-ATP-13, BRULE-ATP-19, BRULE-ATP-39 |
 | FL-15 | Lưu, mở lại, chọn lịch trình | BR-ATP-30, FR-ATP-34, BRULE-ATP-09, BRULE-ATP-18, BRULE-ATP-36, BRULE-ATP-48 |
 | FL-16 | Chỉnh sửa thủ công | BR-ATP-30, FR-ATP-30, FR-ATP-35, BRULE-ATP-12, BRULE-ATP-35 |
@@ -794,7 +796,7 @@ Quyết định phỏng vấn 15/10/2026 (research.md, bảng "Quyết định �
 | Thời lượng chuyến đi | BRULE-ATP-03 |
 | Giới hạn đầu vào | BRULE-ATP-24, BRULE-ATP-25, BRULE-ATP-26 |
 | Số lịch trình gợi ý | BRULE-ATP-10 (thay bằng 3 theo FL-07), BRULE-ATP-28 |
-| Ngân sách | BRULE-ATP-11 (thay theo FL-13), BRULE-ATP-17 |
+| Ngân sách | BRULE-ATP-11 (thay theo FL-13), BRULE-ATP-37 |
 | Địa điểm gần | BRULE-ATP-20 (GĐ3) |
 | Yêu cầu "rẻ hơn" | BRULE-ATP-16 (GĐ2) |
 | Cảnh báo mưa | BRULE-ATP-22 (GĐ3) |
@@ -821,7 +823,7 @@ Quyết định phỏng vấn 15/10/2026 (research.md, bảng "Quyết định �
 | OBJ-ATP-02 | AI tạo được lịch trình | BR-ATP-20, FR-ATP-12, FR-ATP-20, FR-ATP-23, FR-ATP-55, TR-ATP-02 |
 | OBJ-ATP-01 | Gợi ý lịch trình phù hợp | BR-ATP-01, FR-ATP-05, FR-ATP-12, FR-ATP-20, FR-ATP-23, FR-ATP-55, NFR-ATP-20 |
 | OBJ-ATP-10 | Có lịch trình nhanh | FR-ATP-20, NFR-ATP-10, NFR-ATP-11 |
-| OBJ-ATP-20 | Phương án đầu tiên gần ngân sách nhất | BR-ATP-20, FR-ATP-20, FR-ATP-25, BRULE-ATP-11, BRULE-ATP-17, BRULE-ATP-37 |
+| OBJ-ATP-20 | Phương án khác nhau ở nhịp đi, đúng thứ tự, nêu rõ chi phí so với ngân sách | BR-ATP-20, FR-ATP-20, FR-ATP-25, BRULE-ATP-11, BRULE-ATP-17, BRULE-ATP-37, BRULE-ATP-51 |
 | OBJ-ATP-30 | Dùng được bất cứ lúc nào | NFR-ATP-12 |
 
 Các yêu cầu không có trong bảng (c) phục vụ trực tiếp Business Need ở mục 2 (gom thông tin vào một nơi, minh bạch dữ liệu thiếu, giữ quyền quyết định cho người dùng) hoặc điều kiện phát hành Google Play (FR-ATP-110, TR-ATP-01, 04, 05). Yêu cầu Giai đoạn 2, 3 phục vụ Business Need trong chuyến đi và đi theo nhóm; KPI riêng đặt sau 1 tháng vận hành (Q-28).

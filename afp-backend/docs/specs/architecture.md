@@ -35,7 +35,7 @@ Ranh giới module theo rule 03 (đề xuất lúc scaffold, TL xác nhận ở 
 |---|---|---|
 | `account` | Người dùng, đăng nhập, hồ sơ, đồng ý 18+, xoá tài khoản | FL-01, 02, 03 |
 | `trip` | Chuyến đi, danh mục điểm đến, phân tích yêu cầu | FL-04, 05, 06 |
-| `planner` | Sinh ứng viên (gọi AI), bộ xếp giờ, bộ kiểm ràng buộc, xếp hạng, phương án thay thế, tạo lại | FL-07, 08, 14, 20 |
+| `planner` | Sinh ứng viên (gọi AI), bộ xếp giờ, bộ kiểm ràng buộc, nhịp đi và thứ tự, phương án thay thế, tạo lại | FL-07, 08, 14, 20 |
 | `costing` | Ước tính chi phí, dự phòng, phần vượt ngân sách | FL-13 |
 | `place` | Dữ liệu 6 điểm đến, giờ mở cửa, thời lượng, giá, liên kết nhà cung cấp, lệnh `validate`/`load` | FL-10, 11, 12, 30, 35 |
 | `routing` | Tuyến, thời gian, khoảng cách, thứ tự điểm đến | FL-09, 17, 18 |
@@ -88,7 +88,7 @@ sequenceDiagram
   W->>W: kiểm schema; loại ID ngoài danh sách
   W->>P: thời gian chặng (Valhalla, cache)
   W->>W: bộ xếp giờ tất định → bộ kiểm → [sửa 1 lần nếu vi phạm]
-  W->>W: chi phí → xếp hạng → tối đa 3 phương án
+  W->>W: nhịp đi → chi phí → thứ tự → tối đa 3 phương án
   W->>API: lưu phương án chờ chọn + generation_run
   A->>API: GET job → COMPLETED
 ```

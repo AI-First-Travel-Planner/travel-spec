@@ -8,7 +8,7 @@
 ## Context
 
 - **Mục tiêu số một GĐ1: AI tạo được lịch trình** (OBJ-ATP-02). AC-F14.3 / AC-ATP-25: 100% chuyến trong bộ 20 chuyến nhận ≥1 phương án theo ngày **do AI tạo**; AC-F38.6: chạy 3 lần đều đạt.
-- Chất lượng: ≥2/3 phương án hiển thị phù hợp (NFR-ATP-20, AC-F38.3); 100% phương án đầu đúng BRULE-ATP-17 (AC-F38.4). Tốc độ: p95 < 60 giây khi nhà cung cấp bình thường (NFR-ATP-11); cách đo và định nghĩa "bình thường" còn mở (OQ-15).
+- Chất lượng: ≥2/3 phương án hiển thị phù hợp (NFR-ATP-20, AC-F38.3); 100% phương án đúng nhịp đi và đúng thứ tự BRULE-ATP-17, 51 (AC-F38.4) ⟨Δ 27/12 CR-015, chờ Sang duyệt⟩. Tốc độ: p95 < 60 giây khi nhà cung cấp bình thường (NFR-ATP-11); cách đo và định nghĩa "bình thường" còn mở (OQ-15).
 - Ranh giới AI ↔ code (rule `07-ai-project.md`; R-01, R-02, R-06): AI chỉ chọn địa điểm từ danh sách đã cấp; ràng buộc cứng (số ngày, chồng giờ, giờ mở cửa, ≥1 hoạt động có giờ mỗi ngày — AC-F14.2, AC-F14.9) kiểm bằng hàm thuần; chi phí, xếp hạng tính bằng code; đầu ra có schema.
 - Khung giờ 08:00–21:00, cắt theo giờ đi/về, ngày đi hôm nay làm tròn 30 phút (AC-F14.7, OQ-07); hệ thống tự chia ngày giữa các điểm đến (OQ-21); không tự ước tính thời lượng (BRULE-ATP-19).
 - Lỗi AI: báo người dùng, giữ lịch trình đã lưu (AC-F14.4, SOW §9.1). Ngưỡng dừng chờ và số lần thử lại **mở** (OQ-22). SOW §9.1 và §9 lưu ý 3: "lớp trung gian chung để đổi nhà cung cấp", không khoá cứng.
@@ -46,7 +46,7 @@
    4. Kiểm schema: parse vào `record` Java bằng Jackson rồi kiểm theo JSON schema (ADR-E02); ID ngoài danh sách ⇒ loại ID đó, ghi lý do (R-01, AC-F14.5).
    5. Lấy chặng qua `routing` (ADR-E05) → **bộ xếp giờ tất định** gán giờ theo giờ mở cửa, thời lượng, thời gian di chuyển, khung 08:00–21:00 (AC-F14.7); địa điểm thiếu thời lượng ⇒ "gợi ý chưa xếp giờ" (BRULE-ATP-19, 39).
    6. **Bộ kiểm** quyết hợp lệ (R-02, R-06); không hợp lệ và còn lượt ⇒ một lần gọi sửa kèm danh sách vi phạm; hết lượt ⇒ giữ làm ứng viên phương án thay thế (F-GD1-17).
-   7. Chi phí (`costing`), xếp hạng BRULE-ATP-17/47, lấy tối đa 3 (AC-F14.1); không đủ thì trả số thực có, không tạo phương án giả.
+   7. Chi phí (`costing`), nhịp đi và thứ tự BRULE-ATP-17/51 ⟨Δ 27/12 CR-015, chờ Sang duyệt⟩, lấy tối đa 3 (AC-F14.1); không đủ thì trả số thực có, không tạo phương án giả.
 2. **Ba phương án** sinh song song theo ba hướng khác nhau, hoặc một lần gọi trả ba — chọn theo kết quả spike (độ trễ, độ đa dạng).
 3. **Prompt và phiên bản:** prompt nằm ở `afp-backend/prompts/` có version; mỗi lần chạy lưu bản ghi (version prompt, mã mô hình đã ghim, danh sách ID ứng viên, đầu ra thô, vi phạm, độ trễ từng bước) để chấm F-GD1-38 và sửa lỗi Type C. Bản ghi gắn chuyến đi, **xoá cùng tài khoản**, tự xoá sau ≤30 ngày (NFR-GD1-05). Không chứa email, họ tên, ID danh tính; tuổi (nếu cần cho lập lịch) gửi dạng nhóm tuổi.
 4. **Thời gian chờ — quy tắc đã chốt (Sang, 27/10/2026); số giây còn là đề xuất cho OQ-22, chờ spike đo (OQ-15):** thử lại khi lỗi mạng/5xx/sai schema và vòng sửa vi phạm (mục 1.6) dùng chung đúng 1 lượt gọi phụ trong ngân sách job; nếu lượt phụ đã dùng để thử lại thì không còn lượt sửa, các vi phạm giữ làm ứng viên phương án thay thế (F-GD1-17). Số đề xuất, chưa đo: mỗi lần gọi AI tối đa 25 giây; ngân sách toàn job 55 giây; hết ngân sách mà đã có ≥1 phương án hợp lệ thì trả các phương án đó, chưa có thì báo lỗi (AC-F14.4). Chủ dự án chốt OQ-22 rồi ghi vào `itinerary-api.md`.

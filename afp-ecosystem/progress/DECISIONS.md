@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 27/12/2026 | Ba phương án là ba nhịp đi, thứ tự cố định; ngân sách là thông tin trên từng phương án (thay cách xếp của BRULE-ATP-17) | Bình chốt hướng · **chờ Sang duyệt** | CR-015 §6 (S1 → S5) | CR-015 · CASC-E-038 |
 | 26/12/2026 | TASK-115 vượt ngân sách `/task-review` mục L (44 file): giữ một phiếu, không tách trả ảnh và nạp ảnh, vì mã đã viết xong và dùng chung bảng `place_photo`. Chỉ afp-backend | Bình chốt · Sang xem ở PR | travel-spec #160 | TASK-115 §11 A3 |
 | 26/12/2026 | CR-014 Q4: đợt đầu dùng ảnh giấy phép tự do trên Wikimedia Commons cho 85 điểm tham quan (98 ảnh); quán ăn, chỗ ở để sau. Chạm afp-backend, afp-app | Bình chốt | CR-014 §7 | `place-api.md` v0.4 · CASC-E-037 · TASK-115 |
 | 26/12/2026 | Duyệt TASK-108→113 (cả 6 PASS `/task-review` lần 3) và bảng Type B: TASK-111 §11 A7 (ẩn thẻ Check-in, 3 dòng test), TASK-113 §11 A5 (chép xong mở chuyến, 2 dòng); treo #3 cho đúng các dòng đó | Sang | journal app 26/12 `task-108-noi-cong-dong` | — |

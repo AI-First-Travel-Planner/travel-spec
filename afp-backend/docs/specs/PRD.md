@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.8 · Ngày: 26/12/2026 (thay v2.7)
+> Schema: DEV-PRD-1.1 · Version: v2.9 · Ngày: 27/12/2026 (thay v2.8)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.9 — 27/12/2026 — CR-015, ba nhịp đi: FR-BE-32 viết lại (AC-BE-32.1 → 32.6 thay bằng 32.7 → 32.11); sửa G-BE-04, AC-BE-22.8, AC-BE-33.1, AC-BE-45.4, NFR-AI-04; thêm AC-BE-22.9, AC-BE-23.14, AC-BE-33.7, AC-BE-35.8, AC-AI-02.7. `itinerary-api.md` v0.14 (CASC-E-038). TASK-138 → 140. Bình chốt hướng 27/12/2026, chờ Sang duyệt.
 > Change log: v2.8 — 26/12/2026 — FR-AI-02 thêm AC-AI-02.6 (mã ngắn trong dữ liệu trao đổi với AI, TASK-117); FR-AI-04 thêm AC-AI-04.6 (đổi prompt hoặc mô hình thì chạy EVAL-06, TASK-116) (Bình đồng ý hướng 26/12/2026, chờ Sang duyệt). Không đổi contract.
 > Change log: v2.7 — 26/12/2026 — CR-014 đợt 2: thêm AC-BE-58.8 (ảnh địa điểm), AC-BE-44.10 (nạp ảnh). `place-api.md` v0.4 (CASC-E-037).
 > Change log: v2.6 — 26/12/2026 — CR-014 đợt 1: thêm AC-BE-58.7 (loại quán ăn, số điện thoại), AC-BE-44.9. `place-api.md` v0.3 (CASC-E-036). Ảnh địa điểm làm sau.
@@ -70,7 +71,7 @@ afp-backend là máy chủ duy nhất của AI Travel Planner — ứng dụng A
 | G-BE-01 | Pipeline AI tạo được phương án cho chuyến đi thật | 100% chuyến trong bộ 20 chuyến (6 điểm đến) nhận ≥1 phương án theo ngày do AI tạo; 3 lần chạy trên bản build nghiệm thu đều đạt | G-01 · OBJ-ATP-02 · AC-F14.3, F38.4, F38.6 |
 | G-BE-02 | Phương án phù hợp | ≥ 2/3 phương án hiển thị phù hợp, trung bình trên 20 chuyến (EVAL-01) | G-02 · NFR-ATP-20 · AC-F38.3 |
 | G-BE-03 | Có lịch trình nhanh | Job tạo phương án p95 < 60 giây khi nhà cung cấp AI bình thường | G-03 · NFR-ATP-11 |
-| G-BE-04 | Phương án đầu đúng quy tắc ngân sách | 100% lần tạo có phương án `rank = 1` đúng BRULE-ATP-17 | G-04 · OBJ-ATP-20 · AC-F15.4 |
+| G-BE-04 | Phương án đúng nhịp đi và đúng thứ tự ⟨Δ 27/12 CR-015⟩ | 100% lần tạo có mọi phương án đúng BRULE-ATP-17, 51 | G-04 · OBJ-ATP-20 · AC-F15.11 |
 | G-BE-05 | Đủ điều kiện Google Play phía máy chủ | URL công khai trang chính sách + trang xoá tài khoản có bản đầu trước khi mở closed testing; xoá tài khoản trong app và qua web xoá thật | G-06 · F-GD1-09, 36 · NFR-GD1-02 · WORKFLOW §8 |
 | G-BE-06 | Dùng được bất cứ lúc nào | Máy chủ sẵn sàng ≥99,5%/tháng, đo từ tháng đầu sau khi công khai (không phải tiêu chí cổng) | G-05 · NFR-ATP-12 |
 
@@ -497,7 +498,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 
 ### FR-BE-22 — Pipeline sinh phương án `[AT-RISK — INT-01, INT-02]`
 
-- **Mô tả:** Worker điều phối: lấy ứng viên của các điểm đến → gọi AI qua adapter để **chọn ID** theo ngày/buổi → lọc ID ngoài danh sách → lấy chặng → bộ xếp giờ (FR-BE-23) → bộ kiểm (FR-BE-24) → một lần gọi sửa nếu còn lượt → chi phí (FR-BE-30, 31) → xếp hạng (FR-BE-32) → lưu ≤3 phương án. Không tạo phương án giả.
+- **Mô tả:** Worker điều phối: lấy ứng viên của các điểm đến → gọi AI qua adapter để **chọn ID** theo ngày/buổi → lọc ID ngoài danh sách → lấy chặng → bộ xếp giờ (FR-BE-23) → bộ kiểm (FR-BE-24) → một lần gọi sửa nếu còn lượt → chi phí (FR-BE-30, 31) → nhịp đi và thứ tự (FR-BE-32) → lưu ≤3 phương án. Không tạo phương án giả.
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (orchestrator) + `place`, `routing`, `costing` (qua service) + `integrations/ai` · chạy trong job FR-BE-21; kết quả đọc qua `GET /planner/plan-jobs/{jobId}/options` (FR-BE-33).
 - **Input/Output:** đầu vào lập lịch + ứng viên → 0–3 `PlanOption` (`itinerary-api.md` §3.2).
@@ -509,7 +510,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-22.5 — Given ứng viên phương án không qua bộ kiểm và còn lượt sửa Then gọi AI một lần nữa kèm danh sách vi phạm; hết lượt ⇒ giữ làm ứng viên phương án thay thế cho FR-BE-25 (ADR-E03 ⏳ Decision 1.6; số lượt `[chờ xác nhận — OQ-22]`).
   - AC-BE-22.6 — Given danh sách ứng viên gửi AI Then chỉ gồm địa điểm thuộc các điểm đến của chuyến đi, sắp theo FR-BE-26 (R-01, AC-F21.1).
   - AC-BE-22.7 — Given cùng đầu vào lập lịch, cùng dữ liệu, cùng đầu ra AI (mock) When chạy lại Then các phương án trả về giống hệt (thứ tự, giờ, chi phí). `[derived]` — phần sau AI là hàm thuần; điều kiện để eval tất định chạy trong CI
-  - AC-BE-22.8 — Given các phương án AI trả quá giống nhau (có cặp khác nhau dưới 3 địa điểm) và dữ liệu đủ để làm khác Then hệ thống gọi AI thêm tối đa một lần và trả bộ phương án khác nhau hơn; không nhân bản, không tự thay địa điểm (TASK-041).
+  - AC-BE-22.8 — Given đầu ra AI có ít nhịp hơn số nhịp dữ liệu cho phép, hoặc điểm đến đủ địa điểm để làm khác (CR-015 §5.4) mà vẫn có cặp dùng lại quá nửa số địa điểm của phương án thưa hơn Then hệ thống gọi AI thêm tối đa một lần và chọn bộ có nhiều nhịp hơn, bằng nhau thì bộ ít dùng lại hơn; không nhân bản, không cắt một phương án thành hai (TASK-041, TASK-139) ⟨Δ 27/12 CR-015: thay ngưỡng 3 địa điểm⟩.
+  - AC-BE-22.9 — Given điểm đến không đủ địa điểm để làm khác Then các phương án được dùng lại địa điểm của nhau, miễn khác nhịp đi (BRULE-ATP-51, TASK-139).
 - **Business rules áp dụng:** R-01, R-02, R-06 · BRULE-ATP-10 · R-BE-10.
 - **Phụ thuộc:** FR-BE-20, 23, 24, 26 → 32 · FR-AI-01 → 04 · INT-01, INT-02 · ⏳ ADR-E03, E04 · ba phương án sinh song song hay một lần gọi: theo spike ADR-E03.
 - **Priority:** Must · Luồng AI.
@@ -534,6 +536,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.10 — Given giữa hai hoạt động có khoảng trống từ 2 giờ (đã trừ thời gian chặng) và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và hai chặng Then hệ thống chèn địa điểm đó, tối đa 2 địa điểm mỗi ngày, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 (Bình chốt 12/12/2026, TASK-042).
   - AC-BE-23.11 — Given hoạt động cuối của ngày xong trước 17:00, còn từ 2 giờ tới cuối khung giờ của ngày và AI có đề xuất địa điểm dự phòng vừa giờ mở cửa và chặng Then hệ thống chèn địa điểm đó sau hoạt động cuối, tối đa 2 địa điểm chèn mỗi ngày tính chung với AC-BE-23.10, không dời hoạt động khác, không làm các phương án giống nhau hơn, không làm mất 60 phút trống cuối cùng trong 11:00–14:00 và 17:00–21:00 (Bình chốt 25/12/2026, TASK-104).
   - AC-BE-23.12 — Given còn khoảng trống theo AC-BE-23.10 hoặc 23.11 mà địa điểm dự phòng AI đề xuất không lấp được Then hệ thống lấp bằng địa điểm chưa dùng trong danh mục cùng điểm đến, ưu tiên khớp sở thích rồi gần hoạt động trong ngày, giữ mọi điều kiện và giới hạn của hai AC đó, gồm tối đa 2 địa điểm chèn mỗi ngày (Bình đồng ý 25/12/2026, chờ Sang duyệt, TASK-105).
+  - AC-BE-23.14 — Given ngày đã đạt số nơi tối đa của nhịp đi Then không chèn thêm theo AC-BE-23.10, 23.11, 23.12, kể cả khi còn khoảng trống (BRULE-ATP-51, TASK-138).
   - AC-BE-23.13 — Given AI chọn lại một địa điểm đã có giờ trong cùng phương án Then lần lặp được thay tại chỗ, thử địa điểm dự phòng AI đề xuất trước rồi tới danh mục; địa điểm thay phải có giờ trong lịch tính theo tuyến thật và không làm mất hoạt động nào khác của ngày, không tính vào giới hạn 2 địa điểm chèn. Hết ứng viên thì bỏ lần lặp. Chỉ giữ lịch cũ còn lặp khi bỏ sẽ làm ngày hết hoạt động, làm mất một địa điểm khác, làm lịch trùng hệt phương án khác, hoặc làm phương án không qua bộ kiểm (BUG-012, TASK-105).
 - **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
@@ -685,23 +688,23 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-24, 13 · FR-ATP-25 · `itinerary-api.md` §3.8.
 
-### FR-BE-32 — Xếp hạng phương án theo ngân sách
+### FR-BE-32 — Nhịp đi và thứ tự phương án ⟨Δ 27/12 CR-015⟩
 
-- **Mô tả:** Hàm thuần đặt `rank`: phương án không vượt đứng trước phương án vượt; trong nhóm không vượt, tổng cao nhất đứng đầu; đều vượt thì vượt ít nhất đứng đầu; bằng tổng thì ít khoản "chưa gồm" hơn, rồi thứ tự sinh.
+- **Mô tả:** Hàm thuần áp trần số nơi mỗi ngày theo nhịp, gắn nhịp theo số nơi thật và đặt `rank` theo thứ tự `packed`, `balanced`, `relaxed`. Ngân sách không tham gia xếp thứ tự; chi phí so với ngân sách nằm ở `CostEstimate`. "Nơi" là hoạt động có giờ tại điểm tham quan, tính cả hoạt động giữ lại.
 - **Actor:** HT.
-- **Module · Endpoint:** `planner` (hàm thuần) · `PlanOption.rank` (`itinerary-api.md` §3.2).
-- **Input/Output:** phương án + `CostEstimate` + ngân sách → thứ tự `rank` 1–3.
+- **Module · Endpoint:** `planner` (hàm thuần) · `PlanOption.pace`, `PlanOption.rank` (`itinerary-api.md` §3.2).
+- **Input/Output:** phương án đã xếp giờ + khung giờ từng ngày + hoạt động giữ lại → phương án có `pace`, `rank` 1–3.
 - **AC:**
-  - AC-BE-32.1 — Given ngân sách 10 triệu, A ước tính 7 triệu, B 10,5 triệu When xếp hạng Then A `rank = 1`, B `rank = 2` và B có `overBudgetVnd = 500.000` (AC-F15.1, AC-ATP-21).
-  - AC-BE-32.2 — Given mọi phương án vượt, C vượt 2 triệu, D vượt 1 triệu Then D đứng đầu (AC-F15.2, AC-ATP-22).
-  - AC-BE-32.3 — Given hai phương án đều không vượt, 7 triệu và 9 triệu Then phương án 9 triệu đứng đầu (BRULE-ATP-17).
-  - AC-BE-32.4 — Given phương án "ước tính chưa đủ" Then xếp theo `totalVnd` đã biết (AC-F15.3, BRULE-ATP-37).
-  - AC-BE-32.5 — Given hai phương án cùng `totalVnd` Then phương án ít phần tử `notIncluded` hơn đứng trước; vẫn bằng thì theo thứ tự sinh (AC-F15.5, BRULE-ATP-47).
-  - AC-BE-32.6 — Given bộ kiểm thử When tạo lịch trình Then 100% lần có phương án `rank = 1` đúng quy tắc này (AC-F15.4, OBJ-ATP-20) — EVAL-04.
-- **Business rules áp dụng:** BRULE-ATP-11, 17, 37, 47 · R-BE-08.
-- **Phụ thuộc:** FR-BE-31.
+  - ~~AC-BE-32.1 → AC-BE-32.6~~ (xếp theo ngân sách) — bỏ theo CR-015, không tái dùng mã. Mã nguồn vẫn theo các AC này tới khi TASK-140 xong.
+  - AC-BE-32.7 — Given phương án mang một nhịp Then không ngày nào có quá số nơi tối đa của nhịp theo CR-015 §5.1 (ngày từ 8 giờ: 4 · 3 · 2), trừ ngày có hoạt động giữ lại vượt số đó (AC-F15.6, F30.5; BRULE-ATP-51). ⏳ Con số chờ Sang xác nhận.
+  - AC-BE-32.8 — Given tổng trần cả chuyến của các nhịp là T Then phương án chỉ mang `packed` hoặc `balanced` khi tổng số nơi ≥ trung điểm giữa T của nhịp đó và T của nhịp thưa hơn liền kề, làm tròn lên; hai nhịp cùng T thì chỉ dùng nhịp thưa hơn (AC-F15.7).
+  - AC-BE-32.9 — Given phương án không đạt nhịp dự định Then hạ xuống nhịp thưa hơn còn trống và cắt theo trần của nhịp đó; không còn nhịp trống thì bỏ. Mỗi nhịp tối đa một phương án; có ≥1 phương án hợp lệ thì luôn trả ≥1 (AC-F15.9, BRULE-ATP-10). ⏳ chờ Sang (CR-015 S4).
+  - AC-BE-32.10 — Given nhiều phương án Then `rank` tăng theo `packed`, `balanced`, `relaxed` và liên tục từ 1, không phụ thuộc `totalVnd` hay `isOverBudget` (AC-F15.8, BRULE-ATP-17).
+  - AC-BE-32.11 — Given bộ kiểm thử When tạo lịch trình Then 100% lần có mọi phương án thoả AC-BE-32.7, 32.8, 32.10 (AC-F15.11, OBJ-ATP-20) — eval tất định trong CI, EVAL-01 tự kiểm phần đọc được qua API.
+- **Business rules áp dụng:** BRULE-ATP-10, 11, 15, 17, 37, 51 · R-BE-08.
+- **Phụ thuộc:** FR-BE-23, FR-BE-24.
 - **Priority:** Must · Luồng AI.
-- **Nguồn:** F-GD1-15 · BRULE-ATP-17 · OBJ-ATP-20.
+- **Nguồn:** F-GD1-15 · BRULE-ATP-17, 51 · OBJ-ATP-20 · CR-015.
 
 ### FR-BE-33 — Danh sách phương án chờ chọn
 
@@ -710,12 +713,13 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Module · Endpoint:** `planner` · `GET /planner/plan-jobs/{jobId}/options` (`itinerary-api.md` §2.4).
 - **Input/Output:** `jobId`, `limit` (1–3), `offset` (0–2) → `PlanOption[]` + `pagination`.
 - **AC:**
-  - AC-BE-33.1 — Given job `succeeded` có 3 phương án When `GET options` Then trả 3 `PlanOption` theo `rank` tăng dần; có ít hơn thì chỉ số đó (AC-F16.1, F14.1; SR-ATP-20).
+  - AC-BE-33.1 — Given job `succeeded` có 3 phương án When `GET options` Then trả 3 `PlanOption` theo `rank` tăng dần, tức theo nhịp đi; có ít hơn thì chỉ số đó (AC-F16.1, F14.1; SR-ATP-20) ⟨Δ 27/12 CR-015⟩.
   - AC-BE-33.2 — Given mỗi phương án Then có `costEstimate.totalVnd`, `overBudgetVnd`, `isIncomplete` (AC-F16.2; BRULE-ATP-11, 37).
   - AC-BE-33.3 — Given phương án thay thế Then `kind = alternative` và `violations` không rỗng; phương án hợp lệ `violations = []` (AC-F16.3).
   - AC-BE-33.4 — Given job chưa `succeeded` ⇒ `409 PLANNER_JOB_NOT_COMPLETED`; phương án đã bị bỏ (đã chọn, đã tạo job mới, đã sửa chuyến đi) ⇒ `410 PLANNER_OPTIONS_DISCARDED`; job của tài khoản khác ⇒ `404 PLANNER_JOB_NOT_FOUND` (`itinerary-api.md` §2.4).
   - AC-BE-33.5 — Given người dùng rời đi không chọn When đọc lại sau bất kỳ thời gian nào Then phương án vẫn còn — không có hạn tự xoá (AC-F16.5; `itinerary-api.md` §1.1).
   - AC-BE-33.6 — Given mọi giờ trong phương án Then là `HH:mm` giờ địa phương kèm `timezone` (AC-F14.2, BRULE-ATP-04).
+  - AC-BE-33.7 — Given phương án hợp lệ tạo từ v0.14 Then `pace` ∈ `packed` · `balanced` · `relaxed`; phương án thay thế và phương án tạo trước đó thì `pace = null`, `rank` đã lưu giữ nguyên (`itinerary-api.md` §3.2; TASK-140).
 - **Business rules áp dụng:** BRULE-ATP-04, 10, 11, 37 · R-BE-05.
 - **Phụ thuộc:** FR-BE-21, FR-BE-22.
 - **Priority:** Must · Luồng AI.
@@ -753,6 +757,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-35.5 — Given chuyến đi đang lệch (đổi thứ tự điểm đến) When tạo lại Then phương án mới theo thông tin chuyến đi hiện tại, kể cả thứ tự mới (AC-F33.5).
   - AC-BE-35.6 — Given hoạt động đã bỏ cố định và chưa sửa tay When tạo lại Then được tạo lại như phần còn lại (AC-F29.2).
   - AC-BE-35.7 — Given hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi Then dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên (CQ-IT-06 đường (a), chốt 08/12/2026, Bình).
+  - AC-BE-35.8 — Given ngày có số nơi giữ lại vượt số nơi tối đa của nhịp Then mọi nơi đó giữ nguyên ở mọi phương án và không thêm nơi nào vào ngày ấy (AC-F30.5, BRULE-ATP-51; TASK-138).
 - **Business rules áp dụng:** BRULE-ATP-01, 12, 15.
 - **Phụ thuộc:** FR-BE-21, 22, 36, 41 · INT-01.
 - **Priority:** Could · Hoàn thiện.
@@ -954,16 +959,16 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Mô tả:** Bộ 20 chuyến mẫu đóng băng trong `afp-backend/evals/`, chạy bằng một lệnh; phần tất định chấm tự động, phần "phù hợp" do 3 người chấm (chủ dự án + 2 người chấm), lấy đa số.
 - **Actor:** CDA, NC · HT.
 - **Module · Endpoint:** `evals/` (không phải module runtime) · gọi pipeline qua job như App (FR-BE-21 → 33) · không có endpoint mới.
-- **Input/Output:** 20 chuyến mẫu → phương án → phiếu chấm → báo cáo (tỷ lệ phù hợp, tỷ lệ chuyến có phương án, tỷ lệ phương án đầu đúng BRULE-ATP-17).
+- **Input/Output:** 20 chuyến mẫu → phương án → phiếu chấm → báo cáo (tỷ lệ phù hợp, tỷ lệ chuyến có phương án, tỷ lệ phương án đúng BRULE-ATP-17, 51).
 - **AC:**
   - AC-BE-45.1 — Given bộ 20 chuyến Then rải đủ 6 điểm đến và nhiều mức ngân sách, tối đa 4 chuyến không sở thích, ngày đi tính tương đối so với ngày chạy (AC-F38.1, F38.5, F38.6).
   - AC-BE-45.2 — Given mỗi phương án hiển thị Then kết quả "phù hợp" theo đa số 3 người chấm; "phù hợp" = đúng số ngày lịch + không vi phạm giờ mở cửa đã biết + khớp ≥1 sở thích (chuyến không sở thích: dùng địa điểm phổ biến theo BRULE-ATP-29) (AC-F38.2, F38.5).
   - AC-BE-45.3 — Given chấm xong Then tỷ lệ mỗi chuyến = số phương án phù hợp ÷ số phương án hiển thị; trung bình trên 20 chuyến ≥ 2/3 (AC-F38.3, F38.5; NFR-ATP-20).
-  - AC-BE-45.4 — Given một lần chạy Then tự động kiểm 100% chuyến có ≥1 phương án (AC-ATP-25) và 100% phương án `rank = 1` đúng BRULE-ATP-17 (AC-F38.4).
+  - AC-BE-45.4 — Given một lần chạy Then tự động kiểm 100% chuyến có ≥1 phương án (AC-ATP-25) và 100% phương án có `pace`, `rank` đúng AC-BE-32.7, 32.10 (AC-F38.4) ⟨Δ 27/12 CR-015⟩.
   - AC-BE-45.5 — Given bản build nghiệm thu When chạy 3 lần Then cả 3 lần đạt AC-BE-45.4 (AC-F38.6, DECISIONS 23/10/2026 v1.4); lần chạy dùng để chấm AC-BE-45.3 `[chờ xác nhận — OQ-BE-09]`.
   - AC-BE-45.6 — Given mỗi lần chạy Then báo cáo ghi commit SHA, version prompt, mã mô hình đã ghim, điểm từng chuyến (rule 07).
   - AC-BE-45.7 — Given bộ 20 chuyến Then Sang chốt trước khi chạy đánh giá lần đầu; sau khi chốt chỉ đổi bằng ghi vết trong `evals/README.md` (AC-F38.6).
-- **Business rules áp dụng:** BRULE-ATP-17, 29.
+- **Business rules áp dụng:** BRULE-ATP-17, 29, 51.
 - **Phụ thuộc:** FR-BE-21 → 33 · FR-BE-44 · người chấm được mời (PRD-GD1 §5 giả định).
 - **Priority:** Must · Luồng AI (khung + bộ chốt) · Hoàn thiện (chạy nghiệm thu).
 - **Nguồn:** F-GD1-38 · FR-ATP — SOW-62 · NFR-ATP-20 · rule 07 · `evals/README.md`.
@@ -1014,6 +1019,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-02.4 — Given dữ liệu địa điểm đưa vào prompt Then được đóng khung là dữ liệu, tách khỏi chỉ dẫn (chống chèn lệnh) (ADR-E03 ⏳ Decision 6).
   - AC-AI-02.5 — Given câu lý do AI trả (nếu schema có) Then chỉ lưu ở bản ghi chạy AI, không trả qua contract vì `PlanOption` không có field này (`itinerary-api.md` §3.2). `[derived]`
   - AC-AI-02.6 — Given lần gọi AI tạo phương án Then địa điểm và điểm đến được gửi bằng mã ngắn riêng của lần gọi đó; đầu ra đổi lại thành ID thật trước khi kiểm; mã lạ xử lý theo AC-BE-22.2 (TASK-117).
+  - AC-AI-02.7 — Given lần gọi AI tạo phương án Then mỗi ngày kèm số nơi mục tiêu của ba phương án do code tính; AI không trả tên nhịp, code tự đếm và gắn (R-06, TASK-139).
 - **Phụ thuộc:** FR-BE-20 · ⏳ ADR-E03 · lựa chọn lưu trú/ăn uống trong schema `[chờ xác nhận — OQ-BE-10]`.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · `itinerary-api.md` §3.11 · ADR-E03.
@@ -1214,7 +1220,7 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 | NFR-AI-01 | Chất lượng AI | ≥ 2/3 phương án hiển thị phù hợp, trung bình trên 20 chuyến | EVAL-01 (người chấm) | FR-BE-22, 45 | NFR-ATP-20 · AC-F38.3 |
 | NFR-AI-02 | Quyền riêng tư AI | Chỉ dữ liệu chuyến đi cần cho lập lịch được gửi AI | Test tự động soát payload gửi adapter mock với danh sách cấm (AC-AI-02.1); soát bản ghi chạy AI | FR-AI-02 | TR-ATP-05 · `itinerary-api.md` §3.11 |
 | NFR-AI-03 | Độ trễ AI | Mỗi lần gọi ⏳ ≤25 giây; toàn job ⏳ ≤55 giây; mục tiêu chọn nhà cung cấp: toàn pipeline p95 ≤45 giây (ADR-E03 M4) | Metric độ trễ gọi AI (ADR-E09 ⏳) + spike | FR-AI-03 | NFR-ATP-11 · `[chờ xác nhận — OQ-22]` |
-| NFR-AI-04 | Tất định sau AI | 100% phương án `kind = valid` qua bộ kiểm; 100% địa điểm thuộc danh sách đã cấp; 100% phương án đầu đúng BRULE-ATP-17 | EVAL-02, 03, 04 trong CI mỗi PR chạm `planner`, `costing`, `prompts/` | FR-BE-22 → 32 | rule 07 · R-01, R-06 · OBJ-ATP-20 |
+| NFR-AI-04 | Tất định sau AI | 100% phương án `kind = valid` qua bộ kiểm; 100% địa điểm thuộc danh sách đã cấp; 100% phương án đúng nhịp và thứ tự BRULE-ATP-17, 51 | EVAL-02, 03 và eval nhịp đi (AC-BE-32.11) trong CI mỗi PR chạm `planner`, `costing`, `prompts/` | FR-BE-22 → 32 | rule 07 · R-01, R-06 · OBJ-ATP-20 |
 
 Checklist NFR bắt buộc (skill `gen-dev-prd`): security → NFR-BE-04, 05, 06, 08 · audit trail → NFR-BE-11 (OQ-16) · retention → NFR-BE-09 · concurrency → NFR-BE-10 · backup/recovery → NFR-BE-12 (OQ-16) · giới hạn tải → NFR-BE-13 (OQ-16).
 

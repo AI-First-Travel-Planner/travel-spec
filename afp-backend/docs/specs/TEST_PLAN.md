@@ -7,7 +7,7 @@
 
 | SP | Kịch bản | F-GD1 / FL | AC BRD | Môi trường |
 |---|---|---|---|---|
-| SP-01 | Tạo chuyến đi 1 điểm đến → nhận ≤3 phương án hợp lệ, xếp đúng BRULE-ATP-17 | FL-04, 07, 13, 14 | <!-- --> | staging + mock AI |
+| SP-01 | Tạo chuyến đi 1 điểm đến → nhận ≤3 phương án hợp lệ, mỗi phương án một nhịp đi, đúng số nơi mỗi ngày và đúng thứ tự (BRULE-ATP-17, 51) | FL-04, 07, 13, 14 | <!-- --> | staging + mock AI |
 | SP-02 | Chọn và lưu phương án → mở lại được | FL-15 | | |
 | SP-03 | Xoá tài khoản qua web → dữ liệu đang dùng mất ngay | FL-03 | | |
 | SP-04 | Đặt hồ sơ, tên người dùng → người khác theo dõi → chặn: hai bên mất theo dõi, không thấy hồ sơ, chuyến, bình luận của nhau | FL-25 · FR-KP-68, 69, 71 | | staging + mock |
@@ -21,7 +21,7 @@
 
 | Lớp | Phạm vi | Chạy khi |
 |---|---|---|
-| Unit | Hàm thuần: kiểm ràng buộc, chi phí, xếp hạng | Mỗi commit |
+| Unit | Hàm thuần: kiểm ràng buộc, chi phí, nhịp đi và thứ tự phương án | Mỗi commit |
 | Integration | Module + lưu trữ + adapter mock | Mỗi PR |
 | Contract | Response khớp `api-contracts/*` | Mỗi PR |
 | Eval tất định | Schema đầu ra AI, ràng buộc, chi phí trên chuyến mẫu | Mỗi PR chạm planner/prompts |

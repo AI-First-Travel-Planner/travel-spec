@@ -6,7 +6,7 @@
 
 ## 1. Định hướng giải pháp
 
-AI Travel Planner là ứng dụng Android giúp du khách lập lịch trình trong nước. Người dùng nhập điểm đến, ngày đi, ngày về và ngân sách. Hệ thống tạo tối đa 3 phương án theo ngày và xếp phương án gần ngân sách nhất lên đầu. Sản phẩm triển khai qua 3 giai đoạn, cổng cuối ngày 10/12/2026, mỗi giai đoạn kết thúc bằng một cổng nghiệm thu. Mục tiêu số một của Giai đoạn 1 là AI tạo được lịch trình.
+AI Travel Planner là ứng dụng Android giúp du khách lập lịch trình trong nước. Người dùng nhập điểm đến, ngày đi, ngày về và ngân sách. Hệ thống tạo tối đa 3 phương án theo ngày, khác nhau ở nhịp đi, kèm chi phí ước tính so với ngân sách. Sản phẩm triển khai qua 3 giai đoạn, cổng cuối ngày 10/12/2026, mỗi giai đoạn kết thúc bằng một cổng nghiệm thu. Mục tiêu số một của Giai đoạn 1 là AI tạo được lịch trình.
 
 **Nguyên tắc giải pháp**
 
@@ -182,6 +182,9 @@ Chi tiết ở BRD mục 15.
 | Design Spec | Màn hình và luồng | `afp-design/` | Theo từng nhóm feature |
 
 ## 8. Lịch sử thay đổi
+
+**v1.3 hiệu chỉnh (27/12/2026)**
+- Mục 1: ba phương án theo nhịp đi thay cách xếp theo ngân sách (CR-015). Bình chốt hướng 27/12/2026, chờ Sang duyệt.
 
 **v1.3 (28/10/2026)**
 - Theo audit 28/10/2026 và quyết định 28/10/2026. Ngày ba cổng không đổi.
