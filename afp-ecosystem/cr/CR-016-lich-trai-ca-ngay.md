@@ -15,7 +15,7 @@
 
 ## 1. Cần gì
 
-Người dùng mở lịch và thấy cả ngày của mình: ăn sáng ở đâu, đi chơi, ăn trưa, nhận phòng, ăn tối, buổi tối làm gì. Quán ăn và khách sạn nằm đúng chỗ trong ngày, có giờ, có giá nếu đã biết. Người dùng không phải nhập giờ tới nơi: lịch trải sẵn, giờ chỉ là gợi ý.
+Người dùng mở lịch và thấy cả ngày của mình: ăn sáng ở đâu, đi chơi, ăn trưa, nhận phòng, ăn tối, buổi tối làm gì. Quán ăn và khách sạn nằm đúng chỗ trong ngày, có giờ, có giá nếu đã biết. Người dùng không phải nhập giờ tới nơi: lịch trải sẵn.
 
 **Lịch mẫu, Đà Lạt 2 ngày 1 đêm** (giờ để minh hoạ):
 
@@ -71,8 +71,6 @@ Không thêm ô nhập nào. Ngày 1 trải như các ngày khác.
 | Ngày cuối, có `returnTime` | Kết thúc ở `returnTime`, như hiện nay |
 
 - `departureTime` vẫn được lưu và trả về như cũ, nhưng **không còn cắt ngày 1**. Sửa BRULE-ATP-45, AC-BE-23.2 và AC-F14.7.
-- App ghi một dòng: giờ trong lịch chỉ là gợi ý.
-- **Đánh đổi:** khách tới nơi buổi chiều vẫn thấy lịch buổi sáng của ngày 1 và phải tự bỏ qua hoặc xoá các mục đó. Bình chấp nhận ngày 28/12/2026.
 
 ### 5.2 Các mốc trong ngày
 
@@ -131,7 +129,7 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 | Quãng đường và thời gian đi giữa hai mục liền nhau | Tính cả đoạn tới quán ăn, khách sạn; thiếu thì "chưa xác định" |
 | Tổng tiền của ngày | Cộng phần đã biết |
 
-Mỗi phương án ghi rõ các giả định đã dùng: số người, số đêm, phương tiện, và ngày 1 xếp từ sáng, chưa tính lúc khách tới nơi.
+Mỗi phương án ghi rõ các giả định đã dùng: số người, số đêm, phương tiện.
 
 Thêm ba điều kiện về chất lượng:
 - Không lặp quán trong một phương án khi điểm đến còn quán phù hợp.
@@ -178,7 +176,7 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 1. Khung giờ ngày 1, các mốc trong ngày và cách trải đều nơi tham quan.
 2. Quán ăn sáng, tiền bữa sáng.
 3. Trả `timeline` qua API, chạy lại EVAL-01, EVAL-02.
-4. App: màn dòng thời gian và dòng ghi "giờ chỉ là gợi ý".
+4. App: màn dòng thời gian.
 
 Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau CR-015 và TASK-141 vì cùng sửa bộ xếp giờ và cách chọn quán.
 
