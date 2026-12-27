@@ -1,8 +1,8 @@
 # TASK-087: RD-56 — Danh sách chặng và nơi không định vị được trên bản đồ chuyến đi
 
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
-**Chain**: CH-031-ban-do-chuyen-di (3/3): TASK-031 seam `lib/core/map/` và Vietmap trên Android → TASK-086 màn RD-56 đọc staging → **TASK-087 danh sách chặng, nơi không định vị được**
-**Dependencies**: TASK-086 (blocks) — dùng `TripMap`, `TripMapSegment`, controller và tấm dưới · `route-api.md` v0.2 §3.1, `itinerary-api.md` v0.11 §3.6 (contract, đã ký; đọc qua dữ liệu TASK-086)
+**Chain**: CH-031-ban-do-chuyen-di (4/4): TASK-031 seam `lib/core/map/` và Vietmap trên Android → TASK-086 màn RD-56 đọc staging → TASK-142 làm lại giao diện, chế độ tối → **TASK-087 danh sách chặng, nơi không định vị được**
+**Dependencies**: TASK-086 (blocks) — dùng `TripMap`, `TripMapSegment`, controller và tấm dưới · TASK-142 (file, Sang chốt 27/12 làm 142 trước) — cùng sửa `trip_map_screen.dart`, `trip_map_sheet.dart`; rebase lên sau TASK-142 · `route-api.md` v0.2 §3.1, `itinerary-api.md` v0.11 §3.6 (contract, đã ký; đọc qua dữ liệu TASK-086)
 **Parallel**: no — `TASKS_DIR=specs/afp-app/docs/specs/tasks task-collision.sh "Hoàn thiện" TASK-087` (24/12) ra: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` (031, 035–039, 043, 044, 051, 052, 086) · `test/support/trip_map_sample.dart`, `lib/features/map/state/trip_map_controller.dart`, `lib/features/map/presentation/trip_map_sheet.dart`, `lib/features/map/presentation/trip_map_screen.dart` (086). Còn dep `blocks` TASK-086. TASK-032 bản viết lại 24/12 (nhánh `app/spec/task-032`, chưa merge) cùng sửa `app_vi.arb` và hai file sinh
 **Trạng thái**: Nháp 24/12, tách từ TASK-031. Sang chốt Q6, Q9, Q10, Q11 ngày 24/12 (§11). Chấm độc lập lần 2 (24/12): PASS
 
