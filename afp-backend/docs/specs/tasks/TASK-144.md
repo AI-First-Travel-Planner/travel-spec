@@ -107,7 +107,7 @@ Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa m
 | TC-13 | Unit `PlanOutcomeScorerTest` | Nơi khớp, không khớp, giữ lại; ngày xong 15:00, 15:01, ngày rỗng | Đếm đúng `interest_match`, `days_end_by_15` |
 | EVAL | Eval tất định `evalPaceReuse_…` | Fixture `eval-pace-reuse.json` với luật mới | 1 lần gọi; ba nhịp; không cặp nào quá nửa; 100% qua bộ kiểm |
 
-**Kết quả thử, 28/12/2026.** Bản thử của luật trên, chạy trên đầu ra AI đã lưu (`evalAi -Preplay`), không gọi AI. Luật ở §6.2 điều 3 và 6 được chọn trên tình huống mã lẻ rồi mới kiểm trên mã chẵn.
+**Kết quả, 28/12/2026.** Bản thử và bản code chính thức cho cùng số, chạy trên đầu ra AI đã lưu (`evalAi -Preplay`), không gọi AI. Luật ở §6.2 điều 3 và 6 được chọn trên tình huống mã lẻ rồi mới kiểm trên mã chẵn.
 
 | Lịch cuối cùng, bù danh mục tắt | Ngưỡng | v13, chưa thay | **v13 + thay** | mã chẵn | v11 + thay |
 |---|---|---|---|---|---|
@@ -125,13 +125,14 @@ Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa m
 **Nhược điểm đã đo**
 - So với v11 cùng code thay, v13 khớp sở thích thấp hơn khoảng 6 điểm, và số ngày xong lúc 15:00 hoặc sớm hơn cao hơn khoảng 18 điểm phần trăm. Xem Q2.
 - Ngày có khoảng trống từ 2 giờ: 42,7% → 44,5%.
+- Số lượt hỏi tuyến xe mỗi lần tạo lịch tăng từ trung bình 19 lên 29, nhiều nhất từ 44 lên 114. Đo bằng tuyến giả (đường chim bay × 1,35, 30 km/h), lưu đệm trống. Trần Vietmap 450 lượt mỗi ngày khi đó đủ khoảng 15 lần tạo lịch, trước đây khoảng 23; lưu đệm dùng chung làm số thật thấp hơn. Bốn ngưỡng không đổi khi dùng tuyến giả này.
 - Chuyến dài thay nhiều nơi: chuyến 14 ngày thay tới hơn 60 nơi, chủ yếu là nơi lặp.
 
 **Chưa đo**
-- Tuyến đường thật: mọi chặng đang tính 15 phút. Mỗi địa điểm thử thay có thể hỏi tối đa hai tuyến, nên số lượt gọi Vietmap (trần 450 mỗi ngày) sẽ tăng, chưa biết bao nhiêu. EVAL-01 trên staging sau merge kiểm phần này.
+- Tuyến đường Vietmap thật. EVAL-01 trên staging sau merge kiểm phần này.
 - Chất lượng địa điểm thay: code không biết nơi nào nổi tiếng. Trong một phương án thử, biển Mỹ Khê bị thay bằng cầu Thuận Phước, vì chuyến chọn "thiên nhiên" còn Mỹ Khê chỉ gắn "biển", "chụp ảnh". Nhãn dữ liệu "biển" và "thiên nhiên" cần rà riêng.
 
-**Test có sẵn đổi nghĩa, cần duyệt cùng phiếu (hard rule #3):** các test đang đòi gọi AI lần hai chỉ vì các phương án trùng nhau, ở `PlanPipelineDiversityTest` và `PlanPipelineEvalTest` (`evalDiversity_…`, `evalPaceReuse_…`); test đòi giữ hoặc bỏ nơi lặp khi `extra` hết và bù danh mục tắt, ở `PlanPipelineRepeatTest`. PR liệt kê từng test, trước và sau.
+**Test có sẵn đổi nghĩa, cần duyệt cùng phiếu (hard rule #3):** các test đang đòi gọi AI lần hai chỉ vì các phương án trùng nhau, ở `PlanPipelineDiversityTest` và `PlanPipelineEvalTest` (`evalDiversity_…`, `evalPaceReuse_…`); test đòi giữ hoặc bỏ nơi lặp khi `extra` hết và bù danh mục tắt, ở `PlanPipelineRepeatTest`; `PlanPipelineEvalTest.evalSlots_…`, đang ghi nhớ buổi của địa điểm chung cho mọi phương án. Tổng cộng 23 test. PR liệt kê từng test, trước và sau.
 
 **Map TEST_PLAN:** SP-01 · Eval tất định
 
