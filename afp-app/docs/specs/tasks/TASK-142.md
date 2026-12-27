@@ -9,7 +9,7 @@
 - `test/features/itinerary/data/remote_itinerary_repository_test.dart`: trùng TASK-123, 124. `test/staging/itinerary_staging_test.dart`: trùng TASK-107. Chỉ thêm ca mới ở cuối file.
 - `scripts/dashboard/data.mjs`: trùng TASK-138, một dòng JOBS mỗi phiếu.
 - `lib/features/itinerary/presentation/activity_detail_screen.dart`, `test/features/itinerary/activity_detail_screen_test.dart`: các phiếu trùng (TASK-028, 029, 051, 120) đều đã vào `main`.
-**Trạng thái**: Nháp 27/12. `/task-review` vòng 1 NEEDS-FIX (8 lệch), vòng 2 NEEDS-FIX một chỗ (TC-T142-14 dùng `HttpOverrides`), người soát ghi "sửa xong chỗ này thì phiếu đạt PASS"; đã sửa đúng cách người soát nêu, chưa soát vòng 3. Quy trình **cỡ L** (rule 11): §12 có 13 file, vượt trần ≤12 file của cỡ M; Sang chốt 27/12 "Nâng lên cỡ L". Hard rule #1, #2, #4 giữ nguyên văn: commit `test(TASK-142)` đỏ đứng riêng trước `feat(TASK-142)`. `Complexity` ở trên là ngân sách công (~4h), không phải cỡ quy trình. Lời chốt ở journal `docs/progress/journal/2026-12-27-task-142-anh-the-rd57.md`
+**Trạng thái**: Nháp 27/12. `/task-review` vòng 1 NEEDS-FIX (8 lệch), vòng 2 NEEDS-FIX một chỗ (TC-T142-14 dùng `HttpOverrides`), người soát ghi "sửa xong chỗ này thì phiếu đạt PASS"; đã sửa đúng cách người soát nêu; vòng 3 **PASS** (27/12), đủ điều kiện `/implement-task` theo quy trình cỡ L. Quy trình **cỡ L** (rule 11): §12 có 13 file, vượt trần ≤12 file của cỡ M; Sang chốt 27/12 "Nâng lên cỡ L". Hard rule #1, #2, #4 giữ nguyên văn: commit `test(TASK-142)` đỏ đứng riêng trước `feat(TASK-142)`. `Complexity` ở trên là ngân sách công (~4h), không phải cỡ quy trình. Lời chốt ở journal `docs/progress/journal/2026-12-27-task-142-anh-the-rd57.md`
 
 ## 1. Mục đích & Phạm vi
 
