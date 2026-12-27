@@ -21,8 +21,8 @@ Người dùng mở lịch và thấy cả ngày của mình: ăn sáng ở đâ
 
 | Giờ | Ngày 1 | Giờ | Ngày 2 |
 |---|---|---|---|
-| 08:00 | Ăn sáng ở quán | 05:00 | Săn mây |
-| 09:00 | Tham quan 2 nơi | 08:00 | Ăn sáng |
+| 07:30 | Ăn sáng ở quán | 05:00 | Săn mây |
+| 08:30 | Tham quan 2 nơi | 08:00 | Ăn sáng |
 | 11:30 | Ăn trưa ở quán | 09:30 | Tham quan |
 | 13:00 | Cà phê | 11:00 | Trả phòng |
 | 14:00 | Nhận phòng, nghỉ | 11:30 | Ăn trưa ở quán |
@@ -66,10 +66,23 @@ Không thêm ô nhập nào. Chuyến từ 2 ngày: ngày 1 trải như các ng�
 
 | Ngày | Khung giờ |
 |---|---|
-| Ngày thường, gồm cả ngày 1 của chuyến từ 2 ngày | 08:00–21:00 |
-| Chuyến đi trong ngày (1 ngày), có `departureTime` | Bắt đầu từ `departureTime` nếu sau 08:00, như hiện nay |
-| Ngày 1 là hôm nay, trừ chuyến trong ngày có `departureTime` | Từ giờ tạo làm tròn lên mốc 30 phút, như hiện nay, để không xếp vào giờ đã qua. Tạo sau 20:00 giữ cách hiện có |
+| Ngày thường, gồm cả ngày 1 của chuyến từ 2 ngày | **07:00–22:00** (hiện nay 08:00–21:00) |
+| Chuyến đi trong ngày (1 ngày), có `departureTime` | Bắt đầu từ `departureTime` nếu sau 07:00 |
+| Ngày 1 là hôm nay, trừ chuyến trong ngày có `departureTime` | Từ giờ tạo làm tròn lên mốc 30 phút, như hiện nay, để không xếp vào giờ đã qua. Tạo sau **21:00** (hiện nay 20:00) thì ngày 1 chỉ có gợi ý chưa xếp giờ (đề xuất) |
 | Ngày cuối, có `returnTime` | Kết thúc ở `returnTime`, như hiện nay |
+
+**Khung 07:00–22:00** (Bình chọn 28/12/2026, chờ Sang duyệt, S6) là giới hạn được phép xếp, không phải lịch phải kín từ 7 giờ tới 22 giờ. Số nơi tối đa mỗi ngày của ba nhịp không tăng.
+
+| Khoảng | Dùng cho |
+|---|---|
+| 07:00–08:00 | Ăn sáng, cà phê, hoặc nơi hợp buổi sớm như bãi biển, chợ. Đề xuất: chỉ xếp tham quan ở nơi được đội dữ liệu gắn nhãn buổi sớm |
+| 08:00–21:00 | Như hiện nay |
+| 21:00–22:00 | Chợ đêm, phố đi bộ, dạo biển, hoặc để trống. Đề xuất: chỉ xếp nơi biết chắc còn mở, không cố lấp tới 22:00 |
+
+- **Thong thả:** tham quan từ 08:00 hoặc muộn hơn, không xếp gì sau 21:00.
+- **Dữ liệu** (đếm 28/12/2026 trên `data/places`): trong 221 điểm tham quan có 98 nơi biết giờ mở cửa; 40 nơi mở từ 07:00 trở về trước, 80 nơi từ 08:00 trở về trước, 25 nơi mở tới 22:00 trở đi. Quán mở sớm: xem §5.5.
+
+**Giờ đi và giờ về**
 
 - `departureTime` vẫn được lưu và trả về như cũ, nhưng với chuyến từ 2 ngày thì **không còn cắt ngày 1**.
 - **App:** giữ nguyên ô "Giờ đi và về" ở RD-31, không thêm câu ghi chú (Bình chọn 28/12/2026, chờ Sang duyệt). TASK-099 của App thêm ô này để ngày đầu không bị xếp trọn khi khách tới nơi buổi chiều. Lý do đó không còn đúng với chuyến từ 2 ngày, App cần biết khi ACK.
@@ -79,9 +92,19 @@ Không thêm ô nhập nào. Chuyến từ 2 ngày: ngày 1 trải như các ng�
 
 | Mã | Đổi gì |
 |---|---|
+| BRULE-ATP-45 · AC-F14.7 · AC-BE-23.1, 23.2, 23.3 | Khung 08:00–21:00 thành 07:00–22:00; mốc tạo muộn 20:00 thành 21:00 (đề xuất) |
+| Hồ sơ khác có ghi 08:00–21:00 | `itinerary-api.md` §3.2, ADR-E03, `MASTER-v0.3.md` và `trip-form.md` của thiết kế App |
 | BRULE-ATP-45 · AC-F14.7 · AC-BE-23.2 | "Có giờ đi thì ngày đầu bắt đầu từ giờ đi" chỉ còn cho chuyến trong ngày |
-| AC-F14.9 · AC-BE-24.4 · "Phương án hợp lệ" (BRD, PRD-GD1 §2, `itinerary-api.md` §3.2) | Miễn ngày có khung dưới 2 giờ "do giờ đi" chỉ còn cho chuyến trong ngày; "do giờ về" giữ nguyên |
-| Bữa ăn theo khung ngày (TASK-080 §6, `MealSlots`; dùng chung cho chọn quán, tính tiền và trợ lý La Cà) | Bỏ bữa sáng khi đi sau 09:00, và bỏ bữa trưa, tối vì giờ đi, chỉ còn cho chuyến trong ngày. Tiền ăn ngày 1 của các chuyến khác vì vậy có thể tăng |
+| AC-F14.9 · AC-BE-24.4 · "Phương án hợp lệ" (BRD, PRD-GD1 §2, `itinerary-api.md` §3.2) | Miễn ngày có khung dưới 2 giờ "do giờ đi" chỉ còn cho chuyến trong ngày; "do giờ về" giữ nguyên. Cách đếm 2 giờ: xem ghi chú dưới bảng |
+| Bữa ăn theo khung ngày (TASK-080 §6, `MealSlots`; dùng chung cho chọn quán, tính tiền và trợ lý La Cà) | Bỏ bữa sáng khi đi sau 09:00, và bỏ bữa trưa, tối vì giờ đi, chỉ còn cho chuyến trong ngày. Tiền ăn ngày 1 của các chuyến khác vì vậy có thể tăng. Khung ngày đổi sang 07:00–22:00; ngày cuối về trước 07:45 thì không có bữa sáng (đề xuất, hiện nay là trước 08:00) |
+
+Khi code: `TripFrame`, `MealSlots`, phần trợ lý La Cà dùng `MealSlots`, và các test cũ đang ghi 08:00, 21:00, 20:00. Test cũ đổi giá trị mong đợi thì phiếu TASK phải liệt kê để Sang duyệt.
+
+**Đếm giờ của ngày ngắn (đề xuất).** Khung rộng thêm 2 giờ làm lệch hai chỗ đang đếm giờ, nên cả hai vẫn đếm trên phần nằm trong **08:00–21:00**:
+- Trần số nơi của CR-015 §5.1: ngày cuối về lúc 15:00 đang có 7 giờ, trần Khám phá nhiều là 3. Đếm từ 07:00 thì thành 8 giờ, trần lên 4.
+- Miễn "ít nhất 1 hoạt động có giờ" khi còn dưới 2 giờ: ngày cuối về lúc 09:30 đang được miễn. Đếm từ 07:00 thì mất miễn, dễ không ra được phương án.
+
+Ngày 1 là hôm nay mà phần này còn dưới 2 giờ cũng được miễn (đề xuất): dời mốc tạo muộn sang 21:00 thì người tạo lúc 20:30 gần như không còn nơi nào xếp được.
 
 ### 5.2 Các mốc trong ngày
 
@@ -89,7 +112,7 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 
 | Mốc | Khi nào có | Giờ | Dài |
 |---|---|---|---|
-| Ăn sáng | Còn đủ thời gian trước 09:30 | 08:00–09:30 | 45 phút |
+| Ăn sáng | Còn đủ thời gian trước 09:30 | 07:00–09:30, theo giờ quán mở (đề xuất) | 45 phút |
 | Ăn trưa | Còn đủ 60 phút trong khung | 11:00–14:00 | 60 phút |
 | Cà phê (1 mốc mỗi ngày) | Còn chỗ trống phù hợp | Linh hoạt | 45 phút |
 | Nhận phòng, nghỉ | Ngày đầu ở mỗi điểm đến có qua đêm | Từ 14:00; ngày chuyển điểm đến mà tới muộn hơn thì lúc tới | 60 phút |
@@ -105,12 +128,12 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 ### 5.3 Trải đều, không dồn
 
 - Nơi tham quan được chia cho sáng, chiều và tối, không xếp nối nhau từ đầu buổi.
-- Ngày thường (khung từ 8 giờ trở lên) phải có hoạt động hoặc mốc tới hết bữa tối.
+- Ngày thường (khung từ 8 giờ trở lên) phải có hoạt động hoặc mốc tới hết bữa tối. Sau bữa tối được để trống, không tính là khoảng trống phải lấp.
 - Khoảng trống từ 2 giờ trở lên phải được lấp hoặc ghi rõ là "Thời gian tự do", không để trống không giải thích.
 
 ### 5.4 Hoạt động sáng sớm
 
-- Mỗi chuyến tối đa một hoạt động bắt đầu trong 04:30–08:00, chỉ khi địa điểm được đội dữ liệu gắn nhãn "sáng sớm" (săn mây, bình minh).
+- Mỗi chuyến tối đa một hoạt động bắt đầu trong 04:30–07:00, tức trước khung ngày, chỉ khi địa điểm được đội dữ liệu gắn nhãn "sáng sớm" (săn mây, bình minh). Nơi hợp buổi sớm trong 07:00–08:00 theo §5.1, không tính vào giới hạn này.
 - Không xếp vào ngày 1. Ngày có hoạt động này thì ăn sáng sau đó.
 - **Hiện chưa có dữ liệu:** không địa điểm nào trong 6 điểm đến có tên săn mây hay bình minh. Phải thêm nơi và nhãn trước thì phần này mới chạy.
 
@@ -125,7 +148,7 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 ### 5.6 Khớp với CR-015 (ba nhịp đi)
 
 - Số nơi tham quan mỗi ngày của ba nhịp giữ nguyên. Các mốc ở §5.2 không tính là nơi tham quan.
-- **Tra bảng trần của CR-015 §5.1 (đề xuất):** dùng khung giờ của ngày **trước khi** trừ các mốc ở §5.2, chỉ trừ chặng liên tỉnh như CR-015. Trừ các mốc trước thì ngày thường dễ tụt xuống dưới 8 giờ và mất một nơi.
+- **Tra bảng trần của CR-015 §5.1 (đề xuất):** dùng phần khung ngày trong 08:00–21:00 (§5.1), **trước khi** trừ các mốc ở §5.2, chỉ trừ chặng liên tỉnh như CR-015. Trừ các mốc trước thì ngày thường dễ tụt xuống dưới 8 giờ và mất một nơi.
 - CR-015 §5.5 cho Thong thả hết lịch lúc 14:00. Phiếu này thay câu đó: Thong thả vẫn 2 nơi, nhưng một nơi buổi sáng, một nơi buổi chiều hoặc tối, và ngày kéo tới bữa tối.
 - Câu S5 của CR-015 vì vậy nên được trả lời cùng phiếu này.
 
@@ -188,8 +211,10 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 | Ngày có nơi tham quan cuối cùng kết thúc từ 15:00 trở về trước, ghi riêng từng nhịp | Chốt sau khi đo. Mốc cũ: 15%, 19%, 31% (§2, đo khi chưa có ba nhịp) |
 | Khoảng trống từ 2 giờ không ghi "Thời gian tự do" | 0 |
 | Nhận phòng trước 14:00 | 0 |
-| Chuyến từ 2 ngày: ngày 1 không phải hôm nay có khung bắt đầu lúc 08:00, dù có hay không có `departureTime` | 100% |
+| Chuyến từ 2 ngày: ngày 1 không phải hôm nay có khung bắt đầu lúc 07:00, dù có hay không có `departureTime` | 100% |
 | Chuyến trong ngày có `departureTime`: không có mục nào trước giờ đi | 100% |
+| Nơi tham quan xếp sau 21:00 mà chưa biết chắc còn mở | 0 |
+| Thong thả: tham quan trước 08:00, hoặc mục bất kỳ sau 21:00 | 0 |
 | Sau khi sửa tay, dòng thời gian khớp với hoạt động, quán, chỗ ở đang chọn | 100% |
 | Mục trong ngày có đủ giờ, địa chỉ, và giá hoặc nhãn "chưa có giá" | 100% |
 | Quán lặp trong một phương án khi còn quán khác phù hợp | 0 |
@@ -218,6 +243,7 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau cod
 - **S3 — ⏳ Giờ nhận phòng, trả phòng mặc định.** **Đề xuất** 14:00 và 12:00, có ghi chú là giờ thường gặp.
 - **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. **Đề xuất** đồng ý, trả lời cùng S5 của CR-015.
 - **S5 — ⏳ Thứ tự làm.** (a) Sau code của CR-015 (TASK-138 → 140). (b) Gộp với CR-015. **Đề xuất (a)**: phiếu của CR-015 đã viết xong và spec đã merge, gộp lại sẽ chậm cả hai. TASK-141 đã merge nên không còn phải chờ.
+- **S6 — ⏳ Khung ngày.** (a) 07:00–22:00 như §5.1, là giới hạn được phép, không tăng số nơi mỗi ngày. (b) Giữ 08:00–21:00. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt.** Các chi tiết ghi "đề xuất" ở §5.1, §5.2 cần Sang xem cùng.
 
 ## 7. Kết cục
 
