@@ -6,6 +6,8 @@
 
 > Viết 12/12/2026. Bình chốt Q1–Q5 ngày 12/12/2026, Q6 ngày 13/12/2026 (§11).
 
+> ⚠️ **Thay một phần bởi [TASK-138](TASK-138.md) (27/12/2026, CR-015): ngừng chèn khi ngày đạt số nơi tối đa của nhịp đi. Cách tìm và lấp khoảng trống vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 Nhiều ngày trong lịch có lúc trống từ 2 giờ trở lên giữa hai hoạt động. Từ TASK-039, hoạt động buổi chiều không bắt đầu trước 12:00, buổi tối không trước 17:00. AI chỉ chọn khoảng 3 địa điểm mỗi ngày và không tính giờ, nên buổi sáng hay xong lúc 9–10 giờ rồi chờ tới 12:00.
 

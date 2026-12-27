@@ -6,6 +6,8 @@
 **Parallel**: no — `TASKS_DIR=specs/afp-app/docs/specs/tasks task-collision.sh "Must còn lại" TASK-022` (22/12): `lib/core/di/data_overrides.dart` trùng TASK-016, TASK-026 (chưa làm) và TASK-004, 014, 019, 020, 021, 025 (đã xong) · `lib/core/l10n/strings.dart` trùng TASK-012, TASK-015, TASK-016, TASK-026 · `planner_api.dart`, `plan_job_controller.dart`, `plan_job_controller_test.dart`, `planning_screen_remote_test.dart` trùng TASK-021 (đã xong) · `lib/core/models/models.dart` trùng TASK-020 (đã xong). Mỗi phiếu thêm override, hằng hoặc field riêng; làm sau thì rebase. Không chạy song song với TASK-016, TASK-026
 **Trạng thái**: Đã duyệt. Cỡ L theo Sang chốt 22/12 (nháp gọn vượt ngưỡng 12 file của cỡ M). Sang chốt §11 Q1–Q3, Q5–Q6 cùng ngày. Task-review lần 1 NEEDS-FIX 5 điểm, đã sửa. Ledger `docs/progress/journal/2026-12-22-task-022-phuong-an-that.md`. Task-review lần 2 PASS (22/12). Sang duyệt 22/12. Đủ điều kiện `/implement-task`.
 
+> ⚠️ **Contract sắp đổi (27/12/2026, CR-015, CASC-E-038, chờ Sang duyệt và App ACK):** `itinerary-api.md` v0.14 thêm `PlanOption.pace`, `rank` là thứ tự theo nhịp đi. Tên đánh số "Phương án {rank}" chỉ còn dùng khi `pace` là `null` hoặc giá trị lạ. App cần phiếu riêng; phiếu này vẫn đúng tới lúc đó.
+
 ## 1. Mục đích & Phạm vi
 
 Từ TASK-021, chuyến tạo ở RD-31 đã có lượt AI thật trên máy chủ. Khi lượt `succeeded`, RD-62 vẫn hiện ba phương án giả do `MockPlanner` sinh trên máy, nút cờ và nút "Chọn" không gửi gì lên máy chủ. Phiếu này cho RD-62 đọc phương án thật của lượt, gửi báo phương án và chọn phương án làm lịch trình của chuyến trên máy chủ.

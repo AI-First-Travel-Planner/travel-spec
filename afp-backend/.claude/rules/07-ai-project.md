@@ -5,7 +5,7 @@
 ## Ranh giới AI ↔ code
 - AI **đề xuất ứng viên**; code **quyết hợp lệ**. Ràng buộc cứng (số ngày, không chồng giờ, không ngoài giờ mở cửa đã biết — FR-ATP-20, 55) kiểm bằng hàm thuần, không hỏi lại AI.
 - AI chỉ được chọn địa điểm từ danh sách đã cấp trong prompt; ID lạ ⇒ loại ứng viên, ghi lý do.
-- Chi phí, xếp hạng (BRULE-ATP-17) tính bằng code, không để AI tính.
+- Chi phí, nhịp đi và thứ tự phương án (BRULE-ATP-17, 51) tính bằng code, không để AI tính.
 - Đầu ra AI có schema; parse lỗi ⇒ thử lại có giới hạn ⇒ trả lỗi rõ cho người dùng, không trả lịch rỗng giả là hợp lệ.
 
 ## prompts/

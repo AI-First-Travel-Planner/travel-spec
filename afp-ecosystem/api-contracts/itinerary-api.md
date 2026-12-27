@@ -15,7 +15,7 @@ consumers: [afp-app]
 | Feature | Tên | Phủ trong contract này |
 |---|---|---|
 | F-GD1-14 | Sinh phương án | Job tạo phương án: tạo, trạng thái + giai đoạn, kết quả 0–3 phương án · AC-F14.1 → F14.9 |
-| F-GD1-15 | Xếp hạng theo ngân sách | `PlanOption.rank`, `costEstimate.overBudgetVnd` · AC-F15.1 → F15.5 (xếp ở Backend) |
+| F-GD1-15 | Ba nhịp đi và thứ tự phương án | `PlanOption.pace`, `PlanOption.rank`, `costEstimate.overBudgetVnd` · AC-F15.6 → F15.11 (tính ở Backend) |
 | F-GD1-16 | So sánh và chọn | Danh sách phương án, chọn phương án · AC-F16.1 → F16.5 |
 | F-GD1-17 | Phương án thay thế | `kind = alternative` + `violations` · AC-F17.1 → F17.4 |
 | F-GD1-18 | Giờ mở cửa | Cảnh báo `opening_hours_unknown`, `outside_opening_hours` · AC-F18.1 → F18.4 |
@@ -123,7 +123,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 { "success": true, "data": [ {
   "id": "01900000-0000-7000-8000-0000000f0001",
   "jobId": "01900000-0000-7000-8000-0000000c0001",
-  "rank": 1, "kind": "valid", "violations": [],
+  "rank": 1, "pace": "packed", "kind": "valid", "violations": [],
   "calendarDays": 3, "timezone": "Asia/Ho_Chi_Minh",
   "days": [ {
     "date": "2026-12-01", "dayIndex": 1,
@@ -352,7 +352,8 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | Field | Kiểu | Ghi chú |
 |---|---|---|
 | `id`, `jobId` | UUIDv7 | |
-| `rank` | integer 1–3 | Thứ tự xếp hạng BRULE-ATP-17, 47: không vượt trước vượt; trong nhóm không vượt, tổng cao nhất đứng đầu; đều vượt thì vượt ít nhất đứng đầu; bằng tổng thì ít khoản "chưa gồm" hơn, rồi thứ tự sinh. Phương án "ước tính chưa đủ" xếp theo tổng đã biết (AC-F15.1 → F15.5) |
+| `rank` | integer 1–3 | **Đổi nghĩa ở v0.14:** thứ tự hiển thị theo nhịp đi `packed`, `balanced`, `relaxed`; thiếu nhịp nào thì dồn lên, liên tục từ 1. Không phụ thuộc ngân sách: `rank = 1` có thể vượt ngân sách (BRULE-ATP-17, AC-F15.8). Phương án tạo trước v0.14 giữ `rank` cũ (theo ngân sách) |
+| `pace` | enum · null | **Thêm ở v0.14.** Nhịp đi: `packed` Khám phá nhiều · `balanced` Vừa phải · `relaxed` Thong thả (BRULE-ATP-51). Mỗi giá trị tối đa một phương án trong một job. `null` khi `kind = alternative` hoặc phương án tạo trước v0.14. App gặp `null` hoặc giá trị lạ ⇒ hiện "Phương án {rank}" |
 | `kind` | enum | `valid` hợp lệ · `alternative` phương án thay thế (F-GD1-17) |
 | `violations` | `Violation[]` | Rỗng khi `valid`. Khi `alternative`: từng vi phạm `{ activityId, type }`, `type` ∈ `outside_opening_hours` · `time_overlap` (AC-F17.3) |
 | `calendarDays` | integer | Đúng số ngày lịch của chuyến đi (AC-F14.2, F17.1) |
@@ -427,10 +428,10 @@ Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE
 | Field | Kiểu | Ghi chú |
 |---|---|---|
 | `isEstimate` | boolean | Luôn `true` (BRULE-ATP-14) |
-| `totalVnd` | integer | Tổng các nhóm **đã biết**, gồm dự phòng. Dùng để xếp hạng (AC-F15.3) |
+| `totalVnd` | integer | Tổng các nhóm **đã biết**, gồm dự phòng. Không dùng để xếp thứ tự phương án từ v0.14 |
 | `budgetVnd` | integer | Ngân sách chuyến đi tại lúc tính |
 | `isOverBudget` | boolean | |
-| `overBudgetVnd` | integer | `totalVnd − budgetVnd` khi vượt, `0` khi không vượt (AC-F15.1, F24.3) |
+| `overBudgetVnd` | integer | `totalVnd − budgetVnd` khi vượt, `0` khi không vượt (AC-F15.10, F24.3) |
 | `isIncomplete` | boolean | Nhãn "ước tính chưa đủ" (AC-F24.1, BRULE-ATP-37). Luôn `true` khi `excludesIntercityTransport = true` |
 | `excludesIntercityTransport` | boolean | `true` khi phương án hoặc lịch trình có ít nhất một chặng `intercity` mà chi phí chặng chưa tính vào `totalVnd` (`cost.amountVnd = null`). Không đổi `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` (không thêm `transport`). Tính lúc đọc, áp cả phương án tạo trước v0.7 (v0.7, CQ-IT-04) |
 | `notIncluded` | `CostCategory[]` | Dòng "chưa gồm" — nhóm có khoản thiếu giá. `parking` không tính khi không áp dụng (AC-F24.9) |
@@ -495,7 +496,7 @@ Không có field "mức phù hợp sở thích" trong response — mức phù h�
 
 | Gửi | Không gửi |
 |---|---|
-| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại; danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá); khi gọi thêm vì các phương án quá giống nhau: id địa điểm của từng phương án ở lần gọi trước trong cùng job (TASK-041) — ngoài mục này, đúng đầu vào lập lịch F-GD1-12 | Email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
+| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại; danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá); khi gọi thêm vì các phương án quá giống nhau: id địa điểm của từng phương án ở lần gọi trước trong cùng job (TASK-041); số nơi mục tiêu mỗi ngày của từng phương án, tính từ khung giờ (TASK-139) — ngoài mục này, đúng đầu vào lập lịch F-GD1-12 | Email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
 
 Nhà cung cấp lưu dữ liệu bao lâu: **Chờ quyết (OQ-27)**, gắn ADR-E03.
 
@@ -560,12 +561,12 @@ Kịch bản job chọn theo `budgetVnd` của chuyến đi (chỉ môi trườn
 
 | `budgetVnd` | Kết quả job |
 |---|---|
-| Giá trị khác bảng này | `succeeded`, 3 phương án `valid`; `rank 1` không vượt ngân sách, `rank 3` vượt và có `overBudgetVnd` |
+| Giá trị khác bảng này | `succeeded`, 3 phương án `valid` với `pace` lần lượt `packed`, `balanced`, `relaxed`. Vượt ngân sách hay không theo chi phí tính được, không gắn với `rank`. Ba phương án chỉ đủ ở chuyến 1 ngày; dài hơn thì ít phương án hơn vì dữ liệu mẫu mỗi điểm đến chỉ có 6 điểm tham quan (`place-api.md` §5) |
 | `1000001` | `failed` · `PLANNER_AI_UNAVAILABLE` |
 | `1000002` | `failed` · `PLANNER_NO_OPTION` |
 | `1000003` | `succeeded`, đúng 1 phương án `alternative` có 2 vi phạm (`outside_opening_hours`, `time_overlap`) |
 | `1000004` | Mỗi giai đoạn 10 giây (thử màn chờ, mở lại chuyến đi, huỷ) rồi `succeeded` |
-| `1000005` | `succeeded`, 2 phương án |
+| `1000005` | `succeeded`, 2 phương án khác `pace` |
 | `1000006` | `succeeded`, phương án 1 có `isIncomplete = true`, `notIncluded = ["attraction_tickets"]` |
 | `1000007` | `succeeded`; lịch trình sau khi chọn có 4 địa điểm có toạ độ + 1 thiếu toạ độ, 1 chặng `routeStatus = unavailable` (dùng chung mock `route-api.md`) |
 | `1000008` | `failed` · `PLANNER_TIMEOUT` sau 60 giây |
@@ -595,6 +596,7 @@ Khác:
 | v0.11 | 21/12/2026 | Thêm §2.10 `POST …/itinerary/optimizations` (xem trước sắp lại thứ tự trong ngày cho bớt thời gian đi đường, không lưu; áp dụng qua §2.8) và kiểu §3.12 `ItineraryOptimization`. §2.8 thêm field tuỳ chọn `isManuallyEdited` (additive) để hoàn tác trả cả cờ. Không mã lỗi mới (CR-010) | CASC-E-032 |
 | v0.12 | 21/12/2026 | §2.8 thêm field tuỳ chọn `validUntil` và lỗi `409 ITINERARY_PROPOSAL_EXPIRED`: máy chủ kiểm hạn đề xuất của La Cà lúc lưu. CR-011 | CASC-E-033 |
 | v0.13 | 21/12/2026 | §3.7 `DiningOption` thêm `meal`, `isSelected`; mỗi ngày có quán trưa, quán tối, cà phê (tối đa 7 dòng thay vì 3), `isUsedForCost` ở quán trưa và tối. §3.8 tiền ăn cộng theo từng bữa. §2.8 `days[].meals[]` thay `days[].diningPlaceIds`. Không đổi endpoint, mã lỗi (Bình chốt 21/12/2026, TASK-080, 081; BRULE-ATP-28, 46 chờ Sang xác nhận) | CASC-E-034 |
+| v0.14 | 27/12/2026 | §3.2 thêm `pace` (nhịp đi, có thể `null`). **Breaking:** `rank` đổi nghĩa từ thứ hạng theo ngân sách sang thứ tự theo nhịp đi; kiểu và khoảng giá trị giữ nguyên. §3.11 thêm số nơi mục tiêu mỗi ngày. §5 mock theo nhịp. Không đổi endpoint, mã lỗi. App ACK trước khi merge (CR-015, TASK-138 → 140; Bình chốt hướng 27/12/2026, chờ Sang duyệt) | CASC-E-038 |
 | v0.15 | 28/12/2026 | §3.7 ghi lại thứ tự `LodgingOptions`, `DiningOption`: ưu tiên nơi có giá; bữa trưa, tối không lấy quán cà phê, tráng miệng, bar. Không đổi field, kiểu, endpoint, mã lỗi (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171). v0.14 để cho CR-015 ở PR travel-spec #168 | CASC-E-039 |
 
 ## 7. Câu hỏi mở

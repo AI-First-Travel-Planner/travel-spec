@@ -44,7 +44,7 @@
 | FL-04 | M2 | Thông tin chuyến đi bắt buộc | Người dùng đã đăng nhập | Một hoặc nhiều điểm đến tại Việt Nam (tối đa 5 và không vượt số ngày), ngày đi, ngày về (tối đa 14 ngày lịch), tổng ngân sách lớn hơn 0; nhiều điểm đến thì hệ thống tự chia ngày, mỗi điểm đến ít nhất 1 ngày. | BR-ATP-10; FR-ATP-10; BRULE-ATP-03, 08, 24, 25, 26, 43, 44 | Trong phạm vi | Must | GĐ1 | FL-35 (danh mục điểm đến) | Điểm đến là địa danh du lịch, không theo đơn vị hành chính |
 | FL-05 | M2 | Thông tin tuỳ chọn và dữ liệu thiếu | Người dùng đã đăng nhập | Giờ đi, giờ về, số người (1–20), sở thích, phương tiện được bỏ trống; hệ thống vẫn lập lịch theo quy tắc dữ liệu thiếu. | BR-ATP-10; FR-ATP-11, 13; BRULE-ATP-05, 06, 07, 29 | Trong phạm vi | Must | GĐ1 | FL-02; dữ liệu đánh giá địa điểm | Thiếu số người: tạm tính 1 người và nhắc |
 | FL-06 | M2 | Phân tích yêu cầu chuyến đi | Hệ thống | Gộp thông tin chuyến đi và hồ sơ làm đầu vào lập lịch; không tự đổi dữ liệu người dùng nhập. | FR-ATP-12 | Trong phạm vi | Must | GĐ1 | FL-04, FL-05 | — |
-| FL-07 | M3 | Sinh và so sánh phương án | Người dùng lập chuyến đi | Tối đa 3 phương án theo ngày, kể cả phương án thay thế; phương án gần ngân sách nhất đứng đầu; hoạt động có giờ nằm trong 08:00–21:00 và mỗi ngày có ít nhất 1 hoạt động có giờ; hai phương án bằng tổng ước tính thì phương án ít khoản "chưa gồm" hơn đứng trước; chỉ lưu phương án được chọn; người dùng báo được phương án không phù hợp. | BR-ATP-20; FR-ATP-20, 29; SR-ATP-20; OBJ-ATP-02; BRULE-ATP-04, 10, 17, 18, 45, 47 | Trong phạm vi | Must | GĐ1 | Dịch vụ AI; FL-06, FL-14 | AI đề xuất; mục tiêu số một của GĐ1 |
+| FL-07 | M3 | Sinh và so sánh phương án | Người dùng lập chuyến đi | Tối đa 3 phương án theo ngày, kể cả phương án thay thế; ba phương án là ba nhịp đi (Khám phá nhiều, Vừa phải, Thong thả), thứ tự cố định, mỗi phương án nêu chi phí so với ngân sách; hoạt động có giờ nằm trong 08:00–21:00 và mỗi ngày có ít nhất 1 hoạt động có giờ; chỉ lưu phương án được chọn; người dùng báo được phương án không phù hợp. | BR-ATP-20; FR-ATP-20, 29; SR-ATP-20; OBJ-ATP-02; BRULE-ATP-04, 10, 17, 18, 45, 51 | Trong phạm vi | Must | GĐ1 | Dịch vụ AI; FL-06, FL-14 | AI đề xuất; mục tiêu số một của GĐ1 |
 | FL-08 | M3 | Phương án thay thế | Người dùng lập chuyến đi | Khi không có phương án hợp lệ, trả phương án ít vi phạm giờ mở cửa nhất, rồi ít trùng giờ nhất, kèm danh sách vi phạm. | FR-ATP-26; BRULE-ATP-34 | Trong phạm vi | Should | GĐ1 | FL-07 | Tính trong tối đa 3 phương án; AI đề xuất |
 | FL-09 | M3 | Phương tiện và chặng di chuyển | Người dùng lập chuyến đi | Liên tỉnh: máy bay, tàu hoả, xe khách, ô tô; nội thành: đi bộ, xe máy, taxi hoặc xe công nghệ, ô tô. Dữ liệu thiếu ghi "chưa xác định". | FR-ATP-21; BRULE-ATP-07, 32, 33 | Trong phạm vi | Must | GĐ1 | Dịch vụ bản đồ và tuyến đường | Chặng thiếu dữ liệu không làm phương án mất hợp lệ |
 | FL-10 | M3 | Gợi ý lưu trú | Người dùng lập chuyến đi | 3 lựa chọn mỗi điểm đến, nơi có giá xếp trước, rồi theo mức phù hợp, đánh giá. | FR-ATP-22; BRULE-ATP-28, 50 | Trong phạm vi | Should | GĐ1 | Dữ liệu lưu trú | AI đề xuất |
@@ -118,6 +118,9 @@
 
 **v2.3 hiệu chỉnh (28/12/2026)**
 - FL-10: nơi lưu trú có giá xếp trước (BRULE-ATP-28, TASK-141). Bình chốt 28/12/2026, chờ Sang duyệt qua PR travel-spec #171.
+
+**v2.3 hiệu chỉnh (27/12/2026)**
+- FL-07: ba phương án là ba nhịp đi, thứ tự cố định, không còn xếp theo ngân sách (CR-015). Bình chốt hướng 27/12/2026, chờ Sang duyệt.
 
 **v2.3 (28/10/2026)**
 - Theo audit 28/10/2026 và quyết định 26/10/2026, 28/10/2026.

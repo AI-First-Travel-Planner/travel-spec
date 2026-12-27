@@ -7,7 +7,7 @@
 | SP | Kịch bản | F-GD1 / FL | Kỳ vọng chính |
 |---|---|---|---|
 | SP-01 | Đăng ký email → xác minh → đăng nhập; đăng nhập Google | FL-01 | Vào được màn chính; phiên còn sau khi tắt app |
-| SP-02 | Tạo chuyến đi 1 điểm đến, bỏ trống tuỳ chọn → chờ AI → ≤3 phương án | FL-04, 05, 07 | Có tiến trình; phương án gần ngân sách đầu; nhãn "chưa gồm"/"chưa xác định" đúng chữ |
+| SP-02 | Tạo chuyến đi 1 điểm đến, bỏ trống tuỳ chọn → chờ AI → ≤3 phương án | FL-04, 05, 07 | Có tiến trình; phương án theo thứ tự nhịp đi, có tên nhịp (`pace`; `null` thì "Phương án {rank}"); nhãn "chưa gồm"/"chưa xác định" đúng chữ |
 | SP-03 | Chọn và lưu → tắt app → mở lại | FL-15 | Lịch trình còn nguyên |
 | SP-04 | Sửa tay: đổi giờ gây chồng giờ | FL-16 | Cảnh báo, không chặn |
 | SP-05 | Xem bản đồ + tuyến; địa điểm thiếu toạ độ | FL-17 | Báo thiếu dữ liệu, không crash |

@@ -6,6 +6,8 @@
 
 > Viết 25/12/2026. Bình đồng ý hướng làm ngày 25/12/2026. **Chờ Sang duyệt** vì phiếu đổi luật "chỉ chèn địa điểm AI đề xuất" (§11 Q1).
 
+> ⚠️ **Thay một phần bởi [TASK-138](TASK-138.md), [TASK-139](TASK-139.md), [TASK-140](TASK-140.md) (27/12/2026, CR-015): ngừng chèn khi ngày đạt số nơi tối đa của nhịp đi; luật giống nhau khi chèn; mục tiêu ngày hết lịch ≤ 15:00 chỉ tính Khám phá nhiều và Vừa phải. Phần còn lại vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 Sau TASK-104 và BUG-012, địa điểm không còn lặp trong một phương án, nhưng vẫn nhiều ngày hết lịch sớm. Nguyên nhân chính: AI đưa quá ít địa điểm khác nhau, địa điểm dự phòng thường trùng địa điểm đã chọn, nên không còn gì để lấp.
 

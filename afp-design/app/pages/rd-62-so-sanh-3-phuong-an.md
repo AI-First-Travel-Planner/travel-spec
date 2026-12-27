@@ -5,7 +5,7 @@
 | Loại | Màn, kèm hai tấm trượt và một hộp thoại |
 | Tính năng | FL-07, FL-08, FL-13, FL-20 · OnDetour: OFL-38 |
 | Giai đoạn | GĐ1 |
-| Mã BRD | BR-ATP-20; FR-ATP-20, 25, 26, 29, 33, 35; SR-ATP-20; OBJ-ATP-02; BRULE-ATP-01, 02, 04, 10, 11, 14, 15, 17, 18, 34, 37, 38, 45, 46, 47 |
+| Mã BRD | BR-ATP-20; FR-ATP-20, 25, 26, 29, 33, 35; SR-ATP-20; OBJ-ATP-02; BRULE-ATP-01, 02, 04, 10, 11, 14, 15, 17, 18, 34, 37, 38, 45, 46, 47, 51 |
 | Backend | Có. Đọc `GET /api/app/v1/planner/plan-jobs/{jobId}/options`, chọn `POST /api/app/v1/itinerary/trips/{tripId}/itinerary/selection`, báo `POST /api/app/v1/planner/plan-jobs/{jobId}/options/{optionId}/report`, lên lịch lại `POST /api/app/v1/planner/trips/{tripId}/plan-jobs` |
 | Export | [`rd-62-so-sanh-3-phuong-an.png`](../exports/screens/rd-62-so-sanh-3-phuong-an.png) · [`rd-62-so-sanh-3-phuong-an@states.png`](../exports/screens/rd-62-so-sanh-3-phuong-an@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=62`](../prototype/index.html?man=62) · mã `../prototype/man-62.js` |
@@ -76,15 +76,15 @@ Chưa có trong MASTER: thẻ phương án dạng mở rộng một thẻ mỗi 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Thứ tự thẻ | `PlanOption.rank` tăng dần | Không có |
-| Tên phương án ("Thong thả", "Đi được nhiều nơi", "Ăn là chính") | Chưa có trong contract | Xem Ghi chú |
+| Thứ tự thẻ | `PlanOption.rank` tăng dần, theo nhịp đi từ contract v0.14 | Không có |
+| Tên phương án: "Khám phá nhiều", "Vừa phải", "Thong thả" ⟨Δ 27/12 CR-015⟩ | `PlanOption.pace` (contract v0.14) | `null` hoặc giá trị lạ: "Phương án {rank}" |
 | Ảnh thẻ | Ảnh điểm đến có sẵn trong ứng dụng | Ảnh mặc định |
 | Tổng chi phí | `costEstimate.totalVnd`, có chữ "Ước tính" | Không có |
 | "cho {n} người" / "mỗi người" | `costEstimate.travelerCountUsed`, `isTravelerCountAssumed` | `isTravelerCountAssumed = true` thì theo nhãn MASTER §7 "Tạm tính 1 người" |
 | Ba ngày đầu | `days[0..2].activities[].place.name` theo giờ bắt đầu | Ngày không có hoạt động: "Chưa có hoạt động" |
 | "Còn {N} ngày nữa" | `calendarDays − 3` | Ẩn khi ≤ 3 ngày |
 | Vượt ngân sách | `costEstimate.isOverBudget`, `overBudgetVnd` | Ẩn khi không vượt |
-| Phần chưa gồm | `costEstimate.notIncluded`, `isIncomplete`, `excludesIntercityTransport` | Ẩn khi rỗng |
+| Phần chưa gồm | `costEstimate.notIncluded`, `isIncomplete`, `excludesIntercityTransport` | Ẩn khi rỗng. Có khoản thiếu mà chưa vượt: "Phần đã tính nằm trong ngân sách" |
 | Vi phạm của phương án thay thế | `kind`, `violations[].type` (`outside_opening_hours`, `time_overlap`) | Không có |
 | Chip và ô chữ khi lên lịch lại | Chưa có trong contract (`plan-jobs` nhận body `{}`) | Xem Ghi chú |
 | Lý do báo | `report` → `reason`, tối đa 1.000 ký tự (CQ-IT-01) | Để trống thì gửi `null` |
@@ -105,7 +105,7 @@ Chưa có trong MASTER: thẻ phương án dạng mở rộng một thẻ mỗi 
 | RD-62d | Lên lịch lại |
 
 ## Ghi chú
-- Tên phương án không có trong `PlanOption`. Cần chốt: bỏ tên, đánh số "Phương án 1, 2, 3", hoặc xin thêm field.
+- Tên phương án lấy theo `PlanOption.pace` (CR-015, Bình chốt hướng 27/12/2026, chờ Sang duyệt). Trước khi có phiếu App, màn vẫn đánh số "Phương án {rank}" (app TASK-022).
 - Năm chip và ô "Hoặc kể thêm cho AI" khi lên lịch lại chưa có field. Hiện contract chỉ tạo lại theo thông tin chuyến đã lưu, giữ hoạt động cố định và sửa tay. **Sang chốt 24/12, theo staging:** bỏ tấm trượt, thay bằng hộp "Lên lịch lại?", "AI sẽ làm kết quả mới thay {N} phương án này. Khi AI bắt đầu, các phương án cũ không xem lại được.", nút "Xem lại" và "Lên lịch lại"; còn 1 phương án thì ghi "thay phương án này" và "phương án cũ". Dựng lại tấm trượt khi có field.
 - Câu "Hai phương án còn lại" và "ba phương án này" phải theo số phương án thật.
 - Mở từ lịch người khác (RD-10, "3 phương án từ lịch của {tên}") thuộc FL-26, GĐ3; contract chưa có.
