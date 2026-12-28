@@ -4,7 +4,7 @@
 **Dependencies**: TASK-141 (blocks) — sửa tiếp thứ tự nơi ở của phiếu đó; đã merge · TASK-140 (blocks) — chi phí tính cho từng phương án theo nhịp; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144; `StayChoices.java` với TASK-043, 141; `docs/specs/PRD.md` với TASK-138 → 141 (kiểm bằng `task-collision.sh`; các phiếu này đã merge). Các phiếu của CR-016 chưa có trên main, khi làm thì xếp lượt
 
-> Viết 28/12/2026. Ghi nhận: Bình đồng ý viết phiếu ngày 28/12/2026. **⏳ Chờ Sang chốt Q1, Q3, Q4 ở §11.** Q2 Bình đã chọn. Chưa code trước khi chốt. Chỉ merge code sau khi chạy xong nhóm 2 của EVAL-01 (EV01-15 → 20), để hai nhóm đo trên cùng một bản.
+> Viết 28/12/2026. Ghi nhận: Bình đồng ý viết phiếu ngày 28/12/2026. Q1, Q3, Q4 ở §11: **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026.** Q2 Bình đã chọn. Chỉ merge code sau khi chạy xong nhóm 2 của EVAL-01 (EV01-15 → 20), để hai nhóm đo trên cùng một bản.
 
 ## 1. Mục đích & Phạm vi
 Từ TASK-141, code chọn nơi ở có giá trước nhưng không so giá với ngân sách. Phiếu này để code chọn nơi ở vừa ngân sách trước.
@@ -46,11 +46,11 @@ Số phòng tính đúng luật (BRULE-ATP-46): EV01-12 có 5 người nên 3 ph
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-GD1-22 · F-GD1-24 · FL-10 | |
-| BRD | FR-ATP-22 · BRULE-ATP-28 · BRULE-ATP-37 · BRULE-ATP-46 | BRULE-ATP-28 cần sửa câu chữ, xem Q4 |
+| BRD | FR-ATP-22 · BRULE-ATP-28 · BRULE-ATP-37 · BRULE-ATP-46 | BRULE-ATP-28 đã sửa câu chữ theo Q4 |
 | PRD hệ | FR-BE-27 · FR-BE-30 | Thêm AC-BE-27.6 trong PR spec này |
 | Phiếu cũ | TASK-028 FR-T028-6 · TASK-141 FR-T141-1 | Giữ nguyên văn. FR-T028-6 dùng cùng nơi ở cho mọi phương án của một lần tạo; phiếu này thay phần đó, vẫn tất định |
 | ADR | n/a | Không có quyết định kiến trúc |
-| Contract | `itinerary-api.md` v0.15 §3.7, §3.8 | Không đổi field. Câu mô tả thứ tự cần sửa, xem Q4 |
+| Contract | `itinerary-api.md` v0.16 §3.7, §3.8 | Không đổi field. Câu mô tả thứ tự đã sửa theo Q4 (CASC-E-040) |
 | Design (consumer) | `afp-design/app/pages/rd-62-so-sanh-3-phuong-an.md` · `rd-63-lich-tung-ngay-tuy-chinh.md` · `rd-64-chi-phi-uoc-tinh.md` | App đọc `lodgingOptions` và chi phí như hiện nay |
 | Rule | `03-structure.md` · R-BE-01 (thiếu khác 0) | |
 
@@ -128,14 +128,14 @@ Kiểm sau khi có thêm giá: chạy lại 5 chuyến vượt (EV01-08, 09, 10,
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Không nơi nào vừa ngân sách thì chọn gì?** (Bình, Sang)
-  - (a) Nơi có giá rẻ nhất, báo rõ vượt bao nhiêu. **Đề xuất.** Người dùng biết số tiền thật.
+- **Q1 — Không nơi nào vừa ngân sách thì chọn gì?** Chốt (a). Sang duyệt theo đề xuất, Bình báo lại 28/12/2026.
+  - (a) Nơi có giá rẻ nhất, báo rõ vượt bao nhiêu. **Đã chọn.** Người dùng biết số tiền thật.
   - (b) Nơi chưa có giá, ghi "chưa gồm lưu trú". Số phương án vượt giảm từ 14 xuống 1 trên staging, nhưng chỉ vì tiền phòng bị bỏ khỏi tổng.
 - **Q2 — Ai bổ sung giá nơi ở, lấy từ đâu?** Bình chọn 28/12/2026: nhập từ trang khách sạn, mỗi điểm đến 3–5 nơi, Bình duyệt trước khi đưa vào dữ liệu. Đây là phần thật sự giảm số phương án vượt. Mức tối thiểu cho 14 phương án trên: một nơi ở Đà Lạt không quá 440.000, một nơi ở TP.HCM không quá 1.250.000, một nơi ở Vũng Tàu không quá 450.000 mỗi phòng mỗi đêm. Khi đó còn 2/42 phương án vượt (EV01-08 nhịp dày, EV01-13 nhịp thưa), vì tiền vé và ăn đã gần hết hoặc vượt ngân sách. Mỗi giá ghi nguồn như 13 nơi hiện có. Không đưa giá quét từ Google Maps vào `data/places` khi chưa chốt được phép dùng.
-- **Q3 — ⏳ Ba phương án có được gợi ý khách sạn khác nhau không?** (Sang) Đề xuất: có. Dùng chung một nơi thì phải theo phương án đắt nhất, làm hai phương án còn lại nhận nơi kém hơn mức cần.
-- **Q4 — ⏳ Sửa hai câu ở hồ sơ chung** (Sang). Chưa sửa ở PR này; chốt xong thì sửa trước khi merge code, contract nâng phiên bản và thêm dòng `CASC-E`:
+- **Q3 — Ba phương án có được gợi ý khách sạn khác nhau không?** Có. Sang duyệt theo đề xuất, Bình báo lại 28/12/2026. Dùng chung một nơi thì phải theo phương án đắt nhất, làm hai phương án còn lại nhận nơi kém hơn mức cần.
+- **Q4 — Sửa hai câu ở hồ sơ chung.** Sang duyệt theo đề xuất, Bình báo lại 28/12/2026. Đã sửa ở nhánh spec của phiếu này; contract lên v0.16, `CASC-E-040`:
 
-  | Chỗ | Hiện tại | Đề xuất |
+  | Chỗ | Trước | Sau |
   |---|---|---|
   | BRULE-ATP-28 | Nơi lưu trú có giá đứng trước, rồi theo mức phù hợp sở thích, đánh giá | Nơi lưu trú có giá và vừa ngân sách đứng trước, theo mức phù hợp sở thích, đánh giá; rồi nơi có giá vượt ngân sách, rẻ trước; nơi chưa có giá đứng cuối |
   | `itinerary-api.md` §3.7 `LodgingOptions` | Như trên | Như trên, thêm "mỗi phương án có thể khác nhau" |
