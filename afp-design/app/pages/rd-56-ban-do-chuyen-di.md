@@ -22,11 +22,11 @@
 Từ trên xuống:
 - Bản đồ toàn màn, kéo bằng một ngón, phóng to thu nhỏ bằng hai ngón.
 - Thanh trên nổi: nút quay lại, tên điểm đến, nút "Thấy hết các nơi".
-- Hàng ngày trượt ngang: "Tất cả" rồi từng ngày ("25 thg 12" ở lịch đã lưu, "Ngày 1" ở phương án đang xem).
+- Hàng ngày trượt ngang, cuộn tràn tới hai mép màn: "Tất cả" rồi từng ngày ("25 thg 12" ở lịch đã lưu, "Ngày 1" ở phương án đang xem).
 - Ghim trên bản đồ:
   - Mỗi ghim có số thứ tự trong ngày và tên nơi. Xem "Tất cả" thì số ghi "{ngày}·{thứ tự}" (vd "2·3").
   - Màu ghim theo ngày, từ ngày 8 màu lặp lại.
-  - Ghim đang chọn nổi hơn ghim khác và có thẻ nổi ngay trên ghim: tên nơi, hai phần đầu của địa chỉ, "Ngày {n} · {thứ, ngày}". Viền thẻ theo màu ngày. Thẻ không nhận chạm, không che nút ở thanh trên.
+  - Ghim đang chọn nổi hơn ghim khác và có thẻ nổi ngay trên ghim: tên nơi, hai phần đầu của địa chỉ, "Ngày {n} · {thứ, ngày}", mỗi dòng một hàng, dài quá thì cắt bằng "…". Thẻ rộng tối đa 212dp, cao khoảng 68dp; tên 14sp đậm, hai dòng dưới 12sp. Viền 2dp cùng màu nét tuyến của ngày, có mũi nhọn cùng viền chỉ vào ghim. Thẻ không nhận chạm, không che nút ở thanh trên.
   - Ghim chưa chọn: tên nơi nằm dưới ghim, như trước.
 - Tuyến: nối hai nơi liền nhau trong cùng ngày, cùng màu ngày. Đoạn không có tuyến thì không vẽ, không vẽ đường thẳng thay.
 - Tấm dưới, thu gọn (một nơi):
@@ -34,15 +34,30 @@ Từ trên xuống:
   - Số, tên nơi, "Ngày {n} · {thứ, ngày} · {giờ}".
   - Điểm đánh giá hoặc "Đánh giá: chưa xác định", kèm loại nơi.
   - Địa chỉ; nơi không định vị được thì ghi "Không định vị được trên bản đồ".
-  - Ảnh nếu có: một dải cuộn ngang, ảnh đầu rộng khoảng 2/3 khung, ảnh kế ló ra để gợi vuốt. Chỉ một ảnh thì ảnh rộng hết khung. Dải ảnh cao 128dp. Màn thấp, nơi cộng dải ảnh vào tấm dưới khiến vùng bản đồ thấy được còn dưới 160dp (đủ một ghim và thẻ nổi), thì không hiện dải ảnh.
-  - Hai nút ngang hàng, viền mảnh, cùng bậc, mỗi nút có biểu tượng: "Xem chi tiết" (biểu tượng liên kết ra) hoặc "Sửa nơi này", và "Chỉ đường" (khoá khi không định vị được). Màn này không có nút chính vì hai việc ngang nhau; đây là chỗ khác `Button` ở MASTER (một nút chính mỗi màn).
+  - Ảnh nếu có: một dải cuộn ngang nằm giữa địa chỉ và hai nút, mỗi ảnh 156 × 104dp, cách nhau 8dp: thấy trọn hai ảnh, ảnh thứ ba ló ra để gợi vuốt. Chỉ một ảnh thì ảnh rộng hết khung. Dải ảnh cao 104dp. Màn thấp, nơi cộng dải ảnh vào tấm dưới khiến vùng bản đồ thấy được còn dưới 160dp (đủ một ghim và thẻ nổi), thì không hiện dải ảnh.
+  - Hai nút ngang hàng, viền mảnh, cùng bậc, mỗi nút có biểu tượng: "Xem chi tiết" (biểu tượng liên kết ra) hoặc "Sửa nơi này", và "Chỉ đường" (khoá khi không định vị được). Màn này không có nút chính vì hai việc ngang nhau; đây là chỗ khác `Button` ở MASTER (một nút chính mỗi màn). Hai nút cách đáy tấm 12dp.
 - Vuốt ngang trên tấm (trừ dải ảnh) để đổi nơi; vuốt ngang trên dải ảnh để cuộn ảnh. Nút "Nơi trước", "Nơi sau" ở dòng "{k}/{n} · Lịch trình" vẫn giữ cho người không vuốt được và cho trình đọc màn hình (khác OnDetour, vì MASTER §9 không cho thao tác chỉ làm được bằng cử chỉ). Kéo tay nắm lên để mở danh sách chặng, kéo xuống để thu.
 - Tấm dưới, mở (danh sách chặng):
   - Mỗi nơi: số màu theo ngày, tên, giờ.
   - Giữa hai nơi: "{phương tiện} · {n} phút · {quãng đường}". Thiếu thời gian thì ghi "thời gian chưa xác định"; không có tuyến thì "Không có dữ liệu tuyến đường".
   - Xem "Tất cả" thì có tiêu đề từng ngày.
   - Cuối danh sách: "Không định vị được ({số})", mỗi dòng ghi "Nơi thứ {i} của ngày {n}".
-- Chọn một nơi: bản đồ đứng yên nếu ghim đã thấy rõ; ghim bị che hoặc ra ngoài thì bản đồ lướt tới. Vùng "thấy rõ" chừa chỗ cho thẻ nổi (khoảng 70dp phía trên ghim), nên ghim sát hàng chọn ngày cũng được lướt xuống.
+- Chọn một nơi: bản đồ đứng yên nếu ghim đã thấy rõ; ghim bị che hoặc ra ngoài thì bản đồ lướt tới. Vùng "thấy rõ" chừa chỗ cho thẻ nổi (khoảng 70dp phía trên ghim), nên ghim sát hàng chọn ngày cũng được lướt xuống. Áp dụng cả sau khi canh khung lúc mở màn, đổi ngày, bấm "Thấy hết các nơi".
+
+## Chuyển động
+Token theo MASTER §3.4. Máy bật giảm chuyển động thì tắt hết, nội dung không đổi.
+
+| Khi nào | Chuyển động | Thời gian |
+|---|---|---|
+| Chọn nơi khác | Ghim mới phóng to, ghim cũ thu nhỏ, nảy nhẹ | `motion.spring` 500 ms |
+| | Thẻ nổi bung ra từ phía ghim, hiện dần | `motion.base` 220 ms |
+| | Tấm dưới trượt ngang theo hướng tới hoặc lui; nơi cách xa hơn một bước thì đổi ngay | `motion.base` 220 ms |
+| Mở màn, đổi ngày | Ghim nảy ra lần lượt theo thứ tự, cách nhau 50 ms | `motion.slow` 420 ms mỗi ghim |
+| | Tab ngày đổi màu | `motion.fast` 120 ms |
+| Có hoặc không có ảnh | Tấm dưới co giãn, ảnh hiện dần | `motion.base` 220 ms |
+| Nhấn "Xem chi tiết", "Chỉ đường" | Nút thu còn 97% | `motion.fast` 120 ms |
+
+Tuyến hiện ngay, không tự vẽ dần: SDK bản đồ buộc xoá và vẽ lại tuyến ở mỗi khung hình.
 
 ## Sáng, tối
 - Màn này đổi sáng, tối theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), cùng nguồn với mọi màn khác; không đọc riêng chế độ của máy. Chế độ tối: nền bản đồ đêm, tấm dưới, thanh trên, hàng ngày và thẻ nổi dùng bảng màu tối ở MASTER §3.1b. Màu ngày, màu số trên ghim, viền ghim, viền tuyến đổi theo bảng đó để ghim và tuyến đạt 3:1 trên nền bản đồ.
@@ -97,6 +112,7 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 | RD-56f | Giao diện tối |
 
 ## Ghi chú
+- Ghi nhận: Sang duyệt 28/12/2026 bản vẽ thẻ nổi gọn có viền màu tuyến, ảnh 156 × 104dp, hai nút cách đáy 12dp và bảng chuyển động ở trên. Export PNG và mockup `man-56.js` chưa vẽ lại theo bản này; khi lệch thì theo chữ ở trang này.
 - Ghi nhận: Sang chốt 27/12/2026 làm lại bản đồ chuyến đi theo OnDetour, đổi cả bố cục; sáng, tối ban đầu ghi theo chế độ của máy, cùng ngày Sang chốt lại là theo công tắc "Giao diện tối" ở Cài đặt (RD-39d), vì app đã có công tắc này. Nguồn mô tả: ảnh chụp màn bản đồ OnDetour do Sang cung cấp (không đưa ảnh vào repo); không đọc được trang web của họ. Phần lấy từ ảnh: thẻ nổi trên ghim, tông tối, dải ảnh có ảnh ló, hai nút viền ngang hàng. Ảnh không có hàng chọn ngày nên hàng ngày giữ nguyên, vì spec RD-56 (FL-17) cần chọn ngày.
 - Ghi nhận: Sang chốt 28/12/2026 ảnh ở tấm dưới lấy nhiều ảnh từ chi tiết địa điểm, và **không ghi công ảnh ở màn này** (tác giả, giấy phép ghi ở trang chi tiết RD-06). Đây là ngoại lệ so với MASTER §3.5 và `place-api.md` §3.7, rủi ro giấy phép do Sang nhận; nếu cần ghi công thì thêm một dòng dưới dải ảnh, sửa spec và mockup trước. Phiếu: TASK-147 (địa chỉ), TASK-145 (ảnh).
 - Phần lấy từ OnDetour, vượt FL-17: thẻ từng nơi có ảnh và điểm, nút "Chỉ đường" mở Google Maps (OFL-17). Bản đồ hiển thị đi thẳng tới nhà cung cấp bản đồ theo ADR-E05.
