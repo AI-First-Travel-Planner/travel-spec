@@ -191,6 +191,13 @@ Test theo TDD (`test(TASK-035)` đỏ trước `feat(TASK-035)`, trừ khi `00-a
 
 **Đã chốt (Sang, 22/12):** UI dữ liệu giả; gật `geolocator` 14.2.0 trong phiếu; không dùng `permission_handler`; seam `lib/core/location/`; cả `fakeOverrides` và `remoteOverrides` trỏ bản giả (`// chưa có backend`). Bản thật vì vậy đọc fixture cho domain này tới khi nối backend, khác master plan §2 luật 3; đây là quyết định của brief nhóm, ghi lại để phiếu nối backend gỡ.
 
+**Theo ADR-AP-04 (Sang duyệt 28/12/2026, `architecture.md` §6, ADR-E10 sửa 28/12, CR-018):** RD-60 dùng chung seam `lib/core/location/` với phiếu này. Nếu TASK-035 là phiếu đầu tiên dùng vị trí (làm trước phiếu RD-60), phiếu này nhận thêm:
+- `request()` tự đặt `LaunchStore.locationOn = true` khi hệ điều hành cấp quyền; seam kiểm `locationOn` trước khi đọc vị trí, để nút "Ngừng dùng vị trí" (RD-47) có hiệu lực. Seam ở `core` không import `lib/app/`: đưa cờ vào seam qua provider, cách làm chốt khi nhận phiếu.
+- Seam có tham số độ chính xác (RD-66 cao, RD-60 thấp).
+- `AndroidManifest.xml`: thêm `<service android:name="com.baseflow.geolocator.GeolocatorLocationService" tools:node="remove" />` (service của plugin, không phải lớp Dart `GeolocatorLocationService` của seam). `check-android.sh`: báo lỗi nếu service này, `ACCESS_BACKGROUND_LOCATION` hoặc `FOREGROUND_SERVICE_LOCATION` còn trong manifest gộp.
+- Test thêm: sau "Ngừng dùng vị trí", mở lại màn không tự gọi `request()`, không tự bật lại cờ; thử trên máy thật đọc được vị trí sau khi gỡ service.
+- Các việc trên đổi FR-T035-1 và §12 (thêm file giữ cờ hoặc provider, vượt trần 24 file): sửa phiếu và chạy lại `/task-review` trước khi code. Nếu phiếu RD-60 làm trước thì phiếu đó nhận các việc này, TASK-035 chỉ dùng lại seam.
+
 **Cần Sang xác nhận khi duyệt:**
 - **A1 — Lối vào ở RD-11.** Page spec RD-11 ghi chạm thẻ "Đang đi" mở trang chuyến; RD-66 mở từ thẻ ở Trang chủ và dải trên RD-63. Trang chủ trong app chưa có thẻ chuyến đang đi, còn file RD-63 đang được các phiếu RD-57, RD-58, RD-18 sửa. Phiếu chọn thêm một nút icon trên thẻ "Đang đi" ở RD-11, giữ nguyên chạm thân thẻ. Đây là thêm vào bố cục RD-11 chưa có trong design: cần Sang gật, hoặc chọn sửa `rd-11-chuyen-di-cua-toi.md` trước (`design(rd-11)`).
 - **A2 — "Từ nơi trước".** Design viết "Từ {chỗ bạn | nơi trước}", export dùng tên nơi trước ("Từ Ngũ Hành Sơn"). `TodayView` không có tên nơi trước. Tạm hiện chữ "Từ nơi trước, nên đi lúc {giờ}".
