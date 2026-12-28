@@ -4,7 +4,7 @@
 **Chain**: none
 **Dependencies**: TASK-019 (blocks), đã vào `main`: `TripManageApi`, `RemoteTripManageRepository`, `TripDeletionController` · TASK-026 (blocks), đã vào `main`: `TripInfoScreen.server` · TASK-041 (blocks), đã vào `main`: `showExportSheet`, `itinerarySheetFrom` · TASK-049 (blocks), đã vào `main`: `showShareTripSheet` · các phiếu ở dòng Parallel (file, chưa vào): cùng sửa file dùng chung, phiếu làm sau rebase
 **Parallel**: no — đụng các phiếu chưa có commit `feat` trên `main` ngày 29/12 (lệnh đụng độ trong nhóm ở cuối §12, so §12 toàn kho phiếu): `lib/features/trips/presentation/trips_screen.dart` với TASK-035, 037, 043 · `lib/features/itinerary/presentation/itinerary_screen.dart` với TASK-030, 039, 040, 045 · `lib/features/itinerary/presentation/day_plan_view.dart` với TASK-030, 034, 039, 107 · `test/features/share/presentation/share_trip_sheet_test.dart` với TASK-050 · `lib/core/design_system/tokens/app_icons.dart` với TASK-135, 138 · `lib/core/l10n/arb/app_vi.arb` và hai file sinh với TASK-030, 035 → 039, 043, 044, 087, 094, 107, 135, 138, 161, 162 (chỉ thêm dòng)
-**Trạng thái**: Sang duyệt phiếu và chốt §11 Q1 → Q4 ngày 29/12/2026. `/task-review` lượt một: NEEDS-FIX (F, H), đã sửa đủ 10 điểm (ledger `travel-connect/docs/progress/journal/2026-12-29-task-163-quan-ly-chuyen-di.md`). Chờ chấm lại, **chưa đủ điều kiện `/implement-task`**
+**Trạng thái**: Sang duyệt phiếu và chốt §11 Q1 → Q4 ngày 29/12/2026. `/task-review` lượt một: NEEDS-FIX (F, H), đã sửa đủ 10 điểm; lượt hai (`c7d1103`): PASS A–N (ledger `travel-connect/docs/progress/journal/2026-12-29-task-163-quan-ly-chuyen-di.md`). **Đủ điều kiện `/implement-task`** khi PR spec merge và travel-connect ghim commit spec
 
 ## 1. Mục đích & Phạm vi
 
@@ -49,7 +49,7 @@ Phiếu này dựng RD-11d và cho cả hai lối vào mở đúng màn đó. S�
    - Khối "Kể lại chuyến đi": chỉ hiện khi `hasItinerary = true`, có dòng "Xuất lịch trình".
    - Khối cuối: "Xoá chuyến đi" chữ đỏ, không mũi tên (Chủ chuyến); người khác thấy "Rời chuyến đi" cùng chỗ, chạm hiện câu đang dùng ở RD-11 (`tripsLeavePlaceholder`).
    - Không hiện dòng hay tab nào chưa có màn thật.
-3. **FR-T163-3 · Xuất lịch trình.** Mỗi lần chạm dòng thì đọc lịch từ máy chủ một lần rồi mới xuất, kể cả khi RD-63 bên dưới đang giữ lịch: chi phí tính theo ngân sách và số người hiện tại (`itinerary-api.md` §2.7), mà người dùng có thể vừa sửa ở RD-31. Trong lúc đọc, dòng khoá và hiện vòng chờ. Có lịch thì mở tấm "Xuất lịch trình" (RD-16) hiện có với tên chuyến và điểm đến đầu tiên. Đọc lỗi hoặc lịch không có ngày nào thì ở lại màn, báo theo §7, không xuất bản cũ.
+3. **FR-T163-3 · Xuất lịch trình.** Mỗi lần chạm dòng thì đọc lịch từ máy chủ một lần rồi mới xuất, kể cả khi RD-63 bên dưới đang giữ lịch: chi phí tính theo ngân sách và số người hiện tại (`itinerary-api.md` §2.7), mà người dùng có thể vừa sửa ở RD-31. Trong lúc đọc, mọi dòng khoá, dòng Xuất hiện vòng chờ; nút quay lại vẫn dùng được. Có lịch thì mở tấm "Xuất lịch trình" (RD-16) hiện có với tên chuyến và điểm đến đầu tiên. Đọc lỗi hoặc lịch không có ngày nào thì ở lại màn, báo theo §7, không xuất bản cũ.
 4. **FR-T163-4 · Xoá chuyến.** Chạm "Xoá chuyến đi" chạy đúng luồng xoá của RD-11: xem trước, hộp hỏi RD-11f, `DELETE`. Phần hộp hỏi và câu báo tách thành một hàm dùng chung cho RD-11 và RD-11d, chữ giữ nguyên. Từ lúc chạm tới khi có kết quả, mọi dòng khoá và nút quay lại không đóng màn; dòng Xoá hiện vòng chờ khi đang gọi máy chủ (không hiện khi hộp hỏi đang mở). Xoá xong (kể cả lệnh `DELETE` trả `404 TRIP_NOT_FOUND`) thì đóng RD-11d và báo "Đã xoá chuyến đi."; mở từ RD-63 thì đóng luôn RD-63. Bước xem trước trả `404` thì chưa coi là đã xoá: báo "Không tìm thấy chuyến đi." và đọc lại chuyến. Danh sách chuyến đọc lại ở cả hai ca.
 5. **FR-T163-5 · Lối vào.** Menu một chuyến ở RD-11 và menu ba chấm ở RD-63 (lịch trên máy chủ), mục "Quản lý chuyến đi", mở RD-11d. Từ RD-11d quay lại RD-63 thì đọc lại lịch như hiện nay; quay lại RD-11 thì đọc lại danh sách. Các mục khác của hai menu giữ nguyên (§11 Q3).
 6. **FR-T163-6 · Chuyến chỉ có trong phiên.** `ItineraryScreen(trip: …)` không có mã chuyến trên máy chủ nên vẫn mở `TripInfoScreen(existingTrip: …)`, chữ của mục đổi thành "Thông tin chuyến".
@@ -100,7 +100,7 @@ Ba route có sẵn, không thêm field. Envelope `{ success, data }`, `Authoriza
 **Phần thêm trong app**
 - `TripManageRepository.fetchTrip(String tripId)` trả `Result<TripSummary>`; `TripManageApi.getTripSummary(String id)`.
 - `tripManageDetailProvider`: `AsyncNotifierProvider.autoDispose.family`, khoá gồm nguồn `LocalTripSource` và mã chuyến, lỗi ném nguyên `Failure`.
-- `exportSavedItinerary(context, tripId, title, city)` trong `lib/features/itinerary/presentation/export_saved_itinerary.dart`, trả `Failure?` (`null`: đã mở tấm, hoặc màn gọi đã đóng). Hàm `listen` `savedItineraryProvider(tripId)` trước khi chờ và đóng sau khi đọc xong, vì provider là `autoDispose` và từ RD-11 không có ai nghe. Provider chưa có thì chờ `future`; đang sống thì gọi `reloadFresh()` có sẵn. Hai nhánh đều là một `GET` bắt đầu sau lần chạm, trừ khi đang có lần đọc dở thì chờ nó xong rồi đọc thêm.
+- `exportSavedItinerary(context, tripId, title, city)` trong `lib/features/itinerary/presentation/export_saved_itinerary.dart`, trả `Failure?` (`null`: đã mở tấm, hoặc màn gọi đã đóng). Hàm `listen` `savedItineraryProvider(tripId)` trước khi chờ và đóng sau khi đọc xong, vì provider là `autoDispose` và từ RD-11 không có ai nghe. Sau khi `listen`, state đang tải và chưa có giá trị thì chờ `future`; còn lại gọi `reloadFresh()` có sẵn. Không dùng `ProviderContainer.exists` (đã `@Deprecated`). Hai nhánh đều là một `GET` bắt đầu sau lần chạm, trừ khi đang có lần đọc dở thì chờ nó xong rồi đọc thêm.
 - `TripManageScreen` đóng với `TripManageExit.deleted` khi đã xoá; nơi gọi dựa vào đó để đóng màn của mình.
 
 ## 5b. Data model & Migration
@@ -112,7 +112,7 @@ n/a. Không lưu cục bộ, không đổi schema.
 1. Chưa có lịch trình thì chưa có gì để xuất (R-10.1): ẩn cả khối, theo tiêu chí hiển thị của page spec.
 2. Đã có lịch mà AI đang lên lịch lại hoặc còn phương án chờ chọn: vẫn hiện "Xuất lịch trình", xuất lịch đang lưu. Xét `hasItinerary`, không xét `scheduleStatus`.
 3. Chỉ Chủ chuyến xoá (R-10.4). Hộp hỏi nói rõ cả nhóm mất chuyến khi `otherMemberCount > 0`, và lượt AI bị bỏ khi đang lên lịch (AC-CD-41.4); hai câu này đã có ở RD-11, giữ nguyên.
-4. Đang xoá: chạm lại "Xoá chuyến đi", chạm dòng khác hoặc bấm quay lại đều không có tác dụng (`PopScope`), vì luồng xoá dùng chung bỏ qua kết quả khi màn không còn trên cùng. Bấm "Huỷ" hoặc xoá lỗi thì mở khoá. Chạm "Xuất lịch trình" lúc đang đọc: bỏ qua.
+4. Đang xoá: chạm lại "Xoá chuyến đi", chạm dòng khác hoặc bấm quay lại đều không có tác dụng (`PopScope`), vì luồng xoá dùng chung bỏ qua kết quả khi màn không còn trên cùng. Bấm "Huỷ" hoặc xoá lỗi thì mở khoá. Đang đọc lịch để xuất: mọi dòng cũng khoá, để tấm xuất không bật lên trên màn khác hay chen vào lúc đang xoá.
 5. Người dùng rời màn khi đang đọc lịch để xuất: không mở tấm, không báo lỗi.
 6. Tấm Chia sẻ đóng với `ShareSheetExit.tripGone`: đọc lại chuyến, màn chuyển sang "Không tìm thấy chuyến đi.".
 7. Đọc lịch trả `ITINERARY_NOT_FOUND` (lịch vừa mất ở máy khác): báo câu của máy chủ rồi đọc lại chuyến, khối "Kể lại chuyến đi" tự ẩn.
@@ -152,7 +152,7 @@ n/a. Không lưu cục bộ, không đổi schema.
 - **AC-09** WHEN Chủ chuyến chạm "Xoá chuyến đi" THE SYSTEM SHALL hiện hộp hỏi RD-11f trước khi gọi `DELETE`; WHEN bấm "Huỷ" THE SYSTEM SHALL không gọi `DELETE` và ở lại RD-11d (AC-CD-41.2).
 - **AC-10** WHEN lệnh `DELETE` thành công hoặc trả `404 TRIP_NOT_FOUND` THE SYSTEM SHALL đóng RD-11d (và RD-63 nếu mở từ đó), báo "Đã xoá chuyến đi." và đọc lại danh sách chuyến; WHEN bước xem trước trả `404` THE SYSTEM SHALL báo "Không tìm thấy chuyến đi." và chuyển RD-11d sang trạng thái chuyến không còn.
 - **AC-11** WHERE người dùng không phải Chủ chuyến THE SYSTEM SHALL không hiện "Chia sẻ chuyến đi", "Xoá chuyến đi" và hiện "Rời chuyến đi" (AC-CD-41.3).
-- **AC-12** WHEN đọc chuyến gặp lỗi hoặc mất mạng THE SYSTEM SHALL hiện trạng thái tương ứng kèm "Thử lại"; WHEN máy chủ trả `404` THE SYSTEM SHALL hiện "Không tìm thấy chuyến đi." và không hiện dòng nào.
+- **AC-12** WHEN đọc chuyến gặp lỗi hoặc mất mạng mà màn chưa có nội dung THE SYSTEM SHALL hiện trạng thái tương ứng kèm "Thử lại"; WHEN máy chủ trả `404` THE SYSTEM SHALL hiện "Không tìm thấy chuyến đi." và không hiện dòng nào.
 - **AC-13** WHEN quay lại RD-63 từ RD-11d mà không xoá THE SYSTEM SHALL đọc lại lịch và giữ lịch đang xem trong lúc đọc.
 - **AC-14** WHERE lịch ở RD-63 là chuyến chỉ có trong phiên THE SYSTEM SHALL hiện mục menu "Thông tin chuyến" mở RD-31.
 - **AC-15** WHILE đang xoá THE SYSTEM SHALL khoá mọi dòng và nút quay lại của RD-11d cho tới khi có kết quả hoặc người dùng bấm "Huỷ".
@@ -171,7 +171,7 @@ Smoke: SP-08 (xoá chuyến), SP-11 (Chuyến đi của tôi → Quản lý chuy
 | TC-05 | 03 | `hasItinerary = true`, `planning.jobStatus = running` | Vẫn có "Xuất lịch trình" |
 | TC-06 | 06 | Mở RD-31, quay lại; lần đọc sau trả "Hội An" thay "Đà Nẵng" | Hai `GET` của RD-11d; thanh trên hiện "Hội An" |
 | TC-07 | 07 | Chạm "Chia sẻ chuyến đi"; ca hai: tấm đóng với `tripGone`, lần đọc sau trả `404` | Tấm RD-14 mở đúng mã chuyến; ca hai hiện "Không tìm thấy chuyến đi." |
-| TC-08 | 08 | Mở từ RD-11 (lịch chưa có trong bộ nhớ), trả chậm; chạm hai lần | Một `GET` lịch, dòng khoá khi chờ, lịch không bị huỷ giữa chừng, tấm "Xuất lịch trình" mở một lần |
+| TC-08 | 08 | Mở từ RD-11 (lịch chưa có trong bộ nhớ), trả chậm; chạm hai lần | Một `GET` lịch; khi chờ, chạm "Điểm đến và ngày đi" và "Xoá chuyến đi" không có tác dụng; lịch không bị huỷ giữa chừng, tấm "Xuất lịch trình" mở một lần |
 | TC-09 | 08 | Đọc lịch: mất mạng, 5xx, `ITINERARY_NOT_FOUND`, `TRIP_NOT_FOUND`, `200` với `days = []` | Đúng câu §7, không mở tấm, không ngoại lệ; hai ca `404` đọc lại chuyến |
 | TC-10 | 08 | Rời RD-11d khi lịch chưa về | Không mở tấm, không snackbar, không lỗi `mounted` |
 | TC-11 | 09 | "Xoá chuyến đi" → "Huỷ" | Hộp "Xoá chuyến {tên}?" hiện; không có `DELETE`; vẫn ở RD-11d |
