@@ -26,7 +26,7 @@
 - [ ] URL **chính sách quyền riêng tư** công khai, khớp hành vi thật (Q-19 nếu nghị định đã có)
 
 **Data safety** (khai theo hành vi thật của bản build)
-- [ ] Dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, (vị trí — chỉ từ GĐ3)
+- [ ] Dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, vị trí: khai từ bản có phiếu đầu tiên gửi toạ độ lên máy chủ (TASK-162 gửi vị trí gần đúng, TASK-035 gửi vị trí chính xác): không chia sẻ, tuỳ chọn, chỉ khi app mở, không lưu (ADR-E10 sửa 28/12, ADR-AP-04). TASK-160 chỉ xin quyền, chưa thu. Bản có TASK-160, 161 mà chưa có TASK-162 hoặc TASK-035 không lên track production: xin quyền vị trí mà chưa dùng (Sang chốt 29/12)
 - [ ] Chia sẻ với bên thứ ba: nhà cung cấp AI, bản đồ/tuyến, email, crash/analytics (theo ADR-E03…E06)
 - [ ] Mã hoá khi truyền · người dùng yêu cầu xoá được
 
