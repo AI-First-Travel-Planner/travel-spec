@@ -1,10 +1,10 @@
 # TASK-138: Chia phương án theo ba nhịp đi, code kiểm số nơi mỗi ngày
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-138-ba-nhip-di (1/3) — **TASK-138 nhịp đi trong pipeline** → TASK-139 prompt v12 và cách dùng lại địa điểm → TASK-140 thứ tự và `pace` qua API
-**Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — chờ Sang duyệt S1, S2, S4 trước khi code
+**Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — Sang duyệt S1, S2, S4 ngày 28/12/2026
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-138` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-139, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-140; `PlanOptionSnapshotFactoryTest.java` với TASK-140, 141; `PRD.md` với TASK-141; `evals/README.md` với TASK-116, 117 còn chờ merge; các phiếu còn lại đã đóng ⇒ làm sau TASK-116, 117, 141
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026.**
 
 ## 1. Mục đích & Phạm vi
 Ba phương án hiện dày như nhau, khoảng 4 nơi mỗi ngày (CR-015 §2). Phiếu này để code chia chúng thành ba nhịp: Khám phá nhiều (`packed`), Vừa phải (`balanced`), Thong thả (`relaxed`), và chỉ gắn nhịp khi số nơi thật sự đạt.
