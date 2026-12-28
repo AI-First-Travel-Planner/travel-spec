@@ -249,7 +249,7 @@ v12 (50 lượt): `pace_ok` 11/49 (22,4%), `no_repeat` 61,2% so với 78,3% củ
 - **A1 —** Dùng lại tối đa một nửa: phương án thưa vẫn giữ được điểm nổi bật nhất của nơi đến, mà không phải bản rút gọn của phương án dày.
 - **A2 —** Cần nhiều địa điểm khác nhau hơn nên lượt gọi tuyến có thể tăng ở `packed` và giảm ở `relaxed`. Trần Vietmap 450 lượt mỗi ngày: chạy EVAL-01 theo nhóm như TASK-105 §10.
 - **A3 —** Kiểm số dư Gemini trước khi chạy EVAL-06.
-- **A4 — ⏳ chờ Sang duyệt. Vượt trần 24 file của `/task-review` mục L.** §12 có 27 file: 6 file mã, 3 file `prompts/`, 15 file test và công cụ chấm trong `src/test`, 3 file `evals/`. Bản Sang duyệt đầu tiên có 24; ba file thêm (`plan-options.v12.md` để so, `PlanOutcomeScorer`, `PlanOutcomeScorerTest`) phục vụ điều kiện merge mới ở §10. Đề xuất giữ một phiếu: mã đã viết xong và merge cùng TASK-144 trong một PR; tách nữa chỉ đổi giấy tờ. Không đồng ý thì chuyển hai file `PlanOutcomeScorer*` và `compare.mjs`, vốn đã có trong §12 của TASK-144, sang hẳn phiếu đó: còn 24.
+- **A4 — ✅ Sang duyệt, Bình báo lại 28/12/2026: ngoại lệ, giữ 27 file. Vượt trần 24 file của `/task-review` mục L.** §12 có 27 file: 6 file mã, 3 file `prompts/`, 15 file test và công cụ chấm trong `src/test`, 3 file `evals/`. Bản Sang duyệt đầu tiên có 24; ba file thêm (`plan-options.v12.md` để so, `PlanOutcomeScorer`, `PlanOutcomeScorerTest`) phục vụ điều kiện merge mới ở §10. Giữ một phiếu: mã đã viết xong và merge cùng TASK-144 trong một PR; tách nữa chỉ đổi giấy tờ. Mục L là mục duy nhất chặn `/task-review` lần chạy 28/12/2026; có ngoại lệ này thì phiếu PASS.
 
 ## 12. Files to Create/Modify
 - `prompts/plan-options.v13.md` — tạo mới (commit riêng `spec(prompt)`)

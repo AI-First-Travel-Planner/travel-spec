@@ -4,7 +4,7 @@
 **Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — Sang duyệt S1, S2, S4 ngày 28/12/2026
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-138` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-139, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-140; `PlanOptionSnapshotFactoryTest.java` với TASK-140, 141; `PRD.md` với TASK-141; `evals/README.md` với TASK-116, 117 còn chờ merge; các phiếu còn lại đã đóng ⇒ làm sau TASK-116, 117, 141
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026.** Sau đó sửa một dòng ở §6.1 (ngày không còn giờ sau chặng liên tỉnh) và đóng Q3: Bình chọn 28/12/2026, **⏳ chờ Sang duyệt**.
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026.** Sau đó sửa một dòng ở §6.1 (ngày không còn giờ sau chặng liên tỉnh) và đóng Q3: Bình chọn 28/12/2026, **Sang duyệt, Bình báo lại 28/12/2026**.
 
 ## 1. Mục đích & Phạm vi
 Ba phương án hiện dày như nhau, khoảng 4 nơi mỗi ngày (CR-015 §2). Phiếu này để code chia chúng thành ba nhịp: Khám phá nhiều (`packed`), Vừa phải (`balanced`), Thong thả (`relaxed`), và chỉ gắn nhịp khi số nơi thật sự đạt.
@@ -66,7 +66,7 @@ Giờ còn xếp được = khung giờ của ngày trừ thời gian chặng li
 | > 0 và < 2 giờ | 1 | 1 | 1 |
 | Không có khung giờ, hoặc chặng liên tỉnh dài bằng hay hơn cả khung giờ | 0 | 0 | 0 |
 
-Dòng cuối, phần chặng liên tỉnh: Bình chọn 28/12/2026, ⏳ chờ Sang duyệt. Trước đó ngày này tính trần 1/1/1 dù không xếp được nơi nào, làm mức tối thiểu ở §6.3 cao hơn thực tế: chuyến 2 ngày có chặng tàu 923 phút chỉ còn một phương án `relaxed`.
+Dòng cuối, phần chặng liên tỉnh: Bình chọn 28/12/2026; Sang duyệt, Bình báo lại 28/12/2026. Trước đó ngày này tính trần 1/1/1 dù không xếp được nơi nào, làm mức tối thiểu ở §6.3 cao hơn thực tế: chuyến 2 ngày có chặng tàu 923 phút chỉ còn một phương án `relaxed`.
 
 ### 6.2 Cắt nơi vượt trần
 Bỏ từng nơi cho tới khi ngày đạt trần, theo thứ tự:
