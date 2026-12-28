@@ -5,6 +5,8 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 28/12/2026 | Tab "nơi đang ở" ở RD-60 dùng vị trí máy: đi CR-018 thêm `FeedTab.nearby` + `lat`, `lng`, `FeedItem.distanceKm`, route tên nơi; gồm cả chuyến chia sẻ (theo nơi gần nhất trong lịch); Backend không lưu, không log toạ độ. Chạm afp-app, afp-backend, contract | Sang chốt hướng · chờ Bình xác nhận | journal app `2026-12-28-rd-60-tab-noi-dang-o-gps.md` | CR-018 · ADR-AP-04 |
+| 28/12/2026 | App: `geolocator` 14.2.0, chỉ `ACCESS_COARSE_LOCATION`, lấy một lần khi mở tab; không có vị trí thì theo thành phố của chuyến đang đi, không có chuyến thì nút "Bật vị trí". Chạm afp-app | Sang | journal app `2026-12-28-rd-60-tab-noi-dang-o-gps.md` | ADR-AP-04 |
 | 28/12/2026 | ADR-E12 (FCM) `Accepted` khi chưa chạy ba bước thử trên máy thật (staging đã gửi FCM thật); ba bước chuyển thành ca máy thật ở app TASK-153. ADR-E10 mở `POST_NOTIFICATIONS`. Chạm afp-app, afp-backend | Sang | journal app `2026-12-28-noi-day-va-tai-anh.md` | ADR-E12 · ADR-E10 sửa 28/12/2026 |
 | 28/12/2026 | Banner khi app đang mở: đi CR-017 sửa `notification-api.md` §3.6 (đang cấm), Backend không đổi mã; app TASK-152 (tách từ phiếu chạm TASK-154) chờ CR ký. Chạm afp-app, contract | Sang chốt hướng · chờ Bình xác nhận | journal app `2026-12-28-noi-day-va-tai-anh.md` | CR-017 · ADR-AP-02 |
 | 28/12/2026 | App: `firebase_messaging` + `flutter_local_notifications` nhận đẩy; `image_picker` + `flutter_image_compress` chọn ảnh, bỏ EXIF; tải ảnh chỉ làm lõi dùng chung, chưa gắn màn vì staging chưa có endpoint nào nhận `mediaId`. Chạm afp-app | Sang | journal app `2026-12-28-noi-day-va-tai-anh.md` | ADR-AP-02, ADR-AP-03 · TASK-151 → 154 |
