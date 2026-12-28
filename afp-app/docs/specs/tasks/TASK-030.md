@@ -1,177 +1,151 @@
-# TASK-030: RD-58 — Di chuyển giữa hai nơi: xem chặng, đổi phương tiện, thêm chặng tự nhập (dữ liệu giả)
+# TASK-030: RD-58 — Di chuyển giữa hai nơi: xem chặng (dữ liệu thật)
 
-**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
+**Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
 **Chain**: none
-**Dependencies**: `docs/rd-spec/api-contracts/itinerary.md` v0.1-draft §2.1 (`Day.legs[]`), §2.14 → §2.16, §2.19 (contract nháp, chưa có backend) — chạy bằng `FakeLegRepository` · TASK-028 (file) — cùng sửa `lib/features/itinerary/presentation/day_plan_view.dart`, `lib/core/di/data_overrides.dart`, `lib/core/l10n/strings.dart`, có thể cùng thêm dòng asset `assets/fixtures/itinerary/` vào `pubspec.yaml` · TASK-031 (file) — cùng sửa `day_plan_view.dart` (ảnh bìa, tham số `tripId`), `lib/features/itinerary/presentation/itinerary_screen.dart`, `data_overrides.dart`, `strings.dart`, `pubspec.yaml`. Chặng có repository riêng, không chờ repository lịch của TASK-028
-**Parallel**: no — `task-collision.sh "Hoàn thiện"` (22/12) ra: `pubspec.yaml` (028, 029, 031, 034, 035, 037, 038, 039, 040, 041, 042, 043, 044) · `lib/core/di/data_overrides.dart` (028, 029, 031, 034, 035, 037, 038, 039, 040, 043) · `lib/core/l10n/strings.dart` (028, 029, 031, 032, 033, 034, 040, 041, 042) · `lib/features/itinerary/presentation/day_plan_view.dart` (028, 031, 032, 034, 039) · `lib/features/itinerary/presentation/itinerary_screen.dart` (028, 031, 039, 040). Xếp lượt theo thứ tự phụ thuộc ở master plan sóng 3a
-**Trạng thái**: Sang chốt 22/12: phiếu UI dữ liệu giả, chưa nối staging; package gật trong phiếu; viết xong commit luôn (ledger `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md`). Task-review 22/12: Sang chốt ngoại lệ trần endpoint cho cả nhóm sóng 3a (phiếu dữ liệu giả); phiếu này mô phỏng 5 endpoint, tách theo endpoint ở phiếu nối backend.
-**Ghi chú 23/12 (Sang chốt)**: dòng chặng ở RD-63 (quãng đường, icon phương tiện đọc `Day.legs[]` thật của `GET itinerary`) chuyển sang TASK-052. Phiếu này còn giữ chạm dòng chặng mở RD-58, đổi phương tiện, thêm chặng tự nhập. Ledger `docs/progress/journal/2026-12-23-task-052-rd63-artboard.md`.
+**Dependencies**: `itinerary-api.md` v0.15 §3.6 (contract) (đã ghim, `impl` ở `registry.md`) · TASK-051 (blocks, đã vào `main`) — đọc `GET itinerary` thật · TASK-052 (blocks, đã vào `main`) — dòng chặng ở RD-63
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-030` (28/12) ra 12 file đụng chung (`itinerary_plan_days.dart` chỉ đụng phiếu đã xong); còn phiếu chưa code: `lib/features/itinerary/presentation/day_plan_view.dart` (034, 039, 107), `lib/features/itinerary/presentation/itinerary_screen.dart` (039, 040), `lib/features/itinerary/data/itinerary_mapper.dart` (107, 142), `lib/features/itinerary/data/dto/itinerary_dto.dart` và hai file sinh, `lib/features/itinerary/domain/itinerary.dart` (142), `test/staging/itinerary_staging_test.dart` (107, 142), ba file l10n (hầu hết phiếu). Xếp lượt
+**Trạng thái**: viết lại 28/12/2026. Sang chốt "Phần xem, dữ liệu thật": bỏ `FakeLegRepository` trong `lib/`, chỉ làm phần staging đã có dữ liệu. Bản 22/12 (đổi phương tiện, chặng tự nhập) chờ route Backend, nguyên văn AC và test case ở Phụ lục A. Ledger `docs/progress/journal/2026-12-28-task-030-xem-chang.md`.
 
 ## 1. Mục đích & Phạm vi
 
-Ở lịch đã lưu (RD-63), dưới mỗi hoạt động có một dòng "{n} phút" do app tự đoán (`_estimateLeg` trong `day_plan_view.dart`), không chạm được. Chưa có màn nào cho xem chặng, đổi phương tiện hay thêm chuyến bay, xe khách, tàu. Phiếu này dựng RD-58 chạy bằng dữ liệu giả, theo khuôn master plan §2:
+Ở lịch đã lưu (RD-63), cột trái mỗi nơi ghi quãng đường và phương tiện của chặng tới nơi đó (TASK-052) nhưng chạm không ra gì. Phiếu này cho chạm chặng để mở tấm "Di chuyển" (RD-58): đi từ đâu tới đâu, mất bao lâu, bao xa, bao nhiêu tiền, có trễ không. Số liệu đọc từ `Day.legs[]` của `GET itinerary` đang dùng, không gọi thêm endpoint, không dữ liệu giả.
 
-- Domain chặng (`Leg`), DTO theo `itinerary.md` §3.5, repository giả đọc fixture, giữ trạng thái trong bộ nhớ, có kịch bản rỗng, lỗi, mất mạng.
-- Dòng chặng ở RD-63 (lịch đã lưu) đọc từ repository: icon phương tiện và thời gian, hoặc "chưa xác định". Chạm mở tấm "Di chuyển" (RD-58).
-- Tấm "Di chuyển": hai mốc, cảnh báo trễ, ba ô số, đổi phương tiện trong 8 loại.
-- Tấm "Thêm di chuyển", "Sửa di chuyển" (RD-58b, 58d), tấm chọn điểm (RD-58c), hộp chọn giờ kèm ngày (RD-58e).
-- Chặng tự nhập nằm trong RD-63 thành một dòng (RD-58f); sửa, xoá kèm "Hoàn tác".
+**Ngoài phạm vi (ẩn trong app, chờ Backend — BLOCKERS B-31, handoff mục F):**
+- Đổi phương tiện trong 8 loại (AC-LT-31.2) và phần dẫn sang chặng tự nhập (AC-LT-31.4). Tấm chỉ ghi phương tiện hiện tại, không có danh sách phương tiện.
+- "Đặt giờ đi", tấm "Thêm di chuyển", "Sửa di chuyển", chọn điểm, chọn giờ, dòng chuyến đi lại (RD-58b → 58f, FR-LT-32).
+- "Chỉ đường": chờ package mở liên kết ngoài (BLOCKERS B-23). Ẩn nút.
 
-**Ngoài phạm vi:**
-- Nối backend staging, `remote_leg_repository.dart`. `remoteOverrides` trỏ bản giả, ghi `// chưa có backend`.
-- Menu phương tiện RD-63k (mục "Xem chặng" của menu): phiếu này cho chạm thẳng dòng chặng để mở RD-58. RD-63k làm khi viết lại RD-63.
-- Mở Google Maps từ nút "Chỉ đường": cần package mở liên kết ngoài, chưa có trong danh sách đã duyệt (§11 Q3). Nút vẫn hiện, chạm báo snackbar.
-- Ô "Ghi chú: số xe, số ghế…" và nhóm "Bến xe, nhà ga, sân bay": contract chưa có field (§11 Q1, Q2). Không dựng.
-- Thời gian ước tính của các phương tiện chưa chọn: contract không có. Mọi dòng phương tiện chưa chọn ghi "chưa xác định" (đúng bảng Dữ liệu hiển thị của design page).
-- Chặng ở màn phương án đang xem (RD-63 khi `saved = false`): contract chặng chỉ cho lịch đã lưu. Dòng "{n} phút" ở đó giữ như cũ.
-- Dòng chặng ở RD-56c (danh sách chặng trên bản đồ): TASK-031 tự đọc từ dữ liệu bản đồ, không dùng repository này.
+**Ngoài phạm vi khác:** chặng `intercity` (không gắn vào hoạt động, TASK-052 §6 luật 3) · chip phương tiện ở RD-57 · danh sách chặng RD-56c (TASK-087) · phương án đang xem và lịch chỉ có trên máy: dòng chặng không chạm được.
 
 ## 2. Truy vết
 
 | Nguồn | Phần dùng |
 |---|---|
-| PRD v0.8 (`docs/rd-spec/PRD.md`) | FR-LT-31 (`PRD.md:528`, Must): AC-LT-31.1 → 31.4. FR-LT-32 (`PRD.md:541`, Should): AC-LT-32.1 → 32.5. R-05.1 (chỉ đổi đúng chỗ được sửa), R-05.2 (cảnh báo không chặn), R-05.5 (chặng tự nhập) |
-| Feature List v1.6 | F-31 (Must), F-32 (Should) · SCR-EU-58 (`FEATURE-LIST.md:83`) |
-| Userflow v1.1 | RD-63 → RD-58b "Thêm di chuyển · R-05.5" (`USERFLOW.md:243`) |
-| Design | `specs/afp-design/app/pages/rd-58-di-chuyen-giua-hai-noi.md` (đọc hết): "Đi vào và đi ra", "Bố cục", "Trạng thái", "Dữ liệu hiển thị", "Tiêu chí hiển thị", mã khung RD-58, 58b → 58f. Export `specs/afp-design/app/exports/screens/rd-58-di-chuyen-giua-hai-noi.png`, `rd-58-di-chuyen-giua-hai-noi@states.png`. Prototype `spikes/design/man-58.js` (`OVER.leg58`, `OVER.move58`, `OVER.pick58`, `OVER.when58`, `ACT.save58`, `ACT.del58`). `MASTER.md` §4 `LegRow`, `BottomSheet`, §5 "Xoá một hoạt động", §6, §7 "chưa xác định", §8 định dạng giờ, quãng đường, tiền |
-| Contract | `docs/rd-spec/api-contracts/itinerary.md` v0.1-draft: §1.2 (phiên bản hai cấp, idempotency), §1.4 dòng "Đổi phương tiện, thêm chặng", §2.1 (`Day.legs[]`), §2.14, §2.15, §2.16, §2.19, §3.1, §3.5, §4, §5 (hai dòng mock chặng). `Leg` giữ các field gốc của GĐ1 (`itinerary.md` §3.5 dẫn về GĐ1 §3.6) |
-| Rule | 03 (feature `itinerary`, luật lớp), 04 (4 trạng thái, nhãn thiếu, không hiện 0), 08 (page spec, nhãn đúng chữ) |
-| Master plan | `_MASTER-PLAN.md` §2 (khuôn dữ liệu giả), §3 (luật comment) |
-| Ledger | `docs/progress/journal/2026-12-22-phieu-nhom-chuyen-di.md` |
+| PRD (`docs/rd-spec/PRD.md`) | FR-LT-31 (Must): AC-LT-31.1, AC-LT-31.3. R-05.1 (không tự đổi lịch), BR-01 (thiếu thì ghi thiếu) |
+| Feature List | F-31 (một phần) |
+| Design | `specs/afp-design/app/pages/rd-58-di-chuyen-giua-hai-noi.md`: "Bố cục" tấm một chặng, "Trạng thái" ba dòng đầu, "Dữ liệu hiển thị". Export `specs/afp-design/app/exports/screens/rd-58-di-chuyen-giua-hai-noi.png`. `MASTER.md` §4 `LegRow`, `BottomSheet`, §7 |
+| Contract CONSUME | `itinerary-api.md` v0.15 §2.7, §3.3, §3.4, §3.6 |
+| Rule | 03, 04, 08 |
 
 ## 3. Yêu cầu chức năng
 
-- **FR-T030-1 — Domain, DTO, repository giả.** Tạo `Leg` (`id`, `origin` `computed|manual`, `fromActivityId`, `toActivityId`, `transportMode` `TransportMode?`, `duration` và `distance` dạng giá trị kèm trạng thái biết/chưa biết, `cost` (`amountVnd?`, biết/chưa biết), `sourceIsEstimate`, `lateByMinutes?`, `requiresManualEntry`, `from`/`to` `LegEndpoint?` (`activityId` hoặc `name`), `departAt`/`arriveAt` (`date`, phút trong ngày)). `TransportMode` 8 giá trị của §3.5; giá trị lạ đọc thành `null` (README §1.1: coi như "chưa xác định"). DTO `freezed` `LegDto` đọc đúng field ở §5 của phiếu; field lạ bỏ qua. `LegRepository` (abstract, trả `Future<Result<T>>`):
-  - `legBetween(tripId, LegStop from, LegStop to)` → `Leg` computed (mô phỏng đọc `Day.legs[]` của §2.1; `LegStop` = id, tên, giờ bắt đầu, giờ kết thúc, ngày).
-  - `changeMode(tripId, legId, TransportMode)` → `Leg` (mô phỏng §2.14).
-  - `manualLegs(tripId)` → `List<Leg>` các chặng `manual`.
-  - `addManual(tripId, ManualLegInput)` → `Leg` (mô phỏng §2.15); `updateManual(tripId, legId, ManualLegInput)` → `Leg` (§2.14 chặng manual); `deleteManual(tripId, legId)` → mã hoàn tác (§2.16); `undo(tripId, token)` (§2.19).
-  - `FakeLegRepository` đọc `assets/fixtures/itinerary/legs.json` qua `LegDto` → `leg_mapper.dart` (cùng đường mà bản thật sẽ đi). Giữ `itineraryVersion` riêng trong bộ nhớ, mỗi lần sửa tăng 1. Kịch bản: `mockScenarioProvider` `error`, `offline` trả `scenarioFailure`; `empty` trả `manualLegs = []` và chặng computed với `duration`, `distance`, `cost` đều chưa biết. Có `failNextWith(Failure)` để test giả lập `409`, `404`, `422`.
-  - Provider `legRepositoryProvider` (mặc định ném `UnimplementedError`). Trong `data_overrides.dart`, cả `devOverridesWith` và `remoteOverridesWith` trỏ `FakeLegRepository` (tự dựng `FixtureLoader(rootBundle, …)` vì `fixtureLoaderProvider` không được override trong app), kèm `// chưa có backend`.
-- **FR-T030-2 — Dòng chặng ở RD-63 và lối vào.** `DayPlanView` nhận thêm `tripId` (`String?`); `itinerary_screen.dart` truyền `trip.id.toString()`. Khi `saved = true` và có `tripId`, dòng giữa hai hoạt động liền nhau đọc `legBetween` qua state: icon theo `transportMode` và thời gian (`long(minutes)`), thiếu thì "chưa xác định"; có `lateByMinutes` thì kèm cảnh báo trễ ngắn. Dòng có vùng chạm ≥48dp, nhãn đọc "Xem chặng di chuyển", chạm mở tấm "Di chuyển". Đang tải: dòng hiện khung xương một dòng; lỗi, mất mạng: dòng ghi "chưa xác định", không chặn cả lịch. `saved = false` giữ dòng cũ.
-- **FR-T030-3 — Tấm "Di chuyển" (RD-58).** Từ trên xuống đúng "Bố cục" của design page: đầu tấm "Di chuyển" + nút đóng; hai mốc "{nơi trước}" "Xong lúc {giờ}" và "{nơi sau}" "Bắt đầu {giờ}"; khi `lateByMinutes > 0`: "Tới nơi lúc {giờ}, trễ {thời gian}" (giờ tới = giờ xong nơi trước + `duration`); ba ô "Thời gian", "Quãng đường", "Chi phí" (thiếu: "chưa xác định"; `cost` biết và bằng 0: "Miễn phí"); dòng "Ước tính theo dữ liệu bản đồ" khi thời gian biết và `sourceIsEstimate`; nhóm "Trong thành phố" (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô) và "Đi xa" (Xe khách, Tàu hoả, Tàu thuỷ, Máy bay), dòng đang chọn được tô (`aria-pressed`/`Semantics(selected)`), `transportMode = null` thì không tô dòng nào; chân tấm "Đặt giờ đi" và nút chính "Chỉ đường". Chạm một phương tiện gọi `changeMode`; trong lúc gửi các dòng tắt; xong thì vẽ lại tấm và dòng ở RD-63. Chọn Xe khách, Tàu hoả, Tàu thuỷ, Máy bay: chặng trả về `requiresManualEntry = true`, ba ô ghi "chưa xác định", nút "Đặt giờ đi" thành nút chính (AC-LT-31.4). Giờ các hoạt động không tự đổi (AC-LT-31.3). "Đặt giờ đi" mở tấm "Thêm di chuyển" điền sẵn: đi từ nơi trước, đến nơi sau, phương tiện đang chọn nếu hợp lệ cho chặng tự nhập (không thì Ô tô), khởi hành = giờ xong nơi trước, tới nơi = khởi hành + thời gian chặng (không biết thì + 60 phút).
-- **FR-T030-4 — Tấm "Thêm di chuyển" / "Sửa di chuyển" (RD-58b, 58d, 58e).** Ô "Đi từ" ("Chọn điểm xuất phát" khi trống), "Đến" ("Chọn điểm đến"); "Phương tiện" là hàng chip trượt ngang, chỉ 5 loại contract nhận cho chặng `manual`: Máy bay, Tàu hoả, Xe khách, Tàu thuỷ, Ô tô (§11 Q4); mặc định Ô tô; chip đang chọn luôn thấy trọn (cuộn tới khi mở). "Khởi hành", "Tới nơi": giờ `HH:mm` kèm nhãn "Ngày {n}". Hộp chọn giờ: tiêu đề "Khởi hành" hoặc "Tới nơi", hàng chọn ngày (chuyến nhiều ngày; giờ tới chỉ chọn từ ngày khởi hành trở đi), cột giờ và phút cuộn (`CupertinoDatePicker` chế độ giờ 24h của Flutter SDK), "Huỷ", "Xong". Dời giờ đi thì giờ tới dời theo, giữ độ dài; sửa giờ tới thì giờ đi đứng yên (AC-LT-32.3). Giờ tới không sau giờ đi: "Giờ tới phải sau giờ đi", nút "Lưu lại" khoá. Khoảng đi trùng một hoạt động trong ngày: "Trùng giờ với {tên}" (chỉ cảnh báo, R-05.2). "Lưu lại" khoá khi thiếu điểm đi, điểm đến, hoặc giờ không hợp lệ. Lưu: `addManual` (thêm) hoặc `updateManual` (sửa); xong đóng tấm, RD-63 chuyển về ngày khởi hành, snackbar "Đã thêm di chuyển vào ngày {n}" hoặc "Đã lưu di chuyển". "Sửa di chuyển" có nút thùng rác "Xoá chuyến đi lại này": gọi `deleteManual`, đóng tấm, snackbar "Đã xoá di chuyển" kèm "Hoàn tác" (6 giây, MASTER §5); "Hoàn tác" gọi `undo`. Lỗi khi lưu, xoá: §7.
-- **FR-T030-5 — Tấm chọn điểm (RD-58c).** Tiêu đề "Đi từ đâu?" hoặc "Đến đâu?", nút quay lại về tấm thêm, sửa. Ô "Tìm hoặc gõ tên nơi", tối đa 60 ký tự, tìm không phân biệt dấu và hoa thường. Nhóm "Trong ngày {n}" (các hoạt động của ngày đang thêm, gồm chỗ ở) và "Các ngày khác" (hoạt động các ngày còn lại); không lặp nơi đã chọn ở đầu kia; nhóm rỗng thì ẩn. Gõ tên không khớp đúng nơi nào thì đầu danh sách có dòng "Dùng “{chữ đã gõ}”". Chọn một hoạt động → `LegEndpoint(activityId)`; chọn dòng "Dùng" → `LegEndpoint(name)` (cắt khoảng trắng hai đầu).
-- **FR-T030-6 — Chặng tự nhập trong RD-63 (RD-58f).** RD-63 đọc `manualLegs` qua state. Mỗi chặng `manual` thành một dòng: giờ đi ở cột trái; thẻ có icon phương tiện, "{đi từ}", "→ {đến}", dòng phụ "{phương tiện} · tới {giờ}" kèm " hôm sau" (tới ngày kế) hoặc " sau {n} ngày" (n ≥ 2), và cảnh báo "Trùng giờ với {tên}" nếu có. Vị trí: trước hoạt động đầu tiên của ngày bắt đầu từ giờ đi trở đi; không có thì cuối ngày (AC-LT-32.4). Tên đầu mút `activityId` lấy tên hoạt động đang có; không còn hoạt động đó thì "chưa xác định". Chạm dòng mở "Sửa di chuyển". Đang tải danh sách: không hiện dòng; lỗi, mất mạng: không chặn lịch, các dòng chặng tự nhập ẩn và có `AppBanner` lỗi kèm "Thử lại".
+- **FR-T030-1 — Đọc đủ chặng.** `LegDto` đọc thêm `duration`, `cost`, `source.isEstimate`; `ItineraryLeg` có thêm `durationMinutes`, `costVnd`, `isEstimate`. Giá trị chỉ được dùng khi `status = known`; còn lại là `null`. Vắng cả khối thì cũng là `null`, không làm hỏng việc đọc lịch.
+- **FR-T030-2 — Lối vào.** Ở lịch đã lưu trên máy chủ, từ nơi thứ hai trong ngày, phần chặng ở cột trái (quãng đường, icon) chạm được, vùng chạm ≥48dp, nhãn đọc "Xem chặng di chuyển". Chạm mở tấm "Di chuyển"; chạm thẻ nơi vẫn mở RD-57 như cũ. Nơi đầu ngày không có phần chặng.
+- **FR-T030-3 — Tấm "Di chuyển".** Từ trên xuống: tiêu đề và nút đóng; hai mốc "{nơi trước}" "Xong lúc {giờ}", "{nơi sau}" "Bắt đầu {giờ}"; cảnh báo trễ nếu có; ba ô "Thời gian", "Quãng đường", "Chi phí"; dòng "Ước tính theo dữ liệu bản đồ" khi biết thời gian và `isEstimate = true`; dòng "Phương tiện" có icon và tên. Tấm chỉ để xem.
+- **FR-T030-4 — Báo trễ.** Giờ tới = giờ xong nơi trước + `duration.minutes`. Muộn hơn giờ bắt đầu nơi sau thì ghi "Tới nơi lúc {giờ}, trễ {thời gian}". Không biết thời gian thì không báo. Không đổi giờ hoạt động nào.
 
 ## 4. Giao diện & Trạng thái
 
-Design page: `specs/afp-design/app/pages/rd-58-di-chuyen-giua-hai-noi.md`, export `exports/screens/rd-58-di-chuyen-giua-hai-noi.png` và `@states.png`. Đối chiếu thêm prototype `spikes/design/man-58.js` (bản chạy `?man=58`, sáu khung). Loại: tấm trượt (`showAppSheet` đang có ở `lib/core/widgets/app_widgets.dart`), không phải màn riêng. Token, component theo `MASTER.md`; component chưa có trong MASTER (ba ô số, danh sách phương tiện có thời gian, hộp giờ kèm ngày, dòng chuyến đi lại) dựng trong `presentation/` của feature, màu và chữ lấy token.
+Tấm trượt `showAppSheet`. Token theo `MASTER.md`.
 
-| Mã khung | Trạng thái | Hiển thị | Hành động |
-|---|---|---|---|
-| RD-58 | Một chặng | Hai mốc, ba ô số, hai nhóm phương tiện | Đổi phương tiện, "Đặt giờ đi", "Chỉ đường" |
-| RD-58 | Trễ giờ | "Tới nơi lúc {giờ}, trễ {thời gian}" | Đổi phương tiện |
-| RD-58 | Thiếu dữ liệu chặng | Ba ô "chưa xác định", ẩn "Ước tính theo dữ liệu bản đồ" | Không |
-| RD-58 | Phương tiện chạy theo lịch riêng | Xe khách, Tàu hoả, Tàu thuỷ, Máy bay ghi "chưa xác định"; "Đặt giờ đi" thành nút chính | "Đặt giờ đi" |
-| RD-58b | Thêm di chuyển | "Đi từ", "Đến" chưa chọn; "Lưu lại" khoá | Chọn điểm |
-| RD-58c | Chọn điểm xuất phát | Ô tìm, nhóm "Trong ngày {n}", "Các ngày khác", dòng "Dùng “…”" | Chọn hoặc gõ tên |
-| RD-58d | Đã điền đủ | "Lưu lại" mở | Lưu |
-| RD-58e | Chọn giờ tới và ngày tới | Hộp "Tới nơi" có hàng ngày | "Xong", "Huỷ" |
-| RD-58d | Giờ tới không sau giờ đi | "Giờ tới phải sau giờ đi", nút khoá | Sửa giờ |
-| RD-58f | Nằm trong lịch | Dòng chuyến đi lại trong RD-63, snackbar "Đã thêm di chuyển vào ngày {n}" | Chạm để sửa |
-| — | Sửa, xoá | Snackbar "Đã lưu di chuyển" hoặc "Đã xoá di chuyển" + "Hoàn tác" | Hoàn tác khi xoá |
-| — | Đang tải (tấm một chặng) | Khung xương hai mốc và ba ô, chỉ hiện sau 300 ms (MASTER §6) | Không |
-| — | Lỗi (tấm một chặng) | `StateView.failure`: "Đã có lỗi xảy ra. Vui lòng thử lại." | "Thử lại" gọi lại `legBetween` |
-| — | Mất mạng (tấm một chặng) | `StateView.failure` với `OfflineFailure`: "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." | "Thử lại" |
-| — | Lỗi, mất mạng khi đổi phương tiện, lưu, xoá | `AppBanner(tone: error)` trong tấm, giữ nội dung đang nhập; dòng phương tiện về như trước | "Thử lại" gửi lại đúng thao tác |
-| — | Rỗng | Không có trạng thái rỗng riêng: tấm một chặng luôn có một chặng; danh sách chặng tự nhập rỗng thì RD-63 không có dòng nào (đúng khung RD-63 hiện có) | — |
+| Trạng thái | Hiển thị | Hành động |
+|---|---|---|
+| Đủ số | Hai mốc, ba ô số, dòng ước tính, phương tiện | Đóng |
+| Trễ giờ | Thêm "Tới nơi lúc {giờ}, trễ {thời gian}" | Đóng |
+| Thiếu dữ liệu, hoặc máy chủ không trả chặng cho cặp nơi | Ô thiếu ghi "chưa xác định", ẩn dòng ước tính khi thiếu thời gian; phương tiện `null` ghi "chưa xác định" | Đóng |
+| Đang tải, rỗng, lỗi, mất mạng | Tấm đọc từ lịch đã tải nên không có lượt gọi riêng. Bốn trạng thái này do RD-63 hiện (TASK-051 §4); chưa có lịch thì không có dòng để chạm | "Thử lại" ở RD-63 |
 
-Chữ dùng đúng design page: "Di chuyển", "Xong lúc {giờ}", "Bắt đầu {giờ}", "Tới nơi lúc {giờ}, trễ {thời gian}", "Thời gian", "Quãng đường", "Chi phí", "chưa xác định", "Miễn phí", "Ước tính theo dữ liệu bản đồ", "Trong thành phố", "Đi xa", "Đi bộ", "Xe máy", "Taxi, xe công nghệ", "Ô tô", "Xe khách", "Tàu hoả", "Tàu thuỷ", "Máy bay", "Đặt giờ đi", "Chỉ đường", "Thêm di chuyển", "Sửa di chuyển", "Xoá chuyến đi lại này", "Đi từ", "Chọn điểm xuất phát", "Đến", "Chọn điểm đến", "Phương tiện", "Khởi hành", "Tới nơi", "Ngày {n}", "Trùng giờ với {tên}", "Giờ tới phải sau giờ đi", "Lưu lại", "Đi từ đâu?", "Đến đâu?", "Tìm hoặc gõ tên nơi", "Trong ngày {n}", "Các ngày khác", "Dùng “{chữ đã gõ}”", "tới {giờ}", "hôm sau", "sau {n} ngày", "Đã thêm di chuyển vào ngày {n}", "Đã lưu di chuyển", "Đã xoá di chuyển", "Hoàn tác", "Huỷ", "Xong". Định dạng: giờ `08:00`, quãng đường `2,1 km`, tiền `1.250.000 đ` (`formatVnd`), thời gian `long()` đang có.
+Chữ mới: "Di chuyển", "Xong lúc {giờ}", "Bắt đầu {giờ}", "Tới nơi lúc {giờ}, trễ {thời gian}", "Thời gian", "Quãng đường", "Chi phí", "Miễn phí", "Ước tính theo dữ liệu bản đồ", "Phương tiện", "Xem chặng di chuyển". Định dạng: giờ `08:00`, thời gian `long()`, quãng đường `km()`, tiền `money()`.
 
 ## 5. Giao diện tích hợp & Dữ liệu
 
-Không có `remote`. Bảng dưới là phần contract mà `FakeLegRepository` mô phỏng và `LegDto` đọc. Tiền tố `/api/app/v1/itinerary`. Bản thật sau này: mọi thao tác sửa trả `ItineraryResult` (§3.1), `remote_leg_repository.dart` lấy chặng từ `itinerary.days[].legs[]` và `undo` của kết quả; DTO `Leg` dùng lại.
+`GET /api/app/v1/itinerary/trips/{tripId}/itinerary` (§2.7), không tham số mới, bọc `{ success, data }`. Trích `data.days[].legs[]` (§3.6):
 
-**Đọc chặng: `GET /itinerary/trips/{tripId}/itinerary`** (§2.1) — phần `days[].legs[]`. `Leg` (§3.5, gồm field gốc GĐ1 mà §3.5 giữ):
-
-| Field | Kiểu | Nullable | App dùng |
+| Field | Kiểu | Null | App dùng |
 |---|---|---|---|
-| `id` | UUIDv7 | không | Khoá chặng |
-| `origin` | `computed` \| `manual` | không | Chặng tự nhập hay không |
-| `fromActivityId`, `toActivityId` | UUIDv7 | có | Hai mốc của chặng computed |
-| `transportMode` | `TransportMode` (8 loại §3.5) | có | Dòng được tô; `null` không tô |
-| `duration` | `{ minutes, status }` | không | "Thời gian"; `status = unknown` → "chưa xác định" |
-| `distance` | `{ meters, status }` | không | "Quãng đường" |
-| `cost` | `{ amountVnd, status }` | không | "Chi phí"; `amountVnd = 0` biết → "Miễn phí" |
-| `source` | `{ name, isEstimate, updatedAt }` | không | Dòng "Ước tính theo dữ liệu bản đồ" (đọc `isEstimate`) |
-| `lateByMinutes` | integer | có | Cảnh báo trễ |
-| `requiresManualEntry` | boolean | không | "Đặt giờ đi" thành nút chính |
-| `from`, `to` | `LegEndpoint` `{ activityId }` \| `{ name }` | có | Chặng manual |
-| `departAt`, `arriveAt` | `{ date: YYYY-MM-DD, time: HH:mm }` | có | Chặng manual; `arriveAt.date` có thể là ngày sau |
+| `id` | UUIDv7 | — | Đang đọc |
+| `scope` | `intracity` \| `intercity` | — | Đang đọc; chỉ `intracity` gắn vào nơi |
+| `fromActivityId`, `toActivityId` | UUIDv7 | ✔ | Hai mốc |
+| `transportMode` | `TransportMode` | ✔ | Dòng "Phương tiện" |
+| `duration` | `{ minutes, status }` | — | **Mới.** "Thời gian", báo trễ |
+| `distance` | `{ meters, status }` | — | "Quãng đường" |
+| `cost` | `{ amountVnd, status }` | — | **Mới.** "Chi phí" cho cả nhóm |
+| `source` | `{ name, isEstimate, updatedAt }` | — | **Mới**, chỉ `isEstimate` |
 
-Không đọc: `scope`, `fromDestinationId`, `toDestinationId`, `routeStatus`, `source.name`, `source.updatedAt`.
+Giờ và tên nơi: `Activity.startTime`, `endTime`, tên nơi đã có trong domain. Không đọc `fromDestinationId`, `toDestinationId`, `routeStatus`, `source.name`, `source.updatedAt`.
 
-**`PATCH /itinerary/trips/{tripId}/itinerary/legs/{legId}`** (§2.14), `Content-Type: application/merge-patch+json`, không `Idempotency-Key`:
-
-| Field | Kiểu | Bắt buộc | Dùng khi |
-|---|---|---|---|
-| `itineraryVersion` | integer | ✔ | Mọi lần |
-| `transportMode` | enum 8 loại; chặng `manual` chỉ `plane`, `train`, `coach`, `ferry`, `private_car` | khi đổi | Đổi phương tiện (RD-58), sửa chặng tự nhập |
-| `from`, `to` | `LegEndpoint` | khi đổi | Chặng manual |
-| `departAt`, `arriveAt` | `{ date, time }` | khi đổi | Chặng manual; `arriveAt` sau `departAt` |
-
-Không gửi `costVnd` (màn không có ô chi phí).
-
-**`POST /itinerary/trips/{tripId}/itinerary/legs`** (§2.15), `Idempotency-Key` bắt buộc (bản giả nhận khoá, cùng khoá trả cùng kết quả): `itineraryVersion` ✔, `transportMode` ✔, `from` ✔, `to` ✔, `departAt` ✔, `arriveAt` ✔. Response `201`.
-
-**`DELETE /itinerary/trips/{tripId}/itinerary/legs/{legId}?itineraryVersion=`** (§2.16). Response `200` có `undo { token, expiresAt }` (§3.1).
-
-**`POST /itinerary/trips/{tripId}/itinerary/undo`** (§2.19), `Idempotency-Key` bắt buộc: `undoToken` ✔.
-
-Mô phỏng trong `FakeLegRepository` (comment rõ "bảng mô phỏng của bản giả, không phải luật nghiệp vụ"):
-- Fixture `assets/fixtures/itinerary/legs.json`: mảng `Leg` chép từ ví dụ contract: chặng taxi đủ số (ví dụ GĐ1 mà §3.5 giữ: 25 phút, 11.800 m, 150.000 đ, `isEstimate = true`), một chặng thiếu cả ba số (`null` + `unknown`), một chặng `manual` máy bay theo ví dụ §2.15 ("Sân bay Nội Bài" → hoạt động, 22:30 → 00:40 hôm sau).
-- `legBetween`: cặp hoạt động chưa có trong bộ nhớ thì dựng chặng computed từ hai mẫu computed của fixture (xen kẽ theo vị trí cặp trong ngày), thay `id`, `fromActivityId`, `toActivityId`; `lateByMinutes` = giờ xong nơi trước + phút chặng − giờ bắt đầu nơi sau nếu dương, không biết phút thì `null`.
-- `changeMode`: `coach`, `train`, `plane`, `ferry` → `duration` và `cost` chưa biết, `requiresManualEntry = true` (đúng dòng mock §5). Phương tiện trong thành phố: phút = km × hệ số (Đi bộ 12, Xe máy 3, Ô tô và Taxi 2,3, theo prototype `mins56`); `distance` chưa biết thì `duration` chưa biết; Đi bộ chi phí 0 đ (biết); Xe máy chi phí chưa biết; Ô tô, Taxi giữ chi phí của mẫu. Không đổi chặng khác (R-05.1).
-- `addManual`, `updateManual`: giờ tới không sau giờ đi → `422 ITINERARY_LEG_TIME_INVALID` (dòng mock §5).
-- `deleteManual` giữ bản sao 30 giây; `undo` khôi phục, quá hạn → `410 ITINERARY_UNDO_EXPIRED`.
-
-Không thêm field, không đổi contract.
+Ghi nhận: `/v3/api-docs` staging 28/12 không khai `legs` ở schema `Day` (schema đọc và ghi trùng tên), nhưng mã backend `0334072` `ItineraryResponse.Leg` trả đủ các field trên.
 
 ## 5b. Data model & Migration
 
-n/a. Không lưu cục bộ, không migration. Chặng chỉ sống trong bộ nhớ của `FakeLegRepository` và state; tắt app là mất (đúng bản giả).
+n/a — không lưu cục bộ.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
-- **Không tự đổi lịch** (R-05.1, AC-LT-31.3): đổi phương tiện hay thêm chặng không dời giờ hoạt động nào. Cảnh báo trễ chỉ là chữ.
-- **Cảnh báo không chặn** (R-05.2): trùng giờ chỉ báo, vẫn lưu được. Chỉ chặn khi giờ tới không sau giờ đi.
-- **Dữ liệu thiếu** (rule 04, AC-LT-31.1): `null` hoặc `status = unknown` ghi "chưa xác định", không ghi 0. "Miễn phí" chỉ khi `cost.status` biết và `amountVnd = 0` (MASTER §8: 0 đ chỉ khi nguồn xác nhận).
-- **Phương tiện theo lịch riêng** (AC-LT-31.4): Xe khách, Tàu hoả, Tàu thuỷ, Máy bay không ước tính theo quãng đường; dẫn sang chặng tự nhập.
-- **Chặng tự nhập qua đêm** (AC-LT-32.2): giờ tới kèm ngày; dòng trong lịch ghi "hôm sau" hoặc "sau {n} ngày".
-- **Giờ** lưu theo giờ tại điểm đến (`HH:mm`), không đổi múi giờ.
-- **Tìm không dấu**: bỏ dấu tiếng Việt (gồm đ → d) và hạ chữ thường cả hai phía trước khi so.
-- **Idempotency**: `addManual` và `undo` sinh `Idempotency-Key` (UUIDv7 của `lib/core/network/uuid_v7.dart`) một lần cho mỗi lần bấm; "Thử lại" giữ nguyên khoá (rule 04).
-- **Vai trò**: staging và bản giả chỉ có Chủ chuyến. `403 TRIP_NOT_EDITOR` chỉ giả lập trong test, xử lý ở §7; ẩn nút sửa theo vai trò làm cùng phiếu chuyến chung.
-- **Không log** tên bến, sân bay gõ tay, tên nơi (contract §2.14, §2.15: dữ liệu của chuyến).
-- **Không import chéo feature**: mọi file mới nằm trong `lib/features/itinerary/`. RD-63 đã ở cùng feature.
+1. `null` hoặc `status` khác `known` ghi "chưa xác định", không ghi 0 (BR-01).
+2. "Miễn phí" chỉ khi `cost.status = known` và `amountVnd = 0`.
+3. Mốc đi là hoạt động có id `fromActivityId`; không tìm thấy thì lấy nơi liền trước trong ngày.
+4. Tới đúng giờ bắt đầu không phải là trễ. Giờ tới qua nửa đêm hiện theo giờ trong ngày (24:10 → "00:10").
+5. Thời gian biết và bằng 0 ghi "0 phút".
+6. Không log tên nơi, giờ, id hoạt động.
 
 ## 7. Xử lý lỗi
 
-| Mã / điều kiện | HTTP | messageVi | messageEn | App hiển thị |
-|---|---|---|---|---|
-| `ITINERARY_LEG_TIME_INVALID` | 422 (fieldError) | Giờ tới phải sau giờ đi. | Arrival must be after departure. | Dưới dòng "Tới nơi"; "Lưu lại" khoá tới khi sửa (app đã chặn trước, mã này chỉ về khi lệch giờ máy chủ) |
-| `ITINERARY_LEG_ENDPOINT_INVALID` | 422 (fieldError) | Điểm đầu hoặc điểm cuối chưa hợp lệ. | Invalid start or end point. | Dưới dòng "Đi từ" hoặc "Đến" theo `field` |
-| `ITINERARY_ENUM_INVALID` | 422 (fieldError) | Giá trị không có trong danh sách. | Value is not in the allowed list. | Dưới hàng phương tiện |
-| `ITINERARY_LEG_NOT_FOUND` | 404 | Không tìm thấy chặng di chuyển. | Leg not found. | Snackbar `messageVi`, đóng tấm, đọc lại chặng của RD-63 |
-| `ITINERARY_LEG_NOT_DELETABLE` | 422 | Chặng này do hệ thống tính, không xoá được. | This leg is computed and cannot be deleted. | Snackbar `messageVi` (app không cho xoá chặng computed, mã này không nên xảy ra) |
-| `ITINERARY_VERSION_CONFLICT` | 409 | Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại. (GĐ1 `itinerary-api.md` §4.1, `itinerary.md` §4 dẫn) | The itinerary was changed on another device. Please reload. | Hộp thoại `messageVi` + "Tải lại": đọc lại chặng, giữ tấm đang mở với dữ liệu mới, không ghi đè (MASTER §5) |
-| `ITINERARY_UNDO_EXPIRED` | 410 | Đã quá thời gian hoàn tác. | The undo window has passed. | Snackbar `messageVi`, bỏ nút |
-| `ITINERARY_UNDO_CONFLICT` | 409 | Không hoàn tác được vì lịch đã đổi tiếp. | Cannot undo because the itinerary changed since. | Snackbar `messageVi`, giữ lịch |
-| `TRIP_NOT_EDITOR` | 403 | Bạn chỉ xem được lịch trình này, không sửa được. | You can view this itinerary but not edit it. | Snackbar `messageVi`, đóng tấm |
-| Mất mạng (`OfflineFailure`) | — | — | — | Tải chặng: trạng thái mất mạng + "Thử lại". Đổi, lưu, xoá: banner + "Thử lại", giữ nội dung |
-| 5xx, body lạ (`ServerFailure`) | 5xx | — | — | Như trên với câu lỗi chung; không lộ body |
-
-`messageEn` null thì dùng `messageVi` (rule 04).
+Không có mã lỗi mới: tấm không gọi API. Lỗi của `GET itinerary` do RD-63 xử lý (TASK-051 §7).
 
 ## 8. NFR liên quan
 
-- Rule 04: 4 trạng thái cho tấm một chặng (rỗng không áp, ghi ở §4); vùng chạm ≥48dp cho dòng chặng, dòng phương tiện, chip; cỡ chữ 130% không vỡ ba ô số (cho xuống dòng); dòng phương tiện có nhãn đọc gồm tên và trạng thái chọn.
-- MASTER §6: khung xương chỉ hiện sau 300 ms.
-- Coverage dòng ≥70% toàn hệ (rule 02); `FakeLegRepository` và `leg_mapper.dart` ≥85% vì chứa toàn bộ luật hiển thị thiếu dữ liệu.
-- Không thêm package, không thêm quyền máy.
+Vùng chạm ≥48dp. Cỡ chữ 130% trên màn 360dp không tràn, tấm cuộn được. Ba ô số đọc thành "nhãn, giá trị". Coverage dòng ≥70% toàn hệ. Không package, không quyền máy.
 
 ## 9. Acceptance Criteria (EARS)
+
+Giữ số của bản 22/12. AC-1 thu hẹp theo lời chốt 28/12; AC-3, AC-5 → AC-11 và phần lưu, đổi, xoá của AC-12 ở Phụ lục A.
+
+- AC-1: WHEN người dùng chạm phần chặng ở lịch đã lưu trên máy chủ THE SYSTEM SHALL mở tấm "Di chuyển" có hai mốc "Xong lúc {giờ}", "Bắt đầu {giờ}", ba ô "Thời gian", "Quãng đường", "Chi phí" và phương tiện hiện tại.
+- AC-2: IF chặng thiếu thời gian, quãng đường hoặc chi phí THEN THE SYSTEM SHALL ghi "chưa xác định" ở ô đó, không ghi 0, và ẩn "Ước tính theo dữ liệu bản đồ" khi thiếu thời gian (AC-LT-31.1).
+- AC-4: IF giờ tới muộn hơn giờ bắt đầu nơi sau THEN THE SYSTEM SHALL hiện "Tới nơi lúc {giờ}, trễ {thời gian}" (AC-LT-31.3) và không đổi giờ hoạt động nào.
+- AC-13: WHILE chưa có route sửa chặng THE SYSTEM SHALL không hiện danh sách đổi phương tiện, "Đặt giờ đi", "Chỉ đường".
+- AC-14: IF lịch là phương án đang xem hoặc chỉ có trên máy THEN THE SYSTEM SHALL giữ dòng chặng như cũ, chạm không mở tấm.
+
+## 10. Test Cases
+
+| # | Case | Kỳ vọng | Smoke |
+|---|---|---|---|
+| TC-21 | Đọc JSON chặng đủ số (25 phút, 11.800 m, 150.000 đ, `isEstimate = true`) · cả ba `unknown` · `status = unknown` nhưng có số · vắng `duration`, `cost`, `source` | Đúng số · `null` · `null` · `null`, `isEstimate = false`, không ném lỗi | — |
+| TC-22 | Widget: chạm chặng đủ số, nơi trước xong 09:00, nơi sau bắt đầu 11:30 | "Xong lúc 09:00", "Bắt đầu 11:30", "25 phút", "11.8 km", "150.000 đ", "Ước tính theo dữ liệu bản đồ", "Taxi, xe công nghệ"; không có "trễ" | SP mới (§11 Q2) |
+| TC-23 | Nơi trước xong 09:00, chặng 25 phút, nơi sau 09:10 · nơi sau 09:25 | "Tới nơi lúc 09:25, trễ 15 phút" · không báo | — |
+| TC-24 | Chặng thiếu cả ba số và phương tiện · không có chặng cho cặp nơi | Bốn "chưa xác định", không dòng ước tính, không "0" | — |
+| TC-25 | Chi phí biết bằng 0 | "Miễn phí" | — |
+| TC-26 | Trong tấm đủ số | Không có "Đặt giờ đi", "Chỉ đường", "Trong thành phố", "Đi xa" | — |
+| TC-27 | Nơi đầu ngày · lịch chỉ có trên máy · phương án đang xem | Không có nút "Xem chặng di chuyển" | — |
+| TC-28 | Vùng chạm của chặng; chạm thẻ nơi | ≥48×48dp; vẫn mở RD-57, không mở tấm | — |
+| TC-29 | Màn 360dp, chữ 130%, tên nơi dài, có báo trễ | Không lỗi tràn | — |
+| TC-30 | Staging: đọc lịch của `STAGING_TRIP_ID` | Có chặng `intracity`; số nào có thì không âm. Thiếu biến thì tự bỏ qua | — |
+
+Trạng thái đang tải, lỗi, mất mạng, chưa có lịch của RD-63: `itinerary_server_screen_test.dart` (TASK-051) phủ, chạy lại không đổi. Không sửa expected của test cũ.
+
+## 11. Giả định & Câu hỏi mở
+
+- **Q1 — Route sửa chặng (Backend):** cần đổi phương tiện, thêm, sửa, xoá chặng tự nhập, hoàn tác theo `docs/rd-spec/api-contracts/itinerary.md` §2.14 → §2.16, §2.19. Handoff `docs/progress/cr-drafts/HANDOFF-backend-lich-trinh-rd.md` mục F. Có route thì viết phiếu mới từ Phụ lục A.
+- **Q2 — Smoke:** `TEST_PLAN.md` chưa có luồng RD-58. Đề xuất khi đóng nhóm: "RD-63 (staging) → chạm chặng → xem số → đóng".
+- **A1:** quãng đường dùng `km()` dấu chấm theo lời chốt 23/12 (TASK-052 §11 Q3), để tấm và dòng ở RD-63 ghi giống nhau; `MASTER.md` §8 còn ghi dấu phẩy.
+- **A2:** lối vào là chạm thẳng phần chặng, chưa có menu RD-63k của design.
+- **A3:** `Leg.cost` nội thành hiện luôn `unknown` (handoff E3) nên ô "Chi phí" thường ghi "chưa xác định".
+- **A4 (chờ Sang duyệt):** dòng "Phương tiện" chỉ xem (FR-T030-3) không có trong "Bố cục" của page RD-58; phiếu thêm vào để thay danh sách đổi phương tiện đang ẩn. Duyệt thì sửa page ở commit `design(...)` riêng, cùng lối vào ở A2.
+- **A5 (chờ Sang xác nhận):** cỡ M theo rule 11 tính 11 file viết tay; 4 file sinh ở §12 không tính vào trần 12 file.
+- `TASK-052.md` §11 A3 (bản giả cho tấm RD-58) và `TASK-087.md` (đổi phương tiện ở TASK-030) viết theo bản 22/12; phần đổi phương tiện nay chờ route ở Q1.
+
+## 12. Files to Create/Modify
+
+- `lib/features/itinerary/domain/itinerary.dart` — sửa
+- `lib/features/itinerary/data/dto/itinerary_dto.dart` — sửa
+- `lib/features/itinerary/data/dto/itinerary_dto.freezed.dart` — sửa (sinh)
+- `lib/features/itinerary/data/dto/itinerary_dto.g.dart` — sửa (sinh)
+- `lib/features/itinerary/data/itinerary_mapper.dart` — sửa
+- `lib/features/itinerary/presentation/leg_sheet.dart` — tạo mới
+- `lib/features/itinerary/presentation/day_plan_view.dart` — sửa
+- `lib/features/itinerary/presentation/itinerary_screen.dart` — sửa
+- `lib/features/itinerary/presentation/itinerary_plan_days.dart` — sửa (dùng chung hàm tìm chặng, đổi phương tiện)
+- `lib/core/l10n/arb/app_vi.arb` — sửa
+- `lib/core/l10n/gen/app_localizations.dart` — sửa (sinh)
+- `lib/core/l10n/gen/app_localizations_vi.dart` — sửa (sinh)
+- `test/features/itinerary/data/leg_mapper_test.dart` — tạo mới (TC-21)
+- `test/features/itinerary/presentation/leg_sheet_test.dart` — tạo mới (TC-22 → TC-29)
+- `test/staging/itinerary_staging_test.dart` — sửa (TC-30)
+
+## Phụ lục A — Bản 22/12, chờ route Backend (nguyên văn, chưa thi công)
+
+### A.1 Acceptance Criteria bản 22/12
 
 - AC-1: WHEN người dùng chạm dòng chặng giữa hai hoạt động ở lịch đã lưu THE SYSTEM SHALL mở tấm "Di chuyển" có hai mốc "Xong lúc {giờ}", "Bắt đầu {giờ}", ba ô "Thời gian", "Quãng đường", "Chi phí" và hai nhóm phương tiện.
 - AC-2: IF chặng thiếu thời gian, quãng đường hoặc chi phí THEN THE SYSTEM SHALL ghi "chưa xác định" ở ô đó, không ghi 0, và ẩn "Ước tính theo dữ liệu bản đồ" khi thiếu thời gian (AC-LT-31.1).
@@ -186,9 +160,9 @@ n/a. Không lưu cục bộ, không migration. Chặng chỉ sống trong bộ n
 - AC-11: WHEN người dùng xoá chặng tự nhập THE SYSTEM SHALL báo "Đã xoá di chuyển" kèm "Hoàn tác"; WHEN chạm "Hoàn tác" THE SYSTEM SHALL đưa chặng về đúng chỗ cũ (AC-LT-32.5).
 - AC-12: IF tải chặng lỗi hoặc mất mạng THEN THE SYSTEM SHALL hiện trạng thái lỗi hoặc mất mạng kèm "Thử lại" trong tấm; IF lưu, đổi, xoá lỗi THEN THE SYSTEM SHALL giữ nội dung đang nhập và cho "Thử lại".
 
-## 10. Test Cases
+### A.2 Test Cases bản 22/12
 
-Test mới theo TDD (`test(TASK-030)` đỏ trước `feat(TASK-030)`, trừ khi `00-authority` §B). Giữ nguyên expected của test cũ (hard rule #3). `test/itinerary_flow_test.dart` đang mở lịch đã lưu: dòng "{n} phút" đổi nguồn có thể làm đỏ case nào tìm đúng chữ đó; khi ấy chỉ sửa phần dựng test (`ProviderScope` với `FakeLegRepository`), không sửa expected; mâu thuẫn với AC thì dừng, hỏi Sang.
+TC-01 → TC-07, TC-09, TC-18, TC-19 dựa vào `FakeLegRepository` trong `lib/`: khi viết phiếu mới, bản giả đặt ở `test/`.
 
 | # | Case | Kỳ vọng | Smoke |
 |---|---|---|---|
@@ -213,9 +187,7 @@ Test mới theo TDD (`test(TASK-030)` đỏ trước `feat(TASK-030)`, trừ khi
 | TC-19 | Widget: `failNextWith(ITINERARY_VERSION_CONFLICT)` khi đổi phương tiện | Hộp thoại "Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại." + "Tải lại"; chạm thì đọc lại chặng | — |
 | TC-20 | Widget RD-63 phương án đang xem (`saved = false`) | Dòng "{n} phút" như cũ, chạm không mở tấm | — |
 
-Không gọi AI, không cần eval case (rule 07).
-
-## 11. Giả định & Câu hỏi mở
+### A.3 Giả định và câu hỏi mở bản 22/12 (nguyên văn)
 
 **Đã chốt (Sang, 22/12):** chỉ UI và dữ liệu giả; `remoteOverrides` trỏ bản giả; field contract thiếu thì không tự chế.
 
@@ -236,29 +208,4 @@ Không gọi AI, không cần eval case (rule 07).
 - Lịch RD-63 còn trong bộ nhớ (`Trip`, `PlanDay`, `Stop` với `id` số). Bản giả dùng `trip.id.toString()` và `stop.id.toString()` làm `tripId`, `activityId`. Đây là quy ước chung với TASK-028 (`AppItinerarySource` dùng cùng cách dựng `id` hoạt động), để chặng khớp với hoạt động khi cả hai phiếu cùng vào. Khi TASK-028 đưa lịch sang repository giả có `id` dạng chuỗi theo contract, `LegStop` lấy từ đó, phiếu này không phải sửa repository chặng.
 - `legBetween` nhận giờ hai hoạt động chỉ để bản giả tính `lateByMinutes` như máy chủ. Bản thật đọc `lateByMinutes` từ `Leg`, bỏ qua giờ truyền vào.
 
-## 12. Files to Create/Modify
-
-- `lib/features/itinerary/domain/leg.dart` — tạo mới (`Leg`, `LegEndpoint`, `LegStop`, `ManualLegInput`, `TransportMode`)
-- `lib/features/itinerary/domain/leg_repository.dart` — tạo mới
-- `lib/features/itinerary/data/dto/leg_dto.dart` — tạo mới
-- `lib/features/itinerary/data/dto/leg_dto.freezed.dart` — tạo mới (sinh)
-- `lib/features/itinerary/data/dto/leg_dto.g.dart` — tạo mới (sinh)
-- `lib/features/itinerary/data/leg_mapper.dart` — tạo mới
-- `lib/features/itinerary/data/fake_leg_repository.dart` — tạo mới
-- `lib/features/itinerary/data/leg_repository_provider.dart` — tạo mới
-- `lib/features/itinerary/state/leg_controller.dart` — tạo mới (chặng giữa hai hoạt động, chặng tự nhập của chuyến, thao tác đổi, lưu, xoá, hoàn tác)
-- `lib/features/itinerary/presentation/leg_sheet.dart` — tạo mới (RD-58)
-- `lib/features/itinerary/presentation/move_sheet.dart` — tạo mới (RD-58b, 58d, hộp giờ RD-58e)
-- `lib/features/itinerary/presentation/move_point_picker.dart` — tạo mới (RD-58c)
-- `lib/features/itinerary/presentation/day_plan_view.dart` — sửa (tham số `tripId`, dòng chặng đọc repository, dòng chặng tự nhập RD-58f)
-- `lib/features/itinerary/presentation/itinerary_screen.dart` — sửa (truyền `tripId`)
-- `lib/core/di/data_overrides.dart` — sửa
-- `lib/core/l10n/strings.dart` — sửa
-- `assets/fixtures/itinerary/legs.json` — tạo mới
-- `pubspec.yaml` — sửa (dòng asset `assets/fixtures/itinerary/`, bỏ qua nếu TASK-028 đã thêm)
-- `test/features/itinerary/leg_dto_test.dart` — tạo mới (TC-01)
-- `test/features/itinerary/fake_leg_repository_test.dart` — tạo mới (TC-02 → TC-07)
-- `test/features/itinerary/leg_sheet_test.dart` — tạo mới (TC-08 → TC-11, TC-19, TC-20)
-- `test/features/itinerary/move_sheet_test.dart` — tạo mới (TC-12 → TC-18)
-
-Tổng 22 file, trong trần 24. Hai file sinh ra từ `dart run build_runner build`. Kiểm fixture nằm trong `leg_dto_test.dart`, kiểm override nằm trong `fake_leg_repository_test.dart`; phiếu không sửa file test chung về fixture và override của các phiếu khác.
+Yêu cầu chức năng và màn hình bản 22/12: commit `50cab9f` của repo này.
