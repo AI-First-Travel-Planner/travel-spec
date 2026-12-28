@@ -13,8 +13,10 @@ Hiện nay code gửi AI mọi địa điểm của điểm đến, kể cả qu
 
 | Chuyến | Hiện nay | Nạp cả bộ, chưa sửa | Nạp cả bộ, chỉ gửi điểm tham quan | Nạp cả bộ, theo phiếu này |
 |---|---|---|---|---|
-| Hà Nội 3 ngày | 35.494 | 745.909 | 93.440 | @HN@ |
-| 5 điểm đến, 10 ngày | 195.488 | 2.463.802 | 368.653 | @5D@ |
+| Hà Nội 3 ngày | 35.494 | 745.909 | 93.440 | **32.441** |
+| 5 điểm đến, 10 ngày | 195.488 | 2.463.802 | 368.653 | **178.888** |
+
+Với dữ liệu staging hiện nay, phiếu này cũng giảm khoảng một nửa: 17.518 và 83.619 ký tự.
 
 **In-scope:** danh sách `candidates` gửi AI khi tạo lịch và khi tạo lại lịch (hai việc dùng chung một đường code).
 
@@ -122,7 +124,7 @@ Code chọn danh sách gửi, AI chọn trong danh sách, code kiểm hợp lệ
 
 ## 11. Giả định & Câu hỏi mở
 - **Q1 — Giới hạn 60 nơi mỗi điểm đến?** Chờ chốt.
-  - (a) 60, hoặc 12 nơi mỗi ngày nếu lớn hơn. **Đề xuất.** Staging hiện nay không bị cắt nơi nào, và dữ liệu gửi không dài hơn hiện nay sau khi nạp cả bộ. Đổi lại, Hà Nội chỉ gửi 60 trong 179 nơi; nơi mới ít sao khó xuất hiện.
+  - (a) 60, hoặc 12 nơi mỗi ngày nếu lớn hơn. **Đề xuất.** Staging hiện nay không bị cắt nơi nào, và dữ liệu gửi không dài hơn hiện nay sau khi nạp cả bộ. Đổi lại, Hà Nội chỉ gửi 60 trong 179 nơi; nơi mới ít sao khó xuất hiện. Đối chiếu 14 chuyến EVAL-01 ngày 28/12: 294/308 lượt điểm tham quan đã xếp vẫn nằm trong danh sách gửi sau khi nạp cả bộ.
   - (b) Không giới hạn. AI thấy đủ nơi, nhưng dữ liệu gửi dài gấp 2–3 lần hiện nay, tốn tiền và chậm hơn.
 - **Q2 — Gửi theo thứ tự nào?** Chờ chốt.
   - (a) Giữ thứ tự hiện nay (theo `id`). **Đề xuất.** Chỉ đổi một thứ mỗi lần, để kết quả đo còn so được với EVAL-01 trước.
