@@ -51,6 +51,11 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 | Đã ẩn | Bài biến khỏi bảng tin. Snackbar "Đã ẩn bài này" hoặc "Đã ẩn mọi bài của {tên}" | Hoàn tác |
 | Hỏi báo cáo | Hộp thoại "Báo cáo bài này?", nội dung "Bài của {tên} sẽ được gửi đi kiểm duyệt. Người đăng không biết ai báo cáo." | "Huỷ", "Báo cáo" (nút đỏ). Gửi xong: snackbar "Đã gửi báo cáo" |
 | Rỗng, tab thành phố | "Hết bài để xem", "Không còn bài nào quanh {thành phố}." | Không có |
+| Tab đầu theo chuyến đang đi, chưa cho vị trí ⟨Δ 29/12 ADR-AP-04⟩ | Tên tab là thành phố của chuyến. Đầu danh sách: dòng "Đang xem bài ở {thành phố} theo chuyến đang đi." và nút chữ "Bật vị trí" | Bật vị trí |
+| Tab đầu không có chuyến đang đi, chưa cho vị trí ⟨Δ 29/12 ADR-AP-04⟩ | Tên tab "Gần bạn". Nhân vật, "Bật vị trí để xem bài quanh bạn. Khi có chuyến đang đi, tab này hiện bài ở thành phố của chuyến." | Nút "Bật vị trí" |
+| Giải thích trước khi xin quyền ⟨Δ 29/12 ADR-AP-04⟩ | Tấm trượt: "Dùng vị trí để xem bài quanh bạn", "App đọc vị trí gần đúng một lần khi bạn mở tab này, không lưu lại. Bạn tắt được ở Quyền riêng tư." | "Tiếp tục" (mở hộp quyền của hệ điều hành), "Để sau". Đã từ chối hẳn: bấm "Bật vị trí" mở Cài đặt của app, không hiện tấm |
+| Tạm, trước khi có bảng tin theo vị trí ⟨Δ 29/12 ADR-AP-04⟩ | Đã cho vị trí, có chuyến đang đi: như dòng "theo chuyến đang đi" nhưng ẩn dòng "Đang xem bài ở…" và nút. Đã cho vị trí, không có chuyến đang đi: tên tab "Gần bạn", "Tính năng này sẽ có ở bản sau." (TASK-161; bỏ ở TASK-162) | Không có |
+| Rỗng, tab đầu theo vị trí, không có tên nơi ⟨Δ 29/12 ADR-AP-04⟩ | Tên tab "Gần bạn", "Hết bài để xem", "Không còn bài nào quanh bạn." | Không có |
 | Rỗng, Dành cho bạn | "Hết bài để xem", "Check-in và chuyến đi công khai của mọi người sẽ hiện ở đây." | Không có |
 | Rỗng, Bạn bè (RD-60b) | "Bạn bè chưa có bài nào", "Những người bạn theo dõi chưa chia sẻ check-in hay lịch trình công khai. Theo dõi thêm người để tab này có nội dung." | Không có |
 | Đang tải | Theo MASTER §6 | Không có |
@@ -60,7 +65,7 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Thành phố ở tab đầu | Vị trí người dùng hoặc thành phố chọn gần nhất. Chưa có trong contract | Chưa có quyền vị trí: chưa chốt, xem Ghi chú |
+| Thành phố ở tab đầu ⟨Δ 29/12 ADR-AP-04⟩ | Có vị trí: tên điểm đến gần nhất do Backend trả (CR-018, chưa có trong contract). Chưa cho vị trí: điểm đến của chuyến đang đi bắt đầu sớm nhất, lấy điểm đến của ngày hôm nay theo lịch, không có thì điểm đến đầu tiên | Không có cả hai: "Gần bạn" |
 | Bài check-in, chuyến chia sẻ | Chưa có trong contract | Rỗng theo bảng trạng thái |
 | Tên, ảnh đại diện người đăng | Chưa có trong contract | Ảnh đại diện mặc định theo `Avatar` |
 | Điểm, số lượt đánh giá của nơi | Chưa có trong contract (`Place.rating`, `ratingCount` chỉ có ở danh sách địa điểm theo điểm đến) | Ẩn sao |
@@ -85,6 +90,6 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 
 ## Ghi chú
 - Phần trong FL-25: đăng, tương tác, báo cáo vi phạm. Phần lấy từ OnDetour, ngoài FL: tab theo thành phố gần mình (OFL-22), dịch bài (OFL-28), ẩn bài và ẩn người (OFL-26, OFL-28), xác thực vị trí của bài.
-- Tab đầu cần vị trí. Mockup không vẽ lúc chưa có quyền vị trí; cần chốt tab đầu dùng thành phố nào khi người dùng từ chối quyền (MASTER §5: từ chối thì phần khác vẫn chạy).
+- Tab đầu cần vị trí. Mockup không vẽ lúc chưa có quyền vị trí; cần chốt tab đầu dùng thành phố nào khi người dùng từ chối quyền (MASTER §5: từ chối thì phần khác vẫn chạy). ⟨Δ 29/12 ADR-AP-04⟩: đã chốt theo ADR-AP-04 mục 3, 6 (Sang 28/12, 29/12): xem các dòng có dấu Δ ở bảng Trạng thái và Dữ liệu hiển thị. Chỉ xin quyền khi bấm "Bật vị trí"; vuốt sang tab không tính là bấm. Mockup chưa vẽ các trạng thái này (rule 08 luật 1 treo, Sang chốt 28/12). Phiếu TASK-161, TASK-162.
 - Tiêu chí nội dung vi phạm và thời hạn xử lý còn mở ở Q-08 của Feature List.
 - `Avatar` trong MASTER ghi hình vẽ mặc định vì backend chưa có tên và ảnh đại diện; mockup vẽ chữ tắt và tên người.
