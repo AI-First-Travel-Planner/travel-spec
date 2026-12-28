@@ -125,7 +125,7 @@ AI không tham gia. Cùng đầu vào thì cùng kết quả.
 
 ## 8. NFR liên quan
 - NFR-ATP-11: không thêm lần gọi AI. Chọn quán, phòng và tính tổng chạy trong bộ nhớ.
-- Mỗi điểm được thay cần tối đa 2 chặng mới, và có thể thử vài điểm. Ước tính 2 đến 4 lượt hỏi tuyến mỗi điểm thay: 0 ở ngân sách gốc; khoảng 26 đến 52 cho cả 20 chuyến ở mức 50%. Lượt hỏi đi qua lưu đệm và hạn mức ngày hiện có.
+- Mỗi điểm được thay cần tối đa 2 chặng mới, và có thể thử vài điểm. Đo bằng code thật 29/12/2026, 20 chuyến EVAL-01, giờ đi đường ước lượng: thêm 0 lượt hỏi tuyến ở ngân sách gốc, 58 ở mức 75%, 117 ở mức 50%, 307 ở mức 35% (không có phiếu này: 388 lượt). Lượt hỏi đi qua lưu đệm và hạn mức ngày hiện có.
 - Nhật ký ghi thêm số điểm thay vì ngân sách và bước đã dùng, không ghi thông tin cá nhân.
 
 ## 9. Acceptance Criteria (EARS)
@@ -179,10 +179,12 @@ Kiểm sau khi merge: tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu, r�
 - `src/main/java/com/aitravelplanner/planner/domain/BudgetLimit.java` — tạo mới (hàm thuần: hạn chi theo nhịp)
 - `src/main/java/com/aitravelplanner/planner/domain/TicketReducer.java` — tạo mới (hàm thuần: chọn và thay điểm có vé)
 - `src/main/java/com/aitravelplanner/planner/domain/DiningChoices.java` — sửa (thêm hai mức xếp giá)
+- `src/main/java/com/aitravelplanner/planner/domain/DuplicateSwapper.java` — sửa (mở vài hàm cho `TicketReducer` dùng lại, không đổi cách chạy)
 - `src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/domain/BudgetLimitTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/domain/TicketReducerTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/domain/DiningChoicesTest.java` — sửa (thêm ca)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineBudgetTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiningTest.java` — sửa (`task159_tc10_tc11`: chuyến vượt ngân sách nay đổi điểm vé đắt; Bình cho sửa 29/12/2026)
 
 BRD, PRD giai đoạn 1, PRD backend, contract lịch trình: đã sửa trong nhánh spec này.
