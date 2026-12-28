@@ -4,7 +4,7 @@
 **Dependencies**: TASK-138 (blocks) — cần `OptionPace`, `PaceSelector` · TASK-117 (blocks) — v12 viết trên nền v11 và mã ngắn · TASK-116 (blocks) — đo bằng EVAL-06
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-139` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-138; `itinerary-api.md` với TASK-140; `PRD.md` với TASK-141; `GeminiPlannerModel.java`, `prompts/README.md`, `GeminiPlannerModelTest.java` với TASK-117; `PlannerModelLiveEval.java`, `evals/README.md` với TASK-116, 117; `PlannerOutputScorer.java`, `PlannerOutputScorerTest.java`, `compare.mjs` với TASK-116; các phiếu còn lại đã đóng ⇒ chạy tuần tự sau các phiếu đó
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026.**
 
 ## 1. Mục đích & Phạm vi
 Prompt v11 xin "2 đến 4 địa điểm mỗi ngày" cho cả ba phương án, nên AI cho cả ba khoảng 4 nơi. Code cắt được phương án dày thành thưa, nhưng không tự làm thưa thành dày. Phiếu này nói cho AI biết mỗi phương án cần bao nhiêu nơi, và thay thước đo "giống nhau" cũ vốn không còn nghĩa khi số nơi khác nhau.

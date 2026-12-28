@@ -4,7 +4,7 @@
 **Dependencies**: TASK-138 (blocks) — cần `GeneratedOption.pace` · TASK-139 (file) — cùng sửa `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` · `itinerary-api.md` v0.14 (contract) — breaking, App ACK CASC-E-038 trước khi merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-138; `itinerary-api.md` với TASK-139; `PlanOptionSnapshotFactoryTest.java` với TASK-138, 141; `PRD.md`, `registry.md` với TASK-141; `evals/README.md` với TASK-116, 117; các phiếu còn lại đã đóng ⇒ làm cuối chain
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt, và chờ App ACK.**
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026; afp-app ACK CASC-E-038 ngày 28/12/2026.**
 
 ## 1. Mục đích & Phạm vi
 Cho App biết mỗi phương án là nhịp nào và hiện chúng theo thứ tự cố định: Khám phá nhiều, Vừa phải, Thong thả. Ngân sách không còn quyết định thứ tự.
