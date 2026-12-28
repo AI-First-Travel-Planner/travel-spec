@@ -1,4 +1,4 @@
-# TASK-145: RD-56 — Dải ảnh của nơi ở tấm dưới bản đồ (ảnh đầu 2/3 khung, ảnh kế ló ra)
+# TASK-145: RD-56 — Dải ảnh của nơi ở tấm dưới bản đồ (ảnh 156 × 104dp, ảnh thứ ba ló ra)
 
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-147-ban-do-anh-dia-chi (3/3): TASK-147 địa chỉ thật → TASK-146 che URL ảnh ký trong nhật ký gỡ lỗi → **TASK-145 dải ảnh của nơi**.
@@ -8,12 +8,12 @@
 
 ## 1. Mục đích & Phạm vi
 
-Page spec RD-56 (đã duyệt 27/12) vẽ ở tấm dưới một dải ảnh cuộn ngang: ảnh đầu rộng khoảng 2/3 khung, ảnh kế ló ra để gợi vuốt; chỉ một ảnh thì ảnh rộng hết khung. App chưa làm vì `TripMapStop` chưa có ảnh. Contract đã có ảnh: `Place.coverPhoto` (một ảnh vuông 320×320) và `PlaceDetail.photos` (tối đa 5 ảnh, cạnh dài ≤ 2048). Sang chốt dùng `PlaceDetail.photos`: khi một thẻ nơi hiện ra, app gọi chi tiết địa điểm của nơi đó và vẽ dải ảnh.
+Page spec RD-56 (duyệt 27/12, cỡ ảnh sửa 28/12) vẽ ở tấm dưới một dải ảnh cuộn ngang: mỗi ảnh 156 × 104dp, thấy trọn hai ảnh, ảnh thứ ba ló ra để gợi vuốt; chỉ một ảnh thì ảnh rộng hết khung. App chưa làm vì `TripMapStop` chưa có ảnh. Contract đã có ảnh: `Place.coverPhoto` (một ảnh vuông 320×320) và `PlaceDetail.photos` (tối đa 5 ảnh, cạnh dài ≤ 2048). Sang chốt dùng `PlaceDetail.photos`: khi một thẻ nơi hiện ra, app gọi chi tiết địa điểm của nơi đó và vẽ dải ảnh.
 
 **Trong phạm vi**
 - Đọc `placeId` từ `days[].points[]` và `days[].unlocatable[]` của lời gọi bản đồ (`route-api.md` v0.2 §3.1).
 - Gọi `GET /api/app/v1/place/places/{placeId}`, chỉ lấy `photos` (tối đa 5, chỉ `https`).
-- Dải ảnh ở thẻ tấm dưới, giữa phần chữ và hai nút: ảnh đầu 68% bề ngang khung (khung = bề ngang tấm trừ hai lề 16dp), các ảnh sau cùng cỡ, một ảnh thì 100%; cuộn ngang, bắt khớp từng ảnh; cao 128dp khi màn đủ cao (FR-T145-4).
+- Dải ảnh ở thẻ tấm dưới, giữa phần chữ và hai nút: mỗi ảnh rộng 156dp, một ảnh thì rộng hết khung (khung = bề ngang tấm trừ hai lề 16dp); cuộn ngang, bắt khớp từng ảnh; cao 104dp khi màn đủ cao (FR-T145-4).
 - Bốn trạng thái của dải ảnh: đang tải (khung xương), có ảnh, không có ảnh hoặc lỗi hoặc mất mạng (ẩn dải, không báo lỗi), ảnh lỗi từng tấm (khung thay thế).
 - Tấm dưới cao thêm chỗ dải ảnh khi thẻ đang chọn có hoặc đang chờ ảnh.
 - Vuốt ngang trên dải ảnh cuộn ảnh, vuốt ngang vùng khác đổi nơi (page spec, mục Bố cục).
@@ -37,7 +37,7 @@ Page spec RD-56 (đã duyệt 27/12) vẽ ở tấm dưới một dải ảnh cu
 | NFR | NFR-02 (không log nội dung, URL) · NFR-07 (không thu analytics) |
 | CR | `afp-ecosystem/cr/CR-014-anh-dien-thoai-loai-quan.md` đợt 2 (§5 field ảnh; "App hiện tác giả, giấy phép và liên kết ở trang chi tiết", §11 Q1 của phiếu này ghi lý do không áp dụng ở màn Bản đồ) |
 | ADR | ADR-E05 (bản đồ), ADR-E11 mục 5 (URL ký, không lưu lâu dài), mục 10 (ảnh do đội nạp, "chờ Sang duyệt") |
-| Design | `afp-design/app/pages/rd-56-ban-do-chuyen-di.md`: "Bố cục" (tấm dưới: "Ảnh nếu có …", "vuốt ngang trên dải ảnh để cuộn ảnh"), "Dữ liệu hiển thị" · export `afp-design/app/exports/screens/rd-56-ban-do-chuyen-di.png`, `rd-56-ban-do-chuyen-di@states.png` · mockup `afp-design/app/prototype/man-56.js`, `app.css` (`.ph56`: cao 128, khoảng cách 8, ảnh rộng 68%, một ảnh 100%) · `MASTER.md` §9 |
+| Design | `afp-design/app/pages/rd-56-ban-do-chuyen-di.md`: "Bố cục" (tấm dưới: "Ảnh nếu có …", "vuốt ngang trên dải ảnh để cuộn ảnh"), "Dữ liệu hiển thị" · export `afp-design/app/exports/screens/rd-56-ban-do-chuyen-di.png`, `rd-56-ban-do-chuyen-di@states.png` · mockup `afp-design/app/prototype/man-56.js`, `app.css` (`.ph56` còn cỡ cũ 128 và 68%; cỡ đúng ở page spec) · `MASTER.md` §9 |
 | Contract CONSUME | `route-api.md` v0.2 §3.1 (`points[].placeId`, `unlocatable[].placeId`) · `place-api.md` v0.5 §2.2 `GET /api/app/v1/place/places/{placeId}`, §3.5 `PlaceDetail.photos`, §3.7 `Photo`, §4 `PLACE_NOT_FOUND`  · `registry.md` (chi tiết địa điểm: `impl`; ảnh "TASK-115, chưa lên") |
 | Consumer | Người dùng cuối (EU) |
 | Rule | 03 luật 1 đến 5 (feature `map` không import `features/place`) · 04 (4 trạng thái, thiếu dữ liệu) · 08 · 09 |
@@ -62,19 +62,19 @@ Page spec RD-56 (đã duyệt 27/12) vẽ ở tấm dưới một dải ảnh cu
 
 **FR-T145-3: Dải ảnh ở thẻ tấm dưới.**
 - `lib/features/map/presentation/trip_map_photo_strip.dart`: `TripMapPhotoStrip(placeId, placeName, active, width)`. Khi `active`, đọc `tripMapPhotosProvider(placeId)`.
-- **Bố cục thẻ.** `_StopCard` đổi thành cột: hàng chữ hiện có (số, tên, ngày, đánh giá, địa chỉ), rồi cách 10dp là dải ảnh khi có. Cả cột nằm trong `SingleChildScrollView` dọc như hiện nay (phương án dự phòng khi cỡ chữ lớn); chiều cao tấm dưới tính ở FR-T145-4 để đủ chỗ, nên bình thường không cuộn.
-- **"Khung" và kích thước.** Khung = bề ngang tấm trừ hai lề 16dp. Dải rộng cả bề ngang tấm, ảnh đầu cách mép trái 16dp. Từ 2 ảnh mỗi ảnh rộng `0,68 × khung`; đúng 1 ảnh thì rộng `khung`. Khoảng cách giữa ảnh 8dp, cao 128dp, bo góc `AppRadius.md` (mockup `.ph56` dùng 18px và lề 20px, chênh nhỏ có chủ ý để dùng token; không đổi page spec).
+- **Bố cục thẻ.** `_StopCard` đổi thành cột: hàng chữ hiện có (số, tên, ngày, đánh giá, địa chỉ), rồi cách 12dp là dải ảnh khi có. Cả cột nằm trong `SingleChildScrollView` dọc như hiện nay (phương án dự phòng khi cỡ chữ lớn); chiều cao tấm dưới tính ở FR-T145-4 để đủ chỗ, nên bình thường không cuộn.
+- **"Khung" và kích thước.** Khung = bề ngang tấm trừ hai lề 16dp. Dải rộng cả bề ngang tấm, ảnh đầu cách mép trái 16dp. Từ 2 ảnh mỗi ảnh rộng 156dp; đúng 1 ảnh thì rộng `khung`. Khoảng cách giữa ảnh 8dp, cao 104dp, bo góc `AppRadius.md`.
 - **Cuộn và bắt khớp.** `ListView` ngang, mỗi ảnh một ô; `ScrollPhysics` tự viết trong file này (`_SnapPhysics`, bắt khớp theo bội của `rộng ảnh + 8dp`; điểm dừng cuối cùng là `maxScrollExtent`, vì độ dài cuộn không chia hết cho bước) bọc `AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics())`. Bắt buộc `AlwaysScrollable`: dải **một ảnh** hoặc ở cuối danh sách vẫn nhận vuốt ngang, nên không rơi xuống `PageView` ngoài và không đổi nơi (AC-T145-5). Ảnh đầu căn lề trái sau khi bắt khớp.
 - **Ảnh.** `Image.network` `fit: BoxFit.cover`, `cacheWidth = round(bề rộng hiển thị × devicePixelRatio)` (ảnh nguồn tới 2048px, không nạp nguyên cỡ). **Bắt buộc** `errorBuilder` (khung `AppColors.surfaceVariant` kèm biểu tượng ảnh) và `frameBuilder` hoặc `loadingBuilder` (khung `surfaceVariant` trong lúc tải): thiếu `errorBuilder` thì `NetworkImageLoadException`, có chứa URL ký, rơi vào `FlutterError.onError` và vào nhật ký gỡ lỗi (`lib/core/debug_log/capture/error_capture.dart`), trái §6.4. Che `url` ở body phản hồi do TASK-146 lo; đường ngoại lệ ảnh là việc của phiếu này.
-- **Đang tải danh sách:** một khung `surfaceVariant` **tĩnh** (không dùng `Skeleton` lấp lánh vì nó lặp vô hạn làm `pumpAndSettle` của test treo), cao 128dp, rộng `0,68 × khung`, bo góc như trên, cách mép trái 16dp.
+- **Đang tải danh sách:** một khung `surfaceVariant` **tĩnh** (không dùng `Skeleton` lấp lánh vì nó lặp vô hạn làm `pumpAndSettle` của test treo), cao 104dp, rộng 156dp, bo góc như trên, cách mép trái 16dp.
 - **Rỗng, lỗi, mất mạng, hoặc không đủ chỗ (FR-T145-4):** không vẽ gì, chiều cao 0.
 - **Trợ năng:** mỗi ảnh có nhãn "Ảnh {i} trong {n} của {tên nơi}" (chuỗi mới, `Semantics(image: true)`); khung xương có nhãn "Đang tải ảnh" (chuỗi mới). Ảnh không phải vùng chạm nên không cần ≥ 48dp, nhưng cuộn được bằng thao tác trợ năng (cuộn của `Scrollable`).
 
 **FR-T145-4: Chiều cao tấm dưới, chỗ cho bản đồ và cử chỉ vuốt.**
-- `tripMapPagerHeight` (trong `trip_map_sheet.dart`) nhận thêm `stripHeight` (mặc định 0). `stripHeight = 138` (128 + 10 khoảng cách trên) khi **cả hai**: (1) nơi đang chọn có `placeId` và danh sách ảnh đang tải hoặc không rỗng; (2) còn đủ chỗ cho bản đồ (bên dưới). Ngược lại 0. Giá trị đó cộng vào `sheetHeight`, nên `insets.bottom` của `AppMap` đổi theo; đổi tức thì, không có hiệu ứng co giãn.
-- **Chừa chỗ cho bản đồ.** Vùng bản đồ thấy được = chiều cao màn − `topSpace` (thanh trên, hàng ngày, khoảng cách) − `sheetHeight` (đã cộng 138) − vùng an toàn dưới. Nếu nhỏ hơn 160dp (đủ cho một ghim và thẻ nổi trên nó, FR-T143-6) thì **không hiện dải ảnh và không gọi mạng** (`active = false`). Màn 360×640 ở cỡ chữ 100% rơi vào ca này (≈132dp), nên máy nhỏ không có dải ảnh; 360×800 ở cỡ chữ 130% vẫn có (≈238dp).
+- `tripMapPagerHeight` (trong `trip_map_sheet.dart`) nhận thêm `stripHeight` (mặc định 0). `stripHeight = 116` (104 + 12 khoảng cách trên) khi **cả hai**: (1) nơi đang chọn có `placeId` và danh sách ảnh đang tải hoặc không rỗng; (2) còn đủ chỗ cho bản đồ (bên dưới). Ngược lại 0. Giá trị đó cộng vào `sheetHeight`, nên `insets.bottom` của `AppMap` đổi theo ngay một lần tới giá trị cuối; riêng chiều cao vẽ của tấm co giãn trong 220 ms (`motion.base`, Sang duyệt 28/12), ảnh hiện dần 220 ms. Máy bật giảm chuyển động thì đổi tức thì.
+- **Chừa chỗ cho bản đồ.** Vùng bản đồ thấy được = chiều cao màn − `topSpace` (thanh trên, hàng ngày, khoảng cách) − `sheetHeight` (đã cộng 116) − vùng an toàn dưới. Nếu nhỏ hơn 160dp (đủ cho một ghim và thẻ nổi trên nó, FR-T143-6) thì **không hiện dải ảnh và không gọi mạng** (`active = false`). Màn 360×640 ở cỡ chữ 100% rơi vào ca này (≈156dp), nên máy nhỏ không có dải ảnh; 360×800 ở cỡ chữ 130% vẫn có (≈260dp).
 - **Cử chỉ.** Vuốt ngang bắt đầu trên dải ảnh cuộn ảnh, không đổi nơi (kể cả khi chỉ có một ảnh, FR-T145-3); vuốt ngang ở vùng khác của thẻ (chữ, mép) đổi nơi như TASK-086. "Nơi trước", "Nơi sau" giữ nguyên.
-- **Camera.** `_ensureVisible` hiện chạy ngay sau `setState` và đọc `_insets` của khung hình trước. Đổi: tính `insets` cho nơi mới theo `stripHeight` mới và gọi trong `addPostFrameCallback` sau khi màn dựng lại. Chỗ của dải ảnh đã chừa từ lúc đang tải nên khi ảnh về thì `insets` không đổi; khi kết quả rỗng hoặc lỗi thì tấm dưới thấp xuống 138dp, ghim không thể bị che thêm. Vì vậy không gọi `_ensureVisible` thêm lần nào khi ảnh về.
+- **Camera.** `_ensureVisible` hiện chạy ngay sau `setState` và đọc `_insets` của khung hình trước. Đổi: tính `insets` cho nơi mới theo `stripHeight` mới và gọi trong `addPostFrameCallback` sau khi màn dựng lại. Chỗ của dải ảnh đã chừa từ lúc đang tải nên khi ảnh về thì `insets` không đổi; khi kết quả rỗng hoặc lỗi thì tấm dưới thấp xuống 116dp, ghim không thể bị che thêm. Vì vậy không gọi `_ensureVisible` thêm lần nào khi ảnh về.
 
 **FR-T145-5: Lớp bảo vệ ảnh.**
 - Chỉ `https`; `http`, `file`, `data` bị bỏ ở mapper (§6.2).
@@ -87,9 +87,9 @@ Design page và export ở §2. Token từ `AppColors`, `AppRadius`, `AppSpace`;
 
 | Mã khung | Trạng thái | Hiển thị | Hành động |
 |---|---|---|---|
-| RD-56, 56b, 56d | Nơi có ảnh (≥ 2) | Dải ảnh: ảnh đầu 68%, ảnh kế ló; giữa chữ và hai nút | Cuộn ảnh; vuốt chỗ khác đổi nơi |
+| RD-56, 56b, 56d | Nơi có ảnh (≥ 2) | Dải ảnh 156 × 104dp, ảnh thứ ba ló; giữa chữ và hai nút | Cuộn ảnh; vuốt chỗ khác đổi nơi |
 | RD-56 | Nơi có đúng 1 ảnh | Ảnh rộng hết khung | Như trên |
-| — | Đang tải ảnh | Khung `surfaceVariant` cao 128dp, rộng 68% | Không có |
+| — | Đang tải ảnh | Khung `surfaceVariant` 156 × 104dp | Không có |
 | — | Không có ảnh, lỗi, mất mạng, nơi không có `placeId` | Không có dải ảnh; thẻ và nút ở nguyên chỗ | Không có |
 | — | Một ảnh tải lỗi | Khung thay thế trong ô ảnh đó, ảnh khác vẫn hiện | Không có |
 | RD-56f | Bản tối | Khung xương, khung thay thế dùng `surfaceVariant` bản tối | Như trên |
@@ -109,7 +109,7 @@ Response `200` `{ success, data: PlaceDetail }`. App chỉ đọc:
 |---|---|---|---|
 | `photos` | `Photo[]` (tối đa 5) | — | Dải ảnh; rỗng ⇒ ẩn dải |
 | `photos[].url` | string `https` (URL ký) | — | Nguồn `Image.network`; không lưu lâu dài |
-| `photos[].width`, `height` | integer | — | Giữ lại, chưa dùng để vẽ (khung cố định 128dp, `BoxFit.cover`) |
+| `photos[].width`, `height` | integer | — | Giữ lại, chưa dùng để vẽ (khung cố định 104dp, `BoxFit.cover`) |
 
 Field khác của `PlaceDetail` và `Photo` (`place`, `introduction`, `phone`, `author`, `license`, `licenseUrl`, `sourceUrl`) bỏ qua. Lời gọi `…/review-summary`, `…/shared-trips` của trang RD-06 không gọi ở đây.
 
@@ -129,7 +129,7 @@ n/a: không lưu cục bộ, ảnh không ghi xuống máy. `MapPhoto`, `TripMap
 4. **Nhật ký:** không ghi URL ảnh (URL ký chứa chữ ký), `placeId`, tên nơi, toạ độ (rule 04). Mọi `Image.network` có `errorBuilder` và `frameBuilder`/`loadingBuilder`.
 5. **Vuốt nhanh qua nhiều nơi:** chỉ nơi đang chọn gọi mạng; kết quả đến sau của nơi đã rời đi vẫn nằm trong bộ nhớ đệm của provider theo `placeId` (không vẽ vào thẻ khác, không ném lỗi). Không giữ kết quả quá 5 phút.
 6. **`PLACE_NOT_FOUND`:** nơi đã ngừng dùng vẫn có thể nằm trong lịch đã lưu (`place-api.md` §2.2): dải ảnh ẩn, thẻ vẫn dùng dữ liệu của lịch trình.
-7. **Chiều cao:** dải ảnh thêm 138dp (128 + 10) vào tấm dưới khi đang tải hoặc có ảnh, và chỉ khi vùng bản đồ thấy được còn ≥ 160dp (FR-T145-4). Ví dụ đo từ `tripMapPagerHeight` hiện có: 360×640, cỡ chữ 130%, tấm hiện tại ≈ 294dp; cộng 138dp là ≈ 432dp (67% màn), chỉ còn ≈ 78dp bản đồ nên dải ảnh ẩn; 360×800 cùng cỡ chữ còn ≈ 238dp nên hiện.
+7. **Chiều cao:** dải ảnh thêm 116dp (104 + 12) vào tấm dưới khi đang tải hoặc có ảnh, và chỉ khi vùng bản đồ thấy được còn ≥ 160dp (FR-T145-4). Ví dụ đo từ `tripMapPagerHeight` hiện có: 360×640, cỡ chữ 130%, tấm hiện tại ≈ 294dp; cộng 116dp là ≈ 410dp (64% màn), chỉ còn ≈ 100dp bản đồ nên dải ảnh ẩn; 360×800 cùng cỡ chữ còn ≈ 260dp nên hiện.
 8. **"Tất cả":** mỗi thẻ ở mọi ngày hành xử như nhau; ảnh theo nơi, không theo ngày.
 9. **Không có `placeId`:** (nơi tự nhập, mẫu thiếu) không gọi mạng, không khung xương.
 
@@ -156,7 +156,7 @@ Lỗi của lời gọi ảnh không bao giờ hiện cho người dùng (dữ l
 ## 9. Acceptance Criteria (EARS)
 
 - AC-T145-1: WHEN thẻ một nơi có `placeId` hiện ra THE SYSTEM SHALL gọi chi tiết địa điểm của nơi đó đúng một lần và hiện khung xương trong lúc chờ.
-- AC-T145-2: WHEN chi tiết địa điểm trả từ hai ảnh `https` trở lên THE SYSTEM SHALL hiện dải ảnh cuộn ngang, ảnh đầu rộng 68% khung (khung = bề ngang tấm trừ hai lề 16dp), ảnh kế ló ra.
+- AC-T145-2: WHEN chi tiết địa điểm trả từ hai ảnh `https` trở lên THE SYSTEM SHALL hiện dải ảnh cuộn ngang, mỗi ảnh 156 × 104dp, ảnh kế ló ra.
 - AC-T145-3: WHEN chi tiết địa điểm trả đúng một ảnh hợp lệ THE SYSTEM SHALL hiện ảnh đó rộng hết khung.
 - AC-T145-4: IF chi tiết địa điểm không có ảnh hợp lệ, trả lỗi, hoặc mất mạng THEN THE SYSTEM SHALL không hiện dải ảnh và không hiện thông báo lỗi, thẻ và hai nút vẫn dùng được.
 - AC-T145-5: WHEN người dùng vuốt ngang bắt đầu trên dải ảnh (kể cả dải chỉ có một ảnh hoặc đang ở cuối danh sách) THE SYSTEM SHALL cuộn ảnh và giữ nguyên nơi đang chọn; WHEN vuốt ngang ở vùng khác của thẻ THE SYSTEM SHALL đổi nơi.
@@ -178,10 +178,10 @@ Cỡ M: `test(TASK-145)` viết trước và chạy đỏ trước khi code; đ�
 | TC-T145-3 | data: `photos` thiếu, `null`, rỗng; phần tử có `width: "1200"` (sai kiểu) | Rỗng cho ba ca đầu, không lỗi; ảnh sai kiểu `width` vẫn giữ với `width == null` | — |
 | TC-T145-4 | data: lỗi 404 `PLACE_NOT_FOUND`, mất mạng, 5xx từ `ApiClient` | `Err(...)` ở repository; provider trả danh sách rỗng, không ném | — |
 | TC-T145-5 | mapper bản đồ: `points[].placeId` và `unlocatable[].placeId` có, rỗng, thiếu | `placeId` là chuỗi, `null`, `null` (cả hai danh sách) | — |
-| TC-T145-6 | widget RD-56 ngày 1, bản giả trả 3 ảnh | Dải ảnh có 3 ô; ảnh đầu rộng 68% khung (±1dp), ô thứ hai ló ra mép phải; nhãn "Ảnh 1 trong 3 của Bán đảo Sơn Trà" | SP-05 |
+| TC-T145-6 | widget RD-56 ngày 1, bản giả trả 3 ảnh | Dải ảnh có 3 ô; mỗi ảnh 156 × 104dp (±1dp), ô thứ ba ló ra mép phải; nhãn "Ảnh 1 trong 3 của Bán đảo Sơn Trà" | SP-05 |
 | TC-T145-7 | widget, bản giả trả đúng 1 ảnh | Ảnh rộng 100% khung | SP-05 |
 | TC-T145-8 | widget, bản giả trả rỗng; lỗi; mất mạng | Không có dải ảnh, không có chữ lỗi, chiều cao tấm dưới bằng khi chưa có phiếu này | SP-05 |
-| TC-T145-9 | widget, bản giả trả chậm (hoãn) | Có khung xương cao 128dp trong lúc chờ; xong thì thay bằng ảnh; `insets.bottom` của `AppMap` tăng 138dp rồi giữ | — |
+| TC-T145-9 | widget, bản giả trả chậm (hoãn) | Có khung xương cao 104dp trong lúc chờ; xong thì thay bằng ảnh; `insets.bottom` của `AppMap` tăng 116dp rồi giữ | — |
 | TC-T145-10 | widget, vuốt ngang bắt đầu trên dải ảnh rồi vuốt ở chữ | Lần đầu: ảnh cuộn, "1/4 · Lịch trình" giữ nguyên. Lần sau: đổi sang "2/4" | — |
 | TC-T145-11 | widget, `Image.network` lỗi (HTTP 403) ở một ảnh trong ba | Ô đó hiện khung thay thế; hai ô kia vẫn hiện; không ngoại lệ; `FlutterError.onError` không nhận URL ảnh | — |
 | TC-T145-12 | widget 360×800 ở cỡ chữ 130% sáng và tối, có 3 ảnh | Không `RenderFlex overflow`; dải ảnh hiện; vùng bản đồ thấy được (`args.insets`) ≥ 160dp | — |
@@ -189,8 +189,8 @@ Cỡ M: `test(TASK-145)` viết trước và chạy đỏ trước khi code; đ�
 | TC-T145-14 | widget, đổi nơi nhanh qua 3 nơi khi lời gọi của nơi đầu đang chờ | Kết quả đến muộn của nơi đầu không vẽ vào thẻ nơi khác; không ngoại lệ | — |
 | TC-T145-15 | `ProviderContainer` với `devOverrides` và `remoteOverrides` | `tripMapPhotosRepositoryProvider` là `RemoteTripMapPhotosRepository` ở cả hai | — |
 | TC-T145-16 | staging (chỉ chạy khi có `API_BASE_URL`, `STAGING_ID_TOKEN` và `STAGING_TRIP_ID`): lấy một nơi thật có `placeId` từ bản đồ của chuyến, gọi chi tiết | `Ok`; mọi ảnh có `scheme == 'https'`, ≤ 5 ảnh; ghi lại số nơi có ảnh | — |
-| TC-T145-17 | widget 360×640 ở cỡ chữ 100%, bản giả trả 3 ảnh | Không có dải ảnh (vùng bản đồ ≈ 132dp < 160dp); bản giả không nhận lời gọi | — |
-| TC-T145-18 | widget 360×800, chọn "Nơi sau" từ nơi không có dải ảnh sang nơi có `placeId`; `isVisible` của bản đồ giả trả `false` | `isVisible` nhận `insets.bottom` đã cộng 138dp (chừa chỗ lúc đang tải); khi ảnh về hoặc về rỗng thì không có lời gọi `isVisible` hay `ensureVisible` thêm | — |
+| TC-T145-17 | widget 360×640 ở cỡ chữ 100%, bản giả trả 3 ảnh | Không có dải ảnh (vùng bản đồ ≈ 156dp < 160dp); bản giả không nhận lời gọi | — |
+| TC-T145-18 | widget 360×800, chọn "Nơi sau" từ nơi không có dải ảnh sang nơi có `placeId`; `isVisible` của bản đồ giả trả `false` | `isVisible` nhận `insets.bottom` đã cộng 116dp (chừa chỗ lúc đang tải); khi ảnh về hoặc về rỗng thì không có lời gọi `isVisible` hay `ensureVisible` thêm | — |
 | TC-T145-19 | widget, dải chỉ một ảnh: vuốt ngang trên dải; ba ảnh: vuốt sang cuối rồi vuốt thêm | Cả hai: "1/4 · Lịch trình" giữ nguyên, nơi không đổi | — |
 | TC-T145-20 | widget, ba ảnh: vuốt dải nhẹ tay rồi thả | Dừng ở vị trí bắt khớp: offset là bội của `rộng ảnh + 8`, riêng điểm cuối bằng `maxScrollExtent`; ảnh đầu hoặc ảnh thứ hai căn lề trái | — |
 | TC-T145-21 | widget, trang kế hiện nửa chừng khi vuốt đổi nơi | Bản giả không nhận lời gọi cho nơi chưa chọn; xong vuốt thì gọi đúng một lần cho nơi mới | — |
@@ -198,12 +198,14 @@ Cỡ M: `test(TASK-145)` viết trước và chạy đỏ trước khi code; đ�
 
 ## 11. Giả định & Câu hỏi mở
 
+**Sang duyệt bản vẽ 28/12/2026 (lần hai):** ảnh 156 × 104dp thay cho cao 128dp, rộng 68% khung; tấm dưới co giãn 220 ms, ảnh hiện dần. Các số ở phiếu đã sửa theo.
+
 **Sang chốt 28/12/2026:** nhiều ảnh từ chi tiết địa điểm; không ghi công ảnh ở màn Bản đồ; tách địa chỉ (TASK-147) khỏi ảnh (phiếu này).
 
 - **Q1, không ghi công ảnh (Sang đã chốt; ghi để người sau biết rủi ro):** `place-api.md` §3.7 buộc app hiện `author`, `license` và mở `licenseUrl`, `sourceUrl` "ở trang chi tiết (điều kiện của giấy phép CC)"; CR-014 §5 cũng chỉ nói "ở trang chi tiết". Màn Bản đồ không phải trang chi tiết nên phiếu này không ghi công, và "Xem chi tiết" ở màn này mở RD-57 (chi tiết hoạt động), **chưa kiểm RD-57 có ghi công ảnh hay không**. Dải ảnh ở đây cùng ảnh với trang chi tiết RD-06 (TASK-138, ghi công ở đó), chỉ nhìn rõ hơn thẻ nơi gần đó (320×320). Nếu bị phản ánh về giấy phép thì thêm dòng ghi công dưới dải ảnh, phải sửa page spec và mockup trước (rule 08). MASTER §3.5 cũng ghi "ảnh thật có tác giả, giấy phép": phiếu này là ngoại lệ do Sang chốt, ghi cả ở page spec.
 - **Q2, staging đã trả ảnh và `placeId` của điểm bản đồ chưa:** chưa kiểm được. Token staging hết hạn lúc viết phiếu (401). OpenAPI staging 28/12 có `PhotoResponse` và `PlaceDetailResponse.photos`, nhưng `registry.md` ghi ảnh "TASK-115, chưa lên" và ADR-E11 mục 10 (ảnh do đội nạp) còn "chờ Sang duyệt". Chưa có dữ liệu ảnh thật thì dải ảnh không bao giờ hiện, đúng với AC-T145-4. TC-T145-16 kiểm khi làm. Không chặn phiếu.
 - **Q3, tên nơi trong nhãn ảnh:** nhãn dùng tên nơi của lịch trình (`TripMapStop.name`), đã có ở thẻ.
-- **Q4, chiều cao tấm dưới đổi theo từng nơi:** đề xuất chừa chỗ khi đang tải hoặc có ảnh, thu về 0 khi không có; qua hai nơi có và không có ảnh thì tấm co giãn (đổi tức thì, không hiệu ứng, để `insets` bản đồ khớp). Đường khác: luôn chừa chỗ cho nơi có `placeId`, tránh co giãn nhưng để trống khi không có ảnh. Chọn đường đầu theo page spec ("Ảnh nếu có"). Không quyết thì làm đường đầu.
+- **Q4, chiều cao tấm dưới đổi theo từng nơi:** đề xuất chừa chỗ khi đang tải hoặc có ảnh, thu về 0 khi không có; qua hai nơi có và không có ảnh thì tấm co giãn (220 ms; `insets` bản đồ nhận ngay giá trị cuối). Đường khác: luôn chừa chỗ cho nơi có `placeId`, tránh co giãn nhưng để trống khi không có ảnh. Chọn đường đầu theo page spec ("Ảnh nếu có"). Không quyết thì làm đường đầu.
 - **Q5, giữ ảnh trong bộ nhớ:** ADR-E11 mục 5 và CQ-M06 ghi URL ký không hết hạn, CDN giữ tới 30 ngày. Phiếu giữ kết quả 5 phút (FR-T145-2), đủ để vuốt qua lại không tải lại. Muốn lâu hơn thì phiếu sau.
 - **Q6, MASTER §3.5 nói "chưa có ảnh: hiện khung theo loại":** page spec RD-56 ghi "Ảnh nếu có" và mockup không vẽ khung thay khi không có ảnh. Phiếu theo page spec (cụ thể hơn, đã duyệt 27/12): ẩn dải. Khung theo loại vẫn dùng ở trang chi tiết RD-06 (TASK-138). Cùng mục MASTER có câu "Ảnh chỉ dùng cho sáu điểm đến, đóng gói sẵn trong app": đã lỗi thời với ảnh nơi do đội nạp (CR-014); không sửa MASTER ở phiếu này, ghi để người sau biết.
 - **Q7, cỡ M hay L. Sang chốt 28/12/2026: cỡ M.** 24 file vượt mốc 12 của rule 11. TASK-143 (15 file) và TASK-086 (23 file) vẫn đi cỡ M theo lời Sang; dấu hiệu L còn lại (ghi log có thể chứa URL ký) đã tách sang TASK-146. Sang xác nhận cỡ M (quy trình M: test và code gộp một commit, phải thấy đỏ trước).
