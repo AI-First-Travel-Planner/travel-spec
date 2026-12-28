@@ -2,7 +2,7 @@
 
 **Complexity**: M (công ~8h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn, 2 endpoint, 24 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-133-ban-do-kham-pha (1/4). TASK-133 dựng màn và ba lớp có API. TASK-134 đổi thành phố, lưu nơi, lên lịch với AI. TASK-164 bốn lớp còn lại. TASK-165 tìm ở khu vực này, vị trí của tôi
-**Dependencies**: TASK-031, TASK-143 (blocks, đã merge) — seam bản đồ `lib/core/map/` · TASK-146 (blocks) — che URL ảnh ký trong nhật ký gỡ lỗi · `place-api.md` v0.6 §2.1, `trip-api.md` §2.1 (contract, đã ghim, staging có)
+**Dependencies**: TASK-031, TASK-143 (blocks, đã merge) — seam bản đồ `lib/core/map/` · `place-api.md` v0.6 §2.1, `trip-api.md` §2.1 (contract, đã ghim, staging có)
 **Parallel**: no — chain CH-133 cùng sửa `features/explore_map`; TASK-107 cùng sửa `lib/core/map/map_types.dart`, `app_map.dart`; TASK-113, 135 cùng sửa `lib/app/community_navigator.dart`; còn lại là ba file l10n và `data_overrides.dart`, chỉ thêm dòng (đã kiểm bằng `task-collision.sh`)
 **Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. Sang chốt cách chia bốn phiếu và nguồn dữ liệu từng lớp (journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
 
@@ -16,6 +16,7 @@ Nút Bản đồ ở Khám phá đang mở màn chờ. Phiếu này thay bằng 
 - Đổi thành phố, nút lưu, thẻ "Đang đi", thẻ "Lên lịch … cùng AI": TASK-134. Ở phiếu này tên thành phố chỉ là chữ.
 - Lớp Bạn bè, Sự kiện, Tour & vé, Lịch trình, chip "Sự kiện": TASK-164.
 - "Tìm ở khu vực này", "Về vị trí của tôi", chip "Phổ biến", "Gần đây": TASK-165.
+- Ảnh bìa địa điểm (`Place.coverPhoto`): thẻ tạm hiện khung biểu tượng theo loại tới khi TASK-138 có chỗ ghi công ảnh ở RD-06 (Sang chốt 29/12/2026).
 - `GET /discover/map/pins` (`discover-map.md`, nháp): staging chưa có.
 
 ## 2. Truy vết
@@ -28,7 +29,7 @@ Nút Bản đồ ở Khám phá đang mở màn chờ. Phiếu này thay bằng 
 | NFR | NFR-02, NFR-10, NFR-11 |
 | ADR | ADR-E05 (Vietmap) · ADR-E07 (đổi repository bằng override) · ADR-AP-01 (thư mục `explore_map`) |
 | Design | `afp-design/app/pages/rd-02-ban-do-kham-pha.md`; export `rd-02-ban-do-kham-pha.png`, `@states.png`; prototype `man-02.js` |
-| Contract CONSUME | `place-api.md` v0.6 §2.1, §3.1, §3.7, §4 · `trip-api.md` §2.1 |
+| Contract CONSUME | `place-api.md` v0.6 §2.1, §3.1, §4 · `trip-api.md` §2.1 |
 | Consumer | Người dùng cuối (EU) |
 | TEST_PLAN | SP-31 (thêm ở PR spec này) |
 | **Chain** | CH-133: **TASK-133** (phiếu này) → TASK-134 → TASK-164 → TASK-165 |
@@ -40,7 +41,7 @@ Nút Bản đồ ở Khám phá đang mở màn chờ. Phiếu này thay bằng 
 - **FR-T133-3 — Hàng lớp.** Ba lớp Đề xuất, Tham quan, Ăn uống, mỗi lớp có icon. Đổi lớp thì ghim và tấm đổi theo, tấm về nấc thu gọn, lớp đang chọn cuộn vào giữa.
 - **FR-T133-4 — Tấm dưới hai nấc.** Kéo tay nắm lên để mở rộng, xuống để thu; chạm tay nắm cũng đổi nấc. Nội dung theo lớp:
   - Đề xuất: "Sáng nay đi đâu?" với chip Cà phê, Ăn sáng (sang lớp Ăn uống), Tham quan (sang lớp Tham quan); rồi "Nổi bật quanh {thành phố}" (chạm thì sang lớp Tham quan) với dải tối đa 6 nơi tham quan.
-  - Tham quan, Ăn uống: "{Tham quan|Ăn uống} quanh {thành phố}" và lưới thẻ hai cột: ảnh, tên, sao, địa chỉ. Xếp theo §6.1.
+  - Tham quan, Ăn uống: "{Tham quan|Ăn uống} quanh {thành phố}" và lưới thẻ hai cột: khung biểu tượng theo loại, tên, sao, địa chỉ. Xếp theo §6.1.
 - **FR-T133-5 — Ghim.** Lớp Tham quan, Ăn uống: mọi nơi có toạ độ. Đề xuất: 4 nơi tham quan và 2 quán ăn đứng đầu có toạ độ. `MapPin` thêm `icon` (`IconData?`); ghim có `icon` vẽ biểu tượng thay số và có tên bên dưới. Tên đè lên ghim khác hoặc tên đã vẽ thì ẩn. Vùng chạm 48dp của các ghim chồng nhau thì chọn ghim có tâm gần điểm chạm nhất. Ghim có `icon` cuối cùng bắt đầu nảy không muộn hơn 300 ms, dù có 50 ghim. Ghim đánh số của RD-56 giữ nguyên cách chạm và thời gian nảy.
 - **FR-T133-6 — Khung nhìn và mở chi tiết.** Có dữ liệu mới, đổi lớp, hoặc mỗi lần `onReady` (bản đồ xong sau dữ liệu, dựng lại khi thử lại hay đổi sáng tối) thì `fitAll` theo §6.3. Chạm ghim, thẻ nơi thì `openPlace`. Ô "Tìm địa điểm" gọi `openSearch`. Nút quay lại đóng màn.
 
@@ -59,7 +60,7 @@ Page spec `rd-02-ban-do-kham-pha.md`. Màu, chữ, khoảng cách lấy từ tok
 | Danh mục điểm đến lỗi hoặc rỗng | `StateView` trong tấm, có Thử lại; không có hàng lớp, tên thành phố để trống |
 | Bản đồ không tải được | `AppMap` tự báo (TASK-031); tấm dưới vẫn dùng được. Thử lại ở tấm cũng tăng `reloadCount` |
 
-- `rating` null: "Đánh giá: chưa xác định". `address` null: "Địa chỉ chưa xác định". `coverPhoto` null hoặc tải lỗi: khung theo loại (MASTER §3.5).
+- `rating` null: "Đánh giá: chưa xác định". `address` null: "Địa chỉ chưa xác định". Chỗ ảnh của mọi thẻ là khung theo loại (MASTER §3.5).
 - Màu ghim theo lớp: `colorIndex` 0 Đề xuất, 3 Tham quan, 4 Ăn uống, đúng thứ tự lớp trong prototype.
 - Icon ghim theo loại nơi (`category`, `diningCategory`); thiếu hoặc lạ thì `bank`, `forkKnife`.
 - Trình đọc màn hình: ghim đọc tên nơi kể cả khi tên bị ẩn; lớp đang chọn đọc là tab đang chọn; tay nắm đọc "Mở rộng" hoặc "Thu gọn". Vùng chạm ≥ 48dp, chữ 130% ở bề rộng 360 không tràn.
@@ -77,8 +78,7 @@ Request §2.1: path `destinationId` UUID bắt buộc · `type` enum tuỳ chọ
 { success, data: Place[], pagination: { limit, offset, total } }
 Place (phần dùng) { id: string, type: string, name: string, address: string|null, category: string|null,
                     diningCategory: string|null, coordinates: { lat: number, lng: number }|null,
-                    rating: number|null, ratingCount: integer|null, coverPhoto: Photo|null }
-Photo (phần dùng) { url: string }
+                    rating: number|null, ratingCount: integer|null }
 ```
 
 `ExplorePlaceDto` là DTO riêng của `explore_map`: `PlaceDto` nằm trong `features/place`, rule 03 luật 3 không cho import.
@@ -92,9 +92,8 @@ n/a: không lưu trên máy.
 1. Xếp theo `ratingCount` giảm dần, thiếu thì cuối; bằng nhau giữ thứ tự máy chủ (page spec, dòng Thứ tự "Phổ biến").
 2. Nơi không có toạ độ: không có ghim, vẫn có thẻ (AC-F31.1).
 3. Khung nhìn: lấy trung vị `lat`, trung vị `lng` của các ghim trong lớp, canh các ghim cách điểm đó không quá 15 km; không ghim nào đạt thì canh tất cả. Nhờ vậy một nơi rất xa không làm bản đồ thu nhỏ cả tỉnh. Lớp không có ghim thì giữ khung cũ.
-4. `coverPhoto.url` là URL ký: không ghi log, không lưu (ADR-E11 mục 5). Chỉ nhận `https`; URL khác coi như không có ảnh.
-5. Không hiện dòng ghi công ảnh trên bản đồ, như RD-56 (Sang chốt 28/12, TASK-145 §11 Q1).
-6. `type` khác loại đã hỏi thì bỏ mục đó.
+4. Không đọc `coverPhoto` ở DTO (§11 A7).
+5. `type` khác loại đã hỏi thì bỏ mục đó.
 
 ## 7. Xử lý lỗi
 
@@ -110,7 +109,7 @@ n/a: không lưu trên máy.
 
 ## 8. NFR liên quan
 
-- NFR-02: không log URL ảnh, không gửi vị trí người dùng đi đâu. Vietmap chỉ nhận yêu cầu ô bản đồ (TASK-031).
+- NFR-02: không gửi vị trí người dùng đi đâu. Vietmap chỉ nhận yêu cầu ô bản đồ (TASK-031).
 - NFR-10: đủ 4 trạng thái. NFR-11 và rule 04: vùng chạm, chữ 130%, trình đọc màn hình.
 
 ## 9. Acceptance Criteria (EARS)
@@ -128,8 +127,8 @@ n/a: không lưu trên máy.
 | Mã | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
 | TC-T133-1 | data | `fetchPlaces('d1', dining)`; rồi `offset: 50`; máy chủ trả `total` 120 | Đúng path, `type=dining`, `limit=50`, `offset=0`; rồi `offset=50`; `total` = 120 |
-| TC-T133-2 | data | Ba mục, mục giữa thiếu `name`; một mục `coordinates`, `rating`, `address`, `coverPhoto` null | Còn hai mục; bốn field là `null` |
-| TC-T133-3 | data | `coverPhoto.url` là `http://…` | Không có ảnh |
+| TC-T133-2 | data | Ba mục, mục giữa thiếu `name`; một mục `coordinates`, `rating`, `address` null | Còn hai mục; ba field là `null` |
+| TC-T133-3 | widget | Máy chủ trả nơi có `coverPhoto` | Đọc được nơi; thẻ hiện khung biểu tượng, không có `Image` mạng |
 | TC-T133-4 | data | `404 PLACE_DESTINATION_NOT_FOUND`; `data` không phải danh sách | `ApiFailure` đúng mã; `ServerFailure` |
 | TC-T133-5 | domain | `ratingCount` 10, null, 300, 10 | Thứ tự 300, 10 (trước), 10 (sau), null |
 | TC-T133-6 | domain | Năm điểm quanh (16.06, 108.22), một điểm (15.12, 108.80) | Khung nhìn chỉ có năm điểm; một điểm duy nhất thì trả điểm đó |
@@ -160,6 +159,7 @@ Smoke: SP-31, thử trên máy thật bản staging. Ảnh khung 02, 02e, 02f, 0
 - A4: MASTER §1 không cho dùng icon lấp lánh, còn design và export của lớp Đề xuất vẽ icon này. Sang chốt theo export (duyệt phiếu 29/12/2026).
 - A5: page spec đã sửa trong cùng PR spec: mã tính năng F-66, dòng Backend, dòng địa chỉ và ảnh, nguồn dữ liệu từng lớp. Dòng icon ghi theo A4.
 - A6: `discover-map.md` (nháp) trả ghim theo khung nhìn. Khi Backend có route đó thì đổi ở `RemoteExploreMapRepository`.
+- A7: Sang chốt 29/12/2026: tạm dùng khung biểu tượng thay ảnh bìa, vì tên tác giả và giấy phép ảnh chỉ hiện được ở RD-06 khi có TASK-138 (cùng lý do với thứ tự TASK-142 sau TASK-138). Bật ảnh là việc riêng sau khi TASK-138 merge.
 - Không có câu hỏi chặn.
 
 ## 12. Files to Create/Modify
