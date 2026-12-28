@@ -61,7 +61,7 @@ Chỉ làm FR-T031-2 trở đi khi K1, K2 đạt (K3 chỉ báo số).
 - **Mỗi lần nâng Vietmap** (plugin, hai gói `pre`, SDK native), ghi thành ghi chú ở dòng tương ứng của `docs/tech-stack-deps.md`: manifest gộp vẫn chỉ có quyền cho phép, R8 vẫn build, K2 (b), (c) chạy lại. Chưa kiểm thì không nâng.
 
 **FR-T031-3: Quyền, log và dữ liệu gửi đi.**
-- `AndroidManifest.xml` gỡ `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` bằng `tools:node="remove"`, theo khuôn ba quyền đang gỡ. Không sửa danh sách cho phép trong `scripts/ci/check-android.sh`. `VietmapGL` luôn dựng với `myLocationEnabled: false`; không xin quyền vị trí.
+- `AndroidManifest.xml` gỡ `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` bằng `tools:node="remove"`, theo khuôn ba quyền đang gỡ. Không sửa danh sách cho phép trong `scripts/ci/check-android.sh`. `VietmapGL` luôn dựng với `myLocationEnabled: false`; không xin quyền vị trí. (Danh sách quyền gỡ, `check-android.sh`: xem AC-25 sửa 28/12/2026 theo ADR-AP-04.)
 - Log: `proguard-rules.pro` thêm luật `-assumenosideeffects class android.util.Log` cho `v(...)` và `d(...)`, để URL kèm khoá mà SDK ghi (`Vmgl-HttpRequest`) không ra logcat bản release. Chỉ có tác dụng khi R8 chạy bước tối ưu; K2 (b) là phép thử. Không có tác dụng ⇒ dừng, hỏi Sang (§11 A5), không tự đổi cách.
 - Không có API tắt telemetry: hàm bật/tắt của plugin là hàm rỗng và SDK Android không có lớp telemetry theo tên (bản thử, 637 lớp). **Chưa bắt được gói tin**; K2 (c) chỉ cho biết tên máy chủ SDK nối tới, không cho biết nội dung. Ghi vào journal cho người khai Data safety: yêu cầu ô bản đồ của vùng đang xem và địa chỉ IP gửi tới Vietmap; danh sách máy chủ từ K2 (c); chưa xác nhận nội dung thì ghi "chưa xác nhận", không khai theo suy đoán.
 - SDK khai OpenGL ES 2.0 bắt buộc (Play lọc máy không hỗ trợ) và `android.hardware.wifi` `required=false`; ghi vào journal.
@@ -192,6 +192,7 @@ Thêm mới (26/12):
 - AC-23: WHILE bản đồ đang hiện THE SYSTEM SHALL hiện logo Vietmap và nút ghi công, không bị phần tử khác của app che.
 - AC-24: WHEN người dùng chạm "Thử lại" hoặc màn tăng `reloadCount` lúc vùng bản đồ đang lỗi có thể thử lại THE SYSTEM SHALL kiểm khoá lại, chờ kết quả mới rồi mới dựng lại bản đồ.
 - AC-25: THE SYSTEM SHALL gỡ `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` và `ACCESS_WIFI_STATE` khỏi manifest gộp và không bật lớp vị trí của bản đồ.
+  - **Sửa 28/12/2026 theo ADR-AP-04 (Sang duyệt, `architecture.md` §6):** phiếu đầu tiên dùng vị trí bỏ `ACCESS_COARSE_LOCATION` khỏi danh sách gỡ (RD-60 hoặc TASK-035); TASK-035 bỏ `ACCESS_FINE_LOCATION`. Vẫn gỡ `ACCESS_WIFI_STATE`, vẫn không bật lớp vị trí của bản đồ. Phiếu nào bỏ quyền nào thì sửa TC-49 (`test/android/vietmap_config_test.dart`) bỏ đúng quyền đó khỏi danh sách kiểm.
 
 AC-1 → AC-8 của bản 22/12 chuyển nguyên văn: AC-1, 2, 3, 6, 8 sang TASK-086 §9; AC-4, 5, 7 sang TASK-087 §9.
 
@@ -214,7 +215,7 @@ Giữ nguyên văn:
 | TC-46 (thay TC-05) | Kiểm mã nguồn: chỉ một file trong `lib/` chứa `package:vietmap_flutter_gl` · không file nào trong `lib/` chứa `mapbox` (không phân biệt hoa thường) | Đúng `lib/core/map/vietmap_app_map.dart` · không có | — |
 | TC-47 (thay TC-18) | Widget: `AppMap` với bản ghi lời gọi ở `test/support/`, kiểm khoá trả `keyRejected` · trả `unavailable` · trả `ok` rồi quá 15 giây chưa có tín hiệu nạp xong · trả `ok` rồi có tín hiệu nạp xong | Lỗi, **không** có "Thử lại", chưa dựng SDK · lỗi, có "Thử lại", chưa dựng SDK · lỗi, có "Thử lại", SDK vẫn giữ bên dưới · hiện bản đồ, không dòng báo lỗi | SP-05 |
 | TC-48 (mới) | `MapKeyProbe` với máy chủ giả trong test (`HttpServer` cục bộ): kiểu bản đồ có `tiles` · ô trả 200 · 401 · 403 · 404 · 429 · 500 · kiểu bản đồ không có `tiles` · kiểu bản đồ không phải JSON · kết nối bị ngắt · ô không trả lời quá 5 giây | `ok` · `keyRejected` · `keyRejected` · `unavailable` ×7; URL ô yêu cầu có đúng `5/25/14` thay `{z}/{x}/{y}`; không có chuỗi khoá trong thông báo ngoại lệ hay log | — |
-| TC-49 (thay TC-19) | Đọc tệp nguồn Android | Manifest có `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` cùng `tools:node="remove"`; `proguard-rules.pro` có ba dòng `-dontwarn` (`org.bouncycastle.jsse`, `org.conscrypt`, `org.openjsse`) và luật `-assumenosideeffects class android.util.Log` cho `v`, `d`; `MainActivity.kt` không có `vn.travelconnect.app/map`; `build.gradle.kts` không có `com.mapbox` | — |
+| TC-49 (thay TC-19) | Đọc tệp nguồn Android | Manifest có `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` cùng `tools:node="remove"`; `proguard-rules.pro` có ba dòng `-dontwarn` (`org.bouncycastle.jsse`, `org.conscrypt`, `org.openjsse`) và luật `-assumenosideeffects class android.util.Log` cho `v`, `d`; `MainActivity.kt` không có `vn.travelconnect.app/map`; `build.gradle.kts` không có `com.mapbox` (danh sách quyền gỡ đổi theo AC-25 sửa 28/12, ADR-AP-04) | — |
 | TC-50 (thay TC-20) | Đọc `pubspec.yaml`, `pubspec.lock`, `config/staging.json`, `.gitignore` | `vietmap_flutter_gl: 4.1.3` không có `^`; trong `pubspec.lock`: `vietmap_flutter_gl` 4.1.3, `vietmap_gl_platform_interface` 1.1.0-pre.2, `vietmap_flutter_gl_web` 0.0.2-pre.2; không còn `mapbox_maps_flutter`; `config/staging.json` không có khoá `VIETMAP_TILE_KEY`; `.gitignore` có `config/vietmap.local.json` | — |
 | TC-51 (thay TC-39) | Widget: kiểm khoá `ok`, quá 15 giây báo lỗi, rồi có tín hiệu nạp xong | Dòng báo lỗi mất; ghim, tuyến được vẽ; `onReady` gọi đúng một lần, kể cả khi tín hiệu nạp xong đến hai lần | SP-05 |
 | TC-52 (thay TC-40) | Widget: đang lỗi quá giờ → chạm "Thử lại" · đang lỗi → tăng `reloadCount` · đang có bản đồ → tăng `reloadCount` | Bản đồ dựng lại một lần · dựng lại một lần · không dựng lại | — |
@@ -251,7 +252,7 @@ Không gọi AI, không cần eval case (rule 07).
 | AC-15 | logo và nút thông tin của Mapbox | AC-23: logo Vietmap và nút ghi công | Đổi nhà cung cấp |
 | AC-17 | thử lại: tắt telemetry lại rồi dựng lại | AC-24: kiểm khoá lại rồi dựng lại | Không còn telemetry |
 | AC-18 | không tắt được telemetry → lỗi + "Thử lại" | AC-21 (nhập chung) | Không còn telemetry |
-| (mới) | — | AC-25: gỡ ba quyền SDK khai | Vietmap khai ba quyền (FINE, COARSE, WIFI), Mapbox chỉ WIFI |
+| (mới) | — | AC-25: gỡ ba quyền SDK khai (FINE, COARSE đổi theo AC-25 sửa 28/12, ADR-AP-04) | Vietmap khai ba quyền (FINE, COARSE, WIFI), Mapbox chỉ WIFI |
 | TC-17 | `AppMap` khi `mapAccessTokenProvider` là chuỗi rỗng; kỳ vọng như cũ | Cùng kỳ vọng, provider đổi tên `mapKeyProvider` | Đổi tên provider |
 | TC-05 | một file chứa `package:mapbox_maps_flutter` là `mapbox_app_map.dart` | TC-46 | Đổi nhà cung cấp |
 | TC-18 | SDK phát `STYLE` / `TILE`, `SPRITE`, `GLYPHS`, `SOURCE` trước và sau nạp xong | TC-47, TC-48 | Không có loại lỗi của SDK |
