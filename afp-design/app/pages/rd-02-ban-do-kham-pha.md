@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Loại | Màn |
-| Tính năng | Không có FL · OnDetour: OFL-16 |
-| Giai đoạn | Chưa xếp (ngoài Feature List) |
+| Tính năng | F-66 (FR-KP-66) · OnDetour: OFL-16 |
+| Giai đoạn | Không chia giai đoạn · Could |
 | Mã BRD | Không có |
-| Backend | Một phần. Lớp Tham quan, Ăn uống: `GET /api/app/v1/place/destinations/{destinationId}/places` với `type`. Danh sách thành phố: `GET /api/app/v1/trip/destinations`. Chuyến đang đi: `GET /api/app/v1/trip/trips`. Bạn bè, sự kiện, tour, lịch trình chia sẻ, lưu nơi: chưa có trong contract |
+| Backend | Một phần. Lớp Tham quan, Ăn uống: `GET /api/app/v1/place/destinations/{destinationId}/places` với `type`. Danh sách thành phố: `GET /api/app/v1/trip/destinations`. Chuyến đang đi: `GET /api/app/v1/trip/trips`. Lưu nơi: `community-api` §2.10. Bạn bè, lịch trình: `GET /community/feed` theo điểm đến. Check-in, sự kiện, tour, ghim theo khung nhìn: chưa có trong contract |
 | Export | [`rd-02-ban-do-kham-pha.png`](../exports/screens/rd-02-ban-do-kham-pha.png) · [`rd-02-ban-do-kham-pha@states.png`](../exports/screens/rd-02-ban-do-kham-pha@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=02`](../prototype/index.html?man=02) · mã `../prototype/man-02.js` |
 
@@ -51,7 +51,7 @@ Chưa có trong MASTER: hàng lớp bản đồ có icon, ghim có tên và ghim
 | Xin quyền vị trí (RD-02k) | Hộp thoại "Dùng vị trí của bạn?", "Để đưa bản đồ về chỗ bạn đang đứng và gợi ý nơi gần. Không cho phép thì bản đồ vẫn dùng bình thường." | "Để sau": snackbar "Bản đồ vẫn dùng được khi không bật vị trí." "Cho phép": đưa bản đồ về vị trí |
 | Lớp chưa có dữ liệu (RD-02l) | "Chưa có dữ liệu {sự kiện|nơi tham quan|quán ăn|tour|lịch trình} ở {thành phố}", "Bạn vẫn có thể kể cho AI để được gợi ý nơi đi ở đây." | "Lên lịch với AI" |
 | Lọc sự kiện ra rỗng | "Không có sự kiện nào trong thời gian này." | Đổi chip lọc |
-| Đã lưu nơi | Dấu trang tô đặc, snackbar "Đã lưu {tên}." hoặc "Đã bỏ lưu." | Chạm lại để bỏ |
+| Đã lưu nơi | Dấu trang tô đặc, snackbar "Đã lưu {tên}." hoặc "Đã bỏ lưu.", có Hoàn tác | Chạm lại để bỏ |
 | Tìm lại khu vực | Snackbar "Đã tìm lại trong khu vực đang xem." | Không có |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6, áp cho tấm dưới; bản đồ nền vẫn kéo được | Thử lại |
 
@@ -60,11 +60,12 @@ Chưa có trong MASTER: hàng lớp bản đồ có icon, ghim có tên và ghim
 |---|---|---|
 | Danh sách thành phố | `Destination` qua `GET /trip/destinations` | Không tải được: trạng thái lỗi trong tấm |
 | Tham quan, Ăn uống | `Place` (`type` = `attraction`, `dining`): `name`, `coordinates`, `rating`, `ratingCount` | `rating` null: "Đánh giá: chưa xác định". `coordinates` null: không có ghim, vẫn có thẻ |
-| Địa chỉ, ảnh của nơi | Chưa có trong contract | "Địa chỉ chưa xác định"; ảnh thì khung theo loại |
+| Địa chỉ, ảnh của nơi | `Place.address`, `Place.coverPhoto` (`place-api` v0.4). Không ghi công ảnh ở màn này, như RD-56 | "Địa chỉ chưa xác định"; ảnh thì khung theo loại |
 | Thứ tự "Gần đây" | Tính từ `coordinates` và vị trí người dùng | Chưa có vị trí: xếp như "Phổ biến" |
 | Thứ tự "Phổ biến" | `ratingCount` giảm dần | Nơi thiếu đánh giá xếp cuối |
 | Chuyến đang đi | `Trip` qua `GET /trip/trips` | Hiện thẻ lên lịch với AI |
-| Bạn bè, sự kiện, tour, lịch trình | Chưa có trong contract | Trạng thái "Chưa có dữ liệu …" |
+| Bạn bè, lịch trình | Chuyến chia sẻ qua `GET /community/feed` theo `destinationId`; không có toạ độ nên chưa có ghim (Sang chốt 29/12/2026) | Bạn bè: "Bạn bè chưa chia sẻ chuyến nào ở {thành phố}". Lịch trình: "Chưa có dữ liệu …" |
+| Sự kiện, tour | Chưa có trong contract. Bản dev, staging dùng dữ liệu mẫu, bản prod ẩn hai lớp (Sang chốt 29/12/2026) | Trạng thái "Chưa có dữ liệu …" |
 
 ## Tiêu chí hiển thị
 - Người dùng chạm lớp Ăn uống → ghim và tấm dưới chỉ còn quán ăn, tấm dưới về nấc thu gọn.
@@ -90,7 +91,7 @@ Chưa có trong MASTER: hàng lớp bản đồ có icon, ghim có tên và ghim
 | RD-02l | Thành phố chưa có dữ liệu |
 
 ## Ghi chú
-- Màn ngoài Feature List. Rule 08 áp khi viết task: cần phiếu CR trước khi dựng.
+- Màn thuộc F-66 (Could, Cần CR). Sang cho dựng 27/12/2026; phiếu CR với khách đi riêng. Phiếu: TASK-133, 134, 164, 165.
 - Mockup cho đổi sang thành phố ngoài sáu điểm đến của backend (Huế, Nha Trang, Hà Tiên). Backend hiện chỉ có sáu điểm đến; RD-02l là cách hiện khi một lớp không có dữ liệu.
-- Lớp Đề xuất dùng icon lấp lánh; MASTER §1 nguyên tắc 2 ghi không dùng icon lấp lánh. Cần chốt icon.
+- Lớp Đề xuất dùng icon lấp lánh; khác MASTER §1 nguyên tắc 2. Sang chốt 29/12/2026: giữ icon như export ở màn này.
 - Bản đồ hiển thị theo ADR-E05 (Vietmap, sửa 26/12/2026). Ghim lệch toạ độ trong mockup chỉ là minh hoạ.
