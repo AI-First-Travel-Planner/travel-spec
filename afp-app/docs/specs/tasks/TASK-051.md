@@ -6,6 +6,8 @@
 **Parallel**: no — `TASKS_DIR=specs/afp-app/docs/specs/tasks task-collision.sh "Hoàn thiện" TASK-051` (23/12) ra: `lib/core/di/data_overrides.dart` (030, 031, 034, 035, 037–040, 043) · `lib/core/l10n/arb/app_vi.arb` và hai file sinh (035–039, 043, 044) · `lib/features/itinerary/presentation/day_plan_view.dart` (030, 031, 032, 034, 039) · `lib/features/itinerary/presentation/itinerary_screen.dart` (030, 031, 039, 040) · `lib/features/trips/presentation/trips_screen.dart` (035, 037, 041, 043) · `itinerary_dto.dart` và hai file sinh, `itinerary_mapper.dart` (032) · `activity_detail_screen.dart`, `lib/app/app.dart` (chỉ 028, 029 đã merge). Các phiếu 030–044 chưa code. Đề xuất làm TASK-051 trước, để các phiếu đó dựng trên repository thật; trùng với 028, 029 không chặn vì hai phiếu đã merge
 **Trạng thái**: Task-review PASS (lần 2, 23/12), Sang duyệt 23/12. Ledger: `docs/progress/journal/2026-12-23-plan-noi-backend-luong-chuyen.md` (plan 1.1, ba câu Sang chốt khi viết phiếu)
 
+> ⚠️ **Đổi chữ (29/12/2026, BUG-036, Sang chốt):** câu cuối FR-T051-3 ("Thanh báo … giữ nguyên"): thông báo sau khi chọn phương án nay là "Đã thêm vào Chuyến đi của tôi.", thay cho "Đã lưu lịch trình". Nguồn: `docs/progress/bugs/BUG-036.md` ở travel-connect (PR app #200). Vẫn đúng: mọi phần còn lại.
+
 ## 1. Mục đích & Phạm vi
 
 Sau khi chọn phương án, server đã lưu lịch trình (TASK-022, `POST …/selection` → `201`). Nhưng app chưa đọc lại lịch này. RD-11 mở chuyến trên server chỉ ra màn trống ghi "chưa xác định" (`ItineraryScreen.summary`). Sau khi chọn phương án, app mở lịch dựng từ `AppState`. RD-57 đọc qua `FakeItineraryRepository` trong bộ nhớ.

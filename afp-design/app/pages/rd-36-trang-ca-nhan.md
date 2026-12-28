@@ -57,7 +57,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Đổi ảnh từ trang | Snackbar "Đã đổi ảnh đại diện" | "Hoàn tác" |
 | Đang theo dõi rỗng | "Bạn chưa theo dõi ai. Mở một bài ở Khám phá rồi chọn Theo dõi, bài của họ sẽ có ở tab Bạn bè." | Không có |
 | Người theo dõi rỗng | "Chưa có ai theo dõi bạn. Check-in công khai sẽ giúp mọi người tìm thấy bạn." | Không có |
-| Đã lưu rỗng | Theo thẻ: "Chưa lưu nơi nào", "Chưa lưu bài nào", "Chưa lưu lịch trình nào", "Chưa lưu sự kiện nào", kèm câu hướng dẫn | "Mở Khám phá" |
+| Đã lưu rỗng | Theo thẻ: "Chưa lưu nơi nào", "Chưa lưu bài nào", "Chưa lưu lịch trình nào", "Chưa lưu sự kiện nào", kèm câu hướng dẫn. Thẻ Lịch trình: "Lịch trình bạn lưu từ người khác sẽ nằm ở đây. Chuyến bạn tạo nằm ở Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ | "Mở Khám phá": mở Khám phá (RD-60) |
 | Bỏ lưu | Snackbar "Đã bỏ lưu" | "Hoàn tác" |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
 

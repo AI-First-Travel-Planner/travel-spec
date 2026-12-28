@@ -16,7 +16,7 @@
   - Bấm dòng chuyến "Có 3 phương án, chọn một" ở Trang chủ hoặc RD-11.
   - Dùng lịch của người khác ở RD-10.
 - Ra:
-  - "Chọn" rồi xác nhận → Lịch từng ngày RD-63 của chuyến, snackbar "Đã lưu lịch trình." (PRD AC-AI-20.5)
+  - "Chọn" rồi xác nhận → Lịch từng ngày RD-63 của chuyến, snackbar "Đã thêm vào Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ (PRD AC-AI-20.5)
   - "Xem và chỉnh" hoặc bấm ảnh của phương án đang mở → Lịch từng ngày RD-63.
   - "Lên lịch lại" → RD-61.
   - Nút đóng: chuyến chưa có lịch thì về Trang chủ, phương án vẫn chờ. Chuyến đã có lịch thì về Lịch trình, giữ lịch đang dùng, snackbar "Vẫn dùng lịch cũ" kèm "Hoàn tác".
@@ -61,7 +61,7 @@ Chưa có trong MASTER: thẻ phương án dạng mở rộng một thẻ mỗi 
 |---|---|---|
 | Chạm để mở từng phương án | Một thẻ mở, hai thẻ thu | Bấm thẻ khác |
 | Hỏi lại trước khi chọn | Hộp thoại chọn | "Xem lại" · "Chọn" |
-| Đã chọn | Mở RD-63 của chuyến, snackbar "Đã lưu lịch trình." | Không có |
+| Đã chọn | Mở RD-63 của chuyến, snackbar "Đã thêm vào Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ | Không có |
 | Báo phương án | Tấm trượt báo; gửi xong snackbar "Cảm ơn bạn đã báo. Phương án và lịch trình của bạn không thay đổi." Nút cờ tô đậm, mờ, đọc "Đã báo phương án này" | Không có |
 | Lên lịch lại | Tấm trượt lên lịch lại | "Lên lịch lại" |
 | Lên lịch lại khi AI đang chạy chuyến khác | Snackbar "AI đang lên lịch một chuyến khác. Bạn đợi một chút nhé" | Đợi |

@@ -74,7 +74,7 @@ Object.assign(ACT, {
     });
   },
   ask62(app, i) { app.open('pick62', i); },
-  save62(app, i) { const j = app.S.jobs[app.S.job]; const { notes, pics, pay, back, desc } = j.cur || {}; j.picked = plans(j)[i].name; j.cur = Object.assign(draft(j, i), { notes, pics, pay, back, desc }); j.drafts = {}; j.fresh = j.off = false; j.base = null; j.len = 0; app.close(); ACT.go(app, 'home'); app.toast('Đã lưu lịch trình.'); },
+  save62(app, i) { const j = app.S.jobs[app.S.job]; const { notes, pics, pay, back, desc } = j.cur || {}; j.picked = plans(j)[i].name; j.cur = Object.assign(draft(j, i), { notes, pics, pay, back, desc }); j.drafts = {}; j.fresh = j.off = false; j.base = null; j.len = 0; app.close(); ACT.go(app, 'home'); app.toast('Đã thêm vào Chuyến đi của tôi.'); },
   /* Xem phương án thì bỏ màn chờ khỏi đường quay lại */
   options(app) { app.stack = [{ n: 'home' }, { n: 'options' }]; app.draw(); },
 });
