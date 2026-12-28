@@ -4,10 +4,10 @@
 **Dependencies**: TASK-139 (blocks) — cần thước đo dùng lại, prompt v13 · TASK-138 (blocks) — cần nhịp đi
 **Parallel**: no — cùng sửa `PlanPipeline.java`, `GapFiller.java`, `PlanPipelineDiversityTest.java`, `PlanPipelineEvalTest.java`, `PlanOutcomeScorer.java`, `PlannerModelLiveEval.java`, `compare.mjs`, `evals/README.md` với TASK-138, 139
 
-> Viết 28/12/2026. **Bình chọn 28/12/2026, chờ Sang duyệt.** Tách khỏi TASK-139 vì phiếu đó đã có 6 FR và 27 file, quá trần 24 file mỗi phiếu. Prompt v13 chỉ được merge cùng phiếu này.
+> Viết 28/12/2026. **Bình chọn 28/12/2026. Sang duyệt theo đề xuất, Bình báo lại 28/12/2026** (Q1 → Q4). Tách khỏi TASK-139 vì phiếu đó đã có 6 FR và 27 file, quá trần 24 file mỗi phiếu. Prompt v13 chỉ được merge cùng phiếu này.
 
 ## 1. Mục đích & Phạm vi
-Prompt v13 đo đủ ngày 28/12/2026 trượt sát ba ngưỡng merge (TASK-139 §10). Gọi AI lần hai ít sửa được: 20 trong 25 lượt còn cặp trùng thì cả hai lần AI đều trả về cặp trùng. Phiếu này để code thay địa điểm trùng, và thôi gọi AI lần hai vì lý do đó.
+Prompt v13 đo đủ ngày 28/12/2026 trượt sát ba ngưỡng merge (TASK-139 §10). Gọi AI lần hai ít sửa được: 20 trong 25 lượt còn cặp trùng thì cả hai lần AI đều trả về cặp trùng. Phiếu này để code thay địa điểm trùng, và thôi gọi AI lần hai vì lý do đó. Theo Q3 (a), cũng thôi gọi lần hai vì thiếu nhịp.
 
 **In-scope:** thay địa điểm dùng chung khi cặp phương án trùng quá nửa; thay địa điểm lặp trong một phương án; điều kiện gọi AI lần hai; hai chỉ số theo dõi trong EVAL-06.
 
@@ -29,7 +29,7 @@ Prompt v13 đo đủ ngày 28/12/2026 trượt sát ba ngưỡng merge (TASK-139
 - **FR-T144-2 — Thay nơi lặp.** Nơi lặp trong cùng phương án được thay như AC-BE-23.13, với danh mục luôn dùng được, kể cả khi `PLANNER_CATALOG_FILL` tắt. Lần lặp còn sót sau khi gắn nhịp được thử thay thêm một lần theo §6.2. Không cần đủ địa điểm.
 - **FR-T144-3 — Thay tại chỗ.** Mỗi lần thay giữ nguyên giờ của mọi hoạt động khác, số nơi, nhịp, tổng số phương án. Địa điểm thay phải thoả hết §6.2.
 - **FR-T144-4 — Không thay được thì giữ nguyên.** Không có địa điểm thoả §6.2, hoặc bản thay không qua bộ kiểm ⇒ giữ bản cũ. Không báo lỗi, không bỏ phương án.
-- **FR-T144-5 — Gọi AI lần hai.** Bỏ lý do 2 ở FR-T139-4 (cặp dùng lại quá nửa). Vẫn gọi lại theo §6.3. Tối đa 2 lần gọi mỗi job như cũ.
+- **FR-T144-5 — Gọi AI lần hai.** Bỏ cả hai lý do ở FR-T139-4 (thiếu nhịp, cặp dùng lại quá nửa). Vẫn gọi lại theo §6.3. Tối đa 2 lần gọi mỗi job như cũ.
 - **FR-T144-6 — Hai chỉ số theo dõi.** EVAL-06 ghi thêm, không chặn: `interest_match`, tỉ lệ nơi khớp ít nhất một sở thích của chuyến (bỏ nơi giữ lại, bỏ chuyến không có sở thích); `days_end_by_15`, tỉ lệ ngày có hoạt động mà hoạt động cuối xong lúc 15:00 hoặc sớm hơn.
 
 ## 4. Giao diện & Trạng thái
@@ -61,11 +61,12 @@ Thử `extra` AI đề xuất cho ngày đó trước, rồi danh mục theo th�
 | Trường hợp | Gọi lại | Theo |
 |---|---|---|
 | Lần đầu lỗi mạng, 5xx, hoặc sai schema | Có | AC-AI-03.1, không đổi |
-| Xếp thử không ra phương án nào, hoặc ít nhịp hơn dữ liệu cho phép | Có | FR-T139-4 lý do 1, không đổi |
+| Xếp thử không ra phương án nào, dù dữ liệu cho ra được | Có | A4 |
+| Có phương án nhưng ít nhịp hơn dữ liệu cho phép | **Không** | Q3 (a) |
 | Các phương án trùng nhau hoặc lặp địa điểm | **Không** | FR-T144-5 |
 | Đã dùng 2 lần gọi, hoặc lần đầu lâu hơn 20 giây | Không | TASK-041, không đổi |
 
-Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa một lần dù code bù được. Có hai đầu ra thì chọn theo FR-T139-5.
+Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra phương án nào thì dùng lần hai nếu lần đó ra phương án; không thì giữ lần đầu.
 
 ### 6.4 Biên
 - Điểm đến không đủ địa điểm: không thay nơi chung, vẫn thay nơi lặp.
@@ -87,7 +88,8 @@ Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa m
 - [ ] **AC-T144-4** — IF không địa điểm nào thoả §6.2 THEN THE SYSTEM SHALL giữ nguyên phương án và vẫn trả nó.
 - [ ] **AC-T144-5** — WHEN một phương án có địa điểm lặp và danh mục còn địa điểm hợp lệ, THE SYSTEM SHALL thay lần lặp, kể cả khi `PLANNER_CATALOG_FILL` tắt.
 - [ ] **AC-T144-6** — WHEN đầu ra AI đủ số nhịp có thể đạt mà các phương án trùng nhau, THE SYSTEM SHALL không gọi AI thêm.
-- [ ] **AC-T144-7** — WHEN đầu ra AI ít nhịp hơn dữ liệu cho phép, THE SYSTEM SHALL gọi AI thêm đúng một lần.
+- [ ] **AC-T144-7** — WHEN đầu ra AI có phương án nhưng ít nhịp hơn dữ liệu cho phép, THE SYSTEM SHALL không gọi AI thêm.
+- [ ] **AC-T144-8** — WHEN đầu ra AI đúng schema nhưng không xếp được phương án nào, THE SYSTEM SHALL gọi AI thêm đúng một lần.
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
@@ -103,7 +105,7 @@ Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa m
 | TC-09 | Pipeline `PlanPipelineDuplicateTest` | Đầu ra 4, 3, 2, phương án thưa nằm trọn trong phương án dày, đủ địa điểm, bù danh mục tắt | 1 lần gọi; ba nhịp; không cặp nào quá nửa; số nơi giữ nguyên |
 | TC-10 | Pipeline | Như TC-09, danh mục không còn nơi vừa giờ mở cửa | 1 lần gọi; giữ ba phương án |
 | TC-11 | Pipeline | Có địa điểm lặp, `extra` rỗng, bù danh mục tắt | Không còn lặp |
-| TC-12 | Pipeline | Lần đầu thiếu nhịp; lần đầu sai schema | Gọi lần hai ở cả hai |
+| TC-12 | Pipeline | Lần đầu thiếu nhịp; lần đầu sai schema; lần đầu không ra phương án | 1 lần gọi; 2; 2 |
 | TC-13 | Unit `PlanOutcomeScorerTest` | Nơi khớp, không khớp, giữ lại; ngày xong 15:00, 15:01, ngày rỗng | Đếm đúng `interest_match`, `days_end_by_15` |
 | EVAL | Eval tất định `evalPaceReuse_…` | Fixture `eval-pace-reuse.json` với luật mới | 1 lần gọi; ba nhịp; không cặp nào quá nửa; 100% qua bộ kiểm |
 
@@ -122,6 +124,8 @@ Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa m
 - Bốn ngưỡng lịch cuối cùng đạt. Khi bật bù danh mục: 96,6%, 3,0%, 2,3%; chỉ số cuối còn trượt mức 2%.
 - **`right_place` chưa đạt.** Tính trên các lần gọi còn lại theo luật mới: 67/71 (94,4%), kém v11 5,6 điểm, phiếu chỉ cho kém 5. Code loại các địa điểm này trước khi xếp lịch nên người dùng không thấy, nhưng ngày đó có thể thiếu nơi. Xem Q3.
 
+**Sau khi bỏ lần gọi hai vì thiếu nhịp (Q3 (a)), chấm lại cùng đầu ra: đạt mọi điều kiện merge đã đo.** Bù danh mục tắt: đủ ba nhịp 54/58 (93,1%), cặp dùng lại quá nửa 5/160 (3,1%), phương án lặp 4/175 (2,3%), vượt trần 0/651. Câu trả lời đầu: `right_place` 59/60 (98,3%, v11 120/120), `well_formed`, `ids_valid`, `no_empty_day` 60/60. `interest_match` 65,7%, `days_end_by_15` 71,4%. Gọi lần hai 0/60 lượt; không lượt nào ra lịch rỗng nên A4 không ảnh hưởng số đo. Khi bật bù danh mục: 96,6%, 3,0%, 2,3%; chỉ số cuối vẫn trượt mức 2%.
+
 **Nhược điểm đã đo**
 - So với v11 cùng code thay, v13 khớp sở thích thấp hơn khoảng 6 điểm, và số ngày xong lúc 15:00 hoặc sớm hơn cao hơn khoảng 18 điểm phần trăm. Xem Q2.
 - Ngày có khoảng trống từ 2 giờ: 42,7% → 44,5%.
@@ -137,13 +141,14 @@ Xếp thử chạy trước bước thay và lấp, nên có lúc gọi thừa m
 **Map TEST_PLAN:** SP-01 · Eval tất định
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Duyệt luật thay (Sang).** Bình chọn 28/12/2026. Danh mục được dùng để **thay** kể cả khi `PLANNER_CATALOG_FILL` tắt; cờ này vẫn chỉ điều khiển việc **lấp** chỗ trống. **Đề xuất** đồng ý.
-- **Q2 — ⏳ Có chấp nhận v13 kém v11 ở hai chỉ số theo dõi không (Sang).** (a) Chấp nhận, theo dõi tiếp; giờ hết lịch xử lý ở CR-016. (b) Không, giữ v11 và dùng code thay: khi đó chỉ 87,1% lượt đủ ba nhịp nếu không bật bù danh mục. **Đề xuất (a)**: đủ ba nhịp là mục tiêu của CR-015.
-- **Q3 — ⏳ `right_place` (Sang).** (a) Giữ ngưỡng, bỏ luôn lần gọi AI thứ hai vì thiếu nhịp: 59/60 đạt, đổi lại đủ ba nhịp còn 54/58 (93,1%). (b) Giữ lần gọi hai, và `right_place` chuyển sang chỉ ghi, vì code đã loại các địa điểm này. (c) Giữ cả hai như hiện nay: v13 chưa merge được. **Đề xuất (a)**: không phải nới ngưỡng sau khi thấy số, và bớt tiền AI. Chưa chọn thì code theo (c).
-- **Q4 — ⏳ Chấm lại có đủ để kết luận không (Sang).** (a) Nhận kết quả chấm lại trên đầu ra v13 đã lưu, vì prompt không đổi. (b) Đo mới 60 lượt, khoảng 70 lần gọi Gemini, cần Bình cho thêm hạn mức. **Đề xuất (a)**, rồi chạy EVAL-01 trên staging sau merge.
+- **Q1 — ✅ Đồng ý luật thay.** **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. Bình chọn 28/12/2026. Danh mục được dùng để **thay** kể cả khi `PLANNER_CATALOG_FILL` tắt; cờ này vẫn chỉ điều khiển việc **lấp** chỗ trống. **Đề xuất** đồng ý.
+- **Q2 — ✅ (a). Có chấp nhận v13 kém v11 ở hai chỉ số theo dõi không.** **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. (a) Chấp nhận, theo dõi tiếp; giờ hết lịch xử lý ở CR-016. (b) Không, giữ v11 và dùng code thay: khi đó chỉ 87,1% lượt đủ ba nhịp nếu không bật bù danh mục. **Đề xuất (a)**: đủ ba nhịp là mục tiêu của CR-015.
+- **Q3 — ✅ (a). `right_place`.** **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. (a) Giữ ngưỡng, bỏ luôn lần gọi AI thứ hai vì thiếu nhịp: 59/60 đạt, đổi lại đủ ba nhịp còn 54/58 (93,1%). (b) Giữ lần gọi hai, và `right_place` chuyển sang chỉ ghi, vì code đã loại các địa điểm này. (c) Giữ cả hai như hiện nay: v13 chưa merge được. **Đề xuất (a)**: không phải nới ngưỡng sau khi thấy số, và bớt tiền AI.
+- **Q4 — ✅ (a). Chấm lại có đủ để kết luận không.** **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. (a) Nhận kết quả chấm lại trên đầu ra v13 đã lưu, vì prompt không đổi. (b) Đo mới 60 lượt, khoảng 70 lần gọi Gemini, cần Bình cho thêm hạn mức. **Đề xuất (a)**, rồi chạy EVAL-01 trên staging sau merge.
 - **A1 —** 1 km, 30 phút, 135 phút là hằng số trong code, đổi được mà không đổi luật.
 - **A2 —** Thứ tự làm trong chuỗi: xong phiếu này mới tới TASK-140.
-- **A3 —** `itinerary-api.md` §3.11 đang ghi id của lần gọi trước được gửi "khi gọi thêm vì các phương án quá giống nhau". Sau phiếu này lý do là thiếu nhịp. Dữ liệu gửi không đổi; sửa câu chữ ở lần bump contract của TASK-140.
+- **A3 —** `itinerary-api.md` §3.11 đang ghi id của lần gọi trước được gửi "khi gọi thêm vì các phương án quá giống nhau". Sau phiếu này lý do là lần đầu không ra phương án nào. Dữ liệu gửi không đổi; sửa câu chữ ở lần bump contract của TASK-140.
+- **A4 —** Q3 (a) chỉ nói bỏ lần gọi hai "vì thiếu nhịp". Lần đầu không ra phương án nào thì vẫn gọi lại, như trước phiếu này: bỏ luôn thì người dùng nhận lỗi thay vì lịch.
 
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/planner/domain/DuplicateSwapper.java` — tạo mới

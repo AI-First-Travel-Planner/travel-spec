@@ -1,6 +1,6 @@
 # CR-015 · Ba phương án là ba nhịp đi
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bình chốt hướng 27/12/2026; Sang duyệt S1–S5 ngày 28/12/2026 (S2–S5 theo đề xuất (a)). S6, S7 thêm sau: S6 Sang duyệt, Bình báo lại; S7 (TASK-144) chờ Sang duyệt.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Phiếu thi công: chuỗi CH-138-ba-nhip-di (TASK-138 → TASK-140).
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bình chốt hướng 27/12/2026; Sang duyệt S1–S5 ngày 28/12/2026 (S2–S5 theo đề xuất (a)). S6, S7 thêm sau: S6 Sang duyệt, Bình báo lại; S7 (TASK-144) Sang duyệt theo đề xuất, Bình báo lại 28/12/2026.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Phiếu thi công: chuỗi CH-138-ba-nhip-di (TASK-138 → TASK-140).
 
 | Trường | Nội dung |
 |---|---|
@@ -147,7 +147,7 @@ Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 - **S4 — ✅ Khi chỉ dựng được 1–2 nhịp (Sang 28/12/2026: (a)).** (a) Trả 1–2 phương án. (b) Trả đủ 3, cho phép hai phương án cùng nhịp nhưng khác địa điểm. **Đề xuất (a)**: đúng ý "mỗi phương án một nhịp". Cái giá là chuyến dài ở điểm đến ít địa điểm, hoặc chuyến chỉ còn vài giờ, sẽ ít lựa chọn hơn nay.
 - **S5 — ✅ Ngày hết lịch sớm (Sang 28/12/2026: (a)).** (a) Mục tiêu chỉ áp cho Khám phá nhiều và Vừa phải; Thong thả chỉ ghi số. (b) Áp cho cả ba. CR-016 S4 đề xuất thay câu này (Thong thả kéo tới bữa tối): còn chờ quyết ở CR-016. **Đề xuất (a)**: áp cho Thong thả thì phải chèn thêm nơi, tức mất nhịp.
 - **S6 — ✅ (a). Điều kiện merge của prompt mới (28/12/2026).** Bình chọn (a), **Sang duyệt, Bình báo lại 28/12/2026**. (a) Chấm lịch cuối cùng người dùng nhận, ngưỡng ở TASK-139 §10. (b) Giữ mức AI trả đúng số nơi ≥ 80% và làm thêm một vòng prompt. (c) Dừng phần prompt, giữ v11. **Đề xuất (a)**; ưu, nhược điểm ở TASK-139 §10 và Q1, Q2.
-- **S7 — ⏳ Code thay địa điểm trùng (28/12/2026).** Bình chọn 28/12/2026, chờ Sang duyệt. Thay cho lần gọi AI thứ hai vì trùng. Luật, số đo và bốn câu hỏi ở TASK-144.
+- **S7 — ✅ Code thay địa điểm trùng (28/12/2026).** Bình chọn, **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. Thay cho lần gọi AI thứ hai vì trùng; lần gọi hai vì thiếu nhịp cũng bỏ. Luật, số đo và bốn câu hỏi ở TASK-144.
 
 ## 7. Kết cục
 

@@ -8,7 +8,7 @@
 >
 > **Sửa 28/12/2026.** Bình chọn hướng, **Sang duyệt, Bình báo lại 28/12/2026**: (1) FR-T139-1 gửi số nơi kèm tên phương án thay mảng ba số, prompt v13 thay v12; (2) điều kiện merge ở §10 chấm lịch cuối cùng thay câu trả lời thô của AI. Lý do (1): AI đọc `[4, 3, 2]` thành số nơi của ngày 1, 2, 3 (EVAL-06, v12). Bản v12 chỉ dùng để đo, chưa phát hành.
 
-> ⚠️ **Thay một phần bởi [TASK-144](TASK-144.md) (28/12/2026, Bình chọn, chờ Sang duyệt):** không gọi AI lần hai vì các phương án trùng nhau nữa (FR-T139-4 lý do 2, AC-T139-2, TC-07 và các phần liên quan ở TC-06, TC-09); code thay địa điểm trùng. Prompt v13 chỉ merge cùng TASK-144.
+> ⚠️ **Thay một phần bởi [TASK-144](TASK-144.md) (Sang duyệt theo đề xuất, Bình báo lại 28/12/2026):** không gọi AI lần hai vì thiếu nhịp hay vì các phương án trùng nhau nữa (FR-T139-4, FR-T139-5, AC-T139-2, AC-T139-3, AC-T139-5, TC-06, TC-07, TC-09, case EVAL); code thay địa điểm trùng. Chỉ gọi thêm khi lần đầu lỗi, sai schema hoặc không ra phương án nào (TASK-144 §6.3). Prompt v13 chỉ merge cùng TASK-144.
 
 ## 1. Mục đích & Phạm vi
 Prompt v11 xin "2 đến 4 địa điểm mỗi ngày" cho cả ba phương án, nên AI cho cả ba khoảng 4 nơi. Code cắt được phương án dày thành thưa, nhưng không tự làm thưa thành dày. Phiếu này nói cho AI biết mỗi phương án cần bao nhiêu nơi, và thay thước đo "giống nhau" cũ vốn không còn nghĩa khi số nơi khác nhau.
@@ -216,7 +216,7 @@ Khi **bật** bù danh mục: đủ ba nhịp 56/58 (96,6%, đạt), cặp dùng
 - **`right_place`:** 5 trong 6 lần trượt ở lần gọi hai, chủ yếu đặt địa điểm của điểm đến này vào ngày của điểm đến kia; có lần chọn cả khách sạn, quán cà phê.
 - **`pace_ok`:** phương án 2 vượt số nơi ở 31 trong 32 lần gọi một bị trượt.
 
-Hướng xử lý tiếp: TASK-144, để code thay địa điểm trùng. Bình chọn 28/12/2026, chờ Sang duyệt.
+Hướng xử lý tiếp: TASK-144, để code thay địa điểm trùng. Bình chọn, Sang duyệt theo đề xuất, Bình báo lại 28/12/2026. Kết quả sau khi làm: TASK-144 §10.
 
 <details><summary>Điều kiện cũ (27/12/2026), đã thay</summary>
 
