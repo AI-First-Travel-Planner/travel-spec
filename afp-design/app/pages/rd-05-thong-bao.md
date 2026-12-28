@@ -41,7 +41,7 @@ Thẻ "Yêu cầu":
 - Mục "Chờ bạn đồng ý": ảnh, "{tên} muốn tham gia chuyến {thành phố}", hai nút "Từ chối" và "Đồng ý".
 - Mục "Bạn đã gửi": "Chuyến của {tên}" · "Chờ {tên} đồng ý".
 
-Hộp xin quyền của hệ điều hành: icon chuông, "Cho phép ứng dụng gửi thông báo cho bạn?", nút "Cho phép" và "Không cho phép". Chỉ mở khi bấm "Bật thông báo".
+Hộp xin quyền của hệ điều hành: icon chuông, "Cho phép ứng dụng gửi thông báo cho bạn?", nút "Cho phép" và "Không cho phép". Chỉ mở khi bấm "Bật thông báo", hoặc khi bật một công tắc ở màn con Thông báo của Cài đặt (RD-39e) lúc app chưa từng xin quyền.
 
 Lời nhắc trên màn khoá, 30 phút trước hoạt động:
 - Dòng đầu: icon chuông, "Nhắc lịch", "bây giờ".
@@ -81,7 +81,7 @@ Chưa có trong MASTER: dòng thông báo (ảnh hoặc icon, chữ, giờ, dấ
 | Tin nhắn, theo dõi, bài mới | Chưa có trong contract | Ẩn dòng |
 
 ## Tiêu chí hiển thị
-- Người dùng chưa từng có chuyến đi → app chưa xin quyền thông báo; hộp xin quyền chỉ hiện khi bấm "Bật thông báo".
+- Người dùng chưa từng có chuyến đi → app chưa xin quyền thông báo; hộp xin quyền chỉ hiện khi bấm "Bật thông báo", hoặc khi bật một công tắc ở RD-39e lúc app chưa từng xin quyền.
 - Người dùng có hoạt động lúc 09:00 theo giờ ở điểm đến → nhận lời nhắc lúc 08:30, ghi cả cách đi và thời gian đi.
 - Người dùng chạm một dòng → dòng thành đã đọc và mở đúng chỗ của việc đó.
 - Người dùng bấm "Tham gia" ở thẻ Lời mời → vào chuyến của người mời, lời mời biến khỏi danh sách.

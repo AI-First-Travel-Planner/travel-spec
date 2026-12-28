@@ -52,7 +52,7 @@ const PUSH39 = [['Trên đường đi', [['r', 'Nhắc lịch', '30 phút trư�
 SCREEN.push39 = S => {
   const on = on05(S);
   return `<div class="c64 m11 st39"><header>${ib('arrow-left', 'Quay lại', a('back'))}<h1>Thông báo</h1></header><div class="scroll" data-k="pu39">${on ? '' : `<section class="of05">${mascot('hi', 'still')}<div><b>Thông báo đang tắt</b><p>Bật để không lỡ giờ đi.</p><button type="button" class="btn primary" ${a('may05')}>Bật thông báo</button></div></section>`}
-${PUSH39.map(([h, l]) => `<h2 class="sec">${h}</h2><div class="box11 ${on ? '' : 'dim39'}">${l.map(([k, n, s]) => sw39('', n, a('push39', k), on && S.st.push.has(k), s, !on)).join('')}</div>`).join('')}
+${PUSH39.map(([h, l]) => `<h2 class="sec">${h}</h2><div class="box11">${l.map(([k, n, s]) => sw39('', n, a('push39', k), S.st.push.has(k), s)).join('')}</div>`).join('')}
 <p class="nt39">Loại đã tắt vẫn có trong mục Thông báo của ứng dụng.</p></div></div>`;
 };
 
@@ -94,7 +94,8 @@ Object.assign(ACT, {
   },
   auto39(app) { const { st, feed } = app.S; st.auto = !st.auto; POSTS.filter(p => p.vi).forEach(p => feed.tr[st.auto ? 'add' : 'delete'](p.id)); app.draw(); app.toast(st.auto ? 'Bài tiếng nước ngoài sẽ hiện bằng tiếng Việt' : 'Bài viết hiện bằng tiếng gốc'); },
   dark39(app) { const { st } = app.S; st.dark = !st.dark; app.draw(); },
-  push39(app, k) { flip(app.S.st.push, k); app.draw(); },
+  /* Công tắc luôn lưu; bật lần đầu khi chưa từng hỏi quyền thì mở hộp quyền một lần, đã từ chối thì không hỏi lại */
+  push39(app, k) { const { S } = app; flip(S.st.push, k); app.draw(); if (S.st.push.has(k) && !on05(S) && S.nt.on == null) ACT.may05(app); },
   nt39(app, i) { app.S.nt.t = i; ACT.go(app, 'noti', 'Thông báo'); },
   mail39(app) { app.toast(`Đã gửi lại email xác minh tới ${app.S.au.mail}.`); },
   code39(app) { app.open('code39'); },

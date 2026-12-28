@@ -61,7 +61,8 @@ Người thử closed testing trên Google Play dùng **bản prod** trỏ backe
 | Tag `app-vX.Y.Z` | `flutter build appbundle --flavor prod --release --obfuscate --split-debug-info` ký khoá upload → tải mapping R8 + symbol Dart lên Crashlytics → tải AAB lên **internal testing**; Nhi (P3) chuyển sang closed testing sau smoke test trên máy thật |
 | Nộp production | thủ công trên Play Console bởi P3 sau khi P1 duyệt checklist (`RELEASE-GOOGLE-PLAY.md`) |
 
-- **Kiểm manifest:** quyền cho phép ở GĐ1 chỉ `INTERNET`, `ACCESS_NETWORK_STATE` (cộng quyền nội bộ do thư viện đã duyệt cần, liệt kê trong rule 02 app). Fail nếu có `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `POST_NOTIFICATIONS`, `com.google.android.gms.permission.AD_ID`.
+- **Kiểm manifest:** quyền cho phép ở GĐ1 chỉ `INTERNET`, `ACCESS_NETWORK_STATE` (cộng quyền nội bộ do thư viện đã duyệt cần, liệt kê trong rule 02 app). Fail nếu có `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `com.google.android.gms.permission.AD_ID`.
+  **Sửa 28/12/2026 (Sang duyệt ADR-E12):** cho phép thêm `POST_NOTIFICATIONS` (xin lúc người dùng bấm "Bật thông báo", R-13.1) và các quyền nội bộ mà package nhận FCM của ADR-AP-02 thêm vào manifest gộp; danh sách đo trên manifest gộp ở app TASK-153 và ghi vào rule 02 app. Data safety khai "Mã thiết bị hoặc mã khác" chia sẻ với Google (`notification-api.md` §3.6).
 - **Kiểm phụ thuộc cấm:** plugin `firebase_analytics` trong `pubspec.lock`; `firebase-analytics`, `play-services-measurement*`, SDK quảng cáo trong cây phụ thuộc Android (ADR-E09).
 - **Phiên bản:** `versionName` SemVer theo tag; `versionCode` số nguyên tăng đơn điệu do CI sinh (`--build-number`), không sửa tay, không dùng lại. Mỗi tag lưu AAB + `mapping.txt` + thư mục symbol Dart làm artifact. Flavor `dev`/`staging`/`prod` khai trong Gradle của thư mục `android/`, chọn bằng `--flavor` + `--dart-define`.
 - Tải lên Play dùng service account riêng, quyền tối thiểu (chỉ app này, chỉ kênh thử); khoá JSON nằm trong GitHub secret, xoay vòng sau khi công khai.
@@ -113,4 +114,4 @@ Người thử closed testing trên Google Play dùng **bản prod** trỏ backe
 - Play đổi yêu cầu ký hoặc định dạng gói trước khi nộp production.
 - Thời gian CI làm chậm vòng sửa lỗi trong closed testing.
 - Chuyển backend sang Google Cloud (ADR-E02 lộ trình) ⇒ viết lại mục 3 (deploy, xác thực CI, bí mật) bằng ADR mới.
-- GĐ2 thêm thông báo đẩy (FL-29) ⇒ mở `POST_NOTIFICATIONS` trong danh sách cho phép cùng cập nhật Data safety.
+- GĐ2 thêm thông báo đẩy (FL-29) ⇒ mở `POST_NOTIFICATIONS` trong danh sách cho phép cùng cập nhật Data safety. **Đã làm 28/12/2026** (mục 4 "Kiểm manifest", ADR-E12).

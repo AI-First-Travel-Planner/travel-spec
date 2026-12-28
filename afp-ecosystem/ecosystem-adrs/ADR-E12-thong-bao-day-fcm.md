@@ -1,6 +1,6 @@
 # ADR-E12: Thông báo — hộp thông báo trong CSDL, đẩy qua FCM bằng outbox
 
-**Status**: Proposed · **Scope**: afp-backend (`notification`, `integrations/push`) · afp-app (quyền thông báo, nhận đẩy) · contract [`notification-api.md`](../api-contracts/notification-api.md) · chính sách quyền riêng tư
+**Status**: Accepted (Sang duyệt 28/12/2026, chưa chạy ba bước thử ở Consequences; xem ghi chú dưới) · **Scope**: afp-backend (`notification`, `integrations/push`) · afp-app (quyền thông báo, nhận đẩy) · contract [`notification-api.md`](../api-contracts/notification-api.md) · chính sách quyền riêng tư
 **Người quyết**: Sang (P1) · **Đối trọng**: Bình (Backend TL) · **Chặn**: [CR-009](../cr/CR-009-thong-bao.md) · thông báo của nhóm đi cùng nhau, chi tiêu, chat, nhắc lịch
 
 > Soạn 19/12/2026. Nguồn nghiệp vụ: RD PRD v0.8 FR-KP-76, FR-KP-77, FR-NN-90, FR-TK-12 (`travel-connect/docs/rd-spec/PRD.md`, nhánh `spike/rd-01-ngan-sach-so-tien`); hướng: TECH-ARCHITECTURE §4.9. Liên quan: ADR-E01, E02 (Decision 8: không dùng FCM tới khi FL-29 vào GĐ2), E06 (`firebase-admin` cho danh tính), E07 (mock-first), E10 (danh sách quyền Android).
@@ -49,6 +49,13 @@ Chọn **A**.
   2. Gửi lặp cùng `tag` có thay dòng cũ không, khi app ở nền và khi đã đóng.
   3. Gỡ app rồi gửi có trả `UNREGISTERED` không, sau bao lâu.
 - Việc phát sinh khi duyệt: sửa ADR-E01, E02 Decision 8, E06, E10 (mở `POST_NOTIFICATIONS`), rule 02 (bỏ dòng "không dùng FCM tới GĐ2"), rule 03 (module `notification`), ghi chú trong `build.gradle`; `data-model.md` mục `notification`, `device_token`; App chọn package nhận FCM (cần duyệt dependency phía App); chính sách quyền riêng tư thêm token máy gửi Google; xoá tài khoản xoá hộp, thiết bị, outbox.
+
+## Ghi chú duyệt (28/12/2026)
+
+- Sang duyệt `Accepted` khi **chưa chạy** ba bước thử ở Consequences. Căn cứ: Backend staging đã gửi FCM thật (`travel-backend` `integrations/push/FcmPushSender.java`, origin/main `0334072`). Ba bước thử chuyển thành ca thử trên máy thật ở app TASK-153; kết quả ghi vào journal của phiếu đó. Bước nào không đạt ⇒ sửa ADR này, không âm thầm bỏ.
+- Việc phát sinh đã làm cùng lượt duyệt: ADR-E10 mở `POST_NOTIFICATIONS`. Phía app chọn package nhận FCM ở ADR-AP-02 (`afp-app/docs/specs/architecture.md` §6).
+- Việc phát sinh còn lại, làm ở phiếu tương ứng: rule 02 app (bỏ dòng FCM "chờ ADR-AP") và bảng `docs/tech-stack-deps.md` ở TASK-153; Data safety ("Mã thiết bị hoặc mã khác", chia sẻ với Google) trước track Google Play đầu tiên có bản nhận đẩy; chính sách quyền riêng tư nêu token máy gửi Google; ADR-E01 mục "Thao tác chạy lâu" và ADR-E02 Revisit còn ghi theo giai đoạn cũ, chỉ là lịch sử.
+- Contract `notification-api.md` v0.1 §3.6 ("app đang mở: không hiện thông báo hệ thống") đang được đề nghị đổi ở CR-017; ADR này không phụ thuộc dòng đó.
 
 ## Revisit khi
 
