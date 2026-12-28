@@ -4,7 +4,7 @@
 **Chain**: CH-160-noi-dang-o (1/3). TASK-160 làm nền vị trí. TASK-161 làm tab đầu RD-60 khi chưa có vị trí (theo chuyến đang đi, nút "Bật vị trí"). TASK-162 làm bảng tin theo toạ độ và tên nơi, chờ ghim contract CR-018
 **Dependencies**: TASK-035 (file) — cùng tạo seam `lib/core/location/` và sửa manifest; phiếu nào lên sau thì dùng lại seam theo TASK-035 §11 khối "Theo ADR-AP-04". Package đã duyệt (`docs/tech-stack-deps.md:34`, ADR-AP-04 mục 1); không gọi API
 **Parallel**: no — đụng thật với TASK-035 (seam, manifest, `check-android.sh`, TC-49): phiếu nào lên sau thì dùng lại seam theo TASK-035 §11 khối "Theo ADR-AP-04". Các file chung khác (`strings.dart`, `data_overrides.dart`, `app.dart`, `pubspec.yaml`) chỉ thêm dòng, xung đột merge là cơ học (xem "Kết quả `task-collision.sh`")
-**Trạng thái**: Nháp 29/12/2026. `/task-review` hai lượt (review độc lập): lượt một NEEDS-FIX, đã sửa; lượt hai còn số dòng design RD-47, đã sửa (chỉ sửa chữ, chưa review lại). Đạt điều kiện `/implement-task` sau khi spec merge. Sang chốt tách ba phiếu, gộp việc gỡ công tắc "Báo trễ khi không mở ứng dụng" vào phiếu này, dự phòng theo ADR-AP-04 mục 6 (journal `travel-connect/docs/progress/journal/2026-12-29-phieu-noi-dang-o.md`)
+**Trạng thái**: Nháp 29/12/2026. `/task-review` (review độc lập): lượt một NEEDS-FIX, đã sửa; lượt hai còn số dòng design RD-47, đã sửa; lượt ba NEEDS-FIX (bản giả `FakeLocationService` chưa tả, chưa có TC bấm hai lần), đã sửa; lượt bốn PASS, sau đó thêm câu làm rõ bản giả (giá trị mặc định, giữ `check()`, `request()` chưa trả) và ý Đang tải ở TC-T160-4; lượt năm PASS (soát phần đổi). Spec ghim `49d136d` (travel-connect PR #199); bản sửa ở travel-spec PR #205, ghim lại sau khi PR đó merge, trước `/implement-task`. Chỉ đạt điều kiện `/implement-task` khi có lượt PASS. Sang chốt tách ba phiếu, gộp việc gỡ công tắc "Báo trễ khi không mở ứng dụng" vào phiếu này, dự phòng theo ADR-AP-04 mục 6 (journal `travel-connect/docs/progress/journal/2026-12-29-phieu-noi-dang-o.md`)
 
 ## 1. Mục đích & Phạm vi
 
@@ -48,6 +48,7 @@ App có cách đọc vị trí máy dùng chung cho mọi màn, chỉ khi app đ
   - Cờ `false`: `check()` trả `denied` dù hệ điều hành còn quyền, và `current()` trả `null` mà không gọi plugin. Khi cờ bật, `deniedForever` và `serviceDisabled` giữ nguyên.
   - `request()` được hệ điều hành cấp quyền thì đặt cờ `true`, cho mọi màn gọi nó (RD-47 ở phiếu này, RD-60 ở TASK-161, RD-66 ở TASK-035).
   - Nối cờ với `LaunchStore.locationOn` (giá trị lưu qua `LaunchPersistence`) bằng widget `LocationConsentSync` ở `lib/app/location_consent_sync.dart`, đặt ngay dưới `LaunchScope`. Widget đọc `LaunchScope`: khi dựng và khi `LaunchStore` đổi thì đặt provider theo `locationOn`; provider đổi thì ghi lại `locationOn` và gọi `onChanged` của `LaunchScope` để lưu. `app.dart` bọc cây bằng widget này. Harness test nào dựng `LaunchScope` riêng (vd `test/privacy_delete_test.dart:47-51, 83`) cũng bọc nó, nhờ vậy `store.locationOn` trong test vẫn đúng. Đăng xuất giữ cờ như mọi lựa chọn của máy (TC-03 ở `test/app/sign_out_test.dart`).
+  - Bản giả cho test widget `test/support/fake_location_service.dart`: `FakeLocationService` nhận `Ref` và đọc, ghi `locationConsentProvider` như seam thật. Cờ tắt thì `check()` trả `denied` và `current()` trả `null`; cờ bật thì `check()` trả giá trị cài sẵn. `check()` và `request()` cài sẵn mặc định `granted` (ca "d" dùng mặc định này). `request()` trả giá trị cài sẵn và bật cờ khi là `granted`. `check()` và `request()` có thể giữ chưa trả bằng một `Completer` do test điều khiển (ca bấm hai lần, ca Đang tải ở TC-T160-4); test hoàn tất `Completer` rồi mới kiểm số lần gọi. `current()` trả giá trị cài sẵn (mặc định `null`). `openAppSettings()` trả giá trị cài sẵn (mặc định `true`). Có bộ đếm số lần gọi `check()`, `request()` và `openAppSettings()`. Nhờ vậy ca "d" của `test/privacy_delete_test.dart` (dòng 146, 160, 165) giữ nguyên giá trị kỳ vọng.
 - **FR-T160-3 — Manifest và CI (ADR-AP-04 Hệ quả).**
   - `AndroidManifest.xml`: bỏ dòng `ACCESS_COARSE_LOCATION … tools:node="remove"` (`:10`). Thêm `<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />` để không phụ thuộc SDK Vietmap tự khai. Thêm `ACCESS_BACKGROUND_LOCATION` với `tools:node="remove"`. Trong `<application>`, thêm `<service android:name="com.baseflow.geolocator.GeolocatorLocationService" tools:node="remove" />`. Giữ dòng gỡ `ACCESS_FINE_LOCATION` (`:9`) và `ACCESS_WIFI_STATE` (`:11`). Sửa chú thích `:8`: vị trí lúc dùng, mức gần đúng, qua `geolocator` (ADR-AP-04); `FINE` mở ở TASK-035; Wi-Fi state vẫn gỡ.
   - `scripts/ci/check-android.sh`: thêm `android.permission.ACCESS_COARSE_LOCATION` vào danh sách cho phép. Báo lỗi (mã 1) nếu manifest gộp có `ACCESS_BACKGROUND_LOCATION`, `FOREGROUND_SERVICE_LOCATION` hoặc `com.baseflow.geolocator.GeolocatorLocationService`.
@@ -60,7 +61,7 @@ App có cách đọc vị trí máy dùng chung cho mọi màn, chỉ khi app đ
   - `openAppSettings()` trả `false`: snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được.".
   - Bấm nhiều lần khi `request()` chưa xong: chỉ một lần gọi.
 - **FR-T160-5 — Trạng thái thật của quyền và nút "Ngừng dùng vị trí".**
-  - Nhãn dòng Vị trí và trạng thái tấm đọc `check()`: "Khi dùng ứng dụng" khi `granted`, còn lại "Đang tắt". Đọc lại khi mở màn và khi app quay lại trước mặt. Người dùng thu hồi quyền ở Cài đặt máy thì quay lại màn thấy "Đang tắt" và nút "Cho phép vị trí", không kẹt ở trạng thái bật. App không tự đổi cờ trong trường hợp này.
+  - Nhãn dòng Vị trí và trạng thái tấm đọc `check()` của seam (seam đã tính cờ, FR-T160-2): "Khi dùng ứng dụng" khi `granted`, còn lại "Đang tắt". Đọc lại khi mở màn và khi app quay lại trước mặt. Người dùng thu hồi quyền ở Cài đặt máy thì quay lại màn thấy "Đang tắt" và nút "Cho phép vị trí", không kẹt ở trạng thái bật. App không tự đổi cờ trong trường hợp này.
   - "Ngừng dùng vị trí" đặt cờ `false` qua `locationConsentProvider`, đóng tấm, snackbar "Đã ngừng dùng vị trí" như hiện có. Mở lại màn không tự gọi `request()` và không tự bật lại cờ.
 - **FR-T160-6 — Gỡ công tắc nền.**
   - Bỏ `AppSwitchRow` "Báo trễ khi không mở ứng dụng" khỏi tấm. Bỏ nhãn "Cả khi không mở" và ba hằng `privacyLocationBackground`, `privacyLocationBackgroundSub`, `privacyLocationAlways` ở `strings.dart`.
@@ -73,7 +74,7 @@ Design: `afp-design/app/pages/rd-47-quyen-rieng-tu.md` (Δ 29/12 trong cùng PR 
 
 | Trạng thái | Khi nào | Hiển thị | Hành động |
 |---|---|---|---|
-| Đang tải | `check()` chưa trả (thường dưới 100 ms) | Dòng Vị trí giữ nhãn lần trước, không khung xương | Không |
+| Đang tải | `check()` chưa trả (thường dưới 100 ms) | Dòng Vị trí giữ nhãn lần trước; lần đầu mở màn thì theo cờ (`true` là "Khi dùng ứng dụng", `false` là "Đang tắt"); không khung xương | Không |
 | Rỗng | Không áp dụng: dòng Vị trí luôn có nhãn | — | — |
 | Lỗi | `check()` lỗi | Coi như "Đang tắt" (ADR-AP-04 mục 3) | Bấm "Cho phép vị trí" |
 | Mất mạng | Không áp dụng: quyền vị trí không cần mạng | Như khi có mạng | — |
@@ -140,7 +141,7 @@ Không có mã lỗi API.
 | TC-T160-1 | Unit | Seam với hàm plugin giả: quyền `whileInUse`, `always`, `denied`, `deniedForever`, định vị tắt; plugin ném lỗi | `granted`, `granted`, `denied`, `deniedForever`, `serviceDisabled`; lỗi → `denied` | AC-T160-1 |
 | TC-T160-2 | Unit | Cờ tắt, plugin báo `whileInUse` | `check()` = `denied`; `current()` = `null`, hàm đọc vị trí của plugin không được gọi | AC-T160-2 |
 | TC-T160-3 | Unit | `request()` được cấp → cờ bật; `current(low)`, `current(high)` truyền đúng mức; quá giờ → `null`; `GeoPoint(16.05, 108.2).toString()` | Cờ `true`; mức đúng; `null`; chuỗi không chứa `16.05`, `108.2` | AC-T160-1, 7 |
-| TC-T160-4 | Widget | RD-47, `FakeLocationService` trả lần lượt `granted`, `denied`, `serviceDisabled`, `deniedForever` khi bấm "Cho phép vị trí"; `deniedForever` với `openAppSettings()` trả `false`; mở màn mà chưa bấm | Đúng snackbar và nhãn ở FR-T160-4; `deniedForever` gọi `openAppSettings()`, trả `false` thì hiện snackbar "Chưa bật được vị trí…"; mở màn: `request()` không được gọi | AC-T160-1, 3 |
+| TC-T160-4 | Widget | RD-47, `FakeLocationService` trả lần lượt `granted`, `denied`, `serviceDisabled`, `deniedForever` khi bấm "Cho phép vị trí"; `deniedForever` với `openAppSettings()` trả `false`; mở màn mà chưa bấm | Đúng snackbar và nhãn ở FR-T160-4; `deniedForever` gọi `openAppSettings()`, trả `false` thì hiện snackbar "Chưa bật được vị trí…"; mở màn: `request()` không được gọi. Thêm: bấm "Cho phép vị trí" hai lần khi `request()` chưa trả thì `request()` chỉ được gọi 1 lần; lần đầu mở màn, `check()` chưa trả và cờ `true` thì dòng Vị trí hiện "Khi dùng ứng dụng" (cờ `false` thì "Đang tắt") | AC-T160-1, 3 |
 | TC-T160-5 | Widget | Đang `granted` → "Ngừng dùng vị trí" → đóng rồi mở lại màn; rồi ca khác: đang `granted`, `check()` đổi sang `denied` (thu hồi ở Cài đặt máy) và gửi `AppLifecycleState.resumed` | Cờ `false`, `LaunchStore.locationOn = false` sau khi lưu; nhãn "Đang tắt"; `request()` không được gọi lại. Ca thu hồi: nhãn "Đang tắt", tấm có "Cho phép vị trí" | AC-T160-4 |
 | TC-T160-6 | Widget + unit | Tấm đang bật không có "Báo trễ khi không mở ứng dụng" (`test/privacy_delete_test.dart`); `LaunchStore.fromJson({'locationOn': true, 'locationBackground': true})` (`test/core_logic_test.dart`, nhóm "LaunchStore và PlaceholderScreen") | Không thấy chữ đó; đọc được, `locationOn = true`, `toJson()` không có khoá `locationBackground` | AC-T160-6 |
 | TC-T160-7 | Unit (đọc tệp) | TC-49 sửa: `FINE`, `WIFI_STATE` có `tools:node="remove"`; `COARSE` không bị gỡ; `ACCESS_BACKGROUND_LOCATION` và service plugin có `tools:node="remove"` | Đạt | AC-T160-5 |
@@ -179,7 +180,7 @@ Smoke path: không thêm SP; kết quả TC-T160-9 ghi vào PR.
 - `scripts/ci/check-android.sh` — sửa
 - `test/android/vietmap_config_test.dart` — sửa (TC-49)
 - `test/core/location/geolocator_location_service_test.dart` — tạo mới
-- `test/support/fake_location_service.dart` — tạo mới
+- `test/support/fake_location_service.dart` — tạo mới (bản giả theo FR-T160-2, dùng chung với TASK-161)
 - `test/app/location_consent_sync_test.dart` — tạo mới
 - `test/core_logic_test.dart` — sửa (TC-T160-6 phần `fromJson`)
 - `docs/tech-stack-deps.md` — sửa (A5)
@@ -191,7 +192,7 @@ Smoke path: không thêm SP; kết quả TC-T160-9 ghi vào PR.
 
 ## Kết quả `task-collision.sh`
 
-`TASKS_DIR=<travel-spec>/afp-app/docs/specs/tasks bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-160`, 29/12/2026, nhánh `app/spec/task-160-162-noi-dang-o`:
+`TASKS_DIR=<travel-spec>/afp-app/docs/specs/tasks bash .claude/skills/_shared/task-collision.sh "Hoàn thiện" TASK-160`, 29/12/2026, nhánh `app/spec/task-160-162-noi-dang-o` (chạy lại trên `49d136d` ở `/task-review` lượt ba: giống hệt):
 
 ```
 # File TASK-160 đụng chung với task khác (nhóm việc Hoàn thiện)
@@ -214,7 +215,7 @@ Smoke path: không thêm SP; kết quả TC-T160-9 ghi vào PR.
 - lib/core/location/geolocator_location_service.dart → TASK-035 TASK-160
 ```
 
-Phiếu chưa có `feat(` hay `fix(` ở travel-connect `origin/main` (kiểm `git log origin/main -E --grep="(feat|fix)\(TASK-NNN"`, 29/12; `origin/main` = `bda29e1`), có đụng file với phiếu này: TASK-034, 035, 037, 038, 039, 040, 042, 043, 044, 094, 112, 113, 138, 150, 151, 152, 153, 154, 155. TASK-156 đã có mã ở `main` (#191).
+Phiếu chưa có `feat(` hay `fix(` ở travel-connect `origin/main` (kiểm `git log origin/main -E --grep="(feat|fix)\(TASK-NNN"`, 29/12; `origin/main` = `bda29e1`, kiểm lại ở `b1f3fb7`), có đụng file với phiếu này: TASK-034, 035, 037, 038, 039, 040, 042, 043, 044, 094, 112, 113, 138, 150, 151, 152, 153, 154, 155. TASK-156 đã có mã ở `main` (#191).
 
 - Đụng thật, phải xếp lượt: TASK-035 (`location_service.dart`, `geolocator_location_service.dart`, `AndroidManifest.xml`, `check-android.sh`, `vietmap_config_test.dart`, `pubspec.yaml`). Phiếu nào lên sau thì dùng lại seam theo TASK-035 §11 khối "Theo ADR-AP-04".
 - TASK-044, 152, 153 cùng sửa `AndroidManifest.xml`, `check-android.sh`, `pubspec.yaml` (thêm quyền hoặc package khác): sửa ở dòng khác nhau, xung đột merge là cơ học.

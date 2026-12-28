@@ -4,7 +4,7 @@
 **Chain**: CH-160-noi-dang-o (2/3). TASK-160 làm nền vị trí. TASK-161 làm tab đầu khi chưa có vị trí (phiếu này). TASK-162 làm bảng tin theo toạ độ và tên nơi, chờ ghim contract CR-018
 **Dependencies**: TASK-160 (blocks) — cần seam `lib/core/location/` và `locationConsentProvider`; cùng sửa `lib/core/di/data_overrides.dart`
 **Parallel**: no — chờ TASK-160 merge; đụng `lib/core/di/data_overrides.dart` với TASK-160 và các file ở "Kết quả `task-collision.sh`"
-**Trạng thái**: Nháp 29/12/2026. `/task-review` hai lượt (review độc lập): lượt một NEEDS-FIX, đã sửa; lượt hai còn dòng 147 ở Type B, đã sửa (chỉ sửa chữ, chưa review lại). Chạy sau TASK-160. Sang chốt dự phòng theo ADR-AP-04 mục 6 (journal `travel-connect/docs/progress/journal/2026-12-29-phieu-noi-dang-o.md`)
+**Trạng thái**: Nháp 29/12/2026. `/task-review` (review độc lập): lượt một NEEDS-FIX, đã sửa; lượt hai còn dòng 147 ở Type B, đã sửa; lượt ba NEEDS-FIX (TC-T161-1, tên tab lúc tải/lỗi, SP cho F-61), đã sửa; lượt bốn NEEDS-FIX (ca bấm "Bật vị trí" nhiều lần, tên tab lúc mất mạng, câu trích SP-30), đã sửa; lượt năm PASS. Spec ghim `49d136d` (travel-connect PR #199); bản sửa ở travel-spec PR #205, ghim lại sau khi PR đó merge, trước `/implement-task`. Chỉ đạt điều kiện `/implement-task` khi có lượt PASS; chạy sau TASK-160. Sang chốt dự phòng theo ADR-AP-04 mục 6; 29/12 chốt thêm tên tab lúc tải/lỗi, snackbar khi không mở được Cài đặt, SP-30 (journal `travel-connect/docs/progress/journal/2026-12-29-phieu-noi-dang-o.md`)
 
 ## 1. Mục đích & Phạm vi
 
@@ -31,8 +31,8 @@ Tab đầu của Khám phá thôi ghi cố định "Đà Nẵng". Khi người d
 | ADR | ADR-AP-04 mục 3 (bảng tình trạng tab đầu), mục 6 (chọn điểm đến), mục 7 (cờ) |
 | CR | `afp-ecosystem/cr/CR-018-bang-tin-noi-dang-o.md` (phần app; phiếu này không cần phần contract) |
 | Design | `afp-design/app/pages/rd-60-kham-pha.md` dòng 24, 53-58 (dòng Δ), 68 (Dữ liệu hiển thị), 93 (Ghi chú) (Δ 29/12 cùng PR spec: trạng thái "Chưa có vị trí", nút "Bật vị trí") · export `rd-60-kham-pha.png`, `@states.png` |
-| Contract CONSUME | `community-api.md` v0.1.3 §2.7, §3.8 · `trip-api.md` v0.2 §2.3, §3.5 · `itinerary-api.md` v0.17 §2.7, §3.9 (ghim `specs/` `461adf0`) |
-| TEST_PLAN | Thêm SP cho RD-60 tab đầu (§11 A4) |
+| Contract CONSUME | `community-api.md` v0.1.3 §2.7, §3.8 · `trip-api.md` v0.2 §2.3, §3.5 · `itinerary-api.md` v0.17 §2.7, §3.9 (ghim `specs/` `49d136d`) |
+| TEST_PLAN | SP-30 (thêm cùng PR spec, §11 A4) |
 | Consumer | Người dùng cuối (EU) |
 | Rule | 03 luật 1-3 (không import feature khác) · 04 (4 trạng thái) · 08 (luật 1 treo cho nút "Bật vị trí", Sang chốt 28/12) · 09 |
 | **Chain** | CH-160-noi-dang-o: TASK-160 nền vị trí → **TASK-161** tab đầu khi chưa có vị trí (phiếu này) → TASK-162 bảng tin theo toạ độ (chờ CR-018) |
@@ -50,6 +50,7 @@ Tab đầu của Khám phá thôi ghi cố định "Đà Nẵng". Khi người d
   - `city`: tên tab là `name`. Trên đầu danh sách có một dòng "Đang xem bài ở {thành phố} theo chuyến đang đi." và nút chữ "Bật vị trí". Khi đã `granted`, dòng và nút ẩn. Rỗng: "Hết bài để xem", "Không còn bài nào quanh {thành phố}." (`exploreEmptyNearby` sẵn có).
   - `none` và chưa `granted`: tên tab "Gần bạn". `StateView.empty` "Bật vị trí để xem bài quanh bạn. Khi có chuyến đang đi, tab này hiện bài ở thành phố của chuyến.", nút "Bật vị trí".
   - `none` và đã `granted`: tên tab "Gần bạn", "Tính năng này sẽ có ở bản sau." (`communityUnsupported`) tới khi TASK-162 lên.
+  - `nearbyTargetProvider` đang tải hoặc lỗi: tên tab "Gần bạn"; nội dung tab theo §4 (Sang chốt 29/12).
   - Chiều rộng ô tab đầu (`_cityWidth = 82`) không cắt tên: tên dài thì co chữ hoặc rút gọn có "…", trình đọc màn hình đọc đủ tên.
 - **FR-T161-5 — Nút "Bật vị trí".** Bấm nút:
   - Kết quả `check()` là `denied` hoặc `serviceDisabled`: hiện tấm giải thích "Dùng vị trí để xem bài quanh bạn" và câu "App đọc vị trí gần đúng một lần khi bạn mở tab này, không lưu lại. Bạn tắt được ở Quyền riêng tư." cùng hai nút "Tiếp tục", "Để sau". "Tiếp tục" gọi `request()`:
@@ -58,6 +59,8 @@ Tab đầu của Khám phá thôi ghi cố định "Đà Nẵng". Khi người d
     - `serviceDisabled`: snackbar "Định vị của máy đang tắt. Bật trong Cài đặt của máy rồi thử lại." (như trên).
     - `deniedForever`: mở Cài đặt của app.
   - Kết quả `check()` là `deniedForever`: không hiện tấm, gọi `openAppSettings()`. Quay lại app thì `check()` lại.
+  - `openAppSettings()` trả `false`: snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." (như TASK-160 FR-T160-4, Sang chốt 29/12).
+  - Bấm "Bật vị trí" hoặc "Tiếp tục" nhiều lần khi `check()` hay `request()` chưa xong: chỉ gọi một lần.
   - Bảng tin đang hiện giữ nguyên trong mọi trường hợp từ chối.
 - **FR-T161-6 — Bỏ chuỗi cố định.** Xoá `exploreNearbyCity` ở `app_vi.arb` và mã sinh. `_emptyFor` dùng tên của `NearbyTarget`. Thêm vào `app_vi.arb` các chuỗi mới của FR-T161-4 và tấm giải thích ở FR-T161-5; hai câu snackbar dùng lại `L10n.*` của TASK-160.
 
@@ -104,6 +107,8 @@ Response dùng: `Itinerary.days[].date` (`YYYY-MM-DD`), `days[].destinationId` (
 
 Response: `FeedItem[]` (§3.8 `{ kind, sharedTrip: SharedTripSummary }`) + `pagination.total`; app chỉ đọc `kind = shared_trip` như hiện có (`feed_api.dart`).
 
+`GET /api/app/v1/trip/destinations` (`trip-api.md` §2.1, registry có): chỉ TC-T161-10 gọi để lấy một `destinationId` thật; mã app của phiếu không gọi, không tính vào ngân sách endpoint.
+
 ## 5b. Data model & Migration
 
 n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở bộ nhớ của provider, mất khi rời màn.
@@ -119,6 +124,7 @@ n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở b�
 - Bảng tin theo thành phố vẫn áp lọc ẩn bài, ẩn người, chặn như hai tab kia (`communityInteractionsProvider`).
 - `destinationId` sai dạng: máy chủ trả `422` (travel-backend `CommunityFeedService.java:45-63`); app chỉ gửi id lấy từ `TripSummary`, nên coi là lỗi chung (§7).
 - Test tự dựng `ProviderScope` mà có `ExploreScreen` phải gắn `FakeLocationService` và `DayDestinationLookup` giả (provider mặc định ném `UnimplementedError`; bản thật gọi `ItineraryApi`): `test/app/tab_screens_quick_menu_test.dart`, `test/trip_create_widget_test.dart` ở §12. Chỉ thêm override, không đổi giá trị kỳ vọng.
+- `test/features/explore/explore_screen_test.dart` dựng `MaterialApp(home: ExploreScreen())` không có `AppScope` (dòng 62-74, 287-289), trong khi màn đọc `AppScope.read(context)` (FR-T161-2) và `tripManageRepositoryProvider` mặc định ném `UnimplementedError`. Harness bọc `AppScope(state: AppState(), child: …)` và gắn `tripManageRepositoryProvider` giả. Đây là đổi harness; giá trị kỳ vọng chỉ đổi ở các dòng A2b.
 
 ## 7. Xử lý lỗi
 
@@ -150,16 +156,18 @@ n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở b�
 
 | ID | Loại | Mô tả | Kỳ vọng | AC |
 |---|---|---|---|---|
-| TC-T161-1 | Unit | `nearbyTarget` với: một chuyến đang đi 2 thành phố, lịch hôm nay ở thành phố thứ hai; hai chuyến đang đi khác `startDate`; lịch không có hôm nay; lịch `404 ITINERARY_NOT_FOUND`; `destinationId` hôm nay lạ; chỉ có chuyến sắp đi; chuyến đang chờ tạo | Lần lượt: thành phố thứ hai; chuyến sớm hơn; `order = 1`; `order = 1`; `order = 1`; `none`; `none` | AC-T161-2 |
+| TC-T161-1 | Unit | `nearbyTarget` với: một chuyến đang đi 2 thành phố, lịch hôm nay ở thành phố thứ hai; hai chuyến đang đi khác `startDate`; lịch không có hôm nay; lịch `404 ITINERARY_NOT_FOUND`; `destinationId` hôm nay lạ; chỉ có chuyến sắp đi; chuyến đang đi mà mình còn chờ duyệt tham gia (`isPending`); chuyến đang đi không có `destinations` | Lần lượt: thành phố thứ hai; chuyến sớm hơn; `order = 1`; `order = 1`; `order = 1`; `none`; `none`; `none` | AC-T161-2 |
 | TC-T161-2 | Unit | `ItineraryDayDestinationLookup` với lịch giả 3 ngày, tra ngày 2 và một ngày ngoài lịch | `destinationId` của ngày 2; `Ok(null)` | AC-T161-2 |
 | TC-T161-3 | Unit | `FeedApi.list` có và không có `destinationId` (client giả ghi query) | Query có `destinationId` khi truyền, không có khi `null`; `tab=for_you` | AC-T161-1 |
 | TC-T161-4 | Widget | Explore, `FakeLocationService.check = denied`, có chuyến đang đi ở "Hội An", `FeedRepository` giả ghi tham số | Tab đầu "Hội An"; `fetchFeed(forYou, destinationId: id Hội An)`; thấy dòng "Đang xem bài ở Hội An theo chuyến đang đi." và "Bật vị trí"; không thấy "Đà Nẵng" | AC-T161-1, 6 |
-| TC-T161-5 | Widget | Explore, `check = denied`, mở màn rồi vuốt sang tab đầu; bấm "Bật vị trí" → "Để sau"; bấm lại → "Tiếp tục" với `request = granted`, rồi lần khác `denied` | Lúc mở và vuốt: `request()` không được gọi; "Để sau": không gọi; "Tiếp tục": gọi đúng một lần; `granted` ẩn dòng; `denied` hiện snackbar của TASK-160 | AC-T161-4, 5 |
-| TC-T161-6 | Widget | `check = deniedForever`, bấm "Bật vị trí" | Không hiện tấm; `openAppSettings()` được gọi | AC-T161-5 |
+| TC-T161-5 | Widget | Explore, `check = denied`, mở màn rồi vuốt sang tab đầu; bấm "Bật vị trí" → "Để sau"; bấm lại → "Tiếp tục" với `request = granted`, rồi lần khác `denied` | Lúc mở và vuốt: `request()` không được gọi; "Để sau": không gọi; "Tiếp tục": gọi đúng một lần; `granted` ẩn dòng; `denied` hiện snackbar của TASK-160. Thêm: bấm "Tiếp tục" hai lần khi `request()` chưa trả thì `request()` chỉ được gọi 1 lần; bấm "Bật vị trí" hai lần khi `check()` chưa trả thì tấm giải thích chỉ hiện một lần | AC-T161-4, 5 |
+| TC-T161-6 | Widget | `check = deniedForever`, bấm "Bật vị trí"; rồi `openAppSettings()` trả `false` | Không hiện tấm; `openAppSettings()` được gọi; trả `false` thì hiện snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được."; bấm "Bật vị trí" hai lần khi `check()` (`deniedForever`) chưa trả thì `openAppSettings()` chỉ được gọi 1 lần | AC-T161-5 |
 | TC-T161-7 | Widget | Không chuyến đang đi: `check = denied`; rồi `check = granted` | "Gần bạn" + câu rỗng + nút "Bật vị trí"; rồi "Gần bạn" + "Tính năng này sẽ có ở bản sau." không có nút | AC-T161-3 |
-| TC-T161-8 | Widget | 4 trạng thái tab đầu: danh sách chuyến đang tải; bảng tin rỗng; danh sách chuyến lỗi 5xx; mất mạng | Khung xương; "Không còn bài nào quanh Hội An."; `StateView.failure` có Thử lại; trạng thái mất mạng có Thử lại | §4 |
+| TC-T161-8 | Widget | 4 trạng thái tab đầu: danh sách chuyến đang tải; bảng tin rỗng; danh sách chuyến lỗi 5xx; mất mạng | Khung xương; "Không còn bài nào quanh Hội An."; `StateView.failure` có Thử lại; trạng thái mất mạng có Thử lại. Lúc đang tải, lúc lỗi và lúc mất mạng, tên tab đầu là "Gần bạn" | §4 |
 | TC-T161-9 | Widget | Tên thành phố dài ("Thành phố Hồ Chí Minh"), chữ 130% | Ô tab không tràn; `Semantics` đọc đủ tên | §8 |
 | TC-T161-10 | Staging | `flutter test test/staging --dart-define-from-file=config/staging.json`: lấy `id` của một điểm đến bất kỳ từ `GET /trip/destinations` rồi gọi bảng tin `for_you` kèm `destinationId` đó (không cần chuyến đang đi: ca chỉ kiểm route nhận tham số) | `200`, danh sách đọc được (có thể rỗng) | AC-T161-1 |
+
+Smoke path: SP-30 (`TEST_PLAN.md`, thêm cùng PR spec) phủ TC-T161-4, 5, 7, 10; kết quả thử tay SP-30 ghi vào PR code.
 
 ## 11. Giả định & Câu hỏi mở
 
@@ -167,7 +175,7 @@ n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở b�
 - **A2 — Chữ mới** (FR-T161-4, FR-T161-5; hai trạng thái tạm khi đã `granted` cũng ghi ở design Δ): dòng "Đang xem bài ở {thành phố} theo chuyến đang đi.", câu rỗng khi không có chuyến, tấm giải thích. Rule 08 luật 1 treo cho trạng thái nút "Bật vị trí" (Sang chốt 28/12, journal `2026-12-28-rd-60-tab-noi-dang-o-gps.md:25`); design Δ trong cùng PR spec ghi đúng các chữ này.
 - **A2b — Type B ở test TASK-090.** `test/features/explore/explore_screen_test.dart` đang khẳng định tab "Đà Nẵng" (dòng 107, 114, 125, 142, 198, 225, 353) và thứ tự bài của nhánh `nearby` mẫu (dòng 147 và 196-202, `['p5','p2','p6','p8','p1']`). Sau phiếu này tab đầu mang tên thành phố của chuyến và đọc `for_you` kèm `destinationId`. Các ca đó đổi sang dùng chuyến đang đi giả và `FeedRepository` giả của phiếu. Căn cứ: Sang chốt 29/12 bỏ "Đà Nẵng" cố định và dự phòng theo ADR-AP-04 mục 6 (AC-KP-61.1); ghi ở journal của phiếu.
 - **A3 — Cổng `DayDestinationLookup`** đặt ở `core/shared/trip_list`, bản thật ở `features/itinerary/data`, gắn ở `data_overrides.dart`, theo cách các repository khác đang gắn. Không phải kiến trúc mới.
-- **A4 — Smoke path**: đề xuất thêm vào `TEST_PLAN.md`: "Khám phá (staging), tài khoản có chuyến đang đi, chưa cho vị trí → tab đầu mang tên thành phố của chuyến → Bật vị trí → Để sau → Bật vị trí → Tiếp tục → Không cho phép", F-61. Ghi khi Sang duyệt.
+- **A4 — Smoke path**: SP-30 ở `TEST_PLAN.md` (Sang chốt 29/12): "Khám phá (staging), tài khoản có chuyến đang đi, chưa cho vị trí → tab đầu mang tên thành phố của chuyến → Bật vị trí → Để sau → Bật vị trí → Tiếp tục → Không cho phép; tài khoản không có chuyến đang đi", F-61.
 - **Giới hạn tạm**: người đã cho vị trí mà không có chuyến đang đi thấy "Tính năng này sẽ có ở bản sau." tới khi TASK-162 lên (B-29, dashboard `WAIT`).
 - **A6 — Làm trước CR-018, chưa lên production một mình.** Như TASK-160 §11 A6 (Sang chốt 29/12).
 - Không có câu hỏi chặn.
@@ -222,4 +230,4 @@ n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở b�
 - lib/features/explore/state/nearby_target.dart → TASK-161 TASK-162
 ```
 
-Phiếu chưa có mã ở `origin/main` (`bda29e1`, kiểm như TASK-160), có đụng file: TASK-030, 034, 035, 036, 037, 038, 039, 040, 043, 044, 087, 094, 107, 112, 113, 135, 138, 150, 151, 152, 153 (`app_vi.arb` và hai file sinh, `data_overrides.dart`): thêm khoá chuỗi, thêm override; TASK-150 chỉ đụng `test/trip_create_widget_test.dart`; xung đột merge là cơ học. Các file explore và cộng đồng chỉ đụng TASK-162 (cùng chuỗi, làm sau) và phiếu đã có mã ở `main` (TASK-089, 090, 108, 109). Phụ thuộc thật là TASK-160 (`blocks`).
+Phiếu chưa có mã ở `origin/main` (`bda29e1`, kiểm lại ở `b1f3fb7`, kiểm như TASK-160), có đụng file: TASK-030, 034, 035, 036, 037, 038, 039, 040, 043, 044, 087, 094, 107, 112, 113, 135, 138, 150, 151, 152, 153 (`app_vi.arb` và hai file sinh, `data_overrides.dart`): thêm khoá chuỗi, thêm override; TASK-150 chỉ đụng `test/trip_create_widget_test.dart`; xung đột merge là cơ học. Các file explore và cộng đồng chỉ đụng TASK-162 (cùng chuỗi, làm sau) và phiếu đã có mã ở `main` (TASK-089, 090, 108, 109). Phụ thuộc thật là TASK-160 (`blocks`).
