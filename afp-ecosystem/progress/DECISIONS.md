@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 28/12/2026 | Ngày bị chặng liên tỉnh chiếm hết có trần 0; nguồn tuyến lỗi hoặc hết hạn mức thì dừng thay địa điểm; AI không ra phương án nào thì vẫn gọi lại một lần. Chạm afp-backend | Bình chọn · Sang duyệt (Bình báo lại 28/12) | TASK-138 §6.1, TASK-144 FR-T144-4, §11 A4 | CR-015 §5.1, S7 |
 | 28/12/2026 | Các phương án trùng nhau thì code thay địa điểm; không gọi AI lần hai vì trùng hay thiếu nhịp. Chạm afp-backend | Bình chọn · Sang duyệt theo đề xuất (Bình báo lại 28/12) | TASK-144 §11 (Q1 → Q4) | CR-015 S7 |
 | 28/12/2026 | Duyệt CR-015: ba phương án là ba nhịp đi, thứ tự Khám phá nhiều → Vừa phải → Thong thả; S2–S5 theo (a). Bỏ hướng Tiết kiệm · Cân bằng · Thoải mái (journal app 27/12). afp-app ACK CASC-E-038 | Sang | Phiên app 28/12 · journal app `2026-12-28-nhip-di-cr-015.md` | CR-015 · CASC-E-038 |
 | 28/12/2026 | ADR-E12 (FCM) `Accepted` khi chưa chạy ba bước thử trên máy thật (staging đã gửi FCM thật); ba bước chuyển thành ca máy thật ở app TASK-153. ADR-E10 mở `POST_NOTIFICATIONS`. Chạm afp-app, afp-backend | Sang | journal app `2026-12-28-noi-day-va-tai-anh.md` | ADR-E12 · ADR-E10 sửa 28/12/2026 |

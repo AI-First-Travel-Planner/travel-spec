@@ -28,7 +28,7 @@ Prompt v13 đo đủ ngày 28/12/2026 trượt sát ba ngưỡng merge (TASK-139
 - **FR-T144-1 — Thay nơi dùng chung.** Sau khi gắn nhịp, nếu đủ địa điểm (TASK-139 §6.2) và còn cặp phương án dùng lại quá nửa, thay từng nơi chung bằng một địa điểm chưa phương án nào dùng. Dừng ngay khi không còn cặp nào quá nửa, hoặc không thay được nơi nào nữa.
 - **FR-T144-2 — Thay nơi lặp.** Nơi lặp trong cùng phương án được thay như AC-BE-23.13, với danh mục luôn dùng được, kể cả khi `PLANNER_CATALOG_FILL` tắt. Lần lặp còn sót sau khi gắn nhịp được thử thay thêm một lần theo §6.2. Không cần đủ địa điểm.
 - **FR-T144-3 — Thay tại chỗ.** Mỗi lần thay giữ nguyên giờ của mọi hoạt động khác, số nơi, nhịp, tổng số phương án. Địa điểm thay phải thoả hết §6.2.
-- **FR-T144-4 — Không thay được thì giữ nguyên.** Không có địa điểm thoả §6.2, hoặc bản thay không qua bộ kiểm ⇒ giữ bản cũ. Không báo lỗi, không bỏ phương án. **Nguồn tuyến hỏng thì dừng thay:** khi nguồn tuyến lỗi hoặc hết hạn mức trong job, bỏ lần thay đang thử và không thay thêm nơi nào ở bước này; giữ lịch đang có, gồm các lần thay đã xong. Bình chọn 28/12/2026, ⏳ chờ Sang duyệt.
+- **FR-T144-4 — Không thay được thì giữ nguyên.** Không có địa điểm thoả §6.2, hoặc bản thay không qua bộ kiểm ⇒ giữ bản cũ. Không báo lỗi, không bỏ phương án. **Nguồn tuyến hỏng thì dừng thay:** khi nguồn tuyến lỗi hoặc hết hạn mức trong job, bỏ lần thay đang thử và không thay thêm nơi nào ở bước này; giữ lịch đang có, gồm các lần thay đã xong. Bình chọn 28/12/2026; Sang duyệt, Bình báo lại 28/12/2026.
 - **FR-T144-5 — Gọi AI lần hai.** Bỏ cả hai lý do ở FR-T139-4 (thiếu nhịp, cặp dùng lại quá nửa). Vẫn gọi lại theo §6.3. Tối đa 2 lần gọi mỗi job như cũ.
 - **FR-T144-6 — Hai chỉ số theo dõi.** EVAL-06 ghi thêm, không chặn: `interest_match`, tỉ lệ nơi khớp ít nhất một sở thích của chuyến (bỏ nơi giữ lại, bỏ chuyến không có sở thích); `days_end_by_15`, tỉ lệ ngày có hoạt động mà hoạt động cuối xong lúc 15:00 hoặc sớm hơn.
 
@@ -146,7 +146,7 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 
 **Test có sẵn đổi nghĩa, cần duyệt cùng phiếu (hard rule #3):** các test đang đòi gọi AI lần hai chỉ vì các phương án trùng nhau, ở `PlanPipelineDiversityTest` và `PlanPipelineEvalTest` (`evalDiversity_…`, `evalPaceReuse_…`); test đòi giữ hoặc bỏ nơi lặp khi `extra` hết và bù danh mục tắt, ở `PlanPipelineRepeatTest`; `PlanPipelineEvalTest.evalSlots_…`, đang ghi nhớ buổi của địa điểm chung cho mọi phương án. Tổng cộng 23 test, duyệt cùng phiếu (Bình báo lại 28/12/2026).
 
-**⏳ Chờ Sang duyệt thêm 4 test**, tìm ra sau khi bỏ lần gọi hai vì thiếu nhịp; Bình chốt 28/12/2026 16:14, code đã sửa ở PR travel-backend 150:
+**Thêm 4 test (Sang duyệt, Bình báo lại 28/12/2026)**, tìm ra sau khi bỏ lần gọi hai vì thiếu nhịp; Bình chốt 28/12/2026 16:14, code đã sửa ở PR travel-backend 150:
 
 | Test | Cũ | Mới |
 |---|---|---|
@@ -167,7 +167,7 @@ Bảng trước và sau của cả 27 test ở journal của PR travel-backend 1
 - **A1 —** 1 km, 30 phút, 135 phút là hằng số trong code, đổi được mà không đổi luật.
 - **A2 —** Thứ tự làm trong chuỗi: xong phiếu này mới tới TASK-140.
 - **A3 —** `itinerary-api.md` §3.11 đang ghi id của lần gọi trước được gửi "khi gọi thêm vì các phương án quá giống nhau". Sau phiếu này lý do là lần đầu không ra phương án nào. Dòng 17 của `prompts/plan-options.v13.md` cũng còn lý do cũ. Dữ liệu gửi và kết quả không đổi, nên không sửa ở phiếu này. Hẹn: câu ở contract sửa trong lần bump `itinerary-api.md` kế tiếp (bản v0.14 của TASK-140 đã merge trước khi có phiếu này); câu ở prompt sửa trong bản v14, vì đổi prompt phải đo lại EVAL-06.
-- **A4 —** Q3 (a) chỉ nói bỏ lần gọi hai "vì thiếu nhịp". Lần đầu không ra phương án nào thì vẫn gọi lại, như trước phiếu này: bỏ luôn thì người dùng nhận lỗi thay vì lịch. **⏳ Chờ Sang duyệt.**
+- **A4 —** Q3 (a) chỉ nói bỏ lần gọi hai "vì thiếu nhịp". Lần đầu không ra phương án nào thì vẫn gọi lại, như trước phiếu này: bỏ luôn thì người dùng nhận lỗi thay vì lịch. **Sang duyệt, Bình báo lại 28/12/2026.**
 
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/planner/domain/DuplicateSwapper.java` — tạo mới
