@@ -31,6 +31,7 @@
 | SP-24 | Như SP-23, thêm bước Ghim vị trí trên bản đồ → kéo bản đồ → Ghim ở đây; tắt mạng rồi mở màn ghim | F-30 (TASK-107) | "Đã ghim vị trí", nơi lưu đúng chỗ đã ghim; mất mạng thì báo không tải được bản đồ, quay lại vẫn thêm được nơi không ghim |
 | SP-25 | Trang chủ (staging) → Hỏi La Cà → bấm "Gợi ý nơi đi cuối tuần" → chạm một thẻ nơi đi; quay lại, gõ "đặt vé máy bay"; tắt mạng rồi gửi | F-37 (TASK-121) | Thấy "La Cà đang nghĩ" rồi câu trả lời; thẻ mở RD-06; câu đặt vé nhận lời "chưa trả lời được", lịch không đổi; mất mạng thì báo, câu còn trong ô |
 | SP-26 | Lịch trình chuyến đã có lịch (staging) → nút La Cà → "Ngày 2 bắt đầu muộn hơn" → Đồng ý → Hoàn tác; nhờ lại → Đồng ý → Xem lịch trình; nhờ lại → sửa lịch ở máy khác → Đồng ý | F-37 (TASK-122, TASK-124) | Thẻ cũ → mới, lịch chưa đổi trước khi Đồng ý; Đồng ý thì RD-63 đổi; Hoàn tác trong 5 giây thì về như cũ, báo "Đã hoàn tác"; Xem lịch trình về đúng ngày 2; lịch đã sửa ở máy khác thì báo "Lịch trình đã khác lúc đề xuất…", không ghi đè |
+| SP-27 | Máy thật Android 13+ (staging) → đăng nhập → Thông báo → "Bật thông báo" → Cho phép; tài khoản khác thích bài khi app ở nền, khi đã tắt, khi đang mở; bấm thông báo; đăng xuất rồi cho tài khoản kia thích lại | F-77 (TASK-153, TASK-154, TASK-152) | Hộp xin quyền của Android chỉ hiện khi bấm; có thông báo cả ba lúc (lúc đang mở chỉ sau CR-017, TASK-152); bấm mở RD-05; sau đăng xuất không nhận thông báo của tài khoản cũ |
 
 ## (b) Automation
 
