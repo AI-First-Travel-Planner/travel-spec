@@ -8,6 +8,8 @@
 
 > ⚠️ **Thay một phần bởi [TASK-139](TASK-139.md) (27/12/2026, CR-015): ngưỡng khác nhau 3 địa điểm, điều kiện 1 và 3 của FR-T041-2 và cách chọn giữa hai lần gọi. Giới hạn 2 lần gọi, 20 giây và cách xử lý lần hai lỗi vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
 
+> ⚠️ **Thay một phần bởi [TASK-144](TASK-144.md) (28/12/2026): không gọi AI lần hai vì các phương án trùng nhau hay thiếu nhịp nữa; code thay địa điểm trùng. Chỉ gọi lại khi lần đầu lỗi, sai schema hoặc không ra phương án nào.** Áp dụng khi TASK-144 merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 Người dùng nhận 3 phương án để chọn, nhưng nhiều phương án có cùng bộ địa điểm, chỉ đổi ngày hoặc thứ tự. Prompt đã cấm việc này (quy tắc 13) mà đầu ra vẫn lặp. Phiếu này để code tự đo độ giống nhau; quá giống thì gọi AI thêm đúng một lần, rồi code chọn bộ phương án khác nhau hơn.
 

@@ -2,7 +2,7 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 phiên
 **Chain**: CH-138-ba-nhip-di (3/4) — TASK-138 → TASK-139 → **TASK-144** → TASK-140
 **Dependencies**: TASK-139 (blocks) — cần thước đo dùng lại, prompt v13 · TASK-138 (blocks) — cần nhịp đi
-**Parallel**: no — cùng sửa `PlanPipeline.java`, `GapFiller.java`, `PlanPipelineDiversityTest.java`, `PlanPipelineEvalTest.java`, `PlanOutcomeScorer.java`, `PlannerModelLiveEval.java`, `compare.mjs`, `evals/README.md` với TASK-138, 139
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-144` (28/12/2026): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` với TASK-138, 139, 140; `GapFiller.java`, `GapFillerTest.java` với TASK-138, 139; `PlanPipelineDiversityTest.java`, `PlanPipelineRepeatTest.java`, `PlanPipelineGapTest.java`, `PlanOutcomeScorer.java`, `PlanOutcomeScorerTest.java`, `PlannerModelLiveEval.java`, `compare.mjs`, `eval-pace-reuse.json` với TASK-139; các phiếu còn lại đã đóng ⇒ làm sau TASK-139, trước TASK-140
 
 > Viết 28/12/2026. **Bình chọn 28/12/2026. Sang duyệt theo đề xuất, Bình báo lại 28/12/2026** (Q1 → Q4). Tách khỏi TASK-139 vì phiếu đó đã có 6 FR và 27 file, quá trần 24 file mỗi phiếu. Prompt v13 chỉ được merge cùng phiếu này.
 
@@ -70,7 +70,7 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 
 ### 6.4 Biên
 - Điểm đến không đủ địa điểm: không thay nơi chung, vẫn thay nơi lặp.
-- Cùng đầu vào và cùng đầu ra AI cho cùng kết quả; bằng nhau thì theo id.
+- Cùng đầu vào và cùng đầu ra AI cho cùng kết quả. Nơi bị thay bằng nhau ở mọi tiêu chí §6.1 thì theo thứ tự phương án AI trả về; địa điểm thay bằng nhau thì theo thứ tự danh mục của TASK-105.
 
 ## 7. Xử lý lỗi
 | error_code | HTTP | messageVi | messageEn | Hành vi |
@@ -89,7 +89,7 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 - [ ] **AC-T144-5** — WHEN một phương án có địa điểm lặp và danh mục còn địa điểm hợp lệ, THE SYSTEM SHALL thay lần lặp, kể cả khi `PLANNER_CATALOG_FILL` tắt.
 - [ ] **AC-T144-6** — WHEN đầu ra AI đủ số nhịp có thể đạt mà các phương án trùng nhau, THE SYSTEM SHALL không gọi AI thêm.
 - [ ] **AC-T144-7** — WHEN đầu ra AI có phương án nhưng ít nhịp hơn dữ liệu cho phép, THE SYSTEM SHALL không gọi AI thêm.
-- [ ] **AC-T144-8** — WHEN đầu ra AI đúng schema nhưng không xếp được phương án nào, THE SYSTEM SHALL gọi AI thêm đúng một lần.
+- [ ] **AC-T144-8** — WHEN lần gọi đầu xong trong 20 giây, đúng schema, không xếp được phương án nào mà dữ liệu cho phép ra ít nhất một nhịp, THE SYSTEM SHALL gọi AI thêm đúng một lần (§6.3).
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
@@ -136,7 +136,18 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 - Tuyến đường Vietmap thật. EVAL-01 trên staging sau merge kiểm phần này.
 - Chất lượng địa điểm thay: code không biết nơi nào nổi tiếng. Trong một phương án thử, biển Mỹ Khê bị thay bằng cầu Thuận Phước, vì chuyến chọn "thiên nhiên" còn Mỹ Khê chỉ gắn "biển", "chụp ảnh". Nhãn dữ liệu "biển" và "thiên nhiên" cần rà riêng.
 
-**Test có sẵn đổi nghĩa, cần duyệt cùng phiếu (hard rule #3):** các test đang đòi gọi AI lần hai chỉ vì các phương án trùng nhau, ở `PlanPipelineDiversityTest` và `PlanPipelineEvalTest` (`evalDiversity_…`, `evalPaceReuse_…`); test đòi giữ hoặc bỏ nơi lặp khi `extra` hết và bù danh mục tắt, ở `PlanPipelineRepeatTest`; `PlanPipelineEvalTest.evalSlots_…`, đang ghi nhớ buổi của địa điểm chung cho mọi phương án. Tổng cộng 23 test. PR liệt kê từng test, trước và sau.
+**Test có sẵn đổi nghĩa, cần duyệt cùng phiếu (hard rule #3):** các test đang đòi gọi AI lần hai chỉ vì các phương án trùng nhau, ở `PlanPipelineDiversityTest` và `PlanPipelineEvalTest` (`evalDiversity_…`, `evalPaceReuse_…`); test đòi giữ hoặc bỏ nơi lặp khi `extra` hết và bù danh mục tắt, ở `PlanPipelineRepeatTest`; `PlanPipelineEvalTest.evalSlots_…`, đang ghi nhớ buổi của địa điểm chung cho mọi phương án. Tổng cộng 23 test, duyệt cùng phiếu (Bình báo lại 28/12/2026).
+
+**⏳ Chờ Sang duyệt thêm 4 test**, tìm ra sau khi bỏ lần gọi hai vì thiếu nhịp; Bình chốt 28/12/2026 16:14, code đã sửa ở PR travel-backend 150:
+
+| Test | Cũ | Mới |
+|---|---|---|
+| `PlanPipelineDiversityTest.tc8b_firstHasOneOption_…` | Lần đầu 1 phương án: gọi thêm, lấy lần hai | 1 lần gọi, trả 1 phương án |
+| `PlanPipelineDiversityTest.task139_tc06_…` | Chỉ ra nhịp thưa: gọi thêm, ra ba nhịp | 1 lần gọi, trả 1 phương án nhịp thưa |
+| `PlanPipelineDuplicateTest.tc12_…` | Thiếu nhịp và sai schema đều 2 lần gọi | Thiếu nhịp 1 lần; sai schema 2; lịch rỗng 2 |
+| `PlanPipelineGapTest.extraNotSentAsPreviousOption` | Lần đầu ra hai phương án, gọi thêm | Lần đầu ra lịch rỗng, gọi thêm; vẫn không gửi `extra` |
+
+Bảng trước và sau của cả 27 test ở journal của PR travel-backend 150.
 
 **Map TEST_PLAN:** SP-01 · Eval tất định
 
@@ -147,8 +158,8 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 - **Q4 — ✅ (a). Chấm lại có đủ để kết luận không.** **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. (a) Nhận kết quả chấm lại trên đầu ra v13 đã lưu, vì prompt không đổi. (b) Đo mới 60 lượt, khoảng 70 lần gọi Gemini, cần Bình cho thêm hạn mức. **Đề xuất (a)**, rồi chạy EVAL-01 trên staging sau merge.
 - **A1 —** 1 km, 30 phút, 135 phút là hằng số trong code, đổi được mà không đổi luật.
 - **A2 —** Thứ tự làm trong chuỗi: xong phiếu này mới tới TASK-140.
-- **A3 —** `itinerary-api.md` §3.11 đang ghi id của lần gọi trước được gửi "khi gọi thêm vì các phương án quá giống nhau". Sau phiếu này lý do là lần đầu không ra phương án nào. Dữ liệu gửi không đổi; sửa câu chữ ở lần bump contract của TASK-140.
-- **A4 —** Q3 (a) chỉ nói bỏ lần gọi hai "vì thiếu nhịp". Lần đầu không ra phương án nào thì vẫn gọi lại, như trước phiếu này: bỏ luôn thì người dùng nhận lỗi thay vì lịch.
+- **A3 —** `itinerary-api.md` §3.11 đang ghi id của lần gọi trước được gửi "khi gọi thêm vì các phương án quá giống nhau". Sau phiếu này lý do là lần đầu không ra phương án nào. Dòng 17 của `prompts/plan-options.v13.md` cũng còn lý do cũ. Dữ liệu gửi và kết quả không đổi, nên không sửa ở phiếu này. Hẹn: câu ở contract sửa trong lần bump `itinerary-api.md` kế tiếp (bản v0.14 của TASK-140 đã merge trước khi có phiếu này); câu ở prompt sửa trong bản v14, vì đổi prompt phải đo lại EVAL-06.
+- **A4 —** Q3 (a) chỉ nói bỏ lần gọi hai "vì thiếu nhịp". Lần đầu không ra phương án nào thì vẫn gọi lại, như trước phiếu này: bỏ luôn thì người dùng nhận lỗi thay vì lịch. **⏳ Chờ Sang duyệt.**
 
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/planner/domain/DuplicateSwapper.java` — tạo mới
@@ -159,9 +170,12 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDuplicateTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDiversityTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineRepeatTest.java` — sửa
+- `src/test/java/com/aitravelplanner/planner/application/PlanPipelineGapTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineEvalTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlanOutcomeScorer.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlanOutcomeScorerTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlannerModelLiveEval.java` — sửa
 - `evals/eval-06/compare.mjs` — sửa
+- `evals/fixtures/planner/eval-diversity.json` — sửa
+- `evals/fixtures/planner/eval-pace-reuse.json` — sửa
 - `evals/README.md` — sửa
