@@ -4,7 +4,7 @@
 **Dependencies**: TASK-157 (file) — cùng sửa `PlanPipeline.java`, làm tiếp trên nhánh đó · TASK-139 (blocks) — số nơi mục tiêu mỗi ngày; đã merge · TASK-144 (blocks) — code tự thay địa điểm trùng từ cả danh mục; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157; `PlanPipelineTest.java` với các phiếu đã merge (kiểm bằng `task-collision.sh`)
 
-> Viết 28/12/2026. Ghi nhận: Bình chọn "Làm cả hai" ngày 28/12/2026 (viết phiếu và code phần chỉ gửi AI điểm tham quan trên máy, không merge). Q1, Q2 ở §11 chờ chốt.
+> Viết 28/12/2026. Ghi nhận: Bình chọn "Làm cả hai" ngày 28/12/2026 (viết phiếu và code phần chỉ gửi AI điểm tham quan trên máy, không merge). Q1, Q2 ở §11: **Bình chốt 28/12/2026** ("Giữ 60 nơi và thứ tự gửi như hiện nay").
 
 ## 1. Mục đích & Phạm vi
 Hiện nay code gửi AI mọi địa điểm của điểm đến, kể cả quán ăn và nơi ở, dù prompt cấm AI chọn hai loại này. Bình đã quyết nạp cả bộ địa điểm trên máy lên staging (4.562 nơi, TASK-157 §11 Q2). Nạp mà chưa sửa chỗ này thì dữ liệu gửi AI tăng 13–21 lần.
@@ -31,7 +31,7 @@ Với dữ liệu staging hiện nay, phiếu này cũng giảm khoảng một n
 |---|---|---|
 | Feature | F-GD1-14 · F-GD1-21 | |
 | BRD | FR-ATP-20 · FR-ATP-23 · BRULE-ATP-28 · BRULE-ATP-29 | Không đổi |
-| PRD hệ | FR-BE-22 · FR-BE-26 · FR-AI-02 | Thêm AC-BE-22.10 |
+| PRD hệ | FR-BE-22 · FR-BE-26 · FR-AI-02 | Thêm AC-BE-22.10; sửa câu về thứ tự gửi ở AC-BE-22.6, FR-BE-26 |
 | Phiếu cũ | TASK-117 §11 Q2 | Đã đề xuất làm việc này ở phiếu riêng |
 | ADR | ADR-E03 | Không đổi quyết định |
 | Contract | `itinerary-api.md` §3.11 · `place-api.md` §3.3 | Không đổi. §3.11 cho phép gửi danh sách ứng viên; phiếu này gửi ít hơn |
@@ -109,26 +109,28 @@ Code chọn danh sách gửi, AI chọn trong danh sách, code kiểm hợp lệ
 
 **Test cũ đổi kỳ vọng:** `PlanPipelineTest.requestSentToAi_containsOnlyCandidatesOfTripDestinations_andDayDestinations`, số nơi gửi AI 20 → 12. Số cũ tính cả quán ăn, nơi ở của dữ liệu mẫu. Bình đã chốt đổi số này ngày 27/12/2026 ("Sửa thành 12"). Test cũ nào khác phải đổi thì dừng và hỏi.
 
-**Kiểm với AI thật, trước khi nạp cả bộ lên staging:** 6 lần gọi, trên cơ sở dữ liệu ở máy đã có cả bộ. Chưa chạy, chờ Bình cho phép.
+**Kiểm với AI thật, trước khi nạp cả bộ lên staging:** chạy 28/12/2026, đúng 6 lần gọi (Bình cho phép), CSDL tạm có cả bộ, tuyến giả. **Đạt cả 6.**
 
-| Chuyến | Số lần | Kiểm |
-|---|---|---|
-| Hà Nội 3 ngày, văn hoá và ẩm thực | 2 | Đủ 3 phương án, không có mã lạ, thời gian phản hồi |
-| 5 điểm đến, 10 ngày | 2 | Như trên; đây là chuyến gửi nhiều nhất |
-| TP.HCM 3 ngày | 1 | Như trên |
-| Vũng Tàu 2 ngày | 1 | Như trên |
+| Chuyến | Số phương án (nơi mỗi ngày) | Thời gian AI | Ký tự · token vào | Mã lạ | Vượt ngân sách |
+|---|---|---|---|---|---|
+| Hà Nội 3 ngày, lần 1 | 2: vừa 3, thưa 2. Thiếu nhịp dày | 2,7 giây | 32.441 · 14.850 | 0 | 0 |
+| Hà Nội 3 ngày, lần 2 | 3: dày 4, vừa 3, thưa 2 | 2,4 giây | 32.441 · 14.850 | 0 | 0 |
+| 5 điểm đến 10 ngày, lần 1 | 3: dày 4, vừa 3, thưa 1–2 | 7,4 giây | 176.253 · 71.222 | 0 | 0 |
+| 5 điểm đến 10 ngày, lần 2 | 3: dày 4, vừa 2–3, thưa 2 | 4,4 giây | 176.253 · 71.222 | 0 | 0 |
+| TP.HCM 3 ngày | 3: dày 4, vừa 3, thưa 2 | 2,5 giây | 40.766 · 18.522 | 0 | 0 |
+| Vũng Tàu 2 ngày | 3: dày 4, vừa 3, thưa 2 | 2,1 giây | 34.025 · 15.543 | 0 | 0 |
 
-Đạt khi cả 6 lần ra ít nhất 2 phương án hợp lệ và mỗi lần dưới 60 giây. Sau khi nạp thì đo lại EVAL-01.
+Đạt khi cả 6 lần ra ít nhất 2 phương án hợp lệ và mỗi lần dưới 60 giây. Không lần nào phải gọi lại, không địa điểm nào bị loại. Sau khi nạp thì đo lại EVAL-01.
 
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — Giới hạn 60 nơi mỗi điểm đến?** Chờ chốt.
-  - (a) 60, hoặc 12 nơi mỗi ngày nếu lớn hơn. **Đề xuất.** Staging hiện nay không bị cắt nơi nào, và dữ liệu gửi không dài hơn hiện nay sau khi nạp cả bộ. Đổi lại, Hà Nội chỉ gửi 60 trong 179 nơi; nơi mới ít sao khó xuất hiện. Đối chiếu 14 chuyến EVAL-01 ngày 28/12: 294/308 lượt điểm tham quan đã xếp vẫn nằm trong danh sách gửi sau khi nạp cả bộ.
+- **Q1 — Giới hạn 60 nơi mỗi điểm đến?** Chốt (a). Bình, 28/12/2026.
+  - (a) 60, hoặc 12 nơi mỗi ngày nếu lớn hơn. **Đã chọn.** Staging hiện nay không bị cắt nơi nào, và dữ liệu gửi không dài hơn hiện nay sau khi nạp cả bộ. Đổi lại, Hà Nội chỉ gửi 60 trong 179 nơi; nơi mới ít sao khó xuất hiện. Đối chiếu 14 chuyến EVAL-01 ngày 28/12: 294/308 lượt điểm tham quan đã xếp vẫn nằm trong danh sách gửi sau khi nạp cả bộ.
   - (b) Không giới hạn. AI thấy đủ nơi, nhưng dữ liệu gửi dài gấp 2–3 lần hiện nay, tốn tiền và chậm hơn.
-- **Q2 — Gửi theo thứ tự nào?** Chờ chốt.
-  - (a) Giữ thứ tự hiện nay (theo `id`). **Đề xuất.** Chỉ đổi một thứ mỗi lần, để kết quả đo còn so được với EVAL-01 trước.
-  - (b) Sắp theo FR-BE-26 như AC-BE-22.6 ghi. Code hiện nay chưa làm đúng câu này từ trước. Sắp theo sao sẽ đẩy các điểm nổi tiếng chưa có sao xuống cuối. Đề xuất làm sau khi bổ sung điểm sao.
+- **Q2 — Gửi theo thứ tự nào?** Chốt (a). Bình, 28/12/2026.
+  - (a) Giữ thứ tự hiện nay (theo `id`). **Đã chọn.** Chỉ đổi một thứ mỗi lần, để kết quả đo còn so được với EVAL-01 trước.
+  - (b) Sắp theo FR-BE-26 như AC-BE-22.6 ghi trước đây. Code chưa từng làm theo câu này; AC-BE-22.6 và FR-BE-26 đã sửa cho khớp. Sắp theo sao sẽ đẩy các điểm nổi tiếng chưa có sao xuống cuối. Xem lại sau khi bổ sung điểm sao.
 - **A1 — Không ép trải đều khu vực.** Trong mô phỏng, gần như không nơi nào được chọn cách trung tâm quá 15 km (nhiều nhất 2 nơi, ở Đà Nẵng). Nơi ở cụm xa còn làm lịch phải đi xa hơn.
 - **A2 — Nơi thay thế.** Người dùng tạo lại lịch vẫn nhận cùng danh sách. Muốn gợi ý mới thì cần phiếu riêng.
 
@@ -139,4 +141,4 @@ Code chọn danh sách gửi, AI chọn trong danh sách, code kiểm hợp lệ
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineCandidatesTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineTest.java` — sửa một kỳ vọng
 
-`docs/specs/PRD.md` (AC-BE-22.10): sửa trong PR spec này.
+`docs/specs/PRD.md` (AC-BE-22.6, AC-BE-22.10, FR-BE-26): sửa trong PR spec này.
