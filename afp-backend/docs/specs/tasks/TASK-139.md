@@ -4,7 +4,7 @@
 **Dependencies**: TASK-138 (blocks) — cần `OptionPace`, `PaceSelector` · TASK-117 (blocks) — v13 viết trên nền v11 và mã ngắn · TASK-116 (blocks) — đo bằng EVAL-06
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-139` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-138; `itinerary-api.md` với TASK-140; `PRD.md` với TASK-141; `GeminiPlannerModel.java`, `prompts/README.md`, `GeminiPlannerModelTest.java` với TASK-117; `PlannerModelLiveEval.java`, `evals/README.md` với TASK-116, 117; `PlannerOutputScorer.java`, `PlannerOutputScorerTest.java`, `compare.mjs` với TASK-116; các phiếu còn lại đã đóng ⇒ chạy tuần tự sau các phiếu đó
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026** bản phiếu theo CR-015 (prompt v12), trước các phần sửa dưới đây.
 >
 > **Sửa 28/12/2026.** Bình chọn hướng, **Sang duyệt, Bình báo lại 28/12/2026**: (1) FR-T139-1 gửi số nơi kèm tên phương án thay mảng ba số, prompt v13 thay v12; (2) điều kiện merge ở §10 chấm lịch cuối cùng thay câu trả lời thô của AI. Lý do (1): AI đọc `[4, 3, 2]` thành số nơi của ngày 1, 2, 3 (EVAL-06, v12). Bản v12 chỉ dùng để đo, chưa phát hành.
 

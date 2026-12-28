@@ -4,7 +4,7 @@
 **Dependencies**: TASK-138 (blocks) — cần `GeneratedOption.pace` · TASK-139 (file) — cùng sửa `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` · `itinerary-api.md` v0.14 (contract) — breaking, App ACK CASC-E-038 trước khi merge
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-138; `itinerary-api.md` với TASK-139; `PlanOptionSnapshotFactoryTest.java` với TASK-138, 141; `PRD.md`, `registry.md` với TASK-141; `evals/README.md` với TASK-116, 117; các phiếu còn lại đã đóng ⇒ làm cuối chain
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt, và chờ App ACK.**
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026; afp-app ACK CASC-E-038 ngày 28/12/2026.**
 
 ## 1. Mục đích & Phạm vi
 Cho App biết mỗi phương án là nhịp nào và hiện chúng theo thứ tự cố định: Khám phá nhiều, Vừa phải, Thong thả. Ngân sách không còn quyết định thứ tự.
@@ -129,8 +129,8 @@ Không migration. `pace` nằm trong `plan_option.snapshot` (`jsonb`). `UNIQUE (
 **Map TEST_PLAN:** SP-01 (backend) · SP-02 (app)
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ✅ (a), Sang duyệt, Bình báo lại 28/12/2026. Đổi nghĩa `rank` hay thêm `displayOrder`.** CR-015 S3. Phiếu viết theo đề xuất (a) đổi nghĩa `rank`.
-- **Q2 — ✅ (a), Sang duyệt, Bình báo lại 28/12/2026; xem lại nếu CR-016 S4 được duyệt. Ngày hết lịch sớm của Thong thả.** CR-015 S5. Phiếu viết theo đề xuất (a).
+- **Q1 — ✅ (a), Sang duyệt 28/12/2026. Đổi nghĩa `rank` hay thêm `displayOrder`.** CR-015 S3. Phiếu viết theo đề xuất (a) đổi nghĩa `rank`.
+- **Q2 — ✅ (a), Sang duyệt 28/12/2026; xem lại nếu CR-016 S4 được duyệt. Ngày hết lịch sớm của Thong thả.** CR-015 S5. Phiếu viết theo đề xuất (a).
 - **A1 —** App hiện tại sắp theo `rank`, đặt tên "Phương án {rank}" và bỏ qua field lạ (app TASK-022 §3, §5.1). Backend lên trước App thì màn vẫn chạy, chỉ thiếu tên nhịp.
 - **A2 —** App cần phiếu riêng: đọc `pace`, đổi tên thẻ, bỏ câu "xếp theo ngân sách của bạn", thêm câu "Phần đã tính nằm trong ngân sách". Chưa giữ số phiếu.
 

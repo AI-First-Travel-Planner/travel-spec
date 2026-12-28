@@ -33,7 +33,7 @@ Thanh trên nền sáng: nút quay lại, tiêu đề "Cài đặt". Từ trên 
 - Chân trang: liên kết "Chính sách quyền riêng tư", "Điều khoản sử dụng", dòng "Phiên bản {số}".
 
 Màn con "Thông báo":
-- Khi chưa có quyền: khối nhân vật "Thông báo đang tắt", "Bật để không lỡ giờ đi.", nút "Bật thông báo" mở hộp xin quyền của hệ điều hành. Các công tắc bên dưới mờ và khoá.
+- Khi chưa có quyền: khối nhân vật "Thông báo đang tắt", "Bật để không lỡ giờ đi.", nút "Bật thông báo" mở hộp xin quyền của hệ điều hành. Các công tắc bên dưới vẫn bấm được và vẫn lưu. Bật một công tắc khi app chưa từng xin quyền thì hộp xin quyền mở một lần; đã bị từ chối thì không hỏi lại.
 - "Trên đường đi": "Nhắc lịch" · "30 phút trước mỗi hoạt động"; "Trễ giờ và thời tiết" · "Khi có thể trễ hoặc sắp mưa".
 - "Đi cùng nhau": "Lời mời và yêu cầu" · "Ai mời bạn, ai xin vào chuyến"; "Thay đổi trong chuyến" · "Khi có người sửa lịch, ghi chi tiêu"; "Tin nhắn".
 - "Cộng đồng": "Người theo dõi và bài mới". Mặc định chỉ loại này tắt.
@@ -99,7 +99,7 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 - Người dùng chọn tiền khác VND → mọi số tiền hiện kèm "≈", dữ liệu và ô nhập vẫn là đồng.
 - Người dùng bật "Không dùng mạng" rồi sửa một chuyến đã tải → thay đổi nằm ở "Chờ gửi" tới khi dùng mạng lại.
 - Người dùng còn thay đổi chưa gửi mà bấm "Đăng xuất" → không đăng xuất được, được mời gửi trước.
-- Người dùng mở "Thông báo" khi chưa có quyền → hộp xin quyền của hệ điều hành chỉ hiện khi bấm "Bật thông báo".
+- Người dùng mở "Thông báo" khi chưa có quyền → hộp xin quyền của hệ điều hành chỉ hiện khi bấm "Bật thông báo", hoặc khi bật một công tắc lúc app chưa từng xin quyền.
 
 ## Mã khung trong mockup
 | Mã | Khung |
