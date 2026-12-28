@@ -21,14 +21,14 @@ Màn Quyền riêng tư, thanh trên nền sáng: nút quay lại, tiêu đề "
   - Công tắc "La Cà nhớ sở thích", câu phụ "Ăn kiêng, nhịp độ đi, thói quen. Tắt là xoá hết."
   - Khi công tắc trên bật: dòng "La Cà đang nhớ", bên phải là số điều đang nhớ hoặc "Chưa có".
   - Công tắc "Hiện trang cá nhân trên Google", câu phụ "Trang của bạn trong ứng dụng vẫn công khai dù bật hay tắt."
-- Mục "Quyền trên điện thoại": dòng "Vị trí", bên phải ghi "Đang tắt", "Khi dùng ứng dụng" hoặc "Cả khi không mở". Dòng "Thông báo", bên phải ghi "Đang bật" hoặc "Đang tắt".
+- Mục "Quyền trên điện thoại": dòng "Vị trí", bên phải ghi "Đang tắt" hoặc "Khi dùng ứng dụng" ⟨Δ 29/12 ADR-AP-04⟩. Dòng "Thông báo", bên phải ghi "Đang bật" hoặc "Đang tắt".
 - Mục "Văn bản và tài khoản": "Chính sách quyền riêng tư", "Điều khoản sử dụng", "Xoá tài khoản" chữ đỏ.
 
 Tấm trượt "La Cà đang nhớ": mỗi điều một dòng, bên phải có nút thùng rác (nhãn đọc màn hình "Quên: {điều}"). Rỗng: "Chưa có gì. Khi trò chuyện, bạn cứ kể, ví dụ “mình ăn chay”."
 
 Tấm trượt "Vị trí": câu "Dùng để tính giờ tới nơi, báo khi sắp trễ và gợi ý nơi gần bạn."
 - Đang tắt: nút chính "Cho phép vị trí", bấm thì mở hộp xin quyền của hệ điều hành.
-- Đang bật: công tắc "Báo trễ khi không mở ứng dụng", câu phụ "Chỉ trong những ngày đi, tự tắt khi chuyến đi kết thúc." Dưới là nút "Ngừng dùng vị trí".
+- Đang bật: nút "Ngừng dùng vị trí" ⟨Δ 29/12 ADR-AP-04⟩: bỏ công tắc "Báo trễ khi không mở ứng dụng" vì app không xin vị trí nền (AC-TK-10.3, OQ-07; Sang chốt 29/12, TASK-160).
 
 Màn "Người đã chặn": mỗi người một dòng gồm ảnh đại diện, tên, "@tên người dùng" và nút "Bỏ chặn". Dưới danh sách: "Bạn và người đã chặn không thấy trang, bài và không nhắn tin cho nhau."
 
@@ -53,6 +53,9 @@ Chưa có trong MASTER: trang web xem trong ứng dụng (thanh trên có nút �
 | Bật, tắt báo cáo lỗi | Snackbar "Cảm ơn bạn. Lỗi sẽ được gửi khi ứng dụng gặp sự cố" hoặc "Không gửi báo cáo lỗi nữa" | Không có |
 | Bật, tắt hiện trên Google | Snackbar "Trang của bạn có thể mất vài ngày mới hiện trên Google" hoặc "Google có thể mất vài ngày mới gỡ trang của bạn" | Không có |
 | Ngừng dùng vị trí | Snackbar "Đã ngừng dùng vị trí" | "Hoàn tác" |
+| Cho phép vị trí, hệ điều hành từ chối ⟨Δ 29/12 ADR-AP-04⟩ | Snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được.", dòng Vị trí giữ "Đang tắt" | Không có |
+| Cho phép vị trí, định vị của máy tắt ⟨Δ 29/12 ADR-AP-04⟩ | Snackbar "Định vị của máy đang tắt. Bật trong Cài đặt của máy rồi thử lại." | Không có |
+| Cho phép vị trí khi đã từ chối hẳn ⟨Δ 29/12 ADR-AP-04⟩ | Mở Cài đặt của app (hệ điều hành không hỏi lại); mở không được thì snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." | Không có |
 | Bỏ chặn | Dòng biến mất, snackbar "Đã bỏ chặn {tên}" | "Hoàn tác" |
 | Chưa chặn ai | Nhân vật chào, "Bạn chưa chặn ai" | Không có |
 | Trang văn bản đang tải, lỗi, mất mạng | Theo MASTER §6. Trang văn bản cần có mạng | Thử lại · "Mở bằng trình duyệt" |
@@ -92,7 +95,7 @@ Chưa có trong MASTER: trang web xem trong ứng dụng (thanh trên có nút �
 
 ## Ghi chú
 - Phần trong FL: báo cáo lỗi tự chọn, quyền vị trí và thông báo xin đúng lúc, chính sách và điều khoản mở trong ứng dụng (FL-31), lối vào xoá tài khoản (FL-34).
-- Phần lấy từ OnDetour, ngoài FL: ghi nhớ của La Cà (OFL-39), hiện trang cá nhân trên Google (OFL-03), công tắc báo trễ khi không mở ứng dụng. Người đã chặn (OFL-28) gần với báo cáo vi phạm của FL-25 (GĐ3). Rule 08 áp khi viết task: phần ngoài FL cần phiếu CR trước khi dựng.
+- Phần lấy từ OnDetour, ngoài FL: ghi nhớ của La Cà (OFL-39), hiện trang cá nhân trên Google (OFL-03), công tắc báo trễ khi không mở ứng dụng (bỏ 29/12, TASK-160). Người đã chặn (OFL-28) gần với báo cáo vi phạm của FL-25 (GĐ3). Rule 08 áp khi viết task: phần ngoài FL cần phiếu CR trước khi dựng.
 - OnDetour có công tắc gửi dữ liệu sử dụng. Màn này bỏ công tắc đó vì GĐ1 không thu analytics (AC-F37.5).
 - Báo cáo lỗi dùng Crashlytics (ADR-E09). Mặc định tắt nghĩa là phải tắt thu thập tự động cho tới khi người dùng bật. Cần Mobile TL xác nhận cách làm và khai Data safety khớp.
 - Nội dung chính sách và điều khoản trong mockup chỉ là chữ mẫu. Bản thật là trang web công khai, cùng URL khai ở Google Play.
