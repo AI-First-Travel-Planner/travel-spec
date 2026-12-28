@@ -54,13 +54,13 @@ Không có migration. `route_cache.profile` giữ `motor_scooter`, `auto` cho k�
 ## 6. Quy tắc nghiệp vụ & Biên
 - Khoá Vietmap là bí mật: chỉ qua biến môi trường, không log, không trả về.
 - Log không ghi toạ độ (như TASK-030).
-- Lỗi lần đầu trong job ⇒ phần còn lại của job không gọi **nguồn đó** nữa (FR-T030-9), nhận diện nguồn theo `dataVersion(profile)`. Vietmap lỗi thì đi bộ ước lượng (không gọi mạng) vẫn tính; Valhalla đi bộ lỗi thì Vietmap vẫn gọi.
+- Lỗi hỏi lại một lần, ngừng hỏi **nguồn đó** theo FR-T030-9 (sửa 29/12/2026, BUG-014); đếm riêng từng nguồn, nhận diện nguồn theo `dataVersion(profile)`. Vietmap lỗi thì đi bộ ước lượng (không gọi mạng) vẫn tính; Valhalla đi bộ lỗi thì Vietmap vẫn gọi.
 
 ## 7. Xử lý lỗi
 Không có mã lỗi mới. Vietmap lỗi, hết hạn mức ⇒ chặng `unknown`, phương án vẫn tạo (FR-T030-9).
 
 ## 8. NFR liên quan
-- NFR-ATP-11: Vietmap là dịch vụ ngoài; tối đa một lần chờ 7 giây mỗi job khi lỗi (FR-T030-9).
+- NFR-ATP-11: Vietmap là dịch vụ ngoài; ngừng hỏi khi các lần lỗi trong job đã chờ đủ 10 giây (FR-T030-9). Lần hỏi lại cũng tính vào ngưỡng 450 lần mỗi ngày.
 - NFR-ATP-05: `source` đúng nguồn từng chặng, `isEstimate = true`.
 
 ## 9. Acceptance Criteria (EARS)
@@ -78,7 +78,7 @@ Không có mã lỗi mới. Vietmap lỗi, hết hạn mức ⇒ chặng `unknow
 | TC-04 | Unit `EstimatedWalkingProviderTest` | Cặp biết khoảng cách · trùng điểm · `AUTO` | mét, giây theo công thức, `estimated`, không đường vẽ · 0, 0 · `IllegalArgumentException` |
 | TC-05 | Unit `ModalRouteProviderTest` | Từng profile | gọi đúng nguồn; `dataVersion`, `sourceName` theo profile |
 | TC-06 | Unit `RouteServiceTest` | Kết quả `estimated` hai lần | không ghi cache, nguồn được gọi 2 lần |
-| TC-07 | Unit `JobRoutesTest` | Không phương tiện hiệu lực; đi bộ ước lượng 800 m · 1.200 m · nguồn xe lỗi ở cặp đầu | `walking`, có phút, `available = false` · gọi `AUTO`, `taxi_ride_hailing` · cặp sau vẫn ước lượng đi bộ, không gọi lại nguồn xe |
+| TC-07 | Unit `JobRoutesTest` | Không phương tiện hiệu lực; đi bộ ước lượng 800 m · 1.200 m · nguồn xe lỗi ở cặp đầu | `walking`, có phút, `available = false` · gọi `AUTO`, `taxi_ride_hailing` · cặp sau vẫn ước lượng đi bộ; nguồn xe hỏi lại một lần mỗi cặp (BUG-014) |
 | TC-08 | Unit `PlanPipelineRoutingTest` | Nguồn xe Vietmap giả + đi bộ ước lượng | chặng xe `source.name = "Vietmap"`; chặng đi bộ `"Ước lượng theo đường chim bay"`, `routeStatus = unavailable` |
 | TC-09 | Integration `RouteIntegrationConfigTest` | `vietmap` thiếu khoá · `vietmap` không Valhalla · `vietmap` có Valhalla · `daily-limit` 0 | không khởi động · đi bộ ước lượng · đi bộ Valhalla · không khởi động |
 | TC-10 | Integration `RouteServiceIT` | `estimated` | bảng `route_cache` không có dòng |

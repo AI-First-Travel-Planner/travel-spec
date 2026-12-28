@@ -58,7 +58,7 @@ Không có migration.
 Không có mã lỗi mới. Theo FR-T033-4.
 
 ## 8. NFR liên quan
-- Thời gian `PUT` tăng thêm thời gian gọi tuyến của ngày bị sửa; cặp đã cache trả ngay; lỗi nguồn ⇒ tối đa một lần chờ mỗi nguồn (FR-T030-9).
+- Thời gian `PUT` tăng thêm thời gian gọi tuyến của ngày bị sửa; cặp đã cache trả ngay; lỗi nguồn ⇒ hỏi lại một lần, có trần thời gian chờ (FR-T030-9).
 - NFR-ATP-05: `source` đúng nguồn từng chặng.
 
 ## 9. Acceptance Criteria (EARS)
