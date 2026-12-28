@@ -600,7 +600,7 @@ Khác:
 | v0.15 | 28/12/2026 | §3.7 ghi lại thứ tự `LodgingOptions`, `DiningOption`: ưu tiên nơi có giá; bữa trưa, tối không lấy quán cà phê, tráng miệng, bar. Không đổi field, kiểu, endpoint, mã lỗi (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171). v0.14 để cho CR-015 ở PR travel-spec #168 | CASC-E-039 |
 | v0.16 | 28/12/2026 | §3.7 `LodgingOptions`: nơi vừa ngân sách đứng trước, rồi nơi vượt ngân sách rẻ trước, nơi chưa có giá đứng cuối; xét riêng từng phương án nên ba phương án có thể khác nơi ở. Không đổi field, kiểu, endpoint, mã lỗi (TASK-157; Sang duyệt theo đề xuất, Bình báo lại 28/12/2026) | CASC-E-040 |
 | v0.17 | 28/12/2026 | §3.7 `DiningOption`: đổi thứ tự chọn quán theo BRULE-ATP-28. Không đổi field, kiểu, số dòng, endpoint, mã lỗi (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
-| v0.18 | 29/12/2026 | §3.8 `isOverBudget`: chỉ phương án `packed` được vượt ngân sách, tối đa 20%, khi hệ thống còn cách giảm. Không đổi field, kiểu, endpoint, mã lỗi (TASK-160; Bình chốt hướng 29/12/2026, chờ Sang duyệt) |
+| v0.18 | 29/12/2026 | §3.8 `isOverBudget`: chỉ phương án `packed` được vượt ngân sách, tối đa 20%, khi hệ thống còn cách giảm. Không đổi field, kiểu, endpoint, mã lỗi (TASK-160; Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026) |
 
 ## 7. Câu hỏi mở
 
