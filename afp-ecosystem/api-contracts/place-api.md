@@ -1,5 +1,5 @@
 ---
-version: v0.5
+version: v0.6
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -172,7 +172,7 @@ Giờ là giờ địa phương của điểm đến (`Asia/Ho_Chi_Minh`, BRULE-
 | `status` | enum | — | `known` · `unknown` |
 | `unit` | enum | — | `per_person` (vé tham quan, một bữa ăn) · `per_room_night` (lưu trú) — đơn vị dùng trong công thức AC-F24.7 |
 | `isEstimate` | boolean | — | Luôn `true` — mọi số tiền là chi phí ước tính (BRULE-ATP-14) |
-| `source`, `updatedAt` | string, ISO UTC | ✔ | |
+| `source`, `updatedAt` | string, ISO UTC | ✔ | `source` có thể là `"ước tính theo loại địa điểm"` (mức đặt sẵn theo loại); khi chọn quán ăn, Backend xếp giá này sau giá từ nguồn khác |
 
 ### 3.5 `PlaceDetail`
 
@@ -247,6 +247,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.3 | 26/12/2026 | Thêm `Place.diningCategory`, `PlaceDetail.phone` (CR-014, đợt 1). Ảnh (`coverPhoto`, `photos`) để bản sau, khi ADR-E11 có đường nạp ảnh địa điểm. Không đổi hay bỏ field cũ | CASC-E-036 |
 | v0.4 | 26/12/2026 | Thêm `Place.coverPhoto`, `PlaceDetail.photos`, kiểu `Photo` §3.7 (CR-014, đợt 2). Không đổi hay bỏ field cũ | CASC-E-037 |
 | v0.5 | 28/12/2026 | §3.1 `diningCategory`: Backend dùng để chia quán vào bữa, thay câu "Không dùng để xếp bữa". Không đổi field, kiểu, giá trị (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171) | CASC-E-039 |
+| v0.6 | 28/12/2026 | §3.4 `source`: ghi nhãn "ước tính theo loại địa điểm" cho giá. Không đổi field, kiểu, giá trị khác (TASK-159; Bình chốt 28/12/2026, chờ Sang duyệt qua PR) | CASC-E-041 |
 
 ## 7. Câu hỏi mở
 
