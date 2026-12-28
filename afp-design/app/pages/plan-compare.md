@@ -57,7 +57,7 @@ Xem 1–3 phương án của cùng chuyến đi **theo thứ tự xếp hạng c
 | Hành động | Kết quả |
 |---|---|
 | "Xem chi tiết" | → `plan-detail` của phương án đó |
-| "Chọn phương án này" | Hộp thoại MSG-SELECT (chế độ tạo lại: MSG-SELECT-REPLACE) → "Chọn" ⇒ chỉ phương án này thành lịch trình, các phương án khác không được lưu → `itinerary` + snackbar "Đã lưu lịch trình." (AC-F16.4, F26.1) |
+| "Chọn phương án này" | Hộp thoại MSG-SELECT (chế độ tạo lại: MSG-SELECT-REPLACE) → "Chọn" ⇒ chỉ phương án này thành lịch trình, các phương án khác không được lưu → `itinerary` + snackbar "Đã thêm vào Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ (AC-F16.4, F26.1) |
 | "Báo phương án không phù hợp" | → `plan-report` (bottom sheet) |
 | Quay lại / rời màn không chọn | Không lưu lịch trình; phương án chờ chọn giữ trên máy chủ (AC-F16.5) |
 | Chạm dòng vi phạm | → `plan-detail`, cuộn tới hoạt động liên quan |
@@ -69,7 +69,7 @@ Xem 1–3 phương án của cùng chuyến đi **theo thứ tự xếp hạng c
 | MSG-SELECT | Tiêu đề "Chọn phương án {thứ hạng}?" · thân "Phương án này sẽ thành lịch trình của chuyến đi. Các phương án còn lại sẽ không được lưu." · nút "Chọn" / "Xem lại" |
 | MSG-SELECT-REPLACE | Tiêu đề "Thay lịch trình hiện tại?" · thân "Lịch trình hiện tại sẽ được thay bằng phương án {thứ hạng}. Các phương án còn lại sẽ không được lưu." · nút "Thay lịch trình" / "Xem lại" |
 | MSG-SELECT-ALT (thêm vào thân khi chọn phương án thay thế) | "Các hoạt động vi phạm vẫn giữ cảnh báo trong lịch trình." |
-| — | "Đã lưu lịch trình." · "Chuyến đi này không còn phương án chờ chọn." |
+| — | "Đã thêm vào Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ · "Chuyến đi này không còn phương án chờ chọn." |
 
 ## Quy tắc nghiệp vụ
 BRULE-ATP-17, 51 (nhịp đi và thứ tự do máy chủ — AC-F15.6 → F15.11 kiểm ở Backend; app chỉ giữ đúng thứ tự) · BRULE-ATP-18 · BRULE-ATP-10 · BRULE-ATP-37 (nêu khoản chưa có giá) · BRULE-ATP-01 (báo phương án không đổi gì — AC-F40.2) · lifecycle "chọn phương án thay thế: hoạt động vi phạm giữ cảnh báo" (PRD §9).
