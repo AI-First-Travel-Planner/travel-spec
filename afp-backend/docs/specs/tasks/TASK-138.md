@@ -1,10 +1,10 @@
 # TASK-138: Chia phương án theo ba nhịp đi, code kiểm số nơi mỗi ngày
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
-**Chain**: CH-138-ba-nhip-di (1/3) — **TASK-138 nhịp đi trong pipeline** → TASK-139 prompt v12 và cách dùng lại địa điểm → TASK-140 thứ tự và `pace` qua API
-**Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — chờ Sang duyệt S1, S2, S4 trước khi code
+**Chain**: CH-138-ba-nhip-di (1/4) — **TASK-138 nhịp đi trong pipeline** → TASK-139 prompt v13 và cách dùng lại địa điểm → TASK-144 thay địa điểm trùng → TASK-140 thứ tự và `pace` qua API
+**Dependencies**: TASK-117 (file) — cùng sửa `evals/README.md`, làm trên nền đã merge để số đo so được · CR-015 (contract) — Sang duyệt S1, S2, S4 ngày 28/12/2026
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-138` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-139, 140; `GapFiller.java`, `GapFillerTest.java`, `GapFillerDayEndTest.java`, `MockPlannerModelTest.java` với TASK-139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-140; `PlanOptionSnapshotFactoryTest.java` với TASK-140, 141; `PRD.md` với TASK-141; `evals/README.md` với TASK-116, 117 còn chờ merge; các phiếu còn lại đã đóng ⇒ làm sau TASK-116, 117, 141
 
-> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Chờ Sang duyệt.**
+> Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026.** Sau đó sửa một dòng ở §6.1 (ngày không còn giờ sau chặng liên tỉnh) và đóng Q3: Bình chọn 28/12/2026, **Sang duyệt, Bình báo lại 28/12/2026**.
 
 ## 1. Mục đích & Phạm vi
 Ba phương án hiện dày như nhau, khoảng 4 nơi mỗi ngày (CR-015 §2). Phiếu này để code chia chúng thành ba nhịp: Khám phá nhiều (`packed`), Vừa phải (`balanced`), Thong thả (`relaxed`), và chỉ gắn nhịp khi số nơi thật sự đạt.
@@ -63,8 +63,10 @@ Giờ còn xếp được = khung giờ của ngày trừ thời gian chặng li
 | ≥ 8 giờ | 4 | 3 | 2 |
 | ≥ 5 và < 8 giờ | 3 | 2 | 1 |
 | ≥ 2 và < 5 giờ | 2 | 1 | 1 |
-| < 2 giờ, còn khung | 1 | 1 | 1 |
-| Không có khung giờ | 0 | 0 | 0 |
+| > 0 và < 2 giờ | 1 | 1 | 1 |
+| Không có khung giờ, hoặc chặng liên tỉnh dài bằng hay hơn cả khung giờ | 0 | 0 | 0 |
+
+Dòng cuối, phần chặng liên tỉnh: Bình chọn 28/12/2026; Sang duyệt, Bình báo lại 28/12/2026. Trước đó ngày này tính trần 1/1/1 dù không xếp được nơi nào, làm mức tối thiểu ở §6.3 cao hơn thực tế: chuyến 2 ngày có chặng tàu 923 phút chỉ còn một phương án `relaxed`.
 
 ### 6.2 Cắt nơi vượt trần
 Bỏ từng nơi cho tới khi ngày đạt trần, theo thứ tự:
@@ -128,6 +130,7 @@ Không thêm mã lỗi.
 | # | Lớp | Case | Kỳ vọng |
 |---|---|---|---|
 | TC-01 | Unit `OptionPaceTest` | Giờ còn xếp được: 13h, 8h, 7h59, 5h, 4h59, 2h, 1h59, không khung | Trần `packed/balanced/relaxed`: 4/3/2, 4/3/2, 3/2/1, 3/2/1, 2/1/1, 2/1/1, 1/1/1, 0/0/0 |
+| TC-01b | Unit | Chặng liên tỉnh dài hơn khung giờ; bằng khung giờ; ngắn hơn 1 phút | 0/0/0; 0/0/0; 1/1/1 |
 | TC-02 | Unit | Ngày 13 giờ, chặng liên tỉnh 6 giờ; rồi chặng chưa biết, đệm 15 phút | Còn 7 giờ ⇒ 3/2/1; còn 12 giờ 45 phút ⇒ 4/3/2 |
 | TC-03 | Unit | Ngày thường, 5 điểm tham quan giữ lại; rồi 1 điểm tham quan và 2 quán ăn giữ lại | 5/5/5; 4/3/2 với 1 nơi đã tính |
 | TC-04 | Unit `PaceSelectorTest` | 2 ngày, tổng số nơi 8, 6, 4 | `packed`, `balanced`, `relaxed` |
@@ -142,6 +145,7 @@ Không thêm mã lỗi.
 | TC-13 | Pipeline | Tạo lại, ngày 1 giữ 5 điểm tham quan | Cả 5 còn nguyên giờ ở mọi phương án, không thêm nơi vào ngày 1 |
 | TC-14 | Pipeline | AI trả 1 phương án 4 nơi mỗi ngày | Đúng 1 phương án `packed` |
 | TC-15 | Pipeline | Chạy hai lần cùng đầu vào | Kết quả giống hệt |
+| TC-16 | Pipeline | 2 ngày, 2 điểm đến, ngày 2 có chặng tàu 923 phút, ba phương án ngày 1 đều 4 nơi | Ngày 1 có 4, 3, 2 nơi; đủ ba nhịp; ngày 2 trống |
 | EVAL | Eval tất định (rule 07), `PlanPipelineEvalTest` case `evalPace_…` | Fixture mới `evals/fixtures/planner/eval-pace.json`: chuyến 3 ngày Đà Nẵng, ba phương án đều 4 nơi mỗi ngày như đầu ra v11 thật | Ba phương án mang ba nhịp, không ngày nào vượt 4, 3, 2 nơi, tổng đạt §6.3, 100% qua bộ kiểm. **Viết trước và FAIL** khi chưa có phần chia nhịp |
 
 **Test có sẵn có thể đỏ:** test dựa vào đủ 3 phương án khi AI giả chỉ trả 1–2 nơi mỗi ngày, hoặc dựa vào việc chèn đủ 2 nơi (`PlanPipelineTest`, `PlanPipelineDiversityTest`, `PlanPipelineGapTest`, `PlanPipelineDayEndTest`, `PlanPipelineCatalogTest`, `PlanPipelineEvalTest`, các `*IT` của `planner`). Theo hard rule #3: liệt kê từng test đỏ kèm lý do và dừng hỏi, không tự sửa expected. Đã biết chắc sẽ đỏ: `PlanPipelineTest.defaultMock_threeRankedValidOptions_stagesInOrder` (mock, 2 ngày, chờ 3 phương án). `MockPlannerModel` được sửa để trả 4, 3, 2 nơi mỗi ngày và không lặp nơi trong một phương án, nhưng dữ liệu mẫu chỉ đủ ba nhịp cho chuyến 1 ngày (Q3).
@@ -149,9 +153,9 @@ Không thêm mã lỗi.
 **Map TEST_PLAN:** SP-01 · Unit "nhịp đi và thứ tự phương án"
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Số nơi mỗi ngày và bảng ngày ngắn.** Hai đường và đề xuất ở CR-015 S2. Phiếu viết theo đề xuất (a) 4 / 3 / 2. Đổi số chỉ đổi một bảng hằng trong `OptionPace` và kỳ vọng của test liên quan.
-- **Q2 — ⏳ Chỉ dựng được 1–2 nhịp.** CR-015 S4. Phiếu viết theo đề xuất (a) trả ít phương án hơn.
-- **Q3 — ⏳ Dữ liệu mẫu không đủ ba nhịp cho chuyến nhiều ngày** (Bình chốt, không chặn Sang duyệt). (a) Giữ 10 địa điểm mẫu; test cần 3 phương án thì đổi sang chuyến 1 ngày. (b) Thêm điểm tham quan mẫu: App thử được 3 phương án ở chuyến dài, nhưng phải sửa `place-api.md` §5 và các test đang đếm 10 địa điểm. **Đề xuất (a)**, vì staging và App đều chạy dữ liệu thật.
+- **Q1 — ✅ (a), Sang duyệt 28/12/2026. Số nơi mỗi ngày và bảng ngày ngắn.** Hai đường và đề xuất ở CR-015 S2. Phiếu viết theo đề xuất (a) 4 / 3 / 2. Đổi số chỉ đổi một bảng hằng trong `OptionPace` và kỳ vọng của test liên quan.
+- **Q2 — ✅ (a), Sang duyệt 28/12/2026. Chỉ dựng được 1–2 nhịp.** CR-015 S4. Phiếu viết theo đề xuất (a) trả ít phương án hơn.
+- **Q3 — ✅ (a), Bình chọn 28/12/2026. Dữ liệu mẫu không đủ ba nhịp cho chuyến nhiều ngày.** (a) Giữ 10 địa điểm mẫu; test cần 3 phương án thì đổi sang chuyến 1 ngày. (b) Thêm điểm tham quan mẫu: App thử được 3 phương án ở chuyến dài, nhưng phải sửa `place-api.md` §5 và các test đang đếm 10 địa điểm. **Đề xuất (a)**, vì staging và App đều chạy dữ liệu thật.
 - **A1 —** Mức tối thiểu là trung điểm giữa hai nhịp liền kề: đủ rộng để một ngày thiếu dữ liệu không làm mất nhịp, đủ chặt để hai phương án khác nhau thật.
 - **A2 —** Ước lượng ở CR-015 §5.8: với prompt v11, 58% (không lấp) tới 74% (có lấp) lần gọi đủ ba nhịp. Vì vậy nên phát hành cùng TASK-139; lên staging một mình thì số chuyến chỉ có 1–2 phương án sẽ tăng.
 

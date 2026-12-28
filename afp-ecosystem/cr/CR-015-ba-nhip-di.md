@@ -1,6 +1,6 @@
 # CR-015 · Ba phương án là ba nhịp đi
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bình chốt hướng 27/12/2026, chờ Sang duyệt.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Phiếu thi công: chuỗi CH-138-ba-nhip-di (TASK-138 → TASK-140).
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bình chốt hướng 27/12/2026; Sang duyệt S1–S5 ngày 28/12/2026 (S2–S5 theo đề xuất (a)). S6, S7 thêm sau: S6 Sang duyệt, Bình báo lại; S7 (TASK-144) Sang duyệt theo đề xuất, Bình báo lại 28/12/2026.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Phiếu thi công: chuỗi CH-138-ba-nhip-di (TASK-138 → TASK-140).
 
 | Trường | Nội dung |
 |---|---|
@@ -48,7 +48,7 @@ Người dùng mở màn so sánh và thấy ngay ba phương án khác nhau ở
 
 "Nơi" là hoạt động có giờ tại điểm tham quan, tính cả hoạt động giữ lại khi tạo lại. Quán ăn, cà phê, chỗ ở không tính.
 
-Giá trị là **trần do code áp**, không chỉ là lời dặn AI. ⏳ Các con số là đề xuất, chờ Sang xác nhận (S2).
+Giá trị là **trần do code áp**, không chỉ là lời dặn AI. Sang duyệt các con số ngày 28/12/2026 (S2).
 
 | Giờ còn xếp được trong ngày | Khám phá nhiều (`packed`) | Vừa phải (`balanced`) | Thong thả (`relaxed`) |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Giá trị là **trần do code áp**, không chỉ là lời dặn AI. ⏳ Các
 | Từ 5 tới dưới 8 giờ | 3 | 2 | 1 |
 | Từ 2 tới dưới 5 giờ | 2 | 1 | 1 |
 | Dưới 2 giờ | 1 | 1 | 1 |
-| Không có khung giờ | 0 | 0 | 0 |
+| Không có khung giờ, hoặc chặng liên tỉnh dài bằng hay hơn khung giờ (Sang duyệt, Bình báo lại 28/12/2026, TASK-138 §6.1) | 0 | 0 | 0 |
 
 - **Ngày ngắn, ngày liên tỉnh:** giờ còn xếp được = khung giờ của ngày trừ thời gian chặng liên tỉnh (chưa biết thì trừ khoảng đệm như bộ xếp giờ đang dùng), rồi tra bảng.
 - **Hoạt động giữ lại:** không bao giờ bị bỏ. Ngày có số nơi giữ lại vượt trần thì trần của ngày bằng đúng số đó, và không thêm nơi nào.
@@ -131,6 +131,8 @@ Giới hạn theo dữ liệu, khi mọi ngày đều là ngày thường và ch
 
 Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 
+**Đo lại 28/12/2026** bằng pipeline của TASK-138, 139, cùng đầu ra AI đã lưu, tính cả giờ mở cửa và lần gọi AI thứ hai, chưa có tuyến thật. Số lượt ra đủ ba nhịp trên các lượt đủ dữ liệu: prompt v11 là 87% (bù danh mục tắt) và 99% (bật); v12 là 88% và 98%. Ước lượng trên thấp hơn vì chưa tính lần gọi thứ hai và phần code cắt, chia nhịp. Lợi ích chính của prompt mới vì vậy là **các phương án ít giống nhau hơn**: cặp dùng lại quá nửa địa điểm giảm từ 65% xuống 24% khi bù tắt.
+
 ### 5.9 Ngoài phạm vi
 
 - Bổ sung giá chỗ ở: việc dữ liệu riêng. Không chặn CR này.
@@ -139,18 +141,20 @@ Vì vậy cần sửa prompt (TASK-139), không chỉ thêm phần kiểm.
 
 ## 6. Câu hỏi cho Sang
 
-- **S1 — ⏳ Duyệt hướng.** Thay mục tiêu "phương án đầu gần ngân sách nhất" (OBJ-ATP-20, BRULE-ATP-17, 47, SOW-20) bằng "ba nhịp đi, thứ tự cố định". Không duyệt thì đóng CR, giữ nguyên hiện trạng.
-- **S2 — ⏳ Số nơi mỗi ngày.** (a) 4 / 3 / 2 và bảng ngày ngắn ở §5.1. (b) 5 / 3 / 2: ba nhịp cách nhau rõ hơn, nhưng cần nhiều địa điểm hơn và tăng lượt gọi tuyến. **Đề xuất (a)**: AI đang cho trung bình khoảng 4 nơi mỗi ngày, và dữ liệu đủ cho chuyến dài hơn.
-- **S3 — ⏳ `rank`.** (a) Đổi nghĩa `rank` thành thứ tự theo nhịp: breaking, App phải ACK trước merge. (b) Giữ `rank` theo ngân sách, thêm `displayOrder`: không breaking, nhưng bản App cũ vẫn hiện theo ngân sách và máy chủ phải nuôi hai cách xếp. **Đề xuất (a)**: App đang sắp đúng theo `rank`, không phải sửa mã để đúng thứ tự mới.
-- **S4 — ⏳ Khi chỉ dựng được 1–2 nhịp.** (a) Trả 1–2 phương án. (b) Trả đủ 3, cho phép hai phương án cùng nhịp nhưng khác địa điểm. **Đề xuất (a)**: đúng ý "mỗi phương án một nhịp". Cái giá là chuyến dài ở điểm đến ít địa điểm, hoặc chuyến chỉ còn vài giờ, sẽ ít lựa chọn hơn nay.
-- **S5 — ⏳ Ngày hết lịch sớm.** (a) Mục tiêu chỉ áp cho Khám phá nhiều và Vừa phải; Thong thả chỉ ghi số. (b) Áp cho cả ba. **Đề xuất (a)**: áp cho Thong thả thì phải chèn thêm nơi, tức mất nhịp.
+- **S1 — ✅ Duyệt hướng (Sang 28/12/2026: duyệt B).** Thay mục tiêu "phương án đầu gần ngân sách nhất" (OBJ-ATP-20, BRULE-ATP-17, 47, SOW-20) bằng "ba nhịp đi, thứ tự cố định". Không duyệt thì đóng CR, giữ nguyên hiện trạng.
+- **S2 — ✅ Số nơi mỗi ngày (Sang 28/12/2026: (a)).** (a) 4 / 3 / 2 và bảng ngày ngắn ở §5.1. (b) 5 / 3 / 2: ba nhịp cách nhau rõ hơn, nhưng cần nhiều địa điểm hơn và tăng lượt gọi tuyến. **Đề xuất (a)**: AI đang cho trung bình khoảng 4 nơi mỗi ngày, và dữ liệu đủ cho chuyến dài hơn.
+- **S3 — ✅ `rank` (Sang 28/12/2026: (a); afp-app ACK CASC-E-038).** (a) Đổi nghĩa `rank` thành thứ tự theo nhịp: breaking, App phải ACK trước merge. (b) Giữ `rank` theo ngân sách, thêm `displayOrder`: không breaking, nhưng bản App cũ vẫn hiện theo ngân sách và máy chủ phải nuôi hai cách xếp. **Đề xuất (a)**: App đang sắp đúng theo `rank`, không phải sửa mã để đúng thứ tự mới.
+- **S4 — ✅ Khi chỉ dựng được 1–2 nhịp (Sang 28/12/2026: (a)).** (a) Trả 1–2 phương án. (b) Trả đủ 3, cho phép hai phương án cùng nhịp nhưng khác địa điểm. **Đề xuất (a)**: đúng ý "mỗi phương án một nhịp". Cái giá là chuyến dài ở điểm đến ít địa điểm, hoặc chuyến chỉ còn vài giờ, sẽ ít lựa chọn hơn nay.
+- **S5 — ✅ Ngày hết lịch sớm (Sang 28/12/2026: (a)).** (a) Mục tiêu chỉ áp cho Khám phá nhiều và Vừa phải; Thong thả chỉ ghi số. (b) Áp cho cả ba. CR-016 S4 đề xuất thay câu này (Thong thả kéo tới bữa tối): còn chờ quyết ở CR-016. **Đề xuất (a)**: áp cho Thong thả thì phải chèn thêm nơi, tức mất nhịp.
+- **S6 — ✅ (a). Điều kiện merge của prompt mới (28/12/2026).** Bình chọn (a), **Sang duyệt, Bình báo lại 28/12/2026**. (a) Chấm lịch cuối cùng người dùng nhận, ngưỡng ở TASK-139 §10. (b) Giữ mức AI trả đúng số nơi ≥ 80% và làm thêm một vòng prompt. (c) Dừng phần prompt, giữ v11. **Đề xuất (a)**; ưu, nhược điểm ở TASK-139 §10 và Q1, Q2.
+- **S7 — ✅ Code thay địa điểm trùng (28/12/2026).** Bình chọn, **Sang duyệt theo đề xuất, Bình báo lại 28/12/2026**. Thay cho lần gọi AI thứ hai vì trùng; lần gọi hai vì thiếu nhịp cũng bỏ. Luật, số đo và bốn câu hỏi ở TASK-144.
 
 ## 7. Kết cục
 
 | | |
 |---|---|
-| **Phương án chọn** | B — Bình chốt hướng 27/12/2026, **chờ Sang duyệt** |
-| **Người quyết · ngày** | Chờ Sang |
-| **Delta hồ sơ** | BRD, Feature List, SOW, Master Plan (hiệu chỉnh) · PRD-GD1 v2.2 (hiệu chỉnh) · PRD backend v2.10 · `itinerary-api.md` v0.14 · `registry.md` · CASC-E-038 · TEST_PLAN backend, app · ADR-E03 (hai câu dẫn mã) · trang thiết kế so sánh phương án · con trỏ trên TASK-010, 012, 041, 042, 104, 105 và app TASK-022 · TASK-138, 139, 140 |
-| **Branch / PR** | `ecosystem/spec/cr-015-ba-nhip-di`, chưa mở PR |
-| **Đã ghi DECISIONS** | Có, ghi rõ chờ Sang duyệt |
+| **Phương án chọn** | B — Bình chốt hướng 27/12/2026, Sang duyệt 28/12/2026 |
+| **Người quyết · ngày** | Sang · 28/12/2026 |
+| **Delta hồ sơ** | BRD, Feature List, SOW, Master Plan (hiệu chỉnh) · PRD-GD1 v2.2 (hiệu chỉnh) · PRD backend v2.10 · `itinerary-api.md` v0.14 · `registry.md` · CASC-E-038 · TEST_PLAN backend, app · ADR-E03 (hai câu dẫn mã) · trang thiết kế so sánh phương án · con trỏ trên TASK-010, 012, 041, 042, 104, 105 và app TASK-022 · TASK-138, 139, 140 · sau đó: TASK-144, PRD backend v2.11 (S6, S7) |
+| **Branch / PR** | `ecosystem/spec/cr-015-ba-nhip-di`, PR #168 (đã merge) · duyệt: `ecosystem/spec/cr-015-duyet` |
+| **Đã ghi DECISIONS** | Có: dòng 27/12 (chờ duyệt) và dòng 28/12 (Sang duyệt) |

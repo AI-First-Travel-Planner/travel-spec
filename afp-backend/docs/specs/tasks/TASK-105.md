@@ -8,6 +8,8 @@
 
 > ⚠️ **Thay một phần bởi [TASK-138](TASK-138.md), [TASK-139](TASK-139.md), [TASK-140](TASK-140.md) (27/12/2026, CR-015): ngừng chèn khi ngày đạt số nơi tối đa của nhịp đi; luật giống nhau khi chèn; mục tiêu ngày hết lịch ≤ 15:00 chỉ tính Khám phá nhiều và Vừa phải. Phần còn lại vẫn đúng.** Áp dụng khi phiếu mới được Sang duyệt và merge; tới lúc đó phiếu này vẫn đúng.
 
+> ⚠️ **Thay một phần bởi [TASK-144](TASK-144.md) (28/12/2026): khi thay địa điểm lặp (FR-T105-4), danh mục dùng được kể cả khi `PLANNER_CATALOG_FILL` tắt (FR-T105-6). Cờ này vẫn điều khiển việc lấp chỗ trống.** Áp dụng khi TASK-144 merge; tới lúc đó phiếu này vẫn đúng.
+
 ## 1. Mục đích & Phạm vi
 Sau TASK-104 và BUG-012, địa điểm không còn lặp trong một phương án, nhưng vẫn nhiều ngày hết lịch sớm. Nguyên nhân chính: AI đưa quá ít địa điểm khác nhau, địa điểm dự phòng thường trùng địa điểm đã chọn, nên không còn gì để lấp.
 
