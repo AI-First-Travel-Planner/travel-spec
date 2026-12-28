@@ -1,6 +1,6 @@
 # CR-016 · Lịch trải cả ngày, từ sáng đến tối
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Bình đồng ý hướng 27/12/2026, sau đó chốt không hỏi giờ tới nơi (28/12/2026), chờ Sang duyệt.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Số TASK cấp sau khi duyệt.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Bình đồng ý hướng 27/12/2026, sau đó chốt không hỏi giờ tới nơi (28/12/2026), chờ Sang duyệt.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Hai phiếu nháp TASK-161, TASK-162 đã viết trước để tính thử, chưa được code khi chưa duyệt.
 
 | Trường | Nội dung |
 |---|---|
@@ -150,7 +150,7 @@ Code đặt các mốc này trước, theo thứ tự thời gian, rồi mới x
 - Số nơi tham quan mỗi ngày của ba nhịp giữ nguyên. Các mốc ở §5.2 không tính là nơi tham quan.
 - **Tra bảng trần của CR-015 §5.1 (đề xuất):** dùng phần khung ngày trong 08:00–21:00 (§5.1), **trước khi** trừ các mốc ở §5.2, chỉ trừ chặng liên tỉnh như CR-015. Trừ các mốc trước thì ngày thường dễ tụt xuống dưới 8 giờ và mất một nơi.
 - CR-015 §5.5 cho Thong thả hết lịch lúc 14:00. Phiếu này thay câu đó: Thong thả vẫn 2 nơi, nhưng một nơi buổi sáng, một nơi buổi chiều hoặc tối, và ngày kéo tới bữa tối.
-- Câu S5 của CR-015 vì vậy nên được trả lời cùng phiếu này.
+- **Chỗ vênh:** ngày 28/12/2026 Sang đã duyệt CR-015 S5 là (a), Thong thả được hết sớm. S4 dưới đây đề nghị thay câu đó, nên cần Sang trả lời lại, không coi là đã duyệt.
 
 ### 5.7 Mức chi tiết tối thiểu của mỗi phương án
 
@@ -226,9 +226,29 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 3. Trả `timeline` qua API, dựng lại sau khi sửa tay, chạy lại EVAL-01, EVAL-02.
 4. App: màn dòng thời gian.
 
-Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau code của CR-015 (TASK-138 → 140) vì cùng sửa bộ xếp giờ. Spec của CR-015 và TASK-141 (spec, code) đã merge.
+Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK-138 → 140, 144), TASK-141 và TASK-157 → 160 đã merge, nên không còn phải chờ. Phần 1 đã viết thành hai phiếu nháp: TASK-161 (rải giờ, có cờ tắt) và TASK-162 (khung ngày, giờ đi). Phần 2, 3 viết sau khi Sang trả lời, vì có đổi contract.
 
-### 5.11 Ngoài phạm vi
+### 5.11 Tính thử ngày 29/12/2026
+
+20 chuyến EVAL-01 sáng 29/12, 60 phương án, 198 ngày. Tính bằng script trên máy, không gọi dịch vụ nào. Ba cách dùng khung 07:00–22:00 và các mốc ở §5.2.
+
+| Chỉ số (số ngày) | Hiện nay | Rải giờ, chỉ đổi thứ tự khi kẹt | Đổi thứ tự tự do | Đổi thứ tự và chèn thêm nơi |
+|---|---|---|---|---|
+| Nơi cuối xong từ 15:00 trở về trước | 117 | **8** | 8 | 6 |
+| Nơi cuối xong từ 17:00 trở về trước | 151 | **64** | 54 | 52 |
+| Không xếp đủ bữa ăn | không áp dụng | **2** | 2 | 2 |
+| Bị đổi thứ tự đi | 0 | **5** | 113 | 115 |
+| Lượt hỏi tuyến thêm giữa các nơi, cả 20 chuyến | 0 | **7** | 162 | 164 |
+| Nơi thêm được | 0 | **0** | 0 | 2 |
+
+- **Đề xuất cách "rải giờ, chỉ đổi thứ tự khi kẹt".** Đổi tự do chỉ hơn 10 ngày ở mốc 17:00 nhưng tốn 162 lượt hỏi tuyến. Chèn thêm gần như không có tác dụng vì các ngày đã đạt trần của nhịp.
+- Hết từ 15:00 trở về trước, theo nhịp: Khám phá nhiều 21 → 3, Vừa phải 37 → 3, Thong thả 59 → 2, trên 66 ngày mỗi nhịp. 6 trong 8 ngày còn lại là ngày cuối về sớm; hiện nay cũng có 27 trong 117 ngày thuộc loại này.
+- Chỉ thêm mốc mà không dời giờ thì không được: 112 trong 198 ngày không còn chỗ cho đủ bữa ăn.
+- Hai nơi tham quan cách nhau từ 2 giờ tăng từ 104 lên 167 ngày, vì ở giữa có bữa ăn và nghỉ. Phải hiện các mốc trên App thì ngày mới không trông trống hơn.
+- Hỏi tuyến tới từng quán, khách sạn thêm khoảng 590 lượt cho 20 chuyến. Đề xuất chỉ hỏi cho lịch người dùng đã chọn.
+- Phép tính thử chọn giờ theo đúng các chỉ số này nên kết quả thật có thể kém hơn. Phải đo lại bằng EVAL-01.
+
+### 5.12 Ngoài phạm vi
 
 - Hỏi hoặc tự tính giờ khách tới nơi; mốc tới nơi, gửi đồ.
 - Tự tính đường và tiền từ nhà tới điểm đến đầu tiên.
@@ -241,8 +261,8 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Tất cả làm sau cod
 - **S1 — ⏳ Duyệt hướng.** Lịch có mốc ăn, nghỉ, nhận phòng, và ngày 1 trải từ sáng như ngày khác. Sửa BRULE-ATP-28, 45, 46.
 - **S2 — ⏳ Giờ đi.** (a) Chuyến từ 2 ngày: `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi; chuyến trong ngày vẫn bắt đầu từ giờ đi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt**: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
 - **S3 — ⏳ Giờ nhận phòng, trả phòng mặc định.** **Đề xuất** 14:00 và 12:00, có ghi chú là giờ thường gặp.
-- **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. **Đề xuất** đồng ý, trả lời cùng S5 của CR-015.
-- **S5 — ⏳ Thứ tự làm.** (a) Sau code của CR-015 (TASK-138 → 140). (b) Gộp với CR-015. **Đề xuất (a)**: phiếu của CR-015 đã viết xong và spec đã merge, gộp lại sẽ chậm cả hai. TASK-141 đã merge nên không còn phải chờ.
+- **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. Ngày 28/12/2026 Sang đã duyệt câu cũ (CR-015 S5), nên đây là đổi quyết định. **Đề xuất** đồng ý: vẫn 2 nơi mỗi ngày, chỉ rải ra.
+- **S5 — ⏳ Thứ tự làm.** (a) Sau code của CR-015 (TASK-138 → 140). (b) Gộp với CR-015. **Đề xuất (a)**: phiếu của CR-015 đã viết xong và spec đã merge, gộp lại sẽ chậm cả hai. Tới 29/12/2026 code của CR-015 và TASK-141 đã merge, nên câu này không còn chặn việc gì.
 - **S6 — ⏳ Khung ngày.** (a) 07:00–22:00 như §5.1, là giới hạn được phép, không tăng số nơi mỗi ngày. (b) Giữ 08:00–21:00. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt.** Các chi tiết ghi "đề xuất" ở §5.1, §5.2 cần Sang xem cùng.
 
 ## 7. Kết cục
