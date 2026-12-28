@@ -4,7 +4,7 @@
 **Dependencies**: TASK-141 (blocks) — sửa tiếp thứ tự quán của phiếu đó; đã merge · TASK-080 (blocks) — ba chỗ ăn uống mỗi ngày; đã merge · TASK-157 (blocks) — chọn nơi ở theo ngân sách sau khi đã chọn quán; đã merge
 **Parallel**: no — `DiningChoices.java`, `DiningChoicesTest.java`, `PlanPipelineDiningTest.java` với TASK-043, 080, 141; `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157, 158 (kiểm bằng `task-collision.sh`; các phiếu này đã merge). Các phiếu của CR-016 chưa có trên main, khi làm thì xếp lượt
 
-> Viết 28/12/2026. **Bình chốt Q1 đến Q5 ở §11 theo đề xuất ngày 28/12/2026** và cho code trên máy trong lúc chờ. **Chờ Sang duyệt** phần đổi BRULE-ATP-28 qua PR spec này. Sang đổi luật nào thì sửa lại code; chỉ merge code sau khi PR này merge.
+> Viết 28/12/2026. **Bình chốt Q1 đến Q5 ở §11 theo đề xuất ngày 28/12/2026**. **Sang đồng ý, Bình báo lại 28/12/2026** (gồm phần đổi BRULE-ATP-28).
 
 ## 1. Mục đích & Phạm vi
 Sau khi nạp cả bộ địa điểm lên staging (28/12/2026), điểm đến nào cũng có hàng trăm quán có giá. Thứ tự của TASK-141 viết cho lúc ít quán có giá, nên giờ cho kết quả kém.
@@ -150,13 +150,13 @@ Kiểm sau khi merge: tạo lại EV01-02, 12, 19 rồi so với bảng ở §1.
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — Quán chay xử lý thế nào khi chuyến đi chưa có trường "ăn chay"?** Bình chốt (a) 28/12/2026, chờ Sang duyệt.
+- **Q1 — Quán chay xử lý thế nào khi chuyến đi chưa có trường "ăn chay"?** Bình chốt (a) 28/12/2026. Sang đồng ý, Bình báo lại 28/12/2026.
   - (a) Xếp sau quán khác, người ăn chay tự đổi quán. Bữa chay giảm từ 19% còn 1%. Người ăn chay phải đổi từng bữa.
   - (b) Tối đa một bữa chay mỗi ngày. Vẫn áp quán chay cho người không ăn chay.
   - (c) Thêm trường nhu cầu ăn uống vào chuyến đi. Đúng nhất về lâu dài nhưng phải đổi contract và App, nên làm ở phiếu riêng.
-- **Q2 — Có dùng mức trần 40% ngân sách cho tiền ăn không?** Có. Bình chốt 28/12/2026, chờ Sang duyệt. Không có trần thì ưu tiên giá thật làm giá trung bình tăng lên 141.000 đồng và 2/9 phương án vượt ngân sách. Thử từ 25% đến 50% đều ra 0/9 vượt; 40% giữ được điểm đánh giá cao. Đây là luật mới, đã ghi vào BRULE-ATP-28.
-- **Q3 — Quán đáng tin là quán thế nào?** Từ 4,5 sao và 200 lượt. Bình chốt 28/12/2026, chờ Sang duyệt. Hệ quả: điểm trung bình giảm từ 4,92 xuống 4,66, vì code không còn chạy theo 5,0 sao mà lấy quán gần hơn trong nhóm tốt.
-- **Q4 — Có đưa hẳn quán do đội nhập giá lên đầu không?** Không, chỉ coi là đáng tin. Bình chốt 28/12/2026, chờ Sang duyệt. Đưa lên đầu thì khoảng một nửa số bữa (49% ở 3 chuyến, 53% ở 20 chuyến, đo khi chưa có mức trần) dồn vào 30 quán, chuyến nào cũng gặp lại.
+- **Q2 — Có dùng mức trần 40% ngân sách cho tiền ăn không?** Có. Bình chốt 28/12/2026. Sang đồng ý, Bình báo lại 28/12/2026. Không có trần thì ưu tiên giá thật làm giá trung bình tăng lên 141.000 đồng và 2/9 phương án vượt ngân sách. Thử từ 25% đến 50% đều ra 0/9 vượt; 40% giữ được điểm đánh giá cao. Đây là luật mới, đã ghi vào BRULE-ATP-28.
+- **Q3 — Quán đáng tin là quán thế nào?** Từ 4,5 sao và 200 lượt. Bình chốt 28/12/2026. Sang đồng ý, Bình báo lại 28/12/2026. Hệ quả: điểm trung bình giảm từ 4,92 xuống 4,66, vì code không còn chạy theo 5,0 sao mà lấy quán gần hơn trong nhóm tốt.
+- **Q4 — Có đưa hẳn quán do đội nhập giá lên đầu không?** Không, chỉ coi là đáng tin. Bình chốt 28/12/2026. Sang đồng ý, Bình báo lại 28/12/2026. Đưa lên đầu thì khoảng một nửa số bữa (49% ở 3 chuyến, 53% ở 20 chuyến, đo khi chưa có mức trần) dồn vào 30 quán, chuyến nào cũng gặp lại.
 - **Q5 — Sửa hồ sơ chung.** Đã sửa trong PR spec của phiếu này, `CASC-E-041`:
 
   | Chỗ | Nội dung sửa |
