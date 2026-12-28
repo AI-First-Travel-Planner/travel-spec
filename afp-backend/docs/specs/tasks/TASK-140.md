@@ -1,8 +1,8 @@
 # TASK-140: Thứ tự phương án theo nhịp đi và trả `pace` qua API
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
-**Chain**: CH-138-ba-nhip-di (3/3) — TASK-138 nhịp đi trong pipeline → TASK-139 prompt v12 và cách dùng lại địa điểm → **TASK-140 thứ tự và `pace` qua API**
-**Dependencies**: TASK-138 (blocks) — cần `GeneratedOption.pace` · TASK-139 (file) — cùng sửa `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` · `itinerary-api.md` v0.14 (contract) — breaking, App ACK CASC-E-038 trước khi merge
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md`, `PRD.md` với TASK-138, 139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-138; `itinerary-api.md` với TASK-139; `PlanOptionSnapshotFactoryTest.java` với TASK-138, 141; `PRD.md`, `registry.md` với TASK-141; `evals/README.md` với TASK-116, 117; các phiếu còn lại đã đóng ⇒ làm cuối chain
+**Chain**: CH-138-ba-nhip-di (4/4) — TASK-138 nhịp đi trong pipeline → TASK-139 prompt v13 và cách dùng lại địa điểm → TASK-144 thay địa điểm trùng → **TASK-140 thứ tự và `pace` qua API**
+**Dependencies**: TASK-138 (blocks) — cần `GeneratedOption.pace` · TASK-139, TASK-144 (file) — cùng sửa `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` · `itinerary-api.md` v0.14 (contract) — breaking, App ACK CASC-E-038 trước khi merge
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-140` (27/12/2026, gồm cả TASK-141 ở PR riêng): đụng `PlanPipeline.java`, `PlanPipelineEvalTest.java`, `evals/README.md` với TASK-138, 139, 144; `PRD.md` với TASK-138, 139; `GeneratedOption.java`, `PaceSelector.java`, `PaceSelectorTest.java`, `PlanPipelineTest.java` với TASK-138; `itinerary-api.md` với TASK-139; `PlanOptionSnapshotFactoryTest.java` với TASK-138, 141; `PRD.md`, `registry.md` với TASK-141; `evals/README.md` với TASK-116, 117; các phiếu còn lại đã đóng ⇒ làm cuối chain
 
 > Viết 27/12/2026 theo CR-015. Bình chốt hướng 27/12/2026. **Sang duyệt 28/12/2026; afp-app ACK CASC-E-038 ngày 28/12/2026.**
 
@@ -122,15 +122,15 @@ Không migration. `pace` nằm trong `plan_option.snapshot` (`jsonb`). `UNIQUE (
 |---|---|
 | AC-BE-45.4 | 100% |
 | Chuyến có đủ ba nhịp | Ghi số, so với ước lượng CR-015 §5.8 |
-| Ngày hết lịch ≤ 15:00, chỉ `packed` và `balanced` | Dưới 20% như TASK-105 (⏳ CR-015 S5) |
+| Ngày hết lịch ≤ 15:00, chỉ `packed` và `balanced` | Dưới 20% như TASK-105 (CR-015 S5) |
 | Ngày của `relaxed` hết lịch trước 12:00 | Ghi số |
 | Thời gian tạo lịch p95 | Dưới 55 giây |
 
 **Map TEST_PLAN:** SP-01 (backend) · SP-02 (app)
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Đổi nghĩa `rank` hay thêm `displayOrder`.** CR-015 S3. Phiếu viết theo đề xuất (a) đổi nghĩa `rank`.
-- **Q2 — ⏳ Ngày hết lịch sớm của Thong thả.** CR-015 S5. Phiếu viết theo đề xuất (a).
+- **Q1 — ✅ (a), Sang duyệt 28/12/2026. Đổi nghĩa `rank` hay thêm `displayOrder`.** CR-015 S3. Phiếu viết theo đề xuất (a) đổi nghĩa `rank`.
+- **Q2 — ✅ (a), Sang duyệt 28/12/2026; xem lại nếu CR-016 S4 được duyệt. Ngày hết lịch sớm của Thong thả.** CR-015 S5. Phiếu viết theo đề xuất (a).
 - **A1 —** App hiện tại sắp theo `rank`, đặt tên "Phương án {rank}" và bỏ qua field lạ (app TASK-022 §3, §5.1). Backend lên trước App thì màn vẫn chạy, chỉ thiếu tên nhịp.
 - **A2 —** App cần phiếu riêng: đọc `pace`, đổi tên thẻ, bỏ câu "xếp theo ngân sách của bạn", thêm câu "Phần đã tính nằm trong ngân sách". Chưa giữ số phiếu.
 
