@@ -34,7 +34,7 @@ Nhánh "hoặc thành phố đã chọn" của AC-KP-61.1 **để sau**: thiết
 | **Người đối trọng** (bắt buộc nếu TL kiêm người đề xuất) | Bình (Backend TL): xem phần contract, tính khoảng cách, che toạ độ trong log |
 | **Ảnh hưởng cổng M1/M2/M3** | Không chặn cổng; F-61 là Should |
 | **Ảnh hưởng contract / cascade** | Thêm, không breaking: `FeedTab.nearby`, query `lat`, `lng`, field `FeedItem.distanceMeters` (nullable), route tên nơi. Cần `CASC-E` khi sửa contract |
-| **Ảnh hưởng Google Play** (Data safety, quyền mới, chính sách) | Quyền mới `ACCESS_COARSE_LOCATION`, chỉ khi đang dùng app; ADR-E10 sửa 28/12 cho phép. Data safety: "Vị trí gần đúng" (thêm "chính xác" khi TASK-035 lên), thu, không chia sẻ, không bắt buộc, "xử lý tạm thời" vì Backend không lưu toạ độ (NFR-02, §4.A mục 4) |
+| **Ảnh hưởng Google Play** (Data safety, quyền mới, chính sách) | Quyền mới `ACCESS_COARSE_LOCATION`, chỉ khi đang dùng app; ADR-E10 sửa 28/12 cho phép và bắt gỡ service vị trí của `geolocator_android`. Data safety: "Vị trí gần đúng" (thêm "chính xác" khi TASK-035 lên), thu, không bắt buộc, "xử lý tạm thời" vì Backend không lưu toạ độ (NFR-02, §4.A mục 4). "Không chia sẻ" đúng cho RD-60; TASK-035 có thể đổi thành chia sẻ với bên cung cấp tuyến đường (`TASK-035.md:149`) |
 
 ## 4. Phương án
 
@@ -55,11 +55,11 @@ Nhánh "hoặc thành phố đã chọn" của AC-KP-61.1 **để sau**: thiết
    - Lỗi: `422 COMMON_VALIDATION_FAILED`, `details.fieldErrors` tại `lat`, `lng`, khi thiếu hoặc ngoài khoảng −90…90, −180…180. Không có bài ⇒ `200`, danh sách rỗng.
    - Toạ độ nằm trong URL: chọn `GET` cho giống bảng tin hiện có; đổi lại phải che `lat`, `lng` ở mọi lớp log (mục 4). App đã che hai tham số này trong nhật ký mạng gỡ lỗi. Nếu Bình muốn `POST` như `ontrip` (TASK-035) thì đổi trước khi ký.
 2. **`FeedItem.distanceMeters: integer | null`** (§3.8), cùng kiểu với `NearbyPlace.distanceMeters` (`place-api.md` §3.6); chỉ có ở tab `nearby`, tab khác `null`. Thẻ chuyến chia sẻ trên thiết kế không hiện khoảng cách (`rd-60-kham-pha.md:32`), nên trước mắt chỉ dùng để sắp.
-3. **`GET /api/app/v1/trip/destinations/nearest?lat=…&lng=…`** (`trip-api.md`, cạnh §2.1 danh mục điểm đến): `{ destinationId, name }`. `Destination` không có toạ độ (`trip-api.md` §3.1), nên đề xuất lấy điểm đến của nơi đang dùng có toạ độ gần nhất, trong 50 km (số đề xuất, chưa đo). Không có ⇒ `200`, `data = null`. Lỗi `422 COMMON_VALIDATION_FAILED` như mục 1. Tách route vì envelope danh sách chỉ có `data`, `pagination` (`_conventions.md`).
+3. **`GET /api/app/v1/trip/destinations/nearest?lat=…&lng=…`** (`trip-api.md`, cạnh §2.1 danh mục điểm đến): `Destination` (§3.1: `id`, `code`, `name`, `timezone`), cùng kiểu với `GET /trip/destinations`. `Destination` không có toạ độ (`trip-api.md` §3.1), nên đề xuất lấy điểm đến của nơi đang dùng có toạ độ gần nhất, trong 50 km (số đề xuất, chưa đo). Không có ⇒ `200`, `data = null`. Lỗi `422 COMMON_VALIDATION_FAILED` như mục 1. Tách route vì envelope danh sách chỉ có `data`, `pagination` (`_conventions.md`).
 4. **Quyền riêng tư (NFR-02, yêu cầu cứng)**: Backend không lưu toạ độ, không gắn với tài khoản; che `lat`, `lng` trong access log, log gateway và trace. Không làm được thì là blocker trước khi ký, không phải chuyện khai lại Data safety.
 5. **Mock**: một toạ độ ở Đà Nẵng có ≥2 chuyến trong 15 km, một toạ độ ngoài biển không có bài.
 
-Phía app (ADR-AP-04): chỉ xin quyền khi người dùng bấm "Bật vị trí", không xin lúc vuốt sang tab; "Ngừng dùng vị trí" dùng cờ `locationOn` có sẵn. Chữ trên màn (nút, câu rỗng, tên tab khi mục 3 trả `null`) chốt ở phiếu app.
+Phía app (ADR-AP-04): chỉ xin quyền khi người dùng bấm "Bật vị trí", không xin lúc vuốt sang tab; "Ngừng dùng vị trí" dùng cờ `locationOn` có sẵn; seam của TASK-035 thêm tham số độ chính xác để RD-60 đọc mức thấp. Điều kiện hiện nút "Bật vị trí" chốt ở design spec `rd-60-kham-pha.md` (Delta). Chọn điểm đến khi chuyến có nhiều thành phố hoặc có nhiều chuyến đang đi, cùng chữ trên màn (nút, câu rỗng, tên tab khi mục 3 trả `null`), chốt ở phiếu app.
 
 Bản handoff đầy đủ cho Backend: travel-connect `docs/progress/cr-drafts/HANDOFF-backend-bang-tin-gan-ban.md` (PR travel-connect #178).
 
