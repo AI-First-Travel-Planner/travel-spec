@@ -4,7 +4,7 @@
 **Dependencies**: TASK-140 (blocks) — ba nhịp đi; đã merge · TASK-144 (blocks) — thay địa điểm trùng, phiếu này chạy ngay sau bước đó; đã merge · TASK-160 (blocks) — bước giảm chi phí chạy sau phiếu này và giữ nguyên giờ; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157 → 160 (đều đã merge); `application.yaml` với TASK-034, 035, 037, 044, 052, 105 (đều đã merge); `DaySpreader.java`, `DayAnchors.java` với TASK-162, làm sau phiếu này (kiểm bằng `task-collision.sh`)
 
-> Bản nháp 29/12/2026, viết trên máy, **chưa có hiệu lực**. CR-016 còn chờ Sang trả lời S1 → S6. Phiếu này cần S1 và S4; không cần S2, S6.
+> Bản nháp 29/12/2026, viết trên máy, **chưa có hiệu lực**. CR-016 còn chờ Sang trả lời S1 → S6. Phiếu này cần S1, S3 và S4; không cần S2, S6. Bình chốt 29/12/2026: Sang trả lời xong mới code.
 
 ## 1. Mục đích & Phạm vi
 Lịch hiện xếp các nơi sát nhau từ 08:00, nên thường hết sớm rồi bỏ trống buổi chiều. Phiếu này giữ nguyên các nơi đã chọn, chỉ dời giờ: một phần buổi sáng, một phần buổi chiều, có chỗ cho bữa trưa, bữa tối, cà phê, nhận và trả phòng.
@@ -37,7 +37,7 @@ Lịch hiện xếp các nơi sát nhau từ 08:00, nên thường hết sớm r
 |---|---|---|
 | Feature | F-GD1-14 · FL-07 | |
 | BRD | BRULE-ATP-45 · BRULE-ATP-51 | Giữ nguyên giá trị. Số nơi mỗi ngày của ba nhịp không đổi |
-| CR | CR-016 §5.2, 5.3, 5.6, 5.11 | S1, S4 chờ Sang |
+| CR | CR-016 §5.2, 5.3, 5.6, 5.11 | S1, S3, S4 chờ Sang |
 | CR | CR-015 §5.5 | S4 thay câu "Thong thả được hết lịch lúc 14:00", Sang đã duyệt câu cũ ngày 28/12/2026 |
 | PRD hệ | FR-BE-23 | Đề xuất thêm AC-BE-23.16, 23.17 khi Sang duyệt; chưa có trong PRD |
 | ADR | n/a | Không có quyết định kiến trúc |
@@ -156,8 +156,8 @@ Sau khi merge: bật cờ trên staging, chạy EVAL-01 rồi so với bảng �
 
 ## 11. Giả định & Câu hỏi mở
 - **Q1 — ⏳ Thong thả có kéo tới tối không? (Sang, trùng S4 của CR-016.)** Ngày 28/12 Sang duyệt CR-015 S5: Thong thả được hết lịch lúc 14:00. CR-016 S4 đề nghị ngược lại. Hiện 59/66 ngày Thong thả hết từ 15:00 trở về trước; rải ra còn 2 mà không thêm nơi nào. **Đề xuất: theo S4.** Nếu Sang giữ S5 thì bỏ điểm phạt "xong trước 17:30" cho Thong thả.
-- **Q2 — ⏳ Bật khi nào? (Bình.)** Đề xuất chỉ bật khi App hiện được các mốc ăn, nghỉ. Bật sớm thì hai nơi tham quan cách nhau xa hơn mà không thấy lý do.
-- **Q3 — ⏳ Ngày quá dày thì giữ giờ cũ hay bỏ một nơi? (Bình.)** Đề xuất giữ giờ cũ. Với TASK-162 chỉ còn 2 ngày như vậy trong 198 ngày.
+- **Q2 — ✅ Bật khi nào? Bình chốt theo đề xuất 29/12/2026.** Chỉ bật khi App hiện được các mốc ăn, nghỉ. Bật sớm thì hai nơi tham quan cách nhau xa hơn mà không thấy lý do.
+- **Q3 — ✅ Ngày quá dày thì giữ giờ cũ hay bỏ một nơi? Bình chốt theo đề xuất 29/12/2026.** Giữ giờ cũ, không bỏ nơi nào. Với TASK-162 chỉ còn 2 ngày như vậy trong 198 ngày.
 - **A1 — Số liệu là tính thử.** Thời gian đi là ước lượng theo đường chim bay; thời gian ăn, nghỉ là mức mặc định. 97/556 nơi chưa biết giờ mở cửa. Số thật phải đo lại bằng EVAL-01.
 - **A2 — Lịch đem tính tạo ở commit `6b07bdf`**, trước TASK-159 và TASK-160. Hai phiếu đó đổi quán, phòng và vài điểm có vé, ít ảnh hưởng tới giờ. Chạy lại cùng dữ liệu qua code mới ở commit `bd9ec40` (56 phương án, 176 ngày) cho cùng xu hướng: 110 ngày hết từ 15:00 trở về trước còn 9 (khung 07:00–22:00).
 
