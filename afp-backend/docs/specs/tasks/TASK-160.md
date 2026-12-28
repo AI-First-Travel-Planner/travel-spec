@@ -4,7 +4,7 @@
 **Dependencies**: TASK-159 (blocks) — thứ tự quán và mức trần mỗi suất; code ở PR travel-backend 157, chưa merge · TASK-157 (blocks) — chọn nơi ở theo ngân sách; đã merge · TASK-144 (blocks) — dùng lại cách thay địa điểm tại chỗ; đã merge · TASK-140 (blocks) — ba nhịp đi; đã merge
 **Parallel**: no — `DiningChoices.java`, `DiningChoicesTest.java` với TASK-043, 080, 141, 159; `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157, 158, 159 (kiểm bằng `task-collision.sh`). Chỉ TASK-159 chưa merge. Các phiếu của CR-016 chưa có trên main, khi làm thì xếp lượt
 
-> Viết 29/12/2026. **Bình chốt hướng 29/12/2026**: chỉ "Khám phá nhiều" được vượt, tối đa 20%; hai phương án còn lại phải trong ngân sách. **Chờ Bình chốt Q1 và chờ Sang duyệt** luật mới BRULE-ATP-52. Chưa code.
+> Viết 29/12/2026. **Bình chốt hướng 29/12/2026**: chỉ "Khám phá nhiều" được vượt, tối đa 20%; hai phương án còn lại phải trong ngân sách. Bình chốt Q1 (a) cùng ngày. **Chờ Sang duyệt** luật mới BRULE-ATP-52 qua PR spec này. Code viết trên máy trong lúc chờ; Sang đổi luật nào thì sửa code theo, chỉ merge code sau khi PR này merge.
 
 ## 1. Mục đích & Phạm vi
 Người dùng nhập ngân sách nhưng hiện cả ba phương án đều có thể vượt. Chuyến Vũng Tàu ngày 28/12/2026 (2 người, 2 ngày, 3 triệu) có ba phương án 4,29 · 3,43 · 3,41 triệu. CR-015 chỉ ghi số tiền vượt lên từng phương án, không tìm cách giảm.
@@ -164,8 +164,8 @@ Kiểm sau khi merge: tạo lại EV01-08 và chuyến Vũng Tàu 3 triệu, r�
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — "Bám sát ngân sách" có nghĩa là tiêu gần hết không?** ⏳ Chờ Bình. Với TASK-159, một nửa số phương án dùng dưới 61% ngân sách.
-  - (a) Chỉ cần không vượt. Phòng vẫn chọn theo sở thích và điểm đánh giá trong số nơi vừa tiền, như TASK-157. **Đề xuất (a):** giá cao không chắc là tốt hơn, và người dùng thường muốn còn dư.
+- **Q1 — "Bám sát ngân sách" có nghĩa là tiêu gần hết không?** Không, chỉ cần không vượt: Bình chốt (a) 29/12/2026. ⏳ Chờ Sang duyệt. Với TASK-159, một nửa số phương án dùng dưới 61% ngân sách.
+  - (a) Chỉ cần không vượt. Phòng vẫn chọn theo sở thích và điểm đánh giá trong số nơi vừa tiền, như TASK-157. **Chọn (a):** giá cao không chắc là tốt hơn, và người dùng thường muốn còn dư.
   - (b) Còn dư thì ưu tiên phòng đắt hơn, tới khoảng 90% ngân sách. Tổng sát số đã nhập, nhưng người dùng tốn thêm tiền mà không yêu cầu.
 - **Q2 — Đổi quán trước hay đổi điểm có vé trước?** Đề xuất đổi quán trước. Lịch là phần người dùng quan tâm nhất, và ở ngân sách gốc chỉ đổi quán là đủ. ⏳ Chờ Sang duyệt.
 - **Q3 — Chuyến không dựng được "Khám phá nhiều" thì phương án khác có được vượt không?** Đề xuất không. ⏳ Chờ Sang duyệt.
