@@ -8,6 +8,8 @@
 
 > Quy trình cỡ L theo rule 11 (chạm luồng tạo chuyến đi): test đỏ commit trước, coverage ≥85% cho phần sửa.
 
+> ⚠️ **Đổi chữ (29/12/2026, BUG-036, Sang chốt):** AC-2, TC-03: thông báo sau khi chọn phương án nay là "Đã thêm vào Chuyến đi của tôi.", thay cho "Đã lưu lịch trình". Nguồn: `docs/progress/bugs/BUG-036.md` ở travel-connect (PR app #200). Vẫn đúng: chỉ báo sau khi máy chủ nhận, và mọi phần còn lại.
+
 ## 1. Mục đích & Phạm vi
 
 RD-62 còn hai phần giả. Khi job không có `jobId`, màn hiện phương án nằm sẵn trong bộ nhớ, lưu và cho sửa trên máy. Tấm "Bạn muốn đổi gì?" cho chọn mong muốn lấy từ `MockPlanner.wishes`, nhưng máy chủ không nhận nên lựa chọn bị bỏ mà người dùng không biết. Phiếu này bỏ cả hai rồi xoá `MockPlanner` khỏi repo.

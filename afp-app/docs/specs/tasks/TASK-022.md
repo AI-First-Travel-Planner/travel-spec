@@ -8,6 +8,8 @@
 
 > ⚠️ **Contract sắp đổi (27/12/2026, CR-015, CASC-E-038, chờ Sang duyệt và App ACK):** `itinerary-api.md` v0.14 thêm `PlanOption.pace`, `rank` là thứ tự theo nhịp đi. Tên đánh số "Phương án {rank}" chỉ còn dùng khi `pace` là `null` hoặc giá trị lạ. App cần phiếu riêng; phiếu này vẫn đúng tới lúc đó.
 
+> ⚠️ **Đổi chữ (29/12/2026, BUG-036, Sang chốt):** FR-T022-5, dòng "Đã chọn" ở bảng trạng thái, AC 6: thông báo sau khi chọn phương án nay là "Đã thêm vào Chuyến đi của tôi.", thay cho "Đã lưu lịch trình". Nguồn: `docs/progress/bugs/BUG-036.md` ở travel-connect (PR app #200). Vẫn đúng: lúc báo, màn mở ra và mọi phần còn lại.
+
 ## 1. Mục đích & Phạm vi
 
 Từ TASK-021, chuyến tạo ở RD-31 đã có lượt AI thật trên máy chủ. Khi lượt `succeeded`, RD-62 vẫn hiện ba phương án giả do `MockPlanner` sinh trên máy, nút cờ và nút "Chọn" không gửi gì lên máy chủ. Phiếu này cho RD-62 đọc phương án thật của lượt, gửi báo phương án và chọn phương án làm lịch trình của chuyến trên máy chủ.
