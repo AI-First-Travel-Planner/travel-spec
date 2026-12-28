@@ -1,5 +1,5 @@
 ---
-version: v0.17
+version: v0.18
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -430,7 +430,7 @@ Chặng thiếu dữ liệu **không** làm phương án mất hợp lệ (BRULE
 | `isEstimate` | boolean | Luôn `true` (BRULE-ATP-14) |
 | `totalVnd` | integer | Tổng các nhóm **đã biết**, gồm dự phòng. Không dùng để xếp thứ tự phương án từ v0.14 |
 | `budgetVnd` | integer | Ngân sách chuyến đi tại lúc tính |
-| `isOverBudget` | boolean | |
+| `isOverBudget` | boolean | Từ v0.18, phương án mới tạo: chỉ `packed` được vượt, tối đa 20% ngân sách. `balanced`, `relaxed` là `true`, hoặc `packed` vượt quá 20%, chỉ khi hệ thống đã hết cách giảm (BRULE-ATP-52). Mọi phương án đều `true`: `totalVnd` nhỏ nhất là mức thấp nhất hệ thống tìm được. Phương án tạo trước v0.18 và lịch đã chọn có thể vượt ở mọi mức |
 | `overBudgetVnd` | integer | `totalVnd − budgetVnd` khi vượt, `0` khi không vượt (AC-F15.10, F24.3) |
 | `isIncomplete` | boolean | Nhãn "ước tính chưa đủ" (AC-F24.1, BRULE-ATP-37). Luôn `true` khi `excludesIntercityTransport = true` |
 | `excludesIntercityTransport` | boolean | `true` khi phương án hoặc lịch trình có ít nhất một chặng `intercity` mà chi phí chặng chưa tính vào `totalVnd` (`cost.amountVnd = null`). Không đổi `totalVnd`, `overBudgetVnd`, `isOverBudget`, `notIncluded` (không thêm `transport`). Tính lúc đọc, áp cả phương án tạo trước v0.7 (v0.7, CQ-IT-04) |
@@ -599,7 +599,8 @@ Khác:
 | v0.14 | 27/12/2026 | §3.2 thêm `pace` (nhịp đi, có thể `null`). **Breaking:** `rank` đổi nghĩa từ thứ hạng theo ngân sách sang thứ tự theo nhịp đi; kiểu và khoảng giá trị giữ nguyên. §3.11 thêm số nơi mục tiêu mỗi ngày. §5 mock theo nhịp. Không đổi endpoint, mã lỗi. App ACK trước khi merge (CR-015, TASK-138 → 140; Bình chốt hướng 27/12/2026, chờ Sang duyệt) | CASC-E-038 |
 | v0.15 | 28/12/2026 | §3.7 ghi lại thứ tự `LodgingOptions`, `DiningOption`: ưu tiên nơi có giá; bữa trưa, tối không lấy quán cà phê, tráng miệng, bar. Không đổi field, kiểu, endpoint, mã lỗi (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171). v0.14 để cho CR-015 ở PR travel-spec #168 | CASC-E-039 |
 | v0.16 | 28/12/2026 | §3.7 `LodgingOptions`: nơi vừa ngân sách đứng trước, rồi nơi vượt ngân sách rẻ trước, nơi chưa có giá đứng cuối; xét riêng từng phương án nên ba phương án có thể khác nơi ở. Không đổi field, kiểu, endpoint, mã lỗi (TASK-157; Sang duyệt theo đề xuất, Bình báo lại 28/12/2026) | CASC-E-040 |
-| v0.17 | 28/12/2026 | §3.7 `DiningOption`: đổi thứ tự chọn quán theo BRULE-ATP-28. Không đổi field, kiểu, số dòng, endpoint, mã lỗi (TASK-159; Bình chốt 28/12/2026, chờ Sang duyệt qua PR) | CASC-E-041 |
+| v0.17 | 28/12/2026 | §3.7 `DiningOption`: đổi thứ tự chọn quán theo BRULE-ATP-28. Không đổi field, kiểu, số dòng, endpoint, mã lỗi (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
+| v0.18 | 29/12/2026 | §3.8 `isOverBudget`: chỉ phương án `packed` được vượt ngân sách, tối đa 20%, khi hệ thống còn cách giảm. Không đổi field, kiểu, endpoint, mã lỗi (TASK-160; Bình chốt hướng 29/12/2026, chờ Sang duyệt) |
 
 ## 7. Câu hỏi mở
 
