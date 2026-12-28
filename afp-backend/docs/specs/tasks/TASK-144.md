@@ -137,7 +137,7 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 **Nhược điểm đã đo**
 - So với v11 cùng code thay, v13 khớp sở thích thấp hơn khoảng 6 điểm, và số ngày xong lúc 15:00 hoặc sớm hơn cao hơn khoảng 18 điểm phần trăm. Xem Q2.
 - Ngày có khoảng trống từ 2 giờ: 42,7% → 44,5%.
-- Số lượt hỏi tuyến xe mỗi lần tạo lịch tăng từ trung bình 19 lên 29, nhiều nhất từ 44 lên 114. Đo bằng tuyến giả (đường chim bay × 1,35, 30 km/h), lưu đệm trống. Trần Vietmap 450 lượt mỗi ngày khi đó đủ khoảng 15 lần tạo lịch, trước đây khoảng 23; lưu đệm dùng chung làm số thật thấp hơn. Bốn ngưỡng không đổi khi dùng tuyến giả này.
+- Số lượt hỏi tuyến xe mỗi lần tạo lịch tăng từ trung bình 19 lên 25, nhiều nhất từ 44 lên 81; trước khi xét quãng đường trước (TC-14) là 29 và 114. Đo bằng tuyến giả (đường chim bay × 1,35, 30 km/h), lưu đệm trống. Trần Vietmap 450 lượt mỗi ngày khi đó đủ khoảng 18 lần tạo lịch, trước phiếu này khoảng 23; lưu đệm dùng chung làm số thật thấp hơn. Bốn ngưỡng không đổi khi dùng tuyến giả này.
 - Chuyến dài thay nhiều nơi: chuyến 14 ngày thay tới hơn 60 nơi, chủ yếu là nơi lặp.
 
 **Chưa đo**
@@ -173,6 +173,7 @@ Bảng trước và sau của cả 27 test ở journal của PR travel-backend 1
 - `src/main/java/com/aitravelplanner/planner/domain/DuplicateSwapper.java` — tạo mới
 - `src/main/java/com/aitravelplanner/planner/domain/GapFiller.java` — sửa (thay tại chỗ)
 - `src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java` — sửa
+- `src/main/java/com/aitravelplanner/routing/application/JobRoutes.java` — sửa (báo nguồn tuyến đã hỏng)
 - `src/test/java/com/aitravelplanner/planner/domain/DuplicateSwapperTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/domain/GapFillerTest.java` — sửa (thêm case)
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineDuplicateTest.java` — tạo mới
