@@ -28,7 +28,7 @@ Prompt v13 đo đủ ngày 28/12/2026 trượt sát ba ngưỡng merge (TASK-139
 - **FR-T144-1 — Thay nơi dùng chung.** Sau khi gắn nhịp, nếu đủ địa điểm (TASK-139 §6.2) và còn cặp phương án dùng lại quá nửa, thay từng nơi chung bằng một địa điểm chưa phương án nào dùng. Dừng ngay khi không còn cặp nào quá nửa, hoặc không thay được nơi nào nữa.
 - **FR-T144-2 — Thay nơi lặp.** Nơi lặp trong cùng phương án được thay như AC-BE-23.13, với danh mục luôn dùng được, kể cả khi `PLANNER_CATALOG_FILL` tắt. Lần lặp còn sót sau khi gắn nhịp được thử thay thêm một lần theo §6.2. Không cần đủ địa điểm.
 - **FR-T144-3 — Thay tại chỗ.** Mỗi lần thay giữ nguyên giờ của mọi hoạt động khác, số nơi, nhịp, tổng số phương án. Địa điểm thay phải thoả hết §6.2.
-- **FR-T144-4 — Không thay được thì giữ nguyên.** Không có địa điểm thoả §6.2, hoặc bản thay không qua bộ kiểm ⇒ giữ bản cũ. Không báo lỗi, không bỏ phương án.
+- **FR-T144-4 — Không thay được thì giữ nguyên.** Không có địa điểm thoả §6.2, hoặc bản thay không qua bộ kiểm ⇒ giữ bản cũ. Không báo lỗi, không bỏ phương án. **Nguồn tuyến hỏng thì dừng thay:** khi nguồn tuyến lỗi hoặc hết hạn mức trong job, bỏ lần thay đang thử và không thay thêm nơi nào ở bước này; giữ lịch đang có, gồm các lần thay đã xong. Bình chọn 28/12/2026, ⏳ chờ Sang duyệt.
 - **FR-T144-5 — Gọi AI lần hai.** Bỏ cả hai lý do ở FR-T139-4 (thiếu nhịp, cặp dùng lại quá nửa). Vẫn gọi lại theo §6.3. Tối đa 2 lần gọi mỗi job như cũ.
 - **FR-T144-6 — Hai chỉ số theo dõi.** EVAL-06 ghi thêm, không chặn: `interest_match`, tỉ lệ nơi khớp ít nhất một sở thích của chuyến (bỏ nơi giữ lại, bỏ chuyến không có sở thích); `days_end_by_15`, tỉ lệ ngày có hoạt động mà hoạt động cuối xong lúc 15:00 hoặc sớm hơn.
 
@@ -55,7 +55,10 @@ Thử `extra` AI đề xuất cho ngày đó trước, rồi danh mục theo th�
 3. nơi cũ khớp sở thích thì nơi mới cũng khớp;
 4. vừa khoảng giữa hoạt động trước và sau, tính cả hai chặng; bắt đầu từ giờ cũ, không được thì sớm hơn;
 5. không làm mất 60 phút trống cho bữa trưa hoặc bữa tối đang có;
-6. ngày không dài thêm quá 1 km theo đường chim bay, không hết sớm hơn quá 30 phút, không thêm khoảng trống từ 135 phút (2 giờ và 15 phút đi đường).
+6. không nằm trong gợi ý chưa xếp giờ của chính phương án này;
+7. ngày không dài thêm quá 1 km theo đường chim bay, không hết sớm hơn quá 30 phút, không thêm khoảng trống từ 135 phút (2 giờ và 15 phút đi đường).
+
+Điều kiện 1 km xét trước khi hỏi tuyến, nên địa điểm quá xa không tốn lượt hỏi.
 
 ### 6.3 Khi nào vẫn gọi AI lần hai
 | Trường hợp | Gọi lại | Theo |
@@ -70,6 +73,7 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 
 ### 6.4 Biên
 - Điểm đến không đủ địa điểm: không thay nơi chung, vẫn thay nơi lặp.
+- Nguồn tuyến hỏng: các phương án có thể còn trùng quá nửa hoặc còn nơi lặp. Đổi lại, chặng đang có giờ thật không bị thay bằng chặng chưa xác định. Hết hạn mức trong ngày thì mọi lịch tạo sau đó, tới khi hạn mức mở lại, không được bước này thay nơi trùng, nếu lịch đó phải hỏi tuyến mới. Không cấu hình nguồn tuyến thì vẫn thay như thường.
 - Cùng đầu vào và cùng đầu ra AI cho cùng kết quả. Nơi bị thay bằng nhau ở mọi tiêu chí §6.1 thì theo thứ tự phương án AI trả về; địa điểm thay bằng nhau thì theo thứ tự danh mục của TASK-105.
 
 ## 7. Xử lý lỗi
@@ -90,6 +94,7 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 - [ ] **AC-T144-6** — WHEN đầu ra AI đủ số nhịp có thể đạt mà các phương án trùng nhau, THE SYSTEM SHALL không gọi AI thêm.
 - [ ] **AC-T144-7** — WHEN đầu ra AI có phương án nhưng ít nhịp hơn dữ liệu cho phép, THE SYSTEM SHALL không gọi AI thêm.
 - [ ] **AC-T144-8** — WHEN lần gọi đầu xong trong 20 giây, đúng schema, không xếp được phương án nào mà dữ liệu cho phép ra ít nhất một nhịp, THE SYSTEM SHALL gọi AI thêm đúng một lần (§6.3).
+- [ ] **AC-T144-9** — IF nguồn tuyến lỗi hoặc hết hạn mức trong bước thay THEN THE SYSTEM SHALL bỏ lần thay đang thử, không thay thêm và giữ lịch đang có.
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
@@ -107,9 +112,12 @@ Xếp thử chạy trước bước thay và lấp. Gọi thêm vì không ra ph
 | TC-11 | Pipeline | Có địa điểm lặp, `extra` rỗng, bù danh mục tắt | Không còn lặp |
 | TC-12 | Pipeline | Lần đầu thiếu nhịp; lần đầu sai schema; lần đầu không ra phương án | 1 lần gọi; 2; 2 |
 | TC-13 | Unit `PlanOutcomeScorerTest` | Nơi khớp, không khớp, giữ lại; ngày xong 15:00, 15:01, ngày rỗng | Đếm đúng `interest_match`, `days_end_by_15` |
+| TC-14 | Unit `DuplicateSwapperTest` | Ứng viên làm ngày dài thêm quá 1 km | 0 lượt hỏi tuyến cho ứng viên đó |
+| TC-15 | Unit | Ứng viên nằm trong gợi ý chưa xếp giờ của phương án | Bỏ, lấy ứng viên kế |
+| TC-16 | Pipeline | Nguồn tuyến hết hạn mức khi đang thử nơi thay đầu tiên | Lịch như khi không có bước thay; mọi chặng còn giờ thật; đủ ba phương án |
 | EVAL | Eval tất định `evalPaceReuse_…` | Fixture `eval-pace-reuse.json` với luật mới | 1 lần gọi; ba nhịp; không cặp nào quá nửa; 100% qua bộ kiểm |
 
-**Kết quả, 28/12/2026.** Bản thử và bản code chính thức cho cùng số, chạy trên đầu ra AI đã lưu (`evalAi -Preplay`), không gọi AI. Luật ở §6.2 điều 3 và 6 được chọn trên tình huống mã lẻ rồi mới kiểm trên mã chẵn.
+**Kết quả, 28/12/2026.** Bản thử và bản code chính thức cho cùng số, chạy trên đầu ra AI đã lưu (`evalAi -Preplay`), không gọi AI. Luật ở §6.2 điều 3 và 7 được chọn trên tình huống mã lẻ rồi mới kiểm trên mã chẵn.
 
 | Lịch cuối cùng, bù danh mục tắt | Ngưỡng | v13, chưa thay | **v13 + thay** | mã chẵn | v11 + thay |
 |---|---|---|---|---|---|

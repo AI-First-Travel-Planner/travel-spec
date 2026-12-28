@@ -56,7 +56,7 @@ Giá trị là **trần do code áp**, không chỉ là lời dặn AI. Sang duy
 | Từ 5 tới dưới 8 giờ | 3 | 2 | 1 |
 | Từ 2 tới dưới 5 giờ | 2 | 1 | 1 |
 | Dưới 2 giờ | 1 | 1 | 1 |
-| Không có khung giờ | 0 | 0 | 0 |
+| Không có khung giờ, hoặc chặng liên tỉnh dài bằng hay hơn khung giờ (⏳ chờ Sang duyệt, TASK-138 §6.1) | 0 | 0 | 0 |
 
 - **Ngày ngắn, ngày liên tỉnh:** giờ còn xếp được = khung giờ của ngày trừ thời gian chặng liên tỉnh (chưa biết thì trừ khoảng đệm như bộ xếp giờ đang dùng), rồi tra bảng.
 - **Hoạt động giữ lại:** không bao giờ bị bỏ. Ngày có số nơi giữ lại vượt trần thì trần của ngày bằng đúng số đó, và không thêm nơi nào.
