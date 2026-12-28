@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.11 · Ngày: 28/12/2026 (thay v2.10)
+> Schema: DEV-PRD-1.1 · Version: v2.12 · Ngày: 28/12/2026 (thay v2.11)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.12 — 28/12/2026 — FR-BE-27: thêm AC-BE-27.6, chọn nơi lưu trú vừa ngân sách trước (TASK-157). Sang duyệt theo đề xuất, Bình báo lại 28/12/2026.
 > Change log: v2.11 — 28/12/2026 — FR-BE-22, FR-BE-23: code thay địa điểm trùng giữa các phương án và địa điểm lặp; không gọi AI lần hai vì trùng hay vì thiếu nhịp (sửa AC-BE-22.8, AC-BE-23.13; thêm AC-BE-23.15, TASK-144). Không đổi contract. Sang duyệt theo đề xuất, Bình báo lại 28/12/2026; gồm cả câu dừng thay khi nguồn tuyến hỏng ở AC-BE-23.15.
 > Change log: v2.10 — 28/12/2026 — CR-015, ba nhịp đi: FR-BE-32 viết lại (AC-BE-32.1 → 32.6 thay bằng 32.7 → 32.11); sửa G-BE-04, AC-BE-22.8, AC-BE-33.1, AC-BE-45.4, NFR-AI-04; thêm AC-BE-22.9, AC-BE-23.14, AC-BE-33.7, AC-BE-35.8, AC-AI-02.7. `itinerary-api.md` v0.14 (CASC-E-038). TASK-138 → 140. Bình chốt hướng 27/12/2026, chờ Sang duyệt.
 > Change log: v2.9 — 27/12/2026 — FR-BE-27, FR-BE-28: nơi ở có giá xếp trước; quán trong 3 km, chưa gợi ý ở ngày trước, rồi có giá xếp trước; quán chia vào bữa theo loại quán (AC-BE-27.1, 27.5, 28.7; thêm AC-BE-28.8, TASK-141). Đồng bộ BRULE-ATP-28, F-GD1-22, `itinerary-api.md` v0.15, `place-api.md` v0.5 (CASC-E-039). Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171.
@@ -612,6 +613,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-27.3 — Given lựa chọn thiếu giá, toạ độ, đánh giá hoặc khoảng cách Then field là `null` kèm `status = unknown` (AC-F22.2); mốc đo khoảng cách `[chờ xác nhận — CQ-IT-05]`.
   - AC-BE-27.4 — Given 3 lựa chọn Then chỉ `rank = 1` có `isUsedForCost = true` (AC-F22.4, OQ-18).
   - AC-BE-27.5 — Tập lựa chọn do code chọn top 3 (không giao AI): lưu trú theo điểm đến, ăn uống theo ngày; lưu trú có giá trước (giá đã biết, đúng đơn vị; TASK-141, chờ Sang duyệt), rồi xếp theo mức khớp sở thích, rồi đánh giá nếu có nguồn hợp lệ; thiếu dữ liệu để phân hạng ⇒ thứ tự ổn định theo `place.id` và hiện trường thiếu; dưới 3 ứng viên ⇒ trả số thực có (OQ-BE-10, chốt 08/12/2026, Bình; khoá `place.id` chốt cùng ngày ở TASK-028). Ăn uống: ngày sau ưu tiên quán phù hợp chưa gợi ý ở ngày trước cùng điểm đến (TASK-028 §6).
+  - AC-BE-27.6 — ⟨Δ 28/12, Sang duyệt theo đề xuất, Bình báo lại 28/12/2026, TASK-157 Q1, Q3⟩ Given nơi lưu trú có giá Then nơi giữ tổng chi phí phương án trong ngân sách đứng trước, theo thứ tự AC-BE-27.5; rồi nơi vượt ngân sách, rẻ trước; nơi chưa có giá đứng cuối. Xét riêng từng phương án; không đổi thứ tự ba phương án (BRULE-ATP-17).
 - **Business rules áp dụng:** BRULE-ATP-28 · R-BE-01.
 - **Phụ thuộc:** FR-BE-44 · ⏳ ADR-E03.
 - **Priority:** Should · Luồng AI (Backend).
