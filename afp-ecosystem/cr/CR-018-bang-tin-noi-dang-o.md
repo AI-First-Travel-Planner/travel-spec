@@ -59,7 +59,7 @@ Nhánh "hoặc thành phố đã chọn" của AC-KP-61.1 **để sau**: thiết
 4. **Quyền riêng tư (NFR-02, yêu cầu cứng)**: Backend không lưu toạ độ, không gắn với tài khoản; che `lat`, `lng` trong access log, log gateway và trace. Không làm được thì là blocker trước khi ký, không phải chuyện khai lại Data safety.
 5. **Mock**: một toạ độ ở Đà Nẵng có ≥2 chuyến trong 15 km, một toạ độ ngoài biển không có bài.
 
-Phía app (ADR-AP-04): chỉ xin quyền khi người dùng bấm "Bật vị trí", không xin lúc vuốt sang tab; "Ngừng dùng vị trí" dùng cờ `locationOn` có sẵn; seam của TASK-035 thêm tham số độ chính xác để RD-60 đọc mức thấp. Điều kiện hiện nút "Bật vị trí" chốt ở design spec `rd-60-kham-pha.md` (Delta). Chọn điểm đến khi chuyến có nhiều thành phố hoặc có nhiều chuyến đang đi, cùng chữ trên màn (nút, câu rỗng, tên tab khi mục 3 trả `null`), chốt ở phiếu app.
+Phía app (ADR-AP-04): chỉ xin quyền khi người dùng bấm "Bật vị trí", không xin lúc vuốt sang tab; "Ngừng dùng vị trí" dùng cờ `locationOn` có sẵn, `request()` của seam tự bật cờ khi được cấp quyền; seam của TASK-035 thêm tham số độ chính xác để RD-60 đọc mức thấp. Điều kiện hiện nút "Bật vị trí" chốt ở design spec `rd-60-kham-pha.md` (Delta). Chọn điểm đến khi chuyến có nhiều thành phố hoặc có nhiều chuyến đang đi, cùng chữ trên màn (nút, câu rỗng, tên tab khi mục 3 trả `null`), chốt ở phiếu app.
 
 Bản handoff đầy đủ cho Backend: travel-connect `docs/progress/cr-drafts/HANDOFF-backend-bang-tin-gan-ban.md` (PR travel-connect #178).
 

@@ -116,4 +116,4 @@ Người thử closed testing trên Google Play dùng **bản prod** trỏ backe
 - Thời gian CI làm chậm vòng sửa lỗi trong closed testing.
 - Chuyển backend sang Google Cloud (ADR-E02 lộ trình) ⇒ viết lại mục 3 (deploy, xác thực CI, bí mật) bằng ADR mới.
 - GĐ2 thêm thông báo đẩy (FL-29) ⇒ mở `POST_NOTIFICATIONS` trong danh sách cho phép cùng cập nhật Data safety. **Đã làm 28/12/2026** (mục 4 "Kiểm manifest", ADR-E12).
-- Vị trí lúc dùng (RD-60 ADR-AP-04, RD-66 TASK-035) ⇒ mở `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` trong danh sách cho phép, vẫn cấm quyền nền và service vị trí của plugin. **Sửa 28/12/2026** (mục 4 "Kiểm manifest", CR-018); áp vào `check-android.sh` cùng phiếu app đầu tiên dùng vị trí.
+- Vị trí lúc dùng (RD-60 ADR-AP-04, RD-66 TASK-035) ⇒ mở `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` trong danh sách cho phép, vẫn cấm quyền nền và service vị trí của plugin. **Sửa 28/12/2026** (mục 4 "Kiểm manifest", CR-018); áp vào `check-android.sh` và gỡ service ở phiếu app đầu tiên dùng vị trí (RD-60 hoặc TASK-035).
