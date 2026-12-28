@@ -1,5 +1,5 @@
 # TASK-157: Xét ngân sách khi chọn khách sạn
-**Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
+**Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 phiên làm việc
 **Chain**: none
 **Dependencies**: TASK-141 (blocks) — sửa tiếp thứ tự nơi ở của phiếu đó; đã merge · TASK-140 (blocks) — chi phí tính cho từng phương án theo nhịp; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144; `StayChoices.java` với TASK-043, 141; `docs/specs/PRD.md` với TASK-138 → 141 (kiểm bằng `task-collision.sh`; các phiếu này đã merge). Các phiếu của CR-016 chưa có trên main, khi làm thì xếp lượt
