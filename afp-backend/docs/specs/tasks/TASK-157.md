@@ -4,7 +4,7 @@
 **Dependencies**: TASK-141 (blocks) — sửa tiếp thứ tự nơi ở của phiếu đó; đã merge · TASK-140 (blocks) — chi phí tính cho từng phương án theo nhịp; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144; `StayChoices.java` với TASK-043, 141; `docs/specs/PRD.md` với TASK-138 → 141 (kiểm bằng `task-collision.sh`; các phiếu này đã merge). Các phiếu của CR-016 chưa có trên main, khi làm thì xếp lượt
 
-> Viết 28/12/2026. Ghi nhận: Bình đồng ý viết phiếu ngày 28/12/2026. **⏳ Chờ chốt Q1 → Q4 ở §11.** Chưa code trước khi chốt. Chỉ merge code sau khi chạy xong nhóm 2 của EVAL-01 (EV01-15 → 20), để hai nhóm đo trên cùng một bản.
+> Viết 28/12/2026. Ghi nhận: Bình đồng ý viết phiếu ngày 28/12/2026. **⏳ Chờ Sang chốt Q1, Q3, Q4 ở §11.** Q2 Bình đã chọn. Chưa code trước khi chốt. Chỉ merge code sau khi chạy xong nhóm 2 của EVAL-01 (EV01-15 → 20), để hai nhóm đo trên cùng một bản.
 
 ## 1. Mục đích & Phạm vi
 Từ TASK-141, code chọn nơi ở có giá trước nhưng không so giá với ngân sách. Phiếu này để code chọn nơi ở vừa ngân sách trước.
@@ -131,7 +131,7 @@ Kiểm sau khi có thêm giá: chạy lại 5 chuyến vượt (EV01-08, 09, 10,
 - **Q1 — ⏳ Không nơi nào vừa ngân sách thì chọn gì?** (Bình, Sang)
   - (a) Nơi có giá rẻ nhất, báo rõ vượt bao nhiêu. **Đề xuất.** Người dùng biết số tiền thật.
   - (b) Nơi chưa có giá, ghi "chưa gồm lưu trú". Số phương án vượt giảm từ 14 xuống 1 trên staging, nhưng chỉ vì tiền phòng bị bỏ khỏi tổng.
-- **Q2 — ⏳ Ai bổ sung giá nơi ở, lấy từ đâu?** (Bình) Đây là phần thật sự giảm số phương án vượt. Mức tối thiểu cho 14 phương án trên: một nơi ở Đà Lạt không quá 440.000, một nơi ở TP.HCM không quá 1.250.000, một nơi ở Vũng Tàu không quá 450.000 mỗi phòng mỗi đêm. Khi đó còn 2/42 phương án vượt (EV01-08 nhịp dày, EV01-13 nhịp thưa), vì tiền vé và ăn đã gần hết hoặc vượt ngân sách. Đề xuất: nhập tay từ trang của khách sạn, mỗi điểm đến 3–5 nơi giá bình dân và tầm trung, ghi nguồn như 13 nơi hiện có. Không đưa giá quét từ Google Maps vào `data/places` khi chưa chốt được phép dùng.
+- **Q2 — Ai bổ sung giá nơi ở, lấy từ đâu?** Bình chọn 28/12/2026: nhập từ trang khách sạn, mỗi điểm đến 3–5 nơi, Bình duyệt trước khi đưa vào dữ liệu. Đây là phần thật sự giảm số phương án vượt. Mức tối thiểu cho 14 phương án trên: một nơi ở Đà Lạt không quá 440.000, một nơi ở TP.HCM không quá 1.250.000, một nơi ở Vũng Tàu không quá 450.000 mỗi phòng mỗi đêm. Khi đó còn 2/42 phương án vượt (EV01-08 nhịp dày, EV01-13 nhịp thưa), vì tiền vé và ăn đã gần hết hoặc vượt ngân sách. Mỗi giá ghi nguồn như 13 nơi hiện có. Không đưa giá quét từ Google Maps vào `data/places` khi chưa chốt được phép dùng.
 - **Q3 — ⏳ Ba phương án có được gợi ý khách sạn khác nhau không?** (Sang) Đề xuất: có. Dùng chung một nơi thì phải theo phương án đắt nhất, làm hai phương án còn lại nhận nơi kém hơn mức cần.
 - **Q4 — ⏳ Sửa hai câu ở hồ sơ chung** (Sang). Chưa sửa ở PR này; chốt xong thì sửa trước khi merge code, contract nâng phiên bản và thêm dòng `CASC-E`:
 
