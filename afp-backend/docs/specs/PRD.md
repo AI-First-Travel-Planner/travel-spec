@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.12 · Ngày: 28/12/2026 (thay v2.11)
+> Schema: DEV-PRD-1.1 · Version: v2.13 · Ngày: 28/12/2026 (thay v2.12)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.13 — 28/12/2026 — FR-BE-22: thêm AC-BE-22.10, chỉ gửi AI điểm tham quan và có giới hạn mỗi điểm đến (TASK-158). Không đổi contract. Chờ Sang duyệt.
 > Change log: v2.12 — 28/12/2026 — FR-BE-27: thêm AC-BE-27.6, chọn nơi lưu trú vừa ngân sách trước (TASK-157). Sang duyệt theo đề xuất, Bình báo lại 28/12/2026.
 > Change log: v2.11 — 28/12/2026 — FR-BE-22, FR-BE-23: code thay địa điểm trùng giữa các phương án và địa điểm lặp; không gọi AI lần hai vì trùng hay vì thiếu nhịp (sửa AC-BE-22.8, AC-BE-23.13; thêm AC-BE-23.15, TASK-144). Không đổi contract. Sang duyệt theo đề xuất, Bình báo lại 28/12/2026; gồm cả câu dừng thay khi nguồn tuyến hỏng ở AC-BE-23.15.
 > Change log: v2.10 — 28/12/2026 — CR-015, ba nhịp đi: FR-BE-32 viết lại (AC-BE-32.1 → 32.6 thay bằng 32.7 → 32.11); sửa G-BE-04, AC-BE-22.8, AC-BE-33.1, AC-BE-45.4, NFR-AI-04; thêm AC-BE-22.9, AC-BE-23.14, AC-BE-33.7, AC-BE-35.8, AC-AI-02.7. `itinerary-api.md` v0.14 (CASC-E-038). TASK-138 → 140. Bình chốt hướng 27/12/2026, chờ Sang duyệt.
@@ -515,6 +516,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-22.7 — Given cùng đầu vào lập lịch, cùng dữ liệu, cùng đầu ra AI (mock) When chạy lại Then các phương án trả về giống hệt (thứ tự, giờ, chi phí). `[derived]` — phần sau AI là hàm thuần; điều kiện để eval tất định chạy trong CI
   - AC-BE-22.8 — Given đầu ra AI không xếp được phương án nào dù dữ liệu cho phép Then hệ thống gọi AI thêm tối đa một lần và dùng lần hai nếu có phương án (TASK-041, TASK-144). Đầu ra có phương án nhưng ít nhịp hơn dữ liệu cho phép thì trả các nhịp có được; các phương án trùng nhau thì code thay địa điểm (AC-BE-23.15); cả hai trường hợp không gọi AI thêm. Không nhân bản, không cắt một phương án thành hai ⟨Δ 28/12 TASK-144⟩.
   - AC-BE-22.9 — Given điểm đến không đủ địa điểm để làm khác Then các phương án được dùng lại địa điểm của nhau, miễn khác nhịp đi (BRULE-ATP-51, TASK-139).
+  - AC-BE-22.10 — Given danh sách ứng viên gửi AI Then chỉ có điểm tham quan, cộng địa điểm của hoạt động giữ lại; mỗi điểm đến tối đa 60 nơi hoặc 12 nơi mỗi ngày ở đó, lấy số lớn hơn; nơi có thời lượng do đội dự án nhập được chọn trước (TASK-158).
 - **Business rules áp dụng:** R-01, R-02, R-06 · BRULE-ATP-10 · R-BE-10.
 - **Phụ thuộc:** FR-BE-20, 23, 24, 26 → 32 · FR-AI-01 → 04 · INT-01, INT-02 · ⏳ ADR-E03, E04 · ba phương án sinh song song hay một lần gọi: theo spike ADR-E03.
 - **Priority:** Must · Luồng AI.
