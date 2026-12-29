@@ -1,6 +1,6 @@
 # TASK-162: Khung ngày 07:00–22:00, giờ đi không còn cắt ngày 1
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 phiên làm việc
-**Chain**: CH-161-lich-trai-ca-ngay (2/2)
+**Chain**: CH-161-lich-trai-ca-ngay (2/3)
 **Dependencies**: TASK-161 (blocks) — bước rải giờ dùng khung mới; chưa code · TASK-080 (blocks) — `MealSlots` tính bữa theo khung ngày; đã merge · TASK-138 (blocks) — trần số nơi đếm theo khung ngày; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157 → 160; `PlanPipelineTest.java` với TASK-023, 024, 138, 140, 158; `GapFiller.java` với TASK-042, 080, 104, 105, 138, 139, 144; `GapFillerTest.java` với TASK-042, 080, 138, 139, 144; `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanningInput.java` với TASK-023, 036; `PlanScheduler.java` với TASK-023, 039; `PlanValidator.java`, `PlanValidatorTest.java`, `PlanSchedulerTest.java` với TASK-023; `OptionPace.java`, `OptionPaceTest.java` với TASK-138 (đều đã merge); `PlanPipeline.java`, `DayAnchors.java`, `DaySpreader.java`, `DaySpreaderTest.java` với TASK-161 (kiểm bằng `task-collision.sh`)
 
@@ -17,7 +17,7 @@ Theo phép tính thử ở TASK-161 §1, khung mới **không** làm ngày kết
 - Hỏi giờ tới nơi (Bình chốt không hỏi, 28/12/2026). Không thêm dòng "giờ chỉ là gợi ý".
 - Hoạt động trước 07:00 như săn mây: chờ dữ liệu.
 - Lịch đã tạo trước đó: không đổi giờ. Tiền ăn thì có thể đổi, xem §6.4.
-- Lịch đã lưu có ngày 1 là hôm nay: chưa bỏ các bữa đã qua khi đọc lại. Làm ở phiếu riêng, xem §6.4 và Q4.
+- Lịch đã lưu có ngày 1 là hôm nay: chưa bỏ các bữa đã qua khi đọc lại. Làm ở TASK-163, xem §6.4 và Q4.
 - Sắp lại lịch (`ItineraryReorder`): giữ mốc 21:00. Hàm này không xét nơi chưa biết giờ mở cửa, loại nơi hay nhịp đi, nên dời sang 22:00 sẽ trái §6.2.
 
 ## 2. Truy vết
@@ -27,6 +27,8 @@ Theo phép tính thử ở TASK-161 §1, khung mới **không** làm ngày kết
 | BRD | BRULE-ATP-45 | **Phải sửa** khi Sang duyệt S2, S6 |
 | PRD chung | AC-F14.7 · AC-F14.9 | **Phải sửa** |
 | PRD hệ | AC-BE-23.1, 23.2, 23.3 · AC-BE-24.4 | **Phải sửa** |
+| PRD hệ | AC-BE-28.1 · AC-BE-30.2 | Giữ nguyên câu chữ; "giờ của ngày đầu" hiểu theo khung mới |
+| Phiếu cũ | TASK-080 §6 | Giữ nguyên văn; luật bữa ăn của ngày đầu thay bằng §6.4 khi cờ bật |
 | CR | CR-016 §5.1 | S2, S6: Sang xác nhận 29/12/2026 (Bình báo lại) |
 | ADR | ADR-E03 | Có ghi khung cũ, sửa câu chữ |
 | Contract | `trip-api.md` (`departureTime`) · `itinerary-api.md` §3.2, §3.5 | Không đổi field, kiểu; đổi cách dùng. Cần CASC-E mới |
@@ -89,7 +91,7 @@ n/a.
 ### 6.4 Bữa ăn và tiền ăn
 - **Ngày 1 là hôm nay.** `MealSlots` hiện chỉ nhận giờ đi, giờ về, nên sẽ tính đủ ba bữa dù tạo buổi chiều. Thêm một tham số là giờ bắt đầu ngày 1, lấy từ khung của `TripFrame` (giờ tạo làm tròn lên 30 phút). Bữa trưa, bữa tối cần còn đủ 60 phút như hiện nay; bắt đầu sau 09:00 thì không có bữa sáng. Chuyến trong ngày có giờ đi vẫn theo giờ đi.
 - **Lúc tạo phương án** đã có sẵn giờ tạo (`PlanningInput.createdAtLocal`), nên chọn quán và tính tiền dùng ngay được.
-- **Lúc đọc lại lịch đã lưu** thì bảng `itinerary` không có giờ tạo. Phiếu này không tra giờ tạo: `ItineraryService` và `ReplyRunner` tính bữa theo giờ đi, giờ về với luật mới (Q4 c). Vì vậy lịch đi hôm nay có thể tính cả bữa đã qua, và tiền khác tiền của phương án đã chọn. **Không bật cờ cho người dùng trước khi phiếu xử lý phần này xong.**
+- **Lúc đọc lại lịch đã lưu** thì bảng `itinerary` không có giờ tạo. Phiếu này không tra giờ tạo: `ItineraryService` và `ReplyRunner` tính bữa theo giờ đi, giờ về với luật mới (Q4 c). Vì vậy lịch đi hôm nay có thể tính cả bữa đã qua, và tiền khác tiền của phương án đã chọn. **Không bật cờ cho người dùng trước khi TASK-163 xong.**
 - **Tiền ăn của lịch đã lưu có thể đổi khi mở lại.** `ItineraryService` tính chi phí mỗi lần đọc. Bật cờ thì chuyến từ 2 ngày có giờ đi muộn được tính thêm bữa ở ngày 1. Lịch cũ không có quán cho bữa trưa đó, nên bữa trưa là thiếu giá và tổng mang dấu "chưa đủ". Tắt cờ thì trở lại như cũ. Bình chấp nhận 29/12/2026 (Q5).
 
 ## 7. Xử lý lỗi
@@ -138,6 +140,11 @@ Không thêm lần gọi AI. Không thêm lượt hỏi tuyến.
 | TC-16 | Pipeline `PlanPipelineTest` | Cờ tắt, chuyến 2 ngày, giờ đi 13:00 | Bằng kết quả cũ: ngày 1 từ 13:00 |
 | TC-17 | Tích hợp `ItineraryQueryIT` | Lịch đã lưu của chuyến 2 ngày, giờ đi 15:00, ngày 1 không có quán trưa; đọc khi cờ tắt, rồi cờ bật | Cờ tắt: chi phí như cũ. Cờ bật: ngày 1 thêm bữa sáng, bữa trưa thiếu giá, tổng "chưa đủ"; giờ các hoạt động không đổi |
 | TC-18 | Unit `GapFillerTest` | Cờ bật, ngày hết sớm, nơi dự phòng chỉ vừa sau 21:00 | Không chèn |
+| TC-19 | Unit `PlanSchedulerTest` | Cờ bật, đi hôm nay, tạo 21:15 | Ngày 1 không có hoạt động có giờ; các nơi vào `unscheduledSuggestions` với `reason = no_time_slot` |
+| TC-20 | Pipeline `PlanPipelineTest` | Cờ bật, chuyến 3 ngày đi hôm nay, tạo 15:00, giờ đi 18:00 | Ngày 1 không có dòng `lunch`, có dòng `dinner`; tiền ăn ngày 1 chỉ gồm bữa tối |
+| TC-21 | Tích hợp `AssistantIT` | Lịch 2 ngày, giờ đi 15:00, ngày 1 không phải hôm nay; nhờ La Cà đổi quán ngày 1 mà không nêu bữa; cờ tắt, rồi cờ bật | Cờ tắt: ngày 1 chỉ có bữa tối nên không hỏi lại bữa. Cờ bật: có cả trưa và tối nên La Cà hỏi lại bữa |
+
+AC-T162-15 dùng test đã có `ItineraryReorderTest.tc04_endsAfter2100_keepsSegment`, không đổi.
 
 Cờ mặc định tắt và cách gọi cũ giữ luật cũ, nên dự kiến **không test cũ nào phải đổi** ở phiếu này. Có test cũ đỏ thì dừng và hỏi (hard rule #3).
 
@@ -153,7 +160,7 @@ Cờ mặc định tắt và cách gọi cũ giữ luật cũ, nên dự kiến 
 
 Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên bản sao của `main` ngày 29/12/2026 (603 test, không gồm test cần CSDL). Lần đó có 6 test đỏ; test thứ sáu là `ItineraryReorderTest.tc04_endsAfter2100_keepsSegment`, nay không đổi vì sắp lại lịch giữ mốc 21:00. Bản thử chưa có cờ và chưa có phần xếp nơi trong 21:00–22:00.
 
-**Sau khi merge:** EVAL-02 chạy trong `./gradlew test`, thêm lượt có bật cờ. Bật cờ trên staging rồi chạy lại EVAL-01, so với bảng ở TASK-161 §1, báo riêng từng nhịp, kèm số phương án vượt ngân sách vì tiền ăn ngày 1 có thể tăng. Chỉ bật cho người dùng khi App đã hiện được các mốc (TASK-161 Q2), đã ACK Q3, và phiếu đọc lại lịch đã lưu (Q4) đã xong.
+**Sau khi merge:** EVAL-02 chạy trong `./gradlew test`, thêm lượt có bật cờ. Bật cờ trên staging rồi chạy lại EVAL-01, so với bảng ở TASK-161 §1, báo riêng từng nhịp, kèm số phương án vượt ngân sách vì tiền ăn ngày 1 có thể tăng. Chỉ bật cho người dùng khi App đã hiện được các mốc (TASK-161 Q2), đã ACK Q3, và TASK-163 đã xong.
 
 **Map TEST_PLAN:** SP-01
 
@@ -161,7 +168,7 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 - **Q1 — ✅ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).
 - **Q2 — ✅ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).
 - **Q3 — ⏳ App ACK** việc `departureTime` đổi cách dùng.
-- **Q4 — ✅ Bình chốt (d) 29/12/2026. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở phiếu riêng, chưa viết; phiếu này tạm theo (c).
+- **Q4 — ✅ Bình chốt (d) 29/12/2026. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở TASK-163; phiếu này tạm theo (c).
   - **(d) Lấy giờ tạo từ `plan_job`.** Không thêm cột, không đổi contract.
     - Căn cứ (đọc `travel-backend` `bd9ec40`): chọn phương án chỉ xoá `plan_option`, dòng `plan_job` còn tới khi xoá chuyến. `PlanJobService.create` xoá mọi phương án cũ trước khi tạo job mới, nên phương án được chọn thuộc job `succeeded` mới nhất xong trước lúc chọn.
     - Tìm job: `finished_at < selected_at + 1 ms`, vì `finished_at` cắt tới micro giây còn `selected_at` cắt tới mili giây.
@@ -197,3 +204,4 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 - `src/test/java/com/aitravelplanner/planner/domain/DaySpreaderTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/application/PlanPipelineTest.java` — sửa (thêm ca khung gửi AI, cờ tắt)
 - `src/test/java/com/aitravelplanner/itinerary/api/ItineraryQueryIT.java` — sửa
+- `src/test/java/com/aitravelplanner/assistant/application/AssistantIT.java` — sửa

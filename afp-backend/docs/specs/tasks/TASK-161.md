@@ -1,6 +1,6 @@
 # TASK-161: Rải đều các nơi tham quan trong ngày, chừa giờ ăn và nhận phòng
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 phiên làm việc
-**Chain**: CH-161-lich-trai-ca-ngay (1/2)
+**Chain**: CH-161-lich-trai-ca-ngay (1/3)
 **Dependencies**: TASK-140 (blocks) — ba nhịp đi; đã merge · TASK-144 (blocks) — thay địa điểm trùng, phiếu này chạy ngay sau bước đó; đã merge · TASK-160 (blocks) — bước giảm chi phí chạy sau phiếu này và giữ nguyên giờ; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157 → 160 (đều đã merge); `application.yaml` với TASK-034, 035, 037, 044, 052, 105 (đều đã merge); `PlanPipeline.java`, `DaySpreader.java`, `DayAnchors.java`, `DaySpreaderTest.java` với TASK-162, làm sau phiếu này (kiểm bằng `task-collision.sh`)
 
@@ -35,7 +35,7 @@ Lịch hiện xếp các nơi sát nhau từ 08:00, nên thường hết sớm r
 
 **Out-of-scope:**
 - Khung ngày 07:00–22:00 và cách dùng giờ đi: TASK-162.
-- Quán ăn sáng; trả các mốc qua API (`timeline`): phiếu sau, khi Sang đã duyệt CR-016.
+- Quán ăn sáng; trả các mốc qua API (`timeline`): phiếu sau.
 - Thêm hoặc bớt nơi tham quan. Tính thử chèn thêm chỉ được 2 nơi trên cả 198 ngày, vì phần lớn ngày đã đạt trần của nhịp.
 - Lịch đã chọn: không tự dời giờ (AC-F28.6).
 
@@ -46,7 +46,7 @@ Lịch hiện xếp các nơi sát nhau từ 08:00, nên thường hết sớm r
 | BRD | BRULE-ATP-45 · BRULE-ATP-51 | Giữ nguyên giá trị. Số nơi mỗi ngày của ba nhịp không đổi |
 | CR | CR-016 §5.2, 5.3, 5.6, 5.11 | S1, S3, S4: Sang xác nhận 29/12/2026 (Bình báo lại) |
 | CR | CR-015 §5.5 | S4 thay câu "Thong thả được hết lịch lúc 14:00", Sang đã duyệt câu cũ ngày 28/12/2026 |
-| PRD hệ | FR-BE-23 · AC-BE-23.8 · AC-BE-23.9 | Giữ nguyên hai AC: mốc buổi chiều 12:00, tối 17:00 là cận dưới; thứ tự trong buổi do code sắp. Đề xuất thêm AC-BE-23.16, 23.17 khi Sang duyệt; chưa có trong PRD |
+| PRD hệ | FR-BE-23 · AC-BE-23.8 · AC-BE-23.9 | Giữ nguyên hai AC: mốc buổi chiều 12:00, tối 17:00 là cận dưới; thứ tự trong buổi do code sắp. Phải thêm AC-BE-23.16, 23.17 (chừa giờ ăn, rải giờ) ở PR sửa PRD, trước khi code |
 | ADR | n/a | Không có quyết định kiến trúc |
 | Contract | `itinerary-api.md` v0.18 §3.2, §3.3 | Không đổi field; chỉ khác giá trị `startTime`, `endTime` |
 | Design (consumer) | `afp-design/app/pages/rd-62-so-sanh-3-phuong-an.md` · `rd-63-lich-tung-ngay-tuy-chinh.md` | |
@@ -95,7 +95,7 @@ n/a — dùng giờ mở cửa, thời lượng, toạ độ đã có.
 | Trưa | 11:00–14:00 | 10:30–15:30 | Là quán ăn (không phải cà phê), bắt đầu trong 10:30–14:30 |
 | Tối | 17:00–21:00 | 16:30–22:00, không quá cuối khung ngày | Là quán ăn (không phải cà phê), bắt đầu trong 16:30–20:30 |
 
-Ví dụ giữ một hoạt động 12:00–14:00: ăn trưa 10:45–11:45 hoặc 14:15–15:15. Chỉ khi khoảng dời cũng không còn đủ chỗ, như hoạt động giữ lại 10:00–16:00, mới không chừa; ngày đó được đếm trong nhật ký. Khoảng dời và cách báo cho người dùng là đề xuất, chờ Q4. EVAL-01 không có hoạt động giữ lại nên bảng ở §1 chưa đo phần này.
+Ví dụ giữ một hoạt động 12:00–14:00: ăn trưa 10:45–11:45 hoặc 14:15–15:15. Chỉ khi khoảng dời cũng không còn đủ chỗ, như hoạt động giữ lại 10:00–16:00, mới không chừa; ngày đó được đếm trong nhật ký. Khoảng dời và cách báo cho người dùng theo Q4. EVAL-01 không có hoạt động giữ lại nên bảng ở §1 chưa đo phần này.
 
 ### 6.2 Chọn giờ
 Lưới 15 phút. Điều kiện bắt buộc:
@@ -188,6 +188,8 @@ Hai điều kiện này đặt trong hàm `accept` mà `PlanPipeline` truyền v
 | TC-19 | Pipeline | Bữa trưa đã dời ra 14:15–15:15, bước giảm chi phí thử thay một nơi lấn vào đó | Bỏ lần thay đó |
 | TC-20 | Pipeline | Bước giảm chi phí thay nơi buổi tối 19:30–20:30 bằng nơi chỉ vừa khi bắt đầu trước 17:00; tương tự nơi buổi chiều chỉ vừa trước 12:00 | Bỏ cách thay đó, thử nơi kế tiếp; không còn nơi nào thì giữ nơi cũ |
 | TC-21 | Unit | Hai nơi cách nhau 100 phút đi thẳng, bữa trưa ở giữa | Từ lúc xong nơi đầu tới lúc bắt đầu nơi sau ít nhất 160 phút |
+| TC-22 | Unit | 3 nơi, giữ thứ tự hiện có thì xếp được; đổi thứ tự thì điểm phạt thấp hơn | Thứ tự không đổi |
+| TC-23 | Unit `DayAnchorsTest` | Chuyến 2 ngày: ngày 1 trọn khung; ngày cuối trọn khung. Chuyến 1 ngày | Ngày 1 có nhận phòng từ 14:00; ngày cuối có trả phòng xong trước 12:00; chuyến 1 ngày không có cả hai |
 
 Cờ mặc định tắt nên dự kiến không test cũ nào phải đổi. Có test cũ đỏ thì dừng và hỏi (hard rule #3).
 
@@ -196,7 +198,7 @@ Sau khi merge: bật cờ trên staging, chạy EVAL-01 rồi so với bảng �
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ✅ Thong thả có kéo tới tối không? (Sang, trùng S4 của CR-016.)** Ngày 28/12 Sang duyệt CR-015 S5: Thong thả được hết lịch lúc 14:00. CR-016 S4 đề nghị ngược lại. Hiện 59/66 ngày Thong thả hết từ 15:00 trở về trước; rải ra còn 2 mà không thêm nơi nào. **Đề xuất: theo S4.** Nếu Sang giữ S5 thì bỏ điểm phạt "xong trước 17:30" cho Thong thả. **Bình chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).**
+- **Q1 — ✅ Thong thả có kéo tới tối không? (Sang, trùng S4 của CR-016.)** Ngày 28/12 Sang duyệt CR-015 S5: Thong thả được hết lịch lúc 14:00. CR-016 S4 đề nghị ngược lại. Hiện 59/66 ngày Thong thả hết từ 15:00 trở về trước; rải ra còn 2 mà không thêm nơi nào. **Đề xuất: theo S4.** **Bình chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).**
 - **Q2 — ✅ Bật khi nào? Bình chốt theo đề xuất 29/12/2026.** Chỉ bật khi App hiện được các mốc ăn, nghỉ. Bật sớm thì hai nơi tham quan cách nhau xa hơn mà không thấy lý do.
 - **Q3 — ✅ Ngày quá dày thì giữ giờ cũ hay bỏ một nơi? Bình chốt theo đề xuất 29/12/2026.** Giữ giờ cũ, không bỏ nơi nào. Tính lại sau khi giữ mốc buổi: 15 trong 198 ngày phải giữ giờ cũ, trong đó 6 ngày thiếu giờ trưa; thêm TASK-162 thì còn 10 ngày, 4 ngày thiếu giờ trưa.
 - **Q4 — ✅ Bữa ăn bị hoạt động giữ lại chiếm chỗ (Sang).** (a) Khoảng dời: trưa 10:30–15:30, tối 16:30–22:00. (b) Báo cho người dùng khi hết chỗ: contract chưa có chỗ để báo ngày thiếu giờ ăn, muốn báo thì phải thêm vào `itinerary-api.md` và App ACK. (c) Bước chọn quán vẫn tính giờ mở cửa theo 11:00–14:00 và 17:00–21:00, nên quán được gợi ý có thể đóng vào giờ đã dời. **Đề xuất:** duyệt (a); ở phiếu này chỉ ghi nhật ký; (b) và (c) làm cùng phiếu trả các mốc qua API. **Bình chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).**

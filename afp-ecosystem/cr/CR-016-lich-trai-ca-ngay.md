@@ -226,7 +226,7 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 3. Trả `timeline` qua API, dựng lại sau khi sửa tay, chạy lại EVAL-01, EVAL-02.
 4. App: màn dòng thời gian.
 
-Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK-138 → 140, 144), TASK-141 và TASK-157 → 160 đã merge, nên không còn phải chờ. Phần 1 đã viết thành hai phiếu nháp: TASK-161 (rải giờ) và TASK-162 (khung ngày, giờ đi), dùng chung một cờ, mặc định tắt. Phần 2, 3 viết sau khi Sang trả lời, vì có đổi contract.
+Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK-138 → 140, 144), TASK-141 và TASK-157 → 160 đã merge, nên không còn phải chờ. Phần 1 đã viết thành hai phiếu nháp: TASK-161 (rải giờ) và TASK-162 (khung ngày, giờ đi), dùng chung một cờ, mặc định tắt. Tiền ăn của lịch đã lưu có ngày 1 là hôm nay làm ở TASK-163. Phần 2, 3 chưa viết, vì có đổi contract.
 
 ### 5.11 Tính thử ngày 29/12/2026
 
@@ -273,5 +273,5 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK
 | **Phương án chọn** | Đề xuất B, không hỏi giờ tới nơi — Bình đồng ý 27/12 và 28/12/2026, chốt S1 → S4, S6 theo đề xuất 29/12/2026, **Sang xác nhận 29/12/2026 (Bình báo lại)** |
 | **Người quyết · ngày** | Sang · 29/12/2026 (Bình báo lại) |
 | **Delta hồ sơ** | Dự kiến: BRD · PRD-GD1 · PRD backend (FR-BE-23, 24, 28, 30) · `itinerary-api.md` · `trip-api.md` · `registry.md` · CASC-E mới · TEST_PLAN · trang thiết kế lịch trình |
-| **Branch / PR** | `ecosystem/spec/cr-016-lich-trai-ca-ngay` |
-| **Đã ghi DECISIONS** | Chưa |
+| **Branch / PR** | `ecosystem/spec/cr-016-lich-trai-ca-ngay` (PR #172, đã merge) · `backend/spec/task-161-lich-trai-ca-ngay` (PR #207) |
+| **Đã ghi DECISIONS** | Có, dòng 29/12/2026 |
