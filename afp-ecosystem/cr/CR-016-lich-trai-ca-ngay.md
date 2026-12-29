@@ -226,27 +226,27 @@ Số mục mỗi ngày thường theo trần của CR-015, chưa tính nhận v�
 3. Trả `timeline` qua API, dựng lại sau khi sửa tay, chạy lại EVAL-01, EVAL-02.
 4. App: màn dòng thời gian.
 
-Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK-138 → 140, 144), TASK-141 và TASK-157 → 160 đã merge, nên không còn phải chờ. Phần 1 đã viết thành hai phiếu nháp: TASK-161 (rải giờ, có cờ tắt) và TASK-162 (khung ngày, giờ đi). Phần 2, 3 viết sau khi Sang trả lời, vì có đổi contract.
+Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK-138 → 140, 144), TASK-141 và TASK-157 → 160 đã merge, nên không còn phải chờ. Phần 1 đã viết thành hai phiếu nháp: TASK-161 (rải giờ) và TASK-162 (khung ngày, giờ đi), dùng chung một cờ, mặc định tắt. Phần 2, 3 viết sau khi Sang trả lời, vì có đổi contract.
 
 ### 5.11 Tính thử ngày 29/12/2026
 
-20 chuyến EVAL-01 sáng 29/12, 60 phương án, 198 ngày. Tính bằng script trên máy, không gọi dịch vụ nào. Ba cách dùng khung 07:00–22:00 và các mốc ở §5.2.
+20 chuyến EVAL-01 sáng 29/12, 60 phương án, 198 ngày. Tính bằng script trên máy, không gọi dịch vụ nào. Ba cách dùng khung 07:00–22:00 và các mốc ở §5.2, giữ mốc buổi của AC-BE-23.8. Cả bốn cột đã tính lại cùng ngày; bản đầu bỏ sót mốc buổi nên số khác.
 
 | Chỉ số (số ngày) | Hiện nay | Rải giờ, chỉ đổi thứ tự khi kẹt | Đổi thứ tự tự do | Đổi thứ tự và chèn thêm nơi |
 |---|---|---|---|---|
-| Nơi cuối xong từ 15:00 trở về trước | 117 | **8** | 8 | 6 |
-| Nơi cuối xong từ 17:00 trở về trước | 151 | **64** | 54 | 52 |
-| Không xếp đủ bữa ăn | không áp dụng | **2** | 2 | 2 |
-| Bị đổi thứ tự đi | 0 | **5** | 113 | 115 |
-| Lượt hỏi tuyến thêm giữa các nơi, cả 20 chuyến | 0 | **7** | 162 | 164 |
+| Nơi cuối xong từ 15:00 trở về trước | 117 | **6** | 6 | 6 |
+| Nơi cuối xong từ 17:00 trở về trước | 151 | **63** | 57 | 57 |
+| Không xếp đủ bữa ăn, giữ giờ cũ | không áp dụng | **10** | 10 | 10 |
+| Bị đổi thứ tự đi | 0 | **3** | 56 | 57 |
+| Lượt hỏi tuyến thêm giữa các nơi, cả 20 chuyến | 0 | **4** | 86 | 87 |
 | Nơi thêm được | 0 | **0** | 0 | 2 |
 
-- **Đề xuất cách "rải giờ, chỉ đổi thứ tự khi kẹt".** Đổi tự do chỉ hơn 10 ngày ở mốc 17:00 nhưng tốn 162 lượt hỏi tuyến. Chèn thêm gần như không có tác dụng vì các ngày đã đạt trần của nhịp.
-- Hết từ 15:00 trở về trước, theo nhịp: Khám phá nhiều 21 → 3, Vừa phải 37 → 3, Thong thả 59 → 2, trên 66 ngày mỗi nhịp. 6 trong 8 ngày còn lại là ngày cuối về sớm; hiện nay cũng có 27 trong 117 ngày thuộc loại này.
-- Chỉ thêm mốc mà không dời giờ thì không được: 112 trong 198 ngày không còn chỗ cho đủ bữa ăn.
+- **Đề xuất cách "rải giờ, chỉ đổi thứ tự khi kẹt".** Đổi tự do chỉ hơn 6 ngày ở mốc 17:00 nhưng tốn 86 lượt hỏi tuyến. Chèn thêm gần như không có tác dụng vì các ngày đã đạt trần của nhịp.
+- Hết từ 15:00 trở về trước, theo nhịp: Khám phá nhiều 21 → 2, Vừa phải 37 → 2, Thong thả 59 → 2, trên 66 ngày mỗi nhịp. Cả 6 ngày còn lại là ngày cuối về sớm; hiện nay có 27 trong 117 ngày thuộc loại này.
+- Chỉ thêm mốc mà không dời giờ thì không được: 111 trong 198 ngày không còn chỗ cho đủ bữa ăn.
 - Hai nơi tham quan cách nhau từ 2 giờ tăng từ 104 lên 167 ngày, vì ở giữa có bữa ăn và nghỉ. Phải hiện các mốc trên App thì ngày mới không trông trống hơn.
-- Hỏi tuyến tới từng quán, khách sạn thêm khoảng 590 lượt cho 20 chuyến. Đề xuất chỉ hỏi cho lịch người dùng đã chọn.
-- **Tính lại cùng ngày, giữ mốc buổi của AC-BE-23.8** (bảng trên bỏ sót luật này, kéo 27/44 nơi buổi tối lên trước 17:00). Với cách đề xuất ở khung 07:00–22:00: 6 ngày hết từ 15:00 trở về trước, 63 ngày từ 17:00 trở về trước, 10 ngày phải giữ giờ cũ, 3 ngày đổi thứ tự. Số dùng để quyết định là bảng ở TASK-161 §1.
+- Hỏi tuyến tới từng quán, khách sạn thêm khoảng 580 lượt cho 20 chuyến. Đề xuất chỉ hỏi cho lịch người dùng đã chọn.
+- Giữ khung 08:00–21:00, và cách tính khi chưa biết quán ở đâu: xem TASK-161 §1, §6.1.
 - Phép tính thử chọn giờ theo đúng các chỉ số này nên kết quả thật có thể kém hơn. Phải đo lại bằng EVAL-01.
 
 ### 5.12 Ngoài phạm vi

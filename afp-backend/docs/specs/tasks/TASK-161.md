@@ -27,6 +27,8 @@ Lịch hiện xếp các nơi sát nhau từ 08:00, nên thường hết sớm r
 - **Các số trên đã giữ mốc buổi của AC-BE-23.8.** Bản tính đầu bỏ sót luật này: 24/44 nơi buổi tối bị kéo lên trước 17:00 (27/44 ở khung 07:00–22:00), ví dụ phố đi bộ Nguyễn Huệ từ 19:30 lên 10:15. Với khung 07:00–22:00, giữ luật làm số ngày giữ giờ cũ tăng từ 2 lên 10; với khung 08:00–21:00 vẫn là 15, vì nay được bỏ bữa sáng khi thiếu chỗ.
 - Mọi ngày thiếu giờ ăn sau khi rải đều nằm trong số ngày phải giữ giờ cũ (Q3).
 - Dòng "cách nhau từ 2 giờ" **tăng**, vì giữa hai nơi nay có bữa trưa, cà phê, nhận phòng. App chưa hiện các mốc đó thì người dùng thấy lịch trống hơn. Vì vậy phiếu này mặc định **tắt** cho tới khi App hiện được mốc (Q2).
+- Bảng này dùng vị trí quán, khách sạn đã biết của lịch thật. Khi code chưa biết quán, phải dùng luật chừa ở §6.1; số tính lại theo luật đó nằm ở cùng mục.
+- Hai dòng "thiếu 60 phút trống" đếm như `GapFiller.hasBreak`: chỉ tính từ lúc đã tới nơi kế tiếp, nên chặt hơn định nghĩa "đủ chỗ" ở §6.1.
 - Số khớp sở thích đếm theo nhãn trong CSDL trên máy, lệch 1 so với số 431 đã báo từ staging.
 
 **In-scope:** dời giờ các nơi tham quan khi tạo lịch và tạo lại lịch, có cờ bật tắt.
@@ -56,7 +58,7 @@ Lịch hiện xếp các nơi sát nhau từ 08:00, nên thường hết sớm r
 - **FR-T161-3 — Giữ thứ tự đi.** Chỉ thử đổi thứ tự khi giữ thứ tự thì không xếp được.
 - **FR-T161-4 — Không mất nơi nào.** Không xếp được dù đã bỏ bớt mốc phụ thì giữ nguyên giờ cũ của ngày đó.
 - **FR-T161-5 — Cờ bật tắt.** Tắt thì lịch giống hệt hiện nay.
-- **FR-T161-6 — Giữ mốc buổi.** Nơi buổi chiều không bắt đầu trước 12:00, nơi buổi tối không trước 17:00 (AC-BE-23.8), kể cả khi đổi thứ tự.
+- **FR-T161-6 — Giữ mốc buổi.** Nơi buổi chiều không bắt đầu trước 12:00, nơi buổi tối không trước 17:00 (AC-BE-23.8), kể cả khi đổi thứ tự và ở bước giảm chi phí chạy sau.
 
 ## 4. Giao diện & Trạng thái
 Máy chủ không có màn. Các trạng thái tải, rỗng, lỗi, mất mạng của App không đổi.
@@ -64,7 +66,7 @@ Máy chủ không có màn. Các trạng thái tải, rỗng, lỗi, mất mạn
 ## 5. Giao diện tích hợp & Dữ liệu
 Không đổi endpoint, field, kiểu. Các mốc chỉ dùng trong lúc xếp giờ, **không trả về App** ở phiếu này. Quán và khách sạn vẫn ở `diningOptions`, `lodgingOptions`.
 
-Biến mới `PLANNER_DAY_SPREAD` (`app.planner.day-spread`), mặc định `false`.
+Biến mới `PLANNER_DAY_SPREAD` (`app.planner.day-spread`), mặc định `false`. TASK-162 dùng chung cờ này.
 
 ## 5b. Data model & Migration
 n/a — dùng giờ mở cửa, thời lượng, toạ độ đã có.
@@ -75,22 +77,25 @@ n/a — dùng giờ mở cửa, thời lượng, toạ độ đã có.
 | Quãng | Dài | Nằm trong | Khi nào có |
 |---|---|---|---|
 | Ăn sáng | 45 phút | trước 09:30 | Khung ngày còn đủ chỗ |
-| Trả phòng | 30 phút | trước 12:00 | Ngày cuối của chuyến từ 2 ngày |
+| Trả phòng | 30 phút | trước 12:00 | Ngày cuối của chuyến từ 2 ngày (xem ghi chú về ngày chuyển điểm đến) |
 | Ăn trưa | 60 phút | 11:00–14:00 | Còn đủ 60 phút trong khung |
 | Cà phê | 45 phút | 12:30–17:30 | Ngày có cả bữa trưa và bữa tối |
 | Nhận phòng, nghỉ | 60 phút | từ 14:00 | Ngày đầu ở mỗi điểm đến có qua đêm, khung kéo tới 15:00 trở đi |
 | Ăn tối | 60 phút | 17:00–21:00 | Còn đủ 60 phút trong khung |
 
-- Quán ăn chọn **sau** bước này, nên lúc xếp chưa biết quán ở đâu. Chừa 15 phút đi lại ở mỗi đầu của mốc (`unknown-leg-buffer-minutes`). Tính thử với cách chừa này: vẫn 6 ngày hết trước 15:00; số ngày giữ giờ cũ là 13 ở khung 08:00–21:00 và 10 ở khung 07:00–22:00.
+- **Đi lại quanh mốc.** Quán ăn và khách sạn chọn **sau** bước này, nên lúc xếp chưa biết ở đâu. Chừa 15 phút (`unknown-leg-buffer-minutes`) ở mỗi đầu của mốc giáp với một nơi hoặc một mốc khác; đầu giáp với đầu hoặc cuối khung ngày thì không cần. Tổng thời gian đi giữa hai nơi có mốc ở giữa không được ngắn hơn thời gian đi thẳng giữa hai nơi đó.
+- **"Đủ chỗ cho bữa ăn"** trong phiếu này là đủ 60 phút ăn **cộng** phần đi lại ở trên. Ví dụ hoạt động giữ lại 17:00–20:00, khung tới 21:00: cần 75 phút, chỉ còn 60, nên không đủ.
+- Tính thử lại theo đúng hai luật trên: vẫn 6 ngày hết từ 15:00 trở về trước, 63 ngày từ 17:00 trở về trước ở cả hai khung. Số ngày giữ giờ cũ là 14 ở khung 08:00–21:00 và 10 ở khung 07:00–22:00. Đếm theo `GapFiller.hasBreak` thì thiếu giờ trưa 9 và 5 ngày, trong đó 4 và 1 ngày không thuộc nhóm giữ giờ cũ: bữa trưa có chỗ, nhưng nằm trên đường giữa hai nơi xa nhau.
+- **Ngày chuyển điểm đến** cũng có trả phòng (CR-016 §5.2), nhưng khách trả phòng trước chặng liên tỉnh, còn khung xếp của ngày đó chỉ bắt đầu sau khi tới nơi (§6.5). Vì vậy phiếu này không chừa thêm. Mốc trả phòng của ngày đó làm ở phiếu trả các mốc qua API.
 - Không đủ chỗ thì bỏ theo thứ tự: cà phê, rồi nhận và trả phòng, rồi bữa sáng. Bữa trưa và bữa tối không bỏ để lấy chỗ cho nơi tham quan; vẫn không xếp được thì giữ giờ cũ của ngày đó.
 - **Hoạt động giữ lại chiếm giờ ăn** (người dùng ghim hoặc đã sửa tay, khi tạo lại lịch): dời bữa ăn quanh hoạt động đó, không bỏ.
 
-| Bữa | Bình thường | Khi hoạt động giữ lại không chừa đủ 60 phút | Hoạt động giữ lại được tính là bữa ăn |
+| Bữa | Bình thường | Khi hoạt động giữ lại không để đủ chỗ cho bữa ăn | Hoạt động giữ lại được tính là bữa ăn |
 |---|---|---|---|
 | Trưa | 11:00–14:00 | 10:30–15:30 | Là quán ăn (không phải cà phê), bắt đầu trong 10:30–14:30 |
 | Tối | 17:00–21:00 | 16:30–22:00, không quá cuối khung ngày | Là quán ăn (không phải cà phê), bắt đầu trong 16:30–20:30 |
 
-Ví dụ giữ một hoạt động 12:00–14:00: ăn trưa 10:45–11:45 hoặc 14:15–15:15. Chỉ khi khoảng dời cũng không còn đủ 60 phút, như hoạt động giữ lại 10:00–16:00, mới không chừa; ngày đó được đếm trong nhật ký. Khoảng dời và cách báo cho người dùng là đề xuất, chờ Q4. EVAL-01 không có hoạt động giữ lại nên bảng ở §1 chưa đo phần này.
+Ví dụ giữ một hoạt động 12:00–14:00: ăn trưa 10:45–11:45 hoặc 14:15–15:15. Chỉ khi khoảng dời cũng không còn đủ chỗ, như hoạt động giữ lại 10:00–16:00, mới không chừa; ngày đó được đếm trong nhật ký. Khoảng dời và cách báo cho người dùng là đề xuất, chờ Q4. EVAL-01 không có hoạt động giữ lại nên bảng ở §1 chưa đo phần này.
 
 ### 6.2 Chọn giờ
 Lưới 15 phút. Điều kiện bắt buộc:
@@ -117,7 +122,11 @@ Bằng điểm thì chọn cách bắt đầu sớm hơn, rồi `id` nhỏ hơn.
 - Khi thử, dùng thời gian đi ước lượng. Thứ tự được chọn phải kiểm lại bằng tuyến thật; không vừa thì giữ giờ cũ.
 
 ### 6.4 Vị trí trong pipeline
-Chạy sau bước thay địa điểm trùng (TASK-144), trước bộ kiểm hợp lệ và trước bước giảm chi phí (TASK-160). Bước giảm chi phí thay nơi tại chỗ nên giữ giờ của các nơi khác. Bước đó chỉ bảo vệ bữa ăn trong 11:00–14:00 và 17:00–21:00, nên lần thay nào làm mất bữa ăn đã dời theo §6.1 thì bỏ lần thay đó.
+Chạy sau bước thay địa điểm trùng (TASK-144), trước bộ kiểm hợp lệ và trước bước giảm chi phí (TASK-160). Bước giảm chi phí thay nơi tại chỗ nên giữ giờ của các nơi khác. Khi cờ bật, bước đó phải bỏ một cách thay, rồi thử cách kế tiếp, nếu:
+- Bữa trưa hoặc bữa tối đã chừa ở §6.1 không còn đủ chỗ, kể cả bữa đã dời. Hiện bước này chỉ bảo vệ bữa ăn trong 11:00–14:00 và 17:00–21:00, và đếm theo `GapFiller.hasBreak`.
+- Nơi thay bắt đầu trước mốc của buổi mà nó nhận từ nơi bị thay: buổi chiều trước 12:00, buổi tối trước 17:00. Hiện khi giờ cũ không vừa, `GapFiller.replace` thử lại từ đầu ngày và không xét mốc buổi.
+
+Hai điều kiện này đặt trong hàm `accept` mà `PlanPipeline` truyền vào, nên không phải sửa `GapFiller`. Cờ tắt thì bước giảm chi phí chạy như hiện nay.
 
 ### 6.5 Biên
 | Trường hợp | Kết quả |
@@ -145,14 +154,14 @@ Chạy sau bước thay địa điểm trùng (TASK-144), trước bộ kiểm h
 
 ## 9. Acceptance Criteria (EARS)
 - [ ] **AC-T161-1** — WHILE cờ tắt, THE SYSTEM SHALL trả lịch giống hệt trước phiếu này.
-- [ ] **AC-T161-2** — WHEN cờ bật và ngày có bữa trưa theo khung, THE SYSTEM SHALL để trống ít nhất 60 phút liền nhau trong 11:00–14:00, trừ khi giữ giờ cũ theo AC-T161-5 hoặc hoạt động giữ lại chiếm chỗ theo AC-T161-8.
-- [ ] **AC-T161-3** — WHEN cờ bật và ngày có bữa tối theo khung, THE SYSTEM SHALL để trống ít nhất 60 phút liền nhau trong 17:00–21:00, trừ khi giữ giờ cũ theo AC-T161-5 hoặc hoạt động giữ lại chiếm chỗ theo AC-T161-8.
+- [ ] **AC-T161-2** — WHEN cờ bật và ngày có bữa trưa theo khung, THE SYSTEM SHALL để đủ chỗ cho bữa trưa theo §6.1, tức ít nhất 60 phút liền nhau trong 11:00–14:00 chưa kể đi lại, trừ khi giữ giờ cũ theo AC-T161-5 hoặc hoạt động giữ lại chiếm chỗ theo AC-T161-8.
+- [ ] **AC-T161-3** — WHEN cờ bật và ngày có bữa tối theo khung, THE SYSTEM SHALL để đủ chỗ cho bữa tối theo §6.1, tức ít nhất 60 phút liền nhau trong 17:00–21:00 chưa kể đi lại, trừ khi giữ giờ cũ theo AC-T161-5 hoặc hoạt động giữ lại chiếm chỗ theo AC-T161-8.
 - [ ] **AC-T161-4** — WHEN "Thong thả" có 2 nơi trong ngày trọn khung, AI đặt nơi đầu vào buổi sáng và nơi sau vào buổi chiều, mỗi nơi không quá 180 phút, cả hai biết chắc mở tới 21:00 và cách nhau không quá 15 phút đi, THE SYSTEM SHALL cho nơi đầu bắt đầu trước 11:00 và nơi sau xong từ 17:00 trở đi. Ngoài điều kiện này, xong từ 17:00 chỉ là ưu tiên theo điểm phạt ở §6.2.
 - [ ] **AC-T161-5** — IF không xếp được mọi nơi cùng bữa trưa và bữa tối THEN THE SYSTEM SHALL giữ nguyên giờ cũ của ngày đó, không bỏ nơi nào.
 - [ ] **AC-T161-6** — WHEN thứ tự hiện có xếp được, THE SYSTEM SHALL không đổi thứ tự các nơi.
 - [ ] **AC-T161-7** — THE SYSTEM SHALL giữ nguyên số nơi, `pace`, `rank`, và giờ của hoạt động giữ lại.
-- [ ] **AC-T161-8** — IF hoạt động giữ lại không chừa đủ 60 phút cho bữa trưa hoặc bữa tối THEN THE SYSTEM SHALL dời bữa đó trong khoảng ở §6.1, và chỉ không chừa khi hoạt động giữ lại đã là bữa ăn đó hoặc khoảng dời cũng không còn đủ 60 phút.
-- [ ] **AC-T161-9** — WHEN cờ bật, THE SYSTEM SHALL không xếp nơi buổi chiều bắt đầu trước 12:00, nơi buổi tối bắt đầu trước 17:00 (AC-BE-23.8), kể cả khi đổi thứ tự.
+- [ ] **AC-T161-8** — IF hoạt động giữ lại không để đủ chỗ cho bữa trưa hoặc bữa tối theo §6.1 THEN THE SYSTEM SHALL dời bữa đó trong khoảng ở §6.1, và chỉ không chừa khi hoạt động giữ lại đã là bữa ăn đó hoặc khoảng dời cũng không còn đủ chỗ.
+- [ ] **AC-T161-9** — WHEN cờ bật, THE SYSTEM SHALL không xếp nơi buổi chiều bắt đầu trước 12:00, nơi buổi tối bắt đầu trước 17:00 (AC-BE-23.8), kể cả khi đổi thứ tự và khi bước giảm chi phí thay nơi.
 - [ ] **AC-T161-10** — IF thứ tự mới không vừa với thời gian đi theo tuyến thật THEN THE SYSTEM SHALL giữ giờ và thứ tự cũ của ngày đó.
 
 ## 10. Test Cases
@@ -174,13 +183,15 @@ Chạy sau bước thay địa điểm trùng (TASK-144), trước bộ kiểm h
 | TC-14 | Unit | Phải đổi thứ tự, trong ngày có nơi buổi tối | Nơi buổi tối vẫn từ 17:00 |
 | TC-15 | Unit | Nơi buổi tối 17:00–18:30, chưa biết giờ mở cửa | Không bắt đầu trước 17:00, không xong sau 18:30 |
 | TC-16 | Unit `DayAnchorsTest` | Quán ăn giữ lại 12:00–13:00 | Tính là bữa trưa, không chừa thêm |
-| TC-17 | Unit `DayAnchorsTest` | Hoạt động giữ lại 10:00–16:00; giữ lại 17:00–20:00, khung tới 21:00 | Không chừa bữa trưa; không chừa bữa tối; các nơi khác vẫn được xếp |
+| TC-17 | Unit `DayAnchorsTest` | Hoạt động giữ lại 10:00–16:00; giữ lại 17:00–20:00, khung tới 21:00 | Không chừa bữa trưa; không chừa bữa tối vì chỉ còn 60 phút, cần 75; các nơi khác vẫn được xếp |
 | TC-18 | Unit | Đủ chỗ cho trưa và tối nhưng không đủ cho bữa sáng | Bỏ bữa sáng, đủ mọi nơi |
 | TC-19 | Pipeline | Bữa trưa đã dời ra 14:15–15:15, bước giảm chi phí thử thay một nơi lấn vào đó | Bỏ lần thay đó |
+| TC-20 | Pipeline | Bước giảm chi phí thay nơi buổi tối 19:30–20:30 bằng nơi chỉ vừa khi bắt đầu trước 17:00; tương tự nơi buổi chiều chỉ vừa trước 12:00 | Bỏ cách thay đó, thử nơi kế tiếp; không còn nơi nào thì giữ nơi cũ |
+| TC-21 | Unit | Hai nơi cách nhau 100 phút đi thẳng, bữa trưa ở giữa | Từ lúc xong nơi đầu tới lúc bắt đầu nơi sau ít nhất 160 phút |
 
 Cờ mặc định tắt nên dự kiến không test cũ nào phải đổi. Có test cũ đỏ thì dừng và hỏi (hard rule #3).
 
-Sau khi merge: bật cờ trên staging, chạy EVAL-01 rồi so với bảng ở §1. Cần báo riêng từng nhịp.
+Sau khi merge: bật cờ trên staging, chạy EVAL-01 rồi so với bảng ở §1. Cần báo riêng từng nhịp. TASK-162 dùng chung cờ, nên nếu hai phiếu merge gần nhau thì đo một lần sau TASK-162.
 
 **Map TEST_PLAN:** SP-01
 
