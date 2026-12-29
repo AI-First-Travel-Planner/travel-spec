@@ -17,6 +17,7 @@ Theo phép tính thử ở TASK-161 §1, khung mới **không** làm ngày kết
 - Hỏi giờ tới nơi (Bình chốt không hỏi, 28/12/2026). Không thêm dòng "giờ chỉ là gợi ý".
 - Hoạt động trước 07:00 như săn mây: chờ dữ liệu.
 - Lịch đã tạo trước đó: không đổi giờ. Tiền ăn thì có thể đổi, xem §6.4.
+- Lịch đã lưu có ngày 1 là hôm nay: chưa bỏ các bữa đã qua khi đọc lại. Làm ở phiếu riêng, xem §6.4 và Q4.
 - Sắp lại lịch (`ItineraryReorder`): giữ mốc 21:00. Hàm này không xét nơi chưa biết giờ mở cửa, loại nơi hay nhịp đi, nên dời sang 22:00 sẽ trái §6.2.
 
 ## 2. Truy vết
@@ -38,7 +39,7 @@ Các tài liệu trên **chưa sửa**. Sửa trong PR spec sau khi Sang trả l
 - **FR-T162-2 — Giờ tham quan.** Nơi tham quan vẫn chỉ xếp trong 08:00–21:00, trừ ngoại lệ ở §6.2.
 - **FR-T162-3 — Giờ đi.** Chỉ cắt lịch của chuyến trong ngày.
 - **FR-T162-4 — Trần số nơi không tăng.** Đếm giờ trên phần 08:00–21:00 của khung.
-- **FR-T162-5 — Bữa ăn theo khung mới.** Chọn quán, tính tiền và trợ lý La Cà dùng chung một luật (§6.4). Ngày 1 là hôm nay thì bữa ăn tính từ giờ tạo đã làm tròn.
+- **FR-T162-5 — Bữa ăn theo khung mới.** Chọn quán, tính tiền và trợ lý La Cà dùng chung một luật (§6.4). Lúc tạo phương án, ngày 1 là hôm nay thì bữa ăn tính từ giờ tạo đã làm tròn.
 - **FR-T162-6 — Khung gửi AI.** AI nhận phần 08:00–21:00 của khung ngày, không nhận 07:00–22:00.
 
 ## 4. Giao diện & Trạng thái
@@ -82,13 +83,13 @@ n/a.
 | Tạo hôm nay lúc 20:30 | Được miễn "ít nhất 1 hoạt động", vì phần 08:00–21:00 còn dưới 2 giờ |
 | Ngày cuối về trước 07:45 | Không tính bữa sáng |
 | Chuyến từ 2 ngày, giờ đi 15:00, ngày 1 không phải hôm nay | Ngày 1 có đủ ba bữa, nên tiền ăn có thể tăng |
-| Chuyến 3 ngày đi hôm nay, tạo lúc 15:00, giờ đi 18:00 | Ngày 1 chỉ có bữa tối |
-| Đi hôm nay, tạo sau 21:00 | Ngày 1 không có bữa nào |
+| Chuyến 3 ngày đi hôm nay, tạo lúc 15:00, giờ đi 18:00 | Phương án: ngày 1 chỉ có bữa tối. Lịch đã lưu: tạm tính đủ ba bữa (§6.4) |
+| Đi hôm nay, tạo sau 21:00 | Phương án: ngày 1 không có bữa nào. Lịch đã lưu: như dòng trên |
 
 ### 6.4 Bữa ăn và tiền ăn
 - **Ngày 1 là hôm nay.** `MealSlots` hiện chỉ nhận giờ đi, giờ về, nên sẽ tính đủ ba bữa dù tạo buổi chiều. Thêm một tham số là giờ bắt đầu ngày 1, lấy từ khung của `TripFrame` (giờ tạo làm tròn lên 30 phút). Bữa trưa, bữa tối cần còn đủ 60 phút như hiện nay; bắt đầu sau 09:00 thì không có bữa sáng. Chuyến trong ngày có giờ đi vẫn theo giờ đi.
 - **Lúc tạo phương án** đã có sẵn giờ tạo (`PlanningInput.createdAtLocal`), nên chọn quán và tính tiền dùng ngay được.
-- **Lúc đọc lại lịch đã lưu** thì chưa có giờ tạo: bảng `itinerary` chỉ có `selected_at`; `plan_option.created_at` có thể đã bị xoá khi tạo lại phương án hoặc sửa chuyến. Cách làm chờ Q4. Phiếu này không thêm cột.
+- **Lúc đọc lại lịch đã lưu** thì bảng `itinerary` không có giờ tạo. Phiếu này không tra giờ tạo: `ItineraryService` và `ReplyRunner` tính bữa theo giờ đi, giờ về với luật mới (Q4 c). Vì vậy lịch đi hôm nay có thể tính cả bữa đã qua, và tiền khác tiền của phương án đã chọn. **Không bật cờ cho người dùng trước khi phiếu xử lý phần này xong.**
 - **Tiền ăn của lịch đã lưu có thể đổi khi mở lại.** `ItineraryService` tính chi phí mỗi lần đọc. Bật cờ thì chuyến từ 2 ngày có giờ đi muộn được tính thêm bữa ở ngày 1. Lịch cũ không có quán cho bữa trưa đó, nên bữa trưa là thiếu giá và tổng mang dấu "chưa đủ". Tắt cờ thì trở lại như cũ. Bình chấp nhận 29/12/2026 (Q5).
 
 ## 7. Xử lý lỗi
@@ -104,7 +105,7 @@ Không thêm lần gọi AI. Không thêm lượt hỏi tuyến.
 - [ ] **AC-T162-2** — WHEN chuyến trong ngày có `departureTime`, THE SYSTEM SHALL không xếp gì trước giờ đi.
 - [ ] **AC-T162-3** — WHEN tính trần số nơi, THE SYSTEM SHALL chỉ đếm phần khung nằm trong 08:00–21:00.
 - [ ] **AC-T162-4** — IF nơi tham quan chưa biết giờ mở cửa THEN THE SYSTEM SHALL không xếp nơi đó sau 21:00.
-- [ ] **AC-T162-5** — WHEN tính bữa của một ngày, THE SYSTEM SHALL cho cùng kết quả ở bước chọn quán, bước tính tiền và trợ lý La Cà. Riêng ngày 1 là hôm nay của lịch đã lưu: theo câu trả lời của Q4.
+- [ ] **AC-T162-5** — WHEN tính bữa của một ngày, THE SYSTEM SHALL cho cùng kết quả ở bước chọn quán, bước tính tiền và trợ lý La Cà. Ngoại lệ tạm: lịch đã lưu có ngày 1 là hôm nay tính theo giờ đi, giờ về (§6.4).
 - [ ] **AC-T162-6** — WHEN ngày 1 là hôm nay và tạo sau 21:00, THE SYSTEM SHALL đưa các nơi của ngày 1 vào `unscheduledSuggestions` với `reason = no_time_slot`.
 - [ ] **AC-T162-7** — WHEN ngày 1 là hôm nay và phần khung trong 08:00–21:00 còn dưới 2 giờ, THE SYSTEM SHALL coi phương án có ngày 1 không có hoạt động là hợp lệ.
 - [ ] **AC-T162-8** — THE SYSTEM SHALL không xếp nơi tham quan nào bắt đầu trước 08:00, trừ hoạt động giữ lại.
@@ -152,7 +153,7 @@ Cờ mặc định tắt và cách gọi cũ giữ luật cũ, nên dự kiến 
 
 Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên bản sao của `main` ngày 29/12/2026 (603 test, không gồm test cần CSDL). Lần đó có 6 test đỏ; test thứ sáu là `ItineraryReorderTest.tc04_endsAfter2100_keepsSegment`, nay không đổi vì sắp lại lịch giữ mốc 21:00. Bản thử chưa có cờ và chưa có phần xếp nơi trong 21:00–22:00.
 
-**Sau khi merge:** EVAL-02 chạy trong `./gradlew test`, thêm lượt có bật cờ. Bật cờ trên staging rồi chạy lại EVAL-01, so với bảng ở TASK-161 §1, báo riêng từng nhịp, kèm số phương án vượt ngân sách vì tiền ăn ngày 1 có thể tăng. Chỉ bật cho người dùng khi App đã hiện được các mốc (TASK-161 Q2) và đã ACK Q3.
+**Sau khi merge:** EVAL-02 chạy trong `./gradlew test`, thêm lượt có bật cờ. Bật cờ trên staging rồi chạy lại EVAL-01, so với bảng ở TASK-161 §1, báo riêng từng nhịp, kèm số phương án vượt ngân sách vì tiền ăn ngày 1 có thể tăng. Chỉ bật cho người dùng khi App đã hiện được các mốc (TASK-161 Q2), đã ACK Q3, và phiếu đọc lại lịch đã lưu (Q4) đã xong.
 
 **Map TEST_PLAN:** SP-01
 
@@ -160,7 +161,17 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 - **Q1 — ⏳ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026.
 - **Q2 — ⏳ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026.
 - **Q3 — ⏳ App ACK** việc `departureTime` đổi cách dùng.
-- **Q4 — ⏳ Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào? (Bình.)** (a) Dùng `selected_at` thay giờ tạo: có sẵn, nhưng sai khi tạo từ hôm trước và tới ngày đi mới chọn. (b) Khi ngày 1 trùng ngày `selected_at` theo giờ địa phương, bữa trưa hoặc tối không có dòng quán đã lưu thì không tính: có sẵn, nhưng không suy được bữa sáng, và nhầm khi điểm đến thiếu quán. (c) Vẫn tính theo giờ đi, giờ về: đơn giản, nhưng tiền của lịch đã chọn khác tiền của phương án. **Đề xuất (b)**, bữa sáng vẫn tính.
+- **Q4 — ⏳ tạm chọn (d), chờ Bình xác nhận. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở phiếu riêng, chưa viết; phiếu này tạm theo (c).
+  - **(d) Lấy giờ tạo từ `plan_job`.** Không thêm cột, không đổi contract.
+    - Căn cứ (đọc `travel-backend` `bd9ec40`): chọn phương án chỉ xoá `plan_option`, dòng `plan_job` còn tới khi xoá chuyến. `PlanJobService.create` xoá mọi phương án cũ trước khi tạo job mới, nên phương án được chọn thuộc job `succeeded` mới nhất xong trước lúc chọn.
+    - Tìm job: `finished_at < selected_at + 1 ms`, vì `finished_at` cắt tới micro giây còn `selected_at` cắt tới mili giây.
+    - Giờ tạo là `started_at`, không phải `created_at`: `PlanJobRunner.generate` lấy giờ lúc job bắt đầu chạy, và job có thể đã chờ hàng đợi. `started_at` có thể lệch rất ít so với giờ đó; muốn khớp tuyệt đối thì `generate` dùng chính `started_at`. Đổi sang giờ địa phương theo `timezone` của lịch, làm tròn như `TripFrame`.
+    - Chỉ tra khi cờ bật và ngày địa phương của `selected_at` không trước ngày 1. Tra xong mới so ngày của `started_at` với ngày 1.
+    - Tra qua một hàm của module `planner`, theo lô vì `ItineraryService.viewAll` đọc nhiều chuyến một lần. `itinerary`, `assistant` không đọc thẳng bảng của `planner`.
+    - Không có job phù hợp (lịch chép bởi `ItineraryCopier`, dữ liệu mẫu `ItineraryMockSeeder`): giữ cách tính theo giờ đi, giờ về.
+  - **(a)** Dùng `selected_at` thay giờ tạo: có sẵn, nhưng sai khi tạo từ hôm trước và tới ngày đi mới chọn.
+  - **(b)** Khi ngày 1 trùng ngày `selected_at` theo giờ địa phương, bữa trưa hoặc tối không có dòng quán đã lưu thì không tính: có sẵn, nhưng không suy được bữa sáng, và nhầm khi điểm đến thiếu quán.
+  - **(c)** Vẫn tính theo giờ đi, giờ về: đơn giản, nhưng tiền của lịch đã chọn khác tiền của phương án.
 - **Q5 — ✅ Tiền ăn của lịch đã lưu đổi khi mở lại.** Bình chấp nhận 29/12/2026, không giữ hai cách tính.
 - **A1** — TASK-161 chạy được với khung cũ. Sang chưa duyệt S2, S6 thì vẫn làm được TASK-161 trước.
 
@@ -175,8 +186,8 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 - `src/main/java/com/aitravelplanner/planner/domain/PlanningInput.java` — sửa (`toFrame` nhận cờ)
 - `src/main/java/com/aitravelplanner/planner/application/PlanPipeline.java` — sửa (khung gửi AI, truyền cờ, nhịp, loại nơi)
 - `src/main/java/com/aitravelplanner/costing/domain/MealSlots.java` — sửa
-- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa (truyền cờ cho `MealSlots`)
-- `src/main/java/com/aitravelplanner/assistant/application/ReplyRunner.java` — sửa (truyền cờ cho `MealSlots`)
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa (truyền cờ cho `MealSlots`; không tra giờ tạo)
+- `src/main/java/com/aitravelplanner/assistant/application/ReplyRunner.java` — sửa (truyền cờ cho `MealSlots`; không tra giờ tạo)
 - `src/test/java/com/aitravelplanner/planner/domain/TripFrameTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/planner/domain/OptionPaceTest.java` — sửa
 - `src/test/java/com/aitravelplanner/planner/domain/PlanSchedulerTest.java` — sửa
