@@ -4,7 +4,7 @@
 **Dependencies**: TASK-162 (blocks) — thêm tham số giờ bắt đầu ngày 1 vào `MealSlots` và khung ngày mới; chưa code
 **Parallel**: no — `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanOptionService.java` với TASK-038, 080, 115, 140 (đều đã merge); `ItineraryService.java`, `ItineraryQueryIT.java`, `ReplyRunner.java`, `AssistantIT.java` với TASK-162, làm trước phiếu này (kiểm bằng `task-collision.sh`)
 
-> Bản nháp 29/12/2026. Bình chốt cách lấy giờ tạo từ `plan_job` ngày 29/12/2026 (TASK-162 Q4). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, TASK-162, mặc định tắt. Phần trợ lý La Cà và giờ đi (FR-T163-6, §6.3, Q2): Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại). **Không bật cờ cho người dùng trước khi phiếu này xong.**
+> Viết 29/12/2026. Bình chốt cách lấy giờ tạo từ `plan_job` ngày 29/12/2026 (TASK-162 Q4). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, TASK-162, mặc định tắt. Phần trợ lý La Cà và giờ đi (FR-T163-6, §6.3, Q2): Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại). **Không bật cờ cho người dùng trước khi phiếu này xong.**
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: chuyến 3 ngày đi hôm nay, tạo lịch lúc 15:00. Phương án chỉ tính bữa tối cho ngày 1. Chọn phương án rồi mở lại lịch, máy chủ không còn biết lịch được tạo lúc 15:00 nên tính thêm bữa sáng và bữa trưa. Tiền của lịch vì vậy khác tiền của phương án vừa chọn.
@@ -26,7 +26,7 @@ Việc thứ hai (Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại)): 
 ## 2. Truy vết
 | Loại | ID | Ghi chú |
 |---|---|---|
-| Feature | F-GD1-23 · F-GD1-24 · FL-12 · FL-13 | |
+| Feature | F-GD1-23 · F-GD1-24 · FL-12 · FL-13 · FL-21 (trợ lý La Cà) | |
 | BRD | BRULE-ATP-04 · BRULE-ATP-46 | Giữ nguyên câu chữ |
 | PRD hệ | FR-BE-37 · AC-BE-37.1 · AC-BE-28.1 · AC-BE-30.2 · AC-BE-36.1 | Giữ nguyên câu chữ. "Lịch trình = phương án đã chọn" gồm cả tiền ăn ngày 1 |
 | CR | CR-016 §5.1 | Bữa ăn theo khung ngày |
@@ -35,7 +35,7 @@ Việc thứ hai (Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại)): 
 | ADR | n/a | Không có quyết định kiến trúc |
 | Contract | `itinerary-api.md` v0.19 §2.6, §2.7, §3.8, §3.9 | Không đổi field; chỉ khác giá trị `costEstimate` |
 | Contract | `assistant-api.md` lý do `no_valid_schedule` | Đã đổi câu chữ theo §6.3 (v0.3, PR travel-spec 219); Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại) |
-| Design (consumer) | `afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` · `rd-64-chi-phi-uoc-tinh.md` | App đọc chi phí như hiện nay |
+| Design (consumer) | `afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` · `rd-64-chi-phi-uoc-tinh.md` · `rd-28-tro-ly-ai.md` | App đọc chi phí như hiện nay |
 | Rule | `03-structure.md` · R-BE-01 (thiếu khác 0) | `itinerary`, `assistant` không đọc thẳng bảng của `planner` |
 
 ## 3. Yêu cầu chức năng
