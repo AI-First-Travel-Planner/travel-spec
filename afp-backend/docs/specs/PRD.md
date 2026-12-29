@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.15 · Ngày: 29/12/2026 (thay v2.14)
+> Schema: DEV-PRD-1.1 · Version: v2.16 · Ngày: 29/12/2026 (thay v2.15)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.16 — 29/12/2026 — FR-BE-23, 24: AC-BE-23.1, 23.2, 23.3, 24.4 tách luật khi cờ `PLANNER_DAY_SPREAD` tắt và bật; thêm AC-BE-23.16 (chừa giờ ăn, nghỉ, nhận và trả phòng), 23.17 (trải giờ) (TASK-161, 162). Đồng bộ BRULE-ATP-45, 53, `itinerary-api.md` v0.19, `trip-api.md` v0.3 (CASC-E-043). Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại).
 > Change log: v2.15 — 29/12/2026 — FR-BE-31: thêm AC-BE-31.7, 31.8, hạn chi của từng nhịp và thứ tự giảm khi vượt (TASK-160). Đồng bộ BRULE-ATP-11, 52, `itinerary-api.md` v0.18 (CASC-E-042). Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.14 — 28/12/2026 — FR-BE-28: đổi thứ tự chọn quán ở AC-BE-28.7, thêm AC-BE-28.9 (mức trần mỗi suất, quán đáng tin, quán chay) (TASK-159). Đồng bộ BRULE-ATP-28, `itinerary-api.md` v0.17, `place-api.md` v0.6 (CASC-E-041). Sang đồng ý, Bình báo lại 28/12/2026.
 > Change log: v2.13 — 28/12/2026 — FR-BE-22: thêm AC-BE-22.10, chỉ gửi AI điểm tham quan và có giới hạn mỗi điểm đến; sửa AC-BE-22.6 và FR-BE-26 về thứ tự gửi cho khớp code (TASK-158). Không đổi contract. Bình chốt 28/12/2026, chờ Sang duyệt PR.
@@ -530,10 +531,11 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Actor:** HT.
 - **Module · Endpoint:** `planner` (hàm thuần, không I/O — rule 03 luật 2) · không có endpoint.
 - **Input/Output:** ID đã chọn theo ngày/buổi + dữ liệu địa điểm + chặng + đầu vào lập lịch → `Day[]` có `activities` (giờ địa phương) + `unscheduledSuggestions`.
+- **Cờ `PLANNER_DAY_SPREAD`** ⟨Δ 29/12 CR-016⟩, mặc định tắt. Cờ tắt: câu đầu của AC-BE-23.1, 23.2, 23.3, 24.4 có hiệu lực, AC-BE-23.16, 23.17 không áp dụng. Cờ bật: phần "Cờ bật" thay câu đầu. Các AC còn lại áp cho cả hai; "cuối khung giờ của ngày" ở AC-BE-23.11 vẫn hiểu là không quá 21:00.
 - **AC:**
-  - AC-BE-23.1 — Given giờ đi, giờ về để trống When xếp Then mọi hoạt động có giờ nằm trong 08:00–21:00 giờ địa phương (AC-F14.7, BRULE-ATP-45).
-  - AC-BE-23.2 — Given có `departureTime` ⇒ ngày 1 bắt đầu từ giờ đi; có `returnTime` ⇒ ngày cuối kết thúc ở giờ về (AC-F14.7).
-  - AC-BE-23.3 — Given ngày đi là hôm nay, không có giờ đi, tạo lúc 10:07 Then ngày 1 bắt đầu 10:30; tạo lúc 20:15 ⇒ ngày 1 không có hoạt động có giờ, địa điểm của ngày 1 nằm trong `unscheduledSuggestions` với `reason = no_time_slot` (AC-F14.7).
+  - AC-BE-23.1 — Given giờ đi, giờ về để trống When xếp Then mọi hoạt động có giờ nằm trong 08:00–21:00 giờ địa phương (AC-F14.7, BRULE-ATP-45). **Cờ bật:** khung ngày 07:00–22:00; nơi tham quan chỉ trong 08:00–21:00; chỉ bước trải giờ được xếp nơi giải trí, mua sắm, ẩm thực, biển đã biết còn mở vào 21:00–22:00, trừ phương án Thong thả. Số nơi tối đa (AC-BE-23.14) và khung gửi AI tính trên phần 08:00–21:00. Hoạt động giữ lại không bị xét các giới hạn này.
+  - AC-BE-23.2 — Given có `departureTime` ⇒ ngày 1 bắt đầu từ giờ đi; có `returnTime` ⇒ ngày cuối kết thúc ở giờ về (AC-F14.7). **Cờ bật:** `departureTime` chỉ cắt chuyến trong ngày; chuyến từ 2 ngày, ngày 1 trải từ sáng. Bữa ăn của ngày 1 (AC-BE-28.1, 30.2) theo cùng khung này. `returnTime` không đổi.
+  - AC-BE-23.3 — Given ngày đi là hôm nay, không có giờ đi, tạo lúc 10:07 Then ngày 1 bắt đầu 10:30; tạo lúc 20:15 ⇒ ngày 1 không có hoạt động có giờ, địa điểm của ngày 1 nằm trong `unscheduledSuggestions` với `reason = no_time_slot` (AC-F14.7). **Cờ bật:** áp cả khi chuyến từ 2 ngày có giờ đi; mốc tạo muộn là sau 21:00; lúc tạo phương án, bữa ăn của ngày 1 tính từ giờ tạo đã làm tròn.
   - AC-BE-23.4 — Given điểm tham quan mở 08:00–17:00 Then chỉ được xếp trong 08:00–17:00; địa điểm đóng cả ngày (`isClosed` hoặc `closedDates`) không được xếp vào ngày đó (AC-F18.1, F18.4; AC-ATP-23).
   - AC-BE-23.5 — Given địa điểm thiếu thời lượng (`visitDuration.status = unknown`) Then không vào lịch có giờ, nằm trong `unscheduledSuggestions` với `reason = visit_duration_unknown`; code và AI không tự gán thời lượng; mức theo loại chỉ đến từ tệp dữ liệu và dùng như thời lượng đã biết (AC-F19.1, F19.3; BRULE-ATP-19, 39; CR-012).
   - AC-BE-23.6 — Given chuyến nhiều điểm đến Then mỗi điểm đến có ≥1 ngày và tổng ngày = số ngày lịch (AC-F10.7, BRULE-ATP-44); tiêu chí đánh dấu "ngày di chuyển liên tỉnh" `[chờ xác nhận — OQ-BE-06]`.
@@ -546,7 +548,9 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-23.14 — Given ngày đã đạt số nơi tối đa của nhịp đi Then không chèn thêm theo AC-BE-23.10, 23.11, 23.12, kể cả khi còn khoảng trống (BRULE-ATP-51, TASK-138).
   - AC-BE-23.13 — Given AI chọn lại một địa điểm đã có giờ trong cùng phương án Then lần lặp được thay tại chỗ, thử địa điểm dự phòng AI đề xuất trước rồi tới danh mục; địa điểm thay phải có giờ trong lịch tính theo tuyến thật và không làm mất hoạt động nào khác của ngày, không tính vào giới hạn 2 địa điểm chèn. Hết ứng viên thì bỏ lần lặp. Chỉ giữ lịch cũ còn lặp khi bỏ sẽ làm ngày hết hoạt động, làm mất một địa điểm khác, làm lịch trùng hệt phương án khác, hoặc làm phương án không qua bộ kiểm (BUG-012, TASK-105). Danh mục dùng để thay kể cả khi cờ lấp từ danh mục tắt ⟨Δ 28/12 TASK-144, Sang duyệt, Bình báo lại⟩.
   - AC-BE-23.15 — Given đủ địa điểm để làm khác (CR-015 §5.4) mà hai phương án dùng chung quá nửa số địa điểm của phương án ít nơi hơn Then thay nơi chung bằng địa điểm chưa phương án nào dùng, cùng điểm đến, vừa giờ mở cửa và chặng, không kém khớp sở thích, tới khi không còn quá nửa. Không thay hoạt động giữ lại, không dời hoạt động khác, không đổi số nơi hay nhịp. Hết địa điểm phù hợp thì giữ nguyên (BRULE-ATP-10, TASK-144) ⟨Δ 28/12, Sang duyệt, Bình báo lại⟩. Nguồn tuyến lỗi hoặc hết hạn mức thì dừng thay, giữ lịch đang có ⟨Δ 28/12, Sang duyệt, Bình báo lại⟩.
-- **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45 · R-BE-06, R-BE-08.
+  - AC-BE-23.16 — **Cờ bật.** Given ngày còn chỗ When xếp giờ Then chừa: ăn sáng 45 phút trước 09:30; trả phòng 30 phút trước 12:00 ở ngày cuối của chuyến từ 2 ngày; ăn trưa 60 phút trong 11:00–14:00; cà phê 45 phút trong 12:30–17:30; nhận phòng và nghỉ 60 phút từ 14:00 ở ngày đầu mỗi điểm đến có qua đêm; ăn tối 60 phút trong 17:00–21:00. Không đủ chỗ thì bỏ lần lượt cà phê, nhận và trả phòng, bữa sáng; không bỏ bữa trưa, bữa tối để lấy chỗ cho nơi tham quan. Hoạt động giữ lại chiếm giờ ăn thì dời bữa trưa trong 10:30–15:30, bữa tối trong 16:30–22:00, không quá cuối khung ngày; khoảng dời cũng hết chỗ thì không chừa. Các quãng này không trả qua API (AC-F14.10, BRULE-ATP-53, TASK-161) ⟨Δ 29/12 CR-016⟩.
+  - AC-BE-23.17 — **Cờ bật.** Given các nơi đã chọn của một ngày When xếp giờ Then trải chúng qua sáng, chiều, tối quanh các quãng ở AC-BE-23.16, gồm cả phương án Thong thả; không thêm, không bỏ nơi nào; giữ mốc buổi ở AC-BE-23.8, giờ mở cửa và thời gian chặng; giữ thứ tự đi, chỉ đổi khi giữ thì không xếp được. Hoạt động giữ lại giữ nguyên giờ. Không xếp được, hoặc bản đã trải không qua bộ kiểm hợp lệ, thì giữ giờ cũ của ngày đó (AC-F14.10, BRULE-ATP-53, TASK-161) ⟨Δ 29/12 CR-016⟩.
+- **Business rules áp dụng:** BRULE-ATP-04, 13, 19, 39, 44, 45, 53 · R-BE-06, R-BE-08.
 - **Phụ thuộc:** FR-BE-29 (chặng) · FR-BE-44 (dữ liệu) · ⏳ ADR-E03, E04.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** F-GD1-14, 18, 19, 10 · AC-F14.7, F18.1, F18.4, F19.1, F19.3, F10.7 · ADR-E03 Decision 1.5.
@@ -561,7 +565,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-24.1 — Given phương án có số `days` khác `calendarDays` của chuyến đi Then không hợp lệ (AC-F14.2, BRULE-ATP-03).
   - AC-BE-24.2 — Given hai hoạt động có giờ cùng ngày giao nhau Then không hợp lệ, vi phạm `time_overlap` (AC-F14.2).
   - AC-BE-24.3 — Given hoạt động nằm ngoài giờ mở cửa đã biết hoặc vào ngày đóng cửa Then không hợp lệ, vi phạm `outside_opening_hours` (AC-F14.2, F18.3; FR-ATP-55).
-  - AC-BE-24.4 — Given một ngày không có hoạt động có giờ nào Then không hợp lệ — trừ ngày di chuyển liên tỉnh, ngày 1 khi tạo sau 20:00 và ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45; định nghĩa PRD-GD1 §2) ⟨Δ 01/12: thêm ngoại lệ khung giờ dưới 2 giờ — PRD-GD1 v2.2⟩.
+  - AC-BE-24.4 — Given một ngày không có hoạt động có giờ nào Then không hợp lệ — trừ ngày di chuyển liên tỉnh, ngày 1 khi tạo sau 20:00 và ngày có khung giờ còn lại dưới 2 giờ do giờ đi hoặc giờ về (AC-F14.9, BRULE-ATP-45; định nghĩa PRD-GD1 §2) ⟨Δ 01/12: thêm ngoại lệ khung giờ dưới 2 giờ — PRD-GD1 v2.2⟩. **Cờ `PLANNER_DAY_SPREAD` bật** ⟨Δ 29/12 CR-016⟩: được miễn là ngày di chuyển liên tỉnh và ngày còn dưới 2 giờ trong phần 08:00–21:00 do giờ về, do giờ tạo khi đi hôm nay, hoặc do giờ đi của chuyến trong ngày.
   - AC-BE-24.5 — Given địa điểm `openingHours.status = unknown` trong lịch có giờ Then phương án vẫn có thể hợp lệ, hoạt động có cảnh báo `opening_hours_unknown` (AC-F18.2, BRULE-ATP-13).
   - AC-BE-24.6 — Given hoạt động có giờ do hệ thống xếp Then địa điểm của nó có `visitDuration.status = known` (AC-F19.2).
   - AC-BE-24.7 — Given phương án vi phạm bất kỳ điều kiện trên Then không bao giờ được trả với `kind = valid` (R-02) — EVAL-02 đo 100%.
@@ -1332,8 +1336,8 @@ Không có huỷ do người dùng bấm — DX-03 không làm ở GĐ1 (§11.1)
 
 **Edge case** (đã có hướng xử lý ở AC, liệt kê để agent không bỏ sót):
 
-- Chuyến 1 ngày lịch: khung 08:00–21:00 cắt theo giờ đi/về (PRD-GD1 §11). Giờ về trước giờ đi: `[chờ xác nhận — CQ-TR-06]`.
-- Ngày đi là hôm nay, tạo sau 20:00: ngày 1 chỉ có gợi ý chưa xếp giờ, được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.7, F14.9).
+- Chuyến 1 ngày lịch: khung 08:00–21:00 (cờ `PLANNER_DAY_SPREAD` bật: 07:00–22:00) cắt theo giờ đi/về (PRD-GD1 §11). Giờ về trước giờ đi: `[chờ xác nhận — CQ-TR-06]`.
+- Ngày đi là hôm nay, tạo sau 20:00 (cờ `PLANNER_DAY_SPREAD` bật: sau 21:00): ngày 1 chỉ có gợi ý chưa xếp giờ, được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.7, F14.9).
 - Giờ đi muộn hoặc giờ về sớm làm khung giờ còn lại của ngày đầu/ngày cuối dưới 2 giờ: ngày đó được miễn điều kiện ≥1 hoạt động có giờ (AC-F14.9, BRULE-ATP-45) ⟨Δ 01/12⟩.
 - Kết quả AI về sau khi job đã huỷ (sửa, xoá chuyến đi): bỏ, không ghi (lifecycle §9).
 - Hai thiết bị cùng chọn hai phương án khác nhau của một job: thiết bị sau nhận `410` (`itinerary-api.md` §2.6).
@@ -1375,7 +1379,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-11 | App + Backend | F11.1 → F11.4 | FR-BE-16, 20 | Đã cover |
 | F-GD1-12 | Backend | F12.1 → F12.3 | FR-BE-20 | Đã cover |
 | F-GD1-13 | Backend + App | F13.1 → F13.4 | FR-BE-18, 20, 26, 29, 31 | Đã cover |
-| F-GD1-14 | Backend + App | F14.1 → F14.9 | FR-BE-17, 21 → 24, 33 · FR-AI-01 → 04 | Đã cover · chờ OQ-22, OQ-BE-06 |
+| F-GD1-14 | Backend + App | F14.1 → F14.10 | FR-BE-17, 21 → 24, 33 · FR-AI-01 → 04 | Đã cover · chờ OQ-22, OQ-BE-06 |
 | F-GD1-15 | Backend | F15.1 → F15.5 | FR-BE-32 | Đã cover |
 | F-GD1-16 | App + Backend | F16.1 → F16.5 | FR-BE-33, 36 | Đã cover |
 | F-GD1-17 | Backend + App | F17.1 → F17.4 | FR-BE-25 | Đã cover |
