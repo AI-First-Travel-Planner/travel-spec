@@ -1,10 +1,10 @@
 # TASK-134: RD-02 Bản đồ khám phá: đổi thành phố, lưu nơi, thẻ Đang đi, lên lịch với AI
 
-**Complexity**: M (công ~7h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn và 1 tấm, 25 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
+**Complexity**: M (công ~7,5h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn và 1 tấm, 22 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7,5h · **Session**: 1 Claude Code session
 **Chain**: CH-133-ban-do-kham-pha (2/4). TASK-133 dựng màn và ba lớp có API. TASK-134 đổi thành phố, lưu nơi, lên lịch với AI. TASK-164 bốn lớp còn lại. TASK-165 tìm ở khu vực này, vị trí của tôi
 **Dependencies**: TASK-133 (blocks) — màn, tấm dưới, thẻ nơi · TASK-148 (blocks, đã merge) — `savedPlacesProvider` · `community-api.md` §2.10, `trip-api.md` §2.1, `place-api.md` v0.6 §2.1, §3.7 (contract, đã ghim, staging có) · TASK-138 (blocks, đã merge) — chỗ ghi công ảnh ở RD-06
 **Parallel**: no — chờ TASK-133; TASK-135, 150 cùng sửa `lib/features/trip_create/presentation/home_screen.dart`; TASK-113, 135 cùng sửa `lib/app/community_navigator.dart`; còn lại là ba file l10n và `app_icons.dart`, chỉ thêm dòng (đã kiểm bằng `task-collision.sh`)
-**Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. Phần ảnh bìa (FR-T134-7) thêm sau, Sang chốt 29/12/2026: "bật ảnh bìa cùng TASK-134". (Journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
+**Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. Phần ảnh bìa (FR-T134-7) thêm sau, Sang chốt 29/12/2026: "bật ảnh bìa cùng TASK-134"; vì gộp nên phiếu có 7 FR, hơn trần 6 của `/task-write` một FR. (Journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
 
 ## 1. Mục đích & Phạm vi
 
@@ -23,10 +23,11 @@ Người dùng đổi bản đồ sang thành phố khác, thấy ảnh bìa và
 | User flow | UF-11, R-11.1 (thành phố chưa có dữ liệu) |
 | NFR | NFR-02, NFR-10, NFR-11 |
 | ADR | ADR-E07 · ADR-AP-01 |
+| Ảnh nơi | CR-014 · TASK-138 §6.1, §6.4 |
 | Design | `rd-02-ban-do-kham-pha.md` (RD-02, 02j, 02l); prototype `man-02.js` |
 | Contract CONSUME | `trip-api.md` §2.1, danh sách chuyến · `community-api.md` v0.1.3 §2.10, §3.9 · `place-api.md` v0.6 §3.1 `coverPhoto`, §3.7 |
 | Consumer | Người dùng cuối (EU) |
-| TEST_PLAN | SP-31 thêm bước đổi thành phố, lưu nơi |
+| TEST_PLAN | SP-31 thêm bước đổi thành phố, lưu nơi, ảnh bìa (khi B-36 đóng) |
 | **Chain** | CH-133: TASK-133 → **TASK-134** (phiếu này) → TASK-164 → TASK-165 |
 
 ## 3. Yêu cầu chức năng
@@ -64,7 +65,7 @@ Phiếu **không thêm lời gọi mới**: ba cổng đã có ở `core`, và l
 | `GET /api/app/v1/trip/destinations` | `destinationCatalogProvider` | `id`, `name` |
 | `GET /api/app/v1/trip/trips` | `tripListControllerProvider` | `id`, `destinations[].destinationId`, `name`, `order`, `startDate`, `endDate`, `hasItinerary` |
 | `GET /community/me/saved`, `PUT`, `DELETE /community/me/saved/places/{placeId}` | `savedPlacesProvider` | Theo TASK-148 §5; `note` chỉ gửi khi Hoàn tác bỏ lưu một nơi có ghi chú |
-| `GET /api/app/v1/place/destinations/{destinationId}/places` | `ExploreMapRepository` (TASK-133) | thêm `coverPhoto.url`, `coverPhoto.author` |
+| `GET /api/app/v1/place/destinations/{destinationId}/places` | `ExploreMapRepository` (TASK-133) | thêm `coverPhoto.url`, `coverPhoto.author`, `coverPhoto.width`, `coverPhoto.height` |
 
 ## 5b. Data model & Migration
 
@@ -77,8 +78,8 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 3. Đổi thành phố khi đang tải: kết quả của thành phố cũ bị bỏ (TASK-133 FR-T133-2).
 4. `openTripSummary` có lịch thì mở lịch trình, chưa có thì mở thông tin chuyến, cùng cách với Trang chủ (`home_screen.dart`, `_openDetail`).
 5. Chữ điền sẵn chỉ dùng một lần: Trang chủ nhận xong thì xoá.
-6. Ảnh bìa theo luật TASK-138 §6.1: chỉ nhận `url` là `https` có tên máy chủ; thiếu `author` thì bỏ ảnh vì không ghi công được. `coverPhoto` sai hình dạng thì bỏ riêng ảnh, nơi vẫn hiện.
-7. `coverPhoto.url` là URL ký: không lưu xuống máy, không ghi nhật ký, kể cả khi tải lỗi (TASK-138 §6.4).
+6. Ảnh bìa theo đúng luật TASK-138 §6.1, để một ảnh hiện hay không hiện như nhau ở RD-02 và RD-06: `url` là `https` có tên máy chủ, `author` khác rỗng sau khi cắt khoảng trắng, `width` và `height` lớn hơn 0. Trượt một luật hoặc sai hình dạng thì bỏ riêng ảnh, nơi vẫn hiện. Mục này và FR-T134-7 thay TASK-133 §6.4, §11 A7 và phần ảnh của TC-T133-3 (Sang chốt 29/12/2026).
+7. `coverPhoto.url` là URL ký: không lưu xuống máy, không ghi nhật ký, kể cả khi tải lỗi: `Image.network` bắt buộc có `errorBuilder` và `frameBuilder` (TASK-138 §6.4).
 
 ## 7. Xử lý lỗi
 
@@ -100,7 +101,7 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 - **AC-T134-4** — WHEN người dùng lưu một nơi trên bản đồ, THE SYSTEM SHALL hiện nơi đó là đã lưu ở cả RD-06 và Đã lưu.
 - **AC-T134-5** — IF lưu hoặc bỏ lưu lỗi vì lý do khác nơi không còn, THEN THE SYSTEM SHALL trả dấu trang về như cũ và báo lỗi.
 - **AC-T134-6** — WHILE có chuyến đang đi ở thành phố đang xem, THE SYSTEM SHALL hiện thẻ "Đang đi" thay cho thẻ lên lịch.
-- **AC-T134-7** — WHERE nơi có ảnh bìa ghi công được, THE SYSTEM SHALL hiện ảnh đó trên thẻ; IF nơi không có ảnh, ảnh thiếu tác giả hoặc tải lỗi, THEN THE SYSTEM SHALL hiện khung theo loại.
+- **AC-T134-7** — WHERE nơi có ảnh bìa ghi công được, THE SYSTEM SHALL hiện ảnh đó trên thẻ; IF nơi không có ảnh dùng được, ảnh đang tải hoặc tải lỗi, THEN THE SYSTEM SHALL hiện khung theo loại.
 
 ## 10. Test Cases
 
@@ -123,8 +124,8 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 | TC-T134-13 | widget | Chữ 130%, rộng 360, bàn phím mở | Không tràn, thấy kết quả |
 | TC-T134-14 | widget | Đang tải A thì đổi sang B; B về trước, A về sau | Màn vẫn là ghim và thẻ của B |
 | TC-T134-17 | state | Có Tìm gần đây rồi đổi tài khoản | Danh sách rỗng |
-| TC-T134-18 | data | `coverPhoto` hợp lệ; vắng; `null`; `http`; `author` rỗng; sai hình dạng | Ca đầu có ảnh; các ca sau không có ảnh, nơi vẫn có trong danh sách |
-| TC-T134-19 | widget | Nơi có ảnh, nơi không có ảnh; ảnh tải lỗi | Thẻ đầu tải đúng `url`; thẻ sau là khung theo loại; lỗi tải thì về khung và không ném lỗi ra nhật ký |
+| TC-T134-18 | data | `coverPhoto` hợp lệ; vắng; `null`; `http`; `author` rỗng; `width` hoặc `height` là 0; sai hình dạng | Ca đầu có ảnh; các ca sau không có ảnh, nơi vẫn có trong danh sách |
+| TC-T134-19 | widget | Nơi có ảnh, nơi không có ảnh; ảnh đang tải; ảnh tải lỗi | Thẻ đầu tải đúng `url`; thẻ sau là khung theo loại; đang tải và lỗi tải đều hiện khung, lỗi không ném ra nhật ký |
 | TC-T134-20 | widget | Chạm mép trên của thẻ đầu lớp Đề xuất | Mở thẻ, tấm dưới giữ nguyên nấc |
 
 Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
@@ -143,10 +144,7 @@ Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 - `lib/features/explore_map/state/explore_city_controller.dart` — tạo mới
 - `lib/features/explore_map/state/explore_map_controller.dart` — sửa (thành phố lấy từ `explore_city_controller`)
 - `lib/features/explore_map/domain/explore_place.dart` — sửa (`photoUrl`)
-- `lib/features/explore_map/data/dto/explore_place_dto.dart` — sửa (`coverPhoto`)
-- `lib/features/explore_map/data/dto/explore_place_dto.freezed.dart` — sửa (sinh mã)
-- `lib/features/explore_map/data/dto/explore_place_dto.g.dart` — sửa (sinh mã)
-- `lib/features/explore_map/data/explore_map_api.dart` — sửa
+- `lib/features/explore_map/data/explore_map_api.dart` — sửa (đọc `coverPhoto`, cùng cách với `itinerary_api.dart`)
 - `lib/features/explore_map/presentation/widgets/explore_city_sheet.dart` — tạo mới
 - `lib/features/explore_map/presentation/explore_map_screen.dart` — sửa
 - `lib/features/explore_map/presentation/widgets/explore_map_sheet.dart` — sửa
@@ -185,3 +183,6 @@ Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 - `test/features/explore_map/explore_city_sheet_test.dart` → TASK-165
 - `lib/app/community_navigator.dart` → TASK-113, TASK-133, TASK-135
 - `test/support/fake_community_navigator.dart` → TASK-135
+- `lib/features/explore_map/domain/explore_place.dart` → TASK-133
+- `lib/features/explore_map/data/explore_map_api.dart` → TASK-133
+- `test/features/explore_map/explore_map_data_test.dart` → TASK-133
