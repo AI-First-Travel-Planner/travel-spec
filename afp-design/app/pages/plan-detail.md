@@ -20,7 +20,7 @@ Cùng bố cục nội dung với `itinerary` (chế độ xem) để người d
 4. `DayTabs`: "Ngày 1 · T7 01/12 · Đà Nẵng" … (điểm đến của từng ngày do hệ thống chia — BRULE-ATP-44).
 5. Nội dung một ngày (cuộn):
    - Dòng thời gian: `ActivityRow` (giờ bắt đầu – giờ kết thúc · tên địa điểm · loại · thời lượng · cảnh báo nếu có) xen `LegRow` (phương tiện · thời gian · khoảng cách · chi phí; trường thiếu "chưa xác định"; `EstimateTag`/nguồn).
-   - Ngày không có hoạt động có giờ (ngày di chuyển liên tỉnh, hoặc ngày 1 tạo sau 20:00 — AC-F14.7, F14.9): câu "Ngày di chuyển liên tỉnh." hoặc "Ngày này chỉ có gợi ý chưa xếp giờ." theo cờ của contract.
+   - Ngày không có hoạt động có giờ (ngày di chuyển liên tỉnh, hoặc ngày 1 tạo sau 20:00, sau 21:00 khi máy chủ bật lịch trải cả ngày — AC-F14.7, F14.9): câu "Ngày di chuyển liên tỉnh." hoặc "Ngày này chỉ có gợi ý chưa xếp giờ." theo cờ của contract.
    - Mục gập "Gợi ý chưa xếp giờ ({n})": `UnscheduledList` — tên địa điểm + câu "Chưa có thời lượng tham quan nên chưa xếp vào lịch." (AC-F19.1).
    - Mục "Ăn uống trong ngày": `OptionList` 1–3 lựa chọn (món · chi phí ước tính · đánh giá · vị trí); lựa chọn 1 gắn "tính theo lựa chọn 1" (AC-F23.1, F23.4).
    - Mục "Lưu trú tại {điểm đến}" (ở ngày đầu tiên của mỗi điểm đến): `OptionList` 1–3 lựa chọn (chi phí ước tính · vị trí · đánh giá · khoảng cách); lựa chọn 1 gắn "tính theo lựa chọn 1" (AC-F22.1, F22.4).
