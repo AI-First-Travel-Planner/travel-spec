@@ -2,8 +2,8 @@
 
 **Complexity**: M (công ~6h; quy trình cỡ L theo rule 11 vì 2 màn; 3 endpoint, 12 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: none
-**Dependencies**: TASK-096 (blocks, đã vào `main`) — dòng "Đêm", tấm "Chỗ ở gợi ý" · TASK-032 (blocks, đã vào `main`) — tấm RD-18, `ItinerarySaveDraft`, `SavedItineraryController.save` · TASK-120 (blocks, đã vào `main`) — `ItineraryEditor`, Hoàn tác 5 giây · `itinerary-api.md` v0.18 §2.7, §2.8, §3.7 (contract, đã ký, backend đã chạy)
-**Parallel**: no — đụng phiếu cùng nhóm chưa vào `main`: `day_plan_view.dart` (TASK-030, 034, 039, 107), `add_to_itinerary_sheet.dart` (TASK-034, 107), `itinerary_save.dart`, `add_to_itinerary_controller.dart`, `add_to_itinerary_sheet_test.dart` (TASK-107), `itinerary_staging_test.dart` (TASK-030, 107, 142), ba file l10n (TASK-030, 035 đến 039, 043, 044, 087, 107, 133 đến 135, 162, 164, 165; chỉ thêm dòng). TASK-163 (nhóm khác, PR travel-connect #212) cũng sửa `day_plan_view.dart` (đã kiểm bằng `task-collision.sh`, 29/12)
+**Dependencies**: TASK-096 (blocks, đã vào `main`) — dòng "Đêm", tấm "Chỗ ở gợi ý" · TASK-032 (blocks, đã vào `main`) — tấm RD-18, `ItinerarySaveDraft`, `SavedItineraryController.save` · TASK-120 (blocks, đã vào `main`) — `ItineraryEditor`, Hoàn tác 5 giây · `itinerary-api.md` v0.20 §2.7, §2.8, §3.7 (contract, đã ký, backend đã chạy)
+**Parallel**: no — đụng phiếu cùng nhóm chưa vào `main`: `day_plan_view.dart` (TASK-034, 039, 107), `add_to_itinerary_sheet.dart` (TASK-034, 107), `itinerary_save.dart`, `add_to_itinerary_controller.dart`, `add_to_itinerary_sheet_test.dart` (TASK-107), `itinerary_staging_test.dart` (TASK-107, 142), ba file l10n (TASK-035 đến 039, 043, 044, 087, 107, 162, 164, 165; chỉ thêm dòng) (đã kiểm bằng `task-collision.sh`, 30/12)
 **Trạng thái**: Sang duyệt 29/12/2026 (gồm Q1, Q2, Q3).
 
 ## 1. Mục đích & Phạm vi
@@ -33,7 +33,7 @@ Backend xác nhận ngày 28/12 (travel-backend #117, mục 3) rằng app đổi
 | Feature List v1.6 | F-29 (Should) |
 | USERFLOW v1.2 | UF-05 |
 | Design | `specs/afp-design/app/pages/rd-18-them-vao-lich.md` (khung RD-18c) · `specs/afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` (dòng "Đêm", khung RD-63q; còn ghi chỉ xem, §11 Q3) · export `specs/afp-design/app/exports/screens/rd-63-lich-tung-ngay-tuy-chinh@states.png` · MASTER §5, §6 |
-| Contract CONSUME | `specs/afp-ecosystem/api-contracts/itinerary-api.md` v0.18 §2.7, §2.8, §3.7, §3.9, §4.1 · `place-api.md` §2.1, §3.1 · `registry.md` |
+| Contract CONSUME | `specs/afp-ecosystem/api-contracts/itinerary-api.md` v0.20 §2.7, §2.8, §3.7, §3.9, §4.1 · `place-api.md` §2.1, §3.1 · `registry.md` |
 | Backend thật | `travel-backend` `bd9ec40`: `ItineraryChoiceWriter`, `ChoiceLists` |
 | ADR | ADR-E01 (Flutter) |
 | Phiếu trước | TASK-032 AC-7, TC-15 và §11 Q2 (hoãn việc này vì khi đó chưa có route) · TASK-096 AC-05 |
