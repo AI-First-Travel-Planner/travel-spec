@@ -1,10 +1,10 @@
 # TASK-134: RD-02 Bản đồ khám phá: đổi thành phố, lưu nơi, thẻ Đang đi, lên lịch với AI
 
-**Complexity**: M (công ~7,5h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn và 1 tấm, 22 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7,5h · **Session**: 1 Claude Code session
+**Complexity**: M (công ~7,5h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn và 1 tấm, 23 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7,5h · **Session**: 1 Claude Code session
 **Chain**: CH-133-ban-do-kham-pha (2/4). TASK-133 dựng màn và ba lớp có API. TASK-134 đổi thành phố, lưu nơi, lên lịch với AI. TASK-164 bốn lớp còn lại. TASK-165 tìm ở khu vực này, vị trí của tôi
 **Dependencies**: TASK-133 (blocks) — màn, tấm dưới, thẻ nơi · TASK-148 (blocks, đã merge) — `savedPlacesProvider` · `community-api.md` §2.10, `trip-api.md` §2.1, `place-api.md` v0.6 §2.1, §3.7 (contract, đã ghim, staging có) · TASK-138 (blocks, đã merge) — chỗ ghi công ảnh ở RD-06
 **Parallel**: no — chờ TASK-133; TASK-135, 150 cùng sửa `lib/features/trip_create/presentation/home_screen.dart`; TASK-113, 135 cùng sửa `lib/app/community_navigator.dart`; còn lại là ba file l10n và `app_icons.dart`, chỉ thêm dòng (đã kiểm bằng `task-collision.sh`)
-**Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. Phần ảnh bìa (FR-T134-7) thêm sau, Sang chốt 29/12/2026: "bật ảnh bìa cùng TASK-134"; vì gộp nên phiếu có 7 FR, hơn trần 6 của `/task-write` một FR. (Journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
+**Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó; phần ảnh bìa soát riêng cùng ngày, lượt hai PASS. Phần ảnh bìa (FR-T134-7) thêm sau, Sang chốt 29/12/2026: "bật ảnh bìa cùng TASK-134"; vì gộp nên phiếu có 7 FR, hơn trần 6 của `/task-write` một FR. (Journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
 
 ## 1. Mục đích & Phạm vi
 
@@ -144,7 +144,8 @@ Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 - `lib/features/explore_map/state/explore_city_controller.dart` — tạo mới
 - `lib/features/explore_map/state/explore_map_controller.dart` — sửa (thành phố lấy từ `explore_city_controller`)
 - `lib/features/explore_map/domain/explore_place.dart` — sửa (`photoUrl`)
-- `lib/features/explore_map/data/explore_map_api.dart` — sửa (đọc `coverPhoto`, cùng cách với `itinerary_api.dart`)
+- `lib/features/explore_map/data/explore_map_api.dart` — sửa (đọc `coverPhoto` cùng cách với `itinerary_api.dart`, kiểm thêm kích thước theo §6.6)
+- `lib/features/explore_map/data/dto/explore_place_dto.dart` — sửa chú thích (không sinh mã lại)
 - `lib/features/explore_map/presentation/widgets/explore_city_sheet.dart` — tạo mới
 - `lib/features/explore_map/presentation/explore_map_screen.dart` — sửa
 - `lib/features/explore_map/presentation/widgets/explore_map_sheet.dart` — sửa
@@ -185,4 +186,5 @@ Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 - `test/support/fake_community_navigator.dart` → TASK-135
 - `lib/features/explore_map/domain/explore_place.dart` → TASK-133
 - `lib/features/explore_map/data/explore_map_api.dart` → TASK-133
+- `lib/features/explore_map/data/dto/explore_place_dto.dart` → TASK-133
 - `test/features/explore_map/explore_map_data_test.dart` → TASK-133
