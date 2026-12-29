@@ -88,7 +88,7 @@ File mới `prompts/assistant.v2.md`: bản sao v1 với `version: v2`, chỉ đ
 3. Quy tắc 6, thêm: "Người dùng đã nói giờ đến nơi, ở `question` hoặc `history`, thì `ADD` vào ngày đầu chỉ xếp từ giờ đó trở đi; không áp cho các ngày sau."
 4. Quy tắc cho `ANSWER`, thêm quy tắc 13: "Được hỏi khi nào đến nơi thì không tính, không đoán giờ đến hay thời gian đi đường. Nói mình chưa tính được giờ đến và hỏi họ dự kiến mấy giờ tới. Nhắc lại giờ xuất phát nếu họ nói trong câu, không thì theo `departureTime` khi khác `null`; không có thì không nêu. Họ nhờ gợi ý nơi đi trong cùng câu thì vẫn điền `suggestions`, không chờ họ trả lời."
 
-5. Quy tắc 6, thêm: "Giờ kết thúc là giờ bắt đầu cộng thời lượng (`visitMinutes`), không được sau giờ đóng cửa trong `openingHours`; không vừa thì chọn giờ sớm hơn hoặc nơi khác."
+5. Quy tắc 6, thêm: "Khi `ADD`, giờ kết thúc là giờ bắt đầu cộng `visitMinutes` (`null` thì 60 phút), không được sau giờ đóng cửa trong `openingHours`; không vừa thì chọn giờ sớm hơn hoặc nơi khác." Chỉ áp cho `ADD`: các thao tác khác giữ thời lượng đang có, theo quy tắc 2 và 8.
 
 **Ví dụ mẫu cho ý 4** (chuyến không có giờ đi, người dùng nói xuất phát lúc 13 giờ): "Bạn xuất phát lúc 13:00. Mình chưa tính được giờ đến, bạn dự kiến mấy giờ tới? Trong lúc đó, bạn xem thử mấy nơi này nhé."
 
