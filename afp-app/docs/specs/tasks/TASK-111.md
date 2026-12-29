@@ -1,5 +1,7 @@
 # TASK-111: Nối cộng đồng — RD-08 hồ sơ người khác, chuyến của họ, theo dõi
 
+> Con trỏ (29/12): phần "thành phố đã tới" ở §1, FR-T111-4, §4, AC-T111-5 và TC-T111-9 được thay ở **TASK-168** (suy ra từ chuyến công khai, bỏ `fetchVisitedCities`). Chuyến đi cùng, mời vào chuyến và phần còn lại vẫn đúng.
+
 **Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-108-noi-cong-dong (4/6) — TASK-108 nền → TASK-109 bảng tin, thích, lưu · TASK-110 bình luận · TASK-111 hồ sơ người khác, theo dõi · TASK-112 ẩn, chặn, báo cáo · TASK-113 chuyến chia sẻ, chép
 **Dependencies**: TASK-108 (blocks) — `PeopleRepository` đã tách phần an toàn, `toFeedPost` · TASK-109 (data) — chỉ merge sau 109, vì id người mẫu (`u-quoc-huy`) không phải uuid của staging (Sang chốt 26/12) · `community-api.md` v0.1.3 (contract, signed, đã có trên staging)
