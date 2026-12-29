@@ -3,7 +3,7 @@
 **Complexity**: S (công ~3h; quy trình cỡ M theo rule 11: 1 màn, 1 endpoint có sẵn, 12 file, không chạm contract) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: `community-api.md` v0.1.3 §2.1 (contract, `signed`, đã có trên staging) — field `profileVisibility` đã có, test chạy bằng repository giả
-**Parallel**: no — trùng ba file chữ hiển thị (`app_vi.arb`, `app_localizations.dart`, `app_localizations_vi.dart`) với các phiếu chưa code: TASK-030, 035, 036, 037, 038, 039, 043, 044, 087, 094, 107, 133, 134, 135, 162, 164, 165. Chỉ thêm 3 khoá, nên làm song song được nếu bên gộp sau sinh lại l10n. Các file còn lại không trùng phiếu nào đang mở (đã kiểm bằng `task-collision.sh`)
+**Parallel**: no — trùng ba file chữ hiển thị (`app_vi.arb`, `app_localizations.dart`, `app_localizations_vi.dart`) với các phiếu chưa code: TASK-030, 035, 036, 037, 038, 039, 043, 044, 087, 094, 107, 133, 134, 135, 162, 164, 165, 166. Chỉ thêm 3 khoá, nên làm song song được nếu bên gộp sau sinh lại l10n. Các file còn lại không trùng phiếu nào đang mở (đã kiểm bằng `task-collision.sh`)
 **Trạng thái**: Sang duyệt mockup và phiếu 29/12/2026. `/task-review` độc lập 29/12: lượt một NEEDS-FIX (6 điểm, đã sửa), lượt hai PASS; góp ý câu chữ còn lại đã sửa sau đó
 
 ## 1. Mục đích & Phạm vi
