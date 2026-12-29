@@ -26,7 +26,11 @@ Từ trên xuống:
   - Check-in: thẻ bài như ở Khám phá.
   - Chuyến đi: thẻ có "Bạn", "Chuyến đi · {mức xem}", nút icon đổi ai xem được. Mức xem là "Riêng tư", "Chỉ link" hoặc "Công khai".
 
-Tấm trượt "Sửa hồ sơ": ảnh đại diện có nút máy ảnh; ô "Tên hiển thị" (tối đa 50); ô "Tên người dùng" có "@" phía trước (tối đa 30), dòng nhắc "Bạn bè gõ tên này để mời bạn đi cùng"; ô "Giới thiệu ngắn" gợi ý "Bạn thích đi đâu, ăn gì?" (tối đa 280); ô "Instagram", "Facebook" (dán cả đường link thì chỉ giữ tên); nút "Lưu".
+Tấm trượt "Sửa hồ sơ": ảnh đại diện có nút máy ảnh; ô "Tên hiển thị" (tối đa 50); ô "Tên người dùng" có "@" phía trước (tối đa 30), dòng nhắc "Bạn bè gõ tên này để mời bạn đi cùng"; ô "Giới thiệu ngắn" gợi ý "Bạn thích đi đâu, ăn gì?" (tối đa 280); ô "Instagram", "Facebook" (dán cả đường link thì chỉ giữ tên); công tắc "Hồ sơ công khai"; nút "Lưu".
+
+Công tắc "Hồ sơ công khai" ⟨Δ 29/12 TASK-167⟩: hàng cuối trước nút "Lưu", nền như ô nhập, bấm cả hàng để đổi. Mặc định tắt. Chỉ có hiệu lực khi bấm "Lưu", không có bước xác nhận.
+- Tắt: "Người khác mở trang của bạn chỉ thấy tên và tên người dùng."
+- Bật: "Người khác xem được giới thiệu, người theo dõi, lượt thích và chuyến bạn để công khai."
 
 Tấm trượt "Ảnh đại diện": lưới ảnh trong máy, ô đầu là "Hình mặc định". Ảnh đang dùng có dấu tích.
 
@@ -53,6 +57,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Rỗng thẻ Chuyến đi | "Bạn chưa có chuyến đi nào", "Kể nơi bạn muốn đến, AI sẽ lên lịch." | "Lên lịch với AI" |
 | Tên người dùng sai | Dòng nhắc đỏ: "Chỉ dùng chữ cái không dấu, số và dấu gạch dưới", "Tên này đã có người dùng" hoặc "Cần ít nhất 3 ký tự". Nút "Lưu" khoá | Sửa ô |
 | Tên hiển thị trống | Nút "Lưu" khoá | Điền tên |
+| Đang lưu hồ sơ | Nút "Lưu" có vòng chờ, công tắc "Hồ sơ công khai" không đổi được ⟨Δ 29/12 TASK-167⟩ | Chờ |
 | Đã lưu hồ sơ | Snackbar "Đã lưu hồ sơ" | Không có |
 | Đổi ảnh từ trang | Snackbar "Đã đổi ảnh đại diện" | "Hoàn tác" |
 | Đang theo dõi rỗng | "Bạn chưa theo dõi ai. Mở một bài ở Khám phá rồi chọn Theo dõi, bài của họ sẽ có ở tab Bạn bè." | Không có |
@@ -79,6 +84,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 - Người dùng dán đường link Instagram vào ô → chỉ tên tài khoản được lưu.
 - Người dùng chạm một ghim trên bản đồ → thấy danh sách chuyến và check-in ở thành phố đó.
 - Người dùng đóng tấm "Sửa hồ sơ" khi đang sửa dở → mở lại vẫn thấy phần đang sửa.
+- Người dùng bật "Hồ sơ công khai" rồi lưu → người khác mở trang thấy giới thiệu, số người theo dõi, lượt thích và chuyến công khai. ⟨Δ 29/12 TASK-167⟩
 
 ## Mã khung trong mockup
 | Mã | Khung |
@@ -98,6 +104,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | RD-36n | Lịch trình đã lưu |
 
 ## Ghi chú
+- Công tắc "Hồ sơ công khai" chưa có trong export và `prototype/man-36.js`; hình lấy ở mockup Sang duyệt 29/12/2026: `travel-connect/spikes/design/rd-36-cong-tac-cong-khai.html`.
 - Phần trong FL: đăng chuyến đi, lưu lịch trình cộng đồng, tương tác (FL-25, GĐ3).
 - Phần lấy từ OnDetour, ngoài FL: hồ sơ công khai có tên người dùng, ảnh, giới thiệu, liên kết mạng xã hội (OFL-01); bản đồ thành phố đã tới (OFL-27); người theo dõi; lưu địa điểm và sự kiện. Rule 08 áp khi viết task: phần ngoài FL cần phiếu CR trước khi dựng.
 - Danh mục ghi Đã lưu có ba nhóm. Mockup có thêm thẻ "Sự kiện", cần chốt.
