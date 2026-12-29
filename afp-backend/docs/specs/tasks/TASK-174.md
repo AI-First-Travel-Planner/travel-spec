@@ -145,6 +145,7 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 - `src/test/java/com/aitravelplanner/trip/application/DestinationPhotoLoadIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/trip/application/DestinationPhotoCommandIT.java` — tạo mới
 - `data/destinations/photos.json` — tạo mới
+- `build.gradle` — sửa (test chạy lại khi `data/destinations` đổi)
 - `docs/db/MIGRATIONS.md` — sửa
 - `postman/travel-backend.postman_collection.json` — sửa
 - `README.md` — sửa
