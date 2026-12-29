@@ -62,7 +62,7 @@ Tab đầu của Khám phá thôi ghi cố định "Đà Nẵng". Khi người d
   - `openAppSettings()` trả `false`: snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." (như TASK-160 FR-T160-4, Sang chốt 29/12).
   - Bấm "Bật vị trí" hoặc "Tiếp tục" nhiều lần khi `check()` hay `request()` chưa xong: chỉ gọi một lần.
   - Bảng tin đang hiện giữ nguyên trong mọi trường hợp từ chối.
-- **FR-T161-6 — Bỏ chuỗi cố định.** Xoá `exploreNearbyCity` ở `app_vi.arb` và mã sinh. `_emptyFor` dùng tên của `NearbyTarget`. Thêm vào `app_vi.arb` các chuỗi mới của FR-T161-4 và tấm giải thích ở FR-T161-5; hai câu snackbar dùng lại `L10n.*` của TASK-160.
+- **FR-T161-6 — Bỏ chuỗi cố định.** Xoá `exploreNearbyCity` ở `app_vi.arb` và mã sinh. `_emptyFor` dùng tên của `NearbyTarget`. Thêm vào `app_vi.arb` các chuỗi mới của FR-T161-4 và tấm giải thích ở FR-T161-5; hai câu snackbar và nhãn nút "Mở Cài đặt" (`L10n.privacyLocationOpenSettings`) dùng lại `L10n.*` của TASK-160.
 
 ## 4. Giao diện & Trạng thái
 
