@@ -1,9 +1,10 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.19 · Ngày: 29/12/2026 (thay v2.17)
+> Schema: DEV-PRD-1.1 · Version: v2.19 · Ngày: 29/12/2026 (thay v2.18)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
-> Change log: v2.19 — 29/12/2026 — thêm FR-BE-62 (ảnh điểm đến, TASK-174). Đồng bộ `trip-api.md` v0.5 (CASC-E-046). v2.18 dành cho TASK-173. Sang đồng ý, Bình báo lại 29/12/2026.
+> Change log: v2.19 — 29/12/2026 — thêm FR-BE-62 (ảnh điểm đến, TASK-174). Đồng bộ `trip-api.md` v0.5 (CASC-E-046). Sang đồng ý, Bình báo lại 29/12/2026.
+> Change log: v2.18 — 29/12/2026 — FR-BE-43: thêm AC-BE-43.8, 43.9, số phút từng chặng của thứ tự nhập và thứ tự đề xuất (TASK-173). `route-api.md` v0.3 (CASC-E-045).
 > Change log: v2.17 — 29/12/2026 — CR-019: thêm FR-BE-59 (thêm một nơi vào lịch), FR-BE-60 (riêng tư và xoá nơi tự thêm); thêm AC-BE-14.5, 19.6, 35.9, 36.7, 36.8, 52.4, 55.4, AC-AI-02.8; sửa AC-BE-39.1, 39.2. Đồng bộ `itinerary-api.md` v0.20, `place-api.md` v0.7, `trip-api.md` v0.4, `community-api.md` v0.1.4, `assistant-api.md` v0.4 (CASC-E-044). Bình chốt, Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.16 — 29/12/2026 — FR-BE-23, 24: AC-BE-23.1, 23.2, 23.3, 24.4 tách luật khi cờ `PLANNER_DAY_SPREAD` tắt và bật; thêm AC-BE-23.16 (chừa giờ ăn, nghỉ, nhận và trả phòng), 23.17 (trải giờ) (TASK-161, 162). Đồng bộ BRULE-ATP-45, 53, `itinerary-api.md` v0.19, `trip-api.md` v0.3 (CASC-E-043). Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại).
 > Change log: v2.15 — 29/12/2026 — FR-BE-31: thêm AC-BE-31.7, 31.8, hạn chi của từng nhịp và thứ tự giảm khi vượt (TASK-160). Đồng bộ BRULE-ATP-11, 52, `itinerary-api.md` v0.18 (CASC-E-042). Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.
@@ -998,6 +999,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-43.5 — Given gọi đề xuất Then chuyến đi không đổi (BRULE-ATP-01).
   - AC-BE-43.6 — Given id lạ, trùng hoặc >5, hoặc thiếu, sai `intercityTransport` Then `422 ROUTING_QUERY_INVALID`.
   - AC-BE-43.7 — Given gọi đề xuất Then không có lời gọi AI hay dịch vụ tuyến đường nào (giờ ô tô đã có trong bảng từ lúc nạp — ADR-E05 S15).
+  - AC-BE-43.8 — Given đủ dữ liệu When đề xuất Then trả số phút từng chặng liền nhau của cả hai thứ tự, cộng lại bằng đúng tổng tương ứng (`route-api.md` v0.3 §3.2).
+  - AC-BE-43.9 — Given thứ tự nhập thiếu thời gian của một cặp Then chặng đó `travelMinutes = null`, các chặng khác của thứ tự nhập vẫn có số phút; không có chặng của thứ tự đề xuất.
 - **Business rules áp dụng:** BRULE-ATP-01 · R-BE-08.
 - **Phụ thuộc:** FR-BE-44 (bảng chặng liên tỉnh `intercity_leg`) · ADR-E05 sửa 09/12/2026 lần 2 S15–S18.
 - **Priority:** Should · Hoàn thiện.

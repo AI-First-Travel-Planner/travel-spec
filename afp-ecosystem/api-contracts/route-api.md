@@ -1,5 +1,5 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -90,6 +90,14 @@ consumers: [afp-app]
   "suggestedOrder": ["01900000-0000-7000-8000-000000000001", "01900000-0000-7000-8000-000000000002", "01900000-0000-7000-8000-000000000005"],
   "inputTotalTravelMinutes": 300,
   "suggestedTotalTravelMinutes": 215,
+  "inputLegs": [
+    { "fromDestinationId": "01900000-0000-7000-8000-000000000001", "toDestinationId": "01900000-0000-7000-8000-000000000005", "travelMinutes": 175 },
+    { "fromDestinationId": "01900000-0000-7000-8000-000000000005", "toDestinationId": "01900000-0000-7000-8000-000000000002", "travelMinutes": 125 }
+  ],
+  "suggestedLegs": [
+    { "fromDestinationId": "01900000-0000-7000-8000-000000000001", "toDestinationId": "01900000-0000-7000-8000-000000000002", "travelMinutes": 90 },
+    { "fromDestinationId": "01900000-0000-7000-8000-000000000002", "toDestinationId": "01900000-0000-7000-8000-000000000005", "travelMinutes": 125 }
+  ],
   "source": { "name": "Bảng chặng liên tỉnh", "isEstimate": true, "updatedAt": "2026-12-09T00:00:00Z" }
 } }
 ```
@@ -100,6 +108,8 @@ consumers: [afp-app]
   - Thời gian mỗi cặp lấy từ bảng chặng liên tỉnh theo chiều đi và đúng `intercityTransport`, cùng nguồn với chặng `intercity` của lịch trình (ADR-E05 sửa 09/12/2026 lần 2 S15). Tổng = cộng các cặp liên tiếp, không tính chặng quay về.
   - Vét cạn mọi thứ tự, không cố định điểm đầu. Chỉ đề xuất thứ tự khác khi tổng ngắn hơn hẳn; nhiều thứ tự cùng tổng nhỏ nhất ⇒ lấy thứ tự gặp trước khi liệt kê hoán vị theo thứ tự nhập (S18).
   - Thứ tự nhập thiếu thời gian của bất kỳ cặp nào với phương tiện đã chọn ⇒ `status = insufficient_data`, `suggestedOrder = null`, hai tổng thời gian `null`. Backend không lấy giờ phương tiện khác để thay. App giữ thứ tự người dùng nhập, tổng thời gian hiện "chưa xác định" (OQ-12 đóng 09/12/2026).
+  - `inputLegs` luôn có, kể cả khi `insufficient_data`: chặng thiếu thời gian với phương tiện đã chọn có `travelMinutes = null`, chặng khác vẫn có số phút. App ghi "chưa xác định" đúng chặng `null`, không cộng các chặng còn lại thành tổng (từ v0.3).
+  - Đủ dữ liệu ⇒ tổng `travelMinutes` của `inputLegs` = `inputTotalTravelMinutes`, của `suggestedLegs` = `suggestedTotalTravelMinutes`. Số phút trả nguyên như trong bảng, App tự làm tròn khi hiện (từ v0.3).
   - Không gọi AI, không gọi dịch vụ tuyến đường lúc xử lý request: giờ ô tô được lấy từ Vietmap một lần khi nạp bảng. Không gửi dữ liệu tài khoản ra ngoài.
 - **Lỗi:** `422 ROUTING_ORDER_NOT_APPLICABLE` (ít hơn 2 điểm đến) · `422 ROUTING_QUERY_INVALID` (fieldError: id lạ, trùng, quá 5; thiếu hoặc sai `intercityTransport`) · `401 AUTH_*`.
 - **Idempotency:** GET.
@@ -128,7 +138,17 @@ consumers: [afp-app]
 | `suggestedOrder` | UUIDv7[] | ✔ | `null` khi `insufficient_data` |
 | `inputTotalTravelMinutes` | integer | ✔ | Tổng thời gian di chuyển giữa các điểm đến theo thứ tự nhập |
 | `suggestedTotalTravelMinutes` | integer | ✔ | ≤ `inputTotalTravelMinutes` |
+| `inputLegs` | `DestinationLeg[]` | — | Các chặng liền nhau của `inputOrder`, đúng thứ tự, số phần tử = số điểm đến − 1; không có chặng quay về (từ v0.3) |
+| `suggestedLegs` | `DestinationLeg[]` | ✔ | Như trên cho `suggestedOrder`; `null` khi `insufficient_data` (từ v0.3) |
 | `source` | `{ name, isEstimate, updatedAt }` | — | NFR-ATP-05. `isEstimate` luôn `true`; `updatedAt` mới nhất trong các dòng bảng đã dùng, `null` khi `insufficient_data` |
+
+`DestinationLeg` (từ v0.3):
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `fromDestinationId` | UUIDv7 | — | |
+| `toDestinationId` | UUIDv7 | — | |
+| `travelMinutes` | integer | ✔ | Số phút theo chiều đi và đúng `intercityTransport`; `null` = bảng không có dòng, không thay bằng 0 hay phương tiện khác. Chỉ `null` trong `inputLegs` khi `insufficient_data` |
 
 ## 4. Mã lỗi
 
@@ -147,7 +167,7 @@ Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4. `ITINERA
 | `GET …/map` cho chuyến đi mock `…b0001` | 3 ngày; mỗi ngày mọi điểm có toạ độ, mọi đoạn `available` |
 | `GET …/map` cho chuyến đi tạo với `budgetVnd = 1000007` (sau khi chọn phương án) | Ngày 1 có 4 `points` + 1 `unlocatable`; 1 đoạn `unavailable` (AC-F31.1, F32.2) |
 | `destinationIds` = Hà Nội, TP.HCM, Đà Nẵng · `intercityTransport=plane` | `suggested`: Hà Nội → Đà Nẵng → TP.HCM, 300 → 215 phút |
-| `destinationIds` có Đà Lạt · `intercityTransport=train` | `insufficient_data` |
+| `destinationIds` có Đà Lạt · `intercityTransport=train` | `insufficient_data`; `inputLegs` vẫn có, chặng tới hoặc từ Đà Lạt `travelMinutes = null`; `suggestedLegs = null` |
 | `destinationIds` = Đà Nẵng, Hội An · `intercityTransport=private_car` | `suggested`, `suggestedOrder` = `inputOrder` |
 | Một `destinationId` | `422 ROUTING_ORDER_NOT_APPLICABLE` |
 | Thiếu `intercityTransport` hoặc giá trị nội thành (`walking`, `motorbike`, `taxi_ride_hailing`) | `422 ROUTING_QUERY_INVALID` |
@@ -156,6 +176,7 @@ Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4. `ITINERA
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.3 | 29/12/2026 | §2.2, §3.2: thêm `inputLegs`, `suggestedLegs` (số phút từng chặng liền nhau); chặng thiếu dữ liệu `null` kể cả khi `insufficient_data`. Chỉ thêm field, field cũ giữ nguyên (TASK-173, travel-backend issue 115) | CASC-E-045 |
 | v0.2 | 09/12/2026 | §2.2: thêm tham số bắt buộc `intercityTransport`; thời gian theo bảng chặng liên tỉnh của phương tiện đã chọn; thiếu dữ liệu ⇒ `insufficient_data`, không thay phương tiện (OQ-12 đóng); cách chọn khi bằng tổng; không gọi AI, dịch vụ tuyến lúc request. §3.2 thêm `intercityTransport`. Mock theo phương tiện | CASC-E-014 |
 | v0.1 | 24/10/2026 | Khởi tạo: 2 endpoint — dữ liệu bản đồ + đường vẽ tuyến của lịch trình, đề xuất thứ tự điểm đến. Nguồn: PRD-GD1 v2.0 | CASC-E-006 |
 
