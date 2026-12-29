@@ -81,12 +81,14 @@ Lấy từ cùng một kết quả với `ReplyRunner.bounds`, không viết đi
 Khi cờ tắt, `earliestStart` luôn bằng `departureTime`, nên v2 giữ luật giờ đi cũ mà không cần câu lệnh riêng cho mỗi trạng thái cờ.
 
 ### 6.2 Câu lệnh v2
-File mới `prompts/assistant.v2.md`: bản sao v1 với `version: v2`, chỉ đổi bốn chỗ. `assistant.v1.md` giữ nguyên để quay lại được.
+File mới `prompts/assistant.v2.md`: bản sao v1 với `version: v2`, chỉ đổi bốn chỗ (thêm ý 5 nếu Q5 được xác nhận). `assistant.v1.md` giữ nguyên để quay lại được.
 
 1. Phần ý nghĩa dữ liệu, câu về giờ đi, giờ về đổi thành: "`departureTime` là giờ đi của ngày đầu, chỉ để trả lời khi người dùng hỏi, không dùng để giới hạn giờ. `earliestStart` là giờ sớm nhất được xếp ở ngày đầu; `null` là được xếp từ sáng, kể cả trước `departureTime`. `returnTime` là giờ về của ngày cuối, `null` là không có."
 2. Quy tắc 6: "không trước `departureTime` của ngày đầu" đổi thành "không trước `earliestStart` của ngày đầu (khi khác `null`)", và thêm "ngày trùng `today` thì không tự chọn giờ trước `now`".
 3. Quy tắc 6, thêm: "Người dùng đã nói giờ đến nơi, ở `question` hoặc `history`, thì `ADD` vào ngày đầu chỉ xếp từ giờ đó trở đi; không áp cho các ngày sau."
 4. Quy tắc cho `ANSWER`, thêm quy tắc 13: "Được hỏi khi nào đến nơi thì không tính, không đoán giờ đến hay thời gian đi đường. Nói mình chưa tính được giờ đến và hỏi họ dự kiến mấy giờ tới. Nhắc lại giờ xuất phát nếu họ nói trong câu, không thì theo `departureTime` khi khác `null`; không có thì không nêu. Họ nhờ gợi ý nơi đi trong cùng câu thì vẫn điền `suggestions`, không chờ họ trả lời."
+
+5. ⏳ *Chờ Bình xác nhận (Q5).* Quy tắc 6, thêm: "Giờ kết thúc là giờ bắt đầu cộng thời lượng (`visitMinutes`), không được sau giờ đóng cửa trong `openingHours`; không vừa thì chọn giờ sớm hơn hoặc nơi khác."
 
 **Ví dụ mẫu cho ý 4** (chuyến không có giờ đi, người dùng nói xuất phát lúc 13 giờ): "Bạn xuất phát lúc 13:00. Mình chưa tính được giờ đến, bạn dự kiến mấy giờ tới? Trong lúc đó, bạn xem thử mấy nơi này nhé."
 
@@ -200,6 +202,9 @@ Dự kiến không giá trị mong đợi nào của test cũ phải đổi. `Ge
   - (a) Áp luôn. Máy chủ vốn đã từ chối giờ đã qua, nên câu này chỉ giảm số lần La Cà báo không làm được. Đây là khác biệt duy nhất về luật giữa v1 và v2 khi cờ tắt.
   - (b) Bỏ câu này để cờ tắt đúng y luật cũ. Mặt trái: cờ bật thì chuyến đi hôm nay dễ bị từ chối hơn; khi đó bỏ LC-09.
 - **Q4 — ✅ Thêm phần giờ đến nơi?** Bình chốt thêm 29/12/2026: ba ý ở §6.2 (mục 3, 4), 2 tình huống đo, trần 120 lần gọi.
+- **Q5 — ⏳ Dặn thêm về giờ đóng cửa?** Chờ Bình xác nhận. Đo v1 ngày 29/12/2026: LC-04, 05, 09 đều 0/5, vì AI xếp nơi cần 120 phút vào 15:30–17:30 trong khi nơi đó đóng cửa 17:00, máy chủ từ chối `no_valid_schedule`. Lỗi không do giờ đi nên bốn ý đầu của §6.2 không sửa được, và nhóm G, Q khó đạt ngưỡng nếu để nguyên.
+  - (a) Đề xuất: thêm ý 5 ở §6.2. Không đổi luật máy chủ, không đổi tình huống đo hay ngưỡng.
+  - (b) Để phiếu riêng. Mặt trái: v2 khó đạt ngưỡng của phiếu này nên chưa merge được.
 - **A1 — Không đổi `assistant-api.md`.** §3.6 đã liệt kê giờ đi trong dữ liệu gửi AI; `earliestStart` chỉ là giờ đó hoặc `null`. Dữ liệu này không tới App. Vì vậy không cần dòng cascade.
 - **A2 — Số token và tiền chưa đo.** Báo cáo của lượt v1 cho số token thật; xem số đó trước khi chạy v2.
 - **A3 — Trùng tệp với ba phiếu chưa có code trên `main`.** TASK-171: `ReplyRunner.java`, `AssistantIT.java`, `AssistantEvalTest.java`, `cases.json`; phiếu đó đổi tên gửi AI của nơi tự thêm, không sửa câu lệnh. TASK-179: `evals/README.md`, phần khác. TASK-174: `build.gradle`, phần khác. Sửa chỗ khác nhau nên không phiếu nào phải chờ; phiếu merge sau thì ghép `main` và chạy lại EVAL-05 (TASK-171 A1).
