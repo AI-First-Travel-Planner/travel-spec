@@ -1,5 +1,5 @@
 ---
-version: v0.19
+version: v0.20
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -19,14 +19,14 @@ consumers: [afp-app]
 | F-GD1-16 | So sánh và chọn | Danh sách phương án, chọn phương án · AC-F16.1 → F16.5 |
 | F-GD1-17 | Phương án thay thế | `kind = alternative` + `violations` · AC-F17.1 → F17.4 |
 | F-GD1-18 | Giờ mở cửa | Cảnh báo `opening_hours_unknown`, `outside_opening_hours` · AC-F18.1 → F18.4 |
-| F-GD1-19 | Thời lượng, gợi ý chưa xếp giờ | `unscheduledSuggestions` · AC-F19.1 → F19.3 |
+| F-GD1-19 | Thời lượng, gợi ý chưa xếp giờ | `unscheduledSuggestions`, bỏ một dòng ở §2.12 · AC-F19.1 → F19.4 |
 | F-GD1-20 | Phương tiện và chặng | `Leg` · AC-F20.1 → F20.4 |
 | F-GD1-21, 22, 23 | Gợi ý tham quan, lưu trú, ăn uống | `activities`, `lodgingOptions`, `diningOptions` · AC-F21.x, F22.x, F23.x |
 | F-GD1-24 | Ước tính chi phí | `CostEstimate` · AC-F24.1 → F24.9 |
 | F-GD1-26 | Lưu và mở lại lịch trình | Chọn ⇒ lưu; xem lịch trình · AC-F26.1 → F26.5 |
-| F-GD1-28 | Chỉnh sửa thủ công | Lưu danh sách hoạt động, cảnh báo giờ, chặn giờ ngược · AC-F28.1 → F28.9 |
+| F-GD1-28 | Chỉnh sửa thủ công | Lưu danh sách hoạt động, cảnh báo giờ, chặn giờ ngược; thêm một nơi (§2.11) · AC-F28.1 → F28.13 |
 | F-GD1-29 | Hoạt động cố định | Bật/tắt `isPinned` · AC-F29.1 → F29.3 |
-| F-GD1-30 | Tạo lại lịch trình | Job `kind = regenerate`, giữ hoạt động cố định/sửa tay · AC-F30.1 → F30.4 |
+| F-GD1-30 | Tạo lại lịch trình | Job `kind = regenerate`, giữ hoạt động cố định/sửa tay · AC-F30.1 → F30.7 |
 | F-GD1-40 | Báo phương án không phù hợp | `POST …/report` · AC-F40.1 → F40.3 |
 | FL-37, FL-19 (một phần) | Sắp lại điểm dừng, gần hơn (CR-010) | Xem trước sắp lại cho bớt thời gian đi đường, áp dụng qua §2.8 · FR-ATP-42, 32 |
 
@@ -73,7 +73,8 @@ Mọi endpoint cần `Authorization: Bearer`. Tài nguyên của người khác 
 - **Quy tắc:**
   - `kind = regenerate` khi chuyến đi đã có lịch trình: hoạt động **cố định** hoặc **đã sửa tay** giữ nguyên ngày, giờ, địa điểm; chỉ phần còn lại được tạo lại (AC-F29.1, F30.1, BRULE-ATP-12, 15). Lịch trình hiện có chỉ bị thay khi người dùng chọn phương án mới (AC-F30.2). Chuyến đi đang lệch thông tin ⇒ phương án mới theo thông tin chuyến đi hiện tại, kể cả thứ tự điểm đến mới (AC-F33.5).
   - Tạo job mới khi còn phương án chờ chọn của job trước ⇒ phương án cũ bị bỏ (AC-F16.5).
-  - Phương án chỉ chứa địa điểm có trong dữ liệu điểm đến của chuyến đi (R-01, AC-F14.5); tính hợp lệ do bộ kiểm tất định của Backend quyết (R-06).
+  - **Nơi tự thêm** (§2.11, từ v0.20) lấy điểm đến của ngày đang chứa nó. Cùng ngày còn nơi có sẵn được giữ lại thì theo điểm đến của nơi có sẵn. Điểm đến của ngày đó đã bỏ khỏi chuyến, hoặc giữ nó thì không chia được ngày, thì nơi tự thêm không ràng buộc điểm đến của ngày. Nơi tự thêm không bao giờ là lý do báo `PLANNER_NO_OPTION` vì sai điểm đến (AC-F30.6).
+  - Phương án chỉ chứa địa điểm có trong dữ liệu điểm đến của chuyến đi (R-01, AC-F14.5), trừ nơi tự thêm người dùng đã giữ; tính hợp lệ do bộ kiểm tất định của Backend quyết (R-06).
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `409 PLANNER_JOB_ALREADY_RUNNING` (`details.activeJobId` — App chuyển sang theo dõi job đó, không gửi lại) · `429 COMMON_RATE_LIMITED` (giới hạn số lần tạo phương án mỗi người: **Chờ quyết OQ-16**) · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `409 COMMON_IDEMPOTENCY_IN_PROGRESS`.
 - **Idempotency:** cùng key ⇒ cùng job, không sinh lượt mới, không gọi AI lần hai (AC-F14.6).
 
@@ -207,6 +208,16 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 
 - **Response `201`:** `Itinerary` (§3.9), `version = 1` nếu chuyến đi chưa có lịch trình, hoặc `version` cũ + 1 nếu thay lịch trình hiện có. **`200`** nếu phương án này đã được chọn (gửi lại).
 - **Quy tắc:** chỉ phương án được chọn thành lịch trình; các phương án còn lại của job bị bỏ, không lưu (AC-F16.4, F26.1). Lịch trình cũ (khi tạo lại) bị thay tại bước này, không sớm hơn (AC-F30.2). Chọn phương án thay thế ⇒ mỗi vi phạm thành cảnh báo trên hoạt động tương ứng (lifecycle §9 `[derived]`). Sau khi chọn: `Trip.hasItinerary = true`, `itineraryMismatch = false`, `planning = null`.
+- **Mục "Chưa xếp giờ" khi chọn phương án** (từ v0.20, AC-F30.7): dùng danh sách của phương án, cộng các dòng `user_added` đang có theo bảng sau. Mỗi nơi chỉ hiện một lần.
+
+| Nơi trong dòng `user_added` | Sau khi chọn |
+|---|---|
+| Phương án đã xếp giờ nơi đó | Bỏ dòng này |
+| Phương án cũng để nơi đó ở "Chưa xếp giờ" | Còn một dòng: giữ dòng `user_added`, bỏ dòng của phương án |
+| Nơi đó thuộc điểm đến đã bỏ khỏi chuyến | Bỏ dòng này |
+| Còn lại | Giữ. `date` không còn trong lịch, hoặc ngày đó nay thuộc điểm đến khác ⇒ `date` chuyển sang ngày đầu tiên của điểm đến cũ của nơi đó |
+
+- **Phương án cũ (App):** hoạt động có giờ được thêm hoặc sửa sau khi tạo lượt thì không có trong các phương án của lượt đó, nên chọn sẽ mất. Máy chủ không chặn. App cảnh báo trước khi chọn nếu `Itinerary.updatedAt` sau `PlanJob.createdAt`, câu gợi ý: "Bạn đã sửa lịch sau khi tạo các phương án này. Chọn phương án sẽ mất những chỗ vừa sửa."
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 PLANNER_OPTION_NOT_FOUND` · `409 PLANNER_JOB_NOT_COMPLETED` · `410 PLANNER_OPTIONS_DISCARDED` (ví dụ thiết bị khác đã chọn phương án khác — App tải lại lịch trình).
 - **Idempotency:** cùng key ⇒ cùng kết quả; khác key nhưng cùng `optionId` đã chọn ⇒ `200` lịch trình hiện tại.
 
@@ -231,7 +242,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `days[].activities[]` | array | ✔ | Có thể rỗng |
 | `days[].meals[]` | array | — | Quán theo bữa. Vắng hoặc `null` = giữ mọi quán của ngày; bữa không có trong mảng = giữ quán của bữa đó. Mỗi phần tử `{ "meal": "lunch" \| "dinner" \| "cafe", "selectedPlaceIds": [], "alternativePlaceIds": [] }`, mỗi bữa một lần. Bữa gửi với hai danh sách rỗng = xoá mọi quán của bữa đó (Hoàn tác một lần thêm quán dùng cách này). Trưa, tối: tối đa 1 đang chọn, 1 dự phòng; cà phê: tối đa 2 đang chọn, 1 dự phòng. Không trùng trong ngày; quán chưa ẩn ở điểm đến của ngày, hoặc đang nằm trong `diningOptions` của ngày. Thay `diningPlaceIds` của v0.12 (chưa có App dùng); body còn `diningPlaceIds` ⇒ `422 COMMON_VALIDATION_FAILED` tại field đó, không lưu gì |
 | `…activities[].id` | UUIDv7 \| null | ✔ | Hoạt động có sẵn: id cũ. Hoạt động mới: `null` |
-| `…activities[].placeId` | UUIDv7 | ✔ | Địa điểm thuộc dữ liệu các điểm đến của chuyến đi, hoặc trong "gợi ý chưa xếp giờ" (AC-F28.7) |
+| `…activities[].placeId` | UUIDv7 | ✔ | Địa điểm thuộc dữ liệu các điểm đến của chuyến đi, hoặc trong "gợi ý chưa xếp giờ" (AC-F28.7). Từ v0.20 nhận cả nơi tự thêm của **chính chuyến này** (§2.11), kể cả nơi đã xoá khỏi lịch, để App hoàn tác được |
 | `…activities[].startTime` | `HH:mm` | ✔ | Giờ địa phương |
 | `…activities[].endTime` | `HH:mm` | ✔ | Đưa địa điểm từ "gợi ý chưa xếp giờ" vào: App tính `endTime = startTime + thời lượng người dùng nhập` (AC-F28.5) |
 | `…activities[].isPinned` | boolean | — | Vắng = giữ giá trị cũ (mới: `false`) |
@@ -259,6 +270,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - Hoạt động thêm mới hoặc đổi ngày/giờ/địa điểm ⇒ Backend đặt `isManuallyEdited = true` (dùng cho tạo lại — AC-F30.1), còn lại giữ giá trị cũ. Hoạt động có sẵn gửi kèm `isManuallyEdited` ⇒ lấy đúng giá trị đó, kể cả khi đổi giờ; Backend không phân biệt được luồng, nên gửi `false` lúc sửa thường làm mất dấu sửa tay (trái AC-F30.1). Người dùng được sửa cả hoạt động cố định (AC-F29.3).
   - **Đổi quán, chỗ ở:** nơi đầu danh sách là hạng 1. Tính tiền theo chỗ ở hạng 1 và theo quán đang chọn của bữa trưa, bữa tối như §3.8 (không gồm cà phê). Không tạo hoạt động có giờ, không đổi `isManuallyEdited`. Hoàn tác = gửi lại danh sách cũ. Một nơi không hợp lệ ⇒ không lưu gì.
   - Địa điểm đưa vào từ "gợi ý chưa xếp giờ" được bỏ khỏi danh sách đó (AC-F28.5).
+  - Chuyển nơi tự thêm sang ngày khác thì `place.destinationId` đổi theo ngày mới, `place.id` không đổi. Ví dụ: "Nhà cô Ba" thêm ở ngày Đà Nẵng, chuyển sang ngày Hội An thì thuộc Hội An.
   - Hệ thống **không tự đổi** hoạt động nào khác (AC-F28.6). Chỉ phần suy ra được tính lại: chặng giữa các hoạt động liền kề (gọi INT-03; lỗi thì chặng ghi `unknown`, không chặn lưu) và chi phí ước tính, số tiền vượt (AC-F28.8).
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App báo xung đột, tải lại, không ghi đè — AC-F28.9) · `409 ITINERARY_PROPOSAL_EXPIRED` (`validUntil` đã qua; kiểm sau `version`) · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
 
@@ -269,7 +281,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `ITINERARY_DAYS_MISMATCH` | Thiếu, thừa hoặc trùng `date` so với lịch trình |
 | `ITINERARY_ACTIVITY_NOT_FOUND` | `id` không thuộc lịch trình này |
 | `ITINERARY_ACTIVITY_DUPLICATED` | Một `id` xuất hiện hai lần |
-| `ITINERARY_PLACE_NOT_ALLOWED` | `placeId` không thuộc dữ liệu điểm đến của chuyến đi (AC-F28.7, R-01); `meals`, `lodgingOptions` sai loại, sai điểm đến, trùng hoặc quá số nơi |
+| `ITINERARY_PLACE_NOT_ALLOWED` | `placeId` không thuộc dữ liệu điểm đến của chuyến đi và không phải nơi tự thêm của chính chuyến này (AC-F28.7, R-01); `meals`, `lodgingOptions` sai loại, sai điểm đến, trùng hoặc quá số nơi |
 
 - **Idempotency:** PUT tự idempotent; gửi lại với `version` cũ sau khi lần đầu đã lưu ⇒ `409`, App `GET` lại để so. Không cần `Idempotency-Key`.
 
@@ -330,6 +342,82 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
   - Kết quả chỉ nói về thời gian đi đường. Chi phí chặng nội thành chưa tính (§3.6) nên không khẳng định tiền đi lại giảm (FR-ATP-42).
 - **Áp dụng (App):** gửi §2.8 với `version = baseVersion`, đầy đủ mọi ngày: ngày người dùng giữ bật lấy `startTime`, `endTime` mới; ngày tắt hoặc không `changed` gửi giờ như hiện tại; không gửi `isManuallyEdited`. §2.8 coi hoạt động đổi giờ là sửa tay (`isManuallyEdited = true`) và tính lại chặng của ngày đó. `version` đã đổi ⇒ `409`, App tính lại đề xuất. Ngày địa phương theo `Itinerary.timezone` đã đổi kể từ lúc xem trước ⇒ App gọi lại §2.10 trước khi áp dụng: ngày vừa thành hôm nay không được áp dụng giờ mới (§2.8 không kiểm việc này). Hoàn tác: App gửi lại §2.8 với giờ và `isManuallyEdited` của từng hoạt động như trước khi áp dụng, `version` = giá trị trả về từ chính lần Áp dụng thành công; khi đó hoạt động không bị giữ ở lần tạo lại hay tối ưu sau. `409` ⇒ lịch đã bị sửa sau khi áp dụng: App tải lịch mới và kết thúc Hoàn tác, không gửi lại ảnh chụp cũ với `version` mới hơn (§2.8 ghi đè mọi ngày). Ví dụ: Áp dụng trả `6`, thiết bị khác lưu thành `7` ⇒ Hoàn tác gửi `6` và nhận `409`.
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` (`goal` lạ, thiếu `version`).
+
+### 2.11 `POST /api/app/v1/itinerary/trips/{tripId}/itinerary/activities` — thêm một nơi vào lịch
+
+Từ v0.20 (CR-019).
+
+- **Mục đích:** thêm một nơi có trong dữ liệu, một nơi người dùng tự gõ tên, hoặc một nơi ghim trên bản đồ. Chưa biết giờ thì nơi đó vào "Chưa xếp giờ".
+- **Phủ:** F-GD1-28 (AC-F28.7, F28.10 → F28.13) · F-GD1-19 (AC-F19.4) · BRULE-ATP-01, 35, 39.
+- **Header:** `Idempotency-Key` bắt buộc.
+- **Request body:**
+
+| Field | Kiểu | Bắt buộc | Ràng buộc |
+|---|---|---|---|
+| `itineraryVersion` | integer | ✔ | `Itinerary.version` App đang giữ |
+| `source` | enum | ✔ | `catalog` nơi có sẵn · `manual` tự gõ tên · `pinned` ghim trên bản đồ. Giá trị khác ⇒ `422 COMMON_VALIDATION_FAILED` |
+| `placeId` | UUIDv7 | khi `catalog` | Nơi chưa ẩn, thuộc điểm đến của chuyến |
+| `custom.name` | string | khi `manual`, `pinned` | 1–100 ký tự, không chỉ có khoảng trắng. Lưu và trả đúng như đã nhận |
+| `custom.kind` | enum | khi `manual`, `pinned` | `attraction` · `dining` · `lodging` |
+| `custom.address` | string \| null | — | ≤ 200 ký tự |
+| `custom.coordinates` | `{ lat, lng }` \| null | khi `pinned` | `lat` từ −90 đến 90, `lng` từ −180 đến 180. `manual` ⇒ `null` hoặc vắng. Toạ độ do người dùng chọn trên bản đồ, không phải vị trí máy |
+| `date` | `YYYY-MM-DD` | ✔ | Một ngày của lịch, kể cả khi chưa có giờ |
+| `startTime` | `HH:mm` \| null | — | `null` hoặc vắng ⇒ vào "Chưa xếp giờ" |
+| `durationMinutes` | integer \| null | — | 5–1.440 |
+
+```json
+{ "itineraryVersion": 5, "source": "pinned", "date": "2026-12-02", "startTime": "18:00", "durationMinutes": 90,
+  "custom": { "name": "Nhà cô Ba", "kind": "dining", "address": null, "coordinates": { "lat": 16.0601, "lng": 108.2234 } } }
+```
+
+- **Nơi được đặt ở đâu:**
+
+| `startTime` | Thời lượng | Kết quả |
+|---|---|---|
+| Có | App gửi, hoặc nơi có sẵn đã biết thời lượng | Hoạt động có giờ, `isManuallyEdited = true` |
+| Có | Không biết | "Chưa xếp giờ" (AC-F19.4) |
+| `null` | Bất kỳ | "Chưa xếp giờ" |
+
+- **Response `201`:** `ItineraryResult` (§3.13), `itinerary.version` tăng 1.
+
+```json
+{ "success": true, "data": {
+  "itinerary": { "version": 6, "…": "đủ field như §3.9" },
+  "changedActivityIds": ["01900000-0000-7000-8000-0000000a2004"],
+  "unscheduledSuggestionId": null
+} }
+```
+
+- **Quy tắc:**
+  - Chồng giờ, ngoài giờ mở cửa: cảnh báo, không chặn, như §2.8.
+  - Giờ kết thúc = `startTime` + thời lượng, phải trong cùng ngày. Quá 23:59 ⇒ `ITINERARY_ACTIVITY_CROSSES_MIDNIGHT` tại `durationMinutes`.
+  - Chỉ tính lại chặng của ngày vừa thêm và chi phí. Nguồn tuyến lỗi thì chặng ghi `unknown`, vẫn lưu.
+  - Nơi có sẵn đã nằm trong "Chưa xếp giờ": thêm tiếp vào đó thì không tạo dòng thứ hai; thêm có giờ thì dòng đó rời danh sách. Dòng cũ có lý do khác thì đổi thành `user_added` với `date` vừa gửi (CQ-IT-09).
+  - Nơi vào "Chưa xếp giờ" thì `startTime`, `durationMinutes` đã gửi không được giữ; lúc xếp giờ App hỏi lại (CQ-IT-08).
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` · `COMMON_IDEMPOTENCY_*` · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
+
+| fieldError `code` | `field` | Khi nào |
+|---|---|---|
+| `ITINERARY_PLACE_NOT_ALLOWED` | `placeId` | Nơi có sẵn đã ẩn, hoặc không thuộc điểm đến của chuyến |
+| `ITINERARY_DAYS_MISMATCH` | `date` | Không phải ngày của lịch |
+| `ITINERARY_TIME_FORMAT_INVALID` | `startTime` | Sai định dạng `HH:mm` |
+| `ITINERARY_DURATION_OUT_OF_RANGE` | `durationMinutes` | Ngoài 5–1.440 |
+| `ITINERARY_ACTIVITY_CROSSES_MIDNIGHT` | `durationMinutes` | Kết thúc quá 23:59 |
+| `ITINERARY_CUSTOM_PLACE_INVALID` | `custom.name` | Tên trống, chỉ có khoảng trắng, hoặc quá 100 ký tự |
+| `ITINERARY_CUSTOM_PLACE_INVALID` | `custom.address` | Quá 200 ký tự |
+| `ITINERARY_CUSTOM_PLACE_INVALID` | `custom.coordinates` | `pinned` thiếu toạ độ; toạ độ thiếu `lat` hoặc `lng`, hoặc ngoài khoảng; `manual` gửi kèm toạ độ khác `null` |
+
+- **Idempotency:** cùng key ⇒ trả kết quả cũ, không thêm lần hai. Sau khi xoá chuyến, gửi lại cùng key ⇒ `404 TRIP_NOT_FOUND` (`trip-api.md` §2.6).
+
+### 2.12 `DELETE /api/app/v1/itinerary/trips/{tripId}/itinerary/unscheduled-suggestions/{suggestionId}` — bỏ một dòng "Chưa xếp giờ"
+
+Từ v0.20 (CR-019).
+
+- **Phủ:** F-GD1-19 (AC-F19.4) · BRULE-ATP-01.
+- **Query:** `version` (integer, bắt buộc) — `Itinerary.version` App đang giữ.
+- **Response `200`:** `Itinerary`, `version` tăng 1.
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `404 ITINERARY_SUGGESTION_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` (thiếu `version`).
+- **Idempotency:** gửi lại với `version` cũ ⇒ `409`, App `GET` lại để so. Không cần `Idempotency-Key`.
 
 ## 3. Mô hình dữ liệu
 
@@ -394,7 +482,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | `id` | UUIDv7 | — | |
 | `date` | `YYYY-MM-DD` | — | |
 | `startTime`, `endTime` | `HH:mm` | — | Lịch có giờ: địa điểm luôn có thời lượng từ nguồn dữ liệu (AC-F19.2) — trừ hoạt động người dùng tự đặt giờ |
-| `place` | `Place` | — | `place-api.md` §3.1 |
+| `place` | `Place` | — | `place-api.md` §3.1. `place.origin` khác `catalog` là nơi tự thêm (§2.11) |
 | `isPinned` | boolean | — | Hoạt động cố định (F-GD1-29) |
 | `isManuallyEdited` | boolean | — | Đã sửa tay (F-GD1-28, dùng khi tạo lại) |
 | `warnings` | `ActivityWarning[]` | — | `{ type, relatedActivityId }`; `type` ∈ `time_overlap` (kèm id hoạt động chồng) · `outside_opening_hours` · `opening_hours_unknown` |
@@ -403,9 +491,10 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
+| `id` | UUIDv7 | — | Từ v0.20. Dùng cho §2.12. App không suy ra từ `place.id` |
 | `place` | `Place` | — | |
-| `reason` | enum | — | `visit_duration_unknown` — thiếu thời lượng, có cảnh báo (AC-F19.1, BRULE-ATP-39) · `no_time_slot` — ngày 1 khi tạo sau 20:00, hoặc sau 21:00 khi Backend bật lịch trải cả ngày (AC-F14.7) |
-| `date` | `YYYY-MM-DD` | ✔ | Gắn với một ngày khi `reason = no_time_slot`; `null` với `visit_duration_unknown` |
+| `reason` | enum | — | `visit_duration_unknown` — thiếu thời lượng, có cảnh báo (AC-F19.1, BRULE-ATP-39) · `no_time_slot` — ngày 1 khi tạo sau 20:00, hoặc sau 21:00 khi Backend bật lịch trải cả ngày (AC-F14.7) · `user_added` — người dùng thêm mà chưa có giờ hoặc thời lượng (từ v0.20, AC-F19.4). App gặp giá trị lạ thì hiện nơi, bỏ câu lý do |
+| `date` | `YYYY-MM-DD` | ✔ | Gắn với một ngày khi `reason = no_time_slot`; ngày đã gửi khi `user_added`; `null` với `visit_duration_unknown` |
 
 ### 3.6 `Leg` — chặng di chuyển
 
@@ -505,7 +594,7 @@ Không có field "mức phù hợp sở thích" trong response — mức phù h�
 
 | Gửi | Không gửi |
 |---|---|
-| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại; danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá); khi gọi thêm vì các phương án quá giống nhau: id địa điểm của từng phương án ở lần gọi trước trong cùng job (TASK-041); số nơi mục tiêu mỗi ngày của từng phương án, tính từ khung giờ (TASK-139) — ngoài mục này, đúng đầu vào lập lịch F-GD1-12 | Email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
+| Điểm đến và thứ tự; ngày đi, ngày về, số ngày lịch; khung giờ mỗi ngày; ngân sách; số người (hoặc 1 tạm tính); sở thích hiệu lực; phương tiện hiệu lực; hoạt động cố định/sửa tay khi tạo lại (nơi tự thêm chỉ gửi khoảng giờ đã bận và nhãn chung "Nơi tự thêm", từ v0.20); danh sách địa điểm ứng viên của điểm đến (id, tên, loại, nhãn sở thích, giờ mở cửa, thời lượng, giá); khi gọi thêm vì các phương án quá giống nhau: id địa điểm của từng phương án ở lần gọi trước trong cùng job (TASK-041); số nơi mục tiêu mỗi ngày của từng phương án, tính từ khung giờ (TASK-139) — ngoài mục này, đúng đầu vào lập lịch F-GD1-12 | Tên, địa chỉ, toạ độ của nơi tự thêm; email, mã tài khoản, mã danh tính IdP, tuổi và phong cách trong hồ sơ, lý do báo phương án (F-GD1-40), bất kỳ dữ liệu nào của tài khoản khác |
 
 Nhà cung cấp lưu dữ liệu bao lâu: **Chờ quyết (OQ-27)**, gắn ADR-E03.
 
@@ -527,6 +616,24 @@ Nhà cung cấp lưu dữ liệu bao lâu: **Chờ quyết (OQ-27)**, gắn ADR-
 | `…activities[].startTime`, `endTime` | `HH:mm` | — | Giờ mới |
 | `…activities[].previousStartTime` | `HH:mm` | — | Giờ bắt đầu trong lịch hiện tại (App ghi "Trước ở {giờ}" khi khác) |
 | `…activities[].isHeld` | boolean | — | `true` khi hoạt động cố định hoặc đã sửa tay nên giữ nguyên chỗ |
+
+### 3.13 `ItineraryResult` — kết quả thêm một nơi (§2.11)
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `itinerary` | `Itinerary` | — | Lịch sau khi thêm |
+| `changedActivityIds` | UUIDv7[] | — | Hoạt động vừa thêm; rỗng khi vào "Chưa xếp giờ" |
+| `unscheduledSuggestionId` | UUIDv7 | ✔ | Có khi nơi vào "Chưa xếp giờ" |
+
+### 3.14 Riêng tư của nơi tự thêm
+
+Tên, địa chỉ, toạ độ nơi tự thêm có thể là nhà riêng, nên từ v0.20:
+
+1. Không gửi cho nhà cung cấp AI (§3.11, `assistant-api.md` §3.6).
+2. Không có trong chuyến chia sẻ và bản người khác chép (`community-api.md` §2.9, §3.4).
+3. Nơi ghim: chỉ gửi toạ độ tới nguồn tuyến để tính chặng, không kèm tên hay tài khoản. Tuyến có nơi tự thêm không ghi vào bộ nhớ đệm tuyến.
+4. Không ghi vào nhật ký hệ thống.
+5. Xoá hoạt động khỏi lịch, hoặc bỏ dòng "Chưa xếp giờ", chưa xoá nơi tự thêm, để App hoàn tác qua §2.8. Xoá chuyến hoặc tài khoản thì xoá thật (`trip-api.md` §2.6).
 
 ## 4. Mã lỗi
 
@@ -553,6 +660,10 @@ Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4.
 | `ITINERARY_DAYS_MISMATCH` | 422 (fieldError) | Danh sách ngày không khớp lịch trình. | Days do not match the itinerary. |
 | `ITINERARY_ACTIVITY_DUPLICATED` | 422 (fieldError) | Hoạt động bị lặp. | Duplicate activity. |
 | `ITINERARY_PLACE_NOT_ALLOWED` | 422 (fieldError) | Địa điểm không thuộc điểm đến của chuyến đi. | Place is not in this trip's destinations. |
+| `ITINERARY_CUSTOM_PLACE_INVALID` | 422 (fieldError) | Tên hoặc vị trí của nơi này chưa hợp lệ. | The name or location of this place is not valid. |
+| `ITINERARY_ACTIVITY_CROSSES_MIDNIGHT` | 422 (fieldError) | Hoạt động phải kết thúc trong cùng ngày. Hãy chọn giờ sớm hơn hoặc rút ngắn thời lượng. | The activity must end on the same day. Choose an earlier time or a shorter duration. |
+| `ITINERARY_DURATION_OUT_OF_RANGE` | 422 (fieldError) | Thời lượng từ 5 phút đến 24 giờ. | Duration must be 5 minutes to 24 hours. |
+| `ITINERARY_SUGGESTION_NOT_FOUND` | 404 | Gợi ý này không còn. | This suggestion is no longer available. |
 
 ### 4.2 Mã thất bại của job (`PlanJob.failure.code`, trong response `200`)
 
@@ -611,6 +722,7 @@ Khác:
 | v0.17 | 28/12/2026 | §3.7 `DiningOption`: đổi thứ tự chọn quán theo BRULE-ATP-28. Không đổi field, kiểu, số dòng, endpoint, mã lỗi (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
 | v0.18 | 29/12/2026 | §3.8 `isOverBudget`: chỉ phương án `packed` được vượt ngân sách, tối đa 20%, khi hệ thống còn cách giảm. Không đổi field, kiểu, endpoint, mã lỗi (TASK-160; Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026) |
 | v0.19 | 29/12/2026 | §3.2: luật khung ngày khi Backend bật lịch trải cả ngày (mặc định tắt): 07:00–22:00, giờ đi chỉ cắt chuyến trong ngày, có quãng trống cho bữa ăn và nghỉ. §3.5 `no_time_slot` theo mốc mới. Không đổi field, kiểu, endpoint, mã lỗi, nhưng **đổi nghĩa** `departureTime`: App ACK trước khi merge (CR-016, TASK-161, 162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
+| v0.20 | 29/12/2026 | Thêm §2.11 thêm một nơi (nơi có sẵn, tự gõ, ghim), §2.12 bỏ một dòng "Chưa xếp giờ", §3.13 `ItineraryResult`, §3.14 riêng tư; `UnscheduledSuggestion.id`, `reason = user_added`; 4 mã lỗi mới. §2.1, §2.6 cách giữ nơi tự thêm khi tạo lại và chọn phương án. §2.8 nhận nơi tự thêm của chính chuyến. §3.11 không gửi AI tên, địa chỉ, toạ độ nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 
 ## 7. Câu hỏi mở
 
@@ -627,3 +739,6 @@ Khác:
 | CQ-IT-05 | "Khoảng cách" của lựa chọn lưu trú (AC-F22.2) đo tới đâu (trung tâm điểm đến, địa điểm tham quan đầu ngày…)? | §3.7 | Chủ dự án |
 | CQ-IT-06 | **Đã chốt 08/12/2026 (Bình):** dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên; không thêm mã lỗi. Câu hỏi gốc: Tạo lại sau khi đổi ngày: hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi thì xử lý thế nào? | §2.1 · F-GD1-29, 30 | Chủ dự án |
 | CQ-IT-07 | Tạo phương án cho chuyến đi đã lưu nhưng ngày đi đã qua: chặn hay cho chạy? BRULE-ATP-25 chỉ áp lúc tạo chuyến đi | §2.1 | Chủ dự án |
+| CQ-IT-08 | **Đã chốt 29/12/2026 (Bình):** không giữ, lúc xếp giờ App hỏi lại. Câu hỏi gốc: Thêm nơi mà chưa xếp được giờ: có giữ `startTime`, `durationMinutes` đã gửi không? | §2.11 | Bình |
+| CQ-IT-09 | **Đã chốt 29/12/2026 (Bình):** đổi dòng đó thành `user_added` với `date` vừa gửi, để không mất khi chọn phương án mới. Câu hỏi gốc: Nơi có sẵn đang ở "Chưa xếp giờ" vì lý do khác, người dùng thêm lại thì sao? | §2.11, §2.6 | Bình |
+| CQ-IT-10 | **Đã chốt 29/12/2026 (Bình):** giữ tới khi xoá chuyến hoặc tài khoản, như khi xoá hoạt động. Câu hỏi gốc: Bỏ nơi tự thêm khỏi "Chưa xếp giờ" (§2.12) có xoá luôn tên, vị trí không? | §2.12, §3.14 | Bình |
