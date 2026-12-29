@@ -1,9 +1,11 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.18 · Ngày: 29/12/2026 (thay v2.17)
+> Schema: DEV-PRD-1.1 · Version: v2.19 · Ngày: 29/12/2026 (thay v2.18)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
-> Change log: v2.18 — 29/12/2026 — FR-BE-43: thêm AC-BE-43.8, 43.9, số phút từng chặng của thứ tự nhập và thứ tự đề xuất (TASK-173). `route-api.md` v0.3 (CASC-E-045). v2.17 thuộc CR-019.
+> Change log: v2.19 — 29/12/2026 — thêm FR-BE-62 (ảnh điểm đến, TASK-174). Đồng bộ `trip-api.md` v0.5 (CASC-E-046). Chờ Sang duyệt.
+> Change log: v2.18 — 29/12/2026 — FR-BE-43: thêm AC-BE-43.8, 43.9, số phút từng chặng của thứ tự nhập và thứ tự đề xuất (TASK-173). `route-api.md` v0.3 (CASC-E-045).
+> Change log: v2.17 — 29/12/2026 — CR-019: thêm FR-BE-59 (thêm một nơi vào lịch), FR-BE-60 (riêng tư và xoá nơi tự thêm); thêm AC-BE-14.5, 19.6, 35.9, 36.7, 36.8, 52.4, 55.4, AC-AI-02.8; sửa AC-BE-39.1, 39.2. Đồng bộ `itinerary-api.md` v0.20, `place-api.md` v0.7, `trip-api.md` v0.4, `community-api.md` v0.1.4, `assistant-api.md` v0.4 (CASC-E-044). Bình chốt, Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.16 — 29/12/2026 — FR-BE-23, 24: AC-BE-23.1, 23.2, 23.3, 24.4 tách luật khi cờ `PLANNER_DAY_SPREAD` tắt và bật; thêm AC-BE-23.16 (chừa giờ ăn, nghỉ, nhận và trả phòng), 23.17 (trải giờ) (TASK-161, 162). Đồng bộ BRULE-ATP-45, 53, `itinerary-api.md` v0.19, `trip-api.md` v0.3 (CASC-E-043). Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại).
 > Change log: v2.15 — 29/12/2026 — FR-BE-31: thêm AC-BE-31.7, 31.8, hạn chi của từng nhịp và thứ tự giảm khi vượt (TASK-160). Đồng bộ BRULE-ATP-11, 52, `itinerary-api.md` v0.18 (CASC-E-042). Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.14 — 28/12/2026 — FR-BE-28: đổi thứ tự chọn quán ở AC-BE-28.7, thêm AC-BE-28.9 (mức trần mỗi suất, quán đáng tin, quán chay) (TASK-159). Đồng bộ BRULE-ATP-28, `itinerary-api.md` v0.17, `place-api.md` v0.6 (CASC-E-041). Sang đồng ý, Bình báo lại 28/12/2026.
@@ -370,10 +372,27 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-14.2 — Given danh mục Then Vũng Tàu là bản ghi riêng, không gộp vào TP.HCM (AC-F34.2, BRULE-ATP-08).
   - AC-BE-14.3 — Given staging và prod Then `id` của từng điểm đến giống giá trị ở `trip-api.md` §2.1 (`trip-api.md` §3.1).
   - AC-BE-14.4 — Given không token ⇒ `401 AUTH_TOKEN_MISSING`; chưa có tài khoản ATP ⇒ `403 ACCOUNT_NOT_REGISTERED`.
+  - AC-BE-14.5 — Given danh mục Then cả sáu điểm đến có `coordinates` (`trip-api.md` §3.1, CR-019).
 - **Business rules áp dụng:** R-05 · BRULE-ATP-08.
 - **Phụ thuộc:** FR-BE-01 · seed dữ liệu điểm đến (FR-BE-44).
 - **Priority:** Must · Nền.
 - **Nguồn:** F-GD1-10, 34 · TR-ATP-02 · `trip-api.md` §2.1.
+
+### FR-BE-62 — Ảnh điểm đến ⟨Δ 29/12 TASK-174⟩
+
+- **Mô tả:** Mỗi điểm đến có tối đa 4 ảnh ngang do đội chọn, kèm tác giả và giấy phép. Lệnh vận hành kiểm và nạp ảnh.
+- **Actor:** ND (xem) · VH (chạy lệnh).
+- **Module · Endpoint:** `trip` · `GET /trip/destinations` (`trip-api.md` §2.1, §3.1); lệnh nạp không có endpoint.
+- **AC:**
+  - AC-BE-62.1 — Given điểm đến có ảnh When gọi danh mục Then `photos` theo đúng thứ tự đã nạp, `coverPhoto` là bản 320×320 của ảnh đầu, đều có tác giả và giấy phép; chưa có ảnh thì `photos` rỗng, `coverPhoto = null`.
+  - AC-BE-62.2 — Given tệp ảnh thiếu tác giả hoặc trang nguồn, giấy phép không cho dùng lại, hoặc quá 4 ảnh một điểm đến Then báo lỗi và không nạp.
+  - AC-BE-62.3 — Given ảnh dọc, vuông hoặc bản lưu ở kho rộng dưới 1.200 px When nạp Then từ chối, dữ liệu đang có giữ nguyên.
+  - AC-BE-62.4 — Given nạp lại cùng tệp Then không tải lại ảnh; Given bỏ ảnh khỏi tệp rồi nạp Then ảnh mất khỏi danh mục, sau đó mất ở kho.
+  - AC-BE-62.5 — CSDL và nhật ký không có URL ký của ảnh.
+- **Business rules áp dụng:** BRULE-ATP-50 · R-BE-01.
+- **Phụ thuộc:** FR-BE-14 · ADR-E11 mục 11.
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** F-GD1-10, 34 · travel-backend issue 119.
 
 ### FR-BE-15 — Tạo chuyến đi: thông tin bắt buộc
 
@@ -459,6 +478,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-19.3 — Given chuyến đi đã xoá When `DELETE` lại Then `404 TRIP_NOT_FOUND` (`trip-api.md` §2.6).
   - AC-BE-19.4 — Given chuyến đi của tài khoản khác When `DELETE` Then `404 TRIP_NOT_FOUND`, không xoá gì (R-03).
   - AC-BE-19.5 — Báo cáo phương án (F-GD1-40) của chuyến đi ⏳ xoá cùng `[chờ xác nhận — CQ-TR-05]`.
+  - AC-BE-19.6 — Given chuyến đi có nơi tự thêm When `DELETE` Then cùng giao dịch xoá nơi tự thêm và mọi dòng `idempotency_key` của chủ chuyến có đường dẫn chứa `tripId` đó; gửi lại cùng `Idempotency-Key` ⇒ `404 TRIP_NOT_FOUND` (AC-F28.13).
 - **Business rules áp dụng:** R-03 · R-BE-05.
 - **Phụ thuộc:** FR-BE-21, FR-BE-34.
 - **Priority:** Must · Must còn lại.
@@ -776,6 +796,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-35.6 — Given hoạt động đã bỏ cố định và chưa sửa tay When tạo lại Then được tạo lại như phần còn lại (AC-F29.2).
   - AC-BE-35.7 — Given hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi Then dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên (CQ-IT-06 đường (a), chốt 08/12/2026, Bình).
   - AC-BE-35.8 — Given ngày có số nơi giữ lại vượt số nơi tối đa của nhịp Then mọi nơi đó giữ nguyên ở mọi phương án và không thêm nơi nào vào ngày ấy (AC-F30.5, BRULE-ATP-51; TASK-138).
+  - AC-BE-35.9 — Given nơi tự thêm ở ngày đã đổi điểm đến, hoặc cùng ngày với nơi có sẵn được giữ ở điểm đến khác When tạo lại Then chia ngày theo `itinerary-api.md` §2.1, không báo `PLANNER_NO_OPTION` vì nơi tự thêm sai điểm đến (AC-F30.6).
 - **Business rules áp dụng:** BRULE-ATP-01, 12, 15.
 - **Phụ thuộc:** FR-BE-21, 22, 36, 41 · INT-01.
 - **Priority:** Could · Hoàn thiện.
@@ -796,6 +817,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-36.4 — Given chọn phương án thay thế Then mỗi vi phạm thành cảnh báo trên hoạt động tương ứng, `sourceOptionKind = alternative` (lifecycle PRD-GD1 §9 `[derived]`).
   - AC-BE-36.5 — Given chọn xong Then `Trip.hasItinerary = true`, `itineraryMismatch = false`, `planning = null` (`itinerary-api.md` §2.6).
   - AC-BE-36.6 — Given thiết bị khác đã chọn phương án khác của cùng job ⇒ `410 PLANNER_OPTIONS_DISCARDED`; job chưa xong ⇒ `409 PLANNER_JOB_NOT_COMPLETED`; `optionId` không thuộc `jobId` ⇒ `404 PLANNER_OPTION_NOT_FOUND`.
+  - AC-BE-36.7 — Given có dòng `user_added` When chọn phương án mới Then giữ, bỏ, gộp dòng và chọn lại `date` theo bảng ở `itinerary-api.md` §2.6; mỗi nơi chỉ hiện một lần (AC-F30.7).
+  - AC-BE-36.8 — Given Chợ Hàn đang ở "Chưa xếp giờ" và phương án mới xếp Chợ Hàn vào ngày 2 When chọn Then Chợ Hàn chỉ còn ở ngày 2 (AC-F30.7).
 - **Business rules áp dụng:** BRULE-ATP-01, 18 · R-BE-05.
 - **Phụ thuộc:** FR-BE-33.
 - **Priority:** Must · Luồng AI.
@@ -844,8 +867,8 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Module · Endpoint:** `itinerary` + `routing`, `costing` · `PUT /itinerary/trips/{tripId}/itinerary/activities` (`itinerary-api.md` §2.8).
 - **Input/Output:** hoạt động `id = null` + `placeId` + giờ → hoạt động mới; bỏ khỏi `unscheduledSuggestions` nếu từ đó.
 - **AC:**
-  - AC-BE-39.1 — Given thêm hoạt động có `placeId` thuộc dữ liệu các điểm đến của chuyến đi hoặc thuộc "gợi ý chưa xếp giờ" When lưu Then hoạt động mới có `id`, `isManuallyEdited = true` (AC-F28.7).
-  - AC-BE-39.2 — Given `placeId` ngoài dữ liệu điểm đến của chuyến đi When lưu Then fieldError `ITINERARY_PLACE_NOT_ALLOWED`, không lưu (AC-F28.7, R-01).
+  - AC-BE-39.1 — Given thêm hoạt động có `placeId` thuộc dữ liệu các điểm đến của chuyến đi hoặc thuộc "gợi ý chưa xếp giờ", hoặc là nơi tự thêm của chính chuyến đó (kể cả nơi đã xoá khỏi lịch) When lưu Then hoạt động mới có `id`, `isManuallyEdited = true` (AC-F28.7).
+  - AC-BE-39.2 — Given `placeId` ngoài dữ liệu điểm đến của chuyến đi, hoặc là nơi tự thêm của chuyến khác When lưu Then fieldError `ITINERARY_PLACE_NOT_ALLOWED`, không lưu (AC-F28.7, R-01).
   - AC-BE-39.3 — Given địa điểm trong "gợi ý chưa xếp giờ" đưa vào với `startTime`, `endTime` (App tính từ thời lượng người dùng nhập) When lưu Then thành hoạt động có giờ và bị bỏ khỏi `unscheduledSuggestions` (AC-F28.5, BRULE-ATP-39).
   - AC-BE-39.4 — Given hoạt động có sẵn đổi ngày, giờ hoặc địa điểm Then `isManuallyEdited = true`; hoạt động cố định cũng sửa được, `isPinned` giữ nguyên nếu request vắng field (AC-F29.3; `itinerary-api.md` §2.8).
   - AC-BE-39.5 — Given lưu xong Then chặng giữa các hoạt động liền kề bị ảnh hưởng được lấy lại qua INT-03; INT-03 lỗi ⇒ chặng `unknown`, vẫn lưu (`itinerary-api.md` §2.8).
@@ -892,6 +915,39 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Phụ thuộc:** FR-BE-44.
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** F-GD1-21 · BRULE-ATP-50 · CR-013.
+
+### FR-BE-59 — Thêm một nơi vào lịch, bỏ dòng "Chưa xếp giờ" ⟨Δ 29/12 CR-019⟩
+
+- **Mô tả:** Thêm một nơi có sẵn, nơi tự gõ tên hoặc nơi ghim trên bản đồ. Đủ giờ và thời lượng thì thành hoạt động có giờ, thiếu thì vào "Chưa xếp giờ". Bỏ được từng dòng "Chưa xếp giờ".
+- **Actor:** ND.
+- **Module · Endpoint:** `itinerary` + `routing`, `costing` · `POST /itinerary/trips/{tripId}/itinerary/activities` (`itinerary-api.md` §2.11), `DELETE …/itinerary/unscheduled-suggestions/{suggestionId}` (§2.12).
+- **Input/Output:** nơi, ngày, giờ và thời lượng nếu có → `201 ItineraryResult`; `suggestionId`, `version` → `200 Itinerary`.
+- **AC:**
+  - AC-BE-59.1 — Given nơi có sẵn, `startTime` và thời lượng biết được When thêm Then `201`, hoạt động mới có `isManuallyEdited = true`, `version` tăng 1 (AC-F28.7).
+  - AC-BE-59.2 — Given `startTime = null`, hoặc có giờ mà không biết thời lượng When thêm Then nơi vào "Chưa xếp giờ" với `reason = user_added`, `date` đã gửi; thêm lại nơi có sẵn đó thì không có dòng thứ hai (AC-F19.4).
+  - AC-BE-59.3 — Given `source = manual` hoặc `pinned` hợp lệ When thêm Then `Place` theo `place-api.md` §3.8, tên trả đúng như đã nhận (AC-F28.10).
+  - AC-BE-59.4 — Given đổi ngày nơi tự thêm sang ngày của điểm đến khác When đọc lịch Then `destinationId` theo ngày mới, `id` không đổi (AC-F28.11).
+  - AC-BE-59.5 — Given giờ kết thúc quá 23:59 ⇒ `ITINERARY_ACTIVITY_CROSSES_MIDNIGHT`; tên hoặc toạ độ sai, nơi tự gõ gửi kèm toạ độ ⇒ `ITINERARY_CUSTOM_PLACE_INVALID`; thời lượng ngoài 5–1.440 ⇒ `ITINERARY_DURATION_OUT_OF_RANGE`; không lưu phần nào.
+  - AC-BE-59.6 — Given gửi lại cùng `Idempotency-Key` Then trả kết quả cũ, không thêm lần hai; `itineraryVersion` cũ ⇒ `409 ITINERARY_VERSION_CONFLICT`.
+  - AC-BE-59.7 — Given `suggestionId` đang có When `DELETE` Then dòng đó biến mất, `version` tăng 1; không có ⇒ `404 ITINERARY_SUGGESTION_NOT_FOUND` (AC-F19.4).
+- **Business rules áp dụng:** BRULE-ATP-01, 35, 39 · R-01, R-03 · R-BE-01, 02.
+- **Phụ thuộc:** FR-BE-38, 39, 29, 30.
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** F-GD1-28, 19 · CR-019.
+
+### FR-BE-60 — Riêng tư và xoá nơi tự thêm ⟨Δ 29/12 CR-019⟩
+
+- **Mô tả:** Tên, địa chỉ, toạ độ nơi tự thêm có thể là nhà riêng nên chỉ chủ chuyến thấy. Phải xong trước khi người dùng thêm được nơi tự gõ, nơi ghim.
+- **Actor:** HT.
+- **Module · Endpoint:** `itinerary`, `planner`, `assistant`, `community`, `routing`, `trip` · không có endpoint riêng.
+- **AC:**
+  - AC-BE-60.1 — Given lịch có nơi tự thêm When tạo lại lịch hoặc hỏi La Cà Then dữ liệu Backend ghép vào lời gọi AI không có tên, địa chỉ, toạ độ nơi đó; chỉ có khoảng giờ đã bận và nhãn "Nơi tự thêm" (AC-F28.12).
+  - AC-BE-60.2 — Given nơi ghim When tính chặng Then nguồn tuyến chỉ nhận toạ độ; tuyến đó không ghi vào `route_cache` (AC-F28.12).
+  - AC-BE-60.3 — Given mọi thao tác với nơi tự thêm Then nhật ký không có tên, địa chỉ, toạ độ.
+  - AC-BE-60.4 — Given xoá hoạt động là nơi tự thêm When App gửi lại danh sách cũ Then nơi đó trở lại đúng tên, vị trí; Given xoá chuyến hoặc tài khoản Then không còn bản ghi nào của nơi đó (AC-F28.13).
+- **Phụ thuộc:** FR-BE-59, 19, 08, 52, 55 · FR-AI-02.
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** F-GD1-28 · CR-019 §5.5.
 
 ### FR-BE-41 — Đánh dấu hoạt động cố định
 
@@ -1040,6 +1096,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-AI-02.5 — Given câu lý do AI trả (nếu schema có) Then chỉ lưu ở bản ghi chạy AI, không trả qua contract vì `PlanOption` không có field này (`itinerary-api.md` §3.2). `[derived]`
   - AC-AI-02.6 — Given lần gọi AI tạo phương án Then địa điểm và điểm đến được gửi bằng mã ngắn riêng của lần gọi đó; đầu ra đổi lại thành ID thật trước khi kiểm; mã lạ xử lý theo AC-BE-22.2 (TASK-117).
   - AC-AI-02.7 — Given lần gọi AI tạo phương án Then mỗi ngày kèm số nơi mục tiêu của ba phương án do code tính; AI không trả tên nhịp, code tự đếm và gắn (R-06, TASK-139).
+  - AC-AI-02.8 — Given nơi tự thêm trong dữ liệu gửi AI Then áp AC-BE-60.1 (CR-019).
 - **Phụ thuộc:** FR-BE-20 · ⏳ ADR-E03 · lựa chọn lưu trú/ăn uống trong schema `[chờ xác nhận — OQ-BE-10]`.
 - **Priority:** Must · Luồng AI.
 - **Nguồn:** rule 07 · `itinerary-api.md` §3.11 · ADR-E03.
@@ -1151,6 +1208,7 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-52.1 — Given chủ sửa lịch Then người xem thấy lịch mới ở lần đọc kế tiếp (R-08.2, AC-CD-48.4).
   - AC-BE-52.2 — Given người đăng tắt ngày, chi phí Then mọi ngày, chi phí là `null`; không bao giờ trả ghi chú, thành viên, từng khoản chi, `version` (R-08.7, AC-CD-48.3).
   - AC-BE-52.3 — Given chưa có số đã chi Then chi phí là ước tính (AC-CD-48.3); "Nghỉ đêm", "Đã chi" chưa có ở v0.1.
+  - AC-BE-52.4 — Given chuyến có nơi tự thêm When xem bản chia sẻ Then không có nơi đó trong lịch, số hoạt động, số nơi theo loại (AC-F28.12).
 - **Phụ thuộc:** FR-BE-51, FR-BE-37
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-64, FR-KP-70 · FR-CD-48 · CR-007.
@@ -1188,6 +1246,7 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-55.1 — Given đã chép Then trả chuyến đã chép, không tạo bản trùng (R-08.5).
   - AC-BE-55.2 — Given chuyến không còn lịch trình When chép lần đầu Then `409 COMMUNITY_COPY_NO_ITINERARY`.
   - AC-BE-55.3 — Given chép Then chỉ mang ngày, hoạt động đã xếp giờ, nơi; lịch mới `sourceOptionKind = valid`.
+  - AC-BE-55.4 — Given chuyến gốc có nơi tự thêm When chép Then bản chép không có nơi đó (AC-F28.12).
 - **Phụ thuộc:** FR-BE-52, FR-BE-15 (tạo chuyến)
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-64 · R-08.5, R-08.7 · CR-007.
@@ -1260,6 +1319,7 @@ Mô hình kỹ thuật (bảng, cột, index) ở `docs/specs/architecture.md` �
 | Báo cáo phương án | lý do (tuỳ chọn), bản chụp phương án, thời điểm | n-1 Tài khoản · n-1 Chuyến đi | lý do: dữ liệu cá nhân tự do | `itinerary-api.md` §2.5 |
 | Lịch trình | `version`, loại phương án gốc, ngày, gợi ý chưa xếp giờ, lưu trú, thời điểm chọn | 1-1 Chuyến đi | dữ liệu cá nhân | `itinerary-api.md` §3.9 |
 | Hoạt động | ngày, giờ bắt đầu/kết thúc, địa điểm, cờ cố định, cờ sửa tay, cảnh báo | n-1 Lịch trình (hoặc Phương án) | — | `itinerary-api.md` §3.4 |
+| Nơi tự thêm | tên, loại, địa chỉ, toạ độ, cách thêm, điểm đến gần nhất | n-1 Chuyến đi | **PII: có thể là nhà riêng** | `place-api.md` §3.8 · CR-019 |
 | Chặng | phạm vi, phương tiện, thời gian, khoảng cách, chi phí (giá trị hoặc chưa xác định), nguồn, có tuyến, đường vẽ | n-1 Ngày | — | `itinerary-api.md` §3.6 · `route-api.md` §3.1 |
 | Chi phí ước tính | **tính khi đọc**, không phải bản ghi riêng `[derived]` (AC-F28.8) | 1-1 Phương án / Lịch trình | — | `itinerary-api.md` §3.8 |
 | Điểm đến | mã, tên, múi giờ | 1-n Địa điểm | — | `trip-api.md` §3.1 |
@@ -1402,7 +1462,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-31 | App | F31.1, F31.2 (dữ liệu bản đồ) · F31.3 phía App | FR-BE-42 | Một phần — bề mặt App |
 | F-GD1-32 | Backend + App | F32.1 → F32.4 | FR-BE-29, 42 | Đã cover |
 | F-GD1-33 | Backend + App | F33.1 → F33.5 | FR-BE-18, 35, 43 | Đã cover |
-| F-GD1-34 | Backend | F34.1 → F34.8 | FR-BE-14, 44 | Đã cover · chờ OQ-BE-05, 12 |
+| F-GD1-34 | Backend | F34.1 → F34.8 | FR-BE-14, 44, 62 | Đã cover · chờ OQ-BE-05, 12 |
 | F-GD1-35 | App | — | — | Không cover — không có phần Backend (PRD-GD1 §7.10) |
 | F-GD1-36 | Backend + App | F36.1 → F36.3 | FR-BE-02, 13 | Đã cover · chờ Q-19, OQ-27 |
 | F-GD1-37 | App + vận hành | F37.2, F37.5 (Backend cung cấp danh sách dữ liệu, nhà cung cấp cho khai báo) | FR-BE-13 · NFR-BE-08 | Một phần — vận hành |
@@ -1427,7 +1487,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | 9 | `DELETE /account/me` | FR-BE-08 |
 | 10 | `POST /api/web/v1/account/deletion-requests` | FR-BE-11 |
 | 11 | `POST /api/web/v1/account/deletion-requests/{requestId}/verification` | FR-BE-11 |
-| 12 | `GET /trip/destinations` | FR-BE-14 |
+| 12 | `GET /trip/destinations` | FR-BE-14, 62 |
 | 13 | `POST /trip/trips` | FR-BE-15, 16 |
 | 14 | `GET /trip/trips` | FR-BE-17 |
 | 15 | `GET /trip/trips/{tripId}` | FR-BE-17 |
@@ -1446,7 +1506,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | 28 | `GET /routing/trips/{tripId}/itinerary/map` | FR-BE-42 |
 | 29 | `GET /routing/destination-order` | FR-BE-43 |
 
-Thêm sau bảng này: `GET /place/places/{placeId}` và `GET /place/places/{placeId}/nearby` thuộc FR-BE-58 (CR-013).
+Thêm sau bảng này: `GET /place/places/{placeId}` và `GET /place/places/{placeId}/nearby` thuộc FR-BE-58 (CR-013); `POST /itinerary/trips/{tripId}/itinerary/activities` và `DELETE …/unscheduled-suggestions/{suggestionId}` thuộc FR-BE-59 (CR-019).
 
 Ngoài contract (không phải JSON API): trang HTML FR-BE-09, 10, 11 (phần trang), 13 · lệnh vận hành FR-BE-12, 44 · `/healthz` (`_conventions.md` §2, NFR-BE-03).
 

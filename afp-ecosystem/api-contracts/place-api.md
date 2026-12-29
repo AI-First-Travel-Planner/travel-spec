@@ -1,5 +1,5 @@
 ---
-version: v0.6
+version: v0.7
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -47,6 +47,7 @@ Nạp dữ liệu (AC-F34.7) là lệnh vận hành của Backend, không có en
 { "success": true, "data": [ {
   "id": "01900000-0000-7000-8000-0000000e0101",
   "destinationId": "01900000-0000-7000-8000-000000000003",
+  "origin": "catalog",
   "type": "attraction",
   "name": "Chùa Cầu",
   "coordinates": { "lat": 15.8770, "lng": 108.3260 },
@@ -126,6 +127,7 @@ Quy tắc chung: **thiếu ≠ 0** — dữ liệu không biết là `null` kèm
 |---|---|---|---|
 | `id` | UUIDv7 | — | |
 | `destinationId` | UUIDv7 | — | |
+| `origin` | enum | — | Từ v0.7. `catalog` có trong dữ liệu · `user_manual` người dùng tự gõ tên · `user_pinned` người dùng ghim trên bản đồ. Hai giá trị sau là **nơi tự thêm**, xem §3.8. Mọi response của contract này luôn `catalog` |
 | `type` | enum | — | `attraction` tham quan · `lodging` lưu trú · `dining` ăn uống |
 | `name` | string | — | |
 | `address` | string | ✔ | Từ v0.2. Địa chỉ một dòng, tối đa 255 ký tự. `null` ⇒ App ghi "Địa chỉ: chưa xác định" |
@@ -205,6 +207,25 @@ Từ v0.4 (CR-014). Ảnh do đội dự án chọn và nạp, không phải ả
 
 App **phải** hiện `author`, `license` và mở được `licenseUrl`, `sourceUrl` ở trang chi tiết (điều kiện của giấy phép CC). Trường `null` thì ẩn.
 
+### 3.8 Nơi tự thêm
+
+Từ v0.7 (CR-019). Nơi người dùng thêm qua `itinerary-api.md` §2.11, chỉ có trong lịch trình của chính chuyến đó.
+
+| Field | Giá trị |
+|---|---|
+| `id` | Tạo một lần, không đổi qua các lần đọc |
+| `name`, `type`, `address`, `coordinates` | Theo `custom` đã gửi; `user_manual` có `coordinates = null` |
+| `destinationId` | Điểm đến của ngày mà nơi đó đang nằm, không cố định lúc thêm. Chưa xếp giờ ⇒ điểm đến của ngày `date` |
+| `openingHours`, `visitDuration`, `price` | `status = unknown` |
+| `source` | "Người dùng thêm" |
+| Còn lại | `null` hoặc rỗng |
+
+- Không có cảnh báo `opening_hours_unknown`, vì nhà riêng không có giờ mở cửa.
+- Thiếu giá nên tổng chi phí có `isIncomplete = true`, không tính thành 0.
+- `type = dining`, `lodging` chỉ là nhãn: không thay quán trong `diningOptions`, không thay chỗ ở trong `lodgingOptions`.
+- Không có trong tìm kiếm (§2.1), nơi gần đó (§2.3), đánh giá, lưu địa điểm. §2.2 trả `404 PLACE_NOT_FOUND`; App không mở trang chi tiết cho nơi này.
+- Chặng nối nơi không có toạ độ ghi `unknown`, nơi đó nằm trong danh sách không định vị được của bản đồ (`route-api.md` §2.1). Nơi ghim dùng đúng toạ độ đã ghim.
+
 ## 4. Mã lỗi
 
 Mã chung: `account-api.md` §4.1.
@@ -248,6 +269,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.4 | 26/12/2026 | Thêm `Place.coverPhoto`, `PlaceDetail.photos`, kiểu `Photo` §3.7 (CR-014, đợt 2). Không đổi hay bỏ field cũ | CASC-E-037 |
 | v0.5 | 28/12/2026 | §3.1 `diningCategory`: Backend dùng để chia quán vào bữa, thay câu "Không dùng để xếp bữa". Không đổi field, kiểu, giá trị (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171) | CASC-E-039 |
 | v0.6 | 28/12/2026 | §3.4 `source`: ghi nhãn "ước tính theo loại địa điểm" cho giá. Không đổi field, kiểu, giá trị khác (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
+| v0.7 | 29/12/2026 | Thêm `Place.origin`, §3.8 nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 
 ## 7. Câu hỏi mở
 

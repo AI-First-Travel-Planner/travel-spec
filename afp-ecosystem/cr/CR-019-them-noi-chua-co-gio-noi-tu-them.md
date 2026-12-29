@@ -1,6 +1,6 @@
 # CR-019 · Thêm vào lịch: nơi chưa có giờ, nơi tự nhập, nơi ghim trên bản đồ
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Bình chốt phương án A và Q1–Q4 theo đề xuất 29/12/2026, chờ Sang duyệt. Đã sửa theo review của Bình 29/12/2026.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Số TASK cấp sau khi duyệt.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Đã duyệt. Bình chốt phương án A và Q1–Q5 ngày 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.** Có hiệu lực khi PR sửa PRD và contract merge. Số TASK cấp sau khi duyệt.
 
 | Trường | Nội dung |
 |---|---|
@@ -185,14 +185,15 @@ Bảng mới `itinerary_custom_place`, gắn `trip_id`, xoá theo chuyến. Bả
 
 ### 5.8 Chia việc backend
 
-| Thứ tự | Nội dung | Mở khoá cho App |
-|---|---|---|
-| 1 | `POST` với `catalog`, "Chưa xếp giờ" (`id`, `user_added`, xoá, giữ và chống hiện trùng khi chọn phương án mới), `Destination.coordinates` | "Chưa xác định ngày giờ" |
-| 2 | Lưu và đọc nơi tự thêm: bảng, `Place.origin`, đọc lịch, điểm đến theo ngày, tạo lại lịch | — |
-| 3 | Che dữ liệu riêng: AI, La Cà, chia sẻ, lưu đệm tuyến, log, dọn `idempotency_key` khi xoá chuyến | — |
-| 4 | `POST` với `manual`, `pinned`; `PUT` nhận nơi tự thêm | TASK-033, TASK-107 |
+| Thứ tự | Phiếu | Nội dung | Mở khoá cho App |
+|---|---|---|---|
+| 1 | TASK-169 | `POST` với `catalog`, "Chưa xếp giờ" (`id`, `user_added`, xoá, giữ và chống hiện trùng khi chọn phương án mới), `Destination.coordinates` | "Chưa xác định ngày giờ" |
+| 2 | TASK-170 | Lưu và đọc nơi tự thêm: bảng, `Place.origin`, đọc lịch, điểm đến theo ngày, chặng (không lưu đệm tuyến) | — |
+| 3 | TASK-179 | Tạo lại lịch khi có nơi tự thêm, gồm che dữ liệu gửi AI tạo lịch | — |
+| 3 | TASK-171 | Che ở La Cà, chuyến chia sẻ, bản chép; dọn `idempotency_key` khi xoá chuyến | — |
+| 4 | TASK-172 | `POST` với `manual`, `pinned`; `PUT` nhận nơi tự thêm | TASK-033, TASK-107 của App |
 
-Phiếu 2 và 3 đi trước phiếu 4 để lúc người dùng thêm được nơi riêng thì các chỗ che đã có sẵn. Khi viết TASK vẫn cân lại, phiếu nào quá 8 giờ thì tách tiếp.
+TASK-169 làm độc lập được. TASK-179 và TASK-171 đi trước TASK-172 để lúc người dùng thêm được nơi riêng thì các chỗ che đã có sẵn; hai phiếu này làm song song được sau TASK-170. Ban đầu chia bốn phiếu; phần tạo lại lịch tách thành TASK-179 (29/12/2026) để mỗi phiếu không quá 8 giờ. Nội dung không đổi.
 
 ### 5.9 Chưa làm
 
@@ -206,12 +207,19 @@ Tour, sự kiện; sửa tên hoặc vị trí nơi đã thêm; `undo`; `PATCH`,
 - **Q4.** Xoá hoạt động tự thêm khỏi lịch thì có xoá luôn tên và vị trí không? **Giữ tới khi xoá chuyến hoặc tài khoản**, để App hoàn tác được bằng cách gửi lại danh sách cũ. Đường không chọn: xoá ngay, khi đó hoàn tác bị từ chối.
 - **Q5.** Xoá chuyến có xoá ngay kết quả lưu trong `idempotency_key` không? **Có, xoá cùng chuyến** (Bình nghiêng về cách này khi review 29/12/2026). Đường không chọn: giữ tới 24 giờ.
 
+Bốn điểm làm rõ khi viết contract, Bình chốt 29/12/2026:
+
+- **CQ-IT-08.** Nơi vào "Chưa xếp giờ" thì không giữ giờ, thời lượng đã gửi. Lúc xếp giờ App hỏi lại.
+- **CQ-IT-09.** Nơi có sẵn đang ở "Chưa xếp giờ" vì lý do khác mà người dùng thêm lại: đổi dòng đó thành `user_added`, `date` theo lần thêm mới.
+- **CQ-IT-10.** Bỏ nơi tự thêm khỏi "Chưa xếp giờ": giữ tên, vị trí tới khi xoá chuyến hoặc tài khoản, như Q4.
+- **CQ-AS-01.** Nhờ La Cà đổi giờ, chuyển ngày hoặc bỏ nơi tự thêm: trả `not_supported`, người dùng tự sửa trong lịch.
+
 ## 7. Kết cục
 
 | | |
 |---|---|
 | **Phương án chọn** | A |
-| **Người quyết · ngày** | Bình, 29/12/2026 (phương án A, Q1–Q4 theo đề xuất). Đã sửa theo review của Bình 29/12/2026. Chờ Sang duyệt vì đổi R-01, AC-F28.7 |
+| **Người quyết · ngày** | Bình, 29/12/2026 (phương án A, Q1–Q5). Đã sửa theo review của Bình 29/12/2026. Sang đồng ý, Bình báo lại 29/12/2026 (đổi R-01, AC-F28.7) |
 | **Delta hồ sơ** | Nếu chọn A: PRD-GD1 (R-01, AC-F28.7, F-GD1-19, 28, 30) · `itinerary-api.md`, `place-api.md`, `trip-api.md`, `community-api.md` · `assistant-api.md` §3.6 (dữ liệu gửi AI) · `registry.md` · `CASC-E` · PRD backend · 4 phiếu backend · App cảnh báo khi chọn phương án cũ (§5.4) · App sửa RD `itinerary.md` §2.3 theo bản ký |
-| **Branch / PR** | `ecosystem/spec/cr-019-them-noi-chua-co-gio` |
-| **Đã ghi DECISIONS** | chưa, ghi khi Sang duyệt |
+| **Branch / PR** | `ecosystem/spec/cr-019-them-noi-chua-co-gio` (phiếu, PR #212) · `ecosystem/spec/cr-019-contract` (PRD, contract) |
+| **Đã ghi DECISIONS** | 29/12/2026 |

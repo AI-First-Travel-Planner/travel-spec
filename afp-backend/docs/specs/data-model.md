@@ -46,7 +46,8 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | account | `revoked_token` | GĐ1 | 📝 TASK-017 (V9) | — |
 | common | `idempotency_key` | GĐ1 | ✅ V3 | thay cột idempotency của #39 |
 | common | `rate_limit_counter` | GĐ1 | ⏳ OQ-16 | — |
-| trip | `destination` | GĐ1 | ✅ V5 | #12 |
+| trip | `destination` | GĐ1 | ✅ V5 · 📝 `lat`, `lng` TASK-169 (V43) | #12 |
+| trip | `destination_photo` | GĐ1 | 📝 TASK-174 (V41) | — |
 | trip | `trip` | GĐ1 | ✅ V5 | #11 + #14 `trip_preference` |
 | trip | `trip_destination` | GĐ1 | ✅ V5 | #13 |
 | place | `place` | GĐ1 | 📝 TASK-020 (V10) | #19 |
@@ -60,6 +61,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | itinerary | `itinerary_day` | GĐ1 | 📝 cùng task trên | #18 |
 | itinerary | `itinerary_activity` | GĐ1 | 📝 cùng task trên | #21 |
 | itinerary | `itinerary_leg` | GĐ1 | 📝 cùng task trên | phần di chuyển của #21 |
+| itinerary | `itinerary_custom_place` | GĐ1 | 📝 TASK-170 (V44) | — |
 | routing | `route_cache` | GĐ1 | 📝 TASK-030 (V13) | — |
 | — | `refresh_token`, `verification_token` | — | **bỏ** — Firebase giữ | #2, #3 |
 | — | `interest`, `user_interest` | — | **bỏ** — enum mảng (DB-08) | #5, #6 |
@@ -87,6 +89,9 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 
 **`destination`** (V5, `trip`) — danh mục 6 điểm đến, id cố định mọi môi trường.
 `id uuid PK` · `code varchar(16) UNIQUE` · `name` · `timezone` · `sort_order smallint UNIQUE`.
+
+**`destination_photo`** (V41, `trip`, TASK-174) — ảnh điểm đến do đội nạp; chỉ giữ mã ảnh ở kho, không giữ URL ký.
+PK `(destination_id, position)`, `position smallint` 0–3 · `destination_id → destination` · `public_id varchar(255)`, `UNIQUE (destination_id, public_id)` · `width`, `height integer > 0`, `width > height` · `author varchar(255)` · `license varchar(64)` · `license_url varchar(1024)` (NULL khi `Public domain` không có trang) · `source_url varchar(1024)`.
 
 **`trip`** (V5, `trip`) — chuyến đi; thông tin tuỳ chọn nằm ngay trên bảng (không tách `trip_preference`).
 `id` · `account_id → account ON DELETE CASCADE` · `version integer ≥ 1` · `start_date`, `end_date` (≤ 14 ngày) · `budget_vnd bigint > 0` · `departure_time`, `return_time time` · `traveler_count smallint 1–20` · `interests varchar(32)[]` · `preferred_transport varchar(32)` · `intercity_transport varchar(32)` (📝 TASK-035, `plane·train·coach·private_car`, null được) · `timezone` · `itinerary_mismatch boolean` · `itinerary_mismatch_reasons varchar(32)[]` · `created_at`, `updated_at`. Index `(account_id, updated_at DESC)`.
@@ -133,6 +138,8 @@ Bám `itinerary-api.md` §3.3–3.6, §3.9. **Mỗi chuyến đi tối đa một
 **`itinerary_activity`** — `id` · `day_id → itinerary_day ON DELETE CASCADE` · `place_id uuid NOT NULL` (⏳ FK khi có bảng `place`; v1 cho NULL + `title` — contract GĐ1 luôn có `placeId`, AC-F28.7) · `start_time`, `end_time time` (CHECK `end_time > start_time`) · `is_pinned boolean` · `is_manually_edited boolean` · `created_at`, `updated_at`. Index `(day_id, start_time)`. Không có `version` riêng — dùng `itinerary.version` cho cả lịch trình (contract §2.8).
 
 **`itinerary_leg`** — chặng di chuyển (tách khỏi `activity` của v1): `id` · `day_id → itinerary_day ON DELETE CASCADE` · `scope varchar(16)` ∈ `intracity·intercity` · `from_activity_id`, `to_activity_id → itinerary_activity ON DELETE CASCADE` (NULL cho chặng liên tỉnh) · `from_destination_id`, `to_destination_id` · `transport_mode varchar(32)` · `duration_minutes integer` · `distance_meters integer` · `cost_vnd bigint` (NULL = chưa xác định) · `source varchar(64)` · `is_estimate boolean` · `source_updated_at` · `route_status varchar(16)` ∈ `available·unavailable` · `encoded_polyline text` (NULL được; đường vẽ polyline5 cùng kết quả tuyến với phút, mét — V14, TASK-032).
+
+**`itinerary_custom_place`** (V44, TASK-170, CR-019) — nơi người dùng tự thêm, chỉ thuộc một chuyến, không vào bảng `place`: `id` · `trip_id → trip ON DELETE CASCADE` · `destination_id → destination` (điểm đến gần nhất) · `origin varchar(16)` ∈ `user_manual·user_pinned` · `kind varchar(16)` ∈ `attraction·dining·lodging` · `name varchar(100)` · `address varchar(200)` NULL · `lat`, `lng double precision` (có khi `user_pinned`, NULL khi `user_manual`) · `created_at`. Dữ liệu riêng tư: không gửi AI, không chia sẻ, không ghi nhật ký.
 
 ### 4.4 Xoá tài khoản qua web (module `account`) 📝 task F-GD1-09
 
