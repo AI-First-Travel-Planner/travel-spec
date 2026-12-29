@@ -1,6 +1,6 @@
 # TASK-111: Nối cộng đồng — RD-08 hồ sơ người khác, chuyến của họ, theo dõi
 
-> Con trỏ (29/12): phần "thành phố đã tới" ở §1, FR-T111-4, §4, AC-T111-5 và TC-T111-9 được thay ở **TASK-166** (suy ra từ chuyến công khai, bỏ `fetchVisitedCities`). Chuyến đi cùng, mời vào chuyến và phần còn lại vẫn đúng.
+> Con trỏ (29/12): phần "thành phố đã tới" ở §1, FR-T111-4, §4, AC-T111-5 và TC-T111-9 được thay ở **TASK-168** (suy ra từ chuyến công khai, bỏ `fetchVisitedCities`). Chuyến đi cùng, mời vào chuyến và phần còn lại vẫn đúng.
 
 **Complexity**: L · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-108-noi-cong-dong (4/6) — TASK-108 nền → TASK-109 bảng tin, thích, lưu · TASK-110 bình luận · TASK-111 hồ sơ người khác, theo dõi · TASK-112 ẩn, chặn, báo cáo · TASK-113 chuyến chia sẻ, chép
