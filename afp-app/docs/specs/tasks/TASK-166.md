@@ -1,197 +1,204 @@
-# TASK-166: RD-08 bản đồ "Đã tới N thành phố" dựng từ chuyến công khai
+# TASK-166: RD-63, RD-18: đổi chỗ ở của lịch đã lưu
 
-**Complexity**: M (công ~6h; quy trình cỡ L theo rule 11: hơn 12 file và đổi giá trị kỳ vọng của test cũ, xem §11 A1; 1 màn, 1 endpoint có sẵn, không chạm contract) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
+**Complexity**: M (công ~6h; quy trình cỡ L theo rule 11 vì 2 màn; 3 endpoint, 12 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: none
-**Dependencies**: TASK-111 (data) — đã merge; danh sách chuyến của một người đọc từ staging
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-166` (29/12), tính với phiếu chưa vào `main`: `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-133 (PR #216), TASK-134, TASK-135, TASK-162, TASK-164, TASK-165; `lib/core/shared/community/domain/community_repository.dart`, `lib/core/shared/community/data/mock_community_repository.dart` với TASK-162, TASK-164; sổ `scripts/dashboard/data.mjs` với TASK-142. Phiếu chỉ xoá một hàm và thêm một khoá, nên làm trên worktree riêng được; ai merge sau thì rebase và sinh lại l10n. Trùng với phiếu đã merge (089, 092, 108, 111, 161…) không chặn
-**Trạng thái**: Sang duyệt 29/12/2026. Sang chốt 29/12: chuyển `VisitedMap` lên `core`, viết phiếu dựng bản đồ từ các chuyến công khai (trả lời TASK-092 §11 Q1). `/task-review` (review độc lập): lượt một NEEDS-FIX (bản đồ lớn lệch ghim, Type B sót một ca, TC-T166-5 và 8 chưa chặt), đã sửa; lượt hai NEEDS-FIX nhẹ (bản đồ nhỏ hơn khung, SP-32, nhãn đọc màn hình của ghim), đã sửa theo đề xuất và đối chiếu lại từng dòng. Sang chốt 29/12: duyệt thay đổi test ở §11 A1, sửa bản đồ lớn trong phiếu này (§11 Q2).
+**Dependencies**: TASK-096 (blocks, đã vào `main`) — dòng "Đêm", tấm "Chỗ ở gợi ý" · TASK-032 (blocks, đã vào `main`) — tấm RD-18, `ItinerarySaveDraft`, `SavedItineraryController.save` · TASK-120 (blocks, đã vào `main`) — `ItineraryEditor`, Hoàn tác 5 giây · `itinerary-api.md` v0.18 §2.7, §2.8, §3.7 (contract, đã ký, backend đã chạy)
+**Parallel**: no — đụng phiếu cùng nhóm chưa vào `main`: `day_plan_view.dart` (TASK-030, 034, 039, 107), `add_to_itinerary_sheet.dart` (TASK-034, 107), `itinerary_save.dart`, `add_to_itinerary_controller.dart`, `add_to_itinerary_sheet_test.dart` (TASK-107), `itinerary_staging_test.dart` (TASK-030, 107, 142), ba file l10n (TASK-030, 035 đến 039, 043, 044, 087, 107, 133 đến 135, 162, 164, 165; chỉ thêm dòng). TASK-163 (nhóm khác, PR travel-connect #212) cũng sửa `day_plan_view.dart` (đã kiểm bằng `task-collision.sh`, 29/12)
+**Trạng thái**: Sang duyệt 29/12/2026 (gồm Q1, Q2, Q3).
 
 ## 1. Mục đích & Phạm vi
 
-Trang người khác hiện bản đồ Việt Nam có ghim ở các thành phố người đó đã tới, đúng prototype RD-08. Dữ liệu lấy từ các chuyến người đó đã chia sẻ, màn đang tải sẵn, nên không chờ backend.
+Lịch trình gợi ý tối đa ba chỗ ở cho mỗi điểm đến và dùng chỗ đứng đầu để tính chi phí lưu trú. Người dùng xem được danh sách này nhưng chưa đổi được: ở RD-63 tấm chỉ để xem, ở RD-18 chạm một chỗ ở thì app báo "Chưa đổi được chỗ ở. Tính năng sẽ có ở bản sau.".
 
-Trang cá nhân (RD-36) đã có bản đồ này. Phiếu chuyển bản đồ lên `core` để hai màn dùng chung; RD-36 giữ nguyên, trừ hai chỗ: nhãn đọc màn hình của nút mở bản đồ lớn, và bản đồ lớn được sửa lỗi lệch ghim (FR-T166-6).
+Backend xác nhận ngày 28/12 (travel-backend #117, mục 3) rằng app đổi được chỗ ở qua `PUT …/itinerary/activities` với `lodgingOptions`, không cần route mới. Phiếu này nối hai chỗ trên vào route đó.
 
-**Ngoài phạm vi:**
-- Thành phố lấy từ bài check-in: staging chưa có bài check-in của một người.
-- Thẻ "Đi cùng bạn", thẻ "Check-in N", ảnh bìa trên vé chuyến, ảnh đại diện: staging chưa có dữ liệu.
-- Màu nền ảnh đại diện theo người: MASTER chưa có token, cần sửa design trước (rule 08).
-- Đổi giao diện bản đồ nhỏ, thêm thành phố vào danh mục toạ độ (§11 Q1).
+**Trong phạm vi**
+1. RD-63: chọn một chỗ ở khác ngay trong tấm "Chỗ ở gợi ý".
+2. RD-18: chạm một chỗ ở, trong danh sách gợi ý hoặc kết quả tìm, để đổi sang chỗ đó.
+3. Báo "Đã đổi chỗ ở sang {tên}" kèm Hoàn tác; chi phí lấy theo lịch máy chủ trả về.
+
+**Ngoài phạm vi**
+- Đổi quán ăn: đã có ở RD-63 (journal travel-connect `2026-12-29-rd-63-dai-goi-y.md`).
+- Chọn chỗ ở riêng cho từng đêm: contract giữ một danh sách cho cả điểm đến.
+- Chỗ ở tự nhập, ghim trên bản đồ (B-20, CR-019).
+- Thêm chỗ ở từ RD-06 vào chuyến (RD-06i).
+- Đổi chỗ ở khi đang xem phương án chưa chọn và ở chuyến chỉ có trên máy: không có lịch trên máy chủ để lưu.
 
 ## 2. Truy vết
 
 | Nguồn | Phần dùng |
 |---|---|
-| PRD | FR-KP-70 AC-KP-70.1 (chỉ dựng từ chuyến người đó cho mình xem) · FR-KP-68 AC-KP-68.3 (nơi không có vị trí thì không lên bản đồ; áp cùng cách cho RD-08) |
-| Feature List | F-70 |
-| Design | `specs/afp-design/app/pages/rd-08-trang-nguoi-khac.md` (Bố cục; khung RD-08, RD-08f) · `rd-36-trang-ca-nhan.md` (Bản đồ lớn, tấm thành phố) · export `rd-08-trang-nguoi-khac.png`, `@states.png` · prototype `man-08.js`, `man-36.js` |
-| Contract | `afp-ecosystem/api-contracts/community-api.md` v0.1.3 §2.6, §3.4, §3.5 (signed). Không đổi |
-| NFR | NFR-02 · NFR-10 |
-| Consumer | Người dùng cuối (EU) |
-| Phiếu trước | TASK-092 (§1 ngoài phạm vi, §11 Q1) · TASK-111 (FR-T111-4, AC-T111-5, TC-T111-9) |
-
-Phần thay phiếu đã xong:
-
-| Phiếu cũ | Bản cũ | Bản đang chạy sau phiếu này |
-|---|---|---|
-| TASK-092 §11 Q1 | Hiện tên thành phố dạng nhãn, chưa có bản đồ | Hiện bản đồ, bỏ các nhãn |
-| TASK-111 FR-T111-4, AC-T111-5, TC-T111-9 | `fetchVisitedCities` trả `UnsupportedFailure`, ẩn mục thành phố | Bỏ `fetchVisitedCities`; thành phố suy ra từ chuyến. Bốn hàm còn lại giữ nguyên |
+| PRD v0.9 (`docs/rd-spec/PRD.md`) | FR-LT-29: AC-LT-29.3; AC-LT-29.1 phần giá và khoảng cách ghi "chưa xác định" · FR-LT-25 (Hoàn tác 5 giây, xung đột phiên bản) · BR-01 |
+| NFR | NFR-02, NFR-10 |
+| Feature List v1.6 | F-29 (Should) |
+| USERFLOW v1.2 | UF-05 |
+| Design | `specs/afp-design/app/pages/rd-18-them-vao-lich.md` (khung RD-18c) · `specs/afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` (dòng "Đêm", khung RD-63q; còn ghi chỉ xem, §11 Q3) · export `specs/afp-design/app/exports/screens/rd-63-lich-tung-ngay-tuy-chinh@states.png` · MASTER §5, §6 |
+| Contract CONSUME | `specs/afp-ecosystem/api-contracts/itinerary-api.md` v0.18 §2.7, §2.8, §3.7, §3.9, §4.1 · `place-api.md` §2.1, §3.1 · `registry.md` |
+| Backend thật | `travel-backend` `bd9ec40`: `ItineraryChoiceWriter`, `ChoiceLists` |
+| ADR | ADR-E01 (Flutter) |
+| Phiếu trước | TASK-032 AC-7, TC-15 và §11 Q2 (hoãn việc này vì khi đó chưa có route) · TASK-096 AC-05 |
 
 ## 3. Yêu cầu chức năng
 
-- **FR-T166-1 — Chuyển bản đồ lên `core`.** Tạo `lib/core/shared/visited_map/`: `VisitedCity` ở `domain`, `vietnam_outline.dart` ở `data`, `VisitedMap`, `groupPins` và `BigMapScreen` ở `presentation`. Dùng `git mv`, giữ nguyên chuỗi đường biên và cách gộp ghim; cách vẽ chỉ đổi theo FR-T166-6. `features/profile` đổi import, không giữ bản sao.
-- **FR-T166-2 — Suy ra thành phố.** Hàm thuần `personVisitedCities(List<FeedPost> posts)` trong `person_controller.dart`:
-  - Chỉ đọc `SharedTripPost`, lấy `trip.destinationNames` theo thứ tự bài đang hiện (mới trước).
-  - Tra toạ độ bằng `DestinationCatalog.find`. Không có trong danh mục hoặc không có toạ độ thì bỏ qua.
-  - Gộp trùng theo tên trong danh mục ("TP.HCM" và "Hồ Chí Minh" là một). Tên hiển thị là tên máy chủ trả ở lần gặp đầu.
-  - Ảnh ghim là `DestinationCatalog.coverFor`; không có thì ghim biểu tượng, như RD-36.
-- **FR-T166-3 — Bản đồ trên trang.** Có ít nhất một thành phố thì hiện tiêu đề "Đã tới {n} thành phố" (khoá `personVisited`) và `VisitedMap` cao 320, cùng khung với RD-36, đặt trên hàng thẻ. {n} là số thành phố có trên bản đồ. Bỏ `_Cities`, `personCitiesProvider` và `fetchVisitedCities` ở interface cùng hai bản hiện thực.
-- **FR-T166-4 — Bản đồ lớn.** Nút góc phải, nhãn đọc màn hình "Mở bản đồ lớn" (`L10n.meOpenBigMap`), mở `BigMapScreen`. `BigMapScreen` nhận thêm `title` tuỳ chọn; RD-08 truyền "{tên} · {n} thành phố", RD-36 không truyền và giữ "Đã tới {n} thành phố".
-- **FR-T166-5 — Chạm ghim.** Ở bản đồ nhỏ và lớn, chạm ghim mở tấm trượt: tiêu đề là các thành phố của ghim, dòng phụ "{n} chuyến đi" (`L10n.meTripsInCity`), rồi mỗi chuyến đi qua một trong các thành phố đó một dòng gồm ảnh, tên chuyến, ngày chia sẻ `dd/MM/yyyy` (như `SharedTripTile`). Khớp chuyến với thành phố theo tên trong danh mục, như FR-T166-2, để chuyến ghi "TP.HCM" và "Hồ Chí Minh" cùng hiện. Ảnh là ảnh thành phố đầu tiên của chuyến có trong ghim. Một chuyến đi qua hai thành phố của ghim chỉ hiện một dòng. Chạm dòng thì đóng tấm và gọi `openSharedTrip`.
-- **FR-T166-6 — Sửa bản đồ lớn lệch ghim.** Hiện `_MapPainter` vẽ đường biên theo `scale`, còn ghim và nhãn biển theo `zoom * scale`, nên phóng to thì ghim rời khỏi đất liền. Sửa theo prototype (`map36`, `to36`, `fit36`, `zoom36` trong `man-36.js`):
-  - Đường biên, ghim và nhãn biển dùng chung một mức phóng và một độ dời.
-  - Mở bản đồ lớn thì canh giữa theo trung bình vị trí các thành phố.
-  - Phóng to, thu nhỏ quanh tâm màn; kéo tới mép bản đồ thì dừng (`fit36`).
-  - Chiều nào bản đồ nhỏ hơn khung (máy xoay ngang, khung cao) thì canh giữa chiều đó và không kéo được theo chiều đó.
-  - Mỗi ghim là một nút riêng cho trình đọc màn hình, vùng 48 × 48, không gộp với nhãn biển.
-  Bản đồ nhỏ (`zoom` = 1) vẽ như cũ.
+**FR-T166-1: Danh sách chỗ ở gửi đi.** Thêm vào `itinerary_save.dart`:
+- Hàm tính danh sách mới của một điểm đến: chỗ vừa chọn đứng đầu, sau đó là các chỗ cũ theo thứ tự cũ, bỏ chỗ trùng, giữ tối đa 3. Ví dụ đang có A, B, C: chọn C thành C, A, B; chọn D ở ngoài danh sách thành D, A, B.
+- Cách gắn danh sách đó vào `ItinerarySaveDraft` cho đúng một điểm đến. `days` vẫn là cả lịch như mọi lần sửa; không gửi `isPinned`, `isManuallyEdited`, `meals`, `validUntil`.
+
+**FR-T166-2: Hoàn tác giữ chỗ ở cũ.** Thân Hoàn tác gửi lại danh sách chỗ ở cũ của điểm đến vừa đổi, đúng thứ tự. `ItinerarySaveDraft.undoOnto` hiện bỏ mất `lodgingOptions`, nên phải sửa để giữ lại; nếu không, Hoàn tác gửi thành công mà chỗ ở không đổi về. Các lần sửa không đụng chỗ ở vẫn không gửi khoá này.
+
+**FR-T166-3: Đổi trong tấm "Chỗ ở gợi ý" (RD-63).** Với lịch đã lưu trên máy chủ, mỗi chỗ ở có nút "Chọn", trừ chỗ đang dùng. Chỗ đang dùng là dòng mà màn đang hiện ở "Đêm" (`StayChoiceList.shown`). Chọn xong thì đóng tấm và lưu theo FR-T166-5. Danh sách chỉ có một chỗ thì tấm vẫn mở để xem, không có nút.
+
+**FR-T166-4: Đổi từ RD-18.** Chạm một chỗ ở thì đóng tấm RD-18 và trả lựa chọn về RD-63; RD-63 lưu theo FR-T166-5 cho điểm đến của ngày đang mở tấm. Chỗ đang dùng ghi "Đang chọn" và không chạm được. Điểm đến không có mục nào trong `Itinerary.lodgingOptions` thì máy chủ không nhận, nên app báo câu ở §4 và không gửi.
+
+**FR-T166-5: Lưu, báo, Hoàn tác.** Một đường lưu dùng chung cho hai lối vào, theo đúng cách đổi quán đang làm (`_replace` ở `day_plan_view.dart`, `ItineraryEditor.replace`):
+- Dựng thân từ lịch đang giữ lúc lưu, không phải lúc mở tấm.
+- Đang gửi thì báo "Đang lưu lịch trình…"; đang có lần lưu khác thì báo bận và không gửi.
+- Xong thì báo "Đã đổi chỗ ở sang {tên}" kèm "Hoàn tác" trong 5 giây.
+- Dòng "Đêm", quãng đường về chỗ ở và RD-64 vẽ lại theo lịch trong phản hồi. App không tự tính chi phí.
 
 ## 4. Giao diện & Trạng thái
 
-Màn RD-08, page spec `rd-08-trang-nguoi-khac.md`; khung RD-08 và RD-08f. Bản đồ dùng danh sách chuyến màn đang tải, không có vòng tải riêng.
+Dùng lại tấm `_showChoices` và dòng `_ChoiceRow` của `stay_choices_section.dart`, `AppButton`, `Snackbar`. Không thêm component.
 
-| Trạng thái | Bản đồ | Phần còn lại của trang |
+| Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Đang tải chuyến | Không hiện | Như hiện có |
-| Có thành phố có toạ độ | Hiện | Như hiện có |
-| Rỗng: chưa có chuyến, hoặc không nơi nào có toạ độ | Không hiện, không ghi "Đã tới 0" | "Chưa có bài công khai", hoặc danh sách chuyến |
-| Lỗi, mất mạng | Không hiện | `StateView` có Thử lại ở vùng chuyến; thử lại được thì bản đồ hiện |
-| Hồ sơ riêng tư (403) | Không hiện | "Tài khoản này đang riêng tư." |
-| Đang chặn người này | Không hiện | RD-08k |
-
-Vùng chạm của ghim và nút giữ 48dp. Cỡ chữ 130% không vỡ tiêu đề và tấm trượt. Tên dài ở thanh trên bản đồ lớn cắt bằng dấu ba chấm.
+| Đang tải | RD-63: khung xương như hiện có. RD-18: `StateView.loading` như hiện có | Không |
+| Rỗng | RD-63: "Chỗ ở: chưa xác định", không chạm được như hiện có. RD-18: câu chưa có dữ liệu như hiện có | RD-18 vẫn chọn được chỗ ở khi điểm đến có mục mà danh sách rỗng |
+| Có dữ liệu | Tấm có thêm dòng "Áp dụng cho mọi đêm ở điểm đến này." dưới tiêu đề khi có nút "Chọn" (§11 Q2). Chỗ đang dùng giữ nhãn "Dùng để tính chi phí" ở RD-63, ghi "Đang chọn" ở RD-18 | "Chọn" |
+| Thiếu giá, đánh giá, khoảng cách | "Giá: chưa xác định", "Đánh giá: chưa xác định", "Khoảng cách: chưa xác định"; ở RD-18 giá ghi "chưa xác định" như hiện có | Vẫn chọn được |
+| Điểm đến không có mục chỗ ở | RD-18 báo "Điểm đến này chưa đổi được chỗ ở." (§11 Q2) | Tấm còn mở |
+| Lỗi, mất mạng | Theo §7; dòng "Đêm" giữ theo lịch máy chủ | Chọn lại hoặc "Tải lại" |
 
 ## 5. Giao diện tích hợp & Dữ liệu
 
-Không thêm lời gọi. Dùng lại kết quả của route TASK-111 đã nối:
+Không có route mới. Phản hồi bọc `{ success, data }`.
 
-| Method · Path | Request | Response `200` |
-|---|---|---|
-| `GET /api/app/v1/community/profiles/{accountId}/shared-trips` | Query: `limit` int, tuỳ chọn, 1–50 (đang gửi 50) · `offset` int, tuỳ chọn (đang gửi 0) | `{ success, data: SharedTripSummary[], pagination }` |
+**`PUT /api/app/v1/itinerary/trips/{tripId}/itinerary/activities`** (§2.8). Path `tripId` UUIDv7 bắt buộc. Header `Authorization` do interceptor gắn. Không cần `Idempotency-Key`.
 
-Field của `SharedTripSummary` mà phiếu dùng:
-
-| Field | Kiểu | Null | Dùng cho |
+| Field gửi | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
-| `id` | uuid | — | Mở chuyến |
-| `destinations` | `{ id, name }[]` | — | Tên thành phố, tên chuyến |
-| `publishedAt` | datetime | ✔ (thiếu thì `updatedAt`, cách hiện có) | Ngày trên dòng |
+| `version` | integer | ✔ | `Itinerary.version` đang giữ |
+| `days[].date` | `YYYY-MM-DD` | ✔ | Đủ mọi ngày của lịch |
+| `days[].activities[]` | `{ id, placeId, startTime, endTime }` | ✔ | Giữ nguyên như lịch đang giữ |
+| `lodgingOptions[].destinationId` | UUIDv7 | ✔ | Có trong `Itinerary.lodgingOptions`; chỉ gửi điểm đến vừa đổi |
+| `lodgingOptions[].placeIds` | UUIDv7[] | ✔ | 0–3 nơi, không trùng, theo hạng: chỗ ở chưa ẩn tại điểm đến đó, hoặc đang nằm trong danh sách |
 
-Contract không có toạ độ điểm đến. Toạ độ lấy từ `lib/core/data/destination_catalog.dart`, cùng nguồn với RD-36.
+`data` là `Itinerary` mới (§3.9). App đọc:
+
+| Field nhận | Kiểu | Null | App dùng |
+|---|---|---|---|
+| `version` | integer | — | Lần lưu sau, Hoàn tác |
+| `lodgingOptions[].destinationId` | UUIDv7 | — | Ghép với `days[].destinationId` |
+| `…choices[].rank`, `isUsedForCost` | integer, boolean | — | Thứ tự, chỗ đang dùng |
+| `…choices[].place` | `Place` | — | `id`, `name`, `price`, `rating`, `ratingCount`, `address`, `coordinates`; trừ `id`, `name` đều có thể thiếu |
+| `…choices[].distance` | `{ meters, status }` | `meters` ✔ | Khoảng cách; chỗ mới chọn từ ngoài danh sách luôn `unknown` |
+| `costEstimate` | `CostEstimate` | — | RD-64 như hiện có |
+
+**`GET /api/app/v1/itinerary/trips/{tripId}/itinerary`** (§2.7): như hiện có, dùng khi tải lại.
+
+**`GET /api/app/v1/place/destinations/{destinationId}/places`** (`place-api.md` §2.1): như hiện có ở RD-18, `type = lodging` theo chip hoặc `q` khi gõ. Không đổi cách gọi.
 
 ## 5b. Data model & Migration
 
-n/a: không lưu cục bộ.
+n/a. Không lưu cục bộ, không thêm package.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
-1. Chỉ dựng từ danh sách chuyến máy chủ cho mình xem. Không suy từ nguồn khác.
-2. Bài mình đã ẩn riêng lẻ không tính vào bản đồ: đầu vào là kết quả `personVisiblePosts`.
-3. Đổi thẻ "Tất cả" và "Chuyến đi" không làm bản đồ đổi.
-4. Hai thành phố gần nhau chung một ghim có số (`groupPins`). {n} vẫn đếm từng thành phố.
-5. Màn tải 50 chuyến đầu nên số thành phố tính trên 50 chuyến đó (TASK-111 §11 A1).
-6. Bản đồ vẽ sẵn, không gọi dịch vụ bản đồ, có nhãn Hoàng Sa và Trường Sa ghi "Việt Nam".
+1. Một điểm đến có một danh sách chỗ ở, nên đổi ở một đêm thì mọi đêm ở điểm đến đó đổi theo, kể cả khi chuyến quay lại điểm đến đó lần hai.
+2. Điểm đến khác giữ nguyên: không gửi trong `lodgingOptions`.
+3. Mở RD-18 từ ngày cuối của lịch vẫn đổi được chỗ ở của điểm đến ngày đó, dù ngày cuối không có dòng "Đêm".
+4. Chọn chỗ ngoài danh sách khi đã có ba chỗ thì chỗ hạng ba ra khỏi danh sách. Hoàn tác trả lại đủ ba chỗ cũ.
+5. Danh sách cũ rỗng thì Hoàn tác gửi `placeIds: []`.
+6. Lịch vừa đọc lại trong lúc tấm "Chỗ ở gợi ý" (RD-63) còn mở mà chỗ đang dùng đã khác thì báo "Lịch vừa thay đổi. Bạn chọn lại nhé.", không gửi. Tấm RD-18 vẽ theo lịch đang giữ nên không cần kiểm này.
+7. Không đổi hoạt động, giờ, cố định hay quán (BRULE-ATP-01).
+8. Mất mạng, hết giờ chờ hoặc 5xx: chưa biết máy chủ đã nhận chưa. App báo lỗi rồi đọc lại lịch, không tự gửi lại; dòng "Đêm" theo bản vừa đọc.
+9. Chỗ ở đã nằm trong lịch như một hoạt động có giờ vẫn chọn được; hoạt động đó giữ nguyên.
+10. Thiếu khác 0 (BR-01): giá thiếu ghi "chưa xác định". Không log tên, địa chỉ chỗ ở (NFR-02).
 
 ## 7. Xử lý lỗi
 
-Không thêm mã lỗi. Lỗi của route ở §5 giữ cách xử lý của TASK-111:
-
-| Mã (HTTP) · messageVi · messageEn | UX |
-|---|---|
-| `COMMUNITY_PROFILE_PRIVATE` (403) · Tài khoản này đang riêng tư. · This account is private. | Câu cố định, không bản đồ, không Thử lại |
-| `COMMUNITY_PROFILE_NOT_FOUND` (404) · Không tìm thấy người dùng. · User not found. | Vùng chuyến báo lỗi như hiện có, không bản đồ |
-| Mất mạng, lỗi máy chủ | `StateView` có Thử lại, không bản đồ |
+| `code` | HTTP | messageVi | messageEn | UX |
+|---|---|---|---|---|
+| `ITINERARY_VERSION_CONFLICT` | 409 | Lịch trình vừa được sửa ở thiết bị khác. Vui lòng tải lại. | The itinerary was changed on another device. Please reload. | Snackbar kèm "Tải lại"; không ghi đè |
+| `ITINERARY_VALIDATION_FAILED` | 422 | Chỉnh sửa chưa hợp lệ. | Invalid itinerary changes. | Hiện câu của `fieldErrors[0]`, đọc lại lịch |
+| `ITINERARY_PLACE_NOT_ALLOWED` | 422 (fieldError) | Địa điểm không thuộc điểm đến của chuyến đi. | Place is not in this trip's destinations. | Như trên |
+| `ITINERARY_DAYS_MISMATCH` | 422 (fieldError) | Danh sách ngày không khớp lịch trình. | Days do not match the itinerary. | Như trên |
+| `TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi. | Trip not found. | Báo câu lỗi, đọc lại; RD-63 chuyển trạng thái như hiện có |
+| `ITINERARY_NOT_FOUND` | 404 | Chuyến đi chưa có lịch trình. | This trip has no itinerary yet. | Như trên |
+| `AUTH_TOKEN_MISSING` | 401 | Vui lòng đăng nhập. | Please sign in. | Luồng đăng nhập chung |
+| 5xx, mất mạng, quá giờ | — | MASTER §6 | — | Báo lỗi, đọc lại lịch (§6 luật 8) |
 
 ## 8. NFR liên quan
 
-NFR-02 (không log tên người, thành phố đã tới) · NFR-10 (đủ trạng thái màn).
+- NFR-10: đủ trạng thái ở §4. NFR-02: §6 luật 10.
+- Nút "Chọn" có vùng chạm ≥48dp, trình đọc màn hình đọc "Chọn {tên}". Chữ 130% ở khung 360dp không tràn.
 
 ## 9. Acceptance Criteria (EARS)
 
-- **AC-T166-1** — WHEN mở trang một người có chuyến công khai tới nơi có toạ độ, THE SYSTEM SHALL hiện "Đã tới {n} thành phố" và bản đồ có ghim, không gọi thêm route nào.
-- **AC-T166-2** — WHEN nhiều chuyến cùng tới một thành phố, THE SYSTEM SHALL đếm thành phố đó một lần, kể cả khi máy chủ ghi "TP.HCM" và danh mục ghi "Hồ Chí Minh".
-- **AC-T166-3** — IF không nơi nào có toạ độ, hoặc danh sách chuyến rỗng, lỗi hay riêng tư, THEN THE SYSTEM SHALL ẩn cả tiêu đề và bản đồ.
-- **AC-T166-4** — WHEN bấm "Mở bản đồ lớn", THE SYSTEM SHALL mở bản đồ lớn có tiêu đề "{tên} · {n} thành phố".
-- **AC-T166-5** — WHEN chạm một ghim, THE SYSTEM SHALL mở tấm ghi tên thành phố và các chuyến đi qua đó; WHEN chạm một chuyến, THE SYSTEM SHALL mở chuyến được chia sẻ đó.
-- **AC-T166-6** — WHEN mở Trang cá nhân, THE SYSTEM SHALL hiện bản đồ nhỏ và tấm thành phố như trước khi chuyển mã; bản đồ lớn chỉ khác ở phần sửa của FR-T166-6.
-- **AC-T166-7** — WHEN mở, phóng to, thu nhỏ hoặc kéo bản đồ lớn ở RD-08 hay RD-36, THE SYSTEM SHALL giữ ghim đúng vị trí thành phố trên đường biên; lúc vừa mở, ghim của người chỉ tới một thành phố nằm trong khung và chạm được.
+- AC-01: WHEN người dùng mở tấm "Chỗ ở gợi ý" của lịch đã lưu trên máy chủ có từ hai chỗ ở THE SYSTEM SHALL hiện nút "Chọn" ở mọi chỗ ở trừ chỗ đang dùng.
+- AC-02: WHEN người dùng chọn một chỗ ở khác ở RD-63 hoặc RD-18 THE SYSTEM SHALL đóng tấm, gửi một `PUT` với danh sách chỗ ở mới của đúng điểm đến đó và giữ nguyên mọi hoạt động.
+- AC-03: WHEN lưu xong THE SYSTEM SHALL hiện chỗ ở mới ở dòng "Đêm" của mọi đêm tại điểm đến đó và báo "Đã đổi chỗ ở sang {tên}" kèm "Hoàn tác" (AC-LT-29.3).
+- AC-04: WHEN người dùng chạm "Hoàn tác" trong 5 giây THE SYSTEM SHALL gửi lại danh sách chỗ ở cũ đúng thứ tự và hiện lại chỗ ở cũ.
+- AC-05: WHEN chỗ ở đã đổi hoặc đã hoàn tác THE SYSTEM SHALL hiện chi phí ước tính theo lịch máy chủ vừa trả (AC-LT-29.3).
+- AC-06: WHILE RD-18 hiện chỗ ở đang dùng THE SYSTEM SHALL ghi "Đang chọn" ở dòng đó và không cho chạm.
+- AC-07: IF máy chủ trả `409 ITINERARY_VERSION_CONFLICT` THEN THE SYSTEM SHALL giữ chỗ ở cũ trên màn, báo lịch đã đổi ở máy khác kèm "Tải lại" và không gửi lại.
+- AC-08: IF lưu lỗi vì mất mạng, quá giờ hoặc 5xx THEN THE SYSTEM SHALL báo lỗi, đọc lại lịch và không tự gửi lại.
+- AC-09: IF chỗ đang dùng đã khác lúc mở tấm "Chỗ ở gợi ý" ở RD-63 THEN THE SYSTEM SHALL báo chọn lại và không gửi.
+- AC-10: IF điểm đến không có mục trong `Itinerary.lodgingOptions` THEN THE SYSTEM SHALL báo chưa đổi được chỗ ở, giữ tấm RD-18 và không gửi.
+- AC-11: WHILE đang xem phương án chưa chọn THE SYSTEM SHALL giữ tấm "Chỗ ở gợi ý" chỉ để xem.
 
 ## 10. Test Cases
 
-| Mã | Tình huống | Kỳ vọng |
-|---|---|---|
-| TC-T166-1 | `personVisitedCities`: hai chuyến `["Đà Nẵng", "Hội An"]`, `["Đà Nẵng"]` | 2 thành phố, thứ tự Đà Nẵng, Hội An |
-| TC-T166-2 | Hai chuyến `["TP.HCM"]`, `["Hồ Chí Minh"]` | 1 thành phố, tên "TP.HCM", ảnh `hcm`, lat 10.78, lng 106.7 |
-| TC-T166-3 | Một chuyến `["Phú Quốc", "Nơi lạ"]` | Rỗng |
-| TC-T166-4 | Danh sách chỉ có `CheckinPost` | Rỗng |
-| TC-T166-5 | Widget: mở `u-minh-anh` (dữ liệu mẫu) | "Đã tới 2 thành phố", một `VisitedMap`, một ghim. Tìm nhãn theo mẫu "Đà Nẵng, Hội An" trong phạm vi `VisitedMap` (nhãn thật kèm số gộp); `fetchPosts` được gọi đúng một lần |
-| TC-T166-6 | Widget: hồ sơ riêng tư (403); chuyến lỗi mạng | Không có `VisitedMap`, không có chữ "Đã tới". Lỗi mạng rồi Thử lại được thì có `VisitedMap` |
-| TC-T166-7 | Widget: bấm nút có nhãn "Mở bản đồ lớn" ở trang Minh Anh | `BigMapScreen` có "Minh Anh · 2 thành phố" |
-| TC-T166-8 | Widget: chạm ghim ở bản đồ nhỏ, rồi chạm dòng chuyến; làm lại từ bản đồ lớn, khung 360 × 800 | Trong phạm vi tấm: tiêu đề "Đà Nẵng, Hội An", "1 chuyến đi", đúng một dòng (đếm bằng key theo id chuyến); chạm dòng thì navigator nhận `openSharedTrip` đúng id |
-| TC-T166-9 | Widget: ẩn bài chuyến duy nhất của Minh Anh | Bản đồ mất |
-| TC-T166-10 | `me_screen_test.dart` chỉ đổi import | Mọi ca xanh, không đổi kỳ vọng |
-| TC-T166-11 | Widget: cỡ chữ 130%, khung 360 × 800, mở trang, bản đồ lớn, tấm thành phố | Không có lỗi tràn khung |
-| TC-T166-12 | Quét `lib/`: `features/people` | Không import `features/profile` |
-| TC-T166-13 | Tấm thành phố với hai chuyến `["TP.HCM"]`, `["Hồ Chí Minh"]` | "2 chuyến đi", hai dòng |
-| TC-T166-14 | `VisitedMap` ở `zoom` 1 và 2.1, có độ dời: so toạ độ tâm ghim Hà Nội với điểm Hà Nội tính từ lệnh `translate`, `scale` bắt được trên canvas khi vẽ đường biên (không tính lại công thức trong test) | Trùng nhau, sai số dưới 1 điểm ảnh |
-| TC-T166-15 | `BigMapScreen` khung 360 × 800, lần lượt chỉ Hà Nội, chỉ Đà Nẵng, chỉ Hồ Chí Minh | Vừa mở, tâm ghim nằm trong khung và chạm được. Phóng to rồi thu nhỏ hết cỡ, kéo quá mép: bản đồ vẫn phủ kín khung, không lộ mép. Vùng nhãn đọc màn hình của ghim là 48 × 48 |
-| TC-T166-16 | `BigMapScreen` khung 844 × 390 và 400 × 1200: mở, kéo, phóng to, thu nhỏ | Không ném lỗi; ở mức nhỏ nhất, chiều bản đồ nhỏ hơn khung nằm giữa |
+Viết test trước theo TDD. Dữ liệu giả ở `test/`.
 
-Smoke: SP-32 (TEST_PLAN), trên máy thật với staging.
+| # | Lớp | Case | Kỳ vọng | Map |
+|---|---|---|---|---|
+| TC-T166-1 | unit, domain | Đang có A, B, C: chọn C · chọn D · đang có A: chọn B · đang rỗng: chọn A | C, A, B · D, A, B · B, A · A | AC-02 |
+| TC-T166-2 | unit, domain | Thân đổi chỗ ở của lịch 3 ngày, hai điểm đến | `lodgingOptions` chỉ có điểm đến vừa đổi; đủ 3 ngày, hoạt động như cũ; không có `isPinned`, `isManuallyEdited`, `meals`, `validUntil` | AC-02 |
+| TC-T166-3 | unit, domain | `undoOnto` của lần đổi chỗ ở · danh sách cũ rỗng · của lần đổi giờ | `placeIds` cũ đúng thứ tự, `version` của lần lưu · `placeIds: []` · không có khoá `lodgingOptions` | AC-04 |
+| TC-T166-4 | widget, RD-63 | Lịch 4 ngày, ba ngày đầu ở A, ba chỗ ở; mở tấm ở ngày 1, chọn chỗ hạng 3 | Hai nút "Chọn"; một `PUT`; dòng "Đêm" ngày 1, 2, 3 đều là chỗ mới; snackbar "Đã đổi chỗ ở sang {tên}" | AC-01, 02, 03 |
+| TC-T166-5 | widget, RD-63 | Sau TC-T166-4 chạm "Hoàn tác" · để quá 5 giây | `PUT` thứ hai có danh sách cũ, dòng "Đêm" về chỗ cũ · snackbar tự đóng, không có `PUT` | AC-04 |
+| TC-T166-6 | widget, RD-63 | Phản hồi có `costEstimate` mới; mở RD-64 trước và sau Hoàn tác | Số tiền theo phản hồi từng lần | AC-05 |
+| TC-T166-7 | widget, RD-63 | `409` · mất mạng · `422 ITINERARY_PLACE_NOT_ALLOWED` | Câu xung đột kèm "Tải lại", không `PUT` thêm · câu mất mạng, một `GET`, không `PUT` thêm · câu của `fieldErrors`, một `GET` | AC-07, 08 |
+| TC-T166-8 | widget, RD-63 | Lịch đọc lại có chỗ đang dùng khác khi tấm còn mở · bấm khi đang có lần lưu khác | "Lịch vừa thay đổi. Bạn chọn lại nhé.", không `PUT` · câu bận, không `PUT` thứ hai | AC-09 |
+| TC-T166-9 | widget, RD-63 | Phương án chưa chọn · một chỗ ở duy nhất · thiếu giá · chữ 130% ở khung 360dp | Không có nút · không có nút · "Giá: chưa xác định", vẫn có nút · không tràn, nút ≥48dp, đọc "Chọn {tên}" | AC-01, 11 |
+| TC-T166-10 | widget, RD-18 | Chip Chỗ ở: chạm chỗ ngoài danh sách · gõ tên rồi chạm kết quả là chỗ ở · mở từ ngày cuối | Tấm đóng, `PUT` có chỗ đó đứng đầu, snackbar đúng câu, kèm "Hoàn tác" | AC-02, 03 |
+| TC-T166-11 | widget, RD-18 | Dòng chỗ đang dùng · điểm đến không có mục chỗ ở | "Đang chọn", chạm không làm gì · câu chưa đổi được, tấm còn mở, không `PUT` | AC-06, 10 |
+| TC-T166-12 | widget, RD-18 | Đang tải · không có chỗ ở · lỗi · mất mạng | Bốn trạng thái như hiện có, "Thử lại" đọc lại | NFR-10 |
+| TC-T166-13 | staging, tự bỏ qua khi thiếu biến | Chuyến ở `STAGING_EDIT_TRIP_ID`: đổi chỗ ở sang chỗ hạng 2, đọc lại, rồi hoàn tác | Hạng 1 là chỗ vừa chọn, `isUsedForCost = true`; sau hoàn tác về đúng danh sách cũ | AC-02, 04 |
+
+**10.1 Test cũ phải đổi giá trị mong đợi (Type B, Sang duyệt 29/12, §11 Q1)**
+
+| Test hiện có | Đang mong đợi | Đổi thành |
+|---|---|---|
+| `add_to_itinerary_sheet_test.dart` TC-26, bước chạm "Khách sạn Sông Hàn" (TASK-032 AC-15) | Báo "Chưa đổi được chỗ ở…", không `PUT` | Bỏ bước này khỏi TC-26; hành vi mới ở TC-T166-10, 11. Các bước còn lại giữ nguyên |
+| `stay_choices_section_test.dart` TC-06, ca "chỗ ở: thêm khoảng cách" (TASK-096 AC-05) | Tấm chỉ xem | Có nút "Chọn" ở chỗ không đang dùng; các kiểm tra khác giữ nguyên |
+
+**Map TEST_PLAN:** SP-16, thêm bước đổi chỗ ở ở dòng "Đêm", xem lại chi phí, rồi Hoàn tác. Không gọi AI, không cần eval case.
 
 ## 11. Giả định & Câu hỏi mở
 
-- **A1 — Type B, Sang phán 29/12** (treo hard rule #3 cho đúng các dòng dưới). Chỉ đổi đúng hai kỳ vọng dưới; ca khác đỏ thì dừng, báo Sang.
-
-  | File · ca | Cũ | Mới | Vì sao |
-  |---|---|---|---|
-  | `test/features/people/person_screen_test.dart` · "TC-T092-1: đầu trang, chuyến chung và thành phố của Minh Anh" | `expect(find.text('Hội An'), findsOneWidget)` | Có một `VisitedMap`; trong đó một ghim có nhãn khớp mẫu "Đà Nẵng, Hội An" | Nhãn tên thành phố được thay bằng ghim |
-  | `test/core/shared/community/remote_people_repository_test.dart` · "TC-T111-9, AC-T111-5…" | `fetchVisitedCities` trả `UnsupportedFailure` | Bỏ dòng này, bốn kỳ vọng còn lại giữ nguyên | Hàm không còn |
-
-  `_PartialRepo` trong `person_screen_test.dart` bỏ phần ghi đè `fetchVisitedCities`; đây là mã dựng test, không phải kỳ vọng.
-
-  Ca "mở trang người đang bị chặn, bỏ chặn thì tải lại đủ hồ sơ và bài" trong `person_sheets_test.dart` đỏ vì bản đồ cao 320 đẩy hàng thẻ ra ngoài khung 390 × 844. Chỉ đổi khung dựng của ca này sang 390 × 2400, giữ nguyên mọi kỳ vọng.
-- A2: ảnh trên ghim là ảnh thành phố có sẵn trong app, không phải ảnh của người đó. Prototype dùng ảnh của bài, staging chưa trả ảnh chuyến. RD-36 đang làm cùng cách.
-- A3: prototype chạm ghim ở bản đồ nhỏ thì mở bản đồ lớn rồi mới mở tấm. Phiếu mở thẳng tấm, giống RD-36 trong app và page spec RD-36.
-- A4: page spec RD-08 chỉ ghi "bản đồ lớn như RD-36". Tiêu đề "{tên} · {n} thành phố" lấy từ prototype (`man-36.js`, `SCREEN.map36`), để không nhầm với bản đồ của mình.
-- **Q1**: danh mục trong app có 17 nơi, Phú Quốc và Lý Sơn chưa có toạ độ nên không lên bản đồ và không được đếm, ở cả RD-36. Phiếu theo AC-KP-68.3. Muốn đủ mọi nơi ở Việt Nam thì cần toạ độ điểm đến trong contract (đề nghị backend) hoặc bổ sung danh mục. Không chặn phiếu.
-- **Q2 — đã chốt (Sang 29/12): sửa trong phiếu này.** Lỗi lệch ghim ở bản đồ lớn có sẵn ở RD-36, chưa có BUG nào ghi. Sửa ở FR-T166-6, vì hai màn dùng chung mã vừa chuyển và RD-08 không dùng được bản đồ lớn nếu chưa sửa.
+- **Q1 (Sang duyệt 29/12): đổi hai giá trị mong đợi cũ ở §10.1.** Hai chỗ đó ghi lại lúc máy chủ chưa đổi được chỗ ở. Đề xuất: duyệt, vì AC-LT-29.3 yêu cầu hành vi mới.
+- **Q2 (Sang duyệt 29/12): hai câu design chưa có.** "Áp dụng cho mọi đêm ở điểm đến này." để người dùng biết đổi một đêm là đổi cả điểm đến; "Điểm đến này chưa đổi được chỗ ở." khi máy chủ không có mục chỗ ở.
+- **Q3 (Sang duyệt 29/12): page spec RD-63** còn ghi tấm "Chỗ ở gợi ý" chỉ để xem, không có nút chọn, và contract không có field chọn chỗ ở (dòng 54, 73, 129, 133, 137). Đề xuất: sửa bằng một commit `design(rd-63)` trong cùng PR với phiếu này, trước khi code (rule 08). RD-18 đã mô tả đúng.
+- **A1:** RD-63 chỉ đưa các chỗ ở máy chủ gợi ý (F-29: "trong 3 lựa chọn"). Muốn chỗ khác thì vào RD-18.
+- **A2:** khoảng cách của chỗ ở luôn "chưa xác định" vì mốc đo chưa chốt (CQ-IT-05).
+- **A3:** lên lịch lại rồi chọn phương án mới thì chỗ ở theo phương án đó, không giữ chỗ đã đổi.
+- **A4:** B-11 chưa xong nên app chưa ẩn nút với Người xem.
 
 ## 12. Files to Create/Modify
 
-- `lib/core/shared/visited_map/domain/visited_city.dart` — tạo mới (tách từ `visited_map.dart`)
-- `lib/core/shared/visited_map/data/vietnam_outline.dart` — tạo mới (`git mv`)
-- `lib/core/shared/visited_map/presentation/visited_map.dart` — tạo mới (`git mv`; nhãn cho nút, FR-T166-6)
-- `lib/core/shared/visited_map/presentation/big_map_screen.dart` — tạo mới (`git mv`; `title`, FR-T166-6)
-- `lib/features/profile/data/vietnam_outline.dart` — xoá (đã chuyển)
-- `lib/features/profile/presentation/widgets/visited_map.dart` — xoá (đã chuyển)
-- `lib/features/profile/presentation/big_map_screen.dart` — xoá (đã chuyển)
-- `lib/features/profile/presentation/me_screen.dart` — sửa (import)
-- `lib/features/profile/presentation/sheets/city_sheet.dart` — sửa (import)
-- `lib/features/people/state/person_controller.dart` — sửa (`personVisitedCities`, bỏ `personCitiesProvider`)
-- `lib/features/people/presentation/person_screen.dart` — sửa (bản đồ thay `_Cities`)
-- `lib/features/people/presentation/widgets/person_city_sheet.dart` — tạo mới
-- `lib/core/shared/community/domain/community_repository.dart` — sửa (bỏ `fetchVisitedCities`)
-- `lib/core/shared/community/data/remote_people_repository.dart` — sửa (như trên)
-- `lib/core/shared/community/data/mock_community_repository.dart` — sửa (như trên)
-- `lib/core/l10n/arb/app_vi.arb` — sửa (khoá `personMapTitle`)
-- `lib/core/l10n/gen/app_localizations.dart` — sửa (sinh lại)
-- `lib/core/l10n/gen/app_localizations_vi.dart` — sửa (sinh lại)
-- `test/features/people/person_visited_cities_test.dart` — tạo mới (TC-T166-1 đến 4, 12)
-- `test/features/people/person_screen_test.dart` — sửa (TC-T166-5 đến 9, 11, 13; Type B §11 A1)
-- `test/features/people/person_sheets_test.dart` — sửa (khung dựng của một ca, §11 A1)
-- `test/core/shared/visited_map/visited_map_test.dart` — tạo mới (TC-T166-14 đến 16)
-- `test/core/shared/community/remote_people_repository_test.dart` — sửa (Type B §11 A1)
-- `test/me_screen_test.dart` — sửa (import)
+- `lib/features/itinerary/domain/itinerary_save.dart` — sửa (danh sách mới, gắn vào bản nháp, `undoOnto` giữ `lodgingOptions`)
+- `lib/features/itinerary/state/add_to_itinerary_controller.dart` — sửa (thêm một kết quả `AddOutcome` cho chỗ ở được chọn)
+- `lib/features/itinerary/presentation/stay_choices_section.dart` — sửa (nút "Chọn" trong tấm chỗ ở)
+- `lib/features/itinerary/presentation/add_to_itinerary_sheet.dart` — sửa (chạm chỗ ở, "Đang chọn")
+- `lib/features/itinerary/presentation/day_plan_view.dart` — sửa (lưu, báo, Hoàn tác)
+- `lib/core/l10n/arb/app_vi.arb` — sửa (bỏ `placeLodgingUnsupported`; thêm câu báo đã đổi và hai câu ở §11 Q2; dùng lại `placeChoose`, `placeChooseThis`, `mealCurrent`)
+- `lib/core/l10n/gen/app_localizations.dart` — sửa (sinh mã)
+- `lib/core/l10n/gen/app_localizations_vi.dart` — sửa (sinh mã)
+- `test/features/itinerary/domain/swap_lodging_test.dart` — tạo mới (TC-T166-1 → 3)
+- `test/features/itinerary/presentation/stay_choices_section_test.dart` — sửa (TC-T166-4 → 9, §10.1)
+- `test/features/itinerary/add_to_itinerary_sheet_test.dart` — sửa (TC-T166-10 → 12, §10.1)
+- `test/staging/itinerary_staging_test.dart` — sửa (TC-T166-13)
 
-Sổ cập nhật cùng PR theo rule 13, không tính vào 24 file: `scripts/dashboard/data.mjs`, `docs/progress/CHECKLIST-TINH-NANG.md`, journal của phiếu.
+Tổng 12 file. Journal, TEST_PLAN và dashboard không tính.
