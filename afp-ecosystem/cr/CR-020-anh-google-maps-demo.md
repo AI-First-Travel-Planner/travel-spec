@@ -57,7 +57,7 @@ Thử 48 nơi nhiều đánh giá ở Đà Lạt: cả 48 link mở được, đ
 6. Tệp link để ngoài git, như dữ liệu quét trước đây.
 
 ## 6. Câu hỏi cho chủ dự án
-- **Q1.** Nạp cho mọi nơi có link, hay chỉ những ảnh đã có người xem? Đề xuất: chỉ ảnh đã xem, bắt đầu từ khoảng 50 nơi nhiều đánh giá nhất mỗi điểm đến. Đã chọn sẵn 300 ảnh qua một lượt xem, chờ Bình duyệt.
+- **Q1.** Nạp cho mọi nơi có link, hay chỉ những ảnh đã có người xem? Đề xuất: chỉ ảnh đã xem, bắt đầu từ khoảng 50 nơi nhiều đánh giá nhất mỗi điểm đến. **Chốt:** nạp 300 ảnh đã xem, 50 nơi mỗi điểm đến; Bình duyệt 30/12/2026.
 - **Q2 (chờ Sang).** BRULE-ATP-50 đang ghi "Ảnh phải có quyền dùng và hiện tác giả, giấy phép". Ảnh Google Maps không đạt câu này. Đề xuất thêm vào BRD, sau câu đó: "Ngoại lệ: bản demo nội bộ được hiện ảnh Google Maps cho quán ăn, chỗ ở, ghi rõ nguồn; phải tắt và xoá hết trước khi mở cho người ngoài nhóm (CR-020)". BRD **chưa sửa**; Sang đồng ý thì thêm câu này vào chính PR này trước khi merge.
 
 ## 7. Kết cục
@@ -65,7 +65,7 @@ Thử 48 nơi nhiều đánh giá ở Đà Lạt: cả 48 link mở được, đ
 | | |
 |---|---|
 | **Phương án chọn** | Dùng ảnh Google Maps; cách làm A do Backend đề xuất |
-| **Người quyết · ngày** | Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR. Q1, Q2 còn mở |
+| **Người quyết · ngày** | Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR. Q2 còn mở |
 | **Delta hồ sơ** | ADR-E11 mục 12 · `place-api.md` v0.8 + CASC-E-048 · PRD backend FR-BE-64 · data-model · TASK-180 |
 | **Branch / PR** | `backend/spec/anh-ngoai-demo` · travel-spec PR 233 |
 | **Đã ghi DECISIONS** | 30/12/2026, ghi rõ chờ duyệt |
