@@ -4,7 +4,7 @@
 **Dependencies**: TASK-163 (blocks) — phần kiểm của máy chủ theo luật giờ đi mới; đã merge 29/12/2026 (travel-backend PR 165)
 **Parallel**: no — `evals/README.md` với TASK-024, 039 → 043, 104, 105, 116, 117, 138 → 140, 144; `prompts/README.md` với TASK-024, 039, 041, 042, 117, 139; `build.gradle` với TASK-116; `ReplyRunner.java`, `AssistantIT.java` với TASK-162, 163 (kiểm bằng `task-collision.sh`). Các phiếu trùng đều đã có code trên `main`, nên không phiếu nào phải chờ nhau
 
-> Viết 29/12/2026, Bình đồng ý viết phiếu. **Bản nháp: Q1, Q2, Q3 ở §11 chờ Bình chốt; phần dưới viết theo hướng đề xuất.** Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, 162, 163, mặc định tắt. **Không bật cờ cho người dùng trước khi phiếu này xong.**
+> Viết 29/12/2026, Bình chốt Q1, Q2, Q3 (§11) cùng ngày; chờ Sang duyệt. Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, 162, 163, mặc định tắt. **Không bật cờ cho người dùng trước khi phiếu này xong.**
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: chuyến 3 ngày, giờ đi 13:00, cờ bật. Lịch ngày 1 trải từ sáng (TASK-162) và máy chủ nhận đề xuất dời một nơi tới 9:00 (TASK-163). Nhưng câu lệnh gửi AI vẫn dặn "không trước `departureTime` của ngày đầu". Người dùng nhờ "thêm một nơi vào sáng ngày 1" thì La Cà có thể xếp sang chiều hoặc không xếp được.
@@ -169,21 +169,21 @@ Dự kiến không giá trị mong đợi nào của test cũ phải đổi. `Ge
 **Map TEST_PLAN:** SP-08
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ Chờ Bình. Cho AI biết luật giờ đi bằng cách nào?** Đề xuất (a).
+- **Q1 — ✅ Cho AI biết luật giờ đi bằng cách nào?** Bình chốt (a) 29/12/2026.
   - (a) Code tính sẵn `earliestStart`, một câu lệnh v2 cho cả cờ bật và tắt. AI không phải suy luận; giới hạn gửi AI luôn khớp giới hạn máy chủ kiểm. Mặt trái: ngay khi deploy, người dùng chuyển sang v2 dù cờ còn tắt, nên phải đo cả ca cờ tắt (LC-05).
   - (b) Hai câu lệnh, code chọn v1 khi cờ tắt và v2 khi cờ bật. Cờ tắt thì gửi y nguyên như cũ. Mặt trái: phải giữ hai bản song song, và v2 vẫn cần cách phân biệt chuyến trong ngày.
   - (c) Không đổi câu lệnh, chỉ gửi `departureTime = null` khi giờ đi hết hiệu lực. Ít việc nhất. Mặt trái: người dùng hỏi "mấy giờ mình đi?" thì La Cà nói chuyến không có giờ đi, là sai.
-- **Q2 — ⏳ Chờ Bình. Đo bằng Gemini thật thế nào?** Đề xuất (a).
+- **Q2 — ✅ Đo bằng Gemini thật thế nào?** Bình chốt (a) 29/12/2026. Mỗi đợt chạy vẫn phải hỏi Bình trước (§6.3).
   - (a) Một lệnh `./gradlew evalAssistant`, 90 lần gọi cho hai bản, trần 100. So được v1 với v2 và dùng lại cho lần sửa câu lệnh sau.
   - (b) Thử tay vài câu trên máy như TASK-081 TC-06. Bớt khoảng 2 giờ công, vẫn tốn phí gọi AI. Mặt trái: khó so v1 với v2, lần sau phải làm lại từ đầu.
   - (c) Chỉ chạy phần tất định, không tốn phí. Không khuyên: phần này không đọc câu lệnh nên không biết v2 có tác dụng hay không.
-- **Q3 — ⏳ Chờ Bình. Câu "không tự chọn giờ trước `now`" áp cả khi cờ tắt?** Đề xuất (a).
+- **Q3 — ✅ Câu "không tự chọn giờ trước `now`" áp cả khi cờ tắt?** Bình chốt (a) 29/12/2026.
   - (a) Áp luôn. Máy chủ vốn đã từ chối giờ đã qua, nên câu này chỉ giảm số lần La Cà báo không làm được. Đây là khác biệt duy nhất về luật giữa v1 và v2 khi cờ tắt.
   - (b) Bỏ câu này để cờ tắt đúng y luật cũ. Mặt trái: cờ bật thì chuyến đi hôm nay dễ bị từ chối hơn; khi đó bỏ LC-09.
 - **A1 — Không đổi `assistant-api.md`.** §3.6 đã liệt kê giờ đi trong dữ liệu gửi AI; `earliestStart` chỉ là giờ đó hoặc `null`. Dữ liệu này không tới App. Vì vậy không cần dòng cascade.
 - **A2 — Số token và tiền chưa đo.** Báo cáo của lượt v1 cho số token thật; xem số đó trước khi chạy v2.
 - **A3 — CR-019 có thể chạm cùng tệp** (`ReplyRunner.java`, `AssistantModel.java`) khi cho hoạt động chưa có giờ. Chưa có phiếu nào của CR-019 trên `main`; lúc bắt đầu code thì chạy lại `task-collision.sh`.
-- **A4 — TEST_PLAN.** Dòng "Eval AI thật" mới nêu EVAL-06. Bình chốt Q2 (a) thì thêm phần Gemini thật của EVAL-05 vào dòng đó, trong PR spec của phiếu này.
+- **A4 — TEST_PLAN.** Dòng "Eval AI thật" trước đây chỉ nêu EVAL-06. Theo Q2 (a), phần Gemini thật của EVAL-05 có dòng riêng, thêm trong PR spec của phiếu này (TEST_PLAN v0.10).
 - **A5 — Quay lại v1:** đổi hằng `PROMPT`. v1 bỏ qua trường `earliestStart`.
 
 ## 12. Files to Create/Modify
