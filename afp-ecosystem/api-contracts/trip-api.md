@@ -284,7 +284,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
-| v0.5 | 29/12/2026 | §3.1 thêm `Destination.photos`, `Destination.coverPhoto`, dùng kiểu `Photo` của `place-api.md` §3.7. Không đổi hay bỏ field cũ (TASK-174, travel-backend issue 119; chờ Sang duyệt) | CASC-E-046 |
+| v0.5 | 29/12/2026 | §3.1 thêm `Destination.photos`, `Destination.coverPhoto`, dùng kiểu `Photo` của `place-api.md` §3.7. Không đổi hay bỏ field cũ (TASK-174, travel-backend issue 119; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-046 |
 | v0.4 | 29/12/2026 | §3.1 thêm `Destination.coordinates`. §2.6 xoá chuyến xoá luôn nơi tự thêm và kết quả lưu theo `Idempotency-Key` của chuyến. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.3 | 29/12/2026 | §3.2 `departureTime`: khi Backend bật lịch trải cả ngày (mặc định tắt) thì chỉ cắt lịch của chuyến trong ngày. Không đổi field, kiểu, kiểm tra, mã lỗi, nhưng **đổi nghĩa**: App ACK trước khi merge (CR-016, TASK-162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 | v0.2 | 09/12/2026 | §3.2: thêm `intercityTransport` (nullable) — phương tiện liên tỉnh chọn riêng với `preferredTransport`; §2.5 sửa không đổi lịch trình. Đóng CQ-TR-07. Thêm field optional, App cũ bỏ qua được | CASC-E-015 |
