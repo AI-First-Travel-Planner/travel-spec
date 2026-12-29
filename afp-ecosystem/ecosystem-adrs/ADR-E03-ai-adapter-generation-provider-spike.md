@@ -10,7 +10,7 @@
 - **Mục tiêu số một GĐ1: AI tạo được lịch trình** (OBJ-ATP-02). AC-F14.3 / AC-ATP-25: 100% chuyến trong bộ 20 chuyến nhận ≥1 phương án theo ngày **do AI tạo**; AC-F38.6: chạy 3 lần đều đạt.
 - Chất lượng: ≥2/3 phương án hiển thị phù hợp (NFR-ATP-20, AC-F38.3); 100% phương án đúng nhịp đi và đúng thứ tự BRULE-ATP-17, 51 (AC-F38.4) ⟨Δ 27/12 CR-015, chờ Sang duyệt⟩. Tốc độ: p95 < 60 giây khi nhà cung cấp bình thường (NFR-ATP-11); cách đo và định nghĩa "bình thường" còn mở (OQ-15).
 - Ranh giới AI ↔ code (rule `07-ai-project.md`; R-01, R-02, R-06): AI chỉ chọn địa điểm từ danh sách đã cấp; ràng buộc cứng (số ngày, chồng giờ, giờ mở cửa, ≥1 hoạt động có giờ mỗi ngày — AC-F14.2, AC-F14.9) kiểm bằng hàm thuần; chi phí, xếp hạng tính bằng code; đầu ra có schema.
-- Khung giờ 08:00–21:00, cắt theo giờ đi/về, ngày đi hôm nay làm tròn 30 phút (AC-F14.7, OQ-07); hệ thống tự chia ngày giữa các điểm đến (OQ-21); không tự ước tính thời lượng (BRULE-ATP-19).
+- Khung giờ 08:00–21:00, cắt theo giờ đi/về, ngày đi hôm nay làm tròn 30 phút (AC-F14.7, OQ-07); khi bật chế độ lịch trải cả ngày, mặc định tắt, thì khung là 07:00–22:00 và AI nhận phần 08:00–21:00 ⟨Δ 29/12 CR-016⟩; hệ thống tự chia ngày giữa các điểm đến (OQ-21); không tự ước tính thời lượng (BRULE-ATP-19).
 - Lỗi AI: báo người dùng, giữ lịch trình đã lưu (AC-F14.4, SOW §9.1). Ngưỡng dừng chờ và số lần thử lại **mở** (OQ-22). SOW §9.1 và §9 lưu ý 3: "lớp trung gian chung để đổi nhà cung cấp", không khoá cứng.
 - Quyền riêng tư: không gửi email, họ tên vào prompt (`_conventions.md` §8, rule 07); Data safety khai việc gửi dữ liệu cho nhà cung cấp AI (OQ-17 đóng, AC-F37.5); thời gian nhà cung cấp lưu dữ liệu **mở** (OQ-27, AC-F08.2); Q-19 mở.
 - Google Play: ứng dụng có nội dung do AI tạo cần cách người dùng báo nội dung — đã có F-GD1-40 (Must).
@@ -44,7 +44,7 @@
    2. Truy xuất ứng viên từ kho địa điểm (ADR-E04) theo điểm đến, loại, nhãn sở thích; chỉ địa điểm có toạ độ. Ứng viên gửi cho AI dạng ID + thuộc tính tối thiểu (loại, nhãn, đã biết giờ mở cửa hay chưa, đã có thời lượng hay chưa, mức giá nếu có).
    3. Gọi AI qua **adapter `PlannerModel`** (một interface, nhiều bản hiện thực: nhà cung cấp thật, mock — ADR-E07) với **structured output theo JSON schema**; mỗi phương án gồm: các ngày → buổi (sáng/chiều/tối) → danh sách ID theo thứ tự; lựa chọn lưu trú, ăn uống; một câu lý do ngắn tiếng Việt, không chứa số liệu.
    4. Kiểm schema: parse vào `record` Java bằng Jackson rồi kiểm theo JSON schema (ADR-E02); ID ngoài danh sách ⇒ loại ID đó, ghi lý do (R-01, AC-F14.5).
-   5. Lấy chặng qua `routing` (ADR-E05) → **bộ xếp giờ tất định** gán giờ theo giờ mở cửa, thời lượng, thời gian di chuyển, khung 08:00–21:00 (AC-F14.7); địa điểm thiếu thời lượng ⇒ "gợi ý chưa xếp giờ" (BRULE-ATP-19, 39).
+   5. Lấy chặng qua `routing` (ADR-E05) → **bộ xếp giờ tất định** gán giờ theo giờ mở cửa, thời lượng, thời gian di chuyển, khung ngày theo AC-F14.7 (08:00–21:00; bật chế độ lịch trải cả ngày thì 07:00–22:00 ⟨Δ 29/12 CR-016⟩); địa điểm thiếu thời lượng ⇒ "gợi ý chưa xếp giờ" (BRULE-ATP-19, 39).
    6. **Bộ kiểm** quyết hợp lệ (R-02, R-06); không hợp lệ và còn lượt ⇒ một lần gọi sửa kèm danh sách vi phạm; hết lượt ⇒ giữ làm ứng viên phương án thay thế (F-GD1-17).
    7. Chi phí (`costing`), nhịp đi và thứ tự BRULE-ATP-17/51 ⟨Δ 27/12 CR-015, chờ Sang duyệt⟩, lấy tối đa 3 (AC-F14.1); không đủ thì trả số thực có, không tạo phương án giả.
 2. **Ba phương án** sinh song song theo ba hướng khác nhau, hoặc một lần gọi trả ba — chọn theo kết quả spike (độ trễ, độ đa dạng).

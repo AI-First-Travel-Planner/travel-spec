@@ -54,7 +54,7 @@ Form **không** điền sẵn giá trị từ Hồ sơ du lịch (giá trị nh�
 | Ngày về | Bắt buộc; không trước ngày đi; tổng ≤ 14 ngày lịch; đi về trong ngày = 1 ngày | BRULE-ATP-24, 25 · AC-F10.2–F10.4 | ⏳ | Lỗi |
 | Số ngày | Tính tại app để hiển thị = ngày về − ngày đi + 1 | BRULE-ATP-03 | — | Ẩn |
 | Tổng ngân sách | Bắt buộc; VND số nguyên > 0, không trần | BRULE-ATP-26 · AC-F10.5 | ⏳ | Lỗi |
-| Giờ đi / giờ về | Tuỳ chọn; `HH:mm` giờ địa phương; ràng buộc thêm: Chờ quyết (DQ-07) | AC-F11.1 · AC-F14.7 | ⏳ | Để trống (khung 08:00–21:00 do máy chủ áp) |
+| Giờ đi / giờ về | Tuỳ chọn; `HH:mm` giờ địa phương; ràng buộc thêm: Chờ quyết (DQ-07) | AC-F11.1 · AC-F14.7 | ⏳ | Để trống (khung 08:00–21:00 do máy chủ áp; 07:00–22:00 khi máy chủ bật lịch trải cả ngày, CR-016) |
 | Số người | Tuỳ chọn; 1–20 | BRULE-ATP-26 · AC-F11.3 | ⏳ | Để trống (hỏi lại khi tạo lịch trình — `people-count-prompt`) |
 | Sở thích | Tuỳ chọn; 8 giá trị | AC-F07.6 | ⏳ | Dùng hồ sơ / địa điểm phổ biến (máy chủ) |
 | Phương tiện | Tuỳ chọn; danh sách BRULE-ATP-32 | AC-F07.6 | ⏳ | Dùng phương tiện yêu thích trong hồ sơ (máy chủ) |

@@ -1,5 +1,5 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -167,7 +167,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 | `startDate` | `YYYY-MM-DD` | ✔ | Không trước hôm nay |
 | `endDate` | `YYYY-MM-DD` | ✔ | ≥ `startDate`; ngày lịch = `endDate − startDate + 1` ≤ 14 |
 | `budgetVnd` | integer | ✔ | > 0, không trần |
-| `departureTime` | `HH:mm` \| null | — | Giờ đi, giờ địa phương |
+| `departureTime` | `HH:mm` \| null | — | Giờ đi, giờ địa phương. Dùng để cắt lịch ngày đầu. **Từ v0.3**, khi Backend bật lịch trải cả ngày (mặc định tắt): chỉ cắt lịch của chuyến trong ngày; chuyến từ 2 ngày vẫn lưu và trả về như cũ nhưng không cắt ngày 1 (`itinerary-api.md` §3.2) |
 | `returnTime` | `HH:mm` \| null | — | Giờ về, giờ địa phương. Chuyến 1 ngày có `returnTime` trước `departureTime`: CQ-TR-06 |
 | `travelerCount` | integer \| null | — | 1–20 |
 | `interests` | `Interest[]` \| null | — | 1–8, không trùng (`account-api.md` §3.3) |
@@ -262,6 +262,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.3 | 29/12/2026 | §3.2 `departureTime`: khi Backend bật lịch trải cả ngày (mặc định tắt) thì chỉ cắt lịch của chuyến trong ngày. Không đổi field, kiểu, kiểm tra, mã lỗi, nhưng **đổi nghĩa**: App ACK trước khi merge (CR-016, TASK-162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 | v0.2 | 09/12/2026 | §3.2: thêm `intercityTransport` (nullable) — phương tiện liên tỉnh chọn riêng với `preferredTransport`; §2.5 sửa không đổi lịch trình. Đóng CQ-TR-07. Thêm field optional, App cũ bỏ qua được | CASC-E-015 |
 | v0.1 | 24/10/2026 | Khởi tạo: 6 endpoint (danh mục điểm đến, tạo, danh sách, chi tiết, sửa có `version`, xoá); bảng hiệu ứng sửa chuyến đi theo lifecycle PRD-GD1 §9. Nguồn: PRD-GD1 v2.0 | CASC-E-003 |
 

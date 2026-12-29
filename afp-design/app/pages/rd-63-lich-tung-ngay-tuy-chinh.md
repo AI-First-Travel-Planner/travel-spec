@@ -51,7 +51,7 @@ Tấm và menu mở từ màn:
 - Tấm sửa nhanh (phương án đang xem): bước Ngày, Bắt đầu, Ở lại (mỗi nấc 15 phút), cảnh báo, bốn nút Cố định, Lên, Xuống, Xoá, nút chính "Xong".
 - Tấm "Thêm vào chuyến đi": thẻ chuyến; "Thêm thành" (Xếp vào ngày, Chưa xác định ngày giờ, Dự phòng); "Chọn ngày"; "Giờ bắt đầu"; "Ở lại bao lâu?" (30 phút tới 4 giờ); "Loại địa điểm" (8 loại); "Bạn sẽ làm gì ở đây?"; nút "Thêm vào chuyến đi".
 - Hộp "Chọn giờ hoạt động": hai cột cuộn giờ và phút (nấc 5 phút), "Huỷ", "Xong".
-- Tấm "Quán ăn gợi ý" và "Chỗ ở gợi ý": mọi lựa chọn máy chủ trả, theo thứ hạng, cuộn được. Mỗi dòng có icon loại nơi, tên, giá, đánh giá; chỗ ở có thêm khoảng cách. Dòng dùng để tính chi phí có nhãn "Dùng để tính chi phí". Chỉ xem, không có nút chọn hay đổi.
+- Tấm "Quán ăn gợi ý" và "Chỗ ở gợi ý": mọi lựa chọn máy chủ trả, theo thứ hạng, cuộn được. Mỗi dòng có icon loại nơi, tên, giá, đánh giá; chỗ ở có thêm khoảng cách. Dòng dùng để tính chi phí có nhãn "Dùng để tính chi phí". Tấm "Quán ăn gợi ý" chỉ xem, không có nút chọn hay đổi. Tấm "Chỗ ở gợi ý" của lịch đã lưu trên máy chủ, khi có từ hai chỗ, có nút "Chọn" ở mọi chỗ trừ chỗ đang dùng và dòng "Áp dụng cho mọi đêm ở điểm đến này." dưới tiêu đề. Chọn xong tấm đóng, báo "Đã đổi chỗ ở sang {tên}" kèm Hoàn tác. Phương án đang xem thì tấm chỉ xem.
 - Tấm "Ăn ở đâu?": mở từ nút "Đổi quán khác" của bữa ăn có giờ trong lịch; ba lựa chọn, mỗi dòng ghi khoảng cách và giá.
 - Tấm "Bạn muốn đổi gì?" (Lên lịch lại): chip Thong thả hơn, Ít di chuyển, Tiết kiệm hơn, Nhiều món ngon, Nhiều nơi ngoài trời; ô "Hoặc kể thêm cho AI"; câu ghi nơi được giữ; nút "Lên lịch lại".
 
@@ -70,7 +70,7 @@ Chưa có trong MASTER: nút cộng nổi kèm menu nổi; menu nổi cạnh ch�
 | Chặng thiếu dữ liệu | Cột trái ghi "chưa xác định" | Chạm để chọn phương tiện |
 | Ngày còn trống (RD-63g) | Lịch đã lưu: nhân vật, "Thêm hoạt động vào ngày {n}", "Nhấn để chọn mục muốn thêm". Phương án đang xem: "Ngày này chưa có hoạt động." và nút "Bỏ ngày này" | Thêm hoặc bỏ ngày |
 | Ăn uống, chỗ ở của ngày (RD-63o) | Mục "Ăn uống trong ngày" và dòng "Đêm" | Chạm để xem các lựa chọn |
-| Xem quán ăn, chỗ ở gợi ý (RD-63p, RD-63q) | Tấm chỉ xem; thiếu thì ghi "Giá: chưa xác định", "Đánh giá: chưa xác định", "Khoảng cách: chưa xác định" | Đóng |
+| Xem quán ăn, chỗ ở gợi ý (RD-63p, RD-63q) | Quán ăn chỉ xem; chỗ ở của lịch đã lưu chọn được; thiếu thì ghi "Giá: chưa xác định", "Đánh giá: chưa xác định", "Khoảng cách: chưa xác định" | Chọn chỗ ở, Đóng |
 | Ngày không có quán gợi ý | Ẩn mục "Ăn uống trong ngày" | Không có |
 | Điểm đến không có chỗ ở gợi ý | Dòng "Đêm" ghi "Chỗ ở: chưa xác định" | Không chạm được |
 | Lịch trình chưa khớp | Dải cảnh báo đầu màn, ẩn chân "Tối ưu" | "Lên lịch lại" |
@@ -105,7 +105,7 @@ Chưa có trong MASTER: nút cộng nổi kèm menu nổi; menu nổi cạnh ch�
 - Người dùng xoá một nơi → các nơi khác giữ nguyên giờ, snackbar "Đã xoá".
 - Người dùng thêm một nơi chưa có thời lượng → nút "Thêm vào chuyến đi" khoá tới khi chọn "Ở lại bao lâu?".
 - Người dùng đang xem phương án chưa chọn → chân màn có "Chọn lịch này", không có tab Chi tiêu, Kỷ niệm, Ghi chú.
-- Người dùng chạm mục "Ăn uống trong ngày" hoặc dòng "Đêm" → thấy đủ lựa chọn máy chủ trả, một dòng ghi "Dùng để tính chi phí" khi có, không có nút đổi.
+- Người dùng chạm mục "Ăn uống trong ngày" hoặc dòng "Đêm" → thấy đủ lựa chọn máy chủ trả, một dòng ghi "Dùng để tính chi phí" khi có. Tấm quán không có nút đổi; tấm chỗ ở của lịch đã lưu có nút "Chọn".
 - Người dùng xem ngày cuối của chuyến → không có dòng "Đêm".
 - Người dùng chạm một chặng không có dữ liệu → cột trái ghi "chưa xác định", không hiện số 0.
 
@@ -126,15 +126,15 @@ Chưa có trong MASTER: nút cộng nổi kèm menu nổi; menu nổi cạnh ch�
 | RD-63f | Tuỳ chọn của một ngày |
 | RD-63o | Ăn uống trong ngày và dòng "Đêm" |
 | RD-63p | Quán ăn gợi ý, chỉ xem |
-| RD-63q | Chỗ ở gợi ý, chỉ xem |
+| RD-63q | Chỗ ở gợi ý, chọn được ở lịch đã lưu |
 | RD-63g | Ngày còn trống |
 
 ## Ghi chú
-- Quán ăn, chỗ ở gợi ý chỉ để xem (Sang chốt 24/12/2026, TASK-096, TASK-097). Đổi quán, đổi chỗ ở và chia quán theo bữa để phiếu sau, khi staging có. Tấm "Nghỉ đêm ở đâu?" đã bỏ khỏi mockup.
+- Tấm "Quán ăn gợi ý" chỉ để xem (Sang chốt 24/12/2026, TASK-096, TASK-097); đổi quán bằng "Đổi quán khác". Đổi chỗ ở ngay trong tấm "Chỗ ở gợi ý" (Sang chốt 29/12/2026, TASK-166), thay phần chỉ xem của chỗ ở. Tấm "Nghỉ đêm ở đâu?" đã bỏ khỏi mockup.
 - Quán và chỗ ở gợi ý không phải hoạt động có giờ, nên không tính vào số hoạt động trên ảnh bìa.
 - Đánh giá có số thì viết như tấm RD-18. Mockup ghi tiền dạng "₫"; app ghi "đ" theo MASTER §8.
 - Phần lấy từ OnDetour, vượt FL: quản lý ngày (thêm, chuyển, sắp xếp, xoá ngày, OFL-12); mục Dự phòng và "Chưa xác định ngày giờ" do người dùng tự đặt (OFL-10); loại địa điểm và ô "Bạn sẽ làm gì ở đây?"; dải gợi ý quanh điểm đến; lịch trình của người khác; bốn tab của chuyến; đổi phương tiện từng chặng.
-- Contract hiện tại chặn một số thao tác: `PUT …/activities` đòi đúng tập ngày của lịch (`ITINERARY_DAYS_MISMATCH`) nên chưa thêm, bớt, đổi chỗ ngày được; cần `placeId` nên chưa nhận nơi nhập tay; không có field chọn quán, chọn chỗ ở, phương tiện chặng.
+- Contract hiện tại chặn một số thao tác: `PUT …/activities` đòi đúng tập ngày của lịch (`ITINERARY_DAYS_MISMATCH`) nên chưa thêm, bớt, đổi chỗ ngày được; cần `placeId` nên chưa nhận nơi nhập tay; không có field chọn phương tiện chặng.
 - Kéo đổi thứ tự trong mockup giữ nguyên giờ. Contract và MASTER §5 coi thứ tự là thứ tự giờ bắt đầu (CQ-IT-03). Cần chốt trước khi viết task.
 - Chữ trên mockup khác nhãn MASTER §7: "Chưa xếp giờ" (MASTER: "Gợi ý chưa xếp giờ"), "Chưa có giờ mở cửa — hãy kiểm tra trước khi đi" (MASTER: "chưa rõ giờ mở cửa, kiểm trước khi đi"). Cần chọn một bản.
 - Tab Chi tiêu, Quét hoá đơn, Check-in trong menu cộng thuộc FL-28 (GĐ2) và FL-25 (GĐ3), dựng theo RD-22, RD-54, RD-50.
