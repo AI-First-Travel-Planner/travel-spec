@@ -246,6 +246,7 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK
 - Chỉ thêm mốc mà không dời giờ thì không được: 112 trong 198 ngày không còn chỗ cho đủ bữa ăn.
 - Hai nơi tham quan cách nhau từ 2 giờ tăng từ 104 lên 167 ngày, vì ở giữa có bữa ăn và nghỉ. Phải hiện các mốc trên App thì ngày mới không trông trống hơn.
 - Hỏi tuyến tới từng quán, khách sạn thêm khoảng 590 lượt cho 20 chuyến. Đề xuất chỉ hỏi cho lịch người dùng đã chọn.
+- **Tính lại cùng ngày, giữ mốc buổi của AC-BE-23.8** (bảng trên bỏ sót luật này, kéo 27/44 nơi buổi tối lên trước 17:00). Với cách đề xuất ở khung 07:00–22:00: 6 ngày hết từ 15:00 trở về trước, 63 ngày từ 17:00 trở về trước, 10 ngày phải giữ giờ cũ, 3 ngày đổi thứ tự. Số dùng để quyết định là bảng ở TASK-161 §1.
 - Phép tính thử chọn giờ theo đúng các chỉ số này nên kết quả thật có thể kém hơn. Phải đo lại bằng EVAL-01.
 
 ### 5.12 Ngoài phạm vi
