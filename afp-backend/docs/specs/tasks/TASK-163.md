@@ -4,14 +4,14 @@
 **Dependencies**: TASK-162 (blocks) — thêm tham số giờ bắt đầu ngày 1 vào `MealSlots` và khung ngày mới; chưa code, phiếu ở PR travel-spec 207
 **Parallel**: no — `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanOptionService.java` với TASK-038, 080, 115, 140 (đều đã merge); `ItineraryService.java`, `ItineraryQueryIT.java`, `ReplyRunner.java`, `AssistantIT.java` với TASK-162, làm trước phiếu này (kiểm bằng `task-collision.sh`)
 
-> Bản nháp 29/12/2026. Bình chốt cách lấy giờ tạo từ `plan_job` ngày 29/12/2026 (TASK-162 Q4). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, TASK-162, mặc định tắt. Phần trợ lý La Cà và giờ đi (FR-T163-6, §6.3, Q2): ⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang. **Không bật cờ cho người dùng trước khi phiếu này xong.**
+> Bản nháp 29/12/2026. Bình chốt cách lấy giờ tạo từ `plan_job` ngày 29/12/2026 (TASK-162 Q4). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, TASK-162, mặc định tắt. Phần trợ lý La Cà và giờ đi (FR-T163-6, §6.3, Q2): Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR. **Không bật cờ cho người dùng trước khi phiếu này xong.**
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: chuyến 3 ngày đi hôm nay, tạo lịch lúc 15:00. Phương án chỉ tính bữa tối cho ngày 1. Chọn phương án rồi mở lại lịch, máy chủ không còn biết lịch được tạo lúc 15:00 nên tính thêm bữa sáng và bữa trưa. Tiền của lịch vì vậy khác tiền của phương án vừa chọn.
 
 Phiếu này lấy lại giờ tạo từ bản ghi lần tạo lịch, để bữa ăn và tiền ăn ngày 1 khớp với phương án.
 
-Việc thứ hai (⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang): La Cà đang từ chối dời hoạt động ngày 1 tới trước giờ đi. Khi bật cờ, ngày 1 của chuyến từ 2 ngày trải từ sáng (TASK-162), nên lịch có hoạt động lúc 9:00 mà nhờ La Cà dời một nơi tới 9:00 lại bị từ chối. Phiếu này cho La Cà theo cùng luật giờ đi với lịch.
+Việc thứ hai (Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR): La Cà đang từ chối dời hoạt động ngày 1 tới trước giờ đi. Khi bật cờ, ngày 1 của chuyến từ 2 ngày trải từ sáng (TASK-162), nên lịch có hoạt động lúc 9:00 mà nhờ La Cà dời một nơi tới 9:00 lại bị từ chối. Phiếu này cho La Cà theo cùng luật giờ đi với lịch.
 
 **In-scope:** bữa ăn và tiền ăn ngày 1 khi đọc lại lịch đã lưu, xem trước chi phí, và khi trợ lý La Cà cần biết ngày có bữa nào; giới hạn giờ đi khi La Cà đề xuất sửa lịch.
 
@@ -34,7 +34,7 @@ Việc thứ hai (⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang): 
 | Phiếu cũ | TASK-075 §6 | Giữ nguyên văn; ý "không trước giờ đi của ngày đầu" thay bằng §6.3 khi cờ bật |
 | ADR | n/a | Không có quyết định kiến trúc |
 | Contract | `itinerary-api.md` v0.18 §2.6, §2.7, §3.8, §3.9 | Không đổi field; chỉ khác giá trị `costEstimate` |
-| Contract | `assistant-api.md` lý do `no_valid_schedule` | Đổi câu chữ theo §6.3 ở PR travel-spec 219; ⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang |
+| Contract | `assistant-api.md` lý do `no_valid_schedule` | Đổi câu chữ theo §6.3 ở PR travel-spec 219; Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR |
 | Design (consumer) | `afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` · `rd-64-chi-phi-uoc-tinh.md` | App đọc chi phí như hiện nay |
 | Rule | `03-structure.md` · R-BE-01 (thiếu khác 0) | `itinerary`, `assistant` không đọc thẳng bảng của `planner` |
 
@@ -44,7 +44,7 @@ Việc thứ hai (⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang): 
 - **FR-T163-3 — Ba nơi cùng kết quả.** Đọc lịch, xem trước chi phí và trợ lý La Cà lấy bữa từ cùng một hàm.
 - **FR-T163-4 — Chỉ tra khi cần.** Cờ tắt hoặc lịch chắc chắn không tạo vào ngày đi thì không thêm truy vấn.
 - **FR-T163-5 — Không tìm được thì vẫn trả lịch.** Tính theo giờ đi, giờ về, không báo lỗi.
-- **FR-T163-6 — La Cà theo luật giờ đi mới.** Cờ bật thì chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi (§6.3). ⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang.
+- **FR-T163-6 — La Cà theo luật giờ đi mới.** Cờ bật thì chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi (§6.3). Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR.
 
 ## 4. Giao diện & Trạng thái
 Máy chủ không có màn. Các trạng thái tải, rỗng, lỗi, mất mạng của App không đổi.
@@ -83,7 +83,7 @@ Không có migration. Chỉ đọc bảng `plan_job` (module `planner` sở hữ
 | Bữa không còn trong ngày nhưng lịch vẫn lưu quán cho bữa đó | Không tính tiền bữa đó; dòng quán vẫn trả về như đã lưu |
 
 ### 6.3 Giờ đi khi La Cà đề xuất sửa lịch
-⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang (Q2).
+Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR (Q2).
 
 | Trường hợp | Cờ tắt | Cờ bật |
 |---|---|---|
@@ -111,7 +111,7 @@ Tối đa thêm một truy vấn cho mỗi lần đọc, kể cả khi đọc nh
 - [ ] **AC-T163-5** — WHEN chuyến có lần tạo mới chưa được chọn, THE SYSTEM SHALL giữ tiền ăn của lịch đã lưu theo lần tạo cũ.
 - [ ] **AC-T163-6** — WHEN tính bữa của ngày 1, THE SYSTEM SHALL cho cùng kết quả khi đọc lịch, khi xem trước chi phí và ở trợ lý La Cà.
 - [ ] **AC-T163-7** — WHEN đọc nhiều lịch một lần, THE SYSTEM SHALL đọc `plan_job` không quá một truy vấn.
-- [ ] **AC-T163-8** — WHILE cờ bật, WHEN La Cà đề xuất dời hoạt động ngày 1 của chuyến từ 2 ngày tới trước giờ đi, THE SYSTEM SHALL không từ chối vì giờ đi. (⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang)
+- [ ] **AC-T163-8** — WHILE cờ bật, WHEN La Cà đề xuất dời hoạt động ngày 1 của chuyến từ 2 ngày tới trước giờ đi, THE SYSTEM SHALL không từ chối vì giờ đi. (Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR)
 - [ ] **AC-T163-9** — IF chuyến trong ngày và đề xuất bắt đầu trước giờ đi, hoặc giờ đề xuất đã qua, THEN THE SYSTEM SHALL từ chối như hiện nay, dù cờ bật hay tắt.
 - [ ] **AC-T163-10** — WHILE cờ tắt, THE SYSTEM SHALL từ chối mọi đề xuất trước giờ đi của ngày 1 như hiện nay.
 
@@ -141,7 +141,7 @@ Dự kiến không test cũ nào phải đổi, vì cờ mặc định tắt. C�
 
 ## 11. Giả định & Câu hỏi mở
 - **Q1 — ✅ Lấy giờ tạo từ đâu?** Bình chốt 29/12/2026: từ `plan_job` (TASK-162 Q4, cách d).
-- **Q2 — ⏳ tạm chọn, chờ Bình xác nhận; chưa hỏi Sang.** Khi bật cờ, La Cà xét giờ đi thế nào? (a) chỉ chặn với chuyến trong ngày, như luật mới của lịch; (b) giữ chặn mọi chuyến như nay. Tạm theo (a). Chọn (b) thì bỏ FR-T163-6, §6.3, AC-T163-8 → 10, TC-12 → 16. Điểm này không nằm trong 5 điểm đã xác nhận của CR-016.
+- **Q2 — Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR.** Khi bật cờ, La Cà xét giờ đi thế nào? Chốt (a). (a) chỉ chặn với chuyến trong ngày, như luật mới của lịch; (b) giữ chặn mọi chuyến như nay. Điểm này không nằm trong 5 điểm đã xác nhận của CR-016.
 - **A1 — `started_at` có thể sớm hơn giờ dùng khi tạo một chút.** `PlanJobRunner` ghi `started_at` rồi mới lấy giờ để tính phương án, thường cách nhau rất ngắn. Chỉ lệch khi hai lần đó nằm hai bên mốc 30 phút hoặc nửa đêm. Chấp nhận; muốn khớp tuyệt đối thì phải cho `PlanJobRunner` dùng chính `started_at`, là việc khác.
 - **A2 — Lịch chép từ cộng đồng** đi đúng hôm nay vẫn có thể tính cả bữa đã qua. Trường hợp hẹp, chấp nhận.
 
