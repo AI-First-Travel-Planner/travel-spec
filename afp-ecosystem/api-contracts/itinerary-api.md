@@ -1,5 +1,5 @@
 ---
-version: v0.18
+version: v0.19
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -14,7 +14,7 @@ consumers: [afp-app]
 
 | Feature | Tên | Phủ trong contract này |
 |---|---|---|
-| F-GD1-14 | Sinh phương án | Job tạo phương án: tạo, trạng thái + giai đoạn, kết quả 0–3 phương án · AC-F14.1 → F14.9 |
+| F-GD1-14 | Sinh phương án | Job tạo phương án: tạo, trạng thái + giai đoạn, kết quả 0–3 phương án · AC-F14.1 → F14.10 |
 | F-GD1-15 | Ba nhịp đi và thứ tự phương án | `PlanOption.pace`, `PlanOption.rank`, `costEstimate.overBudgetVnd` · AC-F15.6 → F15.11 (tính ở Backend) |
 | F-GD1-16 | So sánh và chọn | Danh sách phương án, chọn phương án · AC-F16.1 → F16.5 |
 | F-GD1-17 | Phương án thay thế | `kind = alternative` + `violations` · AC-F17.1 → F17.4 |
@@ -366,6 +366,15 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 
 **Phương án hợp lệ** (thuật ngữ PRD-GD1 §2): đúng số ngày lịch, không chồng giờ, không có hoạt động ngoài giờ mở cửa đã biết, mỗi ngày ≥ 1 hoạt động có giờ — trừ ngày di chuyển liên tỉnh, ngày 1 khi tạo sau 20:00 và ngày có khung giờ còn lại dưới 2 giờ do giờ đi, giờ về (AC-F14.2, F14.9; BRULE-ATP-45). Khung giờ mỗi ngày (AC-F14.7): 08:00–21:00 giờ địa phương khi không có giờ đi/giờ về; có giờ đi thì ngày đầu bắt đầu từ giờ đi, có giờ về thì ngày cuối kết thúc ở giờ về; ngày đi là hôm nay và không có giờ đi thì bắt đầu từ giờ tạo làm tròn lên mốc 30 phút. Chuyến nhiều điểm đến: hệ thống tự chia ngày, mỗi điểm đến ≥ 1 ngày (AC-F10.7).
 
+**Khi Backend bật lịch trải cả ngày** (từ v0.19; cờ của Backend, mặc định tắt, không có field báo cờ đang bật). Các ý dưới đây thay phần tương ứng ở đoạn trên:
+
+- Khung ngày 07:00–22:00. `departureTime` chỉ cắt lịch của chuyến trong ngày; chuyến từ 2 ngày thì ngày 1 trải từ sáng, nên có thể có hoạt động trước `departureTime`. `returnTime` giữ nghĩa cũ.
+- Ngày đi là hôm nay: bắt đầu từ giờ tạo làm tròn lên mốc 30 phút, kể cả khi có giờ đi, trừ chuyến trong ngày có giờ đi. Tạo sau 21:00 thì ngày 1 chỉ có gợi ý chưa xếp giờ.
+- Nơi tham quan xếp trong 08:00–21:00; từ 21:00 tới 22:00 chỉ xếp nơi giải trí, mua sắm, ẩm thực, biển đã biết chắc còn mở, và không áp cho Thong thả. Hoạt động người dùng đã giữ không bị xét các giới hạn này.
+- Được miễn điều kiện ≥ 1 hoạt động có giờ: ngày di chuyển liên tỉnh và ngày còn dưới 2 giờ trong phần 08:00–21:00 do giờ về, do giờ tạo khi đi hôm nay, hoặc do giờ đi của chuyến trong ngày.
+- Giữa các hoạt động có quãng trống dành cho bữa ăn, cà phê, nhận và trả phòng. Contract chưa trả các quãng này; `activities` vẫn chỉ gồm nơi tham quan (AC-F14.10).
+- Bữa ăn của ngày 1 theo cùng khung: chuyến từ 2 ngày có giờ đi muộn vẫn có đủ quán trưa, tối và tiền ăn ngày 1. Tiền ăn của lịch đã lưu vì vậy có thể đổi khi mở lại.
+
 ### 3.3 `Day`
 
 | Field | Kiểu | Ghi chú |
@@ -395,7 +404,7 @@ Ví dụ thất bại (AI lỗi — AC-F14.4):
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
 | `place` | `Place` | — | |
-| `reason` | enum | — | `visit_duration_unknown` — thiếu thời lượng, có cảnh báo (AC-F19.1, BRULE-ATP-39) · `no_time_slot` — ngày 1 khi tạo sau 20:00 (AC-F14.7) |
+| `reason` | enum | — | `visit_duration_unknown` — thiếu thời lượng, có cảnh báo (AC-F19.1, BRULE-ATP-39) · `no_time_slot` — ngày 1 khi tạo sau 20:00, hoặc sau 21:00 khi Backend bật lịch trải cả ngày (AC-F14.7) |
 | `date` | `YYYY-MM-DD` | ✔ | Gắn với một ngày khi `reason = no_time_slot`; `null` với `visit_duration_unknown` |
 
 ### 3.6 `Leg` — chặng di chuyển
@@ -601,6 +610,7 @@ Khác:
 | v0.16 | 28/12/2026 | §3.7 `LodgingOptions`: nơi vừa ngân sách đứng trước, rồi nơi vượt ngân sách rẻ trước, nơi chưa có giá đứng cuối; xét riêng từng phương án nên ba phương án có thể khác nơi ở. Không đổi field, kiểu, endpoint, mã lỗi (TASK-157; Sang duyệt theo đề xuất, Bình báo lại 28/12/2026) | CASC-E-040 |
 | v0.17 | 28/12/2026 | §3.7 `DiningOption`: đổi thứ tự chọn quán theo BRULE-ATP-28. Không đổi field, kiểu, số dòng, endpoint, mã lỗi (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
 | v0.18 | 29/12/2026 | §3.8 `isOverBudget`: chỉ phương án `packed` được vượt ngân sách, tối đa 20%, khi hệ thống còn cách giảm. Không đổi field, kiểu, endpoint, mã lỗi (TASK-160; Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026) |
+| v0.19 | 29/12/2026 | §3.2: luật khung ngày khi Backend bật lịch trải cả ngày (mặc định tắt): 07:00–22:00, giờ đi chỉ cắt chuyến trong ngày, có quãng trống cho bữa ăn và nghỉ. §3.5 `no_time_slot` theo mốc mới. Không đổi field, kiểu, endpoint, mã lỗi, nhưng **đổi nghĩa** `departureTime`: App ACK trước khi merge (CR-016, TASK-161, 162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 
 ## 7. Câu hỏi mở
 

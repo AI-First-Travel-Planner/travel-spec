@@ -45,7 +45,7 @@ Thời điểm cần xong lấy theo nhóm việc dùng tới feature (`PRD-GD1.
 | OQ-24 | Sở thích: ẩm thực, thiên nhiên, biển, văn hoá – lịch sử, mua sắm, vui chơi giải trí, chụp ảnh, nghỉ dưỡng · phong cách: tiết kiệm, cân bằng, thoải mái · mức phù hợp = số sở thích khớp nhãn | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | OQ-26 | Số điểm đến > số ngày lịch: chặn khi tạo chuyến đi | 23/10/2026 | Sang — PRD-GD1 v1.2 |
 | Q-25 | Bản sao lưu và nhật ký xoá trong tối đa 30 ngày sau khi xoá tài khoản | 23/10/2026 | Sang — PRD-GD1 v1.2 |
-| OQ-07 | Khung 08:00–21:00 giờ địa phương; cắt theo giờ đi/giờ về nếu có; ngày đi là hôm nay thì từ giờ tạo làm tròn lên mốc 30 phút (BRULE-ATP-45); tạo sau 20:00 thì ngày 1 chỉ có gợi ý chưa xếp giờ | 23/10/2026 | Sang — PRD-GD1 v1.1 |
+| OQ-07 | Khung 08:00–21:00 giờ địa phương; cắt theo giờ đi/giờ về nếu có; ngày đi là hôm nay thì từ giờ tạo làm tròn lên mốc 30 phút (BRULE-ATP-45); tạo sau 20:00 thì ngày 1 chỉ có gợi ý chưa xếp giờ. CR-016 (29/12/2026) thêm luật khung 07:00–22:00 khi bật chế độ lịch trải cả ngày | 23/10/2026 | Sang — PRD-GD1 v1.1 |
 | OQ-18 | Tổng chi phí tính theo lựa chọn lưu trú/ăn uống xếp đầu, ghi "tính theo lựa chọn 1" | 23/10/2026 | Sang — PRD-GD1 v1.1 |
 | OQ-19 | Bằng tổng: ít khoản "chưa gồm" trước, rồi thứ tự sinh; dự phòng làm tròn lên 1.000 VND | 23/10/2026 | Sang — PRD-GD1 v1.1 |
 | OQ-21 | Hệ thống tự chia số ngày giữa các điểm đến, mỗi điểm đến ≥1 ngày, người dùng sửa sau | 23/10/2026 | Sang — PRD-GD1 v1.1 |
