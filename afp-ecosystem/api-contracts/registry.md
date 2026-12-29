@@ -49,6 +49,8 @@
 | GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.3 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; số phút từng chặng `inputLegs`, `suggestedLegs` (v0.3) theo TASK-173, chưa code; staging đã nạp bảng 09/12/2026 |
 | GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
 | PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 (TASK-046, travel-backend #84) |
+| PUT | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | scaffold | — | FR-KP-68 (RD) | RD-36 | Đặt, đổi ảnh đại diện; ảnh `kind = avatar` đã `ready` · TASK-176 |
+| DELETE | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | scaffold | — | FR-KP-68 (RD) | RD-36 | Về hình mặc định · TASK-176 |
 | GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
 | GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88) |
 | GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |

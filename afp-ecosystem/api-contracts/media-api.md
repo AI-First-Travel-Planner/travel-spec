@@ -1,5 +1,5 @@
 ---
-version: v0.1.1
+version: v0.1.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -23,7 +23,8 @@ consumers: [afp-app]
 
 | `kind` | Đối tượng giữ ảnh | Contract gắn ảnh | Khi nào |
 |---|---|---|---|
-| `avatar`, `checkin` | Hồ sơ cộng đồng, bài check-in | `community-api.md` v0.2 (additive) | Sau v0.1 này |
+| `avatar` | Hồ sơ cộng đồng | `community-api.md` v0.2 §2.1 | Đã có (v0.1.2) |
+| `checkin` | Bài check-in | `community-api.md` bản sau | Khi làm check-in |
 | `trip_cover`, `trip_memory` | Chuyến, kỷ niệm | `trip-api.md` (FR-CD-42, 44) | Khi làm nhóm "đi cùng nhau" |
 | `receipt` | Khoản chi, lượt quét hoá đơn | `expense-api.md` | Khi làm nhóm chi tiêu |
 | `chat_image` | Tin nhắn | `chat-api.md` | Khi làm chat |
@@ -41,7 +42,7 @@ Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải 
 - **Bỏ GPS hai lần** (NFR-03, Sang chốt 17/12/2026, CQ-M02): app bỏ GPS và EXIF trên máy trước §2.1; kho bỏ thêm khi nhận; §2.2 kiểm bản lưu không còn GPS (spike ADR-E11, 19/12/2026). ⏳ Ảnh HEIC thật chưa kiểm (CQ-ME-01).
 - **Hạn:** chữ ký 15 phút, chỉ tải được **một** ảnh. Ảnh chưa gắn vào đâu quá 24 giờ bị xoá.
 - **URL ảnh:** Backend sinh URL ký mỗi lần trả dữ liệu; **app không lưu URL lâu dài**, cần thì lấy lại từ endpoint của đối tượng chứa ảnh. URL không tự hết hạn, nhưng ngừng dùng được khi ảnh bị ẩn hoặc xoá (ADR-E11 Decision 5, 6).
-- **Giữ ảnh:** một ảnh có thể được nhiều đối tượng giữ. Hết đối tượng giữ ⇒ xoá trong vòng 7 ngày (Sang chốt 17/12/2026, CQ-D02).
+- **Giữ ảnh:** một ảnh có thể được nhiều đối tượng giữ. Hết đối tượng giữ ⇒ xoá trong vòng 7 ngày (Sang chốt 17/12/2026, CQ-D02). Ảnh vừa thôi được giữ còn gắn lại được **ít nhất 24 giờ** (cho "Hoàn tác"), rồi mới bị dọn (từ v0.1.2). Chủ ảnh muốn xoá sớm hơn thì gọi §2.4.
 - **Tần suất:** ⏳ 60 lượt §2.1 mỗi giờ mỗi tài khoản ⇒ `429 COMMON_RATE_LIMITED` + `Retry-After` (CQ-ME-03).
 
 ## 2. Endpoint
@@ -215,6 +216,7 @@ Mã chung: `account-api.md` §4.1. Mã `MEDIA_*` dùng ở đây và ở mọi c
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
 | v0.1 | 19/12/2026 | Tạo: 4 endpoint tải ảnh dùng chung, 8 `MediaKind`, 8 mã `MEDIA_*`. Từ nháp RD `media.md` v0.1-draft; bỏ phần gắn ảnh sang contract của đối tượng | CASC-E-029 |
+| v0.1.2 | 29/12/2026 | §1.2 ảnh đại diện gắn ở `community-api.md` v0.2; §1.3 ảnh vừa thôi được giữ còn gắn lại được ít nhất 24 giờ. Không đổi shape, không mã lỗi mới. Nguồn: TASK-176 | CASC-E-047 |
 | v0.1.1 | 20/12/2026 | `409 MEDIA_UPLOAD_MISSING` không lưu idempotency; thêm `failureReason`; làm rõ `MEDIA_REJECTED` (review PR #101). Additive | CASC-E-031 |
 
 ## 7. Câu hỏi mở

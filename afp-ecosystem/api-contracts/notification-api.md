@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.1.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -84,7 +84,7 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 { "success": true, "data": [
   { "id": "01900000-0000-7000-8000-0000000e8001", "type": "feed.like.received",
     "title": "Hà và 2 người khác", "body": "đã thích chuyến bạn chia sẻ",
-    "actor": { "accountId": "01900000-0000-7000-8000-000000000a02", "displayName": "Hà", "username": "ha.tran", "isFollowing": false },
+    "actor": { "accountId": "01900000-0000-7000-8000-000000000a02", "displayName": "Hà", "username": "ha.tran", "avatar": null, "isFollowing": false },
     "groupedCount": 3,
     "target": { "kind": "post", "available": true, "tripId": null, "jobId": null, "postId": "01900000-0000-7000-8000-0000000c1001", "commentId": null, "accountId": null },
     "readAt": null, "createdAt": "2027-01-08T09:00:00Z" } ],
@@ -151,7 +151,7 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 | `id` | UUIDv7 | — | |
 | `type` | string | — | §1.1. App gặp loại lạ ⇒ hiện `title`, `body`, không mở đích |
 | `title`, `body` | string | — | Tiếng Việt, Backend dựng lúc trả (§3.3); có tên người nên không ghi log |
-| `actor` | `ProfileSummary` | ✔ | `community-api.md` §3.2; người làm gần nhất. `null` = do hệ thống (`plan.job.completed`) |
+| `actor` | `ProfileSummary` | ✔ | `community-api.md` §3.2, có `avatar` từ v0.1.1; người làm gần nhất. `null` = do hệ thống (`plan.job.completed`) |
 | `groupedCount` | integer | — | Số người trong nhóm gộp; 1 nếu không gộp |
 | `target` | `NotificationTarget` | — | §3.2 |
 | `readAt` | ISO UTC | ✔ | `null` = chưa đọc |
@@ -244,6 +244,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.1.1 | 29/12/2026 | `actor` có thêm `avatar` theo `ProfileSummary` của `community-api.md` v0.2. Additive. Nguồn: TASK-177 | CASC-E-047 |
 | v0.1 | 19/12/2026 | Tạo: 8 endpoint, 5 loại thông báo từ tính năng đã có, công tắc 2 nhóm, thông điệp đẩy FCM. Từ nháp RD `notification.md` v0.1-draft. 20/12: chốt CQ-NT-01…04 (§7), công tắc chỉ điều khiển đẩy | CASC-E-030 |
 
 ## 7. Câu hỏi đã chốt

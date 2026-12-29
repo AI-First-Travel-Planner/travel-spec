@@ -1,12 +1,12 @@
 ---
-version: v0.1.4
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
 ---
 # community-api.md
 
-> Contract cho khám phá và cộng đồng theo nghiệp vụ RD (`travel-connect/docs/rd-spec/PRD.md` v0.7, Sang duyệt 15/12/2026, nhóm E và FR-CD-48), phần **không cần ảnh**: trang cá nhân, theo dõi, chặn, ẩn, báo cáo, chia sẻ chuyến đi, bảng tin, thích, bình luận, lưu, chép chuyến, chấm sao địa điểm.
+> Contract cho khám phá và cộng đồng theo nghiệp vụ RD (`travel-connect/docs/rd-spec/PRD.md` v0.7, Sang duyệt 15/12/2026, nhóm E và FR-CD-48), phần không cần ảnh, và từ v0.2 ảnh đại diện: trang cá nhân, theo dõi, chặn, ẩn, báo cáo, chia sẻ chuyến đi, bảng tin, thích, bình luận, lưu, chép chuyến, chấm sao địa điểm.
 > Phiếu: [CR-007](../cr/CR-007-social-community.md). Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. Mã lỗi và hành vi dùng chung: [`account-api.md`](./account-api.md) §4.1. Kiểu `Day`, `Activity`, `CostEstimate`: [`itinerary-api.md`](./itinerary-api.md) §3. Kiểu `Place`: [`place-api.md`](./place-api.md) §3.1.
 
 ## 1. Phạm vi
@@ -15,7 +15,7 @@ consumers: [afp-app]
 
 | FR (RD PRD) | Nội dung | Endpoint | Màn |
 |---|---|---|---|
-| FR-KP-68 | Trang cá nhân: tên hiển thị, tên người dùng duy nhất, giới thiệu | §2.1 | RD-36 |
+| FR-KP-68 | Trang cá nhân: tên hiển thị, tên người dùng duy nhất, giới thiệu; ảnh đại diện (từ v0.2) | §2.1 | RD-36 |
 | FR-KP-69 | Theo dõi một chiều | §2.2 | RD-36, RD-08 |
 | FR-KP-70 | Trang người khác: hồ sơ, chuyến được chia sẻ | §2.1, §2.6 | RD-08 |
 | FR-KP-71 | Ẩn bài, ẩn mọi bài của một người, chặn, bỏ chặn, báo cáo người, chuyến được chia sẻ, bình luận | §2.3, §2.4 | RD-08, RD-09, RD-10, RD-47 |
@@ -32,13 +32,13 @@ Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung c�
 
 | Phần | Vì sao | Khi nào |
 |---|---|---|
-| Bài check-in (FR-KP-62), ảnh đại diện, kỷ niệm, tab "Nơi đang ở" của bảng tin | Cần ảnh: ADR lưu trữ và xử lý ảnh (FR-NN-87) chưa có | v0.2 sau ADR ảnh: thêm loại bài `check_in`, mức xem "Bạn bè" cho check-in, additive |
+| Bài check-in (FR-KP-62), kỷ niệm, tab "Nơi đang ở" của bảng tin | v0.2 mới gắn ảnh đại diện; kho ảnh đã có (`media-api.md`) | Bản sau: thêm loại bài `check_in`, mức xem "Bạn bè" cho check-in, additive |
 | Nhờ AI chỉnh chuyến được chia sẻ (AC-KP-64.3) | Cần `planner` nhận lịch gốc làm đầu vào | Đổi `itinerary-api.md` riêng |
 | Trang web chờ của link chia sẻ (R-08.4, AC-CD-48.6) | Mặt `web`, không phải App | Contract trang web riêng; v0.1 chỉ định dạng link (§3.12) |
 | Xử lý báo cáo, khoá tài khoản (AD-02 → AD-04) | Mặt quản trị | Contract quản trị riêng; v0.1 chỉ nhận báo cáo |
 | Gửi bài cho bạn bè, nhóm (AC-KP-63.4), trò chuyện (FR-KP-72, 73) | Cần chat, đồng bộ tức thì (FR-NN-89) | Contract riêng |
-| Thêm nơi trong bài vào chuyến (AC-KP-63.3) | Bài có nơi là check-in | v0.2 |
-| Liên kết mạng xã hội, bản đồ thành phố đã tới | Cần CR (FR-KP-68) · cần check-in | Theo CR / v0.2 |
+| Thêm nơi trong bài vào chuyến (AC-KP-63.3) | Bài có nơi là check-in | Cùng check-in |
+| Liên kết mạng xã hội, bản đồ thành phố đã tới | Cần CR (FR-KP-68) · cần check-in | Theo CR / cùng check-in |
 | Dòng "Nghỉ đêm: {chỗ ở}" và "Đã chi {tiền}" của RD-10 | Lịch trình chưa lưu chỗ ở đã chọn (chỉ có gợi ý lưu trú); chưa có tính năng ghi chi tiêu. AC-CD-48.3: chưa có số đã chi ⇒ dùng ước tính, nên v0.1 chỉ trả `costEstimate` | Khi có chỗ ở đã chọn và ghi chi tiêu: thêm field additive vào `SharedTrip` |
 | Tìm tổng hợp, bản đồ khám phá, sự kiện, tự dịch, đóng góp địa điểm (FR-KP-65 → 67, 74, 75, 78) | Cần CR hoặc nhóm khác | Contract riêng |
 
@@ -82,6 +82,30 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 - **Lỗi:** `409 COMMUNITY_USERNAME_TAKEN` · `422 COMMON_VALIDATION_FAILED` (fieldError `displayName`, `username`, `bio`).
 - **Idempotency:** PUT tự idempotent.
 
+#### `PUT` · `DELETE /api/app/v1/community/me/profile/avatar`
+
+Từ v0.2. Đặt, đổi hoặc bỏ ảnh đại diện của mình (AC-KP-68.5). Ảnh tải trước theo `media-api.md` §2.1, §2.2.
+
+- **PUT request:** `{ "mediaId": "01900000-0000-7000-8000-0000000f0101" }`. **Response `200`:** `Profile` (§3.1) có `avatar` mới.
+- **DELETE:** không có body. **Response `200`:** `Profile` với `avatar = null`. Đang không có ảnh vẫn trả `200`.
+- **Quy tắc:**
+  1. Chỉ nhận ảnh của chính người gọi, `kind = avatar`, `status = ready`.
+  2. Chưa đặt `username` vẫn đổi được ảnh; hồ sơ giữ `profileVisibility = private`.
+  3. Gửi lại đúng ảnh đang dùng ⇒ `200`, không đổi gì.
+  4. Đổi hoặc bỏ ảnh ⇒ hồ sơ thôi giữ ảnh cũ nhưng **không xoá ngay**: trong ít nhất 24 giờ, `PUT` lại `mediaId` cũ ("Hoàn tác", RD-36) vẫn `200`. Sau đó ảnh bị xoá theo `media-api.md` §1.3.
+  5. `PUT /community/me/profile` không đổi ảnh.
+- **Lỗi** (mã `MEDIA_*`: `media-api.md` §4), kiểm theo thứ tự trong bảng:
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `COMMON_VALIDATION_FAILED` | 422 | Thiếu `mediaId` hoặc không phải UUID (fieldError `mediaId`) |
+| `MEDIA_NOT_FOUND` | 404 | Không có ảnh, ảnh của người khác, ảnh đã xoá |
+| `MEDIA_KIND_MISMATCH` | 422 | `kind` khác `avatar` |
+| `MEDIA_REJECTED` | 422 | Ảnh không đạt kiểm nội dung (`rejectionReason = moderation_failed`) |
+| `MEDIA_NOT_READY` | 409 | Mọi trường hợp còn lại mà `status` khác `ready` |
+
+- **Idempotency:** PUT và DELETE tự idempotent, không cần `Idempotency-Key`.
+
 #### `GET /api/app/v1/community/usernames/{username}/availability`
 
 - **Mục đích:** báo "Tên này đã có người dùng" ngay khi gõ (RD-36g).
@@ -89,7 +113,7 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 
 #### `GET /api/app/v1/community/profiles/{accountId}` · `GET /api/app/v1/community/profiles/by-username/{username}`
 
-- **Response `200`:** `Profile`. Hồ sơ `private` và người gọi không phải chủ ⇒ `bio`, `followerCount`, `followingCount`, `likeCount` là `null`, `profileVisibility = private`; App hiện "Tài khoản riêng tư". Người gọi đã chặn người này ⇒ `Profile` rút gọn: chỉ `accountId`, `displayName`, `username`, `isBlocked = true`; số đếm là `null`.
+- **Response `200`:** `Profile`. Hồ sơ `private` và người gọi không phải chủ ⇒ `bio`, `followerCount`, `followingCount`, `likeCount` là `null`, `profileVisibility = private`; App hiện "Tài khoản riêng tư". Người gọi đã chặn người này ⇒ `Profile` rút gọn: chỉ `accountId`, `displayName`, `username`, `isBlocked = true`; số đếm và `avatar` là `null`.
 - **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` (không có, đã xoá, hoặc người này chặn người gọi).
 
 ### 2.2 Theo dõi
@@ -269,6 +293,7 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 | `profileVisibility` | enum | — | `private` · `public` |
 | `followerCount`, `followingCount` | integer | ✔ | `null` khi đã chặn, hoặc hồ sơ `private` và người gọi không phải chủ |
 | `likeCount` | integer | ✔ | Tổng lượt thích trên chuyến `public` (RD-08); `null` như trên |
+| `avatar` | `MediaRef` (`media-api.md` §3.1) | ✔ | Từ v0.2. `null` = chưa có ảnh (App hiện hình mặc định) hoặc một bên đã chặn bên kia. Hồ sơ `private` vẫn trả, như `displayName` (Sang chốt 26/12/2026) |
 | `isMe` | boolean | — | |
 | `isFollowing` | boolean | — | Mình theo dõi người này |
 | `isFollowedBy` | boolean | — | "Đang theo dõi bạn" |
@@ -277,7 +302,9 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 
 ### 3.2 `ProfileSummary`
 
-`{ accountId, displayName, username, isFollowing }`.
+`{ accountId, displayName, username, avatar, isFollowing }`.
+
+`avatar` (từ v0.2): `MediaRef | null` như §3.1, kể cả ở `GET /me/blocks` (luôn `null`) và `actor` của `notification-api.md` §3.1. Là tham chiếu tới ảnh hiện tại của người đó, không sao chép: đổi ảnh thì mọi nơi trả ảnh mới (AC-KP-68.5). `url`, `thumbUrl` là URL ký, sinh mỗi lần trả; App không lưu lâu, không ghi log (`media-api.md` §1.3). Gọi lại `POST …/comments` cùng `Idempotency-Key` ⇒ `author.avatar` là ảnh hiện tại.
 
 ### 3.3 `TripShare`
 
@@ -377,11 +404,11 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 ### 3.13 Xoá chuyến, xoá tài khoản
 
 - Xoá chuyến ⇒ xoá chia sẻ, link, bình luận, lượt thích, lượt lưu của chuyến đó. Chuyến người khác đã chép không bị ảnh hưởng.
-- Xoá tài khoản (`DELETE /api/app/v1/account/me`) ⇒ xoá ngay hồ sơ cộng đồng, chia sẻ, bình luận (cả trên bài người khác), lượt thích, lượt lưu, theo dõi hai chiều, chặn, ẩn, đánh giá, báo cáo do người đó gửi. Số đếm của người khác giảm theo (Bình chốt 17/12/2026; khớp journal RD mục 9 và Luật 91/2025).
+- Xoá tài khoản (`DELETE /api/app/v1/account/me`) ⇒ xoá ngay hồ sơ cộng đồng, ảnh đại diện (byte ảnh ở kho theo `media-api.md` §3.4), chia sẻ, bình luận (cả trên bài người khác), lượt thích, lượt lưu, theo dõi hai chiều, chặn, ẩn, đánh giá, báo cáo do người đó gửi. Số đếm của người khác giảm theo (Bình chốt 17/12/2026; khớp journal RD mục 9 và Luật 91/2025).
 
 ## 4. Mã lỗi
 
-Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND` (`trip-api.md`).
+Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND` (`trip-api.md`); `MEDIA_NOT_FOUND`, `MEDIA_NOT_READY`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED` (`media-api.md` §4).
 
 | Code | HTTP | messageVi | messageEn |
 |---|---|---|---|
@@ -422,6 +449,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.2 | 29/12/2026 | Ảnh đại diện: thêm `PUT`, `DELETE /community/me/profile/avatar`; thêm field `avatar` (`MediaRef`, có thể `null`) vào `Profile`, `ProfileSummary`; dùng mã `MEDIA_*` có sẵn. Additive. Sang chốt ba điểm ở issue travel-backend #141, 26/12/2026. Nguồn: TASK-176, TASK-177 | CASC-E-047 |
 | v0.1.4 | 29/12/2026 | §2.9, §3.4: nơi tự thêm không có trong chuyến chia sẻ và bản chép. Không đổi shape, không mã lỗi mới (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.1.3 | 19/12/2026 | `displayName` của `Profile`, `ProfileSummary` lấy từ tài khoản (`account-api.md` v1.2); `PUT /me/profile` ghi tên vào tài khoản. Không đổi shape, không mã lỗi mới. Nguồn: TASK-067 | CASC-E-028 |
 | v0.1.2 | 17/12/2026 | §5 đổi tên tài khoản mẫu theo bộ mock của `account-api.md` §5: `mock:user` → `mock:user-a`, `mock:user-2` → `mock:user-b`; không đổi dữ liệu, không đổi shape | CASC-E-025 |
@@ -432,9 +460,9 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Mã | Câu hỏi | Tạm áp |
 |---|---|---|
-| CQ-CM-01 | ADR lưu trữ, xử lý ảnh (FR-NN-87) | Chưa có ảnh; check-in, ảnh đại diện ở v0.2 |
+| CQ-CM-01 | ADR lưu trữ, xử lý ảnh (FR-NN-87) | **Đóng 29/12/2026**: dùng `media-api.md`; ảnh đại diện có ở v0.2, check-in ở bản sau |
 | CQ-CM-02 | Thứ tự tab "Dành cho bạn" | Mới đăng hoặc mới cập nhật trước |
-| CQ-CM-03 | "Bạn bè" ở mức xem check-in (RD-50) | Người đang theo dõi người đăng (một chiều, Bình chốt 17/12/2026); áp ở v0.2 |
+| CQ-CM-03 | "Bạn bè" ở mức xem check-in (RD-50) | Người đang theo dõi người đăng (một chiều, Bình chốt 17/12/2026); áp khi có check-in |
 | CQ-CM-04 | `WEB_BASE_URL` và trang chờ `/s/{token}` | Contract trang web riêng; điều kiện bật mức `link` (§1.3) |
 | CQ-CM-05 | Ngưỡng `COMMON_RATE_LIMITED` cho bình luận, báo cáo | Theo OQ-16 |
 | Q-08 | Tiêu chí vi phạm, thời hạn xử lý (BRD) | Lý do báo cáo theo M03; xử lý theo journal RD mục 16, 17, ở contract quản trị; điều kiện bật mức `public` (§1.3) |
