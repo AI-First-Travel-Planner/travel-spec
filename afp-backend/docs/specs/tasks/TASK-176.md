@@ -105,5 +105,6 @@ Eval: không có AI — không cần eval case (rule 07).
 - `src/main/java/com/aitravelplanner/community/api/dto/ProfileResponse.java` — sửa
 - `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — sửa
 - `src/test/java/com/aitravelplanner/community/CommunityAvatarIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/community/AvatarFixtures.java` — tạo mới (dùng chung với TASK-177)
 - `docs/db/MIGRATIONS.md`, `.claude/rules/03-structure.md` — sửa
 - `docs/progress/journal/2026-12-29-task-176-177-anh-dai-dien.md` — tạo mới
