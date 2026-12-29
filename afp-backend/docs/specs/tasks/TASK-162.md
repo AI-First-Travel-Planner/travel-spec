@@ -161,7 +161,7 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 - **Q1 — ⏳ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, chờ Sang xác nhận khi duyệt PR.
 - **Q2 — ⏳ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, chờ Sang xác nhận khi duyệt PR.
 - **Q3 — ⏳ App ACK** việc `departureTime` đổi cách dùng.
-- **Q4 — ⏳ tạm chọn (d), chờ Bình xác nhận. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở phiếu riêng, chưa viết; phiếu này tạm theo (c).
+- **Q4 — ✅ Bình chốt (d) 29/12/2026. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở phiếu riêng, chưa viết; phiếu này tạm theo (c).
   - **(d) Lấy giờ tạo từ `plan_job`.** Không thêm cột, không đổi contract.
     - Căn cứ (đọc `travel-backend` `bd9ec40`): chọn phương án chỉ xoá `plan_option`, dòng `plan_job` còn tới khi xoá chuyến. `PlanJobService.create` xoá mọi phương án cũ trước khi tạo job mới, nên phương án được chọn thuộc job `succeeded` mới nhất xong trước lúc chọn.
     - Tìm job: `finished_at < selected_at + 1 ms`, vì `finished_at` cắt tới micro giây còn `selected_at` cắt tới mili giây.
