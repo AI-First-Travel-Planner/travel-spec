@@ -80,6 +80,7 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 5. Chữ điền sẵn chỉ dùng một lần: Trang chủ nhận xong thì xoá.
 6. Ảnh bìa theo đúng luật TASK-138 §6.1, để một ảnh hiện hay không hiện như nhau ở RD-02 và RD-06: `url` là `https` có tên máy chủ, `author` khác rỗng sau khi cắt khoảng trắng, `width` và `height` lớn hơn 0. Trượt một luật hoặc sai hình dạng thì bỏ riêng ảnh, nơi vẫn hiện. Mục này và FR-T134-7 thay TASK-133 §6.4, §11 A7 và phần ảnh của TC-T133-3 (Sang chốt 29/12/2026).
 7. `coverPhoto.url` là URL ký: không lưu xuống máy, không ghi nhật ký, kể cả khi tải lỗi: `Image.network` bắt buộc có `errorBuilder` và `frameBuilder` (TASK-138 §6.4).
+8. Đổi sang thành phố mà lớp đang xem không có ghim thì bản đồ canh theo nơi của loại kia, để không đứng ở thành phố cũ (export 02l). Không loại nào có toạ độ thì giữ khung cũ. Đổi lớp trong cùng thành phố vẫn theo TASK-133.
 
 ## 7. Xử lý lỗi
 
