@@ -259,12 +259,12 @@ Hoạt động sáng sớm làm sau khi có dữ liệu. Code của CR-015 (TASK
 
 ## 6. Câu hỏi cho Sang
 
-- **S1 — ⏳ Duyệt hướng.** Lịch có mốc ăn, nghỉ, nhận phòng, và ngày 1 trải từ sáng như ngày khác. Sửa BRULE-ATP-28, 45, 46.
-- **S2 — ⏳ Giờ đi.** (a) Chuyến từ 2 ngày: `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi; chuyến trong ngày vẫn bắt đầu từ giờ đi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt**: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
-- **S3 — ⏳ Giờ nhận phòng, trả phòng mặc định.** **Đề xuất** 14:00 và 12:00, có ghi chú là giờ thường gặp.
-- **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. Ngày 28/12/2026 Sang đã duyệt câu cũ (CR-015 S5), nên đây là đổi quyết định. **Đề xuất** đồng ý: vẫn 2 nơi mỗi ngày, chỉ rải ra.
+- **S1 — ⏳ Duyệt hướng.** Lịch có mốc ăn, nghỉ, nhận phòng, và ngày 1 trải từ sáng như ngày khác. Sửa BRULE-ATP-28, 45, 46. **Bình chốt theo đề xuất 29/12/2026, chờ Sang duyệt.**
+- **S2 — ⏳ Giờ đi.** (a) Chuyến từ 2 ngày: `departureTime` không còn cắt ngày 1, không hỏi thêm giờ tới nơi; chuyến trong ngày vẫn bắt đầu từ giờ đi. (b) Giữ như hiện nay: có giờ đi thì ngày 1 bắt đầu từ giờ đi. **Bình chọn (a) 28/12/2026, chốt lại 29/12/2026, chờ Sang duyệt**: lịch là gợi ý, người dùng không cần đi đúng từng giờ.
+- **S3 — ⏳ Giờ nhận phòng, trả phòng mặc định.** **Đề xuất** 14:00 và 12:00, có ghi chú là giờ thường gặp. **Bình chốt theo đề xuất 29/12/2026, chờ Sang duyệt.**
+- **S4 — ⏳ Thong thả.** Thay câu "được hết lịch 14:00" của CR-015 bằng §5.6. Ngày 28/12/2026 Sang đã duyệt câu cũ (CR-015 S5), nên đây là đổi quyết định. **Đề xuất** đồng ý: vẫn 2 nơi mỗi ngày, chỉ rải ra. **Bình chốt theo đề xuất 29/12/2026, chờ Sang duyệt.**
 - **S5 — ⏳ Thứ tự làm.** (a) Sau code của CR-015 (TASK-138 → 140). (b) Gộp với CR-015. **Đề xuất (a)**: phiếu của CR-015 đã viết xong và spec đã merge, gộp lại sẽ chậm cả hai. Tới 29/12/2026 code của CR-015 và TASK-141 đã merge, nên câu này không còn chặn việc gì.
-- **S6 — ⏳ Khung ngày.** (a) 07:00–22:00 như §5.1, là giới hạn được phép, không tăng số nơi mỗi ngày. (b) Giữ 08:00–21:00. **Bình chọn (a) ngày 28/12/2026, chờ Sang duyệt.** Các chi tiết ghi "đề xuất" ở §5.1, §5.2 cần Sang xem cùng.
+- **S6 — ⏳ Khung ngày.** (a) 07:00–22:00 như §5.1, là giới hạn được phép, không tăng số nơi mỗi ngày. (b) Giữ 08:00–21:00. **Bình chọn (a) 28/12/2026, chốt lại 29/12/2026, chờ Sang duyệt.** Các chi tiết ghi "đề xuất" ở §5.1, §5.2 cần Sang xem cùng.
 
 ## 7. Kết cục
 

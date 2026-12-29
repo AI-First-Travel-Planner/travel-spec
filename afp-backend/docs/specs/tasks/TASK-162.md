@@ -158,8 +158,8 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026.
-- **Q2 — ⏳ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026.
+- **Q1 — ⏳ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026, chốt lại 29/12/2026, chờ Sang duyệt.
+- **Q2 — ⏳ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026, chốt lại 29/12/2026, chờ Sang duyệt.
 - **Q3 — ⏳ App ACK** việc `departureTime` đổi cách dùng.
 - **Q4 — ⏳ tạm chọn (d), chờ Bình xác nhận. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở phiếu riêng, chưa viết; phiếu này tạm theo (c).
   - **(d) Lấy giờ tạo từ `plan_job`.** Không thêm cột, không đổi contract.
