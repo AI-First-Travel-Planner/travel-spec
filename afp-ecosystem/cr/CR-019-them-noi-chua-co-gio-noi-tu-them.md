@@ -1,6 +1,6 @@
 # CR-019 · Thêm vào lịch: nơi chưa có giờ, nơi tự nhập, nơi ghim trên bản đồ
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Bình chốt phương án A và Q1–Q4 theo đề xuất 29/12/2026, chờ Sang duyệt. Đã sửa theo review của Bình 29/12/2026.** Chưa có dòng nào của phiếu này có hiệu lực trước khi PR spec merge. Số TASK cấp sau khi duyệt.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Đã duyệt. Bình chốt phương án A và Q1–Q5 ngày 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.** Có hiệu lực khi PR sửa PRD và contract merge. Số TASK cấp sau khi duyệt.
 
 | Trường | Nội dung |
 |---|---|
@@ -211,7 +211,7 @@ Tour, sự kiện; sửa tên hoặc vị trí nơi đã thêm; `undo`; `PATCH`,
 | | |
 |---|---|
 | **Phương án chọn** | A |
-| **Người quyết · ngày** | Bình, 29/12/2026 (phương án A, Q1–Q4 theo đề xuất). Đã sửa theo review của Bình 29/12/2026. Chờ Sang duyệt vì đổi R-01, AC-F28.7 |
+| **Người quyết · ngày** | Bình, 29/12/2026 (phương án A, Q1–Q5). Đã sửa theo review của Bình 29/12/2026. Sang đồng ý, Bình báo lại 29/12/2026 (đổi R-01, AC-F28.7) |
 | **Delta hồ sơ** | Nếu chọn A: PRD-GD1 (R-01, AC-F28.7, F-GD1-19, 28, 30) · `itinerary-api.md`, `place-api.md`, `trip-api.md`, `community-api.md` · `assistant-api.md` §3.6 (dữ liệu gửi AI) · `registry.md` · `CASC-E` · PRD backend · 4 phiếu backend · App cảnh báo khi chọn phương án cũ (§5.4) · App sửa RD `itinerary.md` §2.3 theo bản ký |
-| **Branch / PR** | `ecosystem/spec/cr-019-them-noi-chua-co-gio` |
-| **Đã ghi DECISIONS** | chưa, ghi khi Sang duyệt |
+| **Branch / PR** | `ecosystem/spec/cr-019-them-noi-chua-co-gio` (phiếu, PR #212) · `ecosystem/spec/cr-019-contract` (PRD, contract) |
+| **Đã ghi DECISIONS** | 29/12/2026 |

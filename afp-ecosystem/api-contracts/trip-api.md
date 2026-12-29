@@ -1,5 +1,5 @@
 ---
-version: v0.3
+version: v0.4
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -35,16 +35,17 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 
 ```json
 { "success": true, "data": [
-  { "id": "01900000-0000-7000-8000-000000000001", "code": "ha_noi",   "name": "Hà Nội",   "timezone": "Asia/Ho_Chi_Minh" },
-  { "id": "01900000-0000-7000-8000-000000000002", "code": "da_nang",  "name": "Đà Nẵng",  "timezone": "Asia/Ho_Chi_Minh" },
-  { "id": "01900000-0000-7000-8000-000000000003", "code": "hoi_an",   "name": "Hội An",   "timezone": "Asia/Ho_Chi_Minh" },
-  { "id": "01900000-0000-7000-8000-000000000004", "code": "da_lat",   "name": "Đà Lạt",   "timezone": "Asia/Ho_Chi_Minh" },
-  { "id": "01900000-0000-7000-8000-000000000005", "code": "tp_hcm",   "name": "TP.HCM",   "timezone": "Asia/Ho_Chi_Minh" },
-  { "id": "01900000-0000-7000-8000-000000000006", "code": "vung_tau", "name": "Vũng Tàu", "timezone": "Asia/Ho_Chi_Minh" }
+  { "id": "01900000-0000-7000-8000-000000000001", "code": "ha_noi",   "name": "Hà Nội",   "timezone": "Asia/Ho_Chi_Minh", "coordinates": { "lat": 21.0285, "lng": 105.8542 } },
+  { "id": "01900000-0000-7000-8000-000000000002", "code": "da_nang",  "name": "Đà Nẵng",  "timezone": "Asia/Ho_Chi_Minh", "coordinates": { "lat": 16.0544, "lng": 108.2022 } },
+  { "id": "01900000-0000-7000-8000-000000000003", "code": "hoi_an",   "name": "Hội An",   "timezone": "Asia/Ho_Chi_Minh", "coordinates": { "lat": 15.8801, "lng": 108.3380 } },
+  { "id": "01900000-0000-7000-8000-000000000004", "code": "da_lat",   "name": "Đà Lạt",   "timezone": "Asia/Ho_Chi_Minh", "coordinates": { "lat": 11.9404, "lng": 108.4583 } },
+  { "id": "01900000-0000-7000-8000-000000000005", "code": "tp_hcm",   "name": "TP.HCM",   "timezone": "Asia/Ho_Chi_Minh", "coordinates": { "lat": 10.7769, "lng": 106.7009 } },
+  { "id": "01900000-0000-7000-8000-000000000006", "code": "vung_tau", "name": "Vũng Tàu", "timezone": "Asia/Ho_Chi_Minh", "coordinates": { "lat": 10.3460, "lng": 107.0843 } }
 ], "pagination": { "limit": 20, "offset": 0, "total": 6 } }
 ```
 
 - **Quy tắc:** chỉ 6 điểm đến lúc ra mắt; Vũng Tàu tách khỏi TP.HCM (BRULE-ATP-08). App chỉ cho chọn trong danh sách này.
+- `coordinates` là toạ độ trung tâm để bản đồ ghim vị trí mở đúng nơi (từ v0.4). Số trong ví dụ là gần đúng, giá trị thật chốt khi nạp dữ liệu.
 - **Lỗi:** `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED`.
 
 ### 2.2 `POST /api/app/v1/trip/trips` — tạo chuyến đi
@@ -145,6 +146,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 - **Request:** không có body. App gọi sau khi người dùng xác nhận.
 - **Response `200`:** `{ "id": "<tripId>", "deletedAt": "<ISO UTC>" }`.
 - **Quy tắc:** huỷ lượt tạo phương án đang chạy; xoá chuyến đi, lịch trình, phương án chờ chọn. Báo cáo phương án (F-GD1-40) của chuyến đi: ⏳ xoá cùng chuyến đi (CQ-TR-05).
+- **Nơi tự thêm** (từ v0.4, CR-019): cùng giao dịch, xoá thật nơi tự thêm của chuyến và mọi kết quả đã lưu theo `Idempotency-Key` của chủ chuyến có đường dẫn chứa `tripId` này, vì kết quả đó có tên và toạ độ nơi tự thêm. Sau đó gửi lại cùng key ⇒ `404 TRIP_NOT_FOUND`.
 - **Lỗi:** `404 TRIP_NOT_FOUND`.
 - **Idempotency:** gọi lại ⇒ `404 TRIP_NOT_FOUND`; App coi là đã xoá.
 
@@ -158,6 +160,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 | `code` | enum | `ha_noi` · `da_nang` · `hoi_an` · `da_lat` · `tp_hcm` · `vung_tau` — khoá kỹ thuật |
 | `name` | string | Tên hiển thị |
 | `timezone` | IANA | `Asia/Ho_Chi_Minh` |
+| `coordinates` | `{ lat, lng }` \| null | Từ v0.4. Toạ độ trung tâm. Sáu điểm đến hiện có đều có giá trị |
 
 ### 3.2 `TripInput`
 
@@ -262,6 +265,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.4 | 29/12/2026 | §3.1 thêm `Destination.coordinates`. §2.6 xoá chuyến xoá luôn nơi tự thêm và kết quả lưu theo `Idempotency-Key` của chuyến. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.3 | 29/12/2026 | §3.2 `departureTime`: khi Backend bật lịch trải cả ngày (mặc định tắt) thì chỉ cắt lịch của chuyến trong ngày. Không đổi field, kiểu, kiểm tra, mã lỗi, nhưng **đổi nghĩa**: App ACK trước khi merge (CR-016, TASK-162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 | v0.2 | 09/12/2026 | §3.2: thêm `intercityTransport` (nullable) — phương tiện liên tỉnh chọn riêng với `preferredTransport`; §2.5 sửa không đổi lịch trình. Đóng CQ-TR-07. Thêm field optional, App cũ bỏ qua được | CASC-E-015 |
 | v0.1 | 24/10/2026 | Khởi tạo: 6 endpoint (danh mục điểm đến, tạo, danh sách, chi tiết, sửa có `version`, xoá); bảng hiệu ứng sửa chuyến đi theo lifecycle PRD-GD1 §9. Nguồn: PRD-GD1 v2.0 | CASC-E-003 |

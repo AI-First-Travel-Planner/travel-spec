@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 29/12/2026 | Người dùng thêm được nơi chưa có giờ, nơi tự gõ tên, nơi ghim trên bản đồ; đổi R-01, AC-F28.7. AI vẫn chỉ đề xuất nơi có trong dữ liệu. Nơi tự thêm không gửi AI, không chia sẻ, xoá cùng chuyến. Chạm afp-backend, afp-app, contract | Bình chốt · **Sang đồng ý, Bình báo lại 29/12/2026** | CR-019 §6 (Q1 → Q5) | CR-019 · CASC-E-044 |
 | 29/12/2026 | Lịch trải cả ngày: chừa giờ ăn, nghỉ, nhận và trả phòng; khung 07:00–22:00; giờ đi không cắt ngày 1 của chuyến từ 2 ngày, La Cà theo cùng luật; Thong thả trải tới chiều tối, thay CR-015 S5. Cờ mặc định tắt. Chạm afp-backend, afp-app, contract; App đã ACK | Bình chốt · **Sang xác nhận, Bình báo lại 29/12/2026** | CR-016 §6 (S1 → S4, S6) | CR-016 · TASK-161 → 163 |
 | 29/12/2026 | Chỉ phương án Khám phá nhiều được vượt ngân sách, tối đa 20%; hai phương án còn lại phải trong ngân sách. Vượt thì giảm phòng, quán, rồi thay điểm có vé đắt. Thêm BRULE-ATP-52, sửa BRULE-ATP-11; thay ý "ngân sách chỉ là thông tin" của CR-015 §5.6. Chạm afp-backend, afp-app, contract | Bình chốt hướng · **Sang đồng ý, Bình báo lại 29/12/2026** | TASK-160 §11 Q1 → Q5 | TASK-160 · CASC-E-042 |
 | 28/12/2026 | Tab "nơi đang ở" RD-60 theo vị trí máy: CR-018 thêm `FeedTab.nearby` + `lat`, `lng`, `distanceMeters`, route tên nơi; gồm cả chuyến chia sẻ; Backend không lưu, không log toạ độ. Chạm afp-app, afp-backend, contract | Sang chốt hướng · chờ Bình xác nhận | journal app `2026-12-28-rd-60-tab-noi-dang-o-gps.md` | CR-018 · ADR-AP-04 |

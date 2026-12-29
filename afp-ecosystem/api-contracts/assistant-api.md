@@ -1,5 +1,5 @@
 ---
-version: v0.3
+version: v0.4
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -143,6 +143,8 @@ Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đ
 - Vẫn không rõ ⇒ không gửi hoạt động của ngày nào; nhờ sửa hoặc hỏi về lịch đang có thì trả `day_unclear`. AI chỉ được báo số thứ tự các ngày chưa gửi.
 
 Hai loại thông tin sau vẫn có thể tới Google vì nằm trong chữ người dùng gõ: tên người và địa chỉ.
+**Nơi tự thêm** (`Place.origin` khác `catalog`, từ v0.4): không gửi tên, địa chỉ, toạ độ; chỉ gửi khoảng giờ đã bận và nhãn chung "Nơi tự thêm". La Cà không tự thay nơi này. Người dùng tự gõ tên đó vào câu hỏi thì câu đó vẫn gửi đi như mọi câu hỏi. ⏳ Nhờ La Cà đổi giờ hay bỏ nơi tự thêm ⇒ `not_supported` (CQ-AS-01).
+
 Không gửi: email, tên, số điện thoại, mã tài khoản, ngân sách, các cuộc trò chuyện khác. Email và số điện thoại Việt Nam người dùng tự gõ được che trước khi gửi. Tên người, địa chỉ và thông tin khác không nhận ra được bằng luật nên vẫn đi cùng câu hỏi; App nhắc "Đừng gõ thông tin riêng tư" ở ô nhập.
 Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ câu gửi, dữ liệu gửi kèm (lịch trình, địa điểm, tin cũ) và câu trả lời tới 55 ngày để phát hiện lạm dụng (tài liệu Gemini API "Abuse monitoring", đọc 21/12/2026). Hết phiên hay xoá tài khoản không xoá được phần Google đang giữ. Phần còn lại của OQ-27 (email, vùng xử lý) vẫn mở.
 
@@ -183,3 +185,10 @@ Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn m�
 | v0.1 | 21/12/2026 | Tạo: 3 endpoint, đề xuất sửa lịch, hỏi chung, lượt mỗi ngày; cuộc trò chuyện chỉ giữ trong phiên | CASC-E-033 |
 | v0.2 | 21/12/2026 | Đổi quán theo bữa: `days[].meals[]` thay `diningPlaceIds`, `Change.meal`, lý do `meal_unclear` (TASK-081) | CASC-E-034 |
 | v0.3 | 29/12/2026 | `no_valid_schedule`: khi Backend bật lịch trải cả ngày (mặc định tắt), chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi. Không đổi field, mã lỗi (CR-016, TASK-163). Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại) | CASC-E-043 |
+| v0.4 | 29/12/2026 | §3.6: không gửi AI tên, địa chỉ, toạ độ nơi tự thêm. Không đổi field, mã lỗi (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
+
+## 7. Câu hỏi mở
+
+| ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
+|---|---|---|---|
+| CQ-AS-01 | Người dùng nhờ La Cà đổi giờ, chuyển ngày hoặc bỏ nơi tự thêm: AI chỉ thấy nhãn "Nơi tự thêm" nên không biết nơi nào. Tạm trả `not_supported`, người dùng tự sửa trong lịch | §3.3, §3.6 | Bình |
