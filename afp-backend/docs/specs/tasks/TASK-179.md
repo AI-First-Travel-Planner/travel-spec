@@ -75,6 +75,7 @@ Vẫn báo `PLANNER_NO_OPTION` như nay khi: nơi giữ lại nằm ngoài ngày
 **AI đề xuất:** nơi có sẵn cho phần giờ còn trống. **Code quyết:** ngày nào của điểm đến nào, giờ, chặng, hợp lệ hay không, và tự đặt nơi tự thêm vào mọi phương án.
 
 - Danh sách ứng viên gửi AI không có nơi tự thêm.
+- `PlanPipeline` đang dùng một bảng `candidates` cho cả hai việc: chọn nơi và tra nơi theo id. Phải tách: bảng để **chọn** chỉ có nơi có sẵn; bảng để **tra** (chặng, toạ độ, thứ tự trong ngày, giá, kiểm hợp lệ) có thêm nơi tự thêm. Sót một chỗ tra thì lượt tạo lỗi, nên TC-01 phải chạy cả đường có tuyến thật giả lập lẫn đường ước tính.
 - Câu lệnh v13 đã dặn khoảng giờ trong `retained` là đã bị chiếm và hệ thống tự thêm các mục này, nên không đổi câu lệnh. Không có nơi tự thêm thì dữ liệu gửi AI giống hệt trước phiếu này.
 - AI trả về mã lạ hoặc nhãn "Nơi tự thêm" thì bị loại như ID lạ.
 - Hai lời gọi bổ sung (phương án giống nhau, thiếu nơi) dùng cùng dữ liệu đã che.

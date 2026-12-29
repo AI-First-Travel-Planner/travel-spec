@@ -81,7 +81,7 @@ Máy chủ không có màn. App nhận: thành công (`201`, `200`), không còn
 | `vung_tau` | 10.348189 | 107.075335 | OpenStreetMap node 369487044 | 10.3489, 107.0790 |
 
 - Cột cuối là trung vị vĩ độ, kinh độ của các nơi đội đã nạp, chỉ để đối chiếu. Sáu nguồn đều cách trung vị dưới 1 km.
-- TP.HCM lấy Wikidata vì node 369486734 của OpenStreetMap (10.7737, 106.7166) nằm bên Thủ Thiêm, cách khu trung tâm khoảng 2 km.
+- TP.HCM lấy Wikidata vì node 369486734 của OpenStreetMap (10.7737, 106.7166) nằm bên Thủ Thiêm, cách khu trung tâm khoảng 1,6 km.
 - Migration ghi nguồn từng dòng trong chú thích. Số trong ví dụ của `trip-api.md` là gần đúng, không dùng.
 - Số V43: V41 dành cho TASK-174, V42 cho TASK-176. Lúc code phải xem lại số trống; Flyway không chạy file số nhỏ hơn khi số lớn hơn đã áp, nên phiếu nào merge trước lấy số nhỏ hơn.
 
