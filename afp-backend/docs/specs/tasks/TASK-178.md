@@ -4,7 +4,7 @@
 **Dependencies**: TASK-163 (blocks) — phần kiểm của máy chủ theo luật giờ đi mới; đã merge 29/12/2026 (travel-backend PR 165)
 **Parallel**: no — `evals/README.md` với TASK-024, 039 → 043, 104, 105, 116, 117, 138 → 140, 144; `prompts/README.md` với TASK-024, 039, 041, 042, 117, 139; `build.gradle` với TASK-116; `ReplyRunner.java`, `AssistantIT.java` với TASK-162, 163 (kiểm bằng `task-collision.sh`). Các phiếu này đều đã có code trên `main`. Chưa code: `ReplyRunner.java`, `AssistantIT.java`, `AssistantEvalTest.java`, `cases.json` với TASK-171; `evals/README.md` với TASK-179; `build.gradle` với TASK-174 (A3)
 
-> Viết 29/12/2026, Bình chốt Q1, Q2, Q3 (§11) cùng ngày; chờ Sang duyệt. Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, 162, 163, mặc định tắt. **Không bật cờ cho người dùng trước khi phiếu này xong.**
+> Viết 29/12/2026, Bình chốt Q1, Q2, Q3 (§11) cùng ngày và Q4. Sang đồng ý, gồm Q3 và Q4 áp cả khi cờ tắt, 29/12/2026 (Bình báo lại). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, 162, 163, mặc định tắt. **Không bật cờ cho người dùng trước khi phiếu này xong.**
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: chuyến 3 ngày, giờ đi 13:00, cờ bật. Lịch ngày 1 trải từ sáng (TASK-162) và máy chủ nhận đề xuất dời một nơi tới 9:00 (TASK-163). Nhưng câu lệnh gửi AI vẫn dặn "không trước `departureTime` của ngày đầu". Người dùng nhờ "thêm một nơi vào sáng ngày 1" thì La Cà có thể xếp sang chiều hoặc không xếp được.
