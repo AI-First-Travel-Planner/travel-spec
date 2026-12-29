@@ -1,7 +1,7 @@
 # TASK-163: Lịch đã lưu: bữa ăn ngày 1 theo giờ tạo lịch, trợ lý La Cà theo luật giờ đi mới
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 phiên làm việc
 **Chain**: CH-161-lich-trai-ca-ngay (3/3)
-**Dependencies**: TASK-162 (blocks) — thêm tham số giờ bắt đầu ngày 1 vào `MealSlots` và khung ngày mới; chưa code, phiếu ở PR travel-spec 207
+**Dependencies**: TASK-162 (blocks) — thêm tham số giờ bắt đầu ngày 1 vào `MealSlots` và khung ngày mới; chưa code
 **Parallel**: no — `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanOptionService.java` với TASK-038, 080, 115, 140 (đều đã merge); `ItineraryService.java`, `ItineraryQueryIT.java`, `ReplyRunner.java`, `AssistantIT.java` với TASK-162, làm trước phiếu này (kiểm bằng `task-collision.sh`)
 
 > Bản nháp 29/12/2026. Bình chốt cách lấy giờ tạo từ `plan_job` ngày 29/12/2026 (TASK-162 Q4). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, TASK-162, mặc định tắt. Phần trợ lý La Cà và giờ đi (FR-T163-6, §6.3, Q2): Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR. **Không bật cờ cho người dùng trước khi phiếu này xong.**
@@ -33,8 +33,8 @@ Việc thứ hai (Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR
 | Phiếu | TASK-162 §6.4, Q4 | Cách làm và căn cứ |
 | Phiếu cũ | TASK-075 §6 | Giữ nguyên văn; ý "không trước giờ đi của ngày đầu" thay bằng §6.3 khi cờ bật |
 | ADR | n/a | Không có quyết định kiến trúc |
-| Contract | `itinerary-api.md` v0.18 §2.6, §2.7, §3.8, §3.9 | Không đổi field; chỉ khác giá trị `costEstimate` |
-| Contract | `assistant-api.md` lý do `no_valid_schedule` | Đổi câu chữ theo §6.3 ở PR travel-spec 219; Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR |
+| Contract | `itinerary-api.md` v0.19 §2.6, §2.7, §3.8, §3.9 | Không đổi field; chỉ khác giá trị `costEstimate` |
+| Contract | `assistant-api.md` lý do `no_valid_schedule` | Đã đổi câu chữ theo §6.3 (v0.3, PR travel-spec 219); Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR |
 | Design (consumer) | `afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` · `rd-64-chi-phi-uoc-tinh.md` | App đọc chi phí như hiện nay |
 | Rule | `03-structure.md` · R-BE-01 (thiếu khác 0) | `itinerary`, `assistant` không đọc thẳng bảng của `planner` |
 
