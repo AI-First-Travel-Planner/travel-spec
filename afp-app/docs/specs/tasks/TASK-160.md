@@ -113,7 +113,7 @@ Không gọi API. Seam là giao diện nội bộ của app, chi tiết ở FR-T
 | Định vị của máy tắt | `serviceDisabled` | Snackbar "Định vị của máy đang tắt. Bật trong Cài đặt của máy rồi thử lại." |
 | Plugin ném lỗi ở `check()`, `request()` | `denied` | Như dòng đầu |
 | `current()` lỗi hoặc quá giờ | `null` | Do màn gọi xử (TASK-161, 162, 035) |
-| `openAppSettings()` không mở được | `false` | Snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." |
+| `openAppSettings()` không mở được | `false` | Snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được.", không kèm nút |
 
 Không có mã lỗi API.
 
@@ -146,7 +146,7 @@ Không có mã lỗi API.
 | TC-T160-6 | Widget + unit | Tấm đang bật không có "Báo trễ khi không mở ứng dụng" (`test/privacy_delete_test.dart`); `LaunchStore.fromJson({'locationOn': true, 'locationBackground': true})` (`test/core_logic_test.dart`, nhóm "LaunchStore và PlaceholderScreen") | Không thấy chữ đó; đọc được, `locationOn = true`, `toJson()` không có khoá `locationBackground` | AC-T160-6 |
 | TC-T160-7 | Unit (đọc tệp) | TC-49 sửa: `FINE`, `WIFI_STATE` có `tools:node="remove"`; `COARSE` không bị gỡ; `ACCESS_BACKGROUND_LOCATION` và service plugin có `tools:node="remove"` | Đạt | AC-T160-5 |
 | TC-T160-8 | CI | `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug`; thêm tạm `FOREGROUND_SERVICE_LOCATION` vào manifest rồi chạy lại | Lần đầu mã 0 và manifest gộp có `ACCESS_COARSE_LOCATION`; lần sau mã 1 | AC-T160-5 |
-| TC-T160-9 | Thử tay, máy thật Android 13+ | Cài bản dev → Quyền riêng tư → Cho phép vị trí → "Khi dùng ứng dụng" → Ngừng → Cho phép → "Không cho phép" hai lần → Cho phép | Nhãn đúng từng bước; lần "Không cho phép" thứ hai và lần "Cho phép" cuối hiện snackbar có nút "Mở Cài đặt", app không tự rời màn; bấm nút thì mở Cài đặt của app; không có thông báo dịch vụ chạy nền | AC-T160-1, 3, 4 |
+| TC-T160-9 | Thử tay, máy thật Android 13+ | (a) Cài bản dev → Quyền riêng tư → Cho phép vị trí → "Khi dùng ứng dụng" → Ngừng → Cho phép. (b) Gỡ và cài lại bản dev → Cho phép vị trí → "Không cho phép" → Cho phép → "Không cho phép" → Cho phép → bấm "Mở Cài đặt" | (a) Nhãn đúng từng bước; lần Cho phép sau khi Ngừng bật lại ngay, không hiện hộp quyền vì hệ điều hành vẫn còn quyền. (b) Lần từ chối đầu: snackbar không có nút; lần từ chối thứ hai và lần Cho phép cuối: snackbar có nút "Mở Cài đặt", app không tự rời màn; bấm nút thì mở Cài đặt của app. Cả hai phần: không có thông báo dịch vụ chạy nền | AC-T160-1, 3, 4 |
 | TC-T160-10 | Unit (quét mã, trong `test/core/location/geolocator_location_service_test.dart`) | Tìm `package:geolocator` trong `lib/` | Chỉ có `lib/core/location/geolocator_location_service.dart` | AC-T160-7 |
 | TC-T160-11 | Widget | `LocationConsentSync` dưới `LaunchScope` với `LaunchStore(locationOn: true)`; rồi đổi provider sang `false` | Provider đọc `true`; sau khi đổi, `store.locationOn = false` và `onChanged` được gọi một lần | AC-T160-4 |
 
