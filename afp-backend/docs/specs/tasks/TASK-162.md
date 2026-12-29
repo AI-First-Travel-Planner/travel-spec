@@ -4,7 +4,7 @@
 **Dependencies**: TASK-161 (blocks) — bước rải giờ dùng khung mới; chưa code · TASK-080 (blocks) — `MealSlots` tính bữa theo khung ngày; đã merge · TASK-138 (blocks) — trần số nơi đếm theo khung ngày; đã merge
 **Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157 → 160; `PlanPipelineTest.java` với TASK-023, 024, 138, 140, 158; `GapFiller.java` với TASK-042, 080, 104, 105, 138, 139, 144; `GapFillerTest.java` với TASK-042, 080, 138, 139, 144; `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanningInput.java` với TASK-023, 036; `PlanScheduler.java` với TASK-023, 039; `PlanValidator.java`, `PlanValidatorTest.java`, `PlanSchedulerTest.java` với TASK-023; `OptionPace.java`, `OptionPaceTest.java` với TASK-138 (đều đã merge); `PlanPipeline.java`, `DayAnchors.java`, `DaySpreader.java`, `DaySpreaderTest.java` với TASK-161 (kiểm bằng `task-collision.sh`)
 
-> Bản nháp 29/12/2026, viết trên máy, **chưa có hiệu lực**. Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, mặc định tắt (Bình chốt 29/12/2026). Bình chọn S2 (a) và S6 (a) của CR-016 ngày 28/12/2026; còn chờ Sang. `departureTime` có thể tính là đổi nghĩa, nên **App phải ACK trước khi merge PR contract**.
+> Bản nháp 29/12/2026, viết trên máy, **chưa có hiệu lực**. Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, mặc định tắt (Bình chốt 29/12/2026). Bình chốt S2 (a) và S6 (a) của CR-016 theo đề xuất 29/12/2026, chờ Sang xác nhận khi duyệt PR. `departureTime` có thể tính là đổi nghĩa, nên **App phải ACK trước khi merge PR contract**.
 
 ## 1. Mục đích & Phạm vi
 Hai việc: mở khung ngày từ 08:00–21:00 thành 07:00–22:00, và chuyến từ 2 ngày thì ngày 1 trải trọn từ sáng dù người dùng có nhập giờ đi.
@@ -158,8 +158,8 @@ Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên b�
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 — ⏳ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026, chốt lại 29/12/2026, chờ Sang duyệt.
-- **Q2 — ⏳ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026, chốt lại 29/12/2026, chờ Sang duyệt.
+- **Q1 — ⏳ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, chờ Sang xác nhận khi duyệt PR.
+- **Q2 — ⏳ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, chờ Sang xác nhận khi duyệt PR.
 - **Q3 — ⏳ App ACK** việc `departureTime` đổi cách dùng.
 - **Q4 — ⏳ tạm chọn (d), chờ Bình xác nhận. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở phiếu riêng, chưa viết; phiếu này tạm theo (c).
   - **(d) Lấy giờ tạo từ `plan_job`.** Không thêm cột, không đổi contract.
