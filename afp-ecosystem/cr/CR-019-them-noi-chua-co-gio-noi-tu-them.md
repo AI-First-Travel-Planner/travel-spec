@@ -206,6 +206,13 @@ Tour, sự kiện; sửa tên hoặc vị trí nơi đã thêm; `undo`; `PATCH`,
 - **Q4.** Xoá hoạt động tự thêm khỏi lịch thì có xoá luôn tên và vị trí không? **Giữ tới khi xoá chuyến hoặc tài khoản**, để App hoàn tác được bằng cách gửi lại danh sách cũ. Đường không chọn: xoá ngay, khi đó hoàn tác bị từ chối.
 - **Q5.** Xoá chuyến có xoá ngay kết quả lưu trong `idempotency_key` không? **Có, xoá cùng chuyến** (Bình nghiêng về cách này khi review 29/12/2026). Đường không chọn: giữ tới 24 giờ.
 
+Bốn điểm làm rõ khi viết contract, Bình chốt 29/12/2026:
+
+- **CQ-IT-08.** Nơi vào "Chưa xếp giờ" thì không giữ giờ, thời lượng đã gửi. Lúc xếp giờ App hỏi lại.
+- **CQ-IT-09.** Nơi có sẵn đang ở "Chưa xếp giờ" vì lý do khác mà người dùng thêm lại: đổi dòng đó thành `user_added`, `date` theo lần thêm mới.
+- **CQ-IT-10.** Bỏ nơi tự thêm khỏi "Chưa xếp giờ": giữ tên, vị trí tới khi xoá chuyến hoặc tài khoản, như Q4.
+- **CQ-AS-01.** Nhờ La Cà đổi giờ, chuyển ngày hoặc bỏ nơi tự thêm: trả `not_supported`, người dùng tự sửa trong lịch.
+
 ## 7. Kết cục
 
 | | |

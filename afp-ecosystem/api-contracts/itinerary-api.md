@@ -392,8 +392,8 @@ Từ v0.20 (CR-019).
   - Chồng giờ, ngoài giờ mở cửa: cảnh báo, không chặn, như §2.8.
   - Giờ kết thúc = `startTime` + thời lượng, phải trong cùng ngày. Quá 23:59 ⇒ `ITINERARY_ACTIVITY_CROSSES_MIDNIGHT` tại `durationMinutes`.
   - Chỉ tính lại chặng của ngày vừa thêm và chi phí. Nguồn tuyến lỗi thì chặng ghi `unknown`, vẫn lưu.
-  - Nơi có sẵn đã nằm trong "Chưa xếp giờ": thêm tiếp vào đó thì không tạo dòng thứ hai; thêm có giờ thì dòng đó rời danh sách. ⏳ Dòng cũ có lý do khác thì đổi thành `user_added` với `date` vừa gửi (CQ-IT-09).
-  - ⏳ Nơi vào "Chưa xếp giờ" thì `startTime`, `durationMinutes` đã gửi không được giữ; lúc xếp giờ App hỏi lại (CQ-IT-08).
+  - Nơi có sẵn đã nằm trong "Chưa xếp giờ": thêm tiếp vào đó thì không tạo dòng thứ hai; thêm có giờ thì dòng đó rời danh sách. Dòng cũ có lý do khác thì đổi thành `user_added` với `date` vừa gửi (CQ-IT-09).
+  - Nơi vào "Chưa xếp giờ" thì `startTime`, `durationMinutes` đã gửi không được giữ; lúc xếp giờ App hỏi lại (CQ-IT-08).
 - **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 COMMON_VALIDATION_FAILED` · `COMMON_IDEMPOTENCY_*` · `422 ITINERARY_VALIDATION_FAILED` + `fieldErrors`:
 
 | fieldError `code` | `field` | Khi nào |
@@ -633,7 +633,7 @@ Tên, địa chỉ, toạ độ nơi tự thêm có thể là nhà riêng, nên 
 2. Không có trong chuyến chia sẻ và bản người khác chép (`community-api.md` §2.9, §3.4).
 3. Nơi ghim: chỉ gửi toạ độ tới nguồn tuyến để tính chặng, không kèm tên hay tài khoản. Tuyến có nơi tự thêm không ghi vào bộ nhớ đệm tuyến.
 4. Không ghi vào nhật ký hệ thống.
-5. Xoá hoạt động khỏi lịch chưa xoá nơi tự thêm, để App hoàn tác qua §2.8. Xoá chuyến hoặc tài khoản thì xoá thật (`trip-api.md` §2.6).
+5. Xoá hoạt động khỏi lịch, hoặc bỏ dòng "Chưa xếp giờ", chưa xoá nơi tự thêm, để App hoàn tác qua §2.8. Xoá chuyến hoặc tài khoản thì xoá thật (`trip-api.md` §2.6).
 
 ## 4. Mã lỗi
 
@@ -739,6 +739,6 @@ Khác:
 | CQ-IT-05 | "Khoảng cách" của lựa chọn lưu trú (AC-F22.2) đo tới đâu (trung tâm điểm đến, địa điểm tham quan đầu ngày…)? | §3.7 | Chủ dự án |
 | CQ-IT-06 | **Đã chốt 08/12/2026 (Bình):** dừng tạo lại trước khi gọi AI, job `failed` với `PLANNER_NO_OPTION`, lịch trình cũ giữ nguyên; không thêm mã lỗi. Câu hỏi gốc: Tạo lại sau khi đổi ngày: hoạt động cố định/sửa tay rơi vào ngày không còn trong chuyến đi thì xử lý thế nào? | §2.1 · F-GD1-29, 30 | Chủ dự án |
 | CQ-IT-07 | Tạo phương án cho chuyến đi đã lưu nhưng ngày đi đã qua: chặn hay cho chạy? BRULE-ATP-25 chỉ áp lúc tạo chuyến đi | §2.1 | Chủ dự án |
-| CQ-IT-08 | Thêm nơi mà chưa xếp được giờ: có giữ `startTime`, `durationMinutes` đã gửi không? Tạm không giữ, `UnscheduledSuggestion` không có field cho hai giá trị này | §2.11 | Bình |
-| CQ-IT-09 | Nơi có sẵn đang ở "Chưa xếp giờ" vì lý do khác, người dùng thêm lại: tạm đổi dòng đó thành `user_added` để không mất khi chọn phương án mới | §2.11, §2.6 | Bình |
-| CQ-IT-10 | Bỏ nơi tự thêm khỏi "Chưa xếp giờ" (§2.12): tạm giữ tên, vị trí tới khi xoá chuyến, như khi xoá hoạt động | §2.12, §3.14 | Bình |
+| CQ-IT-08 | **Đã chốt 29/12/2026 (Bình):** không giữ, lúc xếp giờ App hỏi lại. Câu hỏi gốc: Thêm nơi mà chưa xếp được giờ: có giữ `startTime`, `durationMinutes` đã gửi không? | §2.11 | Bình |
+| CQ-IT-09 | **Đã chốt 29/12/2026 (Bình):** đổi dòng đó thành `user_added` với `date` vừa gửi, để không mất khi chọn phương án mới. Câu hỏi gốc: Nơi có sẵn đang ở "Chưa xếp giờ" vì lý do khác, người dùng thêm lại thì sao? | §2.11, §2.6 | Bình |
+| CQ-IT-10 | **Đã chốt 29/12/2026 (Bình):** giữ tới khi xoá chuyến hoặc tài khoản, như khi xoá hoạt động. Câu hỏi gốc: Bỏ nơi tự thêm khỏi "Chưa xếp giờ" (§2.12) có xoá luôn tên, vị trí không? | §2.12, §3.14 | Bình |

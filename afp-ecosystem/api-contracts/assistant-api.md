@@ -143,7 +143,7 @@ Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đ
 - Vẫn không rõ ⇒ không gửi hoạt động của ngày nào; nhờ sửa hoặc hỏi về lịch đang có thì trả `day_unclear`. AI chỉ được báo số thứ tự các ngày chưa gửi.
 
 Hai loại thông tin sau vẫn có thể tới Google vì nằm trong chữ người dùng gõ: tên người và địa chỉ.
-**Nơi tự thêm** (`Place.origin` khác `catalog`, từ v0.4): không gửi tên, địa chỉ, toạ độ; chỉ gửi khoảng giờ đã bận và nhãn chung "Nơi tự thêm". La Cà không tự thay nơi này. Người dùng tự gõ tên đó vào câu hỏi thì câu đó vẫn gửi đi như mọi câu hỏi. ⏳ Nhờ La Cà đổi giờ hay bỏ nơi tự thêm ⇒ `not_supported` (CQ-AS-01).
+**Nơi tự thêm** (`Place.origin` khác `catalog`, từ v0.4): không gửi tên, địa chỉ, toạ độ; chỉ gửi khoảng giờ đã bận và nhãn chung "Nơi tự thêm". La Cà không tự thay nơi này. Người dùng tự gõ tên đó vào câu hỏi thì câu đó vẫn gửi đi như mọi câu hỏi. Nhờ La Cà đổi giờ hay bỏ nơi tự thêm ⇒ `not_supported` (CQ-AS-01).
 
 Không gửi: email, tên, số điện thoại, mã tài khoản, ngân sách, các cuộc trò chuyện khác. Email và số điện thoại Việt Nam người dùng tự gõ được che trước khi gửi. Tên người, địa chỉ và thông tin khác không nhận ra được bằng luật nên vẫn đi cùng câu hỏi; App nhắc "Đừng gõ thông tin riêng tư" ở ô nhập.
 Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ câu gửi, dữ liệu gửi kèm (lịch trình, địa điểm, tin cũ) và câu trả lời tới 55 ngày để phát hiện lạm dụng (tài liệu Gemini API "Abuse monitoring", đọc 21/12/2026). Hết phiên hay xoá tài khoản không xoá được phần Google đang giữ. Phần còn lại của OQ-27 (email, vùng xử lý) vẫn mở.
@@ -191,4 +191,4 @@ Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn m�
 
 | ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
 |---|---|---|---|
-| CQ-AS-01 | Người dùng nhờ La Cà đổi giờ, chuyển ngày hoặc bỏ nơi tự thêm: AI chỉ thấy nhãn "Nơi tự thêm" nên không biết nơi nào. Tạm trả `not_supported`, người dùng tự sửa trong lịch | §3.3, §3.6 | Bình |
+| CQ-AS-01 | **Đã chốt 29/12/2026 (Bình):** trả `not_supported`, người dùng tự sửa trong lịch. Câu hỏi gốc: Người dùng nhờ La Cà đổi giờ, chuyển ngày hoặc bỏ nơi tự thêm thì sao? AI chỉ thấy nhãn "Nơi tự thêm" nên không biết nơi nào | §3.3, §3.6 | Bình |
