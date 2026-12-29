@@ -25,7 +25,7 @@
 | PUT | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Chỉ tài khoản SĐT; Firebase gửi thư xác minh; TASK-045, travel-backend #80 |
 | DELETE | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | TASK-045, travel-backend #80 |
 | POST | `/api/app/v1/account/me/contact-email/verification` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Gửi lại thư; `Idempotency-Key`; TASK-045, travel-backend #80 |
-| GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi | 6 điểm đến, id cố định |
+| GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi · RD-61, 62, 63 | 6 điểm đến, id cố định; ảnh điểm đến (v0.5, TASK-174, chưa lên) |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.2 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key`; `intercityTransport` (v0.2, TASK-035) |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
 | GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.2 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |

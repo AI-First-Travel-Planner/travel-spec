@@ -1,5 +1,5 @@
 ---
-version: v0.4
+version: v0.5
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -31,7 +31,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 
 - **Phủ:** F-GD1-10 (AC-F10.6) · F-GD1-34 (AC-F34.2) · R-05 · TR-ATP-02.
 - **Query:** `limit` (1–50, mặc định 20), `offset` (≥ 0, mặc định 0).
-- **Response `200`:** danh sách `Destination` (§3.1), thứ tự cố định, kèm `pagination`.
+- **Response `200`:** danh sách `Destination` (§3.1), thứ tự cố định, kèm `pagination`. Ví dụ dưới lược bớt `photos`, `coverPhoto`; hai field này luôn có trong response, mẫu ở §3.1.
 
 ```json
 { "success": true, "data": [
@@ -161,6 +161,25 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 | `name` | string | Tên hiển thị |
 | `timezone` | IANA | `Asia/Ho_Chi_Minh` |
 | `coordinates` | `{ lat, lng }` \| null | Từ v0.4. Toạ độ trung tâm. Sáu điểm đến hiện có đều có giá trị |
+| `photos` | `Photo[]` | Từ v0.5. Tối đa 4 ảnh ngang, ảnh đại diện đứng đầu. Bản lớn, rộng từ 1.200 đến 2.048 px. Rỗng khi chưa có ảnh ⇒ App dùng ảnh đóng gói hoặc cảnh vẽ |
+| `coverPhoto` | `Photo` \| null | Từ v0.5. Bản thu nhỏ 320×320, cắt giữa, của `photos[0]`, cùng tác giả và giấy phép. `null` khi `photos` rỗng |
+
+`Photo` là kiểu ở [`place-api.md`](./place-api.md) §3.7 (`url`, `width`, `height`, `author`, `license`, `licenseUrl`, `sourceUrl`).
+
+```json
+"photos": [ {
+  "url": "https://res.cloudinary.com/<cloud>/image/authenticated/s--<chữ ký>--/<mã ảnh>",
+  "width": 1920, "height": 1280,
+  "author": "Nguyễn Văn A", "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vi_du.jpg"
+} ]
+```
+
+- `url` là URL ký, Backend sinh lại mỗi lần trả; App không lưu lâu dài và không dùng `url` để nhận biết ảnh.
+- Màn nào hiện ảnh điểm đến thì **phải** cho người dùng thấy `author`, `license` và mở được `licenseUrl`, `sourceUrl`, ngay trên màn hoặc sau một lần chạm (điều kiện của giấy phép CC). Trường `null` thì ẩn.
+- Muốn khung dọc thì App cắt giữa từ `photos[].url`; ảnh được chọn để cắt dọc ở giữa vẫn rõ chủ thể.
+- `Trip.destinations` (§3.4), `TripSummary.destinations` (§3.5) không có ảnh: App ghép theo `destinationId`.
 
 ### 3.2 `TripInput`
 
@@ -252,7 +271,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Đầu vào | Kết quả |
 |---|---|
-| `GET /destinations` | Đúng 6 bản ghi ở §2.1 (id cố định) |
+| `GET /destinations` | Đúng 6 bản ghi ở §2.1 (id cố định). Chưa nạp ảnh ⇒ `photos` rỗng, `coverPhoto = null` |
 | `POST /trips` hợp lệ | `201`, `id` sinh mới, `version = 1`; mock giữ trong bộ nhớ theo tài khoản mock |
 | `POST /trips` với `startDate` = hôm qua và `endDate` trống | `422` với 2 fieldError: `TRIP_START_DATE_IN_PAST`, `TRIP_FIELD_REQUIRED` |
 | `POST /trips` với 3 điểm đến, 2 ngày | `422` fieldError `TRIP_DESTINATIONS_EXCEED_DAYS` |
@@ -265,6 +284,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.5 | 29/12/2026 | §3.1 thêm `Destination.photos`, `Destination.coverPhoto`, dùng kiểu `Photo` của `place-api.md` §3.7. Không đổi hay bỏ field cũ (TASK-174, travel-backend issue 119; chờ Sang duyệt) | CASC-E-046 |
 | v0.4 | 29/12/2026 | §3.1 thêm `Destination.coordinates`. §2.6 xoá chuyến xoá luôn nơi tự thêm và kết quả lưu theo `Idempotency-Key` của chuyến. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.3 | 29/12/2026 | §3.2 `departureTime`: khi Backend bật lịch trải cả ngày (mặc định tắt) thì chỉ cắt lịch của chuyến trong ngày. Không đổi field, kiểu, kiểm tra, mã lỗi, nhưng **đổi nghĩa**: App ACK trước khi merge (CR-016, TASK-162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 | v0.2 | 09/12/2026 | §3.2: thêm `intercityTransport` (nullable) — phương tiện liên tỉnh chọn riêng với `preferredTransport`; §2.5 sửa không đổi lịch trình. Đóng CQ-TR-07. Thêm field optional, App cũ bỏ qua được | CASC-E-015 |

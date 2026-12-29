@@ -16,6 +16,7 @@
 | SP-07 | Lịch đã lưu → xem trước tối ưu → lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → giờ mới được lưu (TASK-071) → hoàn tác: giờ và cờ sửa tay như trước (TASK-072) | FL-37, FL-19 (một phần) · FR-ATP-42, 32 | | staging + mock tuyến |
 | SP-08 | Nhờ La Cà sửa lịch → đề xuất cũ → mới, lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → việc không làm được thì lịch giữ nguyên, lượt được hoàn → hoàn tác một lần xoá → đề xuất đã quá giờ thì không áp dụng → đổi quán, đổi chỗ ở: tiền xem trước bằng tiền sau khi áp dụng (TASK-073, 074, 075, 078, 079) | FL-21 · FR-ATP-31 | AC-ATP-33 | staging + Gemini |
 | SP-09 | Mở chi tiết một địa điểm → thấy địa chỉ, loại nơi, bài giới thiệu nếu có → có ảnh thì thấy ảnh kèm tác giả, giấy phép, không có thì `photos` rỗng → nơi gần trong 15 km, gần trước, thẻ có `coverPhoto` nếu có ảnh → mở một nơi trong danh sách đó → nơi đã ngừng dùng trả `404` (TASK-106, 115) | FL-10, 11, 12 · FR-BE-58 | | staging + mock |
+| SP-10 | Lấy danh mục điểm đến → mỗi nơi có 2 đến 4 ảnh ngang, ảnh đầu là ảnh đại diện → ảnh mở được, có tác giả và giấy phép → chưa nạp ảnh thì `photos` rỗng, `coverPhoto` là `null` (TASK-174) | F-GD1-10, 34 · FR-BE-62 | | staging + mock |
 
 ## (b) Automation
 

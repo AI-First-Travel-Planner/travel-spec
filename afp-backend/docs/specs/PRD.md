@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.17 · Ngày: 29/12/2026 (thay v2.16)
+> Schema: DEV-PRD-1.1 · Version: v2.19 · Ngày: 29/12/2026 (thay v2.17)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.19 — 29/12/2026 — thêm FR-BE-62 (ảnh điểm đến, TASK-174). Đồng bộ `trip-api.md` v0.5 (CASC-E-046). v2.18 dành cho TASK-173. Chờ Sang duyệt.
 > Change log: v2.17 — 29/12/2026 — CR-019: thêm FR-BE-59 (thêm một nơi vào lịch), FR-BE-60 (riêng tư và xoá nơi tự thêm); thêm AC-BE-14.5, 19.6, 35.9, 36.7, 36.8, 52.4, 55.4, AC-AI-02.8; sửa AC-BE-39.1, 39.2. Đồng bộ `itinerary-api.md` v0.20, `place-api.md` v0.7, `trip-api.md` v0.4, `community-api.md` v0.1.4, `assistant-api.md` v0.4 (CASC-E-044). Bình chốt, Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.16 — 29/12/2026 — FR-BE-23, 24: AC-BE-23.1, 23.2, 23.3, 24.4 tách luật khi cờ `PLANNER_DAY_SPREAD` tắt và bật; thêm AC-BE-23.16 (chừa giờ ăn, nghỉ, nhận và trả phòng), 23.17 (trải giờ) (TASK-161, 162). Đồng bộ BRULE-ATP-45, 53, `itinerary-api.md` v0.19, `trip-api.md` v0.3 (CASC-E-043). Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại).
 > Change log: v2.15 — 29/12/2026 — FR-BE-31: thêm AC-BE-31.7, 31.8, hạn chi của từng nhịp và thứ tự giảm khi vượt (TASK-160). Đồng bộ BRULE-ATP-11, 52, `itinerary-api.md` v0.18 (CASC-E-042). Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.
@@ -375,6 +376,22 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Phụ thuộc:** FR-BE-01 · seed dữ liệu điểm đến (FR-BE-44).
 - **Priority:** Must · Nền.
 - **Nguồn:** F-GD1-10, 34 · TR-ATP-02 · `trip-api.md` §2.1.
+
+### FR-BE-62 — Ảnh điểm đến ⟨Δ 29/12 TASK-174⟩
+
+- **Mô tả:** Mỗi điểm đến có tối đa 4 ảnh ngang do đội chọn, kèm tác giả và giấy phép. Lệnh vận hành kiểm và nạp ảnh.
+- **Actor:** ND (xem) · VH (chạy lệnh).
+- **Module · Endpoint:** `trip` · `GET /trip/destinations` (`trip-api.md` §2.1, §3.1); lệnh nạp không có endpoint.
+- **AC:**
+  - AC-BE-62.1 — Given điểm đến có ảnh When gọi danh mục Then `photos` theo đúng thứ tự đã nạp, `coverPhoto` là bản 320×320 của ảnh đầu, đều có tác giả và giấy phép; chưa có ảnh thì `photos` rỗng, `coverPhoto = null`.
+  - AC-BE-62.2 — Given tệp ảnh thiếu tác giả hoặc trang nguồn, giấy phép không cho dùng lại, hoặc quá 4 ảnh một điểm đến Then báo lỗi và không nạp.
+  - AC-BE-62.3 — Given ảnh dọc, vuông hoặc bản lưu ở kho rộng dưới 1.200 px When nạp Then từ chối, dữ liệu đang có giữ nguyên.
+  - AC-BE-62.4 — Given nạp lại cùng tệp Then không tải lại ảnh; Given bỏ ảnh khỏi tệp rồi nạp Then ảnh mất khỏi danh mục, sau đó mất ở kho.
+  - AC-BE-62.5 — CSDL và nhật ký không có URL ký của ảnh.
+- **Business rules áp dụng:** BRULE-ATP-50 · R-BE-01.
+- **Phụ thuộc:** FR-BE-14 · ADR-E11 mục 11.
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** F-GD1-10, 34 · travel-backend issue 119.
 
 ### FR-BE-15 — Tạo chuyến đi: thông tin bắt buộc
 
@@ -1442,7 +1459,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | F-GD1-31 | App | F31.1, F31.2 (dữ liệu bản đồ) · F31.3 phía App | FR-BE-42 | Một phần — bề mặt App |
 | F-GD1-32 | Backend + App | F32.1 → F32.4 | FR-BE-29, 42 | Đã cover |
 | F-GD1-33 | Backend + App | F33.1 → F33.5 | FR-BE-18, 35, 43 | Đã cover |
-| F-GD1-34 | Backend | F34.1 → F34.8 | FR-BE-14, 44 | Đã cover · chờ OQ-BE-05, 12 |
+| F-GD1-34 | Backend | F34.1 → F34.8 | FR-BE-14, 44, 62 | Đã cover · chờ OQ-BE-05, 12 |
 | F-GD1-35 | App | — | — | Không cover — không có phần Backend (PRD-GD1 §7.10) |
 | F-GD1-36 | Backend + App | F36.1 → F36.3 | FR-BE-02, 13 | Đã cover · chờ Q-19, OQ-27 |
 | F-GD1-37 | App + vận hành | F37.2, F37.5 (Backend cung cấp danh sách dữ liệu, nhà cung cấp cho khai báo) | FR-BE-13 · NFR-BE-08 | Một phần — vận hành |
@@ -1467,7 +1484,7 @@ Khi trễ (SOW §10): lùi Could (FR-BE-35, 41) rồi Should (FR-BE-04, 09, 25, 
 | 9 | `DELETE /account/me` | FR-BE-08 |
 | 10 | `POST /api/web/v1/account/deletion-requests` | FR-BE-11 |
 | 11 | `POST /api/web/v1/account/deletion-requests/{requestId}/verification` | FR-BE-11 |
-| 12 | `GET /trip/destinations` | FR-BE-14 |
+| 12 | `GET /trip/destinations` | FR-BE-14, 62 |
 | 13 | `POST /trip/trips` | FR-BE-15, 16 |
 | 14 | `GET /trip/trips` | FR-BE-17 |
 | 15 | `GET /trip/trips/{tripId}` | FR-BE-17 |
