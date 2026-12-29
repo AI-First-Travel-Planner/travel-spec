@@ -25,7 +25,7 @@
 | PUT | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Chỉ tài khoản SĐT; Firebase gửi thư xác minh; TASK-045, travel-backend #80 |
 | DELETE | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | TASK-045, travel-backend #80 |
 | POST | `/api/app/v1/account/me/contact-email/verification` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Gửi lại thư; `Idempotency-Key`; TASK-045, travel-backend #80 |
-| GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.1 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi · RD-61, 62, 63 | 6 điểm đến, id cố định; ảnh điểm đến (v0.5, TASK-174, chưa lên) |
+| GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.5 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi · RD-61, 62, 63 | 6 điểm đến, id cố định; ảnh điểm đến `photos`, `coverPhoto` (v0.5, TASK-174, travel-backend #167) |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.2 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key`; `intercityTransport` (v0.2, TASK-035) |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |
 | GET | `/api/app/v1/trip/trips/{tripId}` | `trip-api.md` v0.2 | impl | 1 | F-GD1-26, 14 | Chi tiết chuyến đi | `planning` cho AC-F14.8 |
@@ -46,7 +46,7 @@
 | POST | `/api/app/v1/itinerary/trips/{tripId}/itinerary/activities` | `itinerary-api.md` v0.20 | scaffold | 1 | F-GD1-28, 19 | Thêm hoạt động | `Idempotency-Key`; nơi có sẵn, tự gõ tên, ghim trên bản đồ; chưa có giờ thì vào "Chưa xếp giờ" · CR-019 |
 | DELETE | `/api/app/v1/itinerary/trips/{tripId}/itinerary/unscheduled-suggestions/{suggestionId}` | `itinerary-api.md` v0.20 | scaffold | 1 | F-GD1-19 | Lịch trình | Bỏ một dòng "Chưa xếp giờ"; `version` · CR-019 |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
-| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.3 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; số phút từng chặng `inputLegs`, `suggestedLegs` (v0.3) theo TASK-173, chưa code; staging đã nạp bảng 09/12/2026 |
+| GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.3 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; số phút từng chặng `inputLegs`, `suggestedLegs` (v0.3) TASK-173, travel-backend #166; staging đã nạp bảng 09/12/2026 |
 | GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
 | PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 (TASK-046, travel-backend #84) |
 | PUT | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | scaffold | — | FR-KP-68 (RD) | RD-36 | Đặt, đổi ảnh đại diện; ảnh `kind = avatar` đã `ready` · TASK-176 |
