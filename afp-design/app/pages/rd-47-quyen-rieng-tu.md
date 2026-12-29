@@ -55,7 +55,7 @@ Chưa có trong MASTER: trang web xem trong ứng dụng (thanh trên có nút �
 | Ngừng dùng vị trí | Snackbar "Đã ngừng dùng vị trí" | "Hoàn tác" |
 | Cho phép vị trí, hệ điều hành từ chối ⟨Δ 29/12 ADR-AP-04⟩ | Snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được.", dòng Vị trí giữ "Đang tắt" | Không có |
 | Cho phép vị trí, định vị của máy tắt ⟨Δ 29/12 ADR-AP-04⟩ | Snackbar "Định vị của máy đang tắt. Bật trong Cài đặt của máy rồi thử lại." | Không có |
-| Cho phép vị trí khi đã từ chối hẳn ⟨Δ 29/12 ADR-AP-04⟩ | Mở Cài đặt của app (hệ điều hành không hỏi lại); mở không được thì snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." | Không có |
+| Cho phép vị trí khi đã từ chối hẳn ⟨Δ 29/12 ADR-AP-04⟩ | Snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được.", dòng Vị trí giữ "Đang tắt"; app không tự mở Cài đặt (Sang chốt 29/12, TASK-160 §11 A7) | "Mở Cài đặt" (mở Cài đặt của app; không mở được thì hiện lại snackbar, không có nút) |
 | Bỏ chặn | Dòng biến mất, snackbar "Đã bỏ chặn {tên}" | "Hoàn tác" |
 | Chưa chặn ai | Nhân vật chào, "Bạn chưa chặn ai" | Không có |
 | Trang văn bản đang tải, lỗi, mất mạng | Theo MASTER §6. Trang văn bản cần có mạng | Thử lại · "Mở bằng trình duyệt" |
