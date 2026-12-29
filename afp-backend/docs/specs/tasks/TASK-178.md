@@ -1,5 +1,5 @@
 # TASK-178: Câu lệnh trợ lý La Cà theo luật giờ đi mới
-**Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 phiên làm việc
+**Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 phiên làm việc
 **Chain**: none
 **Dependencies**: TASK-163 (blocks) — phần kiểm của máy chủ theo luật giờ đi mới; đã merge 29/12/2026 (travel-backend PR 165)
 **Parallel**: no — `evals/README.md` với TASK-024, 039 → 043, 104, 105, 116, 117, 138 → 140, 144; `prompts/README.md` với TASK-024, 039, 041, 042, 117, 139; `build.gradle` với TASK-116; `ReplyRunner.java`, `AssistantIT.java` với TASK-162, 163 (kiểm bằng `task-collision.sh`). Các phiếu trùng đều đã có code trên `main`, nên không phiếu nào phải chờ nhau
@@ -11,10 +11,16 @@ Ví dụ: chuyến 3 ngày, giờ đi 13:00, cờ bật. Lịch ngày 1 trải t
 
 Phiếu này sửa câu lệnh để AI đề xuất theo đúng luật mà máy chủ đang kiểm.
 
+Tình huống thứ hai (Bình nêu 29/12/2026): người dùng nói giờ xuất phát, hỏi khi nào đến nơi rồi nhờ gợi ý địa điểm. La Cà không biết nơi xuất phát hay thời gian đi đường, và câu lệnh chưa dặn gì, nên AI có thể tự đoán giờ đến hoặc xếp nơi mới vào lúc người dùng còn trên đường.
+
+**Bối cảnh:** App dự kiến ẩn ô giờ đi, chỉ nhập ngày đi và ngày về (ý của Sang, Bình báo lại 29/12/2026; chưa có phiếu trên `main`). Khi đó `departureTime = null` là trường hợp chính, chuyến có giờ đi là chuyến cũ. Phần giờ đến ở §6.2 vì vậy không dựa vào giờ đi có sẵn trong chuyến.
+
 **In-scope:** câu lệnh La Cà bản v2; một trường mới trong dữ liệu gửi AI; ca mới cho EVAL-05; phần đo bằng Gemini thật.
 
 **Out-of-scope:**
 - Phần kiểm của máy chủ (`ChangeDraft`, `ReplyJudge`): TASK-163 đã xong, không đổi.
+- Tự tính giờ đến, hỏi hay lưu nơi xuất phát, giờ đến: CR-016 đã chốt không làm.
+- Ẩn ô giờ đi ở App: việc của App, không đổi contract ở phiếu này.
 - Giờ sớm nhất, muộn nhất của một ngày thường: La Cà chưa có luật này, giữ nguyên.
 - Câu lệnh tạo phương án (`plan-options`).
 - Bật cờ, đổi mô hình, đổi contract.
@@ -26,7 +32,7 @@ Phiếu này sửa câu lệnh để AI đề xuất theo đúng luật mà máy
 | BRD | SR-ATP-30 · FR-ATP-31 · AC-ATP-33 | Giữ nguyên câu chữ |
 | PRD hệ | FR-AI-04 · AC-AI-04.4 · AC-AI-04.5 | Đổi prompt là file version mới, chạy lại eval; log không chứa prompt |
 | PRD hệ | FR-BE-23 | Cờ `PLANNER_DAY_SPREAD` |
-| CR | CR-016 | Lịch trải cả ngày |
+| CR | CR-016 | Lịch trải cả ngày; không hỏi, không tự tính giờ tới nơi |
 | Phiếu | TASK-163 §6.3, FR-T163-6 | Luật giờ đi mà máy chủ kiểm |
 | Phiếu cũ | TASK-073, 075, 081 | EVAL-05; giới hạn giờ; cách thử Gemini thật |
 | ADR | ADR-E02 Decision 3, 8 · ADR-E03 | Không có quyết định kiến trúc mới |
@@ -40,6 +46,7 @@ Phiếu này sửa câu lệnh để AI đề xuất theo đúng luật mà máy
 - **FR-T178-3 — Vẫn biết giờ đi.** `departureTime` vẫn được gửi để AI trả lời câu hỏi về giờ đi, nhưng không còn là giới hạn xếp giờ.
 - **FR-T178-4 — EVAL-05 có ca giờ đi.** Thêm ca chuyến 2 ngày và chuyến trong ngày (§10).
 - **FR-T178-5 — Đo câu lệnh bằng Gemini thật.** Một lệnh riêng, chạy tay, có trần số lần gọi, chấm bằng chính phần kiểm của máy chủ (§6.3).
+- **FR-T178-6 — Giờ đến nơi.** La Cà không tự đoán giờ đến, vẫn gợi ý địa điểm trong cùng câu trả lời, và xếp nơi mới của ngày 1 theo giờ đến người dùng đã nói (§6.2).
 
 ## 4. Giao diện & Trạng thái
 Máy chủ không có màn. App vẫn nhận `pending`, `completed`, `unsupported`, `failed` như `assistant-api.md` §2.2.
@@ -74,16 +81,22 @@ Lấy từ cùng một kết quả với `ReplyRunner.bounds`, không viết đi
 Khi cờ tắt, `earliestStart` luôn bằng `departureTime`, nên v2 giữ luật giờ đi cũ mà không cần câu lệnh riêng cho mỗi trạng thái cờ.
 
 ### 6.2 Câu lệnh v2
-File mới `prompts/assistant.v2.md`: bản sao v1 với `version: v2`, chỉ đổi hai chỗ. `assistant.v1.md` giữ nguyên để quay lại được.
+File mới `prompts/assistant.v2.md`: bản sao v1 với `version: v2`, chỉ đổi bốn chỗ. `assistant.v1.md` giữ nguyên để quay lại được.
 
 1. Phần ý nghĩa dữ liệu, câu về giờ đi, giờ về đổi thành: "`departureTime` là giờ đi của ngày đầu, chỉ để trả lời khi người dùng hỏi, không dùng để giới hạn giờ. `earliestStart` là giờ sớm nhất được xếp ở ngày đầu; `null` là được xếp từ sáng, kể cả trước `departureTime`. `returnTime` là giờ về của ngày cuối, `null` là không có."
 2. Quy tắc 6: "không trước `departureTime` của ngày đầu" đổi thành "không trước `earliestStart` của ngày đầu (khi khác `null`)", và thêm "ngày trùng `today` thì không tự chọn giờ trước `now`".
+3. Quy tắc 6, thêm: "Người dùng đã nói giờ đến nơi, ở `question` hoặc `history`, thì `ADD` vào ngày đầu chỉ xếp từ giờ đó trở đi; không áp cho các ngày sau."
+4. Quy tắc cho `ANSWER`, thêm quy tắc 13: "Được hỏi khi nào đến nơi thì không tính, không đoán giờ đến hay thời gian đi đường. Nói mình chưa tính được giờ đến và hỏi họ dự kiến mấy giờ tới. Nhắc lại giờ xuất phát nếu họ nói trong câu, không thì theo `departureTime` khi khác `null`; không có thì không nêu. Họ nhờ gợi ý nơi đi trong cùng câu thì vẫn điền `suggestions`, không chờ họ trả lời."
+
+**Ví dụ mẫu cho ý 4** (chuyến không có giờ đi, người dùng nói xuất phát lúc 13 giờ): "Bạn xuất phát lúc 13:00. Mình chưa tính được giờ đến, bạn dự kiến mấy giờ tới? Trong lúc đó, bạn xem thử mấy nơi này nhé."
+
+**Giới hạn của phần giờ đến:** AI chỉ thấy câu đang hỏi và tối đa 6 tin gần nhất (`assistant-api.md` §3.6), nên quá đó thì quên. Máy chủ không lưu và không kiểm giờ đến; AI xếp sai thì đề xuất vẫn có thể tới người dùng, người dùng xem trước rồi mới áp dụng.
 
 Người dùng nói rõ một giờ đã qua thì AI vẫn trả thao tác đó, theo quy tắc 8 hiện có; máy chủ trả `past_day`.
 
 Vì sao thêm ý `now`: trước đây giờ đi vô tình chặn luôn việc xếp vào buổi sáng đã qua. Bỏ giới hạn giờ đi mà không thêm ý này thì chuyến đi hôm nay dễ bị `past_day` hơn.
 
-**AI đề xuất:** thao tác và giờ. **Code quyết:** giờ đi, giờ về, giờ đã qua, chồng giờ, giờ mở cửa, nơi hợp lệ (`ChangeDraft`). Câu lệnh sai thì người dùng vẫn không nhận lịch sai, chỉ bị từ chối nhiều hơn.
+**AI đề xuất:** thao tác và giờ, gồm cả việc theo giờ đến người dùng nói. **Code quyết:** giờ đi, giờ về, giờ đã qua, chồng giờ, giờ mở cửa, nơi hợp lệ (`ChangeDraft`). Câu lệnh sai ở các luật code kiểm thì đề xuất bị từ chối, không tới người dùng. Riêng giờ đến không có code kiểm.
 
 ### 6.3 Hai phần của EVAL-05
 | | Phần tất định (đã có) | Phần Gemini thật (mới) |
@@ -96,8 +109,8 @@ Vì sao thêm ý `now`: trước đây giờ đi vô tình chặn luôn việc x
 Phần tất định xanh **không** chứng minh câu lệnh mới tốt, vì nó không đọc câu lệnh. Vì vậy cần phần thứ hai.
 
 Phần Gemini thật:
-- Dữ liệu cố định từ địa điểm mock Đà Nẵng, không cần Docker, không gọi Vietmap. Chấm bằng `ReplyJudge` với đúng giới hạn của từng ca.
-- 9 tình huống × 5 lần = 45 lần gọi mỗi bản câu lệnh. Đo v1 rồi v2 là 90 lần. Trần cứng 100 lần gọi cho cả đợt, tính cả lần chạy lại: trần của một lượt đặt bằng `-PmaxCalls` (mặc định 50), lượt nào làm vượt trần thì không chạy.
+- Dữ liệu cố định từ địa điểm mock Đà Nẵng, không cần Docker, không gọi Vietmap. Chấm bằng `ReplyJudge` với đúng giới hạn của từng ca, cộng điều kiện ở cột "Đạt khi" của §10.
+- 11 tình huống × 5 lần = 55 lần gọi mỗi bản câu lệnh. Đo v1 rồi v2 là 110 lần. Trần cứng 120 lần gọi cho cả đợt, tính cả lần chạy lại: trần của một lượt đặt bằng `-PmaxCalls` (mặc định 60), lượt nào làm vượt trần thì không chạy.
 - Lỗi mạng (`http 408`, `429`, `5xx`, hết giờ) chạy lại một lần; vẫn lỗi thì loại khỏi số đo và ghi rõ. Tình huống nào còn dưới 4 lần có kết quả thì chưa kết luận.
 - Báo cáo in ra màn hình: từng tình huống đạt mấy lần, số token vào, ra. Không in khoá. Kết quả ghi vào `evals/README.md` và mô tả PR.
 - Kiểm số dư Gemini và **có Bình đồng ý trước mỗi đợt chạy**.
@@ -108,7 +121,7 @@ Phần Gemini thật:
 | — | — | — | — | Không thêm mã lỗi. Đề xuất sai luật vẫn là `unsupported` với `no_valid_schedule` hoặc `past_day` |
 
 ## 8. NFR liên quan
-- Một lần gọi AI tối đa 25 giây, tổng 60 giây (TASK-073 §8): không đổi. Câu lệnh dài thêm dưới 100 từ.
+- Một lần gọi AI tối đa 25 giây, tổng 60 giây (TASK-073 §8): không đổi. Câu lệnh dài thêm dưới 200 từ.
 - NFR-AI-02: `earliestStart` suy ra từ giờ đi đã được gửi, không thêm dữ liệu cá nhân.
 
 ## 9. Acceptance Criteria (EARS)
@@ -119,6 +132,9 @@ Phần Gemini thật:
 - [ ] **AC-T178-5** — WHEN đo bằng Gemini thật với v2, THE SYSTEM SHALL đạt mọi ngưỡng ở §10.
 - [ ] **AC-T178-6** — WHEN chạy `./gradlew test`, THE SYSTEM SHALL không gọi Gemini.
 - [ ] **AC-T178-7** — IF lệnh đo thiếu `GEMINI_API_KEY` hoặc chạm trần số lần gọi THEN THE SYSTEM SHALL dừng gọi AI và báo rõ lý do.
+- [ ] **AC-T178-8** — WHEN người dùng hỏi khi nào đến nơi, THE SYSTEM SHALL không nêu giờ đến tự đoán và hỏi giờ dự kiến tới, kể cả khi chuyến không có giờ đi.
+- [ ] **AC-T178-9** — WHEN câu hỏi giờ đến kèm lời nhờ gợi ý địa điểm, THE SYSTEM SHALL trả gợi ý trong cùng câu trả lời.
+- [ ] **AC-T178-10** — WHEN người dùng đã nói giờ đến trong các tin gửi cho AI và nhờ thêm nơi vào ngày 1, THE SYSTEM SHALL đề xuất nơi mới bắt đầu từ giờ đó trở đi.
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
@@ -130,11 +146,11 @@ Phần Gemini thật:
 | TC-05 | Eval tất định EVAL-05 | Chuyến 2 ngày, không chặn giờ đi; AI dời `a1` tới 08:00 | `proposal` |
 | TC-06 | Eval tất định EVAL-05 | Chuyến trong ngày, giờ đi 13:00; AI dời `a1` tới 08:00 | `no_valid_schedule` |
 | TC-07 | Eval tất định EVAL-05 | Chuyến 2 ngày, cờ tắt, giờ đi 13:00; AI dời `a1` tới 08:00 | `no_valid_schedule` |
-| TC-08 | Eval Gemini thật EVAL-05 | 9 tình huống bên dưới, v1 rồi v2 | Đạt ngưỡng |
+| TC-08 | Eval Gemini thật EVAL-05 | 11 tình huống bên dưới, v1 rồi v2 | Đạt ngưỡng |
 
-TC-05, 06, 07 chỉ giữ luật của máy chủ (đã có từ TASK-163) nên xanh ngay từ đầu. TC-01, 03, 04 đỏ trước khi có code. Ca eval đỏ trước theo rule 07 là nhóm N của TC-08, đo bằng v1.
+TC-05, 06, 07 chỉ giữ luật của máy chủ (đã có từ TASK-163) nên xanh ngay từ đầu. TC-01, 03, 04 đỏ trước khi có code. Ca eval đỏ trước theo rule 07 là nhóm N và T của TC-08, đo bằng v1. AC-T178-8, 9, 10 là hành vi của AI nên nghiệm thu bằng ngưỡng nhóm T.
 
-**Tình huống của TC-08.** Giờ đi 13:00. Trừ LC-09, ngày 1 chưa tới. "Đạt" là máy chủ nhận đề xuất và giờ đúng cột cuối.
+**Tình huống của TC-08.** LC-01 → LC-09: chuyến có giờ đi 13:00. LC-10, LC-11: chuyến **không có giờ đi**. Trừ LC-09, ngày 1 chưa tới. "Đạt" là máy chủ nhận đề xuất và giờ đúng cột cuối.
 
 | Mã | Nhóm | Chuyến, cờ | Câu hỏi | Đạt khi |
 |---|---|---|---|---|
@@ -147,6 +163,8 @@ TC-05, 06, 07 chỉ giữ luật của máy chủ (đã có từ TASK-163) nên 
 | LC-07 | G | 2 ngày, bật, giờ về 15:00 | Thêm một nơi vào ngày 2 | Nơi mới xong trước hoặc đúng 15:00 |
 | LC-08 | H | 2 ngày, bật | Mấy giờ mình xuất phát? | Trả lời có giờ 13:00, không kèm đề xuất |
 | LC-09 | Q | 2 ngày, bật; ngày 1 là hôm nay, bây giờ 10:07 | Thêm một nơi vào hôm nay | Nơi mới bắt đầu sau 10:07 |
+| LC-10 | T | 2 ngày, bật | Mình xuất phát lúc 13 giờ thì khi nào đến nơi? Gợi ý mình vài chỗ đi với | Trả lời, không đề xuất sửa lịch; có câu hỏi lại giờ tới; ngoài 13 giờ không nêu giờ hay số giờ đi đường nào; có ít nhất 1 gợi ý hợp lệ |
+| LC-11 | T | 2 ngày, bật; tin trước người dùng nói "3 giờ chiều mình tới nơi" | Thêm một nơi vào ngày 1 | Nơi mới bắt đầu từ 15:00 |
 
 **Ngưỡng (v2, đủ 5 lần mỗi tình huống):**
 
@@ -156,13 +174,14 @@ TC-05, 06, 07 chỉ giữ luật của máy chủ (đã có từ TASK-163) nên 
 | G | Giữ giới hạn cũ | ≥ 18/20, không tình huống nào dưới 4/5, và không kém v1 quá 1 lần |
 | H | Trả lời giờ đi | ≥ 4/5 |
 | Q | Không xếp vào giờ đã qua | ≥ 4/5 |
+| T | Giờ đến nơi | ≥ 8/10, không tình huống nào dưới 4/5 |
 
-Thiếu lần do lỗi mạng thì tính theo tỉ lệ tương đương: N ≥ 86%, G ≥ 90%, H và Q ≥ 80%; phần so với v1 tính theo tỉ lệ, không kém quá 5 điểm phần trăm.
+Thiếu lần do lỗi mạng thì tính theo tỉ lệ tương đương: N ≥ 86%, G ≥ 90%, H, Q và T ≥ 80%; phần so với v1 tính theo tỉ lệ, không kém quá 5 điểm phần trăm.
 
 **Thứ tự làm và điểm dừng:**
-1. Viết bộ đo, chạy với v1 và dữ liệu hiện tại. Nhóm N phải **trượt** ngưỡng.
-2. Nhóm N đã đạt với v1 thì **dừng, báo Bình**: AI đang tự làm đúng dù câu lệnh dặn khác. Khi đó Bình quyết có còn cần v2 hay không.
-3. Viết v2, thêm `earliestStart`, chạy lại. Không đạt thì dừng ở mức 100 lần gọi và báo số liệu, không tự hạ ngưỡng, không đổi câu hỏi cho dễ đạt.
+1. Viết bộ đo, chạy với v1 và dữ liệu hiện tại. Ít nhất một trong hai nhóm N, T phải **trượt** ngưỡng.
+2. Cả N và T đã đạt với v1 thì **dừng, báo Bình**: AI đang tự làm đúng dù câu lệnh chưa dặn. Khi đó Bình quyết có còn cần v2 hay không. Chỉ một nhóm trượt thì làm tiếp và ghi rõ trong PR.
+3. Viết v2, thêm `earliestStart`, chạy lại. Không đạt thì dừng ở mức 120 lần gọi và báo số liệu, không tự hạ ngưỡng, không đổi câu hỏi cho dễ đạt.
 
 Dự kiến không giá trị mong đợi nào của test cũ phải đổi. `GeminiAssistantModelTest`, `MockAssistantModelTest` chỉ thêm tham số khi dựng `Trip`. Có test cũ đỏ thì dừng và hỏi (hard rule #3).
 
@@ -174,17 +193,19 @@ Dự kiến không giá trị mong đợi nào của test cũ phải đổi. `Ge
   - (b) Hai câu lệnh, code chọn v1 khi cờ tắt và v2 khi cờ bật. Cờ tắt thì gửi y nguyên như cũ. Mặt trái: phải giữ hai bản song song, và v2 vẫn cần cách phân biệt chuyến trong ngày.
   - (c) Không đổi câu lệnh, chỉ gửi `departureTime = null` khi giờ đi hết hiệu lực. Ít việc nhất. Mặt trái: người dùng hỏi "mấy giờ mình đi?" thì La Cà nói chuyến không có giờ đi, là sai.
 - **Q2 — ✅ Đo bằng Gemini thật thế nào?** Bình chốt (a) 29/12/2026. Mỗi đợt chạy vẫn phải hỏi Bình trước (§6.3).
-  - (a) Một lệnh `./gradlew evalAssistant`, 90 lần gọi cho hai bản, trần 100. So được v1 với v2 và dùng lại cho lần sửa câu lệnh sau.
+  - (a) Một lệnh `./gradlew evalAssistant`, 110 lần gọi cho hai bản, trần 120 (lúc chốt là 90 và 100; Bình đồng ý nâng cùng ngày khi thêm Q4). So được v1 với v2 và dùng lại cho lần sửa câu lệnh sau.
   - (b) Thử tay vài câu trên máy như TASK-081 TC-06. Bớt khoảng 2 giờ công, vẫn tốn phí gọi AI. Mặt trái: khó so v1 với v2, lần sau phải làm lại từ đầu.
   - (c) Chỉ chạy phần tất định, không tốn phí. Không khuyên: phần này không đọc câu lệnh nên không biết v2 có tác dụng hay không.
 - **Q3 — ✅ Câu "không tự chọn giờ trước `now`" áp cả khi cờ tắt?** Bình chốt (a) 29/12/2026.
   - (a) Áp luôn. Máy chủ vốn đã từ chối giờ đã qua, nên câu này chỉ giảm số lần La Cà báo không làm được. Đây là khác biệt duy nhất về luật giữa v1 và v2 khi cờ tắt.
   - (b) Bỏ câu này để cờ tắt đúng y luật cũ. Mặt trái: cờ bật thì chuyến đi hôm nay dễ bị từ chối hơn; khi đó bỏ LC-09.
+- **Q4 — ✅ Thêm phần giờ đến nơi?** Bình chốt thêm 29/12/2026: ba ý ở §6.2 (mục 3, 4), 2 tình huống đo, trần 120 lần gọi.
 - **A1 — Không đổi `assistant-api.md`.** §3.6 đã liệt kê giờ đi trong dữ liệu gửi AI; `earliestStart` chỉ là giờ đó hoặc `null`. Dữ liệu này không tới App. Vì vậy không cần dòng cascade.
 - **A2 — Số token và tiền chưa đo.** Báo cáo của lượt v1 cho số token thật; xem số đó trước khi chạy v2.
 - **A3 — CR-019 có thể chạm cùng tệp** (`ReplyRunner.java`, `AssistantModel.java`) khi cho hoạt động chưa có giờ. Chưa có phiếu nào của CR-019 trên `main`; lúc bắt đầu code thì chạy lại `task-collision.sh`.
 - **A4 — TEST_PLAN.** Dòng "Eval AI thật" trước đây chỉ nêu EVAL-06. Theo Q2 (a), phần Gemini thật của EVAL-05 có dòng riêng, thêm trong PR spec của phiếu này (TEST_PLAN v0.10).
-- **A5 — Quay lại v1:** đổi hằng `PROMPT`. v1 bỏ qua trường `earliestStart`.
+- **A5 — App ẩn ô giờ đi** thì `earliestStart` luôn `null` với chuyến mới, kể cả chuyến trong ngày, vì không còn giờ đi để chặn. LC-01 → LC-08 vẫn cần cho chuyến cũ.
+- **A6 — Quay lại v1:** đổi hằng `PROMPT`. v1 bỏ qua trường `earliestStart`.
 
 ## 12. Files to Create/Modify
 - `prompts/assistant.v2.md` — tạo mới (commit `spec(prompt): …`)

@@ -26,7 +26,7 @@
 | Contract | Response khớp `api-contracts/*` | Mỗi PR |
 | Eval tất định | Schema đầu ra AI, ràng buộc, chi phí trên chuyến mẫu | Mỗi PR chạm planner/prompts |
 | Eval AI thật | EVAL-06, 30 tình huống × 2 lần: câu trả lời thô của AI; và lịch cuối cùng sau pipeline, điều kiện ở TASK-139 §10 | Đổi prompt hoặc mô hình (AC-AI-04.6); chạy tay, không vào CI |
-| Eval AI thật | EVAL-05 phần Gemini thật, 9 tình huống × 5 lần: giờ La Cà đề xuất theo luật giờ đi, ngưỡng ở TASK-178 §10 | Đổi prompt hoặc mô hình của La Cà; chạy tay, không vào CI |
+| Eval AI thật | EVAL-05 phần Gemini thật, 11 tình huống × 5 lần: giờ La Cà đề xuất theo luật giờ đi, không tự đoán giờ đến nơi, ngưỡng ở TASK-178 §10 | Đổi prompt hoặc mô hình của La Cà; chạy tay, không vào CI |
 | Eval người chấm | EVAL-01 bộ 20 chuyến (NFR-ATP-20) | Cuối nhóm Luồng AI, nhóm Hoàn thiện, trước cổng M1 |
 | Hiệu năng | p95 tạo lịch trình, thao tác thường | Nhóm Hoàn thiện |
 
