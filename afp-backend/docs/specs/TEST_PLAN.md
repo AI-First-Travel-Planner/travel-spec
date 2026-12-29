@@ -10,7 +10,7 @@
 | SP-01 | Tạo chuyến đi 1 điểm đến → nhận ≤3 phương án hợp lệ, mỗi phương án một nhịp đi, đúng số nơi mỗi ngày và đúng thứ tự (BRULE-ATP-17, 51) → chỗ ở có giá đứng trước; quán trưa, tối không lặp giữa các ngày khi quanh đó còn quán mới phù hợp; bữa trưa, tối không có quán cà phê, tráng miệng, bar (TASK-141) | FL-04, 07, 13, 14 | <!-- --> | staging + mock AI |
 | SP-02 | Chọn và lưu phương án → mở lại được | FL-15 | | |
 | SP-03 | Xoá tài khoản qua web → dữ liệu đang dùng mất ngay | FL-03 | | |
-| SP-04 | Đặt hồ sơ, tên người dùng → người khác theo dõi → chặn: hai bên mất theo dõi, không thấy hồ sơ, chuyến, bình luận của nhau | FL-25 · FR-KP-68, 69, 71 | | staging + mock |
+| SP-04 | Đặt hồ sơ, tên người dùng, ảnh đại diện → người khác theo dõi, thấy ảnh → đổi ảnh rồi hoàn tác (TASK-176, 177) → chặn: hai bên mất theo dõi, không thấy hồ sơ, chuyến, bình luận của nhau | FL-25 · FR-KP-68, 69, 71 | | staging + mock |
 | SP-05 | Chia sẻ chuyến `link` → người khác mở link, thích, bình luận, lưu, chép thành chuyến mới → chủ đổi link: người kia mất quyền | FL-25 · FR-CD-48, FR-KP-59, 63, 64 | | staging + mock |
 | SP-06 | Chấm sao địa điểm → điểm trung bình đổi, `Place.rating` giữ nguyên → xoá tài khoản: đánh giá, dữ liệu cộng đồng mất | FL-25 · FR-KP-60 · §3.13 | | staging + mock |
 | SP-07 | Lịch đã lưu → xem trước tối ưu → lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → giờ mới được lưu (TASK-071) → hoàn tác: giờ và cờ sửa tay như trước (TASK-072) | FL-37, FL-19 (một phần) · FR-ATP-42, 32 | | staging + mock tuyến |

@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.16 · Ngày: 29/12/2026 (thay v2.15)
+> Schema: DEV-PRD-1.1 · Version: v2.20 · Ngày: 29/12/2026 (thay v2.16)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.20 — 29/12/2026 — Thêm FR-BE-63 (ảnh đại diện) theo issue travel-backend #141 (Sang chốt 26/12/2026), TASK-176, 177. Đồng bộ `community-api.md` v0.2, `media-api.md` v0.1.2, `notification-api.md` v0.1.1 (CASC-E-047). Số v2.17 → v2.19 dành cho các PR đang mở song song.
 > Change log: v2.16 — 29/12/2026 — FR-BE-23, 24: AC-BE-23.1, 23.2, 23.3, 24.4 tách luật khi cờ `PLANNER_DAY_SPREAD` tắt và bật; thêm AC-BE-23.16 (chừa giờ ăn, nghỉ, nhận và trả phòng), 23.17 (trải giờ) (TASK-161, 162). Đồng bộ BRULE-ATP-45, 53, `itinerary-api.md` v0.19, `trip-api.md` v0.3 (CASC-E-043). Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại).
 > Change log: v2.15 — 29/12/2026 — FR-BE-31: thêm AC-BE-31.7, 31.8, hạn chi của từng nhịp và thứ tự giảm khi vượt (TASK-160). Đồng bộ BRULE-ATP-11, 52, `itinerary-api.md` v0.18 (CASC-E-042). Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.14 — 28/12/2026 — FR-BE-28: đổi thứ tự chọn quán ở AC-BE-28.7, thêm AC-BE-28.9 (mức trần mỗi suất, quán đáng tin, quán chay) (TASK-159). Đồng bộ BRULE-ATP-28, `itinerary-api.md` v0.17, `place-api.md` v0.6 (CASC-E-041). Sang đồng ý, Bình báo lại 28/12/2026.
@@ -1211,6 +1212,23 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 - **Phụ thuộc:** FR-BE-40, FR-BE-52
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-60 · FR-ATP-62 · AC-ATP-60 · CR-007.
+
+### FR-BE-63 — Ảnh đại diện
+
+- **Mô tả:** Người dùng đặt, đổi, bỏ ảnh đại diện; mọi nơi hiện người đó trả ảnh hiện tại.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` + `media`, `notification` · `PUT`, `DELETE /community/me/profile/avatar` (`community-api.md` v0.2 §2.1).
+- **AC:**
+  - AC-BE-63.1 — Given ảnh của mình, `kind = avatar`, `ready` When `PUT` Then `200`, `avatar` mới; chưa có tên người dùng vẫn được; gửi lại đúng ảnh đang dùng thì không đổi gì.
+  - AC-BE-63.2 — Given ảnh không có hoặc của người khác, sai loại, bị từ chối, chưa sẵn sàng Then `MEDIA_NOT_FOUND`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED`, `MEDIA_NOT_READY`; ảnh đang dùng giữ nguyên.
+  - AC-BE-63.3 — Given vừa đổi hoặc bỏ ảnh A When `PUT` lại A trong 24 giờ Then `200`; quá 24 giờ không ai giữ thì A bị xoá trong vòng 7 ngày.
+  - AC-BE-63.4 — Given đang hoặc không có ảnh When `DELETE` Then `200`, `avatar = null`.
+  - AC-BE-63.5 — Given người khác xem Then hồ sơ, bình luận, đánh giá, chuyến chia sẻ, danh sách người, thông báo trả ảnh hiện tại, kể cả hồ sơ `private`; một bên đã chặn ⇒ `null` (AC-KP-68.5).
+  - AC-BE-63.6 — Số truy vấn đọc ảnh không tăng theo số người trong danh sách; URL ký không lưu, không ghi log.
+  - AC-BE-63.7 — Given xoá tài khoản Then bản ghi ảnh mất ngay, byte ảnh ở kho xoá trong vòng 7 ngày (`media-api.md` §3.4).
+- **Phụ thuộc:** FR-BE-47, FR-BE-49
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-68, AC-KP-68.5 · FR-NN-87 · issue travel-backend #141.
 
 ## 4. Non-Functional Requirements
 
