@@ -4,7 +4,7 @@
 **Chain**: CH-160-noi-dang-o (2/3). TASK-160 làm nền vị trí. TASK-161 làm tab đầu khi chưa có vị trí (phiếu này). TASK-162 làm bảng tin theo toạ độ và tên nơi, chờ ghim contract CR-018
 **Dependencies**: TASK-160 (blocks) — cần seam `lib/core/location/` và `locationConsentProvider`; cùng sửa `lib/core/di/data_overrides.dart`
 **Parallel**: no — chờ TASK-160 merge; đụng `lib/core/di/data_overrides.dart` với TASK-160 và các file ở "Kết quả `task-collision.sh`"
-**Trạng thái**: Nháp 29/12/2026. `/task-review` (review độc lập): lượt một NEEDS-FIX, đã sửa; lượt hai còn dòng 147 ở Type B, đã sửa; lượt ba NEEDS-FIX (TC-T161-1, tên tab lúc tải/lỗi, SP cho F-61), đã sửa; lượt bốn NEEDS-FIX (ca bấm "Bật vị trí" nhiều lần, tên tab lúc mất mạng, câu trích SP-30), đã sửa; lượt năm PASS. Spec ghim `49d136d` (travel-connect PR #199); bản sửa ở travel-spec PR #205, ghim lại sau khi PR đó merge, trước `/implement-task`. Chỉ đạt điều kiện `/implement-task` khi có lượt PASS; chạy sau TASK-160. Sang chốt dự phòng theo ADR-AP-04 mục 6; 29/12 chốt thêm tên tab lúc tải/lỗi, snackbar khi không mở được Cài đặt, SP-30 (journal `travel-connect/docs/progress/journal/2026-12-29-phieu-noi-dang-o.md`)
+**Trạng thái**: Nháp 29/12/2026. `/task-review` (review độc lập): lượt một NEEDS-FIX, đã sửa; lượt hai còn dòng 147 ở Type B, đã sửa; lượt ba NEEDS-FIX (TC-T161-1, tên tab lúc tải/lỗi, SP cho F-61), đã sửa; lượt bốn NEEDS-FIX (ca bấm "Bật vị trí" nhiều lần, tên tab lúc mất mạng, câu trích SP-30), đã sửa; lượt năm PASS. Sau đó sửa nhánh `request()` trả `deniedForever` ở FR-T161-5, AC-T161-5, TC-T161-6 theo TASK-160 §11 A7 (Sang chốt 29/12). Spec ghim `49d136d` (travel-connect PR #199); bản sửa ở travel-spec PR #205, ghim lại sau khi PR đó merge, trước `/implement-task`. Chỉ đạt điều kiện `/implement-task` khi có lượt PASS; chạy sau TASK-160. Sang chốt dự phòng theo ADR-AP-04 mục 6; 29/12 chốt thêm tên tab lúc tải/lỗi, snackbar khi không mở được Cài đặt, SP-30 (journal `travel-connect/docs/progress/journal/2026-12-29-phieu-noi-dang-o.md`)
 
 ## 1. Mục đích & Phạm vi
 
@@ -57,7 +57,7 @@ Tab đầu của Khám phá thôi ghi cố định "Đà Nẵng". Khi người d
     - `granted`: dòng và nút ẩn, nạp lại tab.
     - `denied`: snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." (dùng lại hằng `L10n.*` của TASK-160 ở `strings.dart`, không chép sang arb).
     - `serviceDisabled`: snackbar "Định vị của máy đang tắt. Bật trong Cài đặt của máy rồi thử lại." (như trên).
-    - `deniedForever`: mở Cài đặt của app.
+    - `deniedForever`: snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." kèm nút "Mở Cài đặt", bấm nút mới gọi `openAppSettings()` (như TASK-160 FR-T160-4, §11 A7, sửa 29/12): plugin trả giá trị này ngay lúc người dùng vừa từ chối lần hai.
   - Kết quả `check()` là `deniedForever`: không hiện tấm, gọi `openAppSettings()`. Quay lại app thì `check()` lại.
   - `openAppSettings()` trả `false`: snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được." (như TASK-160 FR-T160-4, Sang chốt 29/12).
   - Bấm "Bật vị trí" hoặc "Tiếp tục" nhiều lần khi `check()` hay `request()` chưa xong: chỉ gọi một lần.
@@ -149,7 +149,7 @@ n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở b�
 - **AC-T161-2** — WHEN có nhiều chuyến đang đi THE SYSTEM SHALL chọn chuyến bắt đầu sớm nhất, lấy điểm đến của ngày hôm nay theo lịch, không có thì điểm đến `order = 1`.
 - **AC-T161-3** — WHILE không có chuyến đang đi và chưa cho dùng vị trí THE SYSTEM SHALL hiện trạng thái rỗng có nút "Bật vị trí", tên tab "Gần bạn".
 - **AC-T161-4** — WHEN người dùng mở tab đầu hoặc vuốt sang tab đầu THE SYSTEM SHALL không mở hộp xin quyền.
-- **AC-T161-5** — WHEN người dùng bấm "Bật vị trí" rồi "Tiếp tục" THE SYSTEM SHALL gọi `request()` của seam; WHEN đã từ chối hẳn THE SYSTEM SHALL mở Cài đặt của app.
+- **AC-T161-5** — WHEN người dùng bấm "Bật vị trí" rồi "Tiếp tục" THE SYSTEM SHALL gọi `request()` của seam; WHEN bấm "Bật vị trí" mà `check()` đã là từ chối hẳn THE SYSTEM SHALL mở Cài đặt của app; WHEN `request()` trả từ chối hẳn THE SYSTEM SHALL hiện snackbar có nút "Mở Cài đặt", không tự mở.
 - **AC-T161-6** — THE SYSTEM SHALL không còn chữ "Đà Nẵng" cố định ở tab đầu.
 
 ## 10. Test Cases
@@ -161,7 +161,7 @@ n/a: phiếu không lưu gì trên máy. Điểm đến dự phòng chỉ ở b�
 | TC-T161-3 | Unit | `FeedApi.list` có và không có `destinationId` (client giả ghi query) | Query có `destinationId` khi truyền, không có khi `null`; `tab=for_you` | AC-T161-1 |
 | TC-T161-4 | Widget | Explore, `FakeLocationService.check = denied`, có chuyến đang đi ở "Hội An", `FeedRepository` giả ghi tham số | Tab đầu "Hội An"; `fetchFeed(forYou, destinationId: id Hội An)`; thấy dòng "Đang xem bài ở Hội An theo chuyến đang đi." và "Bật vị trí"; không thấy "Đà Nẵng" | AC-T161-1, 6 |
 | TC-T161-5 | Widget | Explore, `check = denied`, mở màn rồi vuốt sang tab đầu; bấm "Bật vị trí" → "Để sau"; bấm lại → "Tiếp tục" với `request = granted`, rồi lần khác `denied` | Lúc mở và vuốt: `request()` không được gọi; "Để sau": không gọi; "Tiếp tục": gọi đúng một lần; `granted` ẩn dòng; `denied` hiện snackbar của TASK-160. Thêm: bấm "Tiếp tục" hai lần khi `request()` chưa trả thì `request()` chỉ được gọi 1 lần; bấm "Bật vị trí" hai lần khi `check()` chưa trả thì tấm giải thích chỉ hiện một lần | AC-T161-4, 5 |
-| TC-T161-6 | Widget | `check = deniedForever`, bấm "Bật vị trí"; rồi `openAppSettings()` trả `false` | Không hiện tấm; `openAppSettings()` được gọi; trả `false` thì hiện snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được."; bấm "Bật vị trí" hai lần khi `check()` (`deniedForever`) chưa trả thì `openAppSettings()` chỉ được gọi 1 lần | AC-T161-5 |
+| TC-T161-6 | Widget | `check = deniedForever`, bấm "Bật vị trí"; rồi `openAppSettings()` trả `false` | Không hiện tấm; `openAppSettings()` được gọi; trả `false` thì hiện snackbar "Chưa bật được vị trí. Các phần khác vẫn dùng được."; bấm "Bật vị trí" hai lần khi `check()` (`deniedForever`) chưa trả thì `openAppSettings()` chỉ được gọi 1 lần. Ca khác: `check = denied`, "Tiếp tục", `request = deniedForever`: snackbar có nút "Mở Cài đặt", `openAppSettings()` chưa được gọi tới khi bấm nút | AC-T161-5 |
 | TC-T161-7 | Widget | Không chuyến đang đi: `check = denied`; rồi `check = granted` | "Gần bạn" + câu rỗng + nút "Bật vị trí"; rồi "Gần bạn" + "Tính năng này sẽ có ở bản sau." không có nút | AC-T161-3 |
 | TC-T161-8 | Widget | 4 trạng thái tab đầu: danh sách chuyến đang tải; bảng tin rỗng; danh sách chuyến lỗi 5xx; mất mạng | Khung xương; "Không còn bài nào quanh Hội An."; `StateView.failure` có Thử lại; trạng thái mất mạng có Thử lại. Lúc đang tải, lúc lỗi và lúc mất mạng, tên tab đầu là "Gần bạn" | §4 |
 | TC-T161-9 | Widget | Tên thành phố dài ("Thành phố Hồ Chí Minh"), chữ 130% | Ô tab không tràn; `Semantics` đọc đủ tên | §8 |
