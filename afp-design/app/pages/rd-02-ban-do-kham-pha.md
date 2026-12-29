@@ -60,7 +60,7 @@ Chưa có trong MASTER: hàng lớp bản đồ có icon, ghim có tên và ghim
 |---|---|---|
 | Danh sách thành phố | `Destination` qua `GET /trip/destinations` | Không tải được: trạng thái lỗi trong tấm |
 | Tham quan, Ăn uống | `Place` (`type` = `attraction`, `dining`): `name`, `coordinates`, `rating`, `ratingCount` | `rating` null: "Đánh giá: chưa xác định". `coordinates` null: không có ghim, vẫn có thẻ |
-| Địa chỉ, ảnh của nơi | `Place.address`, `Place.coverPhoto` (`place-api` v0.4). Ảnh chờ TASK-138 có chỗ ghi công ở RD-06; tới lúc đó mọi thẻ hiện khung theo loại (Sang chốt 29/12/2026) | "Địa chỉ chưa xác định"; ảnh thì khung theo loại |
+| Địa chỉ, ảnh của nơi | `Place.address`, `Place.coverPhoto` (`place-api` v0.4). Tác giả, giấy phép của ảnh ghi ở RD-06; ảnh thiếu tác giả thì không hiện (TASK-138, bật ở TASK-134, Sang chốt 29/12/2026) | "Địa chỉ chưa xác định"; ảnh thì khung theo loại |
 | Thứ tự "Gần đây" | Tính từ `coordinates` và vị trí người dùng | Chưa có vị trí: xếp như "Phổ biến" |
 | Thứ tự "Phổ biến" | `ratingCount` giảm dần | Nơi thiếu đánh giá xếp cuối |
 | Chuyến đang đi | `Trip` qua `GET /trip/trips` | Hiện thẻ lên lịch với AI |
