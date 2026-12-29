@@ -2,7 +2,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 phiên làm việc
 **Chain**: none
 **Dependencies**: TASK-163 (blocks) — phần kiểm của máy chủ theo luật giờ đi mới; đã merge 29/12/2026 (travel-backend PR 165)
-**Parallel**: no — `evals/README.md` với TASK-024, 039 → 043, 104, 105, 116, 117, 138 → 140, 144; `prompts/README.md` với TASK-024, 039, 041, 042, 117, 139; `build.gradle` với TASK-116; `ReplyRunner.java`, `AssistantIT.java` với TASK-162, 163 (kiểm bằng `task-collision.sh`). Các phiếu trùng đều đã có code trên `main`, nên không phiếu nào phải chờ nhau
+**Parallel**: no — `evals/README.md` với TASK-024, 039 → 043, 104, 105, 116, 117, 138 → 140, 144; `prompts/README.md` với TASK-024, 039, 041, 042, 117, 139; `build.gradle` với TASK-116; `ReplyRunner.java`, `AssistantIT.java` với TASK-162, 163 (kiểm bằng `task-collision.sh`). Các phiếu này đều đã có code trên `main`. Chưa code: `ReplyRunner.java`, `AssistantIT.java`, `AssistantEvalTest.java`, `cases.json` với TASK-171; `evals/README.md` với TASK-179; `build.gradle` với TASK-174 (A3)
 
 > Viết 29/12/2026, Bình chốt Q1, Q2, Q3 (§11) cùng ngày; chờ Sang duyệt. Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, 162, 163, mặc định tắt. **Không bật cờ cho người dùng trước khi phiếu này xong.**
 
@@ -36,7 +36,7 @@ Tình huống thứ hai (Bình nêu 29/12/2026): người dùng nói giờ xuấ
 | Phiếu | TASK-163 §6.3, FR-T163-6 | Luật giờ đi mà máy chủ kiểm |
 | Phiếu cũ | TASK-073, 075, 081 | EVAL-05; giới hạn giờ; cách thử Gemini thật |
 | ADR | ADR-E02 Decision 3, 8 · ADR-E03 | Không có quyết định kiến trúc mới |
-| Contract | `assistant-api.md` v0.3 §3.3 (`no_valid_schedule`, `past_day`), §3.6 | Không đổi (A1) |
+| Contract | `assistant-api.md` v0.4 §3.3 (`no_valid_schedule`, `past_day`), §3.6 | Không đổi (A1) |
 | Design (consumer) | `afp-design/app/pages/rd-28-tro-ly-ai.md` | App không đổi |
 | Rule | `07-ai-project.md` | AI đề xuất, code quyết |
 
@@ -202,8 +202,8 @@ Dự kiến không giá trị mong đợi nào của test cũ phải đổi. `Ge
 - **Q4 — ✅ Thêm phần giờ đến nơi?** Bình chốt thêm 29/12/2026: ba ý ở §6.2 (mục 3, 4), 2 tình huống đo, trần 120 lần gọi.
 - **A1 — Không đổi `assistant-api.md`.** §3.6 đã liệt kê giờ đi trong dữ liệu gửi AI; `earliestStart` chỉ là giờ đó hoặc `null`. Dữ liệu này không tới App. Vì vậy không cần dòng cascade.
 - **A2 — Số token và tiền chưa đo.** Báo cáo của lượt v1 cho số token thật; xem số đó trước khi chạy v2.
-- **A3 — CR-019 có thể chạm cùng tệp** (`ReplyRunner.java`, `AssistantModel.java`) khi cho hoạt động chưa có giờ. Chưa có phiếu nào của CR-019 trên `main`; lúc bắt đầu code thì chạy lại `task-collision.sh`.
-- **A4 — TEST_PLAN.** Dòng "Eval AI thật" trước đây chỉ nêu EVAL-06. Theo Q2 (a), phần Gemini thật của EVAL-05 có dòng riêng, thêm trong PR spec của phiếu này (TEST_PLAN v0.10).
+- **A3 — Trùng tệp với ba phiếu chưa có code trên `main`.** TASK-171: `ReplyRunner.java`, `AssistantIT.java`, `AssistantEvalTest.java`, `cases.json`; phiếu đó đổi tên gửi AI của nơi tự thêm, không sửa câu lệnh. TASK-179: `evals/README.md`, phần khác. TASK-174: `build.gradle`, phần khác. Sửa chỗ khác nhau nên không phiếu nào phải chờ; phiếu merge sau thì ghép `main` và chạy lại EVAL-05 (TASK-171 A1).
+- **A4 — TEST_PLAN.** Dòng "Eval AI thật" trước đây chỉ nêu EVAL-06. Theo Q2 (a), phần Gemini thật của EVAL-05 có dòng riêng, thêm trong PR spec của phiếu này (TEST_PLAN v0.12).
 - **A5 — App ẩn ô giờ đi** thì `earliestStart` luôn `null` với chuyến mới, kể cả chuyến trong ngày, vì không còn giờ đi để chặn. LC-01 → LC-08 vẫn cần cho chuyến cũ.
 - **A6 — Quay lại v1:** đổi hằng `PROMPT`. v1 bỏ qua trường `earliestStart`.
 
