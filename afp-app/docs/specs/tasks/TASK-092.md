@@ -1,5 +1,7 @@
 # TASK-092: RD-08 — Trang người khác
 
+> Con trỏ (29/12): §11 Q1 và phần hiện tên thành phố đã tới dạng nhãn được thay ở **TASK-166** (bản đồ, bản đồ lớn RD-08f, tấm thành phố). Phần còn lại của phiếu vẫn đúng.
+
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-089-cong-dong (5/6) — TASK-089 nền → TASK-094 trạng thái dùng chung, phiên, tấm báo cáo → TASK-090 RD-60 · TASK-091 RD-09 · TASK-092 RD-08 · TASK-093 RD-10 (bốn phiếu cuối độc lập với nhau)
 **Dependencies**: TASK-089 (blocks) — model, cổng dữ liệu, dữ liệu mẫu, lớp điều hướng · TASK-094 (blocks) — `communityInteractionsProvider`, `showReportSheet` · `community-api.md` v0.1.3 (contract, đã có trên staging) — chạy bằng dữ liệu mẫu theo lời Sang
