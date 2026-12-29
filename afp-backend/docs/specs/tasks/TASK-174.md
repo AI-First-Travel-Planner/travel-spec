@@ -2,10 +2,10 @@
 **Priority**: P1
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 phiên
 **Chain**: none
-**Dependencies**: TASK-115 (blocks: `MediaStorage.upload`, `PhotoDownloader`, luật giấy phép) · `trip-api.md` v0.5 (contract) · ADR-E11 mục 11 (chờ Sang duyệt)
+**Dependencies**: TASK-115 (blocks: `MediaStorage.upload`, `PhotoDownloader`, luật giấy phép) · `trip-api.md` v0.5 (contract) · ADR-E11 mục 11 (Sang đồng ý, Bình báo lại 29/12/2026)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-174` (29/12/2026): `PlacePhotoFile.java`, `PlacePhotoLoadService.java`, `README.md` với TASK-115; `travel-backend.postman_collection.json` với TASK-067, 106, 108, 115; `MIGRATIONS.md` với TASK-037. Các phiếu này đều đã merge. Phiếu CR-019 chưa viết sẽ cùng sửa `DestinationResponse.java` (thêm `coordinates`)
 
-> Viết 29/12/2026 theo [travel-backend issue 119](https://github.com/AI-First-Travel-Planner/travel-backend/issues/119). Cách làm do Backend đề xuất, chờ Sang duyệt qua PR.
+> Viết 29/12/2026 theo [travel-backend issue 119](https://github.com/AI-First-Travel-Planner/travel-backend/issues/119). Cách làm do Backend đề xuất; Sang đồng ý, Bình báo lại 29/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Màn chờ AI (RD-61), so sánh phương án (RD-62), lịch từng ngày (RD-63) và trang chủ cần ảnh của điểm đến. Danh mục điểm đến chưa trả ảnh nên App chỉ có ảnh đóng gói sẵn.
@@ -122,8 +122,8 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 **Map TEST_PLAN:** SP-10
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 (chờ Sang)** — Nguồn ảnh: Wikimedia Commons, bốn loại giấy phép ở §6, người duyệt từng ảnh. Trả lời câu 1 của issue. CQ-E11 chỉ nói ảnh địa điểm nên không trái.
-- **Q2 (chờ Sang)** — Dùng `Photo` thay `MediaRef` mà issue nêu, vì `MediaRef` không có tác giả và giấy phép. App phải hiện hai thông tin này. Trả lời câu 2 của issue. `mediaId` không có vì ảnh không nằm trong bảng `media`; `thumbUrl` chỉ có cho ảnh đầu, ở `coverPhoto`.
+- **Q1 (đã chốt: Sang đồng ý, Bình báo lại 29/12/2026)** — Nguồn ảnh: Wikimedia Commons, bốn loại giấy phép ở §6, người duyệt từng ảnh. Trả lời câu 1 của issue. CQ-E11 chỉ nói ảnh địa điểm nên không trái.
+- **Q2 (đã chốt: Sang đồng ý, Bình báo lại 29/12/2026)** — Dùng `Photo` thay `MediaRef` mà issue nêu, vì `MediaRef` không có tác giả và giấy phép. App phải hiện hai thông tin này. Trả lời câu 2 của issue. `mediaId` không có vì ảnh không nằm trong bảng `media`; `thumbUrl` chỉ có cho ảnh đầu, ở `coverPhoto`.
 - **A1** — Danh mục là 6 điểm đến lúc ra mắt. Nơi ngoài danh mục mà issue nhắc tới chưa có bản ghi `Destination`, App tiếp tục dùng cảnh vẽ.
 
 ## 12. Files to Create/Modify
