@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.9 · 28/12/2026 (thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
+# TEST_PLAN — afp-backend · v0.11 · 29/12/2026 (thêm SP-10, TASK-174; v0.10: thêm SP-11, CR-019; v0.9: thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -16,6 +16,8 @@
 | SP-07 | Lịch đã lưu → xem trước tối ưu → lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → giờ mới được lưu (TASK-071) → hoàn tác: giờ và cờ sửa tay như trước (TASK-072) | FL-37, FL-19 (một phần) · FR-ATP-42, 32 | | staging + mock tuyến |
 | SP-08 | Nhờ La Cà sửa lịch → đề xuất cũ → mới, lịch và `version` chưa đổi → áp dụng qua `PUT …/activities` → việc không làm được thì lịch giữ nguyên, lượt được hoàn → hoàn tác một lần xoá → đề xuất đã quá giờ thì không áp dụng → đổi quán, đổi chỗ ở: tiền xem trước bằng tiền sau khi áp dụng (TASK-073, 074, 075, 078, 079) | FL-21 · FR-ATP-31 | AC-ATP-33 | staging + Gemini |
 | SP-09 | Mở chi tiết một địa điểm → thấy địa chỉ, loại nơi, bài giới thiệu nếu có → có ảnh thì thấy ảnh kèm tác giả, giấy phép, không có thì `photos` rỗng → nơi gần trong 15 km, gần trước, thẻ có `coverPhoto` nếu có ảnh → mở một nơi trong danh sách đó → nơi đã ngừng dùng trả `404` (TASK-106, 115) | FL-10, 11, 12 · FR-BE-58 | | staging + mock |
+| SP-10 | Lấy danh mục điểm đến → mỗi nơi có 2 đến 4 ảnh ngang, ảnh đầu là ảnh đại diện → ảnh mở được, có tác giả và giấy phép → chưa nạp ảnh thì `photos` rỗng, `coverPhoto` là `null` (TASK-174) | F-GD1-10, 34 · FR-BE-62 | | staging + mock |
+| SP-11 | Thêm một nơi có sẵn, một nơi tự gõ tên, một nơi ghim vào lịch → chưa có giờ thì ở "Chưa xếp giờ" → gửi lại không thêm lần hai → tạo lại lịch, chọn phương án: nơi đã thêm còn nguyên → chia sẻ, hỏi La Cà: không lộ tên, vị trí nơi tự thêm → bỏ rồi hoàn tác → xoá chuyến: dữ liệu nơi đó mất hẳn (TASK-169 → 172, 179; SP-10 dành cho TASK-174) | FL-14, 16, 20 · F-GD1-19, 28, 30 | | staging + mock |
 
 ## (b) Automation
 

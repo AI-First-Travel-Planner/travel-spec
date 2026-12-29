@@ -52,12 +52,12 @@ Huy hiệu trên nút chuông ở Trang chủ (RD-01) hiện số thông báo ch
     - lỗi khi đọc `notificationRepositoryProvider` chưa gắn. Riverpod 3.5.0 bọc lỗi này trong `ProviderException`, nên bắt `Object`.
   - Nhờ vậy các test dựng Trang chủ mà không gắn bản giả vẫn chạy (§11 A2).
   - `refresh()` không đặt `AsyncLoading`: trong lúc chờ, giữ giá trị cũ. Về `Ok(n)` thì đặt `n`; về `Err` thì đặt `null`, phần máy chủ về 0 (AC-T150-6).
-  - Có số lượt (`_generation`), tăng ở mỗi `build()` và mỗi `set()`. Lượt `refresh()` về mà số lượt đã đổi thì bỏ kết quả (§6.5, §6.6). `build()` cũng đặt lại cờ "đang gọi", vì riverpod 3.5 giữ instance Notifier qua các lần rebuild.
+  - Có số lượt (`_generation`), tăng ở mỗi `build()` và mỗi `set()`. Lượt `refresh()` về mà số lượt đã đổi thì bỏ kết quả (§6.5, §6.6). `build()` cũng là một lượt đang gọi: đặt cờ của mình khi bắt đầu, gỡ khi xong. `refresh()` tới lúc `build()` còn chờ thì bỏ (§6.5).
 - **FR-T150-3 — Đồng bộ từ RD-05.** `notificationInboxController` (TASK-149) gọi `unreadCountController.set(unreadCount)` sau mỗi §2.2 và §2.3 trả `Ok`. Lời gọi đặt sau bước kiểm `ref.mounted` của TASK-149 FR-T149-2.
 - **FR-T150-4 — Huy hiệu chuông.** `_Header` trong `home_screen.dart` nhận tổng `server + local`:
   - `server` là giá trị của `unreadCountControllerProvider`; đang tải hoặc lỗi thì tính `0`;
   - `local` là `AppState.unreadNotices` như hiện có.
-  - Phần máy chủ đọc `value ?? 0`. Vì `refresh()` giữ số cũ trong lúc chờ (FR-T150-2), chuông không nháy về 0 khi gọi lại.
+  - `isLoading` thì phần máy chủ là `0`, không đọc `value`: sau khi dọn rồi dựng lại, riverpod còn giữ số của tài khoản trước trong lúc tải. Hết tải thì đọc `value ?? 0`. `refresh()` không đặt đang tải (FR-T150-2), nên chuông giữ số cũ và không nháy về 0 khi gọi lại.
   - Tổng bằng `0` thì ẩn huy hiệu như hiện có. Tổng lớn hơn 99 thì nhãn là "99+".
 - **FR-T150-5 — Lúc gọi lại** (contract §2.4: không hỏi định kỳ). `HomeScreen` gọi `refresh()` vào ba lúc:
   - sau khi `_openNotices` quay về (`await` lời `push`);
@@ -67,6 +67,7 @@ Huy hiệu trên nút chuông ở Trang chủ (RD-01) hiện số thông báo ch
 - **FR-T150-6 — Dọn khi đổi phiên.** `_endSession` trong `lib/app/app.dart` dọn `unreadCountControllerProvider` với **mọi** giá trị `keepData`: đăng xuất, phiên hết hạn, xoá tài khoản.
   - Không đặt trong `_wipe`: phiên hết hạn chạy `_closeSession(expired: true)` với `keepData: true`, nên `_wipe` không chạy. Khi đó số cũ còn lại, và đăng nhập lại cùng tài khoản thì `build()` không gọi lại §2.4.
   - Dọn bằng `addPostFrameCallback` (`if (mounted) container.invalidate(…)`), giống `_wipe`. Phải chờ Trang chủ gỡ khỏi cây, không thì provider dựng lại ngay và gọi máy chủ khi phiên đã đóng.
+  - Dọn thêm một lần ở `_signIn`, trước khi dựng Trang chủ: phản hồi §2.2, §2.3 về lúc RD-05 đang đóng có thể đặt lại số của tài khoản cũ sau khi `_endSession` đã dọn.
   - Lần đăng nhập sau, Trang chủ dựng lại, `build()` gọi §2.4. Đây là lời gọi "sau khi đăng nhập" của contract §2.4.
 
 ## 4. Giao diện & Trạng thái

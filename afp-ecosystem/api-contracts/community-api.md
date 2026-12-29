@@ -237,7 +237,7 @@ Từ v0.2. Đặt, đổi hoặc bỏ ảnh đại diện của mình (AC-KP-68.
 
 - **Header:** `Idempotency-Key` bắt buộc. **Quyền:** "Quyền trên chuyến được chia sẻ" (§2).
 - **Request:** `{ "startDate": "2027-01-10", "budgetVnd": 8000000, "travelerCount": 2 }` — App hỏi trước khi gọi, theo RD-31 (chuyến luôn có ngày và ngân sách, `trip-api.md` §2). `startDate`, `budgetVnd` bắt buộc; `travelerCount` không bắt buộc. Người đăng bật `showDates` ⇒ App điền sẵn ngày gốc nếu chưa qua.
-- **Hành vi:** tạo chuyến mới của người gọi, cùng điểm đến, số ngày, lịch trình (ngày theo thứ tự, hoạt động, giờ). Chỉ chép phần người xem thấy trong `SharedTrip.itinerary`: ngày, hoạt động đã xếp giờ, nơi; không chép gợi ý chưa xếp giờ, gợi ý lưu trú, gợi ý ăn uống. Lịch trình mới đọc qua `itinerary-api.md` như lịch tự tạo, `sourceOptionKind = valid`. Backend xếp ngày thứ i của lịch gốc vào `startDate + i − 1`; `endDate` tính theo số ngày. Kiểm hợp lệ như tạo chuyến (`trip-api.md` §2): `startDate` trước hôm nay ⇒ `TRIP_START_DATE_IN_PAST`; ngân sách sai ⇒ fieldError của `budgetVnd`. Chuyến mới `private`. Đã chép chuyến này rồi ⇒ trả chuyến đã chép, không tạo bản trùng, bỏ qua request (R-08.5).
+- **Hành vi:** tạo chuyến mới của người gọi, cùng điểm đến, số ngày, lịch trình (ngày theo thứ tự, hoạt động, giờ). Chỉ chép phần người xem thấy trong `SharedTrip.itinerary`: ngày, hoạt động đã xếp giờ, nơi; không chép gợi ý chưa xếp giờ, gợi ý lưu trú, gợi ý ăn uống, nơi tự thêm (từ v0.1.4, §3.4). Lịch trình mới đọc qua `itinerary-api.md` như lịch tự tạo, `sourceOptionKind = valid`. Backend xếp ngày thứ i của lịch gốc vào `startDate + i − 1`; `endDate` tính theo số ngày. Kiểm hợp lệ như tạo chuyến (`trip-api.md` §2): `startDate` trước hôm nay ⇒ `TRIP_START_DATE_IN_PAST`; ngân sách sai ⇒ fieldError của `budgetVnd`. Chuyến mới `private`. Đã chép chuyến này rồi ⇒ trả chuyến đã chép, không tạo bản trùng, bỏ qua request (R-08.5).
 - **Response `201`** (tạo mới): `{ "tripId": "…", "isNew": true }` · **`200`** (đã chép trước): `{ "tripId": "…", "isNew": false }`.
 - **Lỗi:** `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` · `409 COMMUNITY_COPY_NO_ITINERARY` (người gọi xem được chuyến nhưng chuyến không còn lịch trình; chỉ với lần chép mới, đã chép trước đó vẫn trả `200`) · `422 COMMUNITY_COPY_OWN_TRIP` · `422 TRIP_VALIDATION_FAILED` + `details.fieldErrors` · `COMMON_IDEMPOTENCY_*`.
 
@@ -341,6 +341,8 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 | `copiedTripId` | UUIDv7 | ✔ | Mình đã chép ⇒ id chuyến đã chép ("Mở chuyến đã chép") |
 | `publishedAt` | ISO UTC | ✔ | |
 | `updatedAt` | ISO UTC | — | Lần đổi lịch trình hoặc chia sẻ gần nhất |
+
+**Nơi tự thêm** (từ v0.1.4, CR-019): nơi có `Place.origin` khác `catalog` không bao giờ có trong `SharedTrip`, `SharedTripSummary`: không trong `itinerary`, không tính vào `activityCount`, `stopCountsByType`.
 
 ### 3.5 `SharedTripSummary`
 
@@ -447,7 +449,8 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
-| v0.2 | 29/12/2026 | Ảnh đại diện: thêm `PUT`, `DELETE /community/me/profile/avatar`; thêm field `avatar` (`MediaRef`, có thể `null`) vào `Profile`, `ProfileSummary`; dùng mã `MEDIA_*` có sẵn. Additive, độc lập với v0.1.4 (CR-019). Sang chốt ba điểm ở issue travel-backend #141, 26/12/2026. Nguồn: TASK-176, TASK-177 | CASC-E-047 |
+| v0.2 | 29/12/2026 | Ảnh đại diện: thêm `PUT`, `DELETE /community/me/profile/avatar`; thêm field `avatar` (`MediaRef`, có thể `null`) vào `Profile`, `ProfileSummary`; dùng mã `MEDIA_*` có sẵn. Additive. Sang chốt ba điểm ở issue travel-backend #141, 26/12/2026. Nguồn: TASK-176, TASK-177 | CASC-E-047 |
+| v0.1.4 | 29/12/2026 | §2.9, §3.4: nơi tự thêm không có trong chuyến chia sẻ và bản chép. Không đổi shape, không mã lỗi mới (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.1.3 | 19/12/2026 | `displayName` của `Profile`, `ProfileSummary` lấy từ tài khoản (`account-api.md` v1.2); `PUT /me/profile` ghi tên vào tài khoản. Không đổi shape, không mã lỗi mới. Nguồn: TASK-067 | CASC-E-028 |
 | v0.1.2 | 17/12/2026 | §5 đổi tên tài khoản mẫu theo bộ mock của `account-api.md` §5: `mock:user` → `mock:user-a`, `mock:user-2` → `mock:user-b`; không đổi dữ liệu, không đổi shape | CASC-E-025 |
 | v0.1.1 | 17/12/2026 | §2.9 chép chỉ phần người xem thấy, lịch mới `sourceOptionKind = valid`; thêm `409 COMMUNITY_COPY_NO_ITINERARY`; §2.10 nói rõ DELETE cũng kiểm quyền; §1.2 ghi v0.1 chưa có "Nghỉ đêm", "Đã chi" của RD-10. Theo review TASK 17/12/2026, Bình chốt | CASC-E-024 |

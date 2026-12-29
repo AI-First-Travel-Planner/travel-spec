@@ -56,6 +56,11 @@ Chọn **A**.
    - Phát ảnh bằng URL ký như mục 5. Phương án và lịch trình đã lưu không giữ URL, Backend điền lại theo `id` địa điểm khi trả.
    - Bỏ ảnh khỏi tệp rồi chạy lại lệnh ⇒ xoá dòng CSDL, sau đó xoá ở kho.
 
+11. **Ảnh điểm đến do đội nạp** (bổ sung 29/12/2026 theo travel-backend issue 119, TASK-174; **chờ Sang duyệt**):
+   - Nguồn, giấy phép, đường nạp, cách phát và cách xoá như mục 10. Lệnh nạp riêng, thư mục `<MEDIA_FOLDER>/destinations/`.
+   - Ngoại lệ "byte ảnh đi qua Backend" ở mục 10 áp cho cả lệnh này.
+   - Ảnh ngang, bản lưu ở kho rộng ít nhất 1.200 px. Người duyệt từng ảnh trước khi nạp.
+
 ## Consequences
 
 - Tốt: Backend không chịu tải byte ảnh; một luồng tải dùng chung cho mọi tính năng; contract chỉ trao `mediaId`.
