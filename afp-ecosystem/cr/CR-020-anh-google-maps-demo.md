@@ -67,5 +67,5 @@ Thử 48 nơi nhiều đánh giá ở Đà Lạt: cả 48 link mở được, đ
 | **Phương án chọn** | Dùng ảnh Google Maps; cách làm A do Backend đề xuất |
 | **Người quyết · ngày** | Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR. Q1, Q2 còn mở |
 | **Delta hồ sơ** | ADR-E11 mục 12 · `place-api.md` v0.8 + CASC-E-048 · PRD backend FR-BE-64 · data-model · TASK-180 |
-| **Branch / PR** | `backend/spec/anh-ngoai-demo`, chưa mở PR |
+| **Branch / PR** | `backend/spec/anh-ngoai-demo` · travel-spec PR 233 |
 | **Đã ghi DECISIONS** | 30/12/2026, ghi rõ chờ duyệt |
