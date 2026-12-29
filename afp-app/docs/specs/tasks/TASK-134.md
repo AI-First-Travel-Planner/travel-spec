@@ -1,16 +1,16 @@
 # TASK-134: RD-02 Bản đồ khám phá: đổi thành phố, lưu nơi, thẻ Đang đi, lên lịch với AI
 
-**Complexity**: M (công ~7h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn và 1 tấm, 19 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
+**Complexity**: M (công ~7h; quy trình cỡ L theo rule 11: vượt trần 12 file của cỡ M; 1 màn và 1 tấm, 25 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-133-ban-do-kham-pha (2/4). TASK-133 dựng màn và ba lớp có API. TASK-134 đổi thành phố, lưu nơi, lên lịch với AI. TASK-164 bốn lớp còn lại. TASK-165 tìm ở khu vực này, vị trí của tôi
-**Dependencies**: TASK-133 (blocks) — màn, tấm dưới, thẻ nơi · TASK-148 (blocks, đã merge) — `savedPlacesProvider` · `community-api.md` §2.10, `trip-api.md` §2.1 (contract, đã ghim, staging có)
+**Dependencies**: TASK-133 (blocks) — màn, tấm dưới, thẻ nơi · TASK-148 (blocks, đã merge) — `savedPlacesProvider` · `community-api.md` §2.10, `trip-api.md` §2.1, `place-api.md` v0.6 §2.1, §3.7 (contract, đã ghim, staging có) · TASK-138 (blocks, đã merge) — chỗ ghi công ảnh ở RD-06
 **Parallel**: no — chờ TASK-133; TASK-135, 150 cùng sửa `lib/features/trip_create/presentation/home_screen.dart`; TASK-113, 135 cùng sửa `lib/app/community_navigator.dart`; còn lại là ba file l10n và `app_icons.dart`, chỉ thêm dòng (đã kiểm bằng `task-collision.sh`)
-**Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. (Journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
+**Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. Phần ảnh bìa (FR-T134-7) thêm sau, Sang chốt 29/12/2026: "bật ảnh bìa cùng TASK-134". (Journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
 
 ## 1. Mục đích & Phạm vi
 
-Người dùng đổi bản đồ sang thành phố khác, lưu một nơi ngay trên thẻ, và từ thành phố đang xem đi thẳng tới việc lên lịch với AI hoặc về chuyến đang đi.
+Người dùng đổi bản đồ sang thành phố khác, thấy ảnh bìa và lưu một nơi ngay trên thẻ, và từ thành phố đang xem đi thẳng tới việc lên lịch với AI hoặc về chuyến đang đi.
 
-**Trong phạm vi:** khung 02j; thẻ "Đang đi" hoặc "Lên lịch ở {thành phố} cùng AI" ở lớp Đề xuất; nút "Lên lịch với AI" ở 02l; nút dấu trang trên thẻ.
+**Trong phạm vi:** khung 02j; thẻ "Đang đi" hoặc "Lên lịch ở {thành phố} cùng AI" ở lớp Đề xuất; nút "Lên lịch với AI" ở 02l; nút dấu trang và ảnh bìa trên thẻ nơi.
 
 **Ngoài phạm vi:** dòng "Gần bạn" trong tấm Đổi thành phố (TASK-165) · ghi chú khi lưu (tấm của RD-06) · tạo chuyến từ câu kể ở máy chủ (B-14).
 
@@ -24,7 +24,7 @@ Người dùng đổi bản đồ sang thành phố khác, lưu một nơi ngay 
 | NFR | NFR-02, NFR-10, NFR-11 |
 | ADR | ADR-E07 · ADR-AP-01 |
 | Design | `rd-02-ban-do-kham-pha.md` (RD-02, 02j, 02l); prototype `man-02.js` |
-| Contract CONSUME | `trip-api.md` §2.1, danh sách chuyến · `community-api.md` v0.1.3 §2.10, §3.9 |
+| Contract CONSUME | `trip-api.md` §2.1, danh sách chuyến · `community-api.md` v0.1.3 §2.10, §3.9 · `place-api.md` v0.6 §3.1 `coverPhoto`, §3.7 |
 | Consumer | Người dùng cuối (EU) |
 | TEST_PLAN | SP-31 thêm bước đổi thành phố, lưu nơi |
 | **Chain** | CH-133: TASK-133 → **TASK-134** (phiếu này) → TASK-164 → TASK-165 |
@@ -37,6 +37,7 @@ Người dùng đổi bản đồ sang thành phố khác, lưu một nơi ngay 
 - **FR-T134-4 — Lưu nơi.** Thẻ nơi có nút dấu trang "Lưu {tên}" hoặc "Bỏ lưu {tên}", đọc và ghi qua `savedPlacesProvider` nên RD-06 và Đã lưu đổi theo. Snackbar "Đã lưu {tên}." hoặc "Đã bỏ lưu.", cả hai có Hoàn tác. Hoàn tác bỏ lưu thì lưu lại kèm ghi chú cũ, như RD-06 và Đã lưu (TASK-148). Chưa biết trạng thái lưu hoặc đang gửi thì nút khoá.
 - **FR-T134-5 — Thẻ đầu lớp Đề xuất.** Thành phố đang xem là điểm đến của một chuyến đang đi thì hiện thẻ "Đang đi": thành phố, khoảng ngày; chạm thì mở chuyến qua `openTripSummary`. Không thì hiện "Lên lịch ở {thành phố} cùng AI" với dòng phụ của page spec.
 - **FR-T134-6 — Lên lịch với AI.** Thẻ trên và nút "Lên lịch với AI" ở 02l gọi `openHomeWithPrompt('{thành phố}, ')`: về Trang chủ, danh sách cuộn lên đầu, ô kể có đúng chữ đó, nhận con trỏ ở cuối chữ. Chữ đang có bị thay, ba chip ngày, số người, ngân sách bị xoá, để lựa chọn cũ không đi vào chuyến mới.
+- **FR-T134-7 — Ảnh bìa trên thẻ nơi.** Thẻ ở cả ba lớp hiện `coverPhoto` của nơi, cắt vừa khung. Không có ảnh, đang tải hoặc tải lỗi thì hiện khung theo loại như TASK-133. Tác giả, giấy phép hiện ở RD-06 (TASK-138), thẻ không ghi.
 
 ## 4. Giao diện & Trạng thái
 
@@ -49,18 +50,21 @@ Người dùng đổi bản đồ sang thành phố khác, lưu một nơi ngay 
 | Danh sách chuyến đang tải hoặc lỗi | Thẻ "Lên lịch … cùng AI", không báo lỗi |
 | Danh sách đã lưu lỗi | Nút dấu trang khoá, phần khác vẫn dùng được. Mở màn khi `savedPlacesProvider` đang lỗi, hoặc bấm Thử lại ở tấm, thì tải lại danh sách đó |
 
+- Ảnh nơi là trang trí, trình đọc màn hình bỏ qua; dấu trang có nền để đọc được trên ảnh.
+- Thẻ đầu lớp Đề xuất nằm ngoài dải tay nắm của tấm dưới nhận chạm: chạm mép trên của thẻ là mở thẻ, không mở rộng tấm.
 - Ảnh thành phố: contract không có, dùng khung có icon `mapPin`.
 - Dòng thành phố đang xem đọc là "đang chọn". Vùng chạm ≥ 48dp; chữ 130% không tràn; bàn phím mở không che kết quả.
 
 ## 5. Giao diện tích hợp & Dữ liệu
 
-Phiếu **không thêm lời gọi mới**, dùng ba cổng đã có ở `core`:
+Phiếu **không thêm lời gọi mới**: ba cổng đã có ở `core`, và lời gọi nơi của TASK-133 đọc thêm một field.
 
 | Endpoint | Qua | Field dùng |
 |---|---|---|
 | `GET /api/app/v1/trip/destinations` | `destinationCatalogProvider` | `id`, `name` |
 | `GET /api/app/v1/trip/trips` | `tripListControllerProvider` | `id`, `destinations[].destinationId`, `name`, `order`, `startDate`, `endDate`, `hasItinerary` |
 | `GET /community/me/saved`, `PUT`, `DELETE /community/me/saved/places/{placeId}` | `savedPlacesProvider` | Theo TASK-148 §5; `note` chỉ gửi khi Hoàn tác bỏ lưu một nơi có ghi chú |
+| `GET /api/app/v1/place/destinations/{destinationId}/places` | `ExploreMapRepository` (TASK-133) | thêm `coverPhoto.url`, `coverPhoto.author` |
 
 ## 5b. Data model & Migration
 
@@ -73,6 +77,8 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 3. Đổi thành phố khi đang tải: kết quả của thành phố cũ bị bỏ (TASK-133 FR-T133-2).
 4. `openTripSummary` có lịch thì mở lịch trình, chưa có thì mở thông tin chuyến, cùng cách với Trang chủ (`home_screen.dart`, `_openDetail`).
 5. Chữ điền sẵn chỉ dùng một lần: Trang chủ nhận xong thì xoá.
+6. Ảnh bìa theo luật TASK-138 §6.1: chỉ nhận `url` là `https` có tên máy chủ; thiếu `author` thì bỏ ảnh vì không ghi công được. `coverPhoto` sai hình dạng thì bỏ riêng ảnh, nơi vẫn hiện.
+7. `coverPhoto.url` là URL ký: không lưu xuống máy, không ghi nhật ký, kể cả khi tải lỗi (TASK-138 §6.4).
 
 ## 7. Xử lý lỗi
 
@@ -84,7 +90,7 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 
 ## 8. NFR liên quan
 
-- NFR-02: không log lời tìm. NFR-10: đủ 4 trạng thái của tấm. NFR-11 và rule 04: vùng chạm, chữ 130%, trình đọc màn hình.
+- NFR-02: không log lời tìm, URL ảnh. NFR-10: đủ 4 trạng thái của tấm. NFR-11 và rule 04: vùng chạm, chữ 130%, trình đọc màn hình.
 
 ## 9. Acceptance Criteria (EARS)
 
@@ -94,6 +100,7 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 - **AC-T134-4** — WHEN người dùng lưu một nơi trên bản đồ, THE SYSTEM SHALL hiện nơi đó là đã lưu ở cả RD-06 và Đã lưu.
 - **AC-T134-5** — IF lưu hoặc bỏ lưu lỗi vì lý do khác nơi không còn, THEN THE SYSTEM SHALL trả dấu trang về như cũ và báo lỗi.
 - **AC-T134-6** — WHILE có chuyến đang đi ở thành phố đang xem, THE SYSTEM SHALL hiện thẻ "Đang đi" thay cho thẻ lên lịch.
+- **AC-T134-7** — WHERE nơi có ảnh bìa ghi công được, THE SYSTEM SHALL hiện ảnh đó trên thẻ; IF nơi không có ảnh, ảnh thiếu tác giả hoặc tải lỗi, THEN THE SYSTEM SHALL hiện khung theo loại.
 
 ## 10. Test Cases
 
@@ -116,6 +123,9 @@ n/a: không lưu trên máy. Tìm gần đây chỉ ở bộ nhớ.
 | TC-T134-13 | widget | Chữ 130%, rộng 360, bàn phím mở | Không tràn, thấy kết quả |
 | TC-T134-14 | widget | Đang tải A thì đổi sang B; B về trước, A về sau | Màn vẫn là ghim và thẻ của B |
 | TC-T134-17 | state | Có Tìm gần đây rồi đổi tài khoản | Danh sách rỗng |
+| TC-T134-18 | data | `coverPhoto` hợp lệ; vắng; `null`; `http`; `author` rỗng; sai hình dạng | Ca đầu có ảnh; các ca sau không có ảnh, nơi vẫn có trong danh sách |
+| TC-T134-19 | widget | Nơi có ảnh, nơi không có ảnh; ảnh tải lỗi | Thẻ đầu tải đúng `url`; thẻ sau là khung theo loại; lỗi tải thì về khung và không ném lỗi ra nhật ký |
+| TC-T134-20 | widget | Chạm mép trên của thẻ đầu lớp Đề xuất | Mở thẻ, tấm dưới giữ nguyên nấc |
 
 Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 
@@ -125,12 +135,18 @@ Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 - A2: Tìm gần đây chỉ giữ trong phiên. Muốn giữ qua lần mở sau thì phải lưu trên máy, là việc khác.
 - A3: `openMyTrip` hiện mở danh sách chuyến vì dữ liệu mẫu cộng đồng không có mã thật. Phiếu thêm cổng riêng `openTripSummary`, không đổi `openMyTrip`.
 - A4: chuyến qua nhiều thành phố thì bản đồ mở ở điểm đến đầu. Khi TASK-161 vào `main`, tab đầu của Khám phá theo thành phố của ngày hôm nay nên có thể khác bản đồ. Đổi RD-02 sang `dayDestinationLookupProvider` cho cùng luật là việc cỡ S, làm sau khi cả hai phiếu đã merge.
+- A5: staging chưa có ảnh địa điểm nào (B-36), nên tới khi Backend nạp ảnh thì mọi thẻ vẫn hiện khung theo loại. Kiểm ảnh thật là một bước của SP-31 sau khi B-36 đóng.
 - Không có câu hỏi chặn.
 
 ## 12. Files to Create/Modify
 
 - `lib/features/explore_map/state/explore_city_controller.dart` — tạo mới
 - `lib/features/explore_map/state/explore_map_controller.dart` — sửa (thành phố lấy từ `explore_city_controller`)
+- `lib/features/explore_map/domain/explore_place.dart` — sửa (`photoUrl`)
+- `lib/features/explore_map/data/dto/explore_place_dto.dart` — sửa (`coverPhoto`)
+- `lib/features/explore_map/data/dto/explore_place_dto.freezed.dart` — sửa (sinh mã)
+- `lib/features/explore_map/data/dto/explore_place_dto.g.dart` — sửa (sinh mã)
+- `lib/features/explore_map/data/explore_map_api.dart` — sửa
 - `lib/features/explore_map/presentation/widgets/explore_city_sheet.dart` — tạo mới
 - `lib/features/explore_map/presentation/explore_map_screen.dart` — sửa
 - `lib/features/explore_map/presentation/widgets/explore_map_sheet.dart` — sửa
@@ -146,6 +162,7 @@ Smoke: SP-31. Ảnh khung 02, 02j, 02l đặt cạnh export trong PR.
 - `test/support/fake_community_navigator.dart` — sửa
 - `test/features/explore_map/explore_city_controller_test.dart` — tạo mới
 - `test/features/explore_map/explore_city_sheet_test.dart` — tạo mới
+- `test/features/explore_map/explore_map_data_test.dart` — sửa
 - `test/features/explore_map/explore_map_screen_test.dart` — sửa
 - `test/features/trip_create/home_prompt_test.dart` — tạo mới
 
