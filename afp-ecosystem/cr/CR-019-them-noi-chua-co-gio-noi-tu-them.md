@@ -185,14 +185,15 @@ Bảng mới `itinerary_custom_place`, gắn `trip_id`, xoá theo chuyến. Bả
 
 ### 5.8 Chia việc backend
 
-| Thứ tự | Nội dung | Mở khoá cho App |
-|---|---|---|
-| 1 | `POST` với `catalog`, "Chưa xếp giờ" (`id`, `user_added`, xoá, giữ và chống hiện trùng khi chọn phương án mới), `Destination.coordinates` | "Chưa xác định ngày giờ" |
-| 2 | Lưu và đọc nơi tự thêm: bảng, `Place.origin`, đọc lịch, điểm đến theo ngày, tạo lại lịch | — |
-| 3 | Che dữ liệu riêng: AI, La Cà, chia sẻ, lưu đệm tuyến, log, dọn `idempotency_key` khi xoá chuyến | — |
-| 4 | `POST` với `manual`, `pinned`; `PUT` nhận nơi tự thêm | TASK-033, TASK-107 |
+| Thứ tự | Phiếu | Nội dung | Mở khoá cho App |
+|---|---|---|---|
+| 1 | TASK-169 | `POST` với `catalog`, "Chưa xếp giờ" (`id`, `user_added`, xoá, giữ và chống hiện trùng khi chọn phương án mới), `Destination.coordinates` | "Chưa xác định ngày giờ" |
+| 2 | TASK-170 | Lưu và đọc nơi tự thêm: bảng, `Place.origin`, đọc lịch, điểm đến theo ngày, chặng (không lưu đệm tuyến) | — |
+| 3 | TASK-179 | Tạo lại lịch khi có nơi tự thêm, gồm che dữ liệu gửi AI tạo lịch | — |
+| 3 | TASK-171 | Che ở La Cà, chuyến chia sẻ, bản chép; dọn `idempotency_key` khi xoá chuyến | — |
+| 4 | TASK-172 | `POST` với `manual`, `pinned`; `PUT` nhận nơi tự thêm | TASK-033, TASK-107 của App |
 
-Phiếu 2 và 3 đi trước phiếu 4 để lúc người dùng thêm được nơi riêng thì các chỗ che đã có sẵn. Khi viết TASK vẫn cân lại, phiếu nào quá 8 giờ thì tách tiếp.
+TASK-169 làm độc lập được. TASK-179 và TASK-171 đi trước TASK-172 để lúc người dùng thêm được nơi riêng thì các chỗ che đã có sẵn; hai phiếu này làm song song được sau TASK-170. Ban đầu chia bốn phiếu; phần tạo lại lịch tách thành TASK-179 (29/12/2026) để mỗi phiếu không quá 8 giờ. Nội dung không đổi.
 
 ### 5.9 Chưa làm
 
