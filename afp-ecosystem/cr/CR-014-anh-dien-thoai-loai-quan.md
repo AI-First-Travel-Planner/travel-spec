@@ -33,7 +33,7 @@ Người dùng mở bản đồ khám phá, thấy ghim có biểu tượng theo
 | **Ảnh hưởng cổng M1/M2/M3** | Không gắn cổng |
 | **Ảnh hưởng contract / cascade** | Chỉ thêm ⇒ App ACK hậu kiểm, thêm một `CASC-E` |
 | **Phát hành / quyền riêng tư** | Chỉ số công khai của cơ sở kinh doanh, không nhập số cá nhân. Ảnh phải có quyền dùng |
-| **Nguồn dữ liệu** | Không lấy từ Google Maps (CR-013 §5.5) |
+| **Nguồn dữ liệu** | Không lấy từ Google Maps (CR-013 §5.5). Ngoại lệ về ảnh quán ăn, chỗ ở cho bản demo nội bộ: [CR-020](./CR-020-anh-google-maps-demo.md) |
 | **Kho ảnh** | ADR-E11 mới thiết kế cho ảnh người dùng tải lên: ảnh thuộc tài khoản, chưa gắn quá 24 giờ thì bị xoá. Ảnh địa điểm cần đường nạp riêng, xem §5.3 |
 
 ## 4. Phương án

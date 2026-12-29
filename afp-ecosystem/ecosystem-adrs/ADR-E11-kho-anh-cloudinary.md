@@ -49,7 +49,7 @@ Chọn **A**.
    - **Đường 2 (không chọn)**: webhook `notification_url` của Cloudinary về `/internal/media/moderation` có kiểm chữ ký. Giá: mở đường công khai, cần chống giả mạo.
 
 10. **Ảnh địa điểm do đội nạp** (bổ sung 26/12/2026 theo CR-014; Bình đề xuất, **chờ Sang duyệt**):
-   - Nguồn đợt đầu: Wikimedia Commons, chỉ giấy phép `CC0`, `Public domain`, `CC BY`, `CC BY-SA`. Không lấy `NC`, `ND`, không lấy từ Google Maps.
+   - Nguồn đợt đầu: Wikimedia Commons, chỉ giấy phép `CC0`, `Public domain`, `CC BY`, `CC BY-SA`. Không lấy `NC`, `ND`, không lấy từ Google Maps. Ngoại lệ cho quán ăn, chỗ ở ở bản demo nội bộ: mục 12.
    - Đường nạp: lệnh vận hành ở Backend tải ảnh về rồi đẩy lên kho bằng tham số đã ký ở mục 2, không qua App, không có endpoint mới. Đây là ngoại lệ duy nhất cho việc byte ảnh đi qua Backend; lệnh chạy ở tiến trình riêng.
    - Thư mục `<MEDIA_FOLDER>/places/`, tách khỏi thư mục tài khoản. Ảnh không có dòng trong bảng `media`, nên không bị dọn sau 24 giờ và không mất khi xoá tài khoản.
    - Không kiểm nội dung bằng add-on: đội chọn và người duyệt từng ảnh.
@@ -60,6 +60,13 @@ Chọn **A**.
    - Nguồn, giấy phép, đường nạp, cách phát và cách xoá như mục 10. Lệnh nạp riêng, thư mục `<MEDIA_FOLDER>/destinations/`.
    - Ngoại lệ "byte ảnh đi qua Backend" ở mục 10 áp cho cả lệnh này.
    - Ảnh ngang, bản lưu ở kho rộng ít nhất 1.200 px. Người duyệt từng ảnh trước khi nạp.
+
+12. **Ngoại lệ: ảnh Google Maps cho bản demo nội bộ** (bổ sung 30/12/2026 theo [CR-020](../cr/CR-020-anh-google-maps-demo.md); Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR):
+   - Chỉ cho quán ăn, quán cà phê, chỗ ở chưa có ảnh ở kho. Điểm tham quan, điểm đến vẫn theo mục 10, 11.
+   - Ảnh này chưa có giấy phép. Không ghi giấy phép, không ghi là ảnh đội tự chụp: `author` là "Google Maps", `sourceUrl` là trang của nơi đó trên Google Maps.
+   - Không đưa vào kho. Backend chỉ lưu link gốc ở bảng riêng và ghép tham số cỡ lúc trả; App tải ảnh thẳng từ máy chủ ảnh của Google. Đây là ngoại lệ của mục 5 (URL ký) và của luật "gọi thẳng dịch vụ ngoài" như mục 1.
+   - Có cờ `PLACES_EXTERNAL_PHOTOS`, mặc định tắt. Tắt cờ thì mọi ảnh loại này không còn trong response.
+   - **Trước khi mở cho người ngoài nhóm: tắt cờ và xoá hết dữ liệu trong bảng.**
 
 ## Consequences
 
@@ -85,4 +92,5 @@ Chọn **A**.
 - Ảnh HEIC thật còn GPS sau mục 2, hoặc Cloudinary đổi hành vi bỏ metadata.
 - Mở cho người dùng thật (cần add-on kiểm nội dung, mục 4), hoặc nâng gói (trần cỡ tệp đổi).
 - Chi phí Cloudinary vượt gói đã chốt, hoặc cần lưu dữ liệu trong nước.
+- App mở cho người ngoài nhóm, hoặc có yêu cầu gỡ ảnh: bỏ mục 12.
 - Chạy từ 2 replica trở lên (đổi cách nhận kết quả kiểm ở mục 9).

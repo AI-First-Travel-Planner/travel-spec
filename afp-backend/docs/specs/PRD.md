@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.20 · Ngày: 29/12/2026 (thay v2.19)
+> Schema: DEV-PRD-1.1 · Version: v2.21 · Ngày: 30/12/2026 (thay v2.20)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.21 — 30/12/2026 — thêm FR-BE-64 (ảnh ngoài cho quán ăn, chỗ ở ở bản demo nội bộ, CR-020, TASK-180). Đồng bộ `place-api.md` v0.8 (CASC-E-048). Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR.
 > Change log: v2.20 — 29/12/2026 — Thêm FR-BE-63 (ảnh đại diện) theo issue travel-backend #141 (Sang chốt 26/12/2026), TASK-176, 177. Đồng bộ `community-api.md` v0.2, `media-api.md` v0.1.2, `notification-api.md` v0.1.1 (CASC-E-047).
 > Change log: v2.19 — 29/12/2026 — thêm FR-BE-62 (ảnh điểm đến, TASK-174). Đồng bộ `trip-api.md` v0.5 (CASC-E-046). Sang đồng ý, Bình báo lại 29/12/2026.
 > Change log: v2.18 — 29/12/2026 — FR-BE-43: thêm AC-BE-43.8, 43.9, số phút từng chặng của thứ tự nhập và thứ tự đề xuất (TASK-173). `route-api.md` v0.3 (CASC-E-045).
@@ -394,6 +395,20 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **Phụ thuộc:** FR-BE-14 · ADR-E11 mục 11.
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** F-GD1-10, 34 · travel-backend issue 119.
+
+### FR-BE-64 — Ảnh ngoài cho quán ăn, chỗ ở (bản demo nội bộ) ⟨Δ 30/12 CR-020⟩
+
+- **Mô tả:** Khi bật cờ, quán ăn và chỗ ở chưa có ảnh ở kho hiện một ảnh Google Maps, ghi rõ nguồn. Mặc định tắt.
+- **Actor:** ND (xem) · VH (bật cờ, nạp link).
+- **Module · Endpoint:** `place` · mọi response có `Place.coverPhoto`, `PlaceDetail.photos` (`place-api.md` §3.7); không có endpoint mới.
+- **AC:**
+  - AC-BE-64.1 — Given cờ tắt hoặc không đặt When trả địa điểm Then không có ảnh ngoài và không đọc bảng ảnh ngoài.
+  - AC-BE-64.2 — Given cờ bật, quán ăn hoặc chỗ ở có link và chưa có ảnh ở kho Then `author` là "Google Maps", `license` là `null`, `sourceUrl` là trang của nơi đó.
+  - AC-BE-64.3 — Given nơi có ảnh ở kho Then chỉ trả ảnh ở kho; Given điểm tham quan Then không bao giờ trả ảnh ngoài.
+- **Business rules áp dụng:** BRULE-ATP-50.
+- **Phụ thuộc:** ADR-E11 mục 12 · CR-020.
+- **Priority:** Could · Hoàn thiện.
+- **Nguồn:** F-GD1-22, 23.
 
 ### FR-BE-15 — Tạo chuyến đi: thông tin bắt buộc
 

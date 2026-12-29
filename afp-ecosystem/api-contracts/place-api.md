@@ -1,5 +1,5 @@
 ---
-version: v0.7
+version: v0.8
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -198,14 +198,16 @@ Từ v0.4 (CR-014). Ảnh do đội dự án chọn và nạp, không phải ả
 
 | Field | Kiểu | Null | Ghi chú |
 |---|---|---|---|
-| `url` | string `https` | — | URL ký do Backend sinh mỗi lần trả dữ liệu; App không lưu lâu dài (`media-api.md` §1, ADR-E11 mục 5) |
+| `url` | string `https` | — | URL ký do Backend sinh mỗi lần trả dữ liệu; App không lưu lâu dài (`media-api.md` §1, ADR-E11 mục 5). Ảnh ngoài (dưới) là link của máy chủ ảnh Google, cũng không lưu lâu dài |
 | `width`, `height` | integer | — | Kích thước ảnh ở `url`, px. `coverPhoto`: 320×320, cắt giữa. `photos`: cạnh dài tối đa 2048 |
-| `author` | string | — | Tác giả ảnh hoặc tên đội |
-| `license` | string | ✔ | Tên giấy phép, ví dụ `CC BY-SA 4.0`. `null` = ảnh đội tự chụp |
+| `author` | string | — | Tác giả ảnh hoặc tên đội. Ảnh ngoài: tên nguồn, "Google Maps" |
+| `license` | string | ✔ | Tên giấy phép, ví dụ `CC BY-SA 4.0`. `null` = ảnh đội tự chụp, hoặc ảnh ngoài chưa có giấy phép |
 | `licenseUrl` | string (URL) | ✔ | Trang giấy phép; `null` khi giấy phép không có trang |
-| `sourceUrl` | string (URL) | ✔ | Trang ảnh gốc; `null` = ảnh đội tự chụp |
+| `sourceUrl` | string (URL) | ✔ | Trang ảnh gốc; `null` = ảnh đội tự chụp. Ảnh ngoài: trang của nơi đó trên Google Maps, luôn có |
 
 App **phải** hiện `author`, `license` và mở được `licenseUrl`, `sourceUrl` ở trang chi tiết (điều kiện của giấy phép CC). Trường `null` thì ẩn.
+
+**Ảnh ngoài** (từ v0.8, CR-020): chỉ có ở bản demo nội bộ, khi Backend bật cờ; chỉ cho `dining`, `lodging` chưa có ảnh ở kho. Nhận biết: `license = null` và `sourceUrl` khác `null`. Mỗi nơi một ảnh. Ảnh ngoài có thể mất bất cứ lúc nào ⇒ tải lỗi thì App hiện khung theo loại, như khi không có ảnh.
 
 ### 3.8 Nơi tự thêm
 
@@ -270,6 +272,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.5 | 28/12/2026 | §3.1 `diningCategory`: Backend dùng để chia quán vào bữa, thay câu "Không dùng để xếp bữa". Không đổi field, kiểu, giá trị (TASK-141; Bình chốt nội dung 28/12/2026, chờ Sang duyệt qua PR travel-spec #171) | CASC-E-039 |
 | v0.6 | 28/12/2026 | §3.4 `source`: ghi nhãn "ước tính theo loại địa điểm" cho giá. Không đổi field, kiểu, giá trị khác (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
 | v0.7 | 29/12/2026 | Thêm `Place.origin`, §3.8 nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
+| v0.8 | 30/12/2026 | §3.7 thêm loại "ảnh ngoài": `license = null` kèm `sourceUrl` khác `null`. Không đổi field, kiểu (CR-020; Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR) | CASC-E-048 |
 
 ## 7. Câu hỏi mở
 

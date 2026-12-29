@@ -98,7 +98,7 @@ Người dùng bấm vào một địa điểm thì thấy trang chi tiết đ�
 - Ảnh địa điểm: App hiện khung theo loại như RD-06 đã quy định.
 - Điện thoại: RD-06 không có chỗ hiện.
 - Đề xuất sửa, báo đóng cửa, danh sách chuyến thêm được, trạng thái đã lưu trên trang chi tiết: phiếu khác.
-- Dữ liệu lấy từ Google Maps (điểm sao, giờ đông khách, đánh giá): không dùng.
+- Dữ liệu lấy từ Google Maps (điểm sao, giờ đông khách, đánh giá): không dùng. Ảnh quán ăn, chỗ ở cho bản demo nội bộ: xem [CR-020](./CR-020-anh-google-maps-demo.md).
 
 ## 6. Câu hỏi cho chủ dự án
 
