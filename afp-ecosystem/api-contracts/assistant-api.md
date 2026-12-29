@@ -90,7 +90,7 @@ Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Kh
 | `not_supported` | Việc La Cà không làm (đặt vé, việc ngoài du lịch), hoặc nhờ sửa lịch trong cuộc hỏi chung | Cuộc theo chuyến: "Mình chưa làm được việc này nên lịch trình vẫn giữ nguyên. Bạn thử nhờ mình như bên dưới nhé." · Hỏi chung: "Mình chưa trả lời được câu này. Bạn thử hỏi như bên dưới nhé." |
 | `past_day` | Đề xuất chạm ngày đã qua, hoạt động đã bắt đầu, hoặc xếp vào giờ đã qua | "Ngày này đã qua nên mình không sửa được. Lịch trình giữ nguyên." |
 | `pinned` | Đề xuất chạm hoạt động đã cố định | "Bạn đã cố định {nơi} nên mình giữ nguyên. Bỏ cố định trước rồi nhờ mình đổi nhé." |
-| `no_valid_schedule` | Đề xuất chồng giờ, ngoài giờ mở cửa đã biết, trước giờ đi ngày đầu (khi Backend bật lịch trải cả ngày, mặc định tắt: chỉ với chuyến trong ngày — Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR), sau giờ về ngày cuối, sai ngày, sai địa điểm | "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên." |
+| `no_valid_schedule` | Đề xuất chồng giờ, ngoài giờ mở cửa đã biết, trước giờ đi ngày đầu (khi Backend bật lịch trải cả ngày, mặc định tắt: chỉ với chuyến trong ngày — Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại)), sau giờ về ngày cuối, sai ngày, sai địa điểm | "Mình chưa tìm được cách xếp hợp giờ. Lịch trình giữ nguyên." |
 | `day_unclear` | Nhờ sửa hoặc hỏi về lịch đang có mà không rõ ngày nào, và cuộc trò chuyện trước đó cũng không nêu | "Bạn đang nói tới ngày nào? Ví dụ: Ngày 2 bắt đầu muộn hơn. Bạn cũng có thể nói cả chuyến." |
 | `meal_unclear` | Nhờ đổi quán ăn mà không rõ bữa trưa hay bữa tối, ngày đó có cả hai | "Bạn muốn đổi quán ăn trưa hay ăn tối? Ví dụ: Đổi quán ăn tối ngày 1." |
 | `destination_unclear` | Nhờ đổi chỗ ở ở chuyến nhiều điểm đến mà không rõ điểm nào | "Bạn muốn đổi chỗ ở tại điểm đến nào? Ví dụ: Đổi khách sạn ở Hội An rẻ hơn." |
@@ -182,4 +182,4 @@ Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn m�
 |---|---|---|---|
 | v0.1 | 21/12/2026 | Tạo: 3 endpoint, đề xuất sửa lịch, hỏi chung, lượt mỗi ngày; cuộc trò chuyện chỉ giữ trong phiên | CASC-E-033 |
 | v0.2 | 21/12/2026 | Đổi quán theo bữa: `days[].meals[]` thay `diningPlaceIds`, `Change.meal`, lý do `meal_unclear` (TASK-081) | CASC-E-034 |
-| v0.3 | 29/12/2026 | `no_valid_schedule`: khi Backend bật lịch trải cả ngày (mặc định tắt), chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi. Không đổi field, mã lỗi (CR-016, TASK-163). Bình chốt 29/12/2026, chờ Sang xác nhận khi duyệt PR | CASC-E-043 |
+| v0.3 | 29/12/2026 | `no_valid_schedule`: khi Backend bật lịch trải cả ngày (mặc định tắt), chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi. Không đổi field, mã lỗi (CR-016, TASK-163). Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại) | CASC-E-043 |
