@@ -95,7 +95,7 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 ## 9. Acceptance Criteria (EARS)
 - [ ] **AC-T174-1** — WHEN gọi danh mục, THE SYSTEM SHALL trả `photos` đúng thứ tự trong tệp và `coverPhoto` 320×320 của ảnh đầu, kèm tác giả, giấy phép; nơi chưa có ảnh thì rỗng và `null` (AC-BE-62.1).
 - [ ] **AC-T174-2** — IF tệp vi phạm §6 THEN lệnh SHALL báo đúng field, không tải gì, không ghi gì (AC-BE-62.2).
-- [ ] **AC-T174-3** — IF ảnh ở kho không ngang hoặc rộng dưới 1.200 px THEN lệnh SHALL từ chối, giữ nguyên CSDL và không để lại ảnh vừa tải (AC-BE-62.3).
+- [ ] **AC-T174-3** — IF ảnh ở kho không ngang hoặc rộng dưới 1.200 px THEN lệnh SHALL từ chối, giữ nguyên CSDL và không để lại ảnh vừa tải; kho lỗi lúc xoá thì in mã ảnh cần xoá tay (AC-BE-62.3).
 - [ ] **AC-T174-4** — WHEN nạp lại cùng tệp, THE SYSTEM SHALL không tải lại ảnh và giữ nguyên dữ liệu (AC-BE-62.4).
 - [ ] **AC-T174-5** — IF một ảnh không tải được THEN CSDL SHALL giữ nguyên như trước khi chạy.
 - [ ] **AC-T174-6** — WHEN ảnh bị bỏ khỏi tệp, THE SYSTEM SHALL xoá dòng CSDL rồi xoá ở kho (AC-BE-62.4).
@@ -111,7 +111,7 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 | TC-03 | `DestinationPhotoLoadIT` | Nạp lại cùng tệp | Không tải thêm, dòng CSDL như cũ |
 | TC-04 | `DestinationPhotoLoadIT` | Ảnh thứ hai tải lỗi | CSDL giữ nguyên; lần sau dùng lại ảnh đã lên kho |
 | TC-05 | `DestinationPhotoLoadIT` | Bỏ một ảnh; xoá ở kho lỗi | Dòng mất, ảnh ở kho mất; khi lỗi thì báo mã ảnh |
-| TC-06 | `DestinationPhotoLoadIT` | Ảnh 1199×800; 1200×1200; 1200×1600 | Từ chối, CSDL giữ nguyên, ảnh vừa tải không còn ở kho |
+| TC-06 | `DestinationPhotoLoadIT` | Ảnh 1199×800; 1200×1200; 1200×1600 | Từ chối, CSDL giữ nguyên, ảnh vừa tải không còn ở kho; kho lỗi lúc xoá ⇒ lỗi trả về có mã ảnh |
 | TC-07 | `DestinationPhotoLoadIT` | Tệp sai | Từ chối trước khi tải |
 | TC-08 | `DestinationPhotoLoadIT` | Đọc bảng sau khi nạp | Không cột nào chứa `http` ngoài `license_url`, `source_url` |
 | TC-09 | `DestinationPhotoFileTest` | Tệp đúng; từng lỗi ở §6; 5 ảnh; trùng ảnh; field lạ | Qua; báo đúng field |
@@ -145,6 +145,8 @@ Không có mã lỗi API mới. Lệnh in lỗi theo từng dòng, mã thoát kh
 - `src/test/java/com/aitravelplanner/trip/application/DestinationPhotoLoadIT.java` — tạo mới
 - `src/test/java/com/aitravelplanner/trip/application/DestinationPhotoCommandIT.java` — tạo mới
 - `data/destinations/photos.json` — tạo mới
+- `src/main/java/com/aitravelplanner/integrations/places/PhotoDownloader.java` — sửa chú thích
+- `docs/progress/journal/2026-12-29-task-174-anh-diem-den.md` — tạo
 - `build.gradle` — sửa (test chạy lại khi `data/destinations` đổi)
 - `docs/db/MIGRATIONS.md` — sửa
 - `postman/travel-backend.postman_collection.json` — sửa
