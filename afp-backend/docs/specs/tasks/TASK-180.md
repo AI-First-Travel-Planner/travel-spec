@@ -18,7 +18,7 @@ Quán ăn, chỗ ở chưa có ảnh. Bản demo nội bộ cần hiện ảnh c
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-GD1-22, 23 | Gợi ý lưu trú, ăn uống |
-| BRD | BRULE-ATP-50 | |
+| BRD | BRULE-ATP-50 | Trái câu "Ảnh phải có quyền dùng"; chờ Sang duyệt ngoại lệ, CR-020 Q2 |
 | PRD hệ | FR-BE-64 (AC-BE-64.1 → 64.3) | v2.21 |
 | CR · ADR | CR-020 · ADR-E11 mục 12 | |
 | Contract | `place-api.md` v0.8 §3.7 | CASC-E-048, không đổi field |
@@ -92,12 +92,13 @@ Cờ bật thì thêm một câu truy vấn mỗi lần đọc địa điểm c�
 
 Không giá trị mong đợi nào của test cũ đổi.
 
-**Map TEST_PLAN:** không có dòng SP mới; kiểm tay ở bản demo.
+**Map TEST_PLAN:** SP-09, chạy khi cờ tắt nên không đổi kỳ vọng. Khi cờ bật thì kiểm tay ở bản demo: ảnh hiện, dòng nguồn ghi "Google Maps", mở được trang nguồn.
 
 ## 11. Giả định & Câu hỏi mở
 - **Q1 — Nạp những nơi nào?** CR-020 Q1, còn mở. Không chặn phần code.
+- **Q2 — Ngoại lệ của BRULE-ATP-50.** CR-020 Q2, chờ Sang. **Chặn merge phần code.**
 - **A1 — Link còn dùng được tới lúc demo.** Chưa rõ hạn của link; mở thử lại vài ngày trước buổi demo.
-- **A2 — App không phải sửa.** Đọc mã App ngày 30/12/2026: ẩn giấy phép khi `null`, mở được `sourceUrl`. Chưa chạy trên máy ảo hay máy thật.
+- **A2 — App không phải sửa.** Đọc mã App ngày 30/12/2026: ẩn giấy phép khi `null`, mở được `sourceUrl`, ảnh tải lỗi thì hiện khung thay thế. Chưa chạy trên máy ảo hay máy thật.
 
 ## 12. Files to Create/Modify
 - `src/main/resources/db/migration/V45__place_external_photo.sql` — tạo mới (xem lại số lúc merge)

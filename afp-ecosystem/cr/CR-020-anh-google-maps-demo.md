@@ -8,7 +8,7 @@
 | **Người lập** (BA/PM) | Backend (chờ P5 tiếp nhận) |
 | **Người yêu cầu** | Nội bộ: Bình, 30/12/2026 |
 | **Sức ép thời gian** (deadline thật, vì sao) | Dùng cho bản demo của nhóm; chưa có ngày cụ thể |
-| **Nấc vào** (`WORKFLOW.md` §8) | L2 |
+| **Nấc vào** (`WORKFLOW.md` §8) | L1, vì trái một câu của BRULE-ATP-50 (Q2). Không đổi màn |
 | **Hệ bị chạm** | backend · app (chỉ kiểm lại) |
 | **Contract đổi?** | Có: `place-api.md` v0.7 → v0.8, không đổi field |
 | **Feature / mã BRD liên quan** | F-GD1-22, 23 · BRULE-ATP-50 · ADR-E11 |
@@ -57,14 +57,15 @@ Thử 48 nơi nhiều đánh giá ở Đà Lạt: cả 48 link mở được, đ
 6. Tệp link để ngoài git, như dữ liệu quét trước đây.
 
 ## 6. Câu hỏi cho chủ dự án
-- **Q1.** Nạp cho mọi nơi có link, hay chỉ những ảnh đã có người xem? Đề xuất: chỉ ảnh đã xem, bắt đầu từ khoảng 50 nơi nhiều đánh giá nhất mỗi điểm đến.
+- **Q1.** Nạp cho mọi nơi có link, hay chỉ những ảnh đã có người xem? Đề xuất: chỉ ảnh đã xem, bắt đầu từ khoảng 50 nơi nhiều đánh giá nhất mỗi điểm đến. Đã chọn sẵn 300 ảnh qua một lượt xem, chờ Bình duyệt.
+- **Q2 (chờ Sang).** BRULE-ATP-50 đang ghi "Ảnh phải có quyền dùng và hiện tác giả, giấy phép". Ảnh Google Maps không đạt câu này. Đề xuất thêm vào BRD, sau câu đó: "Ngoại lệ: bản demo nội bộ được hiện ảnh Google Maps cho quán ăn, chỗ ở, ghi rõ nguồn; phải tắt và xoá hết trước khi mở cho người ngoài nhóm (CR-020)". BRD **chưa sửa**; Sang đồng ý thì thêm câu này vào chính PR này trước khi merge.
 
 ## 7. Kết cục
 
 | | |
 |---|---|
 | **Phương án chọn** | Dùng ảnh Google Maps; cách làm A do Backend đề xuất |
-| **Người quyết · ngày** | Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR. Q1 còn mở |
+| **Người quyết · ngày** | Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR. Q1, Q2 còn mở |
 | **Delta hồ sơ** | ADR-E11 mục 12 · `place-api.md` v0.8 + CASC-E-048 · PRD backend FR-BE-64 · data-model · TASK-180 |
 | **Branch / PR** | `backend/spec/anh-ngoai-demo`, chưa mở PR |
 | **Đã ghi DECISIONS** | 30/12/2026, ghi rõ chờ duyệt |
