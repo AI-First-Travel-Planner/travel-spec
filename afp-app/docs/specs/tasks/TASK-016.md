@@ -1,5 +1,7 @@
 # TASK-016: RD-36 Trang cá nhân đọc và lưu hồ sơ qua backend staging
 
+> Con trỏ (29/12): phần "không gửi `profileVisibility`" ở §1, FR-T016-3, §5, AC-04 được thay ở **TASK-167** (công tắc Hồ sơ công khai). TC-03 và phần còn lại của phiếu vẫn đúng.
+
 **Complexity**: M · **Nhóm việc**: Must còn lại · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: TASK-019 (file) — đã vào ở `7880d2e`; phiếu này thêm một override vào `lib/core/di/data_overrides.dart` sau dòng chuyến đi · TASK-020 (file) — cùng `lib/core/di/data_overrides.dart`, đang làm; mỗi phiếu thêm override riêng, gộp nhánh nào sau thì xếp dòng sau · TASK-012 (file) — cùng `lib/core/l10n/strings.dart`, chỉ thêm chuỗi · TASK-015 (file) — cùng `lib/app/app_state.dart`; dọn hồ sơ khi đăng xuất đi theo đường dọn phiên của TASK-015 (§6) · `community-api.md` v0.1.3 (contract, đã pin, `signed`, `impl` trên staging) — test chạy bằng repository giả
