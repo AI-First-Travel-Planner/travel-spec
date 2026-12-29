@@ -2,9 +2,9 @@
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 phiên làm việc
 **Chain**: CH-161-lich-trai-ca-ngay (2/3)
 **Dependencies**: TASK-161 (blocks) — bước rải giờ dùng khung mới; chưa code · TASK-080 (blocks) — `MealSlots` tính bữa theo khung ngày; đã merge · TASK-138 (blocks) — trần số nơi đếm theo khung ngày; đã merge
-**Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157 → 160; `PlanPipelineTest.java` với TASK-023, 024, 138, 140, 158; `GapFiller.java` với TASK-042, 080, 104, 105, 138, 139, 144; `GapFillerTest.java` với TASK-042, 080, 138, 139, 144; `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanningInput.java` với TASK-023, 036; `PlanScheduler.java` với TASK-023, 039; `PlanValidator.java`, `PlanValidatorTest.java`, `PlanSchedulerTest.java` với TASK-023; `OptionPace.java`, `OptionPaceTest.java` với TASK-138 (đều đã merge); `PlanPipeline.java`, `DayAnchors.java`, `DaySpreader.java`, `DaySpreaderTest.java` với TASK-161 (kiểm bằng `task-collision.sh`)
+**Parallel**: no — `PlanPipeline.java` với TASK-023, 024, 036, 037, 039 → 043, 080, 104, 105, 138, 139, 140, 144, 157 → 160; `PlanPipelineTest.java` với TASK-023, 024, 138, 140, 158; `GapFiller.java` với TASK-042, 080, 104, 105, 138, 139, 144; `GapFillerTest.java` với TASK-042, 080, 138, 139, 144; `ItineraryService.java` với TASK-038, 043, 080, 115; `ItineraryQueryIT.java` với TASK-038, 043, 080; `PlanningInput.java` với TASK-023, 036; `PlanScheduler.java` với TASK-023, 039; `PlanValidator.java`, `PlanValidatorTest.java`, `PlanSchedulerTest.java` với TASK-023; `OptionPace.java`, `OptionPaceTest.java` với TASK-138 (đều đã merge); `PlanPipeline.java`, `DayAnchors.java`, `DaySpreader.java`, `DaySpreaderTest.java` với TASK-161, làm trước phiếu này; `ItineraryService.java`, `ItineraryQueryIT.java`, `ReplyRunner.java`, `AssistantIT.java` với TASK-163, làm sau phiếu này (kiểm bằng `task-collision.sh`)
 
-> Bản nháp 29/12/2026, viết trên máy, **chưa có hiệu lực**. Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, mặc định tắt (Bình chốt 29/12/2026). Bình chốt S2 (a) và S6 (a) của CR-016 theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại). `departureTime` có thể tính là đổi nghĩa, nên **App phải ACK trước khi merge PR contract**.
+> Viết 29/12/2026. BRD, PRD và contract đã sửa theo phiếu này (PR travel-spec 219, đã merge 29/12/2026). Dùng chung cờ `PLANNER_DAY_SPREAD` với TASK-161, mặc định tắt (Bình chốt 29/12/2026). Bình chốt S2 (a) và S6 (a) của CR-016 theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại). `departureTime` đổi nghĩa: App ACK CASC-E-043, afp-app: Sang · 29/12/2026 (Bình báo lại).
 
 ## 1. Mục đích & Phạm vi
 Hai việc: mở khung ngày từ 08:00–21:00 thành 07:00–22:00, và chuyến từ 2 ngày thì ngày 1 trải trọn từ sáng dù người dùng có nhập giờ đi.
@@ -24,17 +24,17 @@ Theo phép tính thử ở TASK-161 §1, khung mới **không** làm ngày kết
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-GD1-11 · F-GD1-14 · FL-05 · FL-07 | |
-| BRD | BRULE-ATP-45 | **Phải sửa** khi Sang duyệt S2, S6 |
-| PRD chung | AC-F14.7 · AC-F14.9 | **Phải sửa** |
-| PRD hệ | AC-BE-23.1, 23.2, 23.3 · AC-BE-24.4 | **Phải sửa** |
+| BRD | BRULE-ATP-45 | Đã sửa ở PR 219: có luật khi cờ tắt và khi cờ bật |
+| PRD chung | AC-F14.7 · AC-F14.9 | Đã sửa ở PR 219 |
+| PRD hệ | AC-BE-23.1, 23.2, 23.3 · AC-BE-24.4 | Đã sửa ở PR 219 (PRD v2.16) |
 | PRD hệ | AC-BE-28.1 · AC-BE-30.2 | Giữ nguyên câu chữ; "giờ của ngày đầu" hiểu theo khung mới |
 | Phiếu cũ | TASK-080 §6 | Giữ nguyên văn; luật bữa ăn của ngày đầu thay bằng §6.4 khi cờ bật |
 | CR | CR-016 §5.1 | S2, S6: Sang xác nhận 29/12/2026 (Bình báo lại) |
-| ADR | ADR-E03 | Có ghi khung cũ, sửa câu chữ |
-| Contract | `trip-api.md` (`departureTime`) · `itinerary-api.md` §3.2, §3.5 | Không đổi field, kiểu; đổi cách dùng. Cần CASC-E mới |
+| ADR | ADR-E03 | Đã sửa câu chữ ở PR 219 |
+| Contract | `trip-api.md` (`departureTime`) · `itinerary-api.md` §3.2, §3.5 | v0.3 và v0.19. Không đổi field, kiểu; đổi cách dùng. CASC-E-043 |
 | Design (consumer) | `afp-design/app/pages/rd-63-lich-tung-ngay-tuy-chinh.md` · `rd-31-thong-tin-chuyen.md` | Giữ ô "Giờ đi và về" |
 
-Các tài liệu trên **chưa sửa**. Sửa trong PR spec riêng, sau PR này.
+Luật giờ đi khi La Cà đề xuất sửa lịch (`assistant-api.md` v0.3) không thuộc phiếu này, làm ở TASK-163.
 
 ## 3. Yêu cầu chức năng
 - **FR-T162-1 — Khung ngày, có cờ.** 07:00–22:00 theo §6.1. Cờ tắt thì mọi luật trong phiếu này giữ như hiện nay.
@@ -160,14 +160,14 @@ Cờ mặc định tắt và cách gọi cũ giữ luật cũ, nên dự kiến 
 
 Danh sách lấy từ lần chạy thử luật mới, không có cờ, trên bản sao của `main` ngày 29/12/2026 (603 test, không gồm test cần CSDL). Lần đó có 6 test đỏ; test thứ sáu là `ItineraryReorderTest.tc04_endsAfter2100_keepsSegment`, nay không đổi vì sắp lại lịch giữ mốc 21:00. Bản thử chưa có cờ và chưa có phần xếp nơi trong 21:00–22:00.
 
-**Sau khi merge:** EVAL-02 chạy trong `./gradlew test`, thêm lượt có bật cờ. Bật cờ trên staging rồi chạy lại EVAL-01, so với bảng ở TASK-161 §1, báo riêng từng nhịp, kèm số phương án vượt ngân sách vì tiền ăn ngày 1 có thể tăng. Chỉ bật cho người dùng khi App đã hiện được các mốc (TASK-161 Q2), đã ACK Q3, và TASK-163 đã xong.
+**Sau khi merge:** EVAL-02 chạy trong `./gradlew test`, thêm lượt có bật cờ. Bật cờ trên staging rồi chạy lại EVAL-01, so với bảng ở TASK-161 §1, báo riêng từng nhịp, kèm số phương án vượt ngân sách vì tiền ăn ngày 1 có thể tăng. Chỉ bật cho người dùng khi App đã hiện được các mốc (TASK-161 Q2), và TASK-163 đã xong.
 
 **Map TEST_PLAN:** SP-01
 
 ## 11. Giả định & Câu hỏi mở
 - **Q1 — ✅ S2 của CR-016 (Sang).** Giờ đi không cắt ngày 1 của chuyến từ 2 ngày. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).
 - **Q2 — ✅ S6 của CR-016 (Sang).** Khung 07:00–22:00, mốc tạo muộn 21:00. Bình chọn (a) 28/12/2026, chốt theo đề xuất 29/12/2026, Sang xác nhận 29/12/2026 (Bình báo lại).
-- **Q3 — ⏳ App ACK** việc `departureTime` đổi cách dùng.
+- **Q3 — ✅ App ACK** việc `departureTime` đổi cách dùng (CASC-E-043). afp-app: Sang · 29/12/2026 (Bình báo lại).
 - **Q4 — ✅ Bình chốt (d) 29/12/2026. Lịch đã lưu có ngày 1 là hôm nay: biết bữa nào đã qua bằng cách nào?** Làm ở TASK-163; phiếu này tạm theo (c).
   - **(d) Lấy giờ tạo từ `plan_job`.** Không thêm cột, không đổi contract.
     - Căn cứ (đọc `travel-backend` `bd9ec40`): chọn phương án chỉ xoá `plan_option`, dòng `plan_job` còn tới khi xoá chuyến. `PlanJobService.create` xoá mọi phương án cũ trước khi tạo job mới, nên phương án được chọn thuộc job `succeeded` mới nhất xong trước lúc chọn.
