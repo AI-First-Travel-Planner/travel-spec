@@ -47,6 +47,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | common | `idempotency_key` | GĐ1 | ✅ V3 | thay cột idempotency của #39 |
 | common | `rate_limit_counter` | GĐ1 | ⏳ OQ-16 | — |
 | trip | `destination` | GĐ1 | ✅ V5 · 📝 `lat`, `lng` TASK-169 (V43) | #12 |
+| trip | `destination_photo` | GĐ1 | 📝 TASK-174 (V41) | — |
 | trip | `trip` | GĐ1 | ✅ V5 | #11 + #14 `trip_preference` |
 | trip | `trip_destination` | GĐ1 | ✅ V5 | #13 |
 | place | `place` | GĐ1 | 📝 TASK-020 (V10) | #19 |
@@ -88,6 +89,9 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 
 **`destination`** (V5, `trip`) — danh mục 6 điểm đến, id cố định mọi môi trường.
 `id uuid PK` · `code varchar(16) UNIQUE` · `name` · `timezone` · `sort_order smallint UNIQUE`.
+
+**`destination_photo`** (V41, `trip`, TASK-174) — ảnh điểm đến do đội nạp; chỉ giữ mã ảnh ở kho, không giữ URL ký.
+PK `(destination_id, position)`, `position smallint` 0–3 · `destination_id → destination` · `public_id varchar(255)`, `UNIQUE (destination_id, public_id)` · `width`, `height integer > 0`, `width > height` · `author varchar(255)` · `license varchar(64)` · `license_url varchar(1024)` (NULL khi `Public domain` không có trang) · `source_url varchar(1024)`.
 
 **`trip`** (V5, `trip`) — chuyến đi; thông tin tuỳ chọn nằm ngay trên bảng (không tách `trip_preference`).
 `id` · `account_id → account ON DELETE CASCADE` · `version integer ≥ 1` · `start_date`, `end_date` (≤ 14 ngày) · `budget_vnd bigint > 0` · `departure_time`, `return_time time` · `traveler_count smallint 1–20` · `interests varchar(32)[]` · `preferred_transport varchar(32)` · `intercity_transport varchar(32)` (📝 TASK-035, `plane·train·coach·private_car`, null được) · `timezone` · `itinerary_mismatch boolean` · `itinerary_mismatch_reasons varchar(32)[]` · `created_at`, `updated_at`. Index `(account_id, updated_at DESC)`.
