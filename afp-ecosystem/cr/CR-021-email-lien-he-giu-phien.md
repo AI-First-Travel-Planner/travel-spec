@@ -71,10 +71,10 @@ Thử bằng API trên staging với Firebase thật ngày 30/12/2026, hiện na
 >
 > - **`PUT`** body `{ "email": "<≤ 254 ký tự>" }`: lưu `contactEmail` mới, `contactEmailVerification = unverified`, IdP gửi thư xác minh. Email đã thuộc tài khoản khác ⇒ `409 ACCOUNT_CONTACT_EMAIL_IN_USE` (chỉ báo trùng, không nói thuộc ai). Sai định dạng ⇒ `422 ACCOUNT_EMAIL_INVALID`. Cùng email đang có ⇒ `200`, không gửi thư, vẫn trả `customToken`.
 > - **`DELETE`:** `contactEmail = null`, `contactEmailVerification = null`. Không có email liên hệ ⇒ vẫn `200` và vẫn trả `customToken`.
-> - **`409`, `422`:** email và phiên đều không đổi.
+> - **`409`, `422`:** lần gọi này không đổi email, không huỷ phiên.
 > - **Không gửi được thư vẫn là `200`** với `verificationEmailSent = false`. §2.14 không còn trả `503 ACCOUNT_EMAIL_SEND_FAILED`, cũng không trả `429` vì IdP báo vượt hạn mức gửi thư.
 > - **Gửi lại thư:** App hiện nút gửi lại khi `account.contactEmailVerification = unverified`, không dựa vào `verificationEmailSent`. Gọi §2.15 bằng ID token lấy **sau** khi mở phiên bằng `customToken`; token cũ sẽ bị IdP từ chối.
-> - **`503 COMMON_SERVICE_UNAVAILABLE` hoặc mất phản hồi:** email có thể đã đổi hoặc chưa, phiên có thể đã bị huỷ. App gọi lại §2.14 bằng ID token cũ khi token còn hạn để lấy `customToken`. Token hết hạn ⇒ đăng nhập lại bằng §2.12.
+> - **`503 COMMON_SERVICE_UNAVAILABLE` hoặc mất phản hồi:** email có thể đã đổi hoặc chưa, phiên có thể đã bị huỷ. App gọi lại §2.14 bằng ID token cũ khi token còn hạn để lấy `customToken`. Gọi lại mà nhận `409` hoặc `422` thì phiên vẫn có thể đã mất từ lần trước: App đọc `GET /me` bằng token cũ, rồi `PUT` đúng email đang có, hoặc `DELETE` nếu chưa có email, để lấy `customToken`. Token hết hạn ⇒ đăng nhập lại bằng §2.12.
 > - **Máy khác** của cùng tài khoản phải đăng nhập lại khi ID token đang giữ hết hạn (tối đa 1 giờ).
 > - Email liên hệ **không** dùng để đăng nhập.
 
@@ -100,8 +100,8 @@ Thử bằng API trên staging với Firebase thật ngày 30/12/2026, hiện na
 
 | | Cách xử lý | Đổi lại |
 |---|---|---|
-| **a** (đề xuất) | Gắn thời điểm cấp vào `customToken` bằng claim riêng; guard từ chối `401 AUTH_SESSION_REVOKED` nếu thời điểm đó trước `sessions_valid_after`. Áp cho §2.12, §2.13, §2.14 | Sửa thêm guard và chỗ cấp token; contract không đổi hình dạng |
-| **b** | Chấp nhận, ghi thành rủi ro đã biết | Đặt lại mật khẩu không chắc đuổi được người đang giữ `customToken`, trong tối đa 1 giờ sau khi token được cấp |
+| **a** (đề xuất) | Gắn thời điểm cấp vào `customToken` bằng claim riêng; guard từ chối `401 AUTH_SESSION_REVOKED` nếu thời điểm đó trước `sessions_valid_after`. Áp cho mọi chỗ cấp `customToken`. Token chưa có claim này thì guard so `iat` như hiện nay, để không đăng xuất nhầm phiên đang dùng | Sửa thêm guard và chỗ cấp token; contract không đổi hình dạng |
+| **b** | Chấp nhận, ghi thành rủi ro đã biết | Người giữ `customToken` có tối đa 1 giờ từ lúc cấp để đổi nó. Đổi sau khi mật khẩu đã đặt lại thì có phiên lâu dài, chỉ mất ở lần thu hồi phiên sau |
 
 Cách nào cũng còn một phần: trước khi mật khẩu được đặt lại, người cầm ID token còn hạn vẫn đổi được nó thành phiên lâu dài, và `PUT` email mới thì chủ tài khoản mất phiên. Chặn hẳn thì phải bắt nhập lại mật khẩu trước khi đổi email; phiếu này không đề xuất vì thêm một bước cho người dùng.
 
@@ -118,6 +118,7 @@ Cách nào cũng còn một phần: trước khi mật khẩu được đặt l�
 - WHEN gọi `PUT` với email đang có, hoặc `DELETE` khi không có email THE SYSTEM SHALL trả `200` có `customToken`, `verificationEmailSent = null`, và không gửi thư.
 - WHEN `DELETE` gỡ email đang có THE SYSTEM SHALL trả `200` có `customToken` và `account.contactEmail = null`.
 - IF Firebase đã đổi email mà CSDL lưu lỗi THEN THE SYSTEM SHALL trả `503 COMMON_SERVICE_UNAVAILABLE` (theo Q1).
+- WHEN app gọi lại sau `503` và nhận `409`, rồi `PUT` đúng email đang có hoặc `DELETE` khi chưa có email THE SYSTEM SHALL trả `200` có `customToken`.
 - IF `customToken` cấp trước lần đặt lại mật khẩu gần nhất THEN THE SYSTEM SHALL trả `401 AUTH_SESSION_REVOKED` cho mọi phiên mở bằng token đó (nếu chọn Q2a).
 
 ### Chưa thử, cần thử trên staging khi Backend sửa xong
@@ -142,11 +143,12 @@ Cách nào cũng còn một phần: trước khi mật khẩu được đặt l�
 
 | Nơi | Sửa gì |
 |---|---|
-| `account-api.md` v1.2 → v1.3 | §1.1 (token `custom` có cả sau §2.13, §2.14) · §2.14 · §2.15 (điều kiện ID token) · §5 (mock `customToken = "mock-custom-token"`, thêm ca `verificationEmailSent = false`) · §6 |
+| `account-api.md` v1.2 → v1.3 | §1.1 (nêu đủ các endpoint cấp token `custom`) · §2.14 · §2.15 (điều kiện ID token) · §5 (mock `customToken = "mock-custom-token"`, thêm ca `verificationEmailSent = false`) · §6 |
 | `registry.md` | Ba dòng `contact-email` |
 | `CASCADE-ALERTS.md` | CASC-E mới, cấp số khi mở PR contract; afp-app ACK trước merge |
 | ADR-E06 | P4: huỷ phiên và `customToken` · S4: lỗi gửi thư không áp `503`, `429` cho §2.14 |
 | Backend TASK-045, hoặc phiếu mới | §3, §4, §5, §6, §7, AC, §11 mục 3; các test kiểm `200` hoặc lỗi gửi thư của §2.14; bộ Postman |
+| Backend TASK-044, ADR-E06 P2 (nếu chọn Q2a) | Claim thời điểm cấp ở `customToken`, guard so với `sessions_valid_after` |
 | `afp-backend/docs/specs/PRD.md` | Không đổi: PRD Backend chưa có mục email liên hệ |
 | `afp-design/app/pages/rd-39-cai-dat.md` | Thêm mục email liên hệ và câu báo trước |
 | App (travel-connect) | TASK-175 (blocks bởi contract này) · AC-TK-92.5 bỏ nhãn chờ sau khi staging đạt · `docs/rd-spec/api-contracts/account.md` · BLOCKERS B-39, checklist, dashboard |
