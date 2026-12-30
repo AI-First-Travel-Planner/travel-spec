@@ -4,7 +4,7 @@
 **Chain**: CH-184-danh-gia-dia-diem (1/3)
 **Dependencies**: TASK-114 (blocks, đã vào `main`) — màn RD-06 · TASK-148 (blocks, đã vào `main`) — khuôn tấm và Hoàn tác ở RD-06 · TASK-170 (blocks, đã vào `main`) — ảnh đại diện trong `ProfileSummary` · `community-api.md` v0.2 §2.11, §3.10, §3.11 (contract, đã ký; `registry.md` ghi `impl`, staging có đủ route)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-184` (30/12), tính với phiếu chưa vào `main`: `lib/features/place/presentation/place_detail_screen.dart`, `test/features/place/presentation/place_detail_screen_test.dart`, `test/features/place/presentation/place_photo_gallery_test.dart`, `test/features/place/presentation/save_place_test.dart`, `scripts/dashboard/data.mjs` với TASK-185; `lib/features/place/presentation/place_detail_screen.dart`, `scripts/dashboard/data.mjs` với TASK-186; mười file đánh giá do phiếu này tạo (`lib/features/place/domain/place_review.dart`, `lib/features/place/data/dto/place_review_dto.dart`, `lib/features/place/data/dto/place_review_dto.freezed.dart`, `lib/features/place/data/dto/place_review_dto.g.dart`, `lib/features/place/data/place_review_api.dart`, `lib/features/place/data/remote_place_review_repository.dart`, `lib/features/place/state/place_review_controller.dart`, `test/support/fake_place_review_repository.dart`, `test/features/place/data/remote_place_review_repository_test.dart`, `test/staging/place_review_staging_test.dart`) với TASK-186; `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 044, 094, 107, 162, 164, 165, 185, 186; `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 162, 164, 185. TASK-185, rồi TASK-186 làm sau phiếu này. Với các phiếu còn lại chỉ thêm khối mới, làm trên worktree riêng được, ai merge sau thì gộp `main`
-**Trạng thái**: Sang duyệt phiếu và bảng đổi kỳ vọng test cũ ở §11 A1 ngày 30/12/2026; D1 đến D7 ở §11 chốt cùng ngày. `/task-review` độc lập 30/12/2026: lượt một BLOCKED vì `Parallel` thiếu TASK-186, kèm năm điểm nên sửa; đã sửa, chờ chấm lại các dòng đã sửa.
+**Trạng thái**: Sang duyệt phiếu và bảng đổi kỳ vọng test cũ ở §11 A1 ngày 30/12/2026; D1 đến D7 ở §11 chốt cùng ngày. `/task-review` độc lập 30/12/2026: lượt một BLOCKED vì `Parallel` thiếu TASK-186, kèm năm điểm nên sửa; đã sửa. Lượt hai NEEDS-FIX: căn cứ của D1 sai, cần Sang xác nhận lại; các điểm khác đã sửa.
 
 ## 1. Mục đích & Phạm vi
 
@@ -33,7 +33,7 @@ Người dùng mở một địa điểm thì chấm được từ 1 đến 5 sa
 | NFR | NFR-02, NFR-10, NFR-11 |
 | ADR | ADR-E07 (đổi repository bằng override) · ADR-AP-01 (bảng feature, `place`) |
 | Design | `afp-design/app/pages/rd-06-chi-tiet-dia-diem.md` (khối đánh giá, RD-06k) · export `rd-06-danh-gia@states.png` · mockup bấm thử `spikes/design/rd-06-danh-gia-gg-maps.html` phương án A |
-| Contract CONSUME | `afp-ecosystem/api-contracts/community-api.md` v0.2 (signed) §2.11, §3.2, §3.10, §3.11, §4 · `place-api.md` v0.8 §2.2 (gọi song song `review-summary`, lỗi thì ẩn khối) |
+| Contract CONSUME | `afp-ecosystem/api-contracts/community-api.md` v0.2 (signed) §2.11, §3.2, §3.10, §3.11, §4 · `place-api.md` v0.9 §2.2 (gọi song song `review-summary`, lỗi thì ẩn khối) |
 | Backend thật | `travel-backend` `origin/main`: `PlaceReviewController`, `PlaceReviewService`, `PlaceReviewQueryService` |
 | Consumer | Người dùng cuối (EU) |
 | Dashboard | Dòng J10 "Đánh giá địa điểm" |
@@ -42,7 +42,7 @@ Người dùng mở một địa điểm thì chấm được từ 1 đến 5 sa
 ## 3. Yêu cầu chức năng
 
 - **FR-T184-1 — Đọc điểm chung.** Mở RD-06 thì gọi `GET …/review-summary` cùng lúc với chi tiết và hai dải nơi gần. Mỗi nơi giữ kết quả riêng. Đổi tài khoản thì bỏ kết quả cũ (`communitySessionProvider`).
-- **FR-T184-2 — Điểm ở đầu trang.** Có lượt chấm: sao, điểm một chữ số thập phân và số lượt, dạng "4.3 (18)". `count = 0`: "Đánh giá: chưa xác định". Đang tải hoặc lỗi: không hiện dòng điểm, vì khi đó chưa biết là có ai chấm hay chưa. Không dùng `Place.rating` ở đầu trang nữa.
+- **FR-T184-2 — Điểm ở đầu trang.** Có lượt chấm: sao, điểm một chữ số thập phân và số lượt, dạng "4.3 (18)". `count = 0`: "Đánh giá: chưa xác định". Lúc mở trang, đang tải hoặc lỗi: không hiện dòng điểm, vì khi đó chưa biết là có ai chấm hay chưa. Không dùng `Place.rating` ở đầu trang nữa.
 - **FR-T184-3 — Khối đánh giá trên trang.** Nằm dưới mục "Bản đồ" và dòng "Xem trên trang nhà cung cấp", trên "Tham quan gần đây", theo thứ tự:
   - "Tổng quan đánh giá": điểm trung bình chữ lớn, hàng năm sao tô theo điểm lẻ (4.3 tô 86%), "{n} đánh giá". `count = 0` thì không có khối này.
   - Chưa chấm: "Xếp hạng và đánh giá", câu "Chia sẻ trải nghiệm để giúp người đi sau." và năm sao rỗng. Chạm sao thứ n mở màn viết với n sao chọn sẵn; chưa gửi gì.
@@ -113,25 +113,25 @@ n/a: không lưu cục bộ. Kết quả nằm trong state của phiên, nguồn
 
 1. Mỗi người một đánh giá cho mỗi nơi; chấm lại là thay. Không cần đã đến nơi (Sang chốt 17/12/2026, CQ-E10).
 2. App không tự tính điểm trung bình. Điểm chung luôn là số máy chủ trả, vì máy chủ bỏ đánh giá của người đã chặn nhau (R-12.1).
-3. Gửi, xoá hoặc Hoàn tác xong thì phần của mình đổi ngay theo kết quả vừa gửi. Trong lúc gọi lại `review-summary` thì giữ điểm cũ để số không nhấp nháy. Gọi lại bị lỗi thì ẩn dòng điểm ở đầu trang và "Tổng quan đánh giá" cho tới lần đọc sau, vì số cũ đã sai; phần của mình vẫn hiện.
+3. Gửi, xoá hoặc Hoàn tác xong thì phần của mình đổi ngay theo kết quả vừa gửi. Trong lúc gọi lại `review-summary` thì giữ điểm cũ để số không nhấp nháy. Gọi lại bị lỗi thì ẩn dòng điểm ở đầu trang và "Tổng quan đánh giá" cho tới lần đọc sau, vì số cũ đã sai; phần của mình vẫn hiện. Chỉ nhận kết quả của lần đọc lại mới nhất: lần cũ về muộn thì bỏ, không ghi đè đánh giá vừa gửi hoặc vừa khôi phục.
 4. `DELETE` trả `404 COMMUNITY_REVIEW_NOT_FOUND`: coi như đã xoá, báo "Đã xoá đánh giá" nhưng không có Hoàn tác.
 5. Một lệnh gửi hoặc xoá chạy một lần; chạm thêm trong lúc chờ thì bỏ qua. Đóng màn viết giữa lúc chờ thì lệnh vẫn chạy tới cùng và kết quả vẫn vào khối:
    - gửi hoặc sửa thành công: không báo gì thêm;
    - xoá thành công: vẫn báo "Đã xoá đánh giá" có Hoàn tác;
    - lỗi: vẫn báo snackbar ở màn đang xem (`rootMessengerOf`, `showCommunityFailure` có sẵn trong `community_widgets.dart`). Phần chữ đã gõ không giữ lại.
 6. `PUT`, `DELETE` tự idempotent nên không gửi `Idempotency-Key` (`docs/rd-spec/api-contracts/place.md` §2.5).
-7. Kết quả của tài khoản trước không ghi vào phiên mới.
+7. Kết quả của tài khoản trước không ghi vào phiên mới và không báo gì, như `sessionGuard` ở các màn cộng đồng.
 8. Hai trang RD-06 của hai nơi trên ngăn xếp không dùng chung kết quả.
 9. Thời gian viết tính từ `createdAt` tới giờ hiện tại, làm tròn xuống: dưới 1 phút "Vừa xong"; dưới 1 giờ "{n} phút trước"; dưới 24 giờ "{n} giờ trước"; dưới 7 ngày "{n} ngày trước"; dưới 30 ngày "{n} tuần trước"; dưới 365 ngày "{n} tháng trước" (30 ngày một tháng); từ 365 ngày "{n} năm trước". Giờ máy chậm hơn máy chủ thì ghi "Vừa xong". TASK-186 dùng chung hàm này. Sửa đánh giá thì thời gian giữ nguyên vì máy chủ giữ `createdAt`; Hoàn tác sau khi xoá thì máy chủ tạo đánh giá mới nên thời gian về "Vừa xong".
 10. Đóng màn viết khi chưa gửi thì bỏ phần đang viết, không hỏi lại.
-11. Hoàn tác xoá chạy được chừng nào snackbar còn hiện, kể cả khi đã rời RD-06: vẫn gửi `PUT` số sao và lời cũ. Còn ở RD-06 thì khối đổi theo; đã rời thì mở lại trang sẽ đọc từ máy chủ. Lỗi thì báo snackbar ở màn đang xem. Vì vậy lệnh Hoàn tác không được dựa vào state của trang, là state tự huỷ khi đóng trang. Đã đổi tài khoản thì Hoàn tác không gửi gì.
-12. Ô chữ giới hạn 500 ký tự. Lời cũ dài hơn 500 (gửi từ nơi khác, contract cho tới 1000) thì giới hạn của ô là độ dài lời cũ, để không cắt mất chữ của người dùng.
+11. Hoàn tác xoá chạy được chừng nào snackbar còn hiện, kể cả khi đã rời RD-06: vẫn gửi `PUT` số sao và lời cũ. Còn ở RD-06 thì khối đổi theo; đã rời thì mở lại trang sẽ đọc từ máy chủ. Lỗi thì báo snackbar ở màn đang xem. Vì vậy lệnh gửi, xoá và Hoàn tác không được dựa vào state hay context của trang, vì chúng mất khi đóng trang; messenger và phiên lấy trước khi gửi, như `_hide` ở `post_card.dart`. Rời RD-06 khi lệnh gửi hoặc xoá đang chạy thì báo như luật 5. Đã đổi tài khoản thì Hoàn tác không gửi gì.
+12. Ô chữ giới hạn 500 ký tự. Lời cũ dài hơn 500 (gửi từ nơi khác, contract cho tới 1000) thì giới hạn của ô là độ dài lời cũ (đếm bằng `characters.length`, đúng cách `TextField` đếm), để không cắt mất chữ của người dùng.
 
 ## 7. Xử lý lỗi
 
 | Tình huống | Mã (HTTP) | messageVi · messageEn | UX |
 |---|---|---|---|
-| Nơi không có hoặc đã ngừng dùng | `COMMUNITY_PLACE_NOT_FOUND` (404) | "Không tìm thấy địa điểm." · "Place not found." | Đọc điểm: ẩn khối. Gửi, xoá: snackbar `messageVi`, màn viết vẫn mở; đã đóng thì theo §6 luật 5 |
+| Nơi không có hoặc đã ngừng dùng | `COMMUNITY_PLACE_NOT_FOUND` (404) | "Không tìm thấy địa điểm." · "Place not found." | Đọc điểm lúc mở trang: ẩn khối. Đọc lại sau khi gửi: §6 luật 3. Gửi, xoá: snackbar `messageVi`, màn viết vẫn mở; đã đóng thì theo §6 luật 5 |
 | Xoá khi máy chủ không còn đánh giá | `COMMUNITY_REVIEW_NOT_FOUND` (404) | "Bạn chưa đánh giá địa điểm này." · "You have not reviewed this place." | Coi như đã xoá (§6 luật 4) |
 | Lời hoặc số sao sai | `COMMON_VALIDATION_FAILED` (422), `fieldErrors` `content` · `stars` | theo máy chủ | `content`: câu lỗi dưới ô chữ. `stars`: snackbar |
 | Chưa đăng ký, phiên hết | `ACCOUNT_NOT_REGISTERED` (403) · `AUTH_*` (401) | theo máy chủ | Xử lý chung của `ApiClient` |
@@ -147,8 +147,8 @@ n/a: không lưu cục bộ. Kết quả nằm trong state của phiên, nguồn
 
 - **AC-T184-1** — WHEN mở RD-06 của nơi có người chấm, THE SYSTEM SHALL hiện ở đầu trang điểm trung bình và số lượt do người dùng app chấm (AC-KP-60.1).
 - **AC-T184-2** — WHEN nơi chưa có ai chấm, THE SYSTEM SHALL ghi "Đánh giá: chưa xác định", không hiện 0 (AC-KP-60.1, AC-KP-58.1).
-- **AC-T184-3** — WHEN gửi đánh giá lần đầu thành công, THE SYSTEM SHALL báo "Cảm ơn bạn đã đánh giá", đổi khối thành "Đánh giá của bạn" và hiện điểm chung mới lấy từ máy chủ (AC-KP-60.1).
-- **AC-T184-4** — WHEN sửa đánh giá thành công, THE SYSTEM SHALL báo "Đã lưu đánh giá" và hiện số sao, lời mới.
+- **AC-T184-3** — WHEN gửi đánh giá lần đầu thành công, THE SYSTEM SHALL đổi khối thành "Đánh giá của bạn", hiện điểm chung mới lấy từ máy chủ (AC-KP-60.1) và báo "Cảm ơn bạn đã đánh giá" nếu màn viết còn mở.
+- **AC-T184-4** — WHEN sửa đánh giá thành công, THE SYSTEM SHALL hiện số sao, lời mới và báo "Đã lưu đánh giá" nếu màn viết còn mở.
 - **AC-T184-5** — WHEN xoá đánh giá của mình thành công, THE SYSTEM SHALL báo "Đã xoá đánh giá" có Hoàn tác và hiện điểm chung tính lại (AC-KP-60.2).
 - **AC-T184-6** — WHEN chạm Hoàn tác sau khi xoá, THE SYSTEM SHALL gửi lại đúng số sao và lời cũ.
 - **AC-T184-7** — IF gửi hoặc xoá gặp lỗi khi màn viết đang mở, THEN THE SYSTEM SHALL giữ màn viết mở với số sao và chữ đã gõ, và báo lỗi.
@@ -189,14 +189,15 @@ n/a: không lưu cục bộ. Kết quả nằm trong state của phiên, nguồn
 | TC-T184-27 | unit | Giờ hiện tại trừ `createdAt`: 30 giây · 59 phút · 23 giờ · 6 ngày · 7 ngày · 29 ngày · 30 ngày · 364 ngày · 365 ngày · âm 5 phút | "Vừa xong" · "59 phút trước" · "23 giờ trước" · "6 ngày trước" · "1 tuần trước" · "4 tuần trước" · "1 tháng trước" · "12 tháng trước" · "1 năm trước" · "Vừa xong" |
 | TC-T184-28 | widget | Gửi xong, `review-summary` lần hai chưa trả; rồi trả lỗi mạng | Lúc chờ: điểm cũ còn, khối đã là "Đánh giá của bạn". Sau lỗi: không có dòng điểm và "Tổng quan đánh giá", vẫn có "Đánh giá của bạn" |
 | TC-T184-29 | widget | Chưa chấm, tên tài khoản "Hoài An"; ca khác tên `null` | Màn viết có "Hoài An"; ca sau có "Người dùng" |
-| TC-T184-30 | widget | Chạm gửi, đóng màn viết trước khi có kết quả: ca đầu `OfflineFailure`, ca sau thành công | Ca đầu: snackbar mất mạng trên RD-06, khối vẫn là "Xếp hạng và đánh giá". Ca sau: khối thành "Đánh giá của bạn", không có snackbar |
-| TC-T184-31 | widget | Chạm xoá, đóng màn viết trước khi có kết quả, xoá thành công | "Đã xoá đánh giá" có Hoàn tác |
+| TC-T184-30 | widget | Chạm gửi, đóng màn viết trước khi có kết quả: ca đầu `OfflineFailure`, ca sau thành công | Ca đầu: snackbar mất mạng trên RD-06, khối vẫn là "Xếp hạng và đánh giá". Ca sau: khối thành "Đánh giá của bạn", không có snackbar. Làm lại ca đầu khi đã rời cả RD-06: snackbar mất mạng ở màn đang xem |
+| TC-T184-31 | widget | Chạm xoá, đóng màn viết trước khi có kết quả, xoá thành công | "Đã xoá đánh giá" có Hoàn tác; làm lại khi đã rời cả RD-06 cũng vậy |
 | TC-T184-32 | widget | Xoá xong, quay lại màn trước, rồi chạm Hoàn tác: ca đầu thành công, ca sau `OfflineFailure` | Cả hai gửi `PUT` đúng số sao và lời cũ, không ném lỗi; ca sau có snackbar mất mạng ở màn đang xem |
 | TC-T184-33 | state | Xoá xong, đổi tài khoản, rồi Hoàn tác | Không gọi `PUT` |
 | TC-T184-34 | widget | `DELETE` trả `404 COMMUNITY_REVIEW_NOT_FOUND` | "Đã xoá đánh giá", không có Hoàn tác, khối về "Xếp hạng và đánh giá" |
 | TC-T184-35 | widget | `PUT` trả `422` với `fieldErrors.stars` | Snackbar, màn viết còn mở |
 | TC-T184-36 | widget | Mở trang; ca khác chi tiết nơi lỗi rồi chạm Thử lại | Ca đầu gọi `review-summary` một lần; ca sau gọi thêm một lần |
 | TC-T184-37 | widget | Sửa lời cũ dài 620 ký tự: mở màn viết, xoá một ký tự | Ô có đủ 620 ký tự, xoá xong còn 619 |
+| TC-T184-38 | state | Xoá xong, `review-summary` chưa trả; Hoàn tác thành công; rồi lần đọc cũ trả `myReview: null` | Đánh giá vừa khôi phục vẫn còn; điểm chung theo lần đọc mới |
 | TC-T184-25 | staging | Tài khoản thử, một nơi thật. Đã có đánh giá của tài khoản này thì nhớ lại và xoá trước. Lấy số lượt gốc, chấm 4 sao, đọc lại, xoá, đọc lại | `myReview` 4 sao rồi `null`; số lượt gốc cộng 1 rồi về số lượt gốc. Cuối ca gửi lại đánh giá đã nhớ, nếu có |
 
 SP: SP-47 (đã có trong `TEST_PLAN.md`).
@@ -204,7 +205,7 @@ SP: SP-47 (đã có trong `TEST_PLAN.md`).
 ## 11. Giả định & Câu hỏi mở
 
 **Sang chốt 30/12/2026:**
-- **D1** — Điểm đầu trang là điểm của người dùng app, thay cho `Place.rating`. Dữ liệu địa điểm hiện không có điểm nguồn nào (`data/places` không có trường này, lúc nạp ghi `NULL`).
+- **D1** — Điểm đầu trang là điểm của người dùng app, thay cho `Place.rating`. ⚠️ Chờ Sang xác nhận lại: lúc chốt, căn cứ nêu là dữ liệu chưa có điểm nguồn nào. Điều đó chỉ đúng với `data/places`. Từ 28/12 staging có thêm 4.044 nơi nạp từ dữ liệu ngoài git (travel-backend `DEPLOYS.md`), trong đó có nơi đã có điểm nguồn (`afp-backend` TASK-186 §1). Giữ D1 thì các nơi này đổi từ có điểm sang "Đánh giá: chưa xác định" tới khi có người dùng chấm.
 - **D2** — Đánh giá của mọi người làm ở phiếu riêng (TASK-186), vẽ mockup và duyệt trước.
 - **D3** — "Có trong {n} lịch trình" là phiếu thứ hai của chain (TASK-185).
 - **D4** — Xoá đánh giá có Hoàn tác như bản chạy thử; page spec RD-06 sửa theo.
