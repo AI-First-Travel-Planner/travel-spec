@@ -29,8 +29,13 @@ Dải nhắc xác minh (đầu RD-11 và RD-39):
 
 Quên mật khẩu (khung chung của RD-71, có nút quay lại):
 - Tiêu đề "Quên mật khẩu". Câu "Nhập email đã đăng ký. Chúng tôi sẽ gửi liên kết đặt lại mật khẩu."
-- Ô "Email". Lỗi đỏ dưới ô khi có.
-- Nút chính "Gửi liên kết".
+- Ô "Email hoặc số điện thoại". Lỗi đỏ dưới ô khi có. Câu hướng dẫn: "Nhập email hoặc số điện thoại của bạn." ⟨Δ 30/12 TASK-174⟩
+- Nút chính "Tiếp tục" ⟨Δ 30/12 TASK-174⟩. Email thì gửi liên kết như trước. Số thì gửi mã SMS và mở Nhập mã xác minh (RD-71j).
+
+Đặt mật khẩu mới trong app (RD-72j, sau khi đúng mã) ⟨Δ 30/12 TASK-174⟩: khung chung của RD-71, có nút quay lại, tiêu đề "Đặt mật khẩu mới".
+- Câu "Cho tài khoản {số dạng 090 123 4567}."
+- Ô "Mật khẩu mới" có nút mắt, gợi ý dưới ô "Tối thiểu 8 ký tự."; ô "Nhập lại mật khẩu mới".
+- Nút chính "Lưu mật khẩu mới". Xong thì vào thẳng Trang chủ, snackbar "Đã đặt mật khẩu mới".
 
 Đã gửi liên kết (cùng khung với Kiểm tra hộp thư):
 - Tiêu đề "Đã gửi liên kết". Câu "Đã gửi liên kết đặt lại mật khẩu tới {email}. Mở email và làm theo hướng dẫn."
@@ -60,6 +65,8 @@ Chưa có trong MASTER: khung trang web mở từ email.
 | Email chưa có tài khoản | Dưới ô: "Email này chưa có tài khoản." | Sửa email |
 | Tài khoản chỉ có Google | Dưới ô: "Tài khoản này đăng nhập bằng Google nên không có mật khẩu. Hãy chọn "Tiếp tục với Google"." kèm nút "Tiếp tục với Google" | Đăng nhập Google |
 | Email chưa xác minh | Dưới ô: "Email này chưa được xác minh nên chưa đặt lại mật khẩu được. Hãy mở email xác minh chúng tôi đã gửi khi bạn đăng ký." | Mở email xác minh |
+| Số chưa có tài khoản (sau khi đúng mã) ⟨Δ 30/12 TASK-174⟩ | Về Quên mật khẩu, dưới ô: "Số này chưa có tài khoản." | Sửa số, hoặc về Đăng ký |
+| Mật khẩu mới sai (app) ⟨Δ 30/12 TASK-174⟩ | Như bốn câu ở dòng "Web: mật khẩu mới sai" | Sửa ô |
 | Gửi lại liên kết | Snackbar "Đã gửi lại liên kết tới {email}" | Không có |
 | Web: email đã xác minh từ trước | "Email đã được xác minh", "Email này đã được xác minh trước đó." | Đóng trang |
 | Web: mật khẩu mới sai | "Nhập mật khẩu mới." · "Mật khẩu cần tối thiểu 8 ký tự." · "Nhập lại mật khẩu mới." · "Hai mật khẩu chưa giống nhau." | Sửa ô |
@@ -94,6 +101,7 @@ Chưa có trong MASTER: khung trang web mở từ email.
 | RD-72g | Đã gửi liên kết |
 | RD-72h | Đặt mật khẩu mới |
 | RD-72i | Đã đặt mật khẩu mới |
+| RD-72j | Đặt mật khẩu mới trong app, tài khoản số (chưa có trong export, dựng theo mô tả) ⟨Δ 30/12 TASK-174⟩ |
 
 ## Ghi chú
 - Contract v0.3 dùng trang hành động có sẵn của Firebase cho xác minh và đặt mật khẩu mới. Chữ, bố cục hai trang web trong mockup (RD-72c, h, i) chỉ đúng nếu trang đó tuỳ biến được; không thì phần web theo trang của Firebase và mockup chỉ còn là tham khảo câu chữ. Cần chốt khi viết task.

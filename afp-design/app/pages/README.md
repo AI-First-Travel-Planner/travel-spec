@@ -70,7 +70,7 @@
 Bộ SCR-APP của MASTER v1.3 (52 màn, các tệp `scr-app-*.md`) đã xoá ở MASTER v1.5 (17/12/2026); còn trong lịch sử git.
 Các tệp không có tiền tố `rd-` hay `scr-app-` là bộ 27 màn cũ theo PRD-GD1, đi với `../MASTER-v0.3.md`. Giữ lại vì nhiều TASK còn dẫn tới; không dùng để dựng màn mới.
 
-Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Backend đăng nhập bằng email, không có OTP. Không dùng lại hai mã này.
+Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Không dùng lại hai mã này. Đăng nhập bằng số điện thoại nay nằm ở RD-71 (RD-71j), RD-72 (RD-72j) ⟨Δ 30/12 TASK-173⟩.
 
 ## Yêu cầu chức năng nằm ở màn nào
 

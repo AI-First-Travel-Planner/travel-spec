@@ -32,18 +32,23 @@ Màn chào, từ trên xuống:
 - Ô nhập, rồi nút chính ngay dưới ô nhập; dòng chuyển sang màn kia nằm ở đáy.
 
 Đăng ký: tiêu đề "Đăng ký", câu phụ "Tạo tài khoản để lưu lịch trình của bạn."
-- Ô "Email" (icon phong thư). Ô "Mật khẩu" (icon ổ khoá, nút mắt "Hiện mật khẩu"/"Ẩn mật khẩu"), gợi ý dưới ô "Tối thiểu 8 ký tự."
+- Ô "Email hoặc số điện thoại" (icon phong thư), gợi ý "Nhập email hoặc số điện thoại", bàn phím email. App tự nhận ra số: chuỗi chỉ gồm chữ số và `+ . - ( )` khoảng trắng là số điện thoại, còn lại là email. ⟨Δ 30/12 TASK-173⟩ Ô "Mật khẩu" (icon ổ khoá, nút mắt "Hiện mật khẩu"/"Ẩn mật khẩu"), gợi ý dưới ô "Tối thiểu 8 ký tự."
 - Ô đồng ý, không tích sẵn: "Tôi xác nhận đã đủ 18 tuổi và đồng ý với Điều khoản sử dụng và việc xử lý dữ liệu cá nhân theo Chính sách quyền riêng tư." Hai cụm "Điều khoản sử dụng" và "Chính sách quyền riêng tư" là liên kết.
 - Nút chính "Tạo tài khoản". Đáy: "Đã có tài khoản? Đăng nhập".
 
 Đăng nhập: tiêu đề "Đăng nhập", câu phụ "Chào mừng bạn quay lại."
-- Ô "Email", ô "Mật khẩu" có nút mắt. Liên kết phải "Quên mật khẩu?".
+- Ô "Email hoặc số điện thoại" như màn Đăng ký ⟨Δ 30/12 TASK-173⟩, ô "Mật khẩu" có nút mắt. Liên kết phải "Quên mật khẩu?".
 - Nút chính "Đăng nhập". Lỗi chung hiện ngay dưới nút.
 - Gạch chia "hoặc", nút "Tiếp tục với Google". Đáy: "Chưa có tài khoản? Đăng ký".
 
 Hoàn tất đăng ký (Google lần đầu): tiêu đề "Hoàn tất đăng ký".
 - Câu "Bạn đang đăng ký bằng tài khoản Google {email}."
 - Ô đồng ý như màn Đăng ký. Nút chính "Tạo tài khoản", nút chữ "Huỷ".
+
+Nhập mã xác minh (RD-71j, chỉ khi dùng số điện thoại) ⟨Δ 30/12 TASK-173⟩: khung chung có nút quay lại, tiêu đề "Nhập mã xác minh", không câu phụ, La Cà bên phải.
+- Câu "Mã gồm 6 số đã gửi tới {số vừa nhập, dạng 090 123 4567}." Hiện đủ số để người dùng soát lại.
+- Ô "Mã xác minh" (icon tin nhắn), bàn phím số, tối đa 6 số, nhận gợi ý mã từ bàn phím. Đủ 6 số thì tự xác nhận.
+- Nút chính "Xác nhận". Dưới là nút chữ "Gửi lại mã"; trong 60 giây đầu khoá và ghi "Gửi lại mã sau {n} giây".
 
 Tấm trượt "Chọn tài khoản Google": danh sách tài khoản, mỗi dòng ảnh đại diện, tên, email. Trên máy thật đây là bảng chọn của Google.
 
@@ -56,6 +61,14 @@ Chưa có trong MASTER: nút "Tiếp tục với Google" theo hướng dẫn th�
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Thiếu hoặc sai ô (đăng ký) | Lỗi đỏ dưới từng ô, con trỏ nhảy tới ô lỗi đầu tiên: "Nhập email.", "Email không đúng định dạng.", "Nhập mật khẩu.", "Mật khẩu cần tối thiểu 8 ký tự." | Sửa ô; gõ lại thì lỗi ô đó mất |
+| Ô trống ⟨Δ 30/12 TASK-173⟩ | "Nhập email hoặc số điện thoại." | Nhập ô |
+| Số sai ⟨Δ 30/12 TASK-173⟩ | "Số điện thoại không đúng định dạng."; số có `+` mà không phải +84: "Hiện chỉ hỗ trợ số điện thoại Việt Nam." | Sửa ô |
+| Mã sai ⟨Δ 30/12 TASK-173⟩ | Dưới ô mã: "Mã chưa đúng. Kiểm tra lại tin nhắn." | Nhập lại |
+| Mã hết hạn ⟨Δ 30/12 TASK-173⟩ | Dưới ô mã: "Mã đã hết hạn. Hãy gửi lại mã." | "Gửi lại mã" |
+| Gửi mã quá nhiều ⟨Δ 30/12 TASK-173⟩ | "Bạn đã yêu cầu quá nhiều mã. Vui lòng thử lại sau." | Đợi |
+| Số đã có tài khoản (sau khi đúng mã) ⟨Δ 30/12 TASK-173⟩ | Về Đăng nhập, điền sẵn số, dưới nút: "Số này đã có tài khoản. Đăng nhập hoặc đặt lại mật khẩu." | Đăng nhập |
+| Sai số hoặc mật khẩu ⟨Δ 30/12 TASK-173⟩ | Dưới nút Đăng nhập: "Số điện thoại hoặc mật khẩu chưa đúng." | Nhập lại |
+| Sai mật khẩu 5 lần, tài khoản số ⟨Δ 30/12 TASK-173⟩ | "Bạn nhập sai nhiều lần. Vui lòng thử lại sau 15 phút." | Đợi |
 | Email đã có tài khoản | Dưới ô Email: "Email này đã có tài khoản. Hãy đăng nhập hoặc dùng "Quên mật khẩu"." | Chuyển Đăng nhập |
 | Chưa tích ô đồng ý | Ô đồng ý viền đỏ, dưới ô: "Bạn cần xác nhận đủ 18 tuổi và đồng ý điều khoản để tạo tài khoản." | Tích ô |
 | Sai email hoặc mật khẩu | Dưới nút Đăng nhập: "Email hoặc mật khẩu không đúng." | Nhập lại |
@@ -97,8 +110,10 @@ Chưa có trong MASTER: nút "Tiếp tục với Google" theo hướng dẫn th�
 | RD-71f | Phiên đăng nhập hết hạn |
 | RD-71g | Chọn tài khoản Google |
 | RD-71h | Hoàn tất đăng ký bằng Google |
+| RD-71j | Nhập mã xác minh (chưa có trong export, dựng theo mô tả ở mục Bố cục) ⟨Δ 30/12 TASK-173⟩ |
 
 ## Ghi chú
+- Số điện thoại theo `account-api.md` v1.2 §2.11, §2.12: mã SMS chỉ gửi lúc đăng ký (và quên mật khẩu, RD-72); đăng nhập dùng số và mật khẩu, không gửi SMS. Trước khi đúng mã, app không cho biết số đã có tài khoản. Đăng ký xong bằng số vào thẳng Trang chủ, không qua RD-72. ⟨Δ 30/12 TASK-173⟩
 - Kiểm email trùng, độ dài mật khẩu, khoá 15 phút sau 5 lần sai là việc giữa ứng dụng và nhà cung cấp danh tính (`account-api.md` §1.1, CQ-AC-01). Câu chữ trên màn giữ như mockup, mã lỗi lấy từ nhà cung cấp danh tính.
 - Đăng xuất và xoá tài khoản đưa về Màn chào, theo DANH-MUC; nút nằm ở RD-39 và RD-74.
 - Email trong bản chạy thử là dữ liệu minh hoạ `@example.com`.

@@ -336,7 +336,7 @@ Trang màn theo cột Backend. BRD v1.3 cần sửa theo qua phiếu CR, hoặc 
 
 | BRD v1.3 | Backend | Màn |
 |---|---|---|
-| Đăng nhập số điện thoại và OTP (FR-ATP2-01, 04, 07) | Email và mật khẩu, Google | 05, 53, 54, 55; rút 06, 07 |
+| Đăng nhập số điện thoại và OTP (FR-ATP2-01, 04, 07) | Có từ `account-api.md` v1.0: mã SMS lúc đăng ký và quên mật khẩu, đăng nhập bằng số và mật khẩu; Sang chốt làm ở app 30/12/2026, vẽ ở RD-71, RD-72 ⟨Δ 30/12 TASK-173⟩ | 05, 53, 54, 55; rút 06, 07 |
 | Tự liên kết hai tài khoản (FR-ATP2-77) | Google cùng email đã xác minh thì vào chung tài khoản | 45 |
 | Ba ô đồng ý, có ô giữ chuyến ẩn danh (FR-ATP2-08, 85) | Một ô đồng ý; xoá tài khoản là xoá hết | 10, 46, 47, 53 |
 | Bản sao lưu mất sau 7 ngày | Tối đa 30 ngày | 47 |
