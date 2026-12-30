@@ -152,9 +152,9 @@ Không gọi AI, không cần eval case (rule 07).
 
 ## 11. Giả định & Câu hỏi mở
 
-**Đã chốt (Sang, 30/12/2026):** dựng bằng `MediaCodec`, không thêm package, làm tiếp ngay sau TASK-043.
+**Đã chốt (Sang, 30/12/2026):** dựng bằng `MediaCodec`, không thêm package, làm tiếp ngay sau TASK-043. "duyệt cả ba điểm, code TASK-044 luôn": duyệt chữ A3, A4 và bảng dưới đây.
 
-**Đổi so với bản 22/12 (Sang duyệt cùng phiếu này):**
+**Đổi so với bản 22/12 (Sang đã duyệt 30/12/2026):**
 
 | Mục | Bản 22/12 | Bản này | Vì sao |
 |---|---|---|---|
@@ -171,8 +171,8 @@ Không gọi AI, không cần eval case (rule 07).
 | TC-11 | Kịch bản `empty` | Repository giả trong `test/` | Không còn kịch bản giả |
 | Thêm mới | — | AC-9, AC-10, TC-15 → TC-21 | Ghi công, bản đồ chưa sẵn sàng, dùng lại ảnh nền, lỗi kênh, vị trí ghim, camera của phim, giải thích quyền |
 
-**Cần Sang chốt:**
-- **A3 (chữ ghi công trong video):** đề xuất "© Vietmap · © OpenStreetMap contributors". ADR-E05 S8 yêu cầu ghi OpenStreetMap ở nơi hiện tuyến; yêu cầu riêng của Vietmap còn mở (OQ-VM3). Ảnh chụp không có logo Vietmap, và chưa rõ điều khoản Vietmap có cho đưa hình bản đồ vào video người dùng chia sẻ hay không: cần hỏi Vietmap trước khi phát hành bản có tính năng này.
+**Chữ đã chốt (Sang duyệt 30/12/2026):**
+- **A3 (chữ ghi công trong video):** "© Vietmap · © OpenStreetMap contributors". ADR-E05 S8 yêu cầu ghi OpenStreetMap ở nơi hiện tuyến; yêu cầu riêng của Vietmap còn mở (OQ-VM3). Ảnh chụp không có logo Vietmap, và chưa rõ điều khoản Vietmap có cho đưa hình bản đồ vào video người dùng chia sẻ hay không: cần hỏi Vietmap trước khi phát hành bản có tính năng này.
 - **A4 (chữ về quyền, chỉ Android 8, 9; design chưa có):** tấm giải thích "Cho phép lưu video" · "Travel Connect cần quyền này để lưu video vào Thư viện ảnh." · "Tiếp tục", "Để sau". Từ chối: "Chưa có quyền lưu video vào Thư viện ảnh."
 
 **Giả định:**
@@ -195,6 +195,7 @@ Không gọi AI, không cần eval case (rule 07).
 - `lib/features/trip_recap/domain/video_export.dart` — tạo mới (tốc độ, khung hình, số khung, tên tệp)
 - `lib/features/trip_recap/state/video_export_controller.dart` — tạo mới
 - `lib/features/trip_recap/presentation/frame_renderer.dart` — tạo mới (dựng khung ngoài màn)
+- `lib/features/trip_recap/presentation/film_frame.dart` — sửa (bản không có địa chỉ cho video)
 - `lib/features/trip_recap/presentation/film_options_sheet.dart` — tạo mới
 - `lib/features/trip_recap/presentation/video_export_sheet.dart` — tạo mới (RD-15f, 15g, 15h)
 - `lib/features/trip_recap/presentation/recap_screen.dart` — sửa
@@ -203,8 +204,7 @@ Không gọi AI, không cần eval case (rule 07).
 - `lib/core/l10n/gen/app_localizations_vi.dart` — sửa (sinh)
 - `test/support/recording_app_map.dart` — sửa
 - `test/core/video/video_exporter_test.dart` — tạo mới
-- `test/features/trip_recap/video_export_test.dart` — tạo mới (thông số, tên tệp, controller)
-- `test/features/trip_recap/frame_renderer_test.dart` — tạo mới
+- `test/features/trip_recap/video_export_test.dart` — tạo mới (thông số, tên tệp, controller, khung hình)
 - `test/features/trip_recap/video_export_sheet_test.dart` — tạo mới (RD-15e → 15h)
 
 Tổng 24 file, đúng trần. Bản đo thử nằm ngoài repo, không commit.

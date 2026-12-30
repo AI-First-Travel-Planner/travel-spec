@@ -1,5 +1,5 @@
 ---
-version: v0.1.2
+version: v0.1.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -177,6 +177,8 @@ Mọi response có đủ `kind`, `available`, `tripId`, `jobId`, `postId`, `comm
 | `feed.comment.received` | "{tên}" · "đã bình luận về chuyến bạn chia sẻ" | "Có bình luận mới trên chuyến bạn chia sẻ" |
 | `feed.reply.received` | "{tên}" · "đã trả lời bình luận của bạn" | "Có người trả lời bình luận của bạn" |
 
+Bài check-in (`community-api.md` v0.3 §2.12): `body` là "đã thích bài check-in của bạn", "đã bình luận về bài check-in của bạn"; trên màn khoá là "Có người thích bài check-in của bạn", "Có bình luận mới trên bài check-in của bạn". Câu trả lời bình luận giữ nguyên.
+
 Không bao giờ chép nội dung bình luận vào thông báo. Tài khoản chưa có tên hiển thị ⇒ "Một người dùng".
 
 ### 3.4 `NotificationSettings`
@@ -244,6 +246,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.1.3 | 30/12/2026 | §3.3: câu riêng cho thích, bình luận bài check-in; `target.kind = post` dùng cho cả bài check-in, mở bằng `GET /community/posts/{postId}`. Không đổi field, endpoint, mã lỗi. Nguồn: TASK-188 | CASC-E-053 |
 | v0.1.2 | 30/12/2026 | §3.6: app đang mở thì hiện thông báo cục bộ thay vì chỉ gọi lại §2.4. Không đổi field, endpoint, mã lỗi; Backend không đổi mã. Nguồn: CR-017 | CASC-E-050 |
 | v0.1.1 | 29/12/2026 | `actor` có thêm `avatar` theo `ProfileSummary` của `community-api.md` v0.2. Additive. Nguồn: TASK-177 | CASC-E-047 |
 | v0.1 | 19/12/2026 | Tạo: 8 endpoint, 5 loại thông báo từ tính năng đã có, công tắc 2 nhóm, thông điệp đẩy FCM. Từ nháp RD `notification.md` v0.1-draft. 20/12: chốt CQ-NT-01…04 (§7), công tắc chỉ điều khiển đẩy | CASC-E-030 |

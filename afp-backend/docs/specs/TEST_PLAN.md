@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.12 · 29/12/2026 (thêm phần Gemini thật của EVAL-05, TASK-178; v0.11: thêm SP-10, TASK-174; v0.10: thêm SP-11, CR-019; v0.9: thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
+# TEST_PLAN — afp-backend · v0.14 · 30/12/2026 (thêm SP-13, TASK-193, 194; v0.13: thêm SP-12, TASK-187, 188; v0.12: thêm phần Gemini thật của EVAL-05, TASK-178; v0.11: thêm SP-10, TASK-174; v0.10: thêm SP-11, CR-019; v0.9: thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -18,6 +18,8 @@
 | SP-09 | Mở chi tiết một địa điểm → thấy địa chỉ, loại nơi, bài giới thiệu nếu có → có ảnh thì thấy ảnh kèm tác giả, giấy phép, không có thì `photos` rỗng → nơi gần trong 15 km, gần trước, thẻ có `coverPhoto` nếu có ảnh → mở một nơi trong danh sách đó → nơi đã ngừng dùng trả `404` (TASK-106, 115) | FL-10, 11, 12 · FR-BE-58 | | staging + mock |
 | SP-10 | Lấy danh mục điểm đến → mỗi nơi có 2 đến 4 ảnh ngang, ảnh đầu là ảnh đại diện → ảnh mở được, có tác giả và giấy phép → chưa nạp ảnh thì `photos` rỗng, `coverPhoto` là `null` (TASK-174) | F-GD1-10, 34 · FR-BE-62 | | staging + mock |
 | SP-11 | Thêm một nơi có sẵn, một nơi tự gõ tên, một nơi ghim vào lịch → chưa có giờ thì ở "Chưa xếp giờ" → gửi lại không thêm lần hai → tạo lại lịch, chọn phương án: nơi đã thêm còn nguyên → chia sẻ, hỏi La Cà: không lộ tên, vị trí nơi tự thêm → bỏ rồi hoàn tác → xoá chuyến: dữ liệu nơi đó mất hẳn (TASK-169 → 172, 179; SP-10 dành cho TASK-174) | FL-14, 16, 20 · F-GD1-19, 28, 30 | | staging + mock |
+| SP-12 | Tải ảnh → đăng check-in cạnh nơi (đã xác thực) → người theo dõi thấy ở bảng tin, thích, bình luận, lưu → tác giả nhận thông báo → đổi sang `private`: người kia không thấy → xoá bài (TASK-187, 188) | FL-25 · FR-KP-62 | | staging + mock |
+| SP-13 | Hai tài khoản nhắn riêng: gửi chữ, ảnh, nơi, bài → người kia thấy ở danh sách, số chưa đọc đúng → trả lời, thả tim, thu hồi → tìm "da nang" ra tin "Đà Nẵng" → chặn thì cuộc mất, bỏ chặn thì hiện lại (TASK-193, 194) | FR-KP-72, 73 | | staging + mock |
 
 ## (b) Automation
 
