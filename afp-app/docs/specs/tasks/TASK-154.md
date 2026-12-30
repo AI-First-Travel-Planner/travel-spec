@@ -1,10 +1,10 @@
 # TASK-154: Thông báo đẩy — bấm thông báo thì đánh dấu đã đọc, mở RD-05
 
 **Complexity**: S (công ~4h, trần của `/task-write`; quy trình cỡ L theo rule 11 vì cùng chuỗi FCM, token, xem Trạng thái) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
-**Chain**: CH-153-day (2/3): TASK-153 đăng ký máy, xin quyền, đẩy khi app ở nền → **TASK-154 bấm thông báo mở RD-05** → TASK-152 banner khi app đang mở (chờ CR-017)
+**Chain**: CH-153-day (2/3): TASK-153 đăng ký máy, xin quyền, đẩy khi app ở nền → **TASK-154 bấm thông báo mở RD-05** → TASK-152 banner khi app đang mở (CR-017, ký 30/12/2026)
 **Dependencies**: TASK-153 (blocks) — seam `lib/core/firebase/firebase_push_client.dart`, `lib/core/shared/push_device/`, `test/support/fake_push_client.dart` do 153 tạo · TASK-149 (blocks) — `notificationRepositoryProvider`, `NotificationRepository.markRead` (§2.2) và `test/support/fake_notification_repository.dart` do phiếu hộp thông báo tạo; phiếu này không viết API riêng (Sang chốt 28/12) · `notification-api.md` v0.1 §2.2, §3.6 (contract, đã ký; staging có `POST /notification/notifications/{notificationId}/read`, kiểm `/v3/api-docs` 28/12) · ADR-E12 (`Accepted` 28/12/2026) mục 7
 **Parallel**: no — `blocks` bởi TASK-153, TASK-149. `task-collision.sh "Hoàn thiện" TASK-154` (28/12, sau PR #185), chỉ kể phiếu chưa có mã ở `main`: `lib/app/app.dart` (094, 150, 152, 153) · `firebase_push_client.dart`, `push_device.dart`, `test/support/fake_push_client.dart` (152, 153, cùng chuỗi) · `push_open_controller.dart` (152, cùng chuỗi). `app.dart` chỉ thêm chỗ gắn controller: phiếu vào sau rebase
-**Trạng thái**: Nháp 28/12/2026, viết lại sau lần chấm một. Sang chốt tách phần chạm (phiếu này) khỏi phần banner (TASK-152, chờ CR-017), và chấp nhận mở RD-05 khi hộp thông báo còn dữ liệu mẫu (journal `travel-connect/docs/progress/journal/2026-12-28-noi-day-va-tai-anh.md`). Không thêm package, không sửa Gradle hay manifest.
+**Trạng thái**: Nháp 28/12/2026, viết lại sau lần chấm một. Sang chốt tách phần chạm (phiếu này) khỏi phần banner (TASK-152, CR-017 ký 30/12/2026), và chấp nhận mở RD-05 khi hộp thông báo còn dữ liệu mẫu (journal `travel-connect/docs/progress/journal/2026-12-28-noi-day-va-tai-anh.md`). Không thêm package, không sửa Gradle hay manifest.
 
 ## 1. Mục đích & Phạm vi
 
@@ -15,7 +15,7 @@ Sau TASK-153, bấm một thông báo đẩy chỉ mở app ở màn đang dừn
 - Gọi `POST /notification/notifications/{notificationId}/read`, rồi mở RD-05 bằng điều hướng gốc của `lib/app/app.dart`.
 
 **Ngoài phạm vi**
-- Banner khi app đang mở, kênh, biểu tượng, bấm banner cục bộ: TASK-152 (chờ CR-017).
+- Banner khi app đang mở, kênh, biểu tượng, bấm banner cục bộ: TASK-152 (CR-017, ký 30/12/2026).
 - Mở đúng đích của từng thông báo (`notification.target`: RD-62, RD-08…): logic mở đích nằm ở màn RD-05 của TASK-149, phải tách ra lớp dùng chung mới gọi được từ `app.dart`. Sang chốt 28/12: phiếu này mở RD-05; mở đích ở phiếu sau.
 - Hộp thông báo RD-05 đọc từ staging: TASK-149. Số chưa đọc ở chuông (§2.4): TASK-150.
 - Nhắc lịch trên màn khoá có nút (RD-05g): Backend chưa gửi.
