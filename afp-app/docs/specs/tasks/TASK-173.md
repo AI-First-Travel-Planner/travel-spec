@@ -34,7 +34,7 @@ Bản có phiếu này mà chưa có TASK-174 thì không lên track production:
 | Contract CONSUME | `account-api.md` v1.2 §1.1, §2.1, §2.11, §2.12, §3.1, §4.2 · `registry.md` |
 | Consumer | Khách chưa đăng nhập (KH) |
 | TEST_PLAN | SP-38 |
-| **Chain** | TASK-174 (2/3) quên mật khẩu bằng số, số ở Cài đặt · TASK-175 (3/3) email liên hệ, chưa viết, chờ kết quả B-39 |
+| **Chain** | TASK-174 (2/3) quên mật khẩu bằng số, số ở Cài đặt · TASK-175 (3/3) email liên hệ |
 
 ## 3. Yêu cầu chức năng
 
