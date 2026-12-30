@@ -1,6 +1,6 @@
 ---
-version: v0.1
-status: draft
+version: v0.2
+status: signed
 provider: afp-backend
 consumers: [afp-app]
 ---
@@ -9,7 +9,7 @@ consumers: [afp-app]
 > Contract cho **nhắn riêng giữa hai người**: danh sách cuộc, lịch sử, gửi chữ, ảnh, nơi, bài, trả lời, thu hồi, thả tim, đã đọc, tìm.
 > Phiếu: [CR-023](../cr/CR-023-nhan-rieng.md), travel-backend issue 162. Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. `ProfileSummary`, chặn, bài đăng, nơi đã lưu: [`community-api.md`](./community-api.md) v0.3. Ảnh: [`media-api.md`](./media-api.md). Mã lỗi dùng chung: [`account-api.md`](./account-api.md) §4.1.
 > Nguồn nghiệp vụ: RD PRD v0.8 FR-KP-73, phần nhắn riêng của FR-KP-72, R-12.1, R-12.5, AC-NN-89.2; chuyển từ nháp `travel-connect/docs/rd-spec/api-contracts/chat.md` v0.1-draft. Chỗ khác nháp ghi ở §1.3.
-> **Không gọi AI. Không gọi dịch vụ ngoài** (URL ảnh ký tại chỗ).
+> **Không gọi AI.** REST chat không gọi FCM trực tiếp. Ghi hàng chờ đẩy theo [notification-api](notification-api.md) §3.6; phát khung theo [realtime-api](realtime-api.md) sau khi tin đã lưu.
 
 ## 1. Phạm vi
 
@@ -26,13 +26,16 @@ consumers: [afp-app]
 | Tìm cuộc và tin | §2.10 | RD-03m |
 | Gửi một nơi, một bài cho nhiều người | §2.11 | M04 |
 
-### 1.2 Chưa có trong v0.1
+### 1.2 Đồng bộ và thông báo tin mới
+
+- WebSocket theo [realtime-api](realtime-api.md) v0.1. Hành động chat và lấy bù vẫn dùng mục 2 của contract này.
+- Đẩy tin mới theo [notification-api](notification-api.md) v0.2. Luôn tôn trọng tắt thông báo cho từng cuộc của người nhận (§2.9) và công tắc Tin nhắn. Tắt không ảnh hưởng việc gửi, nhận hoặc xem tin.
+
+### 1.2a Phần còn lại
 
 | Phần | Chờ |
 |---|---|
 | Nhóm chuyến (`trip_group`), gọi `@`, La Cà trong nhóm, tin hệ thống, bình chọn | Backend chưa có thành viên chuyến: mỗi chuyến chỉ có một chủ. Làm cùng nhóm "đi cùng nhau" |
-| Tin đến tức thì (WebSocket) | ADR giao thức và thư viện phía App (nháp `realtime.md`). v0.1: App hỏi §2.4 với `since` khi đang mở cuộc, hỏi §2.1 khi trở lại màn |
-| Thông báo đẩy tin mới | Thêm loại vào `notification-api.md`, cần App nhận loại mới (CQ-CH-02) |
 | Báo cáo một tin | Thêm loại vào `community-api.md` §2.4 (CQ-CH-03). v0.1: báo cáo người gửi (`targetType = account`), chặn |
 
 Thêm sau đều là additive. App gặp `Conversation.kind`, `ChatMessage.kind` lạ ⇒ không vỡ: cuộc lạ bỏ qua, tin lạ hiện "Tin nhắn không hiển thị được ở phiên bản này".
@@ -235,6 +238,7 @@ Không có dữ liệu mẫu riêng: tài khoản mock mở cuộc bằng §2.2 
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.2 | 31/12/2026 | Liên kết WebSocket và FCM, chốt CQ-CH-02. Không đổi request, response hay mã lỗi của 12 API chat | CASC-E-056 |
 | v0.1 | 30/12/2026 | Tạo: nhắn riêng hai người, 12 endpoint. Từ nháp RD `chat.md` v0.1-draft và travel-backend issue 162. Nguồn: CR-023, TASK-193, TASK-194 | CASC-E-055 |
 
 ## 7. Câu hỏi mở
@@ -242,5 +246,6 @@ Không có dữ liệu mẫu riêng: tài khoản mock mở cuộc bằng §2.2 
 | Mã | Câu hỏi | Tạm |
 |---|---|---|
 | CQ-CH-01 | "Người quen" ở §2.3 gồm những ai (issue 162, chưa chốt 1) | Đang theo dõi mình, hoặc đã có tin với mình |
-| CQ-CH-02 | Đẩy tin mới: gộp thế nào, công tắc riêng "Tin nhắn" hay chung | Chưa đẩy |
 | CQ-CH-03 | Báo cáo một tin: giữ bản chụp bao lâu, ai xem | Chưa có; báo cáo người gửi |
+
+**Đã chốt CQ-CH-02 (31/12)** — Công tắc Tin nhắn riêng, gộp theo cuộc; xem [notification-api](notification-api.md) §1.3, §3.4 và §3.6.

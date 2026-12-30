@@ -1,0 +1,70 @@
+# TASK-204 · Ghi thông báo và đẩy FCM khi có tin riêng mới
+
+**Complexity**: M (quy trình L do chạm contract hoặc nhiều hệ) · **Nhóm việc**: Hoàn thiện · **Estimate**: 8h dự kiến · **Session**: 1 phiên  
+**Chain**: CH-202-tin-nhan (3/3)  
+**Dependencies**: TASK-202 (blocks) — dùng sự kiện tin mới; TASK-203 (blocks) — công tắc messages và bỏ hàng chờ đúng loại.  
+**Parallel**: no — cùng `src/main/java/com/aitravelplanner/notification/persistence/PushOutboxRepository.java` với TASK-203.  
+**Trạng thái**: Chờ ký contract và đối chiếu file bằng `task-collision.sh`; chưa bắt đầu thi công.
+
+## 1. Mục đích và phạm vi
+Ghi hộp và enqueue FCM tin mới, mở đích qua target của hai API hộp thông báo cũ. Không thực hiện FCM trong giao dịch gửi tin. Không thêm loại đẩy nào ngoài chat.message.received.
+
+## 2. Truy vết
+FR-KP-73, 76, 77, FR-TK-12; ADR-E12; RD-05 và RD-03c; [TEST_PLAN](../TEST_PLAN.md) SP-15 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
+
+## 3. Yêu cầu chức năng
+- FR-T204-1 — Gộp tin đến theo người nhận và cuộc, chỉ đẩy một lần khi đủ điều kiện trong nhóm.
+- FR-T204-2 — Dựng câu cố định và đích chat đã kiểm quyền.
+- FR-T204-3 — Dùng outbox, công tắc Tin nhắn, mute của cuộc, permission thiết bị, kiểm lại trước gửi.
+
+## 4. Giao diện và trạng thái
+RD-05 hiện thông báo tin mới. Khi bấm thông báo ở màn khóa, app mở RD-03c theo target hợp lệ. App TASK-201 chịu trách nhiệm điều hướng.
+
+## 5. Giao diện tích hợp và dữ liệu
+[notification-api](../../../../afp-ecosystem/api-contracts/notification-api.md) §2.1–2.2, §3.1–3.7. Thêm loại string `chat.message.received` và target `chat_conversation` với UUID conversationId/accountId. FCM vẫn gửi type và notificationId string cùng câu cố định. Sự kiện dùng khi POST tin hoặc share hiện có tạo tin thật.
+
+## 5b. Lưu trữ và migration
+Flyway forward-only mở constraint type và target_kind cho giá trị mới. Thêm trường đích cuộc và số tin gộp chỉ dùng ở dòng chat. Tái sử dụng trigger xoá theo actor, notification và push_outbox. Chọn số migration kế tiếp sau TASK-203 ở base thực tế.
+
+## 6. Quy tắc nghiệp vụ và trường hợp biên
+Ghi hộp và outbox trong transaction của sự kiện mới; khóa theo người nhận trong lúc gộp. Thử lại cùng mã tin, rollback, blocked và self không tạo đẩy. Tách hạn mức và dọn dữ liệu cho type chat để các loại cũ giữ hành vi. Không gửi text, tên, ID cuộc hoặc ID người gửi tới FCM.
+
+## 7. Xử lý lỗi
+404 NOTIFICATION_NOT_FOUND theo hợp đồng khi người gọi không có quyền. Thử lại/token chết và TTL outbox giữ ADR-E12.
+
+## 8. Yêu cầu phi chức năng
+MockPushSender cho kiểm thử tự động. Chỉ bật thử FCM thật với tài khoản thử khi có quyền chạy staging.
+
+## 9. Tiêu chí nghiệm thu
+- AC-1 — WHEN có nhiều tin mới trong cùng cuộc chưa đọc và trong cửa sổ gộp THEN hệ thống SHALL giữ một notificationId, tăng số tin, xếp tối đa một lượt đẩy.
+- AC-2 — WHEN tắt cuộc hoặc công tắc sau enqueue THEN hệ thống SHALL bỏ đẩy chat chưa gửi và giữ hộp.
+- AC-3 — WHEN app xin đọc đích hợp lệ THEN hệ thống SHALL trả conversationId và accountId đúng mà payload FCM không mang hai giá trị.
+- AC-4 — WHEN chat vượt giới hạn push THEN hệ thống SHALL không làm hụt hạn mức của thông báo cộng đồng và lượt lập lịch.
+
+## 10. Kiểm thử
+- TC-1 — SP-15 — A gửi ba tin, một nhóm, cài đặt bật/tắt; A retry, B chặn, người khác không đọc được đích.
+- TC-2 — SP-15 — rollback, mute sau enqueue, token đổi chủ, thất bại FCM và gửi lại; kiểm payload chỉ có câu chung và ID thông báo.
+- TC-3 — Regression — chạy NotificationIT, NotificationPushIT, ChatIT và ChatDiscoveryIT; so giá trị mong đợi cũ, thêm ca chat không chiếm quota/cap của loại cũ.
+
+## 11. Giả định và câu hỏi mở
+Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim spec trước khi báo PASS. Phạm vi ngoài CR-026 phải dừng để báo.
+
+## 12. Files to Create/Modify
+- `src/main/java/com/aitravelplanner/chat/application/ChatSender.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/application/NotificationRecorder.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/application/NotificationService.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/application/NotificationCleanupJob.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/application/PushEnqueuer.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/application/PushDispatcher.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/domain/NotificationType.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/domain/TargetKind.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/domain/NotificationTexts.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/persistence/NotificationRepository.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/persistence/PushOutboxRepository.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/api/dto/NotificationResponse.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/test/java/com/aitravelplanner/notification/NotificationIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/test/java/com/aitravelplanner/notification/NotificationPushIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/test/java/com/aitravelplanner/notification/NotificationTextsTest.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/resources/db/migration/V<next>__notification_chat_message.sql` — xác định số tuần tự khi ghim base
+- `docs/progress/MIGRATIONS.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `docs/progress/journal/2026-12-31-task-204-fcm-tin-nhan.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
