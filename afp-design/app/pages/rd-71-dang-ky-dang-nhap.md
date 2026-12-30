@@ -6,7 +6,7 @@
 | Tính năng | FL-01, FL-31 |
 | Giai đoạn | GĐ1 |
 | Mã BRD | BR-ATP-01; FR-ATP-01, 02, 03, 06, 07, 08, 111; BRULE-ATP-41; NFR-ATP-01, 03, 05, 06, 07; TR-ATP-04 |
-| Backend | Có. `GET /api/app/v1/account/legal`, `POST /api/app/v1/account/me`, `GET /api/app/v1/account/me`. Tạo danh tính, đăng nhập, khoá 15 phút do nhà cung cấp danh tính xử lý, không qua Backend |
+| Backend | Có. `GET /api/app/v1/account/legal`, `POST /api/app/v1/account/me`, `GET /api/app/v1/account/me`. Tạo danh tính, đăng nhập, khoá 15 phút do nhà cung cấp danh tính xử lý, không qua Backend. Riêng số điện thoại: `POST /api/app/v1/account/phone-registrations`, `POST /api/app/v1/account/sessions` ⟨Δ 30/12 TASK-173⟩ |
 | Export | [`rd-71-dang-ky-dang-nhap.png`](../exports/screens/rd-71-dang-ky-dang-nhap.png) · [`rd-71-dang-ky-dang-nhap@states.png`](../exports/screens/rd-71-dang-ky-dang-nhap@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=71`](../prototype/index.html?man=71) · mã `../prototype/man-71.js` |
 
@@ -60,10 +60,16 @@ Chưa có trong MASTER: nút "Tiếp tục với Google" theo hướng dẫn th�
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Thiếu hoặc sai ô (đăng ký) | Lỗi đỏ dưới từng ô, con trỏ nhảy tới ô lỗi đầu tiên: "Nhập email.", "Email không đúng định dạng.", "Nhập mật khẩu.", "Mật khẩu cần tối thiểu 8 ký tự." | Sửa ô; gõ lại thì lỗi ô đó mất |
-| Ô trống ⟨Δ 30/12 TASK-173⟩ | "Nhập email hoặc số điện thoại." | Nhập ô |
+| Thiếu hoặc sai ô (đăng ký) | Lỗi đỏ dưới từng ô, con trỏ nhảy tới ô lỗi đầu tiên: "Nhập email hoặc số điện thoại." ⟨Δ 30/12 TASK-173⟩, "Email không đúng định dạng.", "Nhập mật khẩu.", "Mật khẩu cần tối thiểu 8 ký tự." | Sửa ô; gõ lại thì lỗi ô đó mất |
 | Số sai ⟨Δ 30/12 TASK-173⟩ | "Số điện thoại không đúng định dạng."; số có `+` mà không phải +84: "Hiện chỉ hỗ trợ số điện thoại Việt Nam." | Sửa ô |
-| Mã sai ⟨Δ 30/12 TASK-173⟩ | Dưới ô mã: "Mã chưa đúng. Kiểm tra lại tin nhắn." | Nhập lại |
+| Đang kiểm mã, tạo tài khoản ⟨Δ 30/12 TASK-173⟩ | Nút chính quay, ô mã và nút quay lại khoá | Đợi |
+| Đã xác minh số nhưng chưa tạo được tài khoản ⟨Δ 30/12 TASK-173⟩ | Ô mã khoá, câu trên ô: "Đã xác minh số {số}.", ẩn "Gửi lại mã", nút chính là "Thử lại" | "Thử lại", không cần mã mới |
+| Tên, mật khẩu quá dài, khi dùng số ⟨Δ 30/12 TASK-173⟩ | "Tên tối đa 50 ký tự." · "Mật khẩu cần từ 8 đến 128 ký tự." | Sửa ô |
+| Không gửi được mã ⟨Δ 30/12 TASK-173⟩ | "Chưa gửi được mã. Vui lòng thử lại sau." | Bấm lại |
+| Xin mã mới quá sớm sau khi mã cũ đã dùng ⟨Δ 30/12 TASK-173⟩ | Dưới ô số: "Đợi {n} giây rồi lấy mã mới." | Đợi |
+| Mã sai ⟨Δ 30/12 TASK-173⟩ | Dưới ô mã: "Mã chưa đúng. Kiểm tra lại tin nhắn."; chưa đủ số: "Nhập đủ 6 số."; lỗi khác: "Chưa kiểm được mã. Vui lòng thử lại." | Nhập lại |
+| Lần xác minh hết hiệu lực ⟨Δ 30/12 TASK-173⟩ | Về Đăng ký, snackbar "Lần xác minh đã hết hiệu lực. Hãy lấy mã mới." | Lấy mã mới |
+| Tạo xong nhưng chưa vào được app ⟨Δ 30/12 TASK-173⟩ | Về Đăng nhập, điền sẵn số: "Đã tạo tài khoản. Hãy đăng nhập." | Đăng nhập |
 | Mã hết hạn ⟨Δ 30/12 TASK-173⟩ | Dưới ô mã: "Mã đã hết hạn. Hãy gửi lại mã." | "Gửi lại mã" |
 | Gửi mã quá nhiều ⟨Δ 30/12 TASK-173⟩ | "Bạn đã yêu cầu quá nhiều mã. Vui lòng thử lại sau." | Đợi |
 | Số đã có tài khoản (sau khi đúng mã) ⟨Δ 30/12 TASK-173⟩ | Về Đăng nhập, điền sẵn số, dưới nút: "Số này đã có tài khoản. Đăng nhập hoặc đặt lại mật khẩu." | Đăng nhập |
