@@ -1,6 +1,6 @@
 # CR-021 · Đổi email liên hệ mà vẫn giữ phiên đăng nhập
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Sang chọn phương án A ngày 30/12/2026; chờ Bình (Backend TL) thẩm định phần contract.** Phiếu này chưa sửa contract: `account-api.md` v1.2.1 vẫn có hiệu lực cho tới khi PR sửa contract merge.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Sang chọn phương án A ngày 30/12/2026; Bình (Backend TL) chốt Q1, Q2 cùng ngày; phần contract chờ Sang duyệt ở PR travel-spec 257.** Phiếu này chưa sửa contract: `account-api.md` v1.2.1 vẫn có hiệu lực cho tới khi PR sửa contract merge.
 
 | Trường | Nội dung |
 |---|---|
@@ -37,7 +37,7 @@ Thử bằng API trên staging với Firebase thật ngày 30/12/2026, hiện na
 
 | | |
 |---|---|
-| **TL thẩm định** | Bình (Backend TL): chờ |
+| **TL thẩm định** | Bình (Backend TL): đồng ý, 30/12/2026 |
 | **Người đối trọng** (bắt buộc nếu TL kiêm người đề xuất) | Bình phản biện đề xuất của Sang |
 | **Ảnh hưởng cổng M1/M2/M3** | Không |
 | **Ảnh hưởng contract / cascade** | `account-api.md` §2.14 đổi hình dạng `200`. Cần dòng CASC-E mới và afp-app ACK **trước** khi merge. Chưa có bản app nào gọi §2.14 |
@@ -47,7 +47,7 @@ Thử bằng API trên staging với Firebase thật ngày 30/12/2026, hiện na
 
 | | Nội dung | Lịch | Công | Rủi ro |
 |---|---|---|---|---|
-| **A** (chọn) | §2.14 trả thêm `customToken` cấp sau khi đổi email; app dùng nó mở lại phiên ngầm. Backend gửi thư bằng token mới | Sau khi contract ký | Backend: chờ Bình ước lượng. App: trong TASK-175 | Các máy khác của tài khoản phải đăng nhập lại |
+| **A** (chọn) | §2.14 trả thêm `customToken` cấp sau khi đổi email; app dùng nó mở lại phiên ngầm. Backend gửi thư bằng token mới | Sau khi contract ký | Backend: khoảng 1 giờ, chưa tính chờ duyệt (TASK-185). App: trong TASK-175 | Các máy khác của tài khoản phải đăng nhập lại |
 | **B** | Không đổi email ở Firebase; Backend tự gửi thư và tự làm liên kết xác minh | Dài hơn A: phải chọn dịch vụ gửi thư trước | Thêm dịch vụ gửi thư, mẫu thư, trang xác minh; sửa ADR-E06 P4 | Thêm một nhà cung cấp phải vận hành |
 | **C** | Giữ nguyên; app bắt đăng nhập lại sau khi đổi email | Ngay | Nhỏ | Trái AC-TK-92.5; thư lần đầu vẫn không gửi được |
 
@@ -87,7 +87,9 @@ Thử bằng API trên staging với Firebase thật ngày 30/12/2026, hiện na
 3. Token cũ còn hạn phải gọi lại được §2.14. Vì vậy §2.14 không đặt `sessions_valid_after`, và Backend vẫn không bật `checkRevoked`.
 4. Không ghi `customToken`, ID token, email vào log.
 
-### Điểm cần Bình quyết
+### Điểm Bình đã quyết (30/12/2026)
+
+Q1: theo đề xuất. Q2: chọn (a).
 
 **Q1. Lỗi sau khi Firebase đã đổi email.** `ContactEmailService.restore()` đổi Firebase về email cũ, nên phiên cũng mất. Mã hiện trả `503`, hoặc `409 ACCOUNT_CONTACT_EMAIL_IN_USE` khi CSDL báo trùng (`DataIntegrityViolationException`). Với `409`, app tưởng phiên còn và gọi lại vẫn `409`.
 Đề xuất: đã gọi `restore()` thì luôn trả `503 COMMON_SERVICE_UNAVAILABLE`; `409` chỉ dùng khi Firebase chưa đổi gì.
@@ -117,9 +119,9 @@ Cách nào cũng còn một phần: trước khi mật khẩu được đặt l�
 - IF đổi `customToken` lấy ID token hoặc gửi thư bị lỗi, quá hạn THEN THE SYSTEM SHALL giữ email đã lưu, trả `200` có `customToken` và `verificationEmailSent = false`.
 - WHEN gọi `PUT` với email đang có, hoặc `DELETE` khi không có email THE SYSTEM SHALL trả `200` có `customToken`, `verificationEmailSent = null`, và không gửi thư.
 - WHEN `DELETE` gỡ email đang có THE SYSTEM SHALL trả `200` có `customToken` và `account.contactEmail = null`.
-- IF Firebase đã đổi email mà CSDL lưu lỗi THEN THE SYSTEM SHALL trả `503 COMMON_SERVICE_UNAVAILABLE` (theo Q1).
+- IF Firebase đã đổi email mà CSDL lưu lỗi THEN THE SYSTEM SHALL trả `503 COMMON_SERVICE_UNAVAILABLE` (Q1).
 - WHEN app gọi lại sau `503` và nhận `409`, rồi `PUT` đúng email đang có hoặc `DELETE` khi chưa có email THE SYSTEM SHALL trả `200` có `customToken`.
-- IF `customToken` cấp trước lần đặt lại mật khẩu gần nhất THEN THE SYSTEM SHALL trả `401 AUTH_SESSION_REVOKED` cho mọi phiên mở bằng token đó (nếu chọn Q2a).
+- IF `customToken` cấp trước lần đặt lại mật khẩu gần nhất THEN THE SYSTEM SHALL trả `401 AUTH_SESSION_REVOKED` cho mọi phiên mở bằng token đó (Q2a).
 
 ### Chưa thử, cần thử trên staging khi Backend sửa xong
 
@@ -133,10 +135,10 @@ Cách nào cũng còn một phần: trước khi mật khẩu được đặt l�
 
 | | |
 |---|---|
-| **Phương án chọn** | A. Sang chốt 30/12/2026: "duyệt đường trả customToken" · chờ Bình xác nhận phần contract và quyết Q1, Q2 |
+| **Phương án chọn** | A. Sang chốt 30/12/2026: "duyệt đường trả customToken" · Bình chốt 30/12/2026: Q1 luôn trả `503`, Q2 chọn (a) |
 | **Người quyết · ngày** | Sang · 30/12/2026 (hướng) |
 | **Delta hồ sơ** | Xem bảng dưới |
-| **Branch / PR** | Phiếu này: travel-spec `ecosystem/spec/cr-021-email-lien-he`. Sửa contract: PR riêng sau khi Bình xác nhận |
+| **Branch / PR** | Phiếu này: travel-spec `ecosystem/spec/cr-021-email-lien-he`. Sửa contract: PR travel-spec 257 (TASK-185), chờ Sang duyệt và App ACK |
 | **Đã ghi DECISIONS** | có (30/12/2026) |
 
 ### Delta hồ sơ
@@ -148,7 +150,7 @@ Cách nào cũng còn một phần: trước khi mật khẩu được đặt l�
 | `CASCADE-ALERTS.md` | CASC-E mới, cấp số khi mở PR contract; afp-app ACK trước merge |
 | ADR-E06 | P4: huỷ phiên và `customToken` · S4: lỗi gửi thư không áp `503`, `429` cho §2.14 |
 | Backend TASK-045, hoặc phiếu mới | §3, §4, §5, §6, §7, AC, §11 mục 3; các test kiểm `200` hoặc lỗi gửi thư của §2.14; bộ Postman |
-| Backend TASK-044, ADR-E06 P2 (nếu chọn Q2a) | Claim thời điểm cấp ở `customToken`, guard so với `sessions_valid_after` |
+| Backend TASK-044, ADR-E06 P2 (Q2a) | Claim thời điểm cấp ở `customToken`, guard so với `sessions_valid_after` |
 | `afp-backend/docs/specs/PRD.md` | Không đổi: PRD Backend chưa có mục email liên hệ |
 | `afp-design/app/pages/rd-39-cai-dat.md` | Thêm mục email liên hệ và câu báo trước |
 | App (travel-connect) | TASK-175 (blocks bởi contract này) · AC-TK-92.5 bỏ nhãn chờ sau khi staging đạt · `docs/rd-spec/api-contracts/account.md` · BLOCKERS B-39, checklist, dashboard |
