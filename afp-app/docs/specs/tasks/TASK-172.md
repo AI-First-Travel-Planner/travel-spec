@@ -4,7 +4,7 @@
 **Chain**: none
 **Dependencies**: TASK-019 (blocks, đã vào `main`) — `tripListControllerProvider`, `GET /trip/trips` · TASK-049 (blocks, đã vào `main`) — tấm Chia sẻ chuyến đi RD-14 · `trip-api.md` v0.5 §2.3, §3.5 (contract, backend đã chạy) · `community-api.md` v0.2 §2.5 `GET …/me/shares` (contract, `signed`, backend đã chạy)
 **Parallel**: no — đụng `lib/features/profile/presentation/me_screen.dart` với TASK-048, TASK-171 · `test/me_screen_test.dart` với TASK-048 · `lib/app/app_state.dart`, `test/features/profile/presentation/me_screen_profile_test.dart` với TASK-171 · `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 152, 162, 164. Các phiếu khác mà `task-collision.sh` liệt kê đã vào `main` (kiểm 30/12)
-**Trạng thái**: Sang duyệt phiếu 30/12/2026, kèm Q1 đến Q3 ở §11; Q4 chốt thêm cùng ngày, sau review mã (sửa §3, §5, §6 luật 4, AC-04, AC-05, TC-T172-1). Sang chốt giữ thẻ Check-in, chức năng làm sau. `/task-review`: PASS (tự chấm lúc viết phiếu, chưa có lượt chấm độc lập).
+**Trạng thái**: Sang duyệt phiếu 30/12/2026, kèm Q1 đến Q3 ở §11; Q4 chốt thêm cùng ngày, sau review mã (sửa §3, §5, §6 luật 4, AC-04, AC-05, TC-T172-1). Sang chốt giữ thẻ Check-in, chức năng làm sau. `/task-review`: PASS (tự chấm lúc viết phiếu); phần sửa theo Q4 chấm độc lập: PASS.
 
 ## 1. Mục đích & Phạm vi
 
@@ -115,7 +115,7 @@ n/a: không lưu gì trên máy.
 |---|---|---|---|---|
 | `AUTH_TOKEN_MISSING` | 401 | Vui lòng đăng nhập. | Please sign in. | Luồng đăng nhập chung |
 | `TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi. | Trip not found. | Chỉ gặp khi mở RD-14: báo rồi đọc lại danh sách (§6 luật 6) |
-| 5xx, quá giờ, sai hình dạng | — | MASTER §6 | — | `GET trips`: câu lỗi kèm "Thử lại" · `me/shares`: ẩn mức và nút |
+| 5xx, quá giờ, sai hình dạng, `me/shares` đọc thiếu (§6 luật 4) | — | MASTER §6 | — | `GET trips`: câu lỗi kèm "Thử lại" · `me/shares`: ẩn mức và nút |
 | Mất mạng | — | MASTER §6 | — | Như trên, câu mất mạng |
 
 ## 8. NFR liên quan
@@ -129,7 +129,7 @@ n/a: không lưu gì trên máy.
 - AC-02: WHEN một chuyến chưa có lịch, đang được AI lên lịch, chờ chọn phương án, AI chưa lên được lịch hoặc lịch chưa khớp THE SYSTEM SHALL ghi câu trạng thái của RD-11 thay cho khoảng ngày.
 - AC-03: WHEN người dùng chạm một chuyến ở thẻ hoặc ở tấm thành phố THE SYSTEM SHALL mở chuyến đó, và đọc lại danh sách khi quay về.
 - AC-04: WHEN đọc đủ mức xem THE SYSTEM SHALL ghi "Chỉ link" hoặc "Công khai" cho chuyến có trong `me/shares`, và "Riêng tư" cho chuyến còn lại (AC-CD-48.1).
-- AC-05: IF chưa đọc được hoặc đọc thiếu mức xem (§6 luật 4) THEN THE SYSTEM SHALL ẩn mức và nút của chuyến đó, không ghi "Riêng tư".
+- AC-05: IF chưa đọc được hoặc đọc thiếu danh sách mức xem (§6 luật 4) THEN THE SYSTEM SHALL ẩn mức và nút của mọi chuyến; IF chỉ một chuyến có mức lạ THEN THE SYSTEM SHALL ẩn mức và nút của chuyến đó. Cả hai trường hợp không ghi "Riêng tư".
 - AC-06: WHEN người dùng chạm nút mức xem THE SYSTEM SHALL mở tấm Chia sẻ chuyến đi của chuyến đó, và hiện mức mới sau khi đóng tấm.
 - AC-07: WHEN có chuyến đang đi hoặc đã đi tới nơi có toạ độ THE SYSTEM SHALL hiện "Đã tới {n} thành phố" và bản đồ; chuyến sắp đi không được tính (AC-KP-68.3).
 - AC-08: IF đọc danh sách chuyến lỗi hoặc mất mạng THEN THE SYSTEM SHALL hiện câu lỗi kèm "Thử lại" ở thẻ, ẩn bản đồ, và không hiện "Bạn chưa có chuyến đi nào".
