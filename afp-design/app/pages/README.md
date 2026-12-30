@@ -1,6 +1,6 @@
 # Mục lục màn app
 
-> Bộ màn hiện hành là bộ RD: 41 màn, 355 khung. Sang duyệt từng màn ngày 13 và 14/12/2026 và chốt viết page spec theo bộ này ngày 14/12/2026.
+> Bộ màn hiện hành là bộ RD: 41 màn, 363 khung. Sang duyệt từng màn ngày 13 và 14/12/2026 và chốt viết page spec theo bộ này ngày 14/12/2026.
 > Bản chạy thử: [`../prototype/index.html`](../prototype/index.html), thêm `?man=01` để mở một màn. Ảnh: `../exports/screens/<tệp>.png` là khung chính, `<tệp>@states.png` là mọi khung của màn.
 > Màn chỉ có mã OnDetour (OFL), không có FL: vẽ được, nhưng muốn dựng phải có phiếu CR (rule 08).
 

@@ -83,10 +83,12 @@ OVER.code39 = S => sheet63('Nhập mã giới thiệu', '', `<p class="ht39">Nh�
 OVER.fb39 = S => { const { k, v } = S.st.fb; return sheet63('Góp ý và báo lỗi', '', `<div class="opt">${['Góp ý', 'Báo lỗi'].map((t, i) => `<button type="button" class="chip" aria-pressed="${i === k}" ${a('kind39', i)}>${t}</button>`).join('')}</div><div class="fm36"><label><small>Nội dung</small><textarea class="tx39" rows="4" maxlength="1000" placeholder="${k ? 'Bạn đang làm gì thì gặp lỗi?' : 'Bạn muốn ứng dụng tốt hơn ở chỗ nào?'}">${esc(v)}</textarea></label></div><button type="button" class="btn primary block" ${v.trim() ? '' : 'disabled'} ${a('send39')}>Gửi</button>`, 's13 e36 f39'); };
 /* Thêm hoặc đổi email liên hệ. Đang lưu thì khoá ô và nút, vì phiên đang được mở lại */
 const far39c = `<p class="fr39">${I('info')}<span>Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.</span></p>`;
-OVER.edit39 = ({ ce }) => sheet63(ce.m ? 'Đổi email liên hệ' : 'Thêm email liên hệ', '', `<p class="ht39">Email này không dùng để đăng nhập hay đặt lại mật khẩu.</p><div class="fm36"><label><small>Email</small><span>${I('envelope-simple')}<input class="ce39" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="ten@example.com" aria-invalid="${!!ce.er}" aria-describedby="ec39" ${ce.busy ? 'disabled' : ''} value="${esc(ce.v)}"></span></label><p id="ec39" role="status" class="${ce.er ? 'bad' : ''}">${ce.er}</p></div>${far39c}<button type="button" class="btn primary block" ${lock39(ce) ? 'disabled' : ''} ${a('save39')}>${ce.busy ? 'Đang lưu…' : 'Lưu email'}</button>`, 's13 e36 f39');
+/* Đang chờ máy chủ thì khoá mọi nút trong tấm, cả nút X */
+const lk39 = (ce, m) => ce.busy ? m.replace(/<button /g, '<button disabled ') : m;
+OVER.edit39 = ({ ce }) => lk39(ce, sheet63(ce.m ? 'Đổi email liên hệ' : 'Thêm email liên hệ', '', `<p class="ht39">Email này không dùng để đăng nhập hay đặt lại mật khẩu.</p><div class="fm36"><label><small>Email</small><span>${I('envelope-simple')}<input class="ce39" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="ten@example.com" aria-invalid="${!!ce.er}" aria-describedby="ec39" ${ce.busy ? 'disabled' : ''} value="${esc(ce.v)}"></span></label><p id="ec39" role="status" class="${ce.er ? 'bad' : ''}">${ce.er}</p></div>${far39c}<button type="button" class="btn primary block" ${lock39(ce) ? 'disabled' : ''} ${a('save39')}>${ce.busy ? 'Đang lưu…' : 'Lưu email'}</button>`, 's13 e36 f39'));
 const lock39 = ce => ce.busy || !ce.v.trim() || ce.v.trim().toLowerCase() === ce.m.toLowerCase();
-OVER.ce39 = ({ ce }) => sheet63('Email liên hệ', '', `<div class="ce39"><b>${esc(ce.m)}</b>${tag39(ce.ok)}${ce.ok ? '' : `<p class="${ce.no ? 'no' : ''}">${ce.no ? 'Đã lưu email nhưng chưa gửi được email xác minh.' : 'Mở email chúng tôi đã gửi và bấm liên kết để xác minh. Không thấy thì xem thêm trong thư rác.'}</p><button type="button" class="btn primary block" ${a('resend39')}>Gửi lại email xác minh</button>`}</div><div class="rw39"><button type="button" ${a('edit39')}>${I('pencil-simple')}Đổi email</button><button type="button" class="red" ${a('askdrop39')}>${I('trash')}Gỡ email</button></div>`, 's13');
-OVER.drop39 = ({ ce }) => dlg31('Gỡ email liên hệ?', `${esc(ce.m)} sẽ không còn trong tài khoản. Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.`, 'Huỷ', ['drop39'], 'Gỡ');
+OVER.ce39 = ({ ce }) => lk39(ce, sheet63('Email liên hệ', '', `<div class="ce39"><b>${esc(ce.m)}</b>${tag39(ce.ok)}${ce.ok ? '' : `<p class="${ce.no ? 'no' : ''}">${ce.no ? 'Đã lưu email nhưng chưa gửi được email xác minh.' : 'Bấm liên kết trong email xác minh để hoàn tất. Không thấy email thì xem trong thư rác hoặc gửi lại.'}</p><button type="button" class="btn primary block" ${a('resend39')}>${ce.busy ? 'Đang gửi…' : 'Gửi lại email xác minh'}</button>`}</div><div class="rw39"><button type="button" ${a('edit39')}>${I('pencil-simple')}Đổi email</button><button type="button" class="red" ${a('askdrop39')}>${I('trash')}Gỡ email</button></div>`, 's13'));
+OVER.drop39 = ({ ce }) => lk39(ce, dlg31('Gỡ email liên hệ?', `${esc(ce.m)} sẽ không còn trong tài khoản. Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.`, 'Huỷ', ['drop39'], ce.busy ? 'Đang gỡ…' : 'Gỡ'));
 SCREEN.settings.input = (app, e) => {
   const { st } = app.S, btn = app.el.querySelector('.f39 .primary'); if (!btn) return;
   if (e.matches('.cd39')) { st.in = e.value; const t = app.el.querySelector('#er39'); t.textContent = t.className = ''; } else if (e.matches('.tx39')) st.fb.v = e.value;
@@ -96,6 +98,12 @@ SCREEN.settings.input = (app, e) => {
 /* Chữ theo MSG-LOGOUT. Còn thay đổi chưa gửi thì phải nói trước, không để mất */
 OVER.out39 = S => pend39(S).length ? `<section class="dialog dlg" role="alertdialog" aria-label="Còn thay đổi chưa gửi"><b>Còn thay đổi chưa gửi</b><p>Thay đổi ở chuyến ${pend39(S).map(k => city11(S.jobs[k])).join(', ')} mới chỉ có trên máy này. Dùng mạng để gửi rồi hãy đăng xuất.</p><div class="acts"><button type="button" class="btn text" ${a('close')}>Đóng</button><button type="button" class="btn primary" ${a('net39')}>Dùng mạng và gửi</button></div></section>` : dlg31('Đăng xuất?', 'Chuyến đi đã lưu vẫn còn khi bạn đăng nhập lại.', 'Huỷ', ['bye39'], 'Đăng xuất');
 
+/* Giả lập chờ máy chủ; trong lúc chờ không đóng được lớp phủ bằng nút X, chạm nền hay phím Escape */
+const wait39 = (app, n, f) => {
+  const { ce } = app.S; if (app.quiet) return f(ce);
+  const shut = app.close; ce.busy = true; app.open(n); app.close = () => {};
+  setTimeout(() => { app.close = shut; ce.busy = false; f(ce); }, 1200);
+};
 const open39 = ACT.seeJob, today39 = ACT.today66;
 Object.assign(ACT, {
   seeJob(app, k) { return far39(app.S, k) ? app.open('far39', k) : open39(app, k); },
@@ -118,13 +126,11 @@ Object.assign(ACT, {
     const { ce } = app.S, v = ce.v.trim();
     ce.er = !MAIL71.test(v) ? 'Email không đúng định dạng.' : v === GG71[1][0] ? 'Email này đã được dùng cho tài khoản khác.' : '';
     if (ce.er) { app.open('edit39'); if (!app.quiet) app.el.querySelector('input.ce39')?.focus(); return; }
-    const done = () => { Object.assign(ce, { m: v, ok: false, no: v.endsWith('@loi.example'), busy: false }); app.close(); app.draw(); if (ce.no) app.open('ce39'); else app.toast(`Đã gửi email xác minh tới ${esc(v)}.`); };
-    if (app.quiet) return done();
-    ce.busy = true; app.open('edit39'); setTimeout(done, 1200);
+    wait39(app, 'edit39', () => { Object.assign(ce, { m: v, ok: false, no: v.endsWith('@loi.example') }); app.close(); app.draw(); if (ce.no) app.open('ce39'); else app.toast(`Đã gửi email xác minh tới ${esc(v)}.`); });
   },
-  resend39(app) { const { ce } = app.S; ce.no = false; app.close(); app.draw(); app.toast(`Đã gửi lại email xác minh tới ${esc(ce.m)}.`); },
+  resend39(app) { wait39(app, 'ce39', ce => { ce.no = false; app.close(); app.draw(); app.toast(`Đã gửi lại email xác minh tới ${esc(ce.m)}.`); }); },
   askdrop39(app) { app.open('drop39'); },
-  drop39(app) { Object.assign(app.S.ce, { m: '', ok: false, no: false }); app.close(); app.draw(); app.toast('Đã gỡ email liên hệ'); },
+  drop39(app) { wait39(app, 'drop39', ce => { Object.assign(ce, { m: '', ok: false, no: false }); app.close(); app.draw(); app.toast('Đã gỡ email liên hệ'); }); },
   code39(app) { app.open('code39'); },
   okcode39(app) {
     const { st } = app.S, u = st.in.trim().replace(/^inv-/i, '').toLowerCase(), t = app.el.querySelector('#er39');
