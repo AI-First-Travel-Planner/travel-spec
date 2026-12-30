@@ -6,7 +6,7 @@
 | Tính năng | FL-27 · OnDetour: OFL-26, OFL-28, OFL-33 |
 | Giai đoạn | FL-27: GĐ3 |
 | Mã BRD | BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
-| Backend | Chưa có. Cuộc trò chuyện, tin nhắn, bình chọn, La Cà trong nhóm, chặn, báo cáo chưa có trong contract |
+| Backend ⟨Δ 30/12 TASK-136⟩ | Nhắn riêng đã có: `chat-api.md` v0.1. Chưa có: nhóm chuyến, bình chọn, La Cà trong nhóm, tin đến tức thì, "Hoàn tác" thu hồi, "Xoá cuộc trò chuyện", báo cáo từng tin, tìm trong một cuộc |
 | Export | [`rd-03-tro-chuyen.png`](../exports/screens/rd-03-tro-chuyen.png) · [`rd-03-tro-chuyen@states.png`](../exports/screens/rd-03-tro-chuyen@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=03`](../prototype/index.html?man=03) · mã `../prototype/man-03.js` |
 | Mockup ⟨Δ 30/12 TASK-187⟩ | `travel-connect/spikes/design/rd-03-tim-ban-be.html` (Sang duyệt 30/12/2026): thanh trên của danh sách và màn Tìm bạn bè. Ảnh Export và bản chạy thử ở trên chưa có phần này |
@@ -63,11 +63,16 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Tìm không thấy | "Không tìm thấy", "Thử một tên hoặc từ khác nhé." (trong một cuộc: "Thử một từ khác nhé.") | Sửa từ |
 | Cuộc mới, chưa có tin | Ảnh, tên, "Gửi lời chào để bắt đầu." | Nhắn tin |
 | La Cà đang trả lời | Ba chấm, ẩn chip gợi ý | Không có |
+| Tin đang gửi ⟨Δ 30/12 TASK-136⟩ | Bong bóng mờ, dòng nhỏ "Đang gửi" | Không có |
+| Tin chưa gửi được ⟨Δ 30/12 TASK-136⟩ | Tin ở lại, dòng nhỏ có icon cảnh báo "Chưa gửi được", kèm câu lý do nếu có. Lỗi do nội dung hoặc người nhận thì không có "Gửi lại" | "Gửi lại" |
+| Tải tin cũ hỏng ⟨Δ 30/12 TASK-136⟩ | Dòng ở đầu danh sách "Chưa tải được tin cũ."; tin đang có giữ nguyên | "Thử lại" |
+| Không mở được cuộc ⟨Δ 30/12 TASK-136⟩ | Câu của máy chủ, không nói ai đã chặn ai; không có ô nhập | Quay lại |
+| Người kia đã xoá tài khoản ⟨Δ 30/12 TASK-136⟩ | Thay ô nhập bằng "Người này không còn dùng ứng dụng." | Không có |
 | Thu hồi | Tin thành "Tin nhắn đã thu hồi", snackbar "Đã thu hồi tin nhắn" | "Hoàn tác" |
 | Báo cáo tin | Hộp thoại "Báo cáo tin nhắn này?", "Tin nhắn sẽ được gửi đi kiểm duyệt và ẩn khỏi máy bạn. {người} không biết ai báo cáo.", nút "Huỷ", "Báo cáo". Xong: dòng "Bạn đã báo cáo một tin nhắn", snackbar "Đã gửi báo cáo" | Không có |
 | Sao chép | Snackbar "Đã sao chép" | Không có |
 | Xoá cuộc nhắn riêng | Về danh sách, snackbar "Đã xoá cuộc trò chuyện" | "Hoàn tác" |
-| Đã chặn người nhắn riêng | Thay ô nhập bằng "Bạn đã chặn {tên}" và nút "Bỏ chặn". Chặn mở hộp thoại chặn của RD-08 | "Bỏ chặn" |
+| Đã chặn người nhắn riêng | Bỏ các tin khỏi màn ⟨Δ 30/12 TASK-136⟩. Thay ô nhập bằng "Bạn đã chặn {tên}" và nút "Bỏ chặn". Chặn mở hộp thoại chặn của RD-08 | "Bỏ chặn" |
 | Tài khoản mới | Chỉ có dòng La Cà và trạng thái rỗng | Không có |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6. Đang không dùng mạng (RD-39): "Phần này cần có mạng" | Thử lại |
 
@@ -75,7 +80,8 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Người tìm thấy ⟨Δ 30/12 TASK-187⟩ | `GET /api/app/v1/community/profiles/by-username/{username}` | Tên trống thì "Người dùng"; chưa có ảnh thì chữ tắt của tên |
-| Danh sách cuộc, tin nhắn, chưa đọc, tắt thông báo | Chưa có trong contract | Không dựng tab |
+| Danh sách cuộc, chưa đọc, tắt thông báo ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.1, §2.9 | Bản prod: màn chờ |
+| Tin nhắn riêng ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.2, §2.4, §2.5, §2.8 | Bản prod: màn chờ. Loại tin lạ: "Tin nhắn không hiển thị được ở phiên bản này" |
 | Tên nhóm, ảnh bìa, ngày đi | Chuyến đi: `GET /api/app/v1/trip/trips/{tripId}` → `destinations` | Ảnh điểm đến mặc định |
 | Thành viên nhóm | Chưa có trong contract (FL-27) | Không tạo nhóm |
 | Bình chọn | Chưa có trong contract (FL-27) | Ẩn mục "Bình chọn" |
