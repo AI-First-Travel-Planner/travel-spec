@@ -455,9 +455,9 @@ Từ v0.21 (CR-022).
 - **Phủ:** FR-LT-28 (AC-LT-28.1, bộ RD) · BRULE-ATP-01.
 - **Request body:** `{ "version": 3 }` — `Itinerary.version` App đang giữ.
 - **Response `200`:** `Itinerary`, `version` tăng 1. `place` và `backup.place` đổi chỗ; ngày, giờ, `isPinned`, `note`, `budgetVnd` giữ nguyên; `isManuallyEdited = true`; chặng của ngày đó và chi phí tính lại như §2.8.
-- **Quy tắc:** trùng giờ, ngoài giờ mở cửa chỉ cảnh báo. Đổi được cả khi nơi dự phòng đã bị ẩn khỏi dữ liệu. Nơi vừa vào lịch mà đang ở "Chưa xếp giờ" thì rời danh sách đó.
+- **Quy tắc:** trùng giờ, ngoài giờ mở cửa chỉ cảnh báo. Đổi được cả khi nơi dự phòng đã bị ẩn khỏi dữ liệu. Không đổi được khi nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến (chuyến đã bỏ điểm đến đó): `backup` vẫn trả về để người dùng thay hoặc bỏ, lịch giữ nguyên. Nơi vừa vào lịch mà đang ở "Chưa xếp giờ" thì rời danh sách đó.
 - **Hoàn tác (App):** gọi lại với `version` vừa nhận. `isManuallyEdited` vẫn là `true` sau khi hoàn tác.
-- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `404 ITINERARY_ACTIVITY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 ITINERARY_NO_BACKUP` · `422 COMMON_VALIDATION_FAILED` (thiếu `version`).
+- **Lỗi:** `404 TRIP_NOT_FOUND` · `404 ITINERARY_NOT_FOUND` · `404 ITINERARY_ACTIVITY_NOT_FOUND` · `409 ITINERARY_VERSION_CONFLICT` (`details.currentVersion`) · `422 ITINERARY_NO_BACKUP` · `422 ITINERARY_BACKUP_OUTSIDE_TRIP` · `422 COMMON_VALIDATION_FAILED` (thiếu `version`).
 - **Idempotency:** gửi lại với `version` cũ ⇒ `409`, không đổi ngược. Không cần `Idempotency-Key`.
 
 ## 3. Mô hình dữ liệu
@@ -727,6 +727,7 @@ Mã chung: `account-api.md` §4.1. `TRIP_NOT_FOUND`: `trip-api.md` §4.
 | `ITINERARY_BUDGET_OUT_OF_RANGE` | 422 (fieldError) | Ngân sách phải từ 1 đồng đến 10 tỷ đồng. | The budget must be between 1 and 10,000,000,000 VND. |
 | `ITINERARY_BACKUP_NOT_ALLOWED` | 422 (fieldError) | Không chọn được nơi này làm dự phòng. | This place cannot be used as a backup. |
 | `ITINERARY_NO_BACKUP` | 422 | Hoạt động này chưa có nơi dự phòng. | This activity has no backup place. |
+| `ITINERARY_BACKUP_OUTSIDE_TRIP` | 422 | Nơi dự phòng không còn thuộc điểm đến của chuyến. Bạn chọn nơi khác nhé. | The backup place is no longer in this trip's destinations. Please choose another place. |
 
 ### 4.2 Mã thất bại của job (`PlanJob.failure.code`, trong response `200`)
 
@@ -787,7 +788,7 @@ Khác:
 | v0.18 | 29/12/2026 | §3.8 `isOverBudget`: chỉ phương án `packed` được vượt ngân sách, tối đa 20%, khi hệ thống còn cách giảm. Không đổi field, kiểu, endpoint, mã lỗi (TASK-160; Bình chốt hướng 29/12/2026; Sang đồng ý, Bình báo lại 29/12/2026) |
 | v0.19 | 29/12/2026 | §3.2: luật khung ngày khi Backend bật lịch trải cả ngày (mặc định tắt): 07:00–22:00, giờ đi chỉ cắt chuyến trong ngày, có quãng trống cho bữa ăn và nghỉ. §3.5 `no_time_slot` theo mốc mới. Không đổi field, kiểu, endpoint, mã lỗi, nhưng **đổi nghĩa** `departureTime`: App ACK trước khi merge (CR-016, TASK-161, 162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 | v0.20 | 29/12/2026 | Thêm §2.11 thêm một nơi (nơi có sẵn, tự gõ, ghim), §2.12 bỏ một dòng "Chưa xếp giờ", §3.13 `ItineraryResult`, §3.14 riêng tư; `UnscheduledSuggestion.id`, `reason = user_added`; 4 mã lỗi mới. §2.1, §2.6 cách giữ nơi tự thêm khi tạo lại và chọn phương án. §2.8 nhận nơi tự thêm của chính chuyến. §3.11 không gửi AI tên, địa chỉ, toạ độ nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
-| v0.21 | 30/12/2026 | `Activity` thêm `note`, `budgetVnd`, `backup`; §2.9 nhận thêm `note`, `budgetVnd`, `backupPlaceId`, `isPinned` không còn bắt buộc; §2.8 nhận ba giá trị này khi `id = null`; thêm §2.13 đổi sang dự phòng, §3.15 riêng tư, 4 mã lỗi. §2.6 cách giữ ba giá trị khi chọn phương án; §3.8 ngân sách riêng thay giá vé. Không đổi hay bỏ field cũ; body và response cũ của §2.9 vẫn dùng được (CR-022, travel-backend issue 114, TASK-189 → 192; Bình chốt CQ-IT-11, CQ-IT-12 ngày 30/12/2026; **phạm vi và CQ-IT-03: Bình chọn A, 30/12/2026; chờ Sang xác nhận**) | CASC-E-054 |
+| v0.21 | 30/12/2026 | `Activity` thêm `note`, `budgetVnd`, `backup`; §2.9 nhận thêm `note`, `budgetVnd`, `backupPlaceId`, `isPinned` không còn bắt buộc; §2.8 nhận ba giá trị này khi `id = null`; thêm §2.13 đổi sang dự phòng, §3.15 riêng tư, 5 mã lỗi. §2.6 cách giữ ba giá trị khi chọn phương án; §3.8 ngân sách riêng thay giá vé. Không đổi hay bỏ field cũ; body và response cũ của §2.9 vẫn dùng được (CR-022, travel-backend issue 114, TASK-189 → 192; Bình chốt CQ-IT-11, CQ-IT-12 ngày 30/12/2026; **phạm vi và CQ-IT-03: Bình chọn A, 30/12/2026; chờ Sang xác nhận**) | CASC-E-054 |
 
 ## 7. Câu hỏi mở
 

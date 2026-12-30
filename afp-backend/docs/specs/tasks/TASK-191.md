@@ -65,7 +65,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 
 ### 6.2 `backup-swap`
 1. Khoá chuyến, tìm lịch, tìm hoạt động, so `version` như `PATCH`. Không có dự phòng ⇒ `422 ITINERARY_NO_BACKUP`.
-2. Nơi dự phòng không còn đọc được (`backup = null` ở response), hoặc nằm ngoài các điểm đến của lịch và của chuyến ⇒ cũng `422 ITINERARY_NO_BACKUP`. Nơi ngoài các điểm đến đó mà thành nơi chính thì cả lịch không mở được nữa.
+2. Nơi dự phòng không còn đọc được (`backup = null` ở response) ⇒ cũng `422 ITINERARY_NO_BACKUP`. Nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến ⇒ `422 ITINERARY_BACKUP_OUTSIDE_TRIP`, `backup` vẫn trả về, không lưu gì (Bình đồng ý, 31/12/2026; chờ Sang duyệt). Nơi ngoài các điểm đến đó mà thành nơi chính thì cả lịch không mở được nữa.
 3. Đổi chỗ hai cột trong một câu ghi, `isManuallyEdited = true`, giữ ngày, giờ, `isPinned`, `note`, `budgetVnd`.
 4. Nơi vừa vào lịch rời "Chưa xếp giờ", như `PUT`.
 5. Xoá chặng nội thành của ngày đó; sau commit tính lại như TASK-033. Tính lỗi thì lần đổi vẫn thành công.
@@ -88,6 +88,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 |---|---|---|
 | `ITINERARY_BACKUP_NOT_ALLOWED` | 422 (fieldError `backupPlaceId`) | §6.1 |
 | `ITINERARY_NO_BACKUP` | 422 | Đổi sang khi chưa có dự phòng |
+| `ITINERARY_BACKUP_OUTSIDE_TRIP` | 422 | Đổi sang khi nơi dự phòng ngoài các điểm đến của lịch và của chuyến |
 | `COMMON_VALIDATION_FAILED` | 422 | Thiếu `version`; `backupPlaceId` không phải UUID |
 | `ITINERARY_VERSION_CONFLICT` | 409 | `version` cũ |
 | `TRIP_NOT_FOUND`, `ITINERARY_NOT_FOUND`, `ITINERARY_ACTIVITY_NOT_FOUND` | 404 | Như §2.9 |
@@ -104,6 +105,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 - [ ] **AC-T191-5** — IF hoạt động chưa có dự phòng, THEN THE SYSTEM SHALL trả `422 ITINERARY_NO_BACKUP`.
 - [ ] **AC-T191-6** — WHEN hoàn tác xoá hoặc chọn phương án còn nơi đó, THE SYSTEM SHALL giữ dự phòng.
 - [ ] **AC-T191-7** — IF nơi dự phòng không còn trong dữ liệu, THEN THE SYSTEM SHALL trả `backup = null` và vẫn trả được lịch.
+- [ ] **AC-T191-8** — IF nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến, THEN THE SYSTEM SHALL vẫn trả `backup`, từ chối đổi sang bằng `422 ITINERARY_BACKUP_OUTSIDE_TRIP` và không lưu gì.
 
 ## 10. Test Cases
 | # | Lớp | Case | Kỳ vọng |
@@ -118,7 +120,8 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 | TC-08 | Tích hợp `ItineraryBackupIT` | Nạp dữ liệu bỏ nơi đang làm dự phòng; rồi xoá thẳng dòng đó trong CSDL | Nơi bị ẩn, `backup` còn; `backup = null`, `GET` vẫn `200` |
 | TC-09 | Tích hợp `ItineraryBackupIT` | Đổi sang khi nguồn tuyến lỗi | `200`, hai nơi đã đổi, ngày đó không có chặng |
 | TC-10 | Tích hợp `ItinerarySelectionExtrasIT` | Chọn phương án còn nơi đó; phương án có nơi đó và dự phòng thuộc điểm đến khác | Dự phòng còn ở cả hai |
-| TC-11 | Tích hợp `ItineraryBackupIT` | Chia sẻ, chép, hỏi La Cà | Tên nơi dự phòng không có trong dữ liệu gửi đi |
+| TC-11 | Tích hợp `ItineraryBudgetCostIT` | Chia sẻ, chép, hỏi La Cà | Tên nơi dự phòng không có trong dữ liệu gửi đi |
+| TC-12 | Tích hợp `ItineraryBackupIT` | Nơi dự phòng ở điểm đến ngoài chuyến: đọc lịch; đổi sang; bỏ dự phòng | `backup` còn; `422 ITINERARY_BACKUP_OUTSIDE_TRIP`, lịch và `version` giữ nguyên; bỏ được |
 
 ### Test cũ phải đổi giá trị mong đợi — **Bình đồng ý, 31/12/2026**
 | Test | Đang mong đợi (sau TASK-189) | Đổi thành |
