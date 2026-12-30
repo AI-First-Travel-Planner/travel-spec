@@ -182,7 +182,7 @@ TDD: `test(TASK-043)` đỏ trước `feat(TASK-043)`. Bản đồ thay bằng `
 | TC-11 | Widget: `MediaQueryData(disableAnimations: true)` | Không tự phát; nút "Phát" | — |
 | TC-12 | Widget: bơm thời gian tới giữa đoạn đi · tới đoạn sang ngày · tới `T` | "Đang đến" và nhãn phương tiện · chữ lớn "Ngày 2" · nút "Xem lại", chạm thì về `0:00` | — |
 | TC-13 | Widget: kéo thanh thời gian khi đang phát | Phim dừng; khung khớp thời điểm kéo | — |
-| TC-14 | Widget RD-11d: chuyến có lịch · chưa có lịch | Có "Nhìn lại chuyến đi", chạm mở RD-15 · không có dòng đó | SP-47 |
+| TC-14 | Widget RD-11d: chuyến có lịch · chưa có lịch | Có "Nhìn lại chuyến đi", chạm mở RD-15 · không có dòng đó | SP-51 |
 | TC-15 | `devOverrides`, `remoteOverrides` resolve `recapRepositoryProvider` | Đều là `RemoteRecapRepository` | — |
 | TC-16 | Widget 360dp, chữ 130% | Không tràn ở thẻ dưới khung, thanh điều khiển | — |
 | TC-17 | `MapViewport.project`: tâm · điểm lệch 360/512 độ kinh ở mức phóng 0 · tăng mức phóng 1 | Giữa khung · lệch 1dp về phải · khoảng lệch gấp đôi | — |
@@ -218,7 +218,7 @@ Không gọi AI, không cần eval case (rule 07). Khi có máy ảo hoặc máy
 - **Q1 (CR):** F-51 ghi "Could · Cần CR". Sang giao làm ngày 30/12/2026 (`00-authority` §A, rule 08 luật 1); PO lập CR song song.
 - **A1:** đoạn không có đường: camera lướt thẳng, không vẽ tuyến. Design ghi "cách thể hiện chưa vẽ trong mockup".
 - **A2:** chặng không có số phút lấy tạm 20 phút để chạy đồng hồ, theo prototype.
-- **A3:** thêm SP-47 vào `TEST_PLAN.md` trong cùng lượt.
+- **A3:** thêm SP-51 vào `TEST_PLAN.md` trong cùng lượt.
 - **A4:** DTO riêng của `trip_recap`, không import feature `map` (rule 03 luật 3), như TASK-086 đã làm với `itinerary`.
 - **A5:** `moveTo` đi qua kênh nền tảng nên nền bản đồ có thể chậm hơn lớp phim một, hai khung khi camera chạy. Kiểm trên máy; thấy rõ thì làm trễ lớp phim bằng đúng khoảng đó.
 - **A6:** thư mục `lib/features/trip_recap/` có từ bản 22/12, chưa có trong bảng ở rule 03. Bổ sung dòng đó theo ADR-AP, chờ Sang chốt, ở PR ghim spec của phiếu này, tách khỏi phần mã.
