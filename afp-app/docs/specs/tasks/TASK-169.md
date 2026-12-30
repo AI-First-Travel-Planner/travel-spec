@@ -4,7 +4,7 @@
 **Chain**: CH-169-anh-dai-dien (1/3)
 **Dependencies**: `community-api.md` v0.2 §2.1, §3.1 (contract, `signed`, đã có trên staging; ghim `specs/` ở commit có v0.2 trước khi code) · TASK-151 (blocks, đã merge 30/12/2026) — `mediaUploadControllerProvider`, `lib/core/media/`
 **Parallel**: no — trùng `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 044, 087, 094, 107, 162, 164, 165, 166; `lib/features/profile/presentation/settings_screen.dart` với TASK-155; `lib/features/profile/presentation/me_screen.dart` với TASK-171 (đã kiểm bằng `task-collision.sh` 30/12, chỉ kể phiếu chưa có mã ở `main`). Ba file chữ chỉ thêm khoá và sửa một câu: bên gộp sau sinh lại l10n
-**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập: lượt một NEEDS-FIX, đã sửa; lượt hai đang chờ kết luận. Sang chốt 30/12: tách ba phiếu, duyệt mockup, đổi ảnh trong Sửa hồ sơ có hiệu lực ngay (journal `travel-connect/docs/progress/journal/2026-12-30-phieu-anh-dai-dien.md`). Quy trình cỡ L (rule 11): ảnh người dùng là dữ liệu cá nhân, phải khai Data safety.
+**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập: lượt một NEEDS-FIX, đã sửa; lượt hai PASS, các góp ý nhẹ đã sửa. Sang chốt 30/12: tách ba phiếu, duyệt mockup, đổi ảnh trong Sửa hồ sơ có hiệu lực ngay (journal `travel-connect/docs/progress/journal/2026-12-30-phieu-anh-dai-dien.md`). Quy trình cỡ L (rule 11): ảnh người dùng là dữ liệu cá nhân, phải khai Data safety.
 
 ## 1. Mục đích & Phạm vi
 
@@ -100,7 +100,7 @@ Bearer · không body · tự idempotent. Response `200` `{ success, data: Profi
 | Field | Kiểu | App dùng |
 |---|---|---|
 | `mediaId` | UUIDv7 | Gửi lại khi hoàn tác |
-| `url` | string `https` | Ảnh 100dp |
+| `url` | string `https` | Ảnh 100dp; vắng thì dùng `thumbUrl` |
 | `thumbUrl` | string `https` | Ảnh 56dp ở RD-39; vắng thì dùng `url` |
 | `width`, `height` | integer | Không dùng |
 
@@ -118,6 +118,7 @@ n/a: không lưu xuống máy. Byte ảnh vừa chọn chỉ ở bộ nhớ tron
 6. Vòng đời:
    - `MeScreen` tự theo dõi `avatar_controller`, nên đóng tấm Sửa hồ sơ khi đang tải thì việc tải chạy tiếp và hiện ở Trang cá nhân.
    - Mở màn khác đè lên (Cài đặt, Đã lưu) không tính là rời. Riverpod tạm dừng `watch` và `listen` của màn bị che, nên bước gắn không được chạy từ `listen`: gọi `await pickAndUpload()` rồi đọc trạng thái của lõi.
+   - Dừng rồi chọn ảnh khác ngay: `cancel()` của lõi không ngắt lời gọi đang chờ, nên `pickAndUpload()` của lượt cũ có thể trả về khi lõi đã `ready` với ảnh mới. `avatar_controller` đánh số lượt; sau mỗi `await` (kể cả `retry()`) mà lượt đã cũ hoặc `ref.mounted` sai thì bỏ, không gửi `PUT`.
    - Đóng Trang cá nhân trước khi gửi `PUT`: huỷ, không gắn. Đóng sau khi đã gửi `PUT` hoặc `DELETE`: máy chủ vẫn đổi, nên kết quả vẫn phải ghi vào hồ sơ. Vì vậy lời gọi và việc ghi `avatar` nằm trong `MyProfileController` (kiểm `ref.mounted` như `save()`), không nằm trong `avatar_controller`; Trang chủ còn giữ hồ sơ này sống, không ghi thì mở lại vẫn thấy ảnh cũ.
 7. Đổi tài khoản, đăng xuất giữa chừng: bỏ việc đang chạy, không gắn ảnh vào tài khoản sau.
 8. Hồ sơ riêng tư vẫn trả ảnh cho người khác (contract §3.1). Câu `meProfilePublicOff` đổi từ "Người khác mở trang của bạn chỉ thấy tên và tên người dùng." thành "Người khác mở trang của bạn chỉ thấy ảnh, tên và tên người dùng."
@@ -171,11 +172,11 @@ Cỡ L: `test(TASK-169)` đỏ trước `feat(TASK-169)`. Dùng `FakeProfileRepo
 
 | Mã | Lớp | Tình huống | Kỳ vọng |
 |---|---|---|---|
-| TC-T169-1 | data | `GET` có `avatar`; `null`; vắng field | `MyProfile.avatar` đủ `mediaId`, `url`, `thumbUrl`; `null`; `null` |
+| TC-T169-1 | data | `GET` có `avatar`; `null`; vắng field; `avatar` thiếu `mediaId`; thiếu cả hai URL | `MyProfile.avatar` đủ `mediaId`, `url`, `thumbUrl`; bốn ca sau `null`, hồ sơ vẫn đọc được |
 | TC-T169-2 | data | `setAvatar('m1')`; `removeAvatar()` | `PUT` đúng path, body `{"mediaId": "m1"}`; `DELETE` đúng path, không body; cả hai không có `Idempotency-Key` |
 | TC-T169-3 | data | `PUT` trả từng mã `MEDIA_*` ở §7 | `ApiFailure` đúng `code` |
 | TC-T169-4 | state | Chọn ảnh, tải `ready`, `PUT` `200` | Thứ tự: tải với `kind = avatar` → `PUT` với `mediaId` của ảnh; ảnh mới chỉ hiện sau `200` |
-| TC-T169-5 | state | Dừng khi đang tải; dừng khi đang gửi `PUT` | Không gọi `PUT`, về ảnh cũ; không dừng được |
+| TC-T169-5 | state | Dừng khi đang tải; dừng khi đang gửi `PUT`; dừng A rồi chọn B, lời gọi của A trả về sau khi B `ready` | Không gọi `PUT`, về ảnh cũ; không dừng được; chỉ một `PUT` với B, hoàn tác về ảnh trước A |
 | TC-T169-6 | state | Đổi A sang B rồi hoàn tác; từ chưa có ảnh sang B rồi hoàn tác; bỏ A rồi hoàn tác | `PUT` A; `DELETE`; `PUT` A |
 | TC-T169-7 | state | Từng dòng của §7 | Đúng câu và đúng nút |
 | TC-T169-8 | state | `PUT` mất mạng rồi "Thử lại"; tải mất mạng rồi "Thử lại" | Gửi lại `PUT` cùng `mediaId`, không tải lại; tải lại, không mở thư viện |
