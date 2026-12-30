@@ -56,7 +56,7 @@ Không có khoá ngoại vì nơi cũ lui về làm dự phòng có thể là n�
 | Đường ghi | Điều kiện |
 |---|---|
 | `PATCH` | Nơi có sẵn, chưa ẩn, thuộc điểm đến của ngày, cùng `type`, khác nơi đang dùng |
-| `PUT`, `id = null` (hoàn tác) | Nơi có sẵn của các điểm đến trong chuyến, kể cả đã ẩn, hoặc nơi tự thêm của chính chuyến; khác nơi đang dùng |
+| `PUT`, `id = null` (hoàn tác) | Nơi có sẵn của các điểm đến trong chuyến hoặc trong lịch, kể cả đã ẩn, hoặc nơi tự thêm của chính chuyến; khác nơi đang dùng |
 | `backup-swap` | Nơi cũ, không kiểm lại |
 
 Hoàn tác nới hơn vì nơi dự phòng có thể đã bị ẩn sau khi đặt, và chặn lại sẽ làm hỏng việc hoàn tác xoá. Sai ⇒ `ITINERARY_BACKUP_NOT_ALLOWED`.
@@ -72,7 +72,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 6. Không kiểm giờ mở cửa hay trùng giờ để chặn; cảnh báo tính ở response.
 
 ### 6.3 Đọc
-- Nơi dự phòng đọc chung truy vấn địa điểm của lịch. Nơi ở ngoài các điểm đến đó thì đọc thêm một lần cho cả lịch, không đọc từng hoạt động.
+- Nơi dự phòng đọc chung truy vấn địa điểm của lịch. Nơi ở ngoài các điểm đến đó thì đọc thêm một lần cho cả lịch, không đọc từng hoạt động: một câu tìm điểm đến có nơi đó, rồi đọc địa điểm của riêng các điểm đến ấy. Chuyến chia sẻ không trả dự phòng nên không đọc thêm.
 - Không tìm thấy ⇒ `backup = null`, ghi một dòng cảnh báo có `tripId`, `placeId`. Không ném lỗi như với nơi chính.
 - Nơi dự phòng không vào chặng, bản đồ, chi phí, cảnh báo, lời gọi AI, chuyến chia sẻ.
 
@@ -94,7 +94,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 | `TRIP_NOT_FOUND`, `ITINERARY_NOT_FOUND`, `ITINERARY_ACTIVITY_NOT_FOUND` | 404 | Như §2.9 |
 
 ## 8. NFR liên quan
-- Đọc lịch thêm tối đa một truy vấn (§6.3).
+- Lịch không có dự phòng nằm ngoài các điểm đến: không thêm truy vấn. Có thì thêm một câu tìm điểm đến và một lần đọc cho mỗi điểm đến tìm được (§6.3).
 - Tính lại chặng theo hạn mức có sẵn của TASK-033.
 
 ## 9. Acceptance Criteria (EARS)
@@ -152,6 +152,9 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPinService.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryBackupService.java` — tạo mới (đổi sang)
 - `src/main/java/com/aitravelplanner/place/application/PlaceService.java` — sửa (đọc nơi theo id, kể cả đã ẩn)
+- `src/main/java/com/aitravelplanner/integrations/places/PlaceSource.java` — sửa (đọc nơi theo id)
+- `src/main/java/com/aitravelplanner/place/persistence/DbPlaceSource.java` — sửa (như trên)
+- `src/main/java/com/aitravelplanner/place/persistence/PlaceStore.java` — sửa (tìm điểm đến có nơi cần đọc)
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPlaceUsage.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/ItineraryController.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivityPatchRequest.java` — sửa
