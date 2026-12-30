@@ -145,7 +145,7 @@ Lớp test: unit (mapper, API dùng adapter Dio giả như `test/features/profil
 
 ## 11. Giả định & Câu hỏi mở
 
-- A1: contract §3.4 ghi `SharedActivity = { date, startTime, endTime, place }`, nhưng OpenAPI staging 26/12 chỉ có `placeId`. Theo lời Sang (theo backend staging), DTO đọc `placeId`; TASK-113 tra tên nơi. Lệch này ghi ở `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md` và `afp-ecosystem/progress/ESCALATION.md` ESC-006.
+- A1: contract §3.4 ghi `SharedActivity = { date, startTime, endTime, place }`, nhưng OpenAPI staging 26/12 chỉ có `placeId`. Theo lời Sang (theo backend staging), DTO đọc `placeId`; TASK-113 tra tên nơi. **Sửa 31/12 (BUG-045):** OpenAPI ghi sai, máy chủ trả `place` đúng contract, DTO đọc `place`. Lệch này ghi ở `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md` và `afp-ecosystem/progress/ESCALATION.md` ESC-006.
 - A2: contract §3.4 ghi `costEstimate { totalVnd, isIncomplete }`, staging trả cả `Cost` đầy đủ. Chỉ đọc hai field trong contract.
 - A3: lấy `updatedAt` khi thiếu `publishedAt` là cách hiện của app, contract không quy định. Bài cũ có thể hiện "vừa cập nhật" thay vì giờ đăng.
 - A4: tách `SafetyRepository` do Sang chốt 26/12 sau lần chấm 1 (journal). Lý do: TASK-111 và TASK-112 cùng cài `PeopleRepository` sẽ đụng nhau, giống trường hợp bình luận. Cách tách giữ nguyên chữ ký hàm, màn không đổi.
