@@ -183,7 +183,7 @@ Test gọi thẳng bộ xoá với mốc thời gian truyền vào; bộ hẹn g
 - **A1 — Gần TASK-171.** TASK-171 (chưa bắt đầu) sửa `IdempotencyService`, `IdempotencyRepository` và phần xoá chuyến. Phiếu này không sửa ba chỗ đó, nhưng `AccountDeletionService` gọi `IdempotencyService.deleteForSubject`. TASK-171 không được đổi hành vi hàm này; phiếu nào merge sau thì ghép `main` và chạy lại `DeleteAccountIT`, `DeleteTripIT`.
 - **A2 — Request ghi đang bay đúng lúc xoá.** Request đã qua bước kiểm phiên có thể ghi một dòng `idempotency_key` sau khi tài khoản mất; dòng này có `uid` và tự hết sau 24 giờ. Có từ trước, không sửa ở phiếu này.
 - **A3 — Contract không đổi.** App không thấy khác biệt nào; `deletion_log` vẫn chỉ có dấu băm như §2.9 bước 4.
-- **A4 — Tài liệu sửa cùng PR spec khi phiếu được duyệt:** `data-model.md` §4.4 thêm bảng `identity_deletion`; `PRD.md` FR-BE-08 thêm "AC-BE-08.8 — Given bước xoá danh tính IdP lỗi When app không gọi lại Then Backend tự chạy tiếp tới khi xong".
+- **A4 — Tài liệu sửa cùng PR spec với phiếu này:** `data-model.md` §4.4 thêm bảng `identity_deletion`; `PRD.md` v2.22 FR-BE-08 thêm AC-BE-08.8.
 
 ## 12. Files to Create/Modify
 - `src/main/resources/db/migration/V46__identity_deletion.sql` — tạo mới (số theo §5b)
