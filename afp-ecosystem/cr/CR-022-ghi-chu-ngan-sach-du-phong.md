@@ -1,6 +1,6 @@
 # CR-022 · Ghi chú, ngân sách riêng, nơi dự phòng của hoạt động
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Câu 1 và câu 2: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Contract v0.21 và bốn phiếu đi kèm soạn sẵn theo đề xuất A của hai câu đó. Bình chốt câu 3, câu 4 ngày 30/12/2026.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Đã chốt. Câu 1 và câu 2: Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026.** Contract v0.21 và bốn phiếu đi kèm soạn sẵn theo đề xuất A của hai câu đó. Bình chốt câu 3, câu 4 ngày 30/12/2026.
 
 | Trường | Nội dung |
 |---|---|
@@ -53,14 +53,14 @@ Phần còn thiếu là ghi chú, ngân sách riêng, nơi dự phòng, và câu
 
 ## 4. Phương án
 
-### Câu 1. Phạm vi — **Bình chọn A, 30/12/2026; chờ Sang xác nhận**
+### Câu 1. Phạm vi — **Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026**
 
 | | Nội dung | Được | Mất |
 |---|---|---|---|
 | **A** (đề xuất) | Chỉ làm phần còn thiếu | Bốn phiếu nhỏ; App không phải sửa phần đã nối | Khác danh sách route trong issue |
 | **B** | Đủ sáu route và `version` từng hoạt động | Đúng nguyên văn issue | Trái quyết định 23/12; hai đường ghi song song; App nối lại TASK-120 |
 
-### Câu 2. Thứ tự trong ngày (CQ-IT-03) — **Bình chọn A, 30/12/2026; chờ Sang xác nhận**
+### Câu 2. Thứ tự trong ngày (CQ-IT-03) — **Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026**
 
 | | Nội dung | Được | Mất |
 |---|---|---|---|
@@ -86,10 +86,10 @@ Ghi chú mất, **App báo trước** khi người dùng chọn phương án. N�
 
 | | |
 |---|---|
-| **Phương án chọn** | Câu 1, câu 2: A (Bình chọn A, 30/12/2026; chờ Sang xác nhận). Câu 3: cả nhóm. Câu 4: mất, App báo trước |
+| **Phương án chọn** | Câu 1, câu 2: A (Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026). Câu 3: cả nhóm. Câu 4: mất, App báo trước |
 | **Chốt thêm** | Bình, 31/12/2026: mỗi hoạt động một ghi chú và một nơi dự phòng, chưa làm "Chuyển vào dự phòng" (thiết kế RD-57 vẽ danh sách, cần Sang sửa); tổng của chuyến chia sẻ có bật "Chi phí" gồm ngân sách riêng |
-| **Người quyết · ngày** | Bình · 30/12/2026 (cả bốn câu); Sang chưa xác nhận câu 1, 2 |
-| **Đã ghi DECISIONS** | chưa; ghi khi Sang xác nhận câu 1, 2 |
+| **Người quyết · ngày** | Bình · 30/12/2026 (cả bốn câu); Sang xác nhận câu 1, 2, Bình báo lại 31/12/2026 |
+| **Đã ghi DECISIONS** | 31/12/2026 |
 
 ### Nếu Sang không đồng ý, chọn B
 
@@ -109,4 +109,4 @@ Ghi chú mất, **App báo trước** khi người dùng chọn phương án. N�
 | `afp-backend/docs/specs/data-model.md` | Ba cột của `itinerary_activity` |
 | Phiếu Backend | TASK-189 → 192 |
 | App | Nối ba tấm của RD-57; gửi ba giá trị khi hoàn tác xoá; "Dự kiến" khi chưa đặt ngân sách lấy giá vé nhân số người; báo trước khi chọn phương án |
-| PRD RD | AC-LT-25.3 nếu câu 2 chọn A. File của Sang, không sửa ở đây |
+| PRD RD | AC-LT-25.3, vì câu 2 chọn A. File của Sang, không sửa ở đây |

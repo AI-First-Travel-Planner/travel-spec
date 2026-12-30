@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 31/12/2026 | CR-022: chỉ làm ghi chú, ngân sách riêng, một nơi dự phòng của hoạt động; đổi giờ, chuyển ngày, xoá, hoàn tác vẫn dùng `PUT …/activities` với `version` của cả lịch. CQ-IT-03: thứ tự trong ngày theo giờ, thay ý chốt 17/12; AC-LT-25.3 (PRD RD) cần sửa theo | Bình chọn 30/12/2026 · Sang xác nhận (Bình báo lại 31/12/2026) | CR-022 | `itinerary-api.md` v0.21 · CASC-E-054 |
 | 30/12/2026 | App hiện đánh giá địa điểm của mọi người ở cả ba bản, báo cáo qua người viết (`account`). Cùng điều kiện với bình luận: chưa lên track Google Play nào tới khi có CR sửa `community-api` §1.3 hoặc contract quản trị | Sang | TASK-186 §11 D1 | ESC-006 |
 | 30/12/2026 | Bản demo nội bộ hiện ảnh Google Maps cho quán ăn, chỗ ở chưa có ảnh; ghi nguồn, không ghi giấy phép; có cờ tắt; gỡ hết trước khi mở cho người ngoài nhóm | Bình chọn · Sang đồng ý, Bình báo lại 30/12/2026 · **chờ Sang duyệt trên PR** | CR-020 | CR-020 · ADR-E11 mục 12 · CASC-E-048 |
 | 30/12/2026 | Gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` thì coi là chưa xoá: app không báo đã xoá, về đăng nhập. Sửa chữ `account-api.md` §2.9 và RD-74. Chạm afp-app, afp-design, contract, afp-backend (chỉ tài liệu) | Sang | travel-connect BUG-044, PR #272 | CASC-E-049 |
