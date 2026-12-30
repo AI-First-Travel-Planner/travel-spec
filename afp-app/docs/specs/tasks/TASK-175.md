@@ -121,7 +121,7 @@ n/a: không lưu xuống máy. `customToken`, email và cờ "cần phiên mới
 8. **Gửi lại email, xoá tài khoản khi đang cần phiên mới.** Lấy lại phiên trước, đúng một lượt mục 6, chờ bước đang chạy và phần còn lại của 30 giây nếu có. Xong thì mới gọi §2.15 hoặc §2.9.
    - Lượt đó không thành: báo lỗi ngay ở chỗ đang bấm (gửi lại: ngay trên nút; xoá: như xoá không thành công), không gọi §2.15, §2.9, và mục 6 chạy tiếp ở phía sau.
    - Lượt đó nhận `401`: theo mục 7. Với xoá tài khoản, lượt này chạy trước khi `_guardSessionEnd` bật `_ending`, nếu không `_closeSession` sẽ bỏ qua.
-   - Lý do không gọi thẳng §2.9: app coi `401` ở đó là tài khoản đã xoá, còn ở đây `401` chỉ có nghĩa là mất phiên.
+   - Lý do không gọi thẳng §2.9: phiên có thể đã bị huỷ, app chỉ còn token cũ và không làm mới được. Token đó hết hạn thì lần gọi đầu nhận `401` và không xoá được gì. Nếu lần đầu mất kết nối hoặc gặp lỗi máy chủ, gọi lại nhận `401 AUTH_TOKEN_*` thì app coi là đã xoá (`account-api.md` v1.2.1 §2.9), trong khi ở đây có thể chỉ là token cũ hết hạn.
 9. **Đăng xuất và kết thúc phiên.**
    - Bấm Đăng xuất: dừng hẹn giờ và bỏ kết quả của lời gọi §2.14, §2.3, §2.15 đang chạy. Đang mở phiên bằng `customToken` thì chờ tối đa 5 giây rồi đăng xuất.
    - Lần mở phiên xong muộn sau khi đã đăng xuất: tầng data đóng phiên đó ngay. Lần đăng nhập kế tiếp chờ việc này xong mới bắt đầu, để không đóng nhầm phiên mới.
@@ -215,7 +215,7 @@ SP-45 trên máy thật với staging, sau khi Backend chạy theo v1.3. Giữ n
 
 ## 11. Giả định & Câu hỏi mở
 
-- **ESC — Contract chưa ký.** §5 theo chữ đề xuất ở CR-021, `account-api.md` v1.2 đang có hiệu lực vẫn trả `200 Account`. Chưa code cho tới khi v1.3 merge và afp-app ACK cascade.
+- **ESC — Contract chưa ký.** §5 theo chữ đề xuất ở CR-021, `account-api.md` v1.2.1 đang có hiệu lực vẫn trả `200 Account`. Chưa code cho tới khi v1.3 merge và afp-app ACK cascade.
 - **Q1 của CR-021 (Bình):** phiếu dựa vào việc `409` ở lần gọi đầu nghĩa là phiên còn nguyên. Nếu Backend vẫn trả `409` sau khi đã đổi rồi khôi phục email ở Firebase, §6 mục 1 và TC-T175-17 phải sửa.
 - **Q2 của CR-021 (Bình):** chọn cách nào thì app cũng không đổi; token bị từ chối đi theo §6 mục 7.
 - **A1 — Tắt hẳn app khi chưa lấy lại được phiên.** App không ghi việc này xuống máy, nên người dùng có thể phải đăng nhập lại trong tối đa 1 giờ. Đăng nhập lại là hết.

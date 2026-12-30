@@ -1,6 +1,6 @@
 # CR-021 · Đổi email liên hệ mà vẫn giữ phiên đăng nhập
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Sang chọn phương án A ngày 30/12/2026; chờ Bình (Backend TL) thẩm định phần contract.** Phiếu này chưa sửa contract: `account-api.md` v1.2 vẫn có hiệu lực cho tới khi PR sửa contract merge.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Sang chọn phương án A ngày 30/12/2026; chờ Bình (Backend TL) thẩm định phần contract.** Phiếu này chưa sửa contract: `account-api.md` v1.2.1 vẫn có hiệu lực cho tới khi PR sửa contract merge.
 
 | Trường | Nội dung |
 |---|---|
@@ -10,7 +10,7 @@
 | **Sức ép thời gian** (deadline thật, vì sao) | Chưa có hạn riêng. Chặn app TASK-175 (email liên hệ, màn RD-39) |
 | **Nấc vào** (`WORKFLOW.md` §8) | L3: đổi API contract |
 | **Hệ bị chạm** | afp-backend (sửa mã) · afp-app (chưa gọi route này) · afp-design (mục email liên hệ ở RD-39 chưa vẽ) · ecosystem (contract) |
-| **Contract đổi?** | có: `account-api.md` v1.2 → v1.3, §2.14; **phá vỡ** (đổi hình dạng `200`) |
+| **Contract đổi?** | có: `account-api.md` v1.2.1 → v1.3, §2.14; **phá vỡ** (đổi hình dạng `200`) |
 | **Feature / mã BRD liên quan** | F-92 · FR-TK-92 (AC-TK-92.2, AC-TK-92.5) · ADR-E06 sửa 16/12/2026 P4 · Backend TASK-045 · travel-backend issue #172 |
 
 ## 1. Cần gì
@@ -143,7 +143,7 @@ Cách nào cũng còn một phần: trước khi mật khẩu được đặt l�
 
 | Nơi | Sửa gì |
 |---|---|
-| `account-api.md` v1.2 → v1.3 | §1.1 (nêu đủ các endpoint cấp token `custom`) · §2.14 · §2.15 (điều kiện ID token) · §5 (mock `customToken = "mock-custom-token"`, thêm ca `verificationEmailSent = false`) · §6 |
+| `account-api.md` v1.2.1 → v1.3 | §1.1 (nêu đủ các endpoint cấp token `custom`) · §2.14 · §2.15 (điều kiện ID token) · §5 (mock `customToken = "mock-custom-token"`, thêm ca `verificationEmailSent = false`) · §6 |
 | `registry.md` | Ba dòng `contact-email` |
 | `CASCADE-ALERTS.md` | CASC-E mới, cấp số khi mở PR contract; afp-app ACK trước merge |
 | ADR-E06 | P4: huỷ phiên và `customToken` · S4: lỗi gửi thư không áp `503`, `429` cho §2.14 |
