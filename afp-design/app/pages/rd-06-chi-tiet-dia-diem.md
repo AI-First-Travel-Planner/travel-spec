@@ -30,6 +30,7 @@
 - Nút mở gập "Bản đồ": bản đồ nhỏ đứng yên, ghim ở giữa, nút "Chỉ đường".
 - Dòng liên kết "Xem trên trang nhà cung cấp", dòng phụ "Ứng dụng không đặt chỗ hay thanh toán."
 - Khối chấm sao: "Bạn đã tới đây chưa?" và năm sao. Đã chấm thì thành "Đánh giá của bạn", số sao, lời đánh giá, nút sửa.
+- "Đánh giá của mọi người" (Sang duyệt mockup 30/12/2026): ba đánh giá mới nhất của người khác, mỗi cái có ảnh đại diện, tên, sao, ngày, lời cắt ở ba dòng, ba chấm; từ 4 đánh giá thì có nút "Xem tất cả {n} đánh giá".
 - "Check-in tại đây" có nút "Check-in", dưới là bài check-in của mọi người kèm điểm bốn mặt: Đồ ăn, Giá cả, Không gian, Dịch vụ.
 - "Tham quan gần đây", "Ăn uống gần đây": dải thẻ trong 15 km, gần trước. Thẻ có ảnh, tên, "Tạm đóng cửa" nếu có, sao và khoảng cách, địa chỉ, nút lưu.
 - Nút tròn nổi "+" ở góc dưới: "Lưu hoặc thêm vào chuyến đi".
@@ -51,6 +52,7 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 | Chọn chuyến (RD-06i) | Tấm "Thêm vào chuyến nào?": chuyến chưa đi xong, mới trước. Dòng phụ là ngày đi, hoặc "Đã có trong ngày {n}", "Đã có, chưa xếp giờ", "Đang là chỗ ở của chuyến" (khoá, có dấu tích). Cách xa hơn 60 km: thêm "Nơi này cách {thành phố} {km}" | Chỗ ở có giá: đổi chỗ ở, snackbar "Đã đổi chỗ ở của chuyến {thành phố}" có Hoàn tác. Nơi khác: mở tấm chọn ngày giờ |
 | Chưa có chuyến | "Bạn chưa có chuyến nào sắp đi." | "Lên lịch với AI" |
 | Chấm sao (RD-06k) | Tấm "Đánh giá của bạn": năm sao, chữ theo số sao (Tệ, Chưa ổn, Tạm được, Thích, Rất thích), ô "Kể thêm nếu bạn muốn" (500 ký tự) | "Gửi đánh giá" hoặc "Lưu"; "Xoá đánh giá". Snackbar "Cảm ơn bạn đã đánh giá", "Đã lưu đánh giá", "Đã xoá đánh giá" (có Hoàn tác) |
+| Đánh giá của mọi người | Tấm xem tất cả: "{điểm} điểm · {n} đánh giá", danh sách mới trước, lời hiện đủ, của mình ghi "Bạn" và không có ba chấm. Chưa ai khác đánh giá hoặc tải lỗi: ẩn phần này trên trang. Khung: [`rd-06-danh-gia-moi-nguoi@states.png`](../exports/screens/rd-06-danh-gia-moi-nguoi@states.png) | Tên: mở RD-08. Ba chấm: "Xem trang của {tên}", "Báo cáo {tên}" rồi chọn lý do, snackbar "Đã gửi báo cáo" |
 | Có trong lịch trình (RD-06l) | Tấm "Lịch trình công khai", "Chỉ hiện các lịch trình được chia sẻ công khai." | Mở RD-10 |
 | Tuỳ chọn | Menu "Đề xuất chỉnh sửa", "Báo đóng cửa hoặc không tồn tại" (khoá khi đã báo) | Chọn mục |
 | Báo đóng cửa (RD-06m) | Tấm "Nơi này thế nào?": Tạm đóng cửa, Đóng cửa hẳn, Không có nơi này, Trùng với nơi khác | Snackbar "Đã gửi báo cáo" có Hoàn tác; dải cảnh báo hiện ở đầu trang |
@@ -73,6 +75,7 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 | Điểm, số lượt đánh giá ở đầu trang | `ReviewSummary.averageStars`, `count` (người dùng app chấm) | `count` = 0: "Đánh giá: chưa xác định". Đang tải, lỗi: ẩn |
 | Điểm trên thẻ nơi gần đây | `Place.rating`, `ratingCount` | null: ẩn |
 | Đánh giá của bạn | `ReviewSummary.myReview` | null: "Bạn đã tới đây chưa?". Đang tải, lỗi: ẩn khối |
+| Đánh giá của mọi người | `Review[]` của `…/reviews` (`author`, `stars`, `content`, `createdAt`, `isMine`) | `content` null: không có dòng chữ |
 | Có trong {n} lịch trình | `pagination.total` của `…/shared-trips` | 0, đang tải, lỗi: ẩn dòng |
 | Toạ độ, bản đồ | `Place.coordinates` | null: "Không định vị được trên bản đồ." |
 | Trang nhà cung cấp | `Place.providerUrl` | null: ẩn dòng liên kết |
