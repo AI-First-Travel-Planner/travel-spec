@@ -1,5 +1,5 @@
 ---
-version: v0.8
+version: v0.9
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -40,7 +40,7 @@ Nạp dữ liệu (AC-F34.7) là lệnh vận hành của Backend, không có en
 | `limit` | integer | — | 1–50, mặc định 20 |
 | `offset` | integer | — | ≥ 0, mặc định 0 |
 
-- **Thứ tự:** ⏳ điểm đánh giá giảm dần rồi số lượt đánh giá giảm dần (cùng cách xếp địa điểm phổ biến — BRULE-ATP-29); địa điểm thiếu đánh giá xếp cuối. PRD không nêu thứ tự cho tìm kiếm — CQ-PL-01.
+- **Thứ tự** (từ v0.9): số lượt đánh giá giảm dần, rồi điểm đánh giá giảm dần, rồi `id` tăng dần; thiếu số lượt xếp cuối, cùng số lượt mà thiếu điểm thì xếp sau. Có hay không có `type`, `q` đều theo thứ tự này. Chỉ áp cho endpoint này, không đổi BRULE-ATP-29 (CQ-PL-01).
 - **Response `200`:** danh sách `Place` (§3.1) + `pagination`.
 
 ```json
@@ -273,10 +273,11 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.6 | 28/12/2026 | §3.4 `source`: ghi nhãn "ước tính theo loại địa điểm" cho giá. Không đổi field, kiểu, giá trị khác (TASK-159; Sang đồng ý, Bình báo lại 28/12/2026) | CASC-E-041 |
 | v0.7 | 29/12/2026 | Thêm `Place.origin`, §3.8 nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.8 | 30/12/2026 | §3.7 thêm loại "ảnh ngoài": `license = null` kèm `sourceUrl` khác `null`. Không đổi field, kiểu (CR-020; Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR) | CASC-E-048 |
+| v0.9 | 30/12/2026 | §2.1: xếp theo số lượt đánh giá trước, điểm đánh giá sau; trước đây ngược lại. Không đổi field, kiểu, tham số (TASK-186; Bình chọn 30/12/2026, chờ Sang duyệt trên PR) | CASC-E-052 |
 
 ## 7. Câu hỏi mở
 
 | ID | Câu hỏi | Ảnh hưởng | Đề xuất người quyết |
 |---|---|---|---|
-| CQ-PL-01 | Thứ tự kết quả tìm địa điểm khi thêm hoạt động (tạm theo đánh giá) | §2.1 | Designer / chủ dự án |
+| CQ-PL-01 | Thứ tự kết quả tìm địa điểm. Bình chọn 30/12/2026: theo số lượt đánh giá (v0.9), chờ Sang duyệt trên PR | §2.1 | Designer / chủ dự án |
 | CQ-PL-02 | "Ngày đóng cửa" trong dữ liệu là theo thứ trong tuần, theo ngày cụ thể hay cả hai — tuỳ nguồn ADR-E04 | §3.2 · F-GD1-18 | Backend TL + Data (ADR-E04) |

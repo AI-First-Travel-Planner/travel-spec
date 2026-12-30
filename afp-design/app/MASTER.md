@@ -201,7 +201,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `Checkbox` | Nhập liệu | M1 | Trong app, ô đồng ý không bao giờ tích sẵn. | 53, 10, 41 |
 | `Switch` | Nhập liệu | M3 | Mặc định tắt. Bật lần đầu mới xin quyền. | 25, 42 |
 | `SearchField` | Nhập liệu | M1 | Dùng ở Chọn địa điểm và trang quản trị. | 52, 14, 26 |
-| `RatingInput` | Nhập liệu | M3 | Chỉ mình người dùng thấy. Chờ backend. | 24, 38 |
+| `RatingInput` | Nhập liệu | M3 | Năm sao, mỗi sao một nút 48dp. Lần chấm được cộng vào điểm chung của nơi. | 24, 38 |
 | `AppBar` | Điều hướng | M1 | Thanh hoà vào nền, khi cuộn mới có nền trắng và tên màn. Màu xanh để dành cho nút bấm. Ảnh là ảnh điểm đến có sẵn trong app. | 53, 54, 55, 09, 10, 12, 15, 19, 20, 36, 37, 38, 39, 43, 44, 45, 46 |
 | `BottomNav` | Điều hướng | M1 | Năm mục từ M1, AI ở giữa. Nền xanh nhạt trượt theo mục đang chọn. Khe quanh nút AI đều 7. Nút AI mở biểu mẫu chuyến đi; mở phần trò chuyện khi backend có. | 51, 52, 11, 42 |
 | `DayTabs` | Điều hướng | M1 | Trượt ngang khi chuyến dài hơn màn. | 20, 21, 38 |

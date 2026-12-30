@@ -43,6 +43,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 | account | `travel_profile` | GĐ1 | ✅ V4 | #4 `user_profile`, #5, #6 |
 | account | ~~`deletion_request`~~ | — | ⛔ bỏ theo CR-001 Q2 (trang web xoá tài khoản Withdrawn 09/12/2026) | — |
 | account | `deletion_log` | GĐ1 | 📝 TASK-017 (V9) | — (thiếu ở v1) |
+| account | `identity_deletion` | GĐ1 | 📝 TASK-184 (tạm V46) | — |
 | account | `revoked_token` | GĐ1 | 📝 TASK-017 (V9) | — |
 | common | `idempotency_key` | GĐ1 | ✅ V3 | thay cột idempotency của #39 |
 | common | `rate_limit_counter` | GĐ1 | ⏳ OQ-16 | — |
@@ -151,6 +152,8 @@ Bám `web-account-deletion.md`.
 **~~`deletion_request`~~** (⛔ bỏ theo CR-001 Q2, không tạo bảng) — `id` · `email varchar(254)` · `account_id → account ON DELETE CASCADE` · `code_hash varchar(128)` (không lưu mã gốc) · `attempts smallint` · `status varchar(16)` ∈ `pending·verified·expired·completed` · `expires_at` · `verified_at` · `complete_by date` · `created_at`.
 
 **`deletion_log`** (V9, TASK-017) — **không FK** (phải còn sau khi tài khoản bị xoá): `id` · `account_hash varchar(128) UNIQUE` (SHA-256 của `sub`, không PII) · `requested_via varchar(8)` ∈ `app·web` · `deleted_at` · `idp_deleted_at timestamptz` (NULL = bước xoá danh tính IdP chưa xong — gọi lại chạy tiếp, `account-api.md` §2.9) · `purge_after timestamptz` (≤ 30 ngày, AC-F09.4).
+
+**`identity_deletion`** (tạm V46, số chốt lúc ghép; TASK-184) — hàng chờ xoá danh tính ở IdP, xoá dòng ngay khi IdP xoá xong: `deletion_log_id uuid PK → deletion_log ON DELETE CASCADE` · `firebase_uid varchar(128)` (không lưu email, số điện thoại) · `attempts int` · `created_at` · `next_attempt_at`. **Không FK tới `account`** (dòng phải còn sau khi tài khoản bị xoá). Index `(next_attempt_at)`.
 
 **`revoked_token`** (V9, TASK-017) — token đã đăng xuất (`account-api.md` §2.6): `token_hash varchar(64) PK` (SHA-256, không lưu token) · `account_id → account ON DELETE CASCADE` · `expires_at` (tới hết hạn token). Index `(expires_at)`, dọn mỗi giờ. Thu hồi theo từng token — thiết bị khác không bị ảnh hưởng (OQ-BE-11).
 

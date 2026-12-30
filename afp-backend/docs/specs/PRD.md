@@ -1,8 +1,10 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.21 · Ngày: 30/12/2026 (thay v2.20)
+> Schema: DEV-PRD-1.1 · Version: v2.23 · Ngày: 30/12/2026 (thay v2.22)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.23 — 30/12/2026 — AC-BE-40.6: danh sách địa điểm xếp theo số lượt đánh giá trước, điểm đánh giá sau (TASK-186, CQ-PL-01). Đồng bộ `place-api.md` v0.9 (CASC-E-052). Bình chọn 30/12/2026, chờ Sang duyệt trên PR.
+> Change log: v2.22 — 30/12/2026 — FR-BE-08: thêm AC-BE-08.8, Backend tự chạy tiếp bước xoá danh tính IdP khi lần đầu lỗi (TASK-184). Không đổi contract. Bình chọn cách làm 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.21 — 30/12/2026 — thêm FR-BE-64 (ảnh ngoài cho quán ăn, chỗ ở ở bản demo nội bộ, CR-020, TASK-180). Đồng bộ `place-api.md` v0.8 (CASC-E-048). Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR.
 > Change log: v2.20 — 29/12/2026 — Thêm FR-BE-63 (ảnh đại diện) theo issue travel-backend #141 (Sang chốt 26/12/2026), TASK-176, 177. Đồng bộ `community-api.md` v0.2, `media-api.md` v0.1.2, `notification-api.md` v0.1.1 (CASC-E-047).
 > Change log: v2.19 — 29/12/2026 — thêm FR-BE-62 (ảnh điểm đến, TASK-174). Đồng bộ `trip-api.md` v0.5 (CASC-E-046). Sang đồng ý, Bình báo lại 29/12/2026.
@@ -261,6 +263,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-08.5 — Given đã xoá When đăng ký lại cùng email Then tạo tài khoản mới, không có dữ liệu cũ (AC-F08.4).
   - AC-BE-08.6 — Given tài khoản đã xoá When người dùng hoặc đội vận hành muốn khôi phục Then không có lệnh hay endpoint khôi phục (AC-F08.5).
   - AC-BE-08.7 — Có bắt xác thực lại trước khi xoá không: ⏳ đường 1 không bắt `[chờ xác nhận — CQ-AC-04]`.
+  - AC-BE-08.8 — Given bước xoá danh tính IdP lỗi When App không gọi lại Then Backend tự chạy tiếp tới khi xong; mã danh tính chỉ giữ tới lúc đó, nhật ký xoá vẫn chỉ có dấu băm (TASK-184).
 - **Business rules áp dụng:** BRULE-ATP-42 · R-BE-13.
 - **Phụ thuộc:** FR-BE-01, FR-BE-21 (huỷ job) · FR-BE-46 · INT-05 · ⏳ ADR-E02 (cascade theo `account.id`), ADR-E06.
 - **Priority:** Must · Luồng AI.
@@ -906,7 +909,7 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
   - AC-BE-40.3 — Given dữ liệu thiếu (giờ mở cửa, thời lượng, giá, toạ độ) Then `null` + `status = unknown`, không bao giờ 0 (`place-api.md` §3.1).
   - AC-BE-40.4 — Given `destinationId` ngoài 6 điểm đến ⇒ `404 PLACE_DESTINATION_NOT_FOUND`; `q` 1 ký tự hoặc `limit = 0` ⇒ `422 PLACE_QUERY_INVALID`.
   - AC-BE-40.5 — Given địa điểm không có đường dẫn nhà cung cấp Then `providerUrl = null`; có thì là đường dẫn tĩnh, không tham số theo dõi (AC-F25.2, F25.3).
-  - AC-BE-40.6 — `q` ⏳ không phân biệt hoa thường và dấu; thứ tự ⏳ đánh giá rồi số lượt, thiếu đánh giá xếp cuối `[chờ xác nhận — CQ-PL-01]`.
+  - AC-BE-40.6 — `q` ⏳ không phân biệt hoa thường và dấu; thứ tự: số lượt đánh giá giảm dần, rồi điểm đánh giá giảm dần, rồi `id`; thiếu số lượt xếp cuối (TASK-186, CQ-PL-01).
 - **Business rules áp dụng:** R-BE-01 · BRULE-ATP-14.
 - **Phụ thuộc:** FR-BE-44.
 - **Priority:** Must · Must còn lại.
