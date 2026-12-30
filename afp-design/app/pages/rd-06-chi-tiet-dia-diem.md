@@ -47,7 +47,7 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 |---|---|---|
 | Nơi tham quan (RD-06) | Có giờ mở cửa, thời lượng, vé | Lưu, thêm, chấm sao, check-in |
 | Quán ăn (RD-06e), chỗ ở (RD-06f) | Dòng thông tin theo loại như bố cục | Như trên |
-| Thiếu thông tin (RD-06g) | "Giờ mở cửa" kèm dòng "Chưa có giờ mở cửa — hãy kiểm tra trước khi đi". "Thời lượng tham quan" kèm "Chưa có thời lượng — nằm trong Gợi ý chưa xếp giờ". Giá "chưa xác định". Địa chỉ "Địa chỉ: chưa xác định". Không có sao: "Đánh giá: chưa xác định" | Vẫn lưu, thêm được |
+| Thiếu thông tin (RD-06g) | "Giờ mở cửa" kèm dòng "Chưa có giờ mở cửa — hãy kiểm tra trước khi đi". "Thời lượng tham quan" kèm "Chưa có thời lượng — nằm trong Gợi ý chưa xếp giờ". Giá "chưa xác định". Địa chỉ "Địa chỉ: chưa xác định". Không có sao: "Đánh giá: Không có" | Vẫn lưu, thêm được |
 | Không có toạ độ | Mở Bản đồ thấy "Không định vị được trên bản đồ." | Không có |
 | Chưa ai check-in | "Chưa có ai check-in ở đây." | "Check-in" |
 | Lưu hoặc thêm (RD-06h) | Tấm "Lưu hoặc thêm": ảnh, tên, địa chỉ; ô ghi chú "Vì sao bạn lưu nơi này? Món nên thử, ai giới thiệu…" (300 ký tự); dòng "Thêm vào chuyến đi" ("Chọn chuyến, ngày và giờ"); dòng "Lưu lại" ("Giữ lại để xem sau"), đã lưu thì "Đã lưu" ("Chạm để bỏ lưu") | Snackbar "Đã lưu nơi này" hoặc "Đã bỏ lưu", có Hoàn tác |
@@ -74,7 +74,7 @@ Chưa có trong MASTER: nút tròn nổi, dải thẻ nơi gần đây, menu b�
 | Thời lượng | `Place.visitDuration.minutes` | null: dòng "Chưa có thời lượng — nằm trong Gợi ý chưa xếp giờ" |
 | Chi phí | `Place.price.amountVnd`, `unit` | null: "chưa xác định". 0 chỉ khi nguồn xác nhận miễn phí |
 | Món | `Place.dishes` | null: "chưa xác định" |
-| Điểm, số lượt đánh giá ở đầu trang | `ReviewSummary.averageStars`, `count` (người dùng app chấm) | `count` = 0: "Đánh giá: chưa xác định". Đang tải, lỗi: ẩn |
+| Điểm, số lượt đánh giá ở đầu trang | `ReviewSummary.averageStars`, `count` (người dùng app chấm) | `count` = 0: "Đánh giá: Không có". Đang tải, lỗi: ẩn |
 | Điểm trên thẻ nơi gần đây | `Place.rating`, `ratingCount` | null: ẩn |
 | Đánh giá của bạn | `ReviewSummary.myReview` | null: "Xếp hạng và đánh giá". Đang tải, lỗi: ẩn khối |
 | Đánh giá của mọi người | `Review[]` của `…/reviews` (`author`, `stars`, `content`, `createdAt`, `isMine`) | `content` null: không có dòng chữ |
