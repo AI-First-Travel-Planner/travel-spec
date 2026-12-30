@@ -23,7 +23,7 @@ Danh sách, thanh trên ⟨Δ 30/12 TASK-187⟩: tiêu đề "Trò chuyện", ic
 - Tin cuối dạng đặc biệt: "Tin nhắn đã thu hồi", "Bình chọn: {câu hỏi}", "Đã gửi một ảnh", "Đã gửi {nơi}", "Đã gửi bài ở {nơi}", "Đã gửi một chuyến đi".
 - Chuyến có từ hai người đã tham gia thì tự có nhóm chat. Không hiện cuộc nhắn riêng với người đã chặn.
 
-Tìm: ô "Tìm tên hoặc tin nhắn", nút "Thôi tìm". Gõ không dấu được. Kết quả chia "Cuộc trò chuyện" và "Tin nhắn"; chạm một tin thì mở đúng chỗ tin đó, tin được tô sáng.
+Tìm: ô "Tìm tên hoặc tin nhắn", nút "Thôi tìm". Gõ không dấu được. Kết quả chia "Cuộc trò chuyện" và "Tin nhắn"; chạm một tin thì mở đúng chỗ tin đó, tin được tô sáng. ⟨Δ 31/12 TASK-196⟩ Tạm thời mở cuộc ở tin mới nhất (Sang chốt 31/12/2026); nhảy đúng chỗ làm ở phiếu sau. Từ 2 ký tự mới tìm.
 
 Màn "Tìm bạn bè" ⟨Δ 30/12 TASK-187⟩: nút quay lại; ô "Tên người dùng" có "@" phía trước, con trỏ nằm sẵn, có chữ thì hiện nút "Xoá chữ đang tìm". Dừng gõ là tự tìm; phím Tìm thì tìm ngay. Máy chủ chỉ khớp đúng nguyên tên người dùng nên ra tối đa một người.
 - Kết quả là một dòng kiểu danh sách: ảnh đại diện 56, tên, "@tên người dùng", mũi tên. Thêm một dòng quan hệ nếu có: "Đây là bạn", "Đang theo dõi" hoặc "Đang theo dõi bạn". Không có nút trên dòng; theo dõi và nhắn tin làm ở RD-08.
@@ -80,7 +80,8 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Người tìm thấy ⟨Δ 30/12 TASK-187⟩ | `GET /api/app/v1/community/profiles/by-username/{username}` | Tên trống thì "Người dùng"; chưa có ảnh thì chữ tắt của tên |
-| Danh sách cuộc, chưa đọc, tắt thông báo ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.1, §2.9 | Bản prod: màn chờ |
+| Danh sách cuộc, chưa đọc, tắt thông báo ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.1, §2.9 | Bản prod: màn chờ. Người kia đã xoá tài khoản: "Người dùng đã xoá", ảnh chữ tắt ⟨Δ 31/12 TASK-196⟩ |
+| Tìm, người ở "Nhắn cho ai?" ⟨Δ 31/12 TASK-196⟩ | `chat-api.md` §2.10, §2.3 | Bản prod: màn chờ. Tin tìm được chưa rõ người kia: ảnh chữ tắt |
 | Tin nhắn riêng ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.2, §2.4, §2.5, §2.8 | Bản prod: màn chờ. Loại tin lạ: "Tin nhắn không hiển thị được ở phiên bản này" |
 | Tên nhóm, ảnh bìa, ngày đi | Chuyến đi: `GET /api/app/v1/trip/trips/{tripId}` → `destinations` | Ảnh điểm đến mặc định |
 | Thành viên nhóm | Chưa có trong contract (FL-27) | Không tạo nhóm |
