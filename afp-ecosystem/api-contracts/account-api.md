@@ -1,5 +1,5 @@
 ---
-version: v1.2.1
+version: v1.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -36,7 +36,7 @@ consumers: [afp-app]
 - Tài khoản ATP (`Account.id`, UUIDv7) gắn 1-1 với `sub` của IdP. Mọi dữ liệu người dùng lọc theo `Account.id` lấy từ token, không bao giờ lấy từ tham số do client gửi (R-03).
 - Từ v1.0: ID token có `firebase.sign_in_provider = phone` (vừa OTP) chỉ được nhận ở §2.11 và §2.13; mọi endpoint khác trả `401 AUTH_TOKEN_INVALID`. Đăng nhập thường của tài khoản số điện thoại đi qua §2.12 (ADR-E06 P1, P2).
 - Token còn hạn nhưng chưa có tài khoản ATP (chưa đồng ý 18+) ⇒ mọi endpoint cần đăng nhập trả `403 ACCOUNT_NOT_REGISTERED`, trừ `POST /me` và `GET /legal`.
-- ⏳ **Giả định IdP = Firebase Authentication** theo ADR-E06 (*Proposed*, chưa có file ADR). Ánh xạ: `firebase.sign_in_provider` `password` → `email_password`, `google.com` → `google`; `email_verified` → `emailVerification`. Từ v1.0: tài khoản số điện thoại có `signInMethods = ["phone_password"]` bất kể `sign_in_provider` của token (`phone` lúc vừa OTP, `custom` sau §2.12). Đổi IdP chỉ đổi phần ánh xạ ở Backend, **không đổi contract**. Đường 2 nếu ADR-E06 chọn tự xây: thêm endpoint đăng ký/đăng nhập vào contract này (bump minor), các endpoint hiện có giữ nguyên.
+- ⏳ **Giả định IdP = Firebase Authentication** theo ADR-E06 (*Proposed*, chưa có file ADR). Ánh xạ: `firebase.sign_in_provider` `password` → `email_password`, `google.com` → `google`; `email_verified` → `emailVerification`. Từ v1.0: tài khoản số điện thoại có `signInMethods = ["phone_password"]` bất kể `sign_in_provider` của token (`phone` lúc vừa OTP, `custom` sau khi App mở phiên bằng `customToken` của §2.11, §2.12, §2.13 hoặc §2.14). Đổi IdP chỉ đổi phần ánh xạ ở Backend, **không đổi contract**. Đường 2 nếu ADR-E06 chọn tự xây: thêm endpoint đăng ký/đăng nhập vào contract này (bump minor), các endpoint hiện có giữ nguyên.
 
 ## 2. Endpoint
 
@@ -271,21 +271,37 @@ Số điện thoại **không** gửi trong body: Backend lấy từ claim `phon
 - **Auth:** Bearer ID token `phone` (vừa OTP). **Header:** `Idempotency-Key` bắt buộc.
 - **Request body:** `{ "newPassword": "<8–128 ký tự>" }`.
 - **Response `200`:** `{ "customToken": "<string>", "account": Account }`.
-- **Quy tắc:** số của token không có tài khoản ATP ⇒ `403 ACCOUNT_NOT_REGISTERED` (người gọi đã giữ số, báo rõ được). Có ⇒ đặt mật khẩu mới ở IdP, thu hồi mọi phiên cũ (máy khác phải đăng nhập lại), đặt bộ đếm sai mật khẩu §2.12 về 0, trả custom token mới.
+- **Quy tắc:** số của token không có tài khoản ATP ⇒ `403 ACCOUNT_NOT_REGISTERED` (người gọi đã giữ số, báo rõ được). Có ⇒ đặt mật khẩu mới ở IdP, thu hồi mọi phiên cũ (máy khác phải đăng nhập lại), đặt bộ đếm sai mật khẩu §2.12 về 0, trả custom token mới. Từ v1.3: `customToken` cấp trước lần đặt lại này, ở bất kỳ endpoint nào, cũng hết tác dụng; phiên mở bằng token đó nhận `401 AUTH_SESSION_REVOKED`.
 - **Lỗi:** `401 AUTH_*` · `403 ACCOUNT_NOT_REGISTERED` · `422 ACCOUNT_REGISTRATION_INVALID` (`newPassword` sai độ dài) · `400 COMMON_IDEMPOTENCY_KEY_REQUIRED` · `503 COMMON_SERVICE_UNAVAILABLE`.
 
-### 2.14 `PUT` · `DELETE /api/app/v1/account/me/contact-email` — email liên hệ (từ v1.0)
+### 2.14 `PUT` · `DELETE /api/app/v1/account/me/contact-email` — email liên hệ (từ v1.0, đổi phản hồi ở v1.3)
 
-- **Phủ:** ADR-E06 sửa 16/12/2026 P4. Chỉ tài khoản `phone_password`; tài khoản email hoặc Google ⇒ `409 ACCOUNT_CONTACT_EMAIL_NOT_APPLICABLE`.
+- **Phủ:** ADR-E06 sửa 16/12/2026 P4 · CR-021. Chỉ tài khoản `phone_password`; tài khoản email hoặc Google ⇒ `409 ACCOUNT_CONTACT_EMAIL_NOT_APPLICABLE`.
 - **Auth:** Bearer.
-- **`PUT`** body `{ "email": "<≤ 254 ký tự>" }` ⇒ `200 Account` với `contactEmail` mới, `contactEmailVerification = unverified`; IdP gửi thư xác minh (như §2.4). Email đã thuộc tài khoản khác ⇒ `409 ACCOUNT_CONTACT_EMAIL_IN_USE` (chỉ báo trùng, không nói thuộc ai). Sai định dạng ⇒ `422 ACCOUNT_EMAIL_INVALID`. Đổi sang email khác ⇒ về `unverified`, gửi lại thư. PUT cùng email đang có ⇒ `200`, không gửi lại.
-- **`DELETE`** ⇒ `200 Account` với `contactEmail = null`, `contactEmailVerification = null`. Không có email liên hệ ⇒ vẫn `200`.
-- Email liên hệ **không** dùng để đăng nhập. Chưa có thông báo qua email ở v1.0.
-- **Lỗi thư:** `503 ACCOUNT_EMAIL_SEND_FAILED` (email liên hệ vẫn được lưu, gửi lại bằng §2.15) · `429 COMMON_RATE_LIMITED`.
+- **Response `200`** (cả `PUT` và `DELETE`, ba khoá luôn có mặt):
+
+  ```json
+  { "customToken": "<string>", "verificationEmailSent": true, "account": { } }
+  ```
+
+  | Field | Kiểu | Ý nghĩa |
+  |---|---|---|
+  | `customToken` | string, luôn có | Cấp **sau** khi đổi email. App đăng nhập lại IdP bằng token này, vì IdP đã huỷ phiên cũ. Hạn 1 giờ |
+  | `verificationEmailSent` | boolean, null được | `true` đã gửi thư · `false` email đã lưu nhưng chưa xác nhận gửi được thư · `null` lần gọi này không cần gửi thư (`DELETE`, `PUT` cùng email đang có) |
+  | `account` | `Account` | Tài khoản sau khi đổi |
+
+- **`PUT`** body `{ "email": "<≤ 254 ký tự>" }`: lưu `contactEmail` mới, `contactEmailVerification = unverified`, IdP gửi thư xác minh. Email đã thuộc tài khoản khác ⇒ `409 ACCOUNT_CONTACT_EMAIL_IN_USE` (chỉ báo trùng, không nói thuộc ai). Sai định dạng ⇒ `422 ACCOUNT_EMAIL_INVALID`. Cùng email đang có (không phân biệt hoa thường) ⇒ `200`, không gửi thư, vẫn trả `customToken`.
+- **`DELETE`:** `contactEmail = null`, `contactEmailVerification = null`. Không có email liên hệ ⇒ vẫn `200` và vẫn trả `customToken`.
+- **`409`, `422`:** lần gọi này không đổi email, không huỷ phiên.
+- **Không gửi được thư vẫn là `200`** với `verificationEmailSent = false`. Từ v1.3, §2.14 không còn trả `503 ACCOUNT_EMAIL_SEND_FAILED`, cũng không trả `429` vì IdP báo vượt hạn mức gửi thư.
+- **Gửi lại thư:** App hiện nút gửi lại khi `account.contactEmailVerification = unverified`, không dựa vào `verificationEmailSent`. Gọi §2.15 bằng ID token lấy **sau** khi mở phiên bằng `customToken`.
+- **`503 COMMON_SERVICE_UNAVAILABLE` hoặc mất phản hồi:** email có thể đã đổi hoặc chưa, phiên có thể đã bị huỷ. App gọi lại §2.14 bằng ID token cũ khi token còn hạn để lấy `customToken`. Gọi lại mà nhận `409` hoặc `422` thì phiên vẫn có thể đã mất từ lần trước: App đọc `GET /me` bằng token cũ, rồi `PUT` đúng email đang có, hoặc `DELETE` nếu chưa có email, để lấy `customToken`. Token hết hạn ⇒ đăng nhập lại bằng §2.12.
+- **Máy khác** của cùng tài khoản phải đăng nhập lại khi ID token đang giữ hết hạn (tối đa 1 giờ).
+- Email liên hệ **không** dùng để đăng nhập. Chưa có thông báo qua email.
 
 ### 2.15 `POST /api/app/v1/account/me/contact-email/verification` — gửi lại thư xác minh email liên hệ (từ v1.0)
 
-- **Auth:** Bearer. **Header:** `Idempotency-Key` bắt buộc. **Body:** `{}`.
+- **Auth:** Bearer. Sau khi đổi email bằng §2.14, ID token phải lấy từ phiên mở bằng `customToken` mới; dùng token cấp trước lúc đổi thì IdP từ chối và trả `503 ACCOUNT_EMAIL_SEND_FAILED`. **Header:** `Idempotency-Key` bắt buộc. **Body:** `{}`.
 - **Response `202`:** `{ "sentAt": "<ISO UTC>" }`. Quy tắc và lỗi như §2.4, thay `emailVerification` bằng `contactEmailVerification`. Chưa có email liên hệ ⇒ `409 ACCOUNT_CONTACT_EMAIL_NOT_SET`. Liên kết mở trang hành động của IdP như §2.10.
 
 ### 2.16 `PATCH /api/app/v1/account/me` — đổi tên hiển thị (từ v1.2)
@@ -437,6 +453,8 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | `Bearer mock:phone-foreign` | Token `phone` của số `+14155550100` ⇒ §2.11 trả `422 ACCOUNT_PHONE_NOT_SUPPORTED` — từ v1.0 |
 | §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
 | §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
+| §2.14 thành công | `customToken = "mock-custom-token"`; `verificationEmailSent = true` khi `PUT` email mới, `null` khi `DELETE` hoặc `PUT` cùng email — từ v1.3 |
+| §2.14 `PUT` với `mail-down@example.com` | `200`, email đã lưu, `verificationEmailSent = false` — từ v1.3 |
 | `Bearer mock:google-new` | Từ v1.2: token có claim `name = "Google New"` ⇒ `POST /me` không gửi `displayName` vẫn `201`, `displayName = "Google New"` |
 | `Bearer mock:google-no-name` | Danh tính Google không có claim `name`, chưa có tài khoản ATP ⇒ `POST /me` không gửi `displayName` trả `422 COMMON_VALIDATION_FAILED` fieldError `displayName`; gửi kèm thì `201` — từ v1.2 |
 | Tài khoản mock có sẵn | `mock:user-b` có `displayName = "Mock User 2"`; các tài khoản mock khác `displayName = null` (như tài khoản tạo trước v1.2) — từ v1.2 |
@@ -456,6 +474,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v1.1 | 18/12/2026 | Gộp Google vào tài khoản email chưa xác minh: gỡ mật khẩu, thu hồi phiên mật khẩu mở trước đó (`401 AUTH_SESSION_REVOKED`), §2.2, §2.3 thêm `503 COMMON_SERVICE_UNAVAILABLE`; §1 ghi khoá đăng nhập do Firebase; mock `mock:user-unverified-google`, hậu tố `@<epoch>` cho `auth_time`; đóng CQ-AC-01. Không đổi shape, không mã lỗi mới. Nguồn: AC-F04.5 sửa 18/12/2026, ADR-E06 sửa 18/12/2026, TASK-066 | CASC-E-027 |
 | v1.2 | 19/12/2026 | **Breaking:** `POST /me` (token email) và `POST /phone-registrations` bắt buộc `displayName`; Google lấy claim `name` khi không gửi. Thêm `Account.displayName`, `PATCH /me` đổi tên (§2.16). Tên hiển thị một nguồn cho tài khoản và cộng đồng. Lỗi dùng mã có sẵn (`COMMON_VALIDATION_FAILED`, `ACCOUNT_REGISTRATION_INVALID`). Mock `mock:google-no-name`. App đề nghị thêm (Bình chuyển lời 19/12/2026). Nguồn: TASK-067 | CASC-E-028 |
 | v1.2.1 | 30/12/2026 | §2.9: gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` là **chưa xoá**, chỉ `401 AUTH_TOKEN_*` sau lần mất kết nối hoặc lỗi máy chủ mới coi là đã xoá; v1.2 ghi chung `401` và chỉ nêu mất kết nối. Backend đã chạy đúng vậy (TASK-017 FR-T017-5). Không đổi endpoint, shape, mã lỗi. Nguồn: Sang chốt 30/12/2026, travel-connect BUG-044 | CASC-E-049 |
+| v1.3 | 30/12/2026 | **Breaking:** §2.14 `PUT`, `DELETE` trả `{ customToken, verificationEmailSent, account }` thay cho `Account`, vì IdP huỷ phiên khi đổi email; lỗi gửi thư ở §2.14 không còn là `503 ACCOUNT_EMAIL_SEND_FAILED` hay `429`. §2.15 nêu điều kiện ID token, §2.13 làm `customToken` cũ hết tác dụng. Không mã lỗi mới. Chưa có bản App nào gọi §2.14. Nguồn: CR-021, travel-backend issue 172, TASK-185 | CASC-E-051 |
 
 ## 7. Câu hỏi mở
 
