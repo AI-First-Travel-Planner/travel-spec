@@ -1,5 +1,5 @@
 ---
-version: v0.3
+version: v0.4
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -37,7 +37,6 @@ Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung c�
 | Tab "Nơi đang ở" của bảng tin | Theo CR-018 | Bản sau |
 | Thông báo "bài mới của người mình theo dõi", tự dịch lời kể | Ngoài phần check-in cốt lõi | Bản sau |
 | Nhờ AI chỉnh chuyến được chia sẻ (AC-KP-64.3) | Cần `planner` nhận lịch gốc làm đầu vào | Đổi `itinerary-api.md` riêng |
-| Trang web chờ của link chia sẻ (R-08.4, AC-CD-48.6) | Mặt `web`, không phải App | Contract trang web riêng; v0.1 chỉ định dạng link (§3.12) |
 | Xử lý báo cáo, khoá tài khoản (AD-02 → AD-04) | Mặt quản trị | Contract quản trị riêng; v0.1 chỉ nhận báo cáo |
 | Gửi bài cho bạn bè, nhóm (AC-KP-63.4), trò chuyện (FR-KP-72, 73) | Cần chat, đồng bộ tức thì (FR-NN-89) | Contract riêng |
 | Thêm nơi trong bài vào chuyến (AC-KP-63.3) | App làm được bằng `place.placeId` của bài và `itinerary-api.md` | Không cần endpoint riêng |
@@ -52,7 +51,7 @@ Contract ký được trước; Backend làm được trước. App chỉ **mở
 | Tính năng | Điều kiện bật | Vì sao |
 |---|---|---|
 | Mức `public` của chuyến và của bài check-in (đăng lên Khám phá), bình luận | Đã có contract quản trị: hàng chờ báo cáo, xử lý (AD-02, AD-03) và thông báo kết quả cho người báo (AC-KP-71.4, AC-QT-80.4) | FR-KP-71 Must: báo cáo phải có người xử lý |
-| Mức `link` | Đã có trang web chờ `/s/{linkToken}` (§3.12, CQ-CM-04) | Link gửi ra ngoài phải mở được (R-08.4, AC-CD-48.6) |
+| Mức `link` | Trang web chờ `/s/{linkToken}` (§3.12) đã chạy ở môi trường đó, `WEB_BASE_URL` đã đặt | Link gửi ra ngoài phải mở được (R-08.4, AC-CD-48.6) |
 
 Chưa đủ điều kiện ⇒ App ẩn lựa chọn đó; Backend không chặn bằng mã lỗi riêng.
 
@@ -474,7 +473,23 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 
 ### 3.12 Link chia sẻ
 
-`linkUrl` = `{WEB_BASE_URL}/s/{linkToken}`. Trang web ở đường dẫn này chỉ có nút "Mở app" và "Tải ứng dụng", không hiện nội dung chuyến (R-08.4, AC-CD-48.6); nút tải dẫn tới bản APK trên Firebase App Distribution, không phải Google Play (CR-001). Contract trang web viết riêng; là điều kiện bật mức `link` (§1.3). App lấy `linkToken` từ link rồi gọi §2.6 `by-link`.
+`linkUrl` = `{WEB_BASE_URL}/s/{linkToken}`. App lấy `linkToken` rồi gọi §2.6 `by-link`.
+
+**Trang chờ `GET /s/{linkToken}`** (từ v0.4) là trang web công khai, không phải API JSON:
+
+- Luôn trả `200` HTML tiếng Việt, không cần đăng nhập. Chỉ có tên sản phẩm, một câu giới thiệu, nút "Mở app" và "Tải ứng dụng"; không có nội dung chuyến hay tên người gửi, kể cả trong thẻ xem trước (R-08.4, AC-CD-48.6).
+- Không kiểm token còn dùng được hay không. Token sai, đã đổi, đã thu hồi đều ra cùng một trang; App nhận `404 COMMUNITY_SHARED_TRIP_NOT_FOUND` từ `by-link` rồi báo cho người dùng.
+- "Tải ứng dụng" dẫn tới trang tải của từng môi trường (`APP_DOWNLOAD_URL`), hiện là Firebase App Distribution (CR-001).
+- Header `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex`; không cookie, không script, không tài nguyên bên thứ ba.
+
+**Giao ước mở app:** App nhận `travelconnect://s/{linkToken}`. Trang chờ mở app bằng liên kết có ghi tên gói, để app khác không nhận được token:
+
+| `linkToken` | Liên kết ở nút "Mở app" |
+|---|---|
+| Khớp `^[A-Za-z0-9_-]{1,128}$` | `intent://s/{linkToken}#Intent;scheme=travelconnect;package={ANDROID_PACKAGE};S.browser_fallback_url={APP_DOWNLOAD_URL mã hoá URL};end` |
+| Không khớp | `intent://s#Intent;…`, phần sau như trên: chỉ mở app, không gọi máy chủ |
+
+Giữ nguyên chữ hoa, chữ thường của token; không thêm `/` ở cuối hay tham số `?…`.
 
 ### 3.13 Xoá chuyến, xoá tài khoản
 
@@ -558,6 +573,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.4 | 31/12/2026 | §3.12: trang chờ `GET /s/{linkToken}` và giao ước mở app `travelconnect://s/{linkToken}`; §1.3: điều kiện bật mức `link` theo môi trường. Additive, không đổi endpoint JSON nào. Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188). Nguồn: TASK-207 | CASC-E-059 |
 | v0.3 | 30/12/2026 | Bài check-in: §2.12 gợi ý nơi, đăng, mở, sửa, xoá, danh sách theo người; `check_in` ở bảng tin (`FeedItem.checkIn`), Đã lưu (`SavedItem.checkIn`), thích, bình luận, ẩn, báo cáo; ba mã lỗi mới. Chưa có gắn chuyến (CQ-CM-06). Additive. Theo bản nháp RD của Sang và CQ-E03, E05, E06; Bình chốt làm 30/12/2026. Nguồn: TASK-187, TASK-188 | CASC-E-053 |
 | v0.2 | 29/12/2026 | Ảnh đại diện: thêm `PUT`, `DELETE /community/me/profile/avatar`; thêm field `avatar` (`MediaRef`, có thể `null`) vào `Profile`, `ProfileSummary`; dùng mã `MEDIA_*` có sẵn. Additive. Sang chốt ba điểm ở issue travel-backend #141, 26/12/2026. Nguồn: TASK-176, TASK-177 | CASC-E-047 |
 | v0.1.4 | 29/12/2026 | §2.9, §3.4: nơi tự thêm không có trong chuyến chia sẻ và bản chép. Không đổi shape, không mã lỗi mới (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
@@ -573,7 +589,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 | CQ-CM-01 | ADR lưu trữ, xử lý ảnh (FR-NN-87) | **Đóng 29/12/2026**: dùng `media-api.md`; ảnh đại diện có ở v0.2, check-in ở v0.3 |
 | CQ-CM-02 | Thứ tự tab "Dành cho bạn" | Mới đăng hoặc mới cập nhật trước |
 | CQ-CM-03 | "Bạn bè" ở mức xem check-in (RD-50) | Người đang theo dõi người đăng (một chiều, Bình chốt 17/12/2026); áp từ v0.3 |
-| CQ-CM-04 | `WEB_BASE_URL` và trang chờ `/s/{token}` | Contract trang web riêng; điều kiện bật mức `link` (§1.3) |
+| CQ-CM-04 | `WEB_BASE_URL` và trang chờ `/s/{token}` | Trang chờ: **đóng 31/12/2026**, theo §3.12. `WEB_BASE_URL` staging là địa chỉ staging; tên miền prod còn mở, chờ Sang |
 | CQ-CM-06 | Gắn bài check-in vào chuyến khi chưa có Kỷ niệm, chi tiêu | ⏳ quyết-định-tạm: (a) chưa có `tripId`, làm cùng Kỷ niệm, chi tiêu — đang áp; (b) lưu `tripId` trước, chưa thêm ảnh, khoản chi vào chuyến |
 | CQ-CM-07 | Số bài check-in mỗi ngày | ⏳ quyết-định-tạm: (a) 20 bài — đang áp; (b) không giới hạn |
 | CQ-CM-05 | Ngưỡng `COMMON_RATE_LIMITED` cho bình luận, báo cáo | Theo OQ-16 |

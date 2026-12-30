@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.26 · Ngày: 30/12/2026 (thay v2.25)
+> Schema: DEV-PRD-1.1 · Version: v2.27 · Ngày: 31/12/2026 (thay v2.26)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.27 — 31/12/2026 — FR-BE-51: thêm AC-BE-51.4 → 51.6, trang chờ của link chia sẻ (TASK-207). Đồng bộ `community-api.md` v0.4 (CASC-E-059). Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188).
 > Change log: v2.26 — 30/12/2026 — thêm FR-BE-67 (nhắn riêng hai người, CR-023, TASK-193, 194). Contract mới `chat-api.md` v0.1 (CASC-E-055). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR. Số v2.25, FR-BE-66 dành cho CR-022.
 > Change log: v2.25 — 30/12/2026 — thêm FR-BE-66 (ghi chú, ngân sách riêng, nơi dự phòng của hoạt động, CR-022, TASK-189 → 192); sửa AC-BE-41.3. Đồng bộ `itinerary-api.md` v0.21 (CASC-E-054). Số v2.24, FR-BE-65 dành cho bài check-in (TASK-187, 188). Bình chốt CQ-IT-11, CQ-IT-12 ngày 30/12/2026; phạm vi: Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026.
 > Change log: v2.24 — 30/12/2026 — thêm FR-BE-65 (bài check-in, TASK-187, 188). Đồng bộ `community-api.md` v0.3 (CASC-E-053). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR.
@@ -1230,11 +1231,14 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 
 - **Mô tả:** Chủ chuyến chọn Riêng tư · Chỉ link · Công khai, bật tắt hiện ngày và chi phí, đổi link; danh sách chuyến đang chia sẻ.
 - **Actor:** NC (người dùng đã đăng ký).
-- **Module · Endpoint:** `community` · §2.5 (4 endpoint)
+- **Module · Endpoint:** `community` · §2.5 (4 endpoint), §3.12 (trang chờ `/s/{linkToken}`)
 - **AC:**
   - AC-BE-51.1 — Given chuyến chưa chia sẻ Then `level = private`, ngày và chi phí tắt (R-08.1).
   - AC-BE-51.2 — Given về `private` hoặc đổi link Then link cũ hết hiệu lực ngay (R-08.3).
   - AC-BE-51.3 — Given chuyến chưa có lịch trình When chọn `link`, `public` Then `409 COMMUNITY_TRIP_NOT_SHAREABLE` (AC-CD-48.5).
+  - AC-BE-51.4 — Given bất kỳ `linkToken` nào When mở `/s/{linkToken}` không đăng nhập Then `200`, cùng một trang có "Mở app", "Tải ứng dụng", không có nội dung chuyến (R-08.4, AC-CD-48.6).
+  - AC-BE-51.5 — Given token sai dạng Then trang không chứa chuỗi đó, "Mở app" chỉ mở app.
+  - AC-BE-51.6 — Then log ứng dụng không có token.
 - **Phụ thuộc:** FR-BE-36 (lịch trình)
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-CD-48 · R-08.1 → R-08.4 · CR-007.
