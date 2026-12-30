@@ -4,7 +4,7 @@
 **Chain**: none
 **Dependencies**: TASK-019 (blocks, đã vào `main`) — `tripListControllerProvider`, `GET /trip/trips` · TASK-049 (blocks, đã vào `main`) — tấm Chia sẻ chuyến đi RD-14 · `trip-api.md` v0.5 §2.3, §3.5 (contract, backend đã chạy) · `community-api.md` v0.2 §2.5 `GET …/me/shares` (contract, `signed`, backend đã chạy)
 **Parallel**: no — đụng `lib/features/profile/presentation/me_screen.dart` với TASK-048, TASK-171 · `test/me_screen_test.dart` với TASK-048 · `lib/app/app_state.dart`, `test/features/profile/presentation/me_screen_profile_test.dart` với TASK-171 · `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 152, 162, 164. Các phiếu khác mà `task-collision.sh` liệt kê đã vào `main` (kiểm 30/12)
-**Trạng thái**: Sang duyệt phiếu 30/12/2026, kèm Q1 đến Q3 ở §11. Sang chốt giữ thẻ Check-in, chức năng làm sau. `/task-review`: PASS (tự chấm lúc viết phiếu, chưa có lượt chấm độc lập).
+**Trạng thái**: Sang duyệt phiếu 30/12/2026, kèm Q1 đến Q3 ở §11; Q4 chốt thêm cùng ngày, sau review mã (sửa §3, §5, §6 luật 4, AC-04, AC-05, TC-T172-1). Sang chốt giữ thẻ Check-in, chức năng làm sau. `/task-review`: PASS (tự chấm lúc viết phiếu); phần sửa theo Q4 chấm độc lập: PASS.
 
 ## 1. Mục đích & Phạm vi
 
@@ -41,7 +41,7 @@ Trang cá nhân có ba thẻ "Tất cả", "Check-in", "Chuyến đi" và bản 
 
 - **FR-T172-1 — Danh sách chuyến.** Thẻ "Chuyến đi" hiện mọi chuyến máy chủ trả, thứ tự như RD-11: đang đi, sắp đi, đã đi. Thẻ "Tất cả" hiện cùng danh sách đó (khi có check-in thì check-in đứng trước). Nhãn thẻ kèm số chuyến khi đọc được và lớn hơn 0; đang tải hoặc lỗi thì nhãn không có số.
 - **FR-T172-2 — Nội dung một chuyến.** Tên chuyến, ảnh theo điểm đến đầu tiên, số ngày. Chuyến đã lưu lịch ghi "{ngày đi – ngày về} · Đang đi/Sắp đi/Đã đi". Chuyến ở trạng thái khác ghi câu trạng thái như RD-11 ("Chưa có lịch trình", "AI đang lên lịch trình", "Có 3 phương án, chọn một", "Chưa lên được lịch trình", "Lịch trình chưa khớp"). Không hiện "Người đi" vì danh sách không có số người. Chạm thẻ mở chuyến như ở Trang chủ: có lịch thì mở lịch, chưa có thì mở thông tin chuyến.
-- **FR-T172-3 — Mức ai xem được.** Dòng dưới "Bạn" ghi "Chuyến đi · Riêng tư", "Chỉ link" hoặc "Công khai". Chuyến không có trong `me/shares` là Riêng tư. Chưa đọc được mức (đang tải, lỗi, giá trị lạ) thì chỉ ghi "Chuyến đi" và ẩn nút, không đoán là Riêng tư. Nút mở tấm RD-14; đóng tấm thì đọc lại mức.
+- **FR-T172-3 — Mức ai xem được.** Dòng dưới "Bạn" ghi "Chuyến đi · Riêng tư", "Chỉ link" hoặc "Công khai". Đã đọc đủ `me/shares` mà không có chuyến đó thì là Riêng tư. Chưa đọc được mức (đang tải, lỗi, đọc thiếu theo §6 luật 4, giá trị lạ) thì chỉ ghi "Chuyến đi" và ẩn nút, không đoán là Riêng tư. Nút mở tấm RD-14; đóng tấm thì đọc lại mức.
 - **FR-T172-4 — Bản đồ đã tới.** Lấy điểm đến của chuyến đang đi và đã đi, không lấy chuyến sắp đi và chuyến chưa rõ ngày. Nơi không có toạ độ thì bỏ qua. Không có nơi nào, đang tải hoặc lỗi thì ẩn cả mục. Tấm thành phố liệt kê đúng các chuyến đang đi, đã đi có thành phố đó; chạm thì mở chuyến như FR-T172-2.
 - **FR-T172-5 — Thẻ Check-in.** Thẻ vẫn ở giữa hai thẻ kia. Chưa có bài thì hiện icon máy ảnh, "Bạn chưa check-in nơi nào" và nhãn "Sắp có"; không có nút. Thẻ "Tất cả" khi rỗng mời lên lịch, không mời check-in.
 - **FR-T172-6 — Làm mới.** Mở Trang cá nhân, quay về từ một chuyến, hoặc đóng tấm RD-14 vì chuyến không còn thì đọc lại danh sách chuyến. Trong lúc đọc lại vẫn giữ danh sách cũ trên màn. Đăng xuất rồi đăng nhập tài khoản khác thì không thấy chuyến của người trước.
@@ -82,7 +82,7 @@ Page spec: `specs/afp-design/app/pages/rd-36-trang-ca-nhan.md`. Dùng lại th�
 ### `GET /api/app/v1/community/me/shares` (`community-api.md` §2.5) — mới gọi
 
 - Request: `limit` integer, optional, 1–50 (app gửi 50) · `offset` integer, optional, ≥ 0. App đọc hết các trang. Backend mặc định 20.
-- Response `200`: `{ success, data: [ … ], pagination: { limit, offset, total } }`, chỉ gồm chuyến của mình có mức khác `private`. Contract ghi mục đích của route là "nhãn mức xem cho từng chuyến ở RD-36 thẻ Chuyến đi". Danh sách chuyến cũng chỉ có chuyến của người gọi, nên chuyến vắng mặt chắc chắn là Riêng tư.
+- Response `200`: `{ success, data: [ … ], pagination: { limit, offset, total } }`, chỉ gồm chuyến của mình có mức khác `private`. Contract ghi mục đích của route là "nhãn mức xem cho từng chuyến ở RD-36 thẻ Chuyến đi". Danh sách chuyến cũng chỉ có chuyến của người gọi, nên khi đã đọc đủ (§6 luật 4) thì chuyến vắng mặt chắc chắn là Riêng tư.
 
 | Field | Kiểu | Null | Dùng cho |
 |---|---|---|---|
@@ -101,7 +101,7 @@ n/a: không lưu gì trên máy.
 1. Nguồn chuyến là `tripListControllerProvider` mà Trang chủ, RD-11, Khám phá đang dùng. Không đọc `AppState.trips` ở Trang cá nhân nữa.
 2. Đang đi, sắp đi, đã đi tính theo giờ Việt Nam, đã có sẵn ở `TripSummary.phase`.
 3. Đọc `me/shares` là phần phụ: chậm hoặc lỗi không chặn, không làm mất danh sách chuyến, không hiện câu lỗi riêng. Mở lại màn thì đọc lại.
-4. Danh sách `me/shares` đổi giữa hai trang (trùng dòng) không phải lỗi: lấy dòng đọc sau. Trang rỗng trước khi đủ `total` thì dừng.
+4. Danh sách `me/shares` có thể đổi trong lúc app đang đọc nhiều trang, khi đó có chuyến bị sót. `total` khác nhau giữa các trang, hoặc đọc hết mà số chuyến khác nhau ít hơn `total`, thì coi là chưa đọc được (`ServerFailure`): ẩn mức và nút của mọi chuyến theo AC-05, không ghi "Riêng tư" cho chuyến bị sót. Trang rỗng thì dừng, không lặp. App không tự đọc lại; lần đọc sau theo luật 3 (Q4).
 5. "TP.HCM" và "Hồ Chí Minh" là một nơi trên bản đồ, như RD-08 (TASK-168). Lọc chuyến ở tấm thành phố cũng theo cách so tên này.
 6. Tấm RD-14 trả "chuyến không còn" thì báo "Không tìm thấy chuyến đi.", đọc lại danh sách, như RD-11.
 7. Chuyến chưa có lịch trình thì máy chủ không cho đổi mức (`409 COMMUNITY_TRIP_NOT_SHAREABLE`, AC-CD-48.5). Tấm RD-14 đã xử lý; thẻ chuyến không chặn trước.
@@ -115,7 +115,7 @@ n/a: không lưu gì trên máy.
 |---|---|---|---|---|
 | `AUTH_TOKEN_MISSING` | 401 | Vui lòng đăng nhập. | Please sign in. | Luồng đăng nhập chung |
 | `TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi. | Trip not found. | Chỉ gặp khi mở RD-14: báo rồi đọc lại danh sách (§6 luật 6) |
-| 5xx, quá giờ, sai hình dạng | — | MASTER §6 | — | `GET trips`: câu lỗi kèm "Thử lại" · `me/shares`: ẩn mức và nút |
+| 5xx, quá giờ, sai hình dạng, `me/shares` đọc thiếu (§6 luật 4) | — | MASTER §6 | — | `GET trips`: câu lỗi kèm "Thử lại" · `me/shares`: ẩn mức và nút |
 | Mất mạng | — | MASTER §6 | — | Như trên, câu mất mạng |
 
 ## 8. NFR liên quan
@@ -128,8 +128,8 @@ n/a: không lưu gì trên máy.
 - AC-01: WHEN người dùng mở Trang cá nhân và máy chủ có chuyến THE SYSTEM SHALL hiện các chuyến đó ở thẻ "Chuyến đi" và thẻ "Tất cả", kèm số chuyến ở nhãn thẻ.
 - AC-02: WHEN một chuyến chưa có lịch, đang được AI lên lịch, chờ chọn phương án, AI chưa lên được lịch hoặc lịch chưa khớp THE SYSTEM SHALL ghi câu trạng thái của RD-11 thay cho khoảng ngày.
 - AC-03: WHEN người dùng chạm một chuyến ở thẻ hoặc ở tấm thành phố THE SYSTEM SHALL mở chuyến đó, và đọc lại danh sách khi quay về.
-- AC-04: WHEN đọc được mức xem THE SYSTEM SHALL ghi "Chỉ link" hoặc "Công khai" cho chuyến có trong `me/shares`, và "Riêng tư" cho chuyến còn lại (AC-CD-48.1).
-- AC-05: IF chưa đọc được mức xem THEN THE SYSTEM SHALL ẩn mức và nút của chuyến đó, không ghi "Riêng tư".
+- AC-04: WHEN đọc đủ mức xem THE SYSTEM SHALL ghi "Chỉ link" hoặc "Công khai" cho chuyến có trong `me/shares`, và "Riêng tư" cho chuyến còn lại (AC-CD-48.1).
+- AC-05: IF chưa đọc được hoặc đọc thiếu danh sách mức xem (§6 luật 4) THEN THE SYSTEM SHALL ẩn mức và nút của mọi chuyến; IF chỉ một chuyến có mức lạ THEN THE SYSTEM SHALL ẩn mức và nút của chuyến đó. Cả hai trường hợp không ghi "Riêng tư".
 - AC-06: WHEN người dùng chạm nút mức xem THE SYSTEM SHALL mở tấm Chia sẻ chuyến đi của chuyến đó, và hiện mức mới sau khi đóng tấm.
 - AC-07: WHEN có chuyến đang đi hoặc đã đi tới nơi có toạ độ THE SYSTEM SHALL hiện "Đã tới {n} thành phố" và bản đồ; chuyến sắp đi không được tính (AC-KP-68.3).
 - AC-08: IF đọc danh sách chuyến lỗi hoặc mất mạng THEN THE SYSTEM SHALL hiện câu lỗi kèm "Thử lại" ở thẻ, ẩn bản đồ, và không hiện "Bạn chưa có chuyến đi nào".
@@ -143,7 +143,7 @@ Viết test trước theo TDD. Dữ liệu giả chỉ ở `test/`.
 
 | # | Lớp | Case | Kỳ vọng | Map |
 |---|---|---|---|---|
-| TC-T172-1 | unit, data | `me/shares` 2 trang, `total` 51 · dòng trùng giữa hai trang · trang hai rỗng khi chưa đủ `total` | Gửi `limit=50`, `offset=0` rồi `50`; đủ 51 mức · một mức cho mỗi chuyến, theo dòng sau · dừng, không lặp vô hạn | AC-04 |
+| TC-T172-1 | unit, data | `me/shares` 2 trang, `total` 51 · `total` từ 51 xuống 50, trang hai rỗng · `total` từ 51 lên 52, trang hai có dòng trùng · dòng trùng, `total` vẫn 51 · trang hai rỗng khi chưa đủ `total` | Gửi `limit=50`, `offset=0` rồi `50`; đủ 51 mức · bốn trường hợp sau: `ServerFailure`, không trả danh sách thiếu, không lặp vô hạn | AC-04, 05 |
 | TC-T172-2 | unit, data | `level` là `link`, `public`, giá trị lạ · thân sai hình dạng · mất mạng | Chỉ link, Công khai, chưa biết · `ServerFailure` · `OfflineFailure` | AC-04, 05 |
 | TC-T172-3 | widget | 3 chuyến: đang đi, sắp đi, đã đi | "Chuyến đi 3"; ba thẻ đúng thứ tự RD-11, mỗi thẻ ghi "Đang đi", "Sắp đi", "Đã đi"; thẻ "Tất cả" có cùng ba chuyến; không có "Người đi" | AC-01 |
 | TC-T172-4 | widget | Năm chuyến: chưa có lịch · AI đang chạy · chờ chọn · AI lỗi · lịch chưa khớp | "Chưa có lịch trình" · "AI đang lên lịch trình" · "Có 3 phương án, chọn một" · "Chưa lên được lịch trình" · "Lịch trình chưa khớp" | AC-02 |
@@ -176,6 +176,7 @@ Ca "có check-in: thẻ bài hiện ở tab Check-in và Tất cả" và các ca
 - **Q1 (đã chốt, Sang 30/12): thẻ Check-in hiện gì trong lúc chờ.** Giữ thẻ, ghi "Sắp có", bỏ nút "Check-in", vì nút đó hiện chỉ đóng màn. Cùng cách với ba thẻ ở RD-63 (B-35) và menu nút giữa (B-32).
 - **Q2 (đã chốt, Sang 30/12): bản đồ chỉ tính chuyến đang đi và đã đi** theo AC-KP-68.3. Mã hiện tại tính cả chuyến sắp đi nhưng chưa ai thấy vì danh sách luôn rỗng.
 - **Q3 (đã chốt, Sang 30/12): đổi, xoá các ca test ở §10.1.** Các ca đó ghi lại hành vi trên dữ liệu trong bộ nhớ.
+- **Q4 (đã chốt, Sang 30/12): danh sách mức xem đổi trong lúc đọc thì ẩn mức**, không ghi "Riêng tư". Lần đầu phiếu cho dừng và dùng danh sách thiếu, nên chuyến đang công khai có thể bị ghi nhầm khi có trên 50 chuyến chia sẻ. Backend đếm lại `total` ở mỗi trang nên phải so `total` giữa các trang, chỉ xét trang rỗng là chưa đủ. Hai ca đã viết ở TC-T172-1 (dòng trùng, trang rỗng) đổi giá trị mong đợi theo quyết định này.
 - **A1:** thứ tự chuyến theo RD-11; page spec RD-36 không nêu thứ tự.
 - **A2:** chuyến chờ chọn phương án mở như Trang chủ (thông tin chuyến), không mở thẳng RD-62.
 - **A3:** toạ độ và ảnh lấy từ danh mục đóng gói `DestinationCatalog` như RD-08; đủ sáu điểm đến máy chủ đang có. Khi máy chủ thêm điểm đến ngoài danh mục thì nơi đó chưa lên bản đồ.
