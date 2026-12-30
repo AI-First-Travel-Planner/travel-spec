@@ -6,7 +6,7 @@
 | Tính năng | FL-25 · OnDetour: OFL-22, OFL-26, OFL-28, OFL-29 |
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Chưa có. Contract chưa có bảng tin, bài check-in, thích, lưu, ẩn, báo cáo bài |
+| Backend | Có, `community-api.md` v0.3 §2.7, §2.8, §2.10, §2.12, §3.8: bảng tin gồm chuyến được chia sẻ và bài check-in, thích, lưu, ẩn, báo cáo ⟨Δ 30/12 TASK-188⟩ |
 | Export | [`rd-60-kham-pha.png`](../exports/screens/rd-60-kham-pha.png) · [`rd-60-kham-pha@states.png`](../exports/screens/rd-60-kham-pha@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=60`](../prototype/index.html?man=60) · mã `../prototype/man-60.js` |
 
@@ -68,7 +68,7 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Thành phố ở tab đầu ⟨Δ 29/12 ADR-AP-04⟩ | Có vị trí: tên điểm đến gần nhất do Backend trả (CR-018, chưa có trong contract). Chưa cho vị trí: điểm đến của chuyến đang đi bắt đầu sớm nhất, lấy điểm đến của ngày hôm nay theo lịch, không có thì điểm đến đầu tiên | Không có cả hai: "Gần bạn" |
-| Bài check-in, chuyến chia sẻ | Chưa có trong contract | Rỗng theo bảng trạng thái |
+| Bài check-in, chuyến chia sẻ | `FeedItem` (`community-api.md` v0.3 §3.8, §3.14) ⟨Δ 30/12 TASK-188⟩ | Rỗng theo bảng trạng thái |
 | Tên, ảnh đại diện người đăng | `displayName`, `avatar` theo `community-api.md` v0.2 §3.2 ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
 | Điểm, số lượt đánh giá của nơi | Chưa có trong contract (`Place.rating`, `ratingCount` chỉ có ở danh sách địa điểm theo điểm đến) | Ẩn sao |
 | Khoảng cách "{n} km" | Chưa có trong contract | Ẩn khoảng cách |

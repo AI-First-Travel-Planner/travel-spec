@@ -6,7 +6,7 @@
 | Tính năng | FL-25, FL-27 · OnDetour: OFL-26, OFL-27, OFL-28 |
 | Giai đoạn | FL-25: GĐ3 · FL-27: GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 · BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
-| Backend | Chưa có. Hồ sơ công khai, theo dõi, bài, chặn, báo cáo, lời mời vào chuyến chưa có trong contract |
+| Backend | Một phần, `community-api.md`: hồ sơ, theo dõi, ẩn, chặn, báo cáo, chuyến chia sẻ; check-in từ v0.3 §2.12 ⟨Δ 30/12 TASK-189⟩. Chưa có: lời mời vào chuyến, chuyến đi chung |
 | Export | [`rd-08-trang-nguoi-khac.png`](../exports/screens/rd-08-trang-nguoi-khac.png) · [`rd-08-trang-nguoi-khac@states.png`](../exports/screens/rd-08-trang-nguoi-khac@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=08`](../prototype/index.html?man=08) · mã `../prototype/man-08.js` |
 
@@ -22,7 +22,7 @@ Từ trên xuống:
 - Hàng số: "{n} người theo dõi" và icon tim "{n} lượt thích" (tổng lượt thích trên các bài công khai).
 - Hai nút ngang: "Theo dõi" (nút chính, icon thêm người) hoặc "Đang theo dõi" (nút nhạt, dấu tích); "Nhắn tin" (nút nhạt).
 - Khi có chuyến chung: thẻ có ảnh chuyến, chữ đậm "Đi cùng bạn" hoặc "Từng đi cùng bạn", dòng "Chuyến {thành phố}" hoặc "{n} chuyến, gần nhất là {thành phố}", mũi tên.
-- Khi có nơi đã tới: "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh, nút "Mở bản đồ lớn". Chỉ dựng từ bài công khai.
+- Khi có nơi đã tới: "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh, nút "Mở bản đồ lớn". Chỉ dựng từ bài người xem thấy được. Chạm một ghim mở tấm thành phố: "{n} chuyến đi · {m} check-in" (loại nào không có thì bỏ) và danh sách, chạm một dòng thì mở chuyến hoặc bài ⟨Δ 30/12 TASK-189⟩.
 - Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}". Danh sách mới trước:
   - Check-in: thẻ bài như ở Khám phá.
   - Chuyến chia sẻ: "{tên}" · "Chia sẻ chuyến đi · {ngày}", tên chuyến, ba số "Ngày", "Điểm dừng", "Người", ảnh bìa.
@@ -62,8 +62,9 @@ Chưa có trong MASTER: menu tuỳ chọn bật ra từ nút ba chấm; thẻ "�
 | Số người theo dõi, lượt thích, "Đang theo dõi bạn" | Chưa có trong contract | Ẩn hàng số và nhãn |
 | Trạng thái theo dõi, ẩn bài, chặn | Chưa có trong contract | Ẩn nút và mục menu |
 | Chuyến đi chung | Chưa có trong contract (thành viên chuyến, FL-27) | Ẩn thẻ |
-| Thành phố đã tới | Ghép từ bài công khai có vị trí; chưa có trong contract | Ẩn mục bản đồ |
-| Check-in, chuyến chia sẻ | Chưa có trong contract (FL-25) | Trạng thái "Chưa có bài công khai" |
+| Thành phố đã tới | Ghép từ `destinationNames` của chuyến chia sẻ và `place.destinationName` của check-in ⟨Δ 30/12 TASK-189⟩ | Ẩn mục bản đồ |
+| Check-in | `GET community/profiles/{accountId}/check-ins` (`community-api.md` v0.3 §2.12) ⟨Δ 30/12 TASK-189⟩ | Câu của thẻ rỗng |
+| Chuyến chia sẻ | `GET community/profiles/{accountId}/shared-trips` | Trạng thái "Chưa có bài công khai" |
 | Danh sách chuyến để mời | `GET /api/app/v1/trip/trips` (chuyến của mình); trạng thái mời: chưa có trong contract | Chỉ hiện tên và ngày |
 | Báo cáo | Chưa có trong contract | Ẩn mục "Báo cáo" |
 

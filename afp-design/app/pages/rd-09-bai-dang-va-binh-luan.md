@@ -6,7 +6,7 @@
 | Tính năng | FL-25 · OnDetour: OFL-26, OFL-28 |
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Chưa có. Contract chưa có bài check-in, bình luận, thích, báo cáo, gửi cho bạn bè. Thêm nơi vào phần chưa xếp giờ của chuyến: chưa có (`PUT …/itinerary/activities` chỉ nhận nơi từ "gợi ý chưa xếp giờ" sẵn có) |
+| Backend | Một phần, `community-api.md` v0.3: đọc bài §2.12, thích §2.8, lưu §2.10, bình luận, báo cáo ⟨Δ 30/12 TASK-188⟩. Gửi cho bạn bè: chưa có. Thêm nơi vào phần chưa xếp giờ của chuyến: chưa có (`PUT …/itinerary/activities` chỉ nhận nơi từ "gợi ý chưa xếp giờ" sẵn có) |
 | Export | [`rd-09-bai-dang-va-binh-luan.png`](../exports/screens/rd-09-bai-dang-va-binh-luan.png) · [`rd-09-bai-dang-va-binh-luan@states.png`](../exports/screens/rd-09-bai-dang-va-binh-luan@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=09`](../prototype/index.html?man=09) · mã `../prototype/man-09.js` |
 
@@ -29,7 +29,8 @@ Bài đầy đủ, từ trên xuống:
 - Điểm người đăng chấm từng mặt: Đồ ăn, Giá cả, Không gian, Dịch vụ, mỗi mặt một số và một sao.
 - Người đăng: ảnh, tên, lúc đăng; nút "Theo dõi" hoặc "Đang theo dõi".
 - Hàng nút: Thích, Bình luận (chạm thì cuộn tới phần bình luận và đặt con trỏ vào ô viết), Gửi cho bạn bè, Lưu.
-- Lời kể.
+- Khối thông tin ⟨Δ 30/12 TASK-188⟩, mỗi dòng một icon và chữ `bodySm`, thiếu thì bỏ dòng: "Đã xác thực vị trí" hoặc "Chưa xác thực vị trí"; "Đi ngày {d} thg {m}" khi khác ngày đăng; "Đã chi {số tiền}"; bài của mình thêm "Công khai", "Bạn bè" hoặc "Chỉ mình tôi". Khối nằm dưới thẻ có đường cắt, không làm thẻ cao thêm.
+- Lời kể, hiện chữ đậm, chữ nghiêng, danh sách.
 - Nút chính "Thêm vào chuyến đi" (không có ở bài của mình).
 - "Bình luận": danh sách như trong tấm, chưa có thì "Chưa có bình luận nào."
 - Ô viết dính ở đáy.
@@ -61,11 +62,12 @@ Chưa có trong MASTER: dòng bình luận có trả lời lồng một tầng, 
 |---|---|---|
 | Ảnh đại diện người đăng, người bình luận | `avatar` theo `community-api.md` v0.2 §3.2 ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
 | Ảnh của mình ở ô viết | `avatar` của `GET /community/me/profile` (§3.1) ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
-| Ảnh, lời kể, lúc đăng, người đăng | Chưa có trong contract | Không có lời kể thì ẩn khối |
-| Điểm bốn mặt | Chưa có trong contract | Ẩn mặt chưa chấm |
-| Tên nơi, điểm, địa chỉ | Nơi trong dữ liệu: `Place.name`, `rating`, `ratingCount`; địa chỉ chưa có trong contract | `rating` null: ẩn sao. Địa chỉ: "Địa chỉ: chưa xác định" |
+| Ảnh, lời kể, lúc đăng, người đăng | `CheckIn` (`community-api.md` v0.3 §3.14) ⟨Δ 30/12 TASK-188⟩ | Không có lời kể thì ẩn khối |
+| Xác thực vị trí, ngày đi, chi phí, ai xem được | `isVerified`, `visitedOn`, `costVnd`, `visibility` (§3.14) ⟨Δ 30/12 TASK-188⟩ | Không có chi phí: ẩn dòng |
+| Điểm bốn mặt | `ratings` (§3.14, §3.15) ⟨Δ 30/12 TASK-188⟩ | Ẩn mặt chưa chấm |
+| Tên nơi, điểm, địa chỉ | `place.name`, `place.address` (§3.14); điểm sao chưa có ⟨Δ 30/12 TASK-188⟩ | Ẩn sao. Địa chỉ: "Địa chỉ: chưa xác định" |
 | Khoảng cách | Chưa có trong contract | Ẩn |
-| Bình luận, số thích | Chưa có trong contract | "Chưa có bình luận nào" |
+| Bình luận, số thích | `community-api.md` §2.8; `likeCount`, `commentCount` ⟨Δ 30/12 TASK-188⟩ | "Chưa có bình luận nào" |
 | Nhóm chat của chuyến | Chưa có trong contract (thuộc FL-27) | Chỉ hiện bạn bè |
 | Chuyến để thêm | `GET /api/app/v1/trip/trips` | "Bạn chưa có chuyến nào sắp đi." |
 

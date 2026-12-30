@@ -6,7 +6,7 @@
 | Tính năng | FL-25 · OnDetour: OFL-01, OFL-26, OFL-27 |
 | Giai đoạn | FL-25: GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.5). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Mức ai xem được: `GET /api/app/v1/community/me/shares` (`community-api.md` v0.2 §2.5) ⟨Δ 30/12 TASK-172⟩. Người theo dõi, đang theo dõi: `community-api.md` v0.2 §2.2 ⟨Δ 30/12 TASK-183⟩. Hồ sơ công khai, check-in, Đã lưu: chưa có trong contract |
+| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.5). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Mức ai xem được: `GET /api/app/v1/community/me/shares` (`community-api.md` v0.2 §2.5) ⟨Δ 30/12 TASK-172⟩. Người theo dõi, đang theo dõi: `community-api.md` v0.2 §2.2 ⟨Δ 30/12 TASK-183⟩. Check-in: `community-api.md` v0.3 §2.12 ⟨Δ 30/12 TASK-189⟩. Hồ sơ công khai, Đã lưu: chưa có trong contract |
 | Export | [`rd-36-trang-ca-nhan.png`](../exports/screens/rd-36-trang-ca-nhan.png) · [`rd-36-trang-ca-nhan@states.png`](../exports/screens/rd-36-trang-ca-nhan@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=36`](../prototype/index.html?man=36) · mã `../prototype/man-36.js` |
 
@@ -63,8 +63,8 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 |---|---|---|
 | Chưa có giới thiệu | Nút chữ mời thêm giới thiệu | Mở "Sửa hồ sơ" |
 | Tài khoản mới | 0 người theo dõi, không có bản đồ, thẻ Tất cả rỗng: "Chưa có gì ở đây", "Kể nơi bạn muốn đến, AI sẽ lên lịch." ⟨Δ 30/12 TASK-172⟩ | "Lên lịch với AI" |
-| Thẻ Check-in khi chưa có RD-50 ⟨Δ 30/12 TASK-172⟩ | Icon máy ảnh, "Bạn chưa check-in nơi nào", nhãn "Sắp có" | Không có |
-| Rỗng thẻ Check-in, khi đã có RD-50 | "Bạn chưa check-in nơi nào", "Chụp một tấm ảnh ở nơi bạn đang đứng để bắt đầu." | "Check-in" |
+| Thẻ Check-in rỗng, tới khi có TASK-192 ⟨Δ 30/12 TASK-172⟩ | Icon máy ảnh, "Bạn chưa check-in nơi nào", nhãn "Sắp có" | Không có |
+| Rỗng thẻ Check-in, từ TASK-192 | "Bạn chưa check-in nơi nào", "Chụp một tấm ảnh ở nơi bạn đang đứng để bắt đầu." | "Check-in" |
 | Rỗng thẻ Chuyến đi | "Bạn chưa có chuyến đi nào", "Kể nơi bạn muốn đến, AI sẽ lên lịch." | "Lên lịch với AI" |
 | Tên người dùng sai | Dòng nhắc đỏ: "Chỉ dùng chữ cái không dấu, số và dấu gạch dưới", "Tên này đã có người dùng" hoặc "Cần ít nhất 3 ký tự". Nút "Lưu" khoá | Sửa ô |
 | Tên hiển thị trống | Nút "Lưu" khoá | Điền tên |
@@ -100,11 +100,11 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Tên hiển thị, tên người dùng, giới thiệu, Instagram, Facebook | Chưa có trong contract | Ẩn phần chưa có |
 | Số người theo dõi, đang theo dõi ⟨Δ 30/12 TASK-183⟩ | `followerCount`, `followingCount` của `GET /community/me/profile` | Thiếu một số thì ẩn cả hai nút |
 | Danh sách người theo dõi, đang theo dõi ⟨Δ 30/12 TASK-183⟩ | `GET /community/profiles/{accountId}/followers`, `…/following` | Theo bảng Trạng thái |
-| Thành phố đã tới | Ghép từ chuyến đang đi, đã đi ⟨Δ 30/12 TASK-172⟩ và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: chưa có trong contract | Không có nơi nào thì ẩn cả mục bản đồ |
+| Thành phố đã tới | Ghép từ chuyến đang đi, đã đi ⟨Δ 30/12 TASK-172⟩ và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: `place.destinationName` ⟨Δ 30/12 TASK-189⟩ | Không có nơi nào thì ẩn cả mục bản đồ |
 | Thẻ Chuyến đi | `GET /trip/trips` | Rỗng thì trạng thái rỗng |
 | Mức ai xem được của chuyến ⟨Δ 30/12 TASK-172⟩ | `GET /community/me/shares`; đã đọc đủ mà chuyến không có trong danh sách là Riêng tư | Chưa đọc được hoặc đọc thiếu: ẩn nhãn và nút |
 | Số người đi | Danh sách chuyến không có | Ẩn |
-| Check-in của mình | Chưa có trong contract | Giữ thẻ Check-in, ghi "Sắp có" (Sang chốt giữ thẻ 30/12) ⟨Δ 30/12 TASK-172⟩ |
+| Check-in của mình | `GET community/profiles/{accountId}/check-ins`, gồm cả bài Chỉ mình tôi ⟨Δ 30/12 TASK-189⟩ | Theo bảng trạng thái |
 | Đã lưu (nơi, bài, lịch trình, sự kiện), ghi chú lúc lưu | Chưa có trong contract | Ẩn nút "Đã lưu" |
 | Địa chỉ nơi đã lưu | Chưa có trong contract | "Địa chỉ: chưa xác định" |
 

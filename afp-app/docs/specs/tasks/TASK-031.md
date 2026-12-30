@@ -192,7 +192,7 @@ Thêm mới (26/12):
 - AC-23: WHILE bản đồ đang hiện THE SYSTEM SHALL hiện logo Vietmap và nút ghi công, không bị phần tử khác của app che.
 - AC-24: WHEN người dùng chạm "Thử lại" hoặc màn tăng `reloadCount` lúc vùng bản đồ đang lỗi có thể thử lại THE SYSTEM SHALL kiểm khoá lại, chờ kết quả mới rồi mới dựng lại bản đồ.
 - AC-25: THE SYSTEM SHALL gỡ `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` và `ACCESS_WIFI_STATE` khỏi manifest gộp và không bật lớp vị trí của bản đồ.
-  - **Sửa 28/12/2026 theo ADR-AP-04 (Sang duyệt, `architecture.md` §6):** phiếu đầu tiên dùng vị trí bỏ `ACCESS_COARSE_LOCATION` khỏi danh sách gỡ (RD-60 hoặc TASK-035); TASK-035 bỏ `ACCESS_FINE_LOCATION`. Vẫn gỡ `ACCESS_WIFI_STATE`, vẫn không bật lớp vị trí của bản đồ. Phiếu nào bỏ quyền nào thì sửa TC-49 (`test/android/vietmap_config_test.dart`) bỏ đúng quyền đó khỏi danh sách kiểm.
+  - **Sửa 28/12/2026 theo ADR-AP-04 (Sang duyệt, `architecture.md` §6):** phiếu đầu tiên dùng vị trí bỏ `ACCESS_COARSE_LOCATION` khỏi danh sách gỡ (RD-60 hoặc TASK-035); TASK-035 bỏ `ACCESS_FINE_LOCATION` (sửa 30/12/2026: TASK-191 hoặc TASK-035, phiếu nào làm trước thì bỏ). Vẫn gỡ `ACCESS_WIFI_STATE`, vẫn không bật lớp vị trí của bản đồ. Phiếu nào bỏ quyền nào thì sửa TC-49 (`test/android/vietmap_config_test.dart`) bỏ đúng quyền đó khỏi danh sách kiểm.
 
 AC-1 → AC-8 của bản 22/12 chuyển nguyên văn: AC-1, 2, 3, 6, 8 sang TASK-086 §9; AC-4, 5, 7 sang TASK-087 §9.
 
