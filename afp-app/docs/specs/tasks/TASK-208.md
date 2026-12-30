@@ -3,8 +3,8 @@
 **Complexity**: M (công ~8h; quy trình cỡ L theo rule 11 vì vượt 12 file; 1 màn sẵn có, 1 endpoint mới, không chạm contract) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-208-la-ca-theo-chuyen (1/2) — **TASK-208 mở lại tin cũ ở RD-28** · TASK-209 các dòng La Cà theo chuyến ở RD-03
 **Dependencies**: TASK-121, TASK-122, TASK-124 (blocks, đã vào `main`) — màn RD-28, thẻ đề xuất, Hoàn tác · `assistant-api.md` v0.6 §2.1, §2.5, §3.1, §3.4, §3.9 (contract, Backend đã chạy trên staging)
-**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-209 (`lib/features/assistant/presentation/assistant_screen.dart`, `test/staging/assistant_staging_test.dart`, chuỗi l10n). Chuỗi l10n (`lib/core/l10n/arb/app_vi.arb` và hai file sinh mã) trùng với các phiếu chưa xong: TASK-035 đến 039, 094, 107, 162, 164, 165, 184 (đang mở PR), 185, 186, 188, 191 đến 194. Ngoài l10n thì không trùng phiếu nào khác
-**Trạng thái**: Sang chốt cách tách và cách hiện đề xuất cũ ngày 31/12/2026 (§11 A1, A2). `/task-review` PASS, Sang duyệt 31/12/2026.
+**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-209 (`lib/features/assistant/presentation/assistant_screen.dart`, `test/staging/assistant_staging_test.dart`, chuỗi l10n). Chuỗi l10n (`lib/core/l10n/arb/app_vi.arb` và hai file sinh mã) trùng với các phiếu chưa xong: TASK-035 đến 039, 094, 107, 162, 164, 165, 184 (đang mở PR), 185, 186, 188, 191 đến 194. TASK-210 (CR-024 phần 1, đang viết ở nhánh khác, so tay với §12 của phiếu đó): `lib/features/assistant/domain/assistant.dart`, `lib/features/assistant/data/dto/assistant_dto.dart` và hai file sinh mã, `lib/features/assistant/state/assistant_chat_controller.dart`, `lib/features/assistant/presentation/assistant_screen.dart`, `lib/features/assistant/presentation/assistant_message_view.dart`, ba file test của `test/features/assistant/`, `test/staging/assistant_staging_test.dart`, chuỗi l10n; phiếu nào vào `main` sau thì gộp phiếu trước. TASK-162, TASK-175 (`test/core/debug_log/logger/debug_log_redactor_test.dart`). Ngoài các phiếu này không trùng phiếu nào khác
+**Trạng thái**: Sang chốt cách tách và cách hiện đề xuất cũ ngày 31/12/2026 (§11 A1, A2). `/task-review` PASS, Sang duyệt 31/12/2026. Phần thêm sau đó (Sang chốt "thêm bốn điểm đó rồi soát lại") soát lại PASS cùng ngày.
 
 ## 1. Mục đích & Phạm vi
 
@@ -17,7 +17,7 @@ Phiếu này làm cho RD-28 theo chuyến hiện lại tin cũ, tải thêm khi 
 - Cuộc hỏi chung: máy chủ vẫn xoá sau 2 giờ, không có đường đọc lại (contract §3.2). Màn hỏi chung giữ nguyên.
 - Xoá cuộc, tấm "Các cuộc trò chuyện" (RD-28i): contract chưa có đường xoá riêng một cuộc. B-24 giữ mở.
 - Gửi ảnh, ghi nhớ sở thích, số lượt còn lại: như TASK-121 §1.
-- `tripDraft` và việc mở màn tạo chuyến điền sẵn (CR-024 phần 1): phiếu khác.
+- `tripDraft` và việc mở màn tạo chuyến điền sẵn (CR-024 phần 1): TASK-210.
 
 ## 2. Truy vết
 
@@ -37,7 +37,7 @@ Phiếu này làm cho RD-28 theo chuyến hiện lại tin cũ, tải thêm khi 
 ## 3. Yêu cầu chức năng
 
 - **FR-T208-1 — Hiện lại tin cũ.** Mở La Cà từ lịch trình của một chuyến thì thấy các tin gần nhất của chuyến đó, tin mới nhất ở dưới, màn đứng ở tin mới nhất. Câu của mình, câu trả lời, thẻ nơi đi, câu "không làm được" hiện như lúc vừa nhận.
-- **FR-T208-2 — Tải thêm khi cuộn lên.** Còn tin cũ hơn thì cuộn gần đầu là tải tiếp, tin đang đọc không nhảy chỗ. Hết tin cũ thì lời chào của La Cà nằm trên cùng.
+- **FR-T208-2 — Tải thêm khi cuộn lên.** Còn tin cũ hơn thì cuộn gần đầu là tải tiếp (tin chưa đầy màn thì tự tải), tin đang đọc không nhảy chỗ. Hết tin cũ thì lời chào của La Cà nằm trên cùng.
 - **FR-T208-3 — Chờ tiếp câu đang dở.** Mở lại khi La Cà chưa trả lời xong thì vẫn thấy ba chấm và nhận được câu trả lời.
 - **FR-T208-4 — Nhắn tiếp.** Câu mới nối vào đúng cuộc đó. Chuyến chưa nhắn câu nào thì vẫn là màn bắt đầu với ba gợi ý, thêm lời chào của máy chủ.
 - **FR-T208-5 — Đề xuất sửa lịch cũ.** Đề xuất còn hạn và lịch chưa đổi từ lúc đề xuất thì vẫn có "Đồng ý", "Giữ nguyên". Hết hạn hoặc lịch đã đổi thì thẻ có tiêu đề "Đề xuất trước đó", giữ nội dung, không có nút.
@@ -110,15 +110,15 @@ n/a: không lưu cục bộ. Tin chỉ sống khi màn đang mở, mở lại th
 5. **Câu đang dở:** tin cuối là `pending` thì hiện ba chấm và hỏi §2.2 theo `id` của tin đó, mỗi 2 giây, tối đa 75 giây tính từ lúc đọc được; hết giờ thì như TASK-121. `pending` không ở cuối thì coi như `failed`.
 6. **Gửi tiếp:** dùng `conversationId` của lịch sử; `null` thì gửi `tripId`. `404 ASSISTANT_CONVERSATION_NOT_FOUND` thì gửi lại một lần bằng `tripId`, `Idempotency-Key` mới, như TASK-121 §6.3.
 7. **Gửi mà máy chủ báo `409 ASSISTANT_REPLY_PENDING`:** ngoài snackbar, đọc lại trang mới nhất một lần để thấy câu đang dở (máy khác vừa hỏi, hoặc lần gửi trước đã vào mà app chưa nhận `202`), rồi theo quy tắc 5. Đọc lại hỏng thì giữ màn như cũ. Hỏi chung không đọc lại.
-8. **Tải tin cũ hơn:** chỉ khi `hasMore`, mỗi lúc một lời gọi. `before` là `id` của tin cũ nhất máy chủ đã trả, kể cả tin bị bỏ ở quy tắc 4. Bỏ tin trùng `id`. Trang rỗng thì coi như hết. Hỏng thì chờ bấm "Thử lại", không tự gọi lại. `404 ASSISTANT_MESSAGE_NOT_FOUND` ở lời gọi này thì đọc lại từ trang mới nhất, một lần. Đọc lại (quy tắc 7 và ở đây) thay các tin đọc từ lịch sử; thẻ đang gửi, đã đồng ý, đã giữ nguyên trong lần mở này giữ nguyên trạng thái theo `id` của tin, và tin trùng `id` giữ đúng đối tượng đề xuất cũ (mã hiện so bằng `identical`); lượt hỏi trạng thái đang chạy vẫn chạy.
-9. **Chỗ đang đọc:** chèn tin cũ ở đầu thì tin đang thấy đứng yên. Chỉ khi người dùng vừa gửi câu mới thì cuộn câu đó lên đầu vùng tin như FR-T121-3; nạp trang đầu hay tin cũ làm tăng số câu của mình cũng không cuộn.
+8. **Tải tin cũ hơn:** chỉ khi `hasMore`, mỗi lúc một lời gọi. Tin chưa lấp đầy vùng tin thì không cuộn được, nên tự tải tiếp tới khi đầy, hết hoặc hỏng. `before` là `id` của tin cũ nhất máy chủ đã trả, kể cả tin bị bỏ ở quy tắc 4. Bỏ tin trùng `id`. Trang rỗng thì coi như hết. Hỏng thì chờ bấm "Thử lại", không tự gọi lại. `404 ASSISTANT_MESSAGE_NOT_FOUND` ở lời gọi này thì đọc lại từ trang mới nhất, một lần cho mỗi lần mở màn; gặp lại thì coi là hỏng, chờ "Thử lại". Đọc lại (quy tắc 7 và ở đây) thay các tin đọc từ lịch sử; thẻ đang gửi, đã đồng ý, đã giữ nguyên trong lần mở này giữ nguyên trạng thái theo `id` của tin, và tin trùng `id` giữ đúng đối tượng đề xuất cũ (mã hiện so bằng `identical`); lượt hỏi trạng thái đang chạy vẫn chạy.
+9. **Chỗ đang đọc:** chèn tin cũ ở đầu thì tin đang thấy đứng yên; tự tải lúc tin chưa đầy thì vẫn đứng ở tin mới nhất. Chỉ khi người dùng vừa gửi câu mới thì cuộn câu đó lên đầu vùng tin như FR-T121-3; nạp trang đầu hay tin cũ làm tăng số câu của mình cũng không cuộn.
 10. **Lời chào:** chỉ hiện khi `hasMore` là `false`. Rỗng hoặc toàn khoảng trắng thì không hiện. Lời chào không phải tin: không tính vào `before`, không gửi lại.
 11. **Đề xuất trong lịch sử**, xét theo thứ tự: `isExpired` là `true` thì "Đề xuất trước đó"; `currentVersion` là `null` (chưa đọc xong lịch) thì "Đề xuất thay đổi", chưa có nút; `baseVersion` khác `currentVersion` thì "Đề xuất trước đó"; bằng thì có hai nút. Tính lại mỗi lần màn dựng lại; nơi mở La Cà lo dựng lại khi lịch đổi (từ RD-63 lịch đã có sẵn, và đồng ý một đề xuất thì chính màn này dựng lại).
 12. **Đề xuất nhận trong lần mở này**, gồm cả câu trả lời của câu đang dở ở quy tắc 5, giữ đúng cách của TASK-122, TASK-124, không theo quy tắc 11. Bấm nút ở đề xuất cũ còn dùng được cũng đi đúng luồng đó, gồm cả `validUntil`, xung đột và Hoàn tác.
 13. **Máy chủ không lưu "Đồng ý", "Giữ nguyên"** (contract §3.4). Đề xuất đã đồng ý thì lịch đã đổi `version`, nên mở lại là "Đề xuất trước đó". Đề xuất đã giữ nguyên mà lịch chưa đổi thì mở lại có nút (Sang chốt, §11 A2).
 14. **Không có `applier`** thì không hiện thẻ đề xuất, như TASK-122 (TC-T122-16).
 15. **Rời màn:** dừng hỏi trạng thái, bỏ kết quả về muộn, đóng thanh báo đang có "Hoàn tác" (§11 A9).
-16. **Quyền riêng tư:** câu hỏi và câu trả lời không vào log: `DebugLogRedactor` đã che khoá `text`. Lời chào (có tên điểm đến) và id vẫn thấy trong log gỡ lỗi của bản dev, staging như các lời gọi chuyến đi khác; bản prod không có log này. Không thêm chỗ ghi log nào.
+16. **Quyền riêng tư:** câu hỏi và câu trả lời không vào log: `DebugLogRedactor` đã che khoá `text`. Phiếu này che thêm khoá `greeting` cùng cách với `text`, vì lời chào có tên điểm đến. Id vẫn thấy trong log gỡ lỗi của bản dev, staging như các lời gọi chuyến đi khác; bản prod không có log này. Không thêm chỗ ghi log nào.
 
 ## 7. Xử lý lỗi
 
@@ -140,7 +140,7 @@ NFR-02 (không log nội dung trò chuyện) · NFR-10 (đủ bốn trạng thá
 ## 9. Acceptance Criteria (EARS)
 
 - **AC-T208-1** — WHEN người dùng mở La Cà từ lịch trình của một chuyến đã từng nhắn, THE SYSTEM SHALL hiện các tin gần nhất của chuyến đó theo thứ tự cũ trước và đứng ở tin mới nhất.
-- **AC-T208-2** — WHEN người dùng cuộn gần đầu và máy chủ còn tin cũ hơn, THE SYSTEM SHALL tải tiếp và giữ nguyên chỗ đang đọc; WHEN đã hết tin cũ, THE SYSTEM SHALL hiện lời chào của máy chủ ở trên cùng.
+- **AC-T208-2** — WHEN người dùng cuộn gần đầu, hoặc tin chưa lấp đầy vùng tin, và máy chủ còn tin cũ hơn, THE SYSTEM SHALL tải tiếp và giữ nguyên chỗ đang đọc; WHEN đã hết tin cũ, THE SYSTEM SHALL hiện lời chào của máy chủ ở trên cùng.
 - **AC-T208-3** — IF tin cuối đang chờ trả lời, THEN THE SYSTEM SHALL hiện ba chấm, khoá nút gửi và tiếp tục hỏi trạng thái cho tới khi có trả lời hoặc hết 75 giây.
 - **AC-T208-4** — WHEN người dùng gửi câu mới sau khi lịch sử đã tải, THE SYSTEM SHALL gửi kèm `conversationId` của cuộc đó; IF chuyến chưa nhắn câu nào, THEN THE SYSTEM SHALL gửi kèm `tripId`.
 - **AC-T208-5** — WHERE đề xuất trong lịch sử còn hạn và `baseVersion` bằng `version` của lịch đang có, THE SYSTEM SHALL hiện "Đồng ý" và "Giữ nguyên"; WHERE đề xuất hết hạn hoặc lịch đã đổi, THE SYSTEM SHALL hiện "Đề xuất trước đó" và không có nút; WHILE chưa đọc xong lịch, THE SYSTEM SHALL giữ "Đề xuất thay đổi" và chưa có nút.
@@ -179,6 +179,8 @@ NFR-02 (không log nội dung trò chuyện) · NFR-10 (đủ bốn trạng thá
 | TC-T208-23 | Controller: gửi gặp `409 ASSISTANT_REPLY_PENDING`, đọc lại có tin `pending` cuối; đọc lại hỏng; hỏi chung gặp 409 | Đọc lại đúng một lần, có ba chấm rồi câu trả lời; giữ tin đang có; không đọc lại |
 | TC-T208-24 | Widget: đồng ý xong, đang có "Hoàn tác" thì quay lại; bấm "Xem lịch trình" | Cả hai: thanh báo đóng, không ném lỗi |
 | TC-T208-25 | Widget: câu đang dở, mở lại rồi nhận được đề xuất | Thẻ "Đề xuất thay đổi" có hai nút dù `currentVersion` `null` |
+| TC-T208-26 | Widget: trang đầu 3 tin ngắn, `hasMore` `true`; trang sau đủ dài; trang sau lỗi | Tự gọi trang sau một lần, dừng khi đã đầy vùng tin và vẫn thấy tin mới nhất; lỗi thì hiện "Thử lại", không tự gọi lại |
+| TC-T208-27 | `DebugLogRedactor`: thân JSON và dòng `greeting: …` không có nháy, lời chào có dấu phẩy | Cả lời chào bị che; `conversationId`, `hasMore` còn nguyên |
 
 Mọi ca cũ của TASK-121, 122, 124 giữ nguyên giá trị; bản giả của cổng trong test trả lịch sử rỗng khi ca không nói tới. Hai khung test phải sửa phần dựng, không sửa kỳ vọng:
 - `day_plan_artboard_test.dart` (TC-T121-19, TC-T122-17) và `day_suggestions_test.dart` (AC-7) mở RD-28 theo chuyến mà chưa thay `assistantRepositoryProvider`: thêm bản giả trả lịch sử rỗng.
@@ -213,6 +215,7 @@ Smoke: SP-62 (TEST_PLAN).
 - `lib/features/assistant/presentation/assistant_message_view.dart` — sửa
 - `lib/core/shared/assistant_proposal/domain/change_proposal.dart` — sửa (`currentVersion`)
 - `lib/features/itinerary/state/saved_itinerary_controller.dart` — sửa (`currentVersion`)
+- `lib/core/debug_log/logger/debug_log_redactor.dart` — sửa (che `greeting`)
 - `lib/core/l10n/arb/app_vi.arb` — sửa
 - `lib/core/l10n/gen/app_localizations.dart` — sửa (sinh mã)
 - `lib/core/l10n/gen/app_localizations_vi.dart` — sửa (sinh mã)
@@ -223,4 +226,5 @@ Smoke: SP-62 (TEST_PLAN).
 - `test/features/itinerary/state/saved_itinerary_controller_test.dart` — sửa
 - `test/features/itinerary/presentation/day_plan_artboard_test.dart` — sửa (thêm bản giả, giữ kỳ vọng)
 - `test/features/itinerary/presentation/day_suggestions_test.dart` — sửa (thêm bản giả, giữ kỳ vọng)
+- `test/core/debug_log/logger/debug_log_redactor_test.dart` — sửa
 - `test/staging/assistant_staging_test.dart` — sửa
