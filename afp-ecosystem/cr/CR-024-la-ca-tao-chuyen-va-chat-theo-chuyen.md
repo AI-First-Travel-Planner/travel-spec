@@ -71,7 +71,7 @@ Phần 1 trước (Backend rồi App), Phần 2 sau. Hai phần không phụ thu
 
 | | |
 |---|---|
-| **Phương án chọn** | §4 theo Q1, Q2 đã chốt; Sang đồng ý contract và phần App (Bình báo lại 31/12/2026). Phần 1: `assistant-api.md` v0.5, TASK-205 |
+| **Phương án chọn** | §4 theo Q1, Q2 đã chốt; Sang đồng ý contract và phần App (Bình báo lại 31/12/2026). Phần 1: `assistant-api.md` v0.5, TASK-205. Phần 2: v0.6, TASK-206; lời chào sinh lúc đọc thay vì ghi lúc chọn phương án, nên chuyến cũ cũng có và không cần chuyển dữ liệu |
 | **Đã ghi DECISIONS** | Chưa |
 
 ## 6. Cần chốt

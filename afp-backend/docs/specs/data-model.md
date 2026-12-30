@@ -168,7 +168,7 @@ Bám `web-account-deletion.md`.
 
 ### 4.7 Trợ lý La Cà (module `assistant`) 📝 TASK-073 → 075 (V37)
 
-**`assistant_conversation`** — `account_id → account CASCADE` · `trip_id → trip CASCADE`, trống khi hỏi chung · `created_at`, `last_message_at` (im 2 giờ ⇒ xoá hẳn).
+**`assistant_conversation`** — `account_id → account CASCADE` · `trip_id → trip CASCADE`, trống khi hỏi chung · `created_at`, `last_message_at` (im 2 giờ ⇒ xoá hẳn, trừ `is_kept`) · `is_kept` (V54, TASK-206: cuộc duy nhất của chuyến đã có lịch trình, giữ tới khi xoá chuyến; unique một phần theo `trip_id`).
 
 **`assistant_message`** — `conversation_id → assistant_conversation CASCADE` · `role` (`user` · `assistant`) · `status` (`pending` · `completed` · `unsupported` · `failed`) · `unsupported_reason` · `content` · `suggestions`, `proposal` jsonb · `trip_draft` jsonb (V51, TASK-205: thông tin chuyến gom ở cuộc hỏi chung) · `quota_day` (ngày đã trừ lượt, để hoàn) · `seq` (thứ tự) · `created_at`, `completed_at`. Unique một phần: mỗi cuộc tối đa một dòng `pending`.
 

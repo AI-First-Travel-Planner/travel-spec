@@ -1,5 +1,5 @@
 ---
-version: v0.5
+version: v0.6
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -16,8 +16,9 @@ consumers: [afp-app]
 |---|---|---|---|
 | FL-21 · FR-ATP-31 · AC-ATP-33 | Gửi câu, nhận trả lời hoặc đề xuất sửa lịch | §2.1, §2.2 | RD-28 |
 | OFL-39 (phần lượt) | Số lượt còn lại | §2.3 | RD-28h, 28k |
+| CR-024 phần 2 | Cuộc La Cà của từng chuyến, xem lại tin | §2.4, §2.5 | RD-03, RD-28 |
 
-**Chưa có:** xem lại, xoá các cuộc trò chuyện cũ (RD-28i), gửi ảnh để hỏi, ghi nhớ sở thích, dự báo thời tiết.
+**Chưa có:** xem lại cuộc hỏi chung cũ, xoá riêng một cuộc trò chuyện (RD-28i), gửi ảnh để hỏi, ghi nhớ sở thích, dự báo thời tiết.
 
 **Đổi quán ăn, khách sạn:** đề xuất đổi quán đang chọn của một ngày hoặc chỗ ở đang chọn của một điểm đến, kèm chi phí trước và sau (§3.4). Quán không phải hoạt động có giờ, nên nhờ "thêm quán ngày 1" cũng là đổi lựa chọn quán của ngày đó.
 
@@ -33,8 +34,8 @@ Header `Idempotency-Key` bắt buộc.
 
 | Field | Kiểu | Bắt buộc | Ghi chú |
 |---|---|---|---|
-| `conversationId` | UUID, null | Không | Vắng hoặc `null` ⇒ mở cuộc mới |
-| `tripId` | UUID, null | Không | Chỉ khi mở cuộc mới. Có ⇒ cuộc theo chuyến; vắng ⇒ hỏi chung. Gửi cùng `conversationId` ⇒ `422` tại `tripId` |
+| `conversationId` | UUID, null | Không | Vắng hoặc `null` ⇒ mở cuộc mới, trừ chuyến đã có lịch trình (dòng dưới) |
+| `tripId` | UUID, null | Không | Chỉ khi không gửi `conversationId`. Chuyến đã có lịch trình ⇒ nhắn vào cuộc duy nhất của chuyến đó (§3.9), chưa có thì tạo; chuyến chưa có lịch trình ⇒ mở cuộc theo chuyến giữ tạm; vắng ⇒ hỏi chung. Gửi cùng `conversationId` ⇒ `422` tại `tripId` |
 | `text` | string | Có | 1–1.000 ký tự sau khi bỏ khoảng trắng hai đầu |
 
 `202`:
@@ -60,6 +61,23 @@ Quy tắc:
 
 `200` trả `Quota` (§3.5).
 
+### 2.4 `GET /api/app/v1/assistant/trips` — các cuộc La Cà theo chuyến
+
+Query `limit` (1–50, mặc định 20), `offset`. `200` trả `TripConversation[]` (§3.9) kèm `pagination`, có tin gần nhất trước. Mỗi chuyến đã có lịch trình là một dòng, kể cả khi chưa nhắn câu nào. Không gọi AI, không trừ lượt.
+
+### 2.5 `GET /api/app/v1/assistant/trips/{tripId}/messages` — tin của một chuyến
+
+Query `limit` (1–50, mặc định 30), `before` (id tin cũ nhất App đang có; vắng ⇒ các tin mới nhất).
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `conversationId` | UUID, null | `null` khi chưa nhắn câu nào |
+| `greeting` | string | Lời chào soạn sẵn. App hiện ở trên cùng khi `hasMore = false` |
+| `messages` | `AssistantMessage[]` | Cũ trước. Có thể có một tin `pending`: hỏi tiếp bằng §2.2 |
+| `hasMore` | boolean | Còn tin cũ hơn |
+
+Chuyến không có hoặc của người khác ⇒ `404 TRIP_NOT_FOUND`; chưa có lịch trình ⇒ `404 ITINERARY_NOT_FOUND`; `before` không thuộc cuộc này ⇒ `404 ASSISTANT_MESSAGE_NOT_FOUND`.
+
 ## 3. Kiểu dữ liệu
 
 ### 3.1 `AssistantMessage`
@@ -79,6 +97,8 @@ Quy tắc:
 `PlaceSuggestion`: `place` (`Place`, [`place-api.md`](./place-api.md) §3.1), `destinationName`, `reason` (string, tối đa 200 ký tự). Địa điểm không còn trong dữ liệu ⇒ thẻ biến mất khi đọc lại.
 
 ### 3.2 Phiên trò chuyện
+
+Mục này cho cuộc hỏi chung và cuộc của chuyến chưa có lịch trình. Cuộc của chuyến đã có lịch trình: §3.9.
 
 Cuộc trò chuyện chỉ giữ tạm để La Cà hiểu câu hỏi tiếp. Không có endpoint danh sách, mở lại hay xoá.
 - App giữ tin nhắn đang hiện và `conversationId` trong bộ nhớ. Rời La Cà hoặc đóng App ⇒ bỏ cả hai; lần sau gửi không kèm `conversationId` để mở cuộc mới.
@@ -137,7 +157,7 @@ Ngoài lượt, mỗi người có trần **60 lần gọi AI mỗi ngày** (c�
 
 Chỉ gửi bằng khoá Gemini thuộc dự án **đã bật thanh toán** (gói trả phí): ở gói này Google không dùng nội dung để cải thiện sản phẩm. Môi trường dùng khoá miễn phí để `INTEGRATION_AI=mock`.
 
-Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đã gợi ý, thay đổi đã đề xuất), ngày giờ hiện tại, tối đa 120 địa điểm liên quan; cuộc theo chuyến thêm tên điểm đến, ngày đi, ngày về, giờ đi, giờ về và lịch trình (tên nơi, giờ, đã cố định hay chưa, tên và giá quán đang chọn) của **những ngày liên quan**, tên và giá chỗ ở đang chọn ở điểm đến được nhắc tới:
+Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc, chỉ tính phần sau lần im lặng quá 2 giờ gần nhất (kèm nơi đã gợi ý, thay đổi đã đề xuất), ngày giờ hiện tại, tối đa 120 địa điểm liên quan; cuộc theo chuyến thêm tên điểm đến, ngày đi, ngày về, giờ đi, giờ về và lịch trình (tên nơi, giờ, đã cố định hay chưa, tên và giá quán đang chọn) của **những ngày liên quan**, tên và giá chỗ ở đang chọn ở điểm đến được nhắc tới:
 - Ngày được nêu trong câu ("ngày 2", "ngày 1 đến ngày 3", "24/12", "ngày mai", "ngày cuối") và ngày có nơi được nhắc tên.
 - Câu không nêu ngày ⇒ dùng ngày của câu gần nhất có nêu, trong 6 tin gần nhất.
 - Chỉ gửi mọi ngày khi người dùng nói rõ ("cả chuyến", "mọi ngày") hoặc chuyến có một ngày.
@@ -153,7 +173,7 @@ Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ c�
 
 ### 3.7 Lưu giữ
 
-Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn mỗi 10 phút), hoặc ngay khi xoá chuyến, xoá tài khoản. Số lượt mỗi ngày giữ 7 ngày.
+Cuộc hỏi chung và cuộc của chuyến chưa có lịch trình bị xoá hẳn sau 2 giờ không có câu mới (dọn mỗi 10 phút). Cuộc của chuyến đã có lịch trình giữ tới khi xoá chuyến (Bình chốt 31/12/2026, thay mốc 2 giờ chốt 21/12/2026). Mọi cuộc bị xoá ngay khi xoá chuyến, xoá tài khoản. Số lượt mỗi ngày giữ 7 ngày.
 
 ### 3.8 `TripDraft` — lên lịch qua chat
 
@@ -180,12 +200,28 @@ Giá trị đã qua giới hạn của `TripInput` ([`trip-api.md`](./trip-api.m
 
 **App:** `isReady = true` ⇒ mở màn tạo chuyến đã điền sẵn (`destinationIds` = `destinations[].id`), người dùng xem lại rồi bấm tạo; `POST /trip/trips` kiểm lại như mọi lần. Chỉ tự mở một lần cho mỗi trả lời; quay lại chat thì hiện nút để mở lại. Backend **không tự tạo chuyến**. Bong bóng nhắc ở màn tạo chuyến: CR-024 §4.1 mục 6.
 
+### 3.9 `TripConversation` — cuộc La Cà của từng chuyến
+
+Mỗi chuyến đã có lịch trình có đúng một cuộc, giữ tới khi xoá chuyến.
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `tripId` | UUID | |
+| `conversationId` | UUID, null | `null` khi chưa nhắn câu nào |
+| `destinationNames` | string[] | Đúng thứ tự đi |
+| `startDate`, `endDate` | `YYYY-MM-DD` | |
+| `photo` | `Photo`, null | Ảnh nhỏ của điểm đến đầu, [`place-api.md`](./place-api.md) §3.7 |
+| `lastMessage` | `{ role, status, text }` | `text` tối đa 100 ký tự, `null` khi `pending` hoặc `failed`. Chưa nhắn câu nào ⇒ lời chào |
+| `lastMessageAt` | ISO UTC | Chưa nhắn câu nào ⇒ lúc chọn phương án |
+
+**App:** gộp các dòng này vào màn Trò chuyện, ngay dưới dòng "La Cà" chung. Mở dòng, hoặc bấm La Cà ở màn lịch trình ⇒ gọi §2.5, rồi gửi câu bằng `tripId` hoặc `conversationId`. Đề xuất cũ vẫn theo `isExpired` và `baseVersion` (§3.4).
+
 ## 4. Mã lỗi
 
 | error_code | HTTP | messageVi | messageEn | Khi nào |
 |---|---|---|---|---|
 | `ASSISTANT_CONVERSATION_NOT_FOUND` | 404 | Cuộc trò chuyện này không còn. | This conversation is no longer available. | §2.1, hết phiên |
-| `ASSISTANT_MESSAGE_NOT_FOUND` | 404 | Không tìm thấy tin nhắn này. | Message not found. | §2.2 |
+| `ASSISTANT_MESSAGE_NOT_FOUND` | 404 | Không tìm thấy tin nhắn này. | Message not found. | §2.2, §2.5 |
 | `ASSISTANT_REPLY_PENDING` | 409 | La Cà đang trả lời câu trước. Bạn đợi một chút nhé. | A reply is still in progress. | §2.1 |
 | `ASSISTANT_QUOTA_EXCEEDED` | 429 | Hết lượt hôm nay. Ngày mai bạn hỏi tiếp nhé. | You've used all of today's questions. | §2.1; `details.resetsAt` |
 
@@ -217,6 +253,7 @@ Giá trị đã qua giới hạn của `TripInput` ([`trip-api.md`](./trip-api.m
 | v0.3 | 29/12/2026 | `no_valid_schedule`: khi Backend bật lịch trải cả ngày (mặc định tắt), chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi. Không đổi field, mã lỗi (CR-016, TASK-163). Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại) | CASC-E-043 |
 | v0.4 | 29/12/2026 | §3.6: không gửi AI tên, địa chỉ, toạ độ nơi tự thêm. Không đổi field, mã lỗi (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.5 | 31/12/2026 | `AssistantMessage.tripDraft` (§3.8): gom thông tin chuyến ở cuộc hỏi chung. Không đổi endpoint, mã lỗi (CR-024, TASK-205; Bình chốt; Sang đồng ý, Bình báo lại 31/12/2026) | CASC-E-057 |
+| v0.6 | 31/12/2026 | §2.4, §2.5, §3.9: mỗi chuyến đã có lịch trình có một cuộc La Cà giữ tới khi xoá chuyến; `POST` với `tripId` của chuyến đó nhắn tiếp vào cuộc đang có thay vì mở cuộc mới. Không thêm mã lỗi (CR-024, TASK-206; Bình chốt; Sang đồng ý, Bình báo lại 31/12/2026) | CASC-E-058 |
 
 ## 7. Câu hỏi mở
 
