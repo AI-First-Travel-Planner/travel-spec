@@ -3,7 +3,7 @@
 **Complexity**: M (công ~6h, trần của `/task-write`; quy trình cỡ L theo rule 11, xem Trạng thái) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-153-day (3/3): TASK-153 đăng ký máy, xin quyền, đẩy khi app ở nền → TASK-154 bấm thông báo mở RD-05 → **TASK-152 banner khi app đang mở**
 **Dependencies**: **CR-017 (contract, ký 30/12/2026)** — `notification-api.md` v0.1.2 §3.6 cho hiện thông báo khi app đang mở; ghim submodule `specs/` có bản này trước khi triển khai · TASK-153 (blocks) — seam FCM, `POST_NOTIFICATIONS` · TASK-154 (blocks) — `push_open_controller.dart` xử lý lần bấm, phiếu này đưa thêm lần bấm banner vào đó · TASK-150 (blocks) — `unreadCountControllerProvider.refresh()` gọi khi có đẩy lúc đang mở · ADR-AP-02 (cùng PR spec với TASK-153) · ADR-E12 (`Accepted` 28/12/2026) mục 5
-**Parallel**: no — `blocks` bởi TASK-153, TASK-154, TASK-150 (cả ba đã vào `main`). `task-collision.sh "Hoàn thiện" TASK-152` (30/12, spec `7abea5b`), chỉ kể phiếu chưa có mã ở `main`: `lib/core/di/data_overrides.dart` (034, 035, 037, 038, 039, 040, 043, 094, 162, 164, 178, 180) · `pubspec.yaml` (`pubspec.lock` đi theo, script không so file `.lock`; 034, 035, 037, 038, 039, 040, 042, 043, 044, 178) · `lib/core/l10n/strings.dart` (034, 040, 042, 175) · `.claude/rules/02-tech-stack.md` (034, 035, 040, 044, 178) · `docs/tech-stack-deps.md` (178) · `lib/app/app.dart` (094, 175) · `android/app/src/main/AndroidManifest.xml`, `scripts/ci/check-android.sh` (035, 044, 178) · `planning_screen.dart` (182). `android/app/build.gradle.kts` không phiếu nào khai. TASK-178 đang mở PR travel-connect #269, cùng sửa sáu file. Các file chung chỉ thêm dòng: phiếu vào sau rebase
+**Parallel**: no — `blocks` bởi TASK-153, TASK-154, TASK-150 (cả ba đã vào `main`). `task-collision.sh "Hoàn thiện" TASK-152` (30/12, app `6db7b1f5`), chỉ kể phiếu chưa có mã ở `main`: `lib/core/di/data_overrides.dart` (034, 035, 037, 038, 039, 040, 043, 094, 162, 164) · `pubspec.yaml` (`pubspec.lock` đi theo, script không so file `.lock`; 034, 035, 037, 038, 039, 040, 042, 043, 044) · `lib/core/l10n/strings.dart` (034, 040, 042, 175) · `.claude/rules/02-tech-stack.md` (034, 035, 040, 044) · `lib/app/app.dart` (094, 175) · `android/app/src/main/AndroidManifest.xml`, `scripts/ci/check-android.sh` (035, 044) · `planning_screen.dart` (182). `android/app/build.gradle.kts` không phiếu nào khai. Các file chung chỉ thêm dòng: phiếu vào sau rebase
 **Trạng thái**: Viết 28/12/2026, sửa 30/12/2026 sau khi CR-017 ký và sau lần chấm lại (cờ màn chờ, màn chờ bị che, chưa đăng nhập). Tách từ TASK-154 sau lần chấm một (Sang chốt, journal `travel-connect/docs/progress/journal/2026-12-28-noi-day-va-tai-anh.md`). Quy trình cỡ L (rule 11): thêm package, Gradle, `AndroidManifest.xml`.
 
 ## 1. Mục đích & Phạm vi
@@ -41,7 +41,7 @@ Sau TASK-153 và TASK-154, đẩy chỉ hiện khi app ở nền hoặc đã t�
 - Có phần `notification`: hiện thông báo cục bộ chỉ với tiêu đề = `notification.title` nguyên văn (câu cố định của §3.3). Contract không định nghĩa `body` và Backend chỉ đặt `title` (`FcmPushSender.toMessage`), nên không đọc `body`. `AndroidNotificationDetails(tag: notificationId)` và mã thông báo cố định `0`, giống FCM khi app ở nền ⇒ cùng thông báo tới lần hai, hoặc tới lúc ở nền rồi lúc đang mở, chỉ còn một dòng. Payload = `notificationId`. Thiếu `notificationId` (phòng thủ): không đặt `tag`, payload rỗng.
 - Bỏ qua: `data.type == "plan.job.completed"` khi màn chờ lượt tạo (`planning_screen.dart`) đang hiện. Đẩy không mang `jobId`, nên đây là xấp xỉ: đang ở màn chờ thì bỏ mọi `plan.job.completed`, không riêng lượt đang chờ (§11 Q3, ghi cả ở CR-017). "Đang hiện" là màn chờ còn mở **và** ở trên cùng: bị RD-05 hoặc màn khác che thì màn chờ không tự báo, nên vẫn hiện banner. Cách giữ: `Provider` trong `push_banner_controller.dart` trả một đối tượng thường, không phải provider có trạng thái, vì Riverpod 3.5 ném lỗi khi ghi provider trong `initState` và `dispose`. Đối tượng có `enter(bool Function() isOnTop)` trả về một mã, `leave(mã)`, và getter `showing` (đúng khi có ít nhất một màn đang mở trả `isOnTop() == true`). `planning_screen.dart` gọi `enter` ở `initState` với `ModalRoute.of(context)?.isCurrent == true`, gọi `leave` ở `dispose` qua biến `_container` đã có (`planning_screen.dart:73`). Giữ theo từng màn để màn cũ đóng muộn không tắt phần của màn mới. Quyền khác `granted`: bỏ qua (hệ điều hành cũng chặn).
 - `onMessage` không có phần `notification`: không hiện banner.
-- Chỉ xử lý `onMessage` khi app ở màn chính và không đang đóng phiên, cùng mốc `enterHome()` / `close()` của `PushOpenController` (`lib/app/app.dart`, `_syncPushOpen`). Ngoài lúc đó (đang khởi động, chưa đăng nhập, đang đăng xuất hoặc xoá tài khoản): không hiện banner, không gọi `refresh()`.
+- Chỉ xử lý `onMessage` khi app ở màn chính (`_Stage.home`, gồm mọi màn mở từ đó) và không đang đóng phiên, cùng mốc `enterHome()` / `close()` của `PushOpenController` (`lib/app/app.dart`, `_syncPushOpen`). Ngoài lúc đó (đang khởi động, chưa đăng nhập, đang đăng xuất hoặc xoá tài khoản): không hiện banner, không gọi `refresh()`.
 - Mọi `onMessage` lúc ở màn chính (kể cả lúc không hiện banner): gọi `unreadCountController.refresh()` (`lib/core/shared/notifications/state/unread_count_controller.dart`, TASK-150) để chuông Trang chủ cập nhật (contract §2.4, §3.6). Lượt hỏi trước chưa xong thì `refresh()` tự bỏ lượt này, theo TASK-150.
 - "Firebase sẵn sàng": suy từ `PushClient.authorization()` khác `null`; `null` thì không tạo kênh, không khởi tạo package banner. Không thêm hàm mới vào `PushClient` cho việc này.
 
@@ -112,12 +112,12 @@ n/a: không lưu gì trên máy.
 
 ## 9. Acceptance Criteria (EARS)
 
-- AC-T152-1: WHEN app đang ở màn chính, không đóng phiên, và nhận đẩy có phần `notification` THE SYSTEM SHALL hiện banner hệ thống với đúng `notification.title` nhận được.
+- AC-T152-1: WHEN app đang ở màn chính (`_Stage.home`, gồm mọi màn mở từ đó), không đóng phiên, và nhận đẩy có phần `notification` THE SYSTEM SHALL hiện banner hệ thống với đúng `notification.title` nhận được.
 - AC-T152-2: WHILE màn chờ lượt tạo ở trên cùng THE SYSTEM SHALL không hiện banner cho đẩy `plan.job.completed`.
 - AC-T152-3: WHEN cùng một `notificationId` tới hai lần (đang mở, hoặc ở nền rồi đang mở) THE SYSTEM SHALL chỉ giữ một dòng trên thanh thông báo.
 - AC-T152-4: WHEN người dùng bấm banner cục bộ (app đang mở hoặc đã tắt sau đó) THE SYSTEM SHALL xử lý như bấm thông báo FCM ở TASK-154.
 - AC-T152-5: WHEN app khởi động và Firebase sẵn sàng THE SYSTEM SHALL có kênh "Thông báo chung" và dùng nó cho cả đẩy FCM lúc ở nền.
-- AC-T152-6: WHEN app đang ở màn chính, không đóng phiên, và nhận một đẩy bất kỳ THE SYSTEM SHALL gọi `refresh()` của bộ đếm TASK-150 (bộ đếm gọi `GET /notification/unread-count`, bỏ lượt chồng).
+- AC-T152-6: WHEN app đang ở màn chính (`_Stage.home`, gồm mọi màn mở từ đó), không đóng phiên, và nhận một đẩy bất kỳ THE SYSTEM SHALL gọi `refresh()` của bộ đếm TASK-150 (bộ đếm gọi `GET /notification/unread-count`, bỏ lượt chồng).
 - AC-T152-7: WHILE app đang khởi động, chưa đăng nhập hoặc đang đóng phiên THE SYSTEM SHALL không hiện banner và không gọi lại số chưa đọc khi nhận đẩy.
 - AC-T152-8: WHILE màn chờ lượt tạo bị màn khác che THE SYSTEM SHALL hiện banner cho đẩy `plan.job.completed`.
 
@@ -140,6 +140,7 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 | TC-T152-13 | Widget (cùng file TC-T152-11): mở `PlanningScreen`, đẩy một route đè lên, rồi đóng route đó | `showing` là `false` khi bị che, `true` khi hiện lại | — |
 | TC-T152-14 | Controller: `onMessage` trước `enterHome()`; sau `close()`; sau `enterHome()` lần nữa | Hai lần đầu không banner, không `refresh()`; lần cuối có cả hai | — |
 | TC-T152-15 | Controller: hai màn chờ cùng mở, màn cũ `leave` sau khi màn mới `enter` | `showing` vẫn `true` | — |
+| TC-T152-16 | Widget (`test/app/push_open_test.dart`, dựng app thật): ở Trang chủ thì `onMessage` tới; chưa đăng nhập thì `onMessage` tới; bấm banner ở Trang chủ | Fake banner nhận một lần; không nhận; mở RD-05 | — |
 | TC-T152-8 | `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug`; `flutter build appbundle --flavor prod --release --obfuscate --split-debug-info=build/symbols` | Cả hai build xanh (desugaring); kiểm manifest thoát 0; manifest gộp có hai `meta-data` mặc định của FCM | — |
 | TC-T152-9 | Máy thật Android 13+ (thủ công): app đang mở, tài khoản khác thích bài; bấm banner; gửi lặp cùng thông báo; app ở nền nhận đẩy rồi mở app nhận lặp | Có banner với biểu tượng đơn sắc; bấm mở RD-05; lặp chỉ một dòng; kênh "Thông báo chung" có trong Cài đặt Android của app | SP-27 |
 
@@ -151,7 +152,7 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 
 - **Q1, quyền `VIBRATE`: Sang chốt cho phép 30/12/2026.** `flutter_local_notifications` 22.3.3 khai `VIBRATE` và `POST_NOTIFICATIONS` trong manifest của package. Quyền thường, không có hộp hỏi người dùng, không thu dữ liệu; ADR-E10 đã sửa cùng ngày.
 - **Q3, xấp xỉ `plan.job.completed`:** contract (sau CR-017) bỏ banner ở "màn chờ của lượt tạo đó"; đẩy không mang `jobId` nên app bỏ mọi `plan.job.completed` khi đang ở màn chờ. CR-017 ghi cùng câu này.
-- **Q4, gọi lại §2.4:** CR-017 phương án A có "và gọi lại §2.4": phiếu này gọi `unreadCountController.refresh()` của TASK-150 mỗi khi `onMessage` tới (FR-T152-1).
+- **Q4, gọi lại §2.4:** CR-017 phương án A có "và gọi lại §2.4": phiếu này gọi `unreadCountController.refresh()` của TASK-150 mỗi khi `onMessage` tới lúc ở màn chính (FR-T152-1).
 - **Q2, CR-017: đã ký 30/12/2026.** Contract lên v0.1.2 (v0.1.1 đã dùng cho ảnh đại diện, CASC-E-047). PR sửa contract merge thì ghim lại submodule `specs/` rồi mới `/implement-task`.
 - **Ghim package:** `flutter_local_notifications` **22.3.3** (`compileSdk` 36, desugaring `desugar_jdk_libs` 2.1.4). Không lên dòng 23.x: từ 23.0.0 package đòi `compileSdk` 37 và Android Gradle Plugin 9.1.1, còn app ghim `compileSdk` 36 (rule 02) và 9.1.0.
 - **Giả định:** FCM khi app ở nền hiện thông báo với `tag = notificationId`, mã `0` (`FcmPushSender.java` ở `travel-backend` origin/main `0334072`); banner cục bộ dùng đúng cặp này để thay được dòng đó.
@@ -179,3 +180,4 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 - `test/support/fake_local_banner.dart` — tạo mới
 - `test/core/shared/push_device/push_banner_controller_test.dart` — tạo mới
 - `test/features/itinerary_options/planning_screen_push_flag_test.dart` — tạo mới
+- `test/app/push_open_test.dart` — sửa
