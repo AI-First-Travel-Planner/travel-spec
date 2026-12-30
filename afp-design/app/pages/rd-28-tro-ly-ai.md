@@ -19,6 +19,7 @@
   - "Xem chi phí" → RD-64.
   - "Tìm cách gần hơn", "Tìm cách rẻ hơn" → RD-65.
   - "Lên lịch" trên thẻ nơi đi → RD-61.
+  - ⟨Δ 31/12 TASK-210⟩ Hỏi chung, đủ nơi đến, ngày, ngân sách → tự mở RD-31 điền sẵn, một lần cho mỗi câu trả lời; "Xem lại thông tin chuyến" mở lại.
 
 ## Bố cục
 Từ trên xuống, không có thanh điều hướng đáy:
@@ -53,6 +54,7 @@ Các loại trả lời của La Cà:
   - Dòng tiền "Bớt {X}, ước tính" hoặc "Thêm {X}, ước tính"; thiếu quãng đường thì "Tiền đi lại: chưa xác định".
   - Cảnh báo giờ nếu có.
   - Hai nút ngang "Giữ nguyên" và "Đồng ý".
+- ⟨Δ 31/12 TASK-210⟩ Lên lịch qua chat: La Cà hỏi từng điều còn thiếu bằng chữ. Đủ rồi thì dưới câu trả lời có thông tin chuyến mới nhất có nút viền "Xem lại thông tin chuyến"; La Cà gom lại mà chưa đủ thì nút mất.
 - Nút đi tiếp: "Xem chi phí", "Tìm cách gần hơn", "Tìm cách rẻ hơn".
 - Nút "Nhớ cho lần sau" khi người dùng kể sở thích mà chưa bật ghi nhớ.
 
@@ -102,6 +104,7 @@ Chưa có trong MASTER: thẻ đề xuất thay đổi có danh sách trước �
 | Số lượt còn lại, tổng 20 | Chưa có trong contract | Ẩn dòng lượt |
 | Điều đã nhớ | Chưa có trong contract | "Chưa có gì…" |
 | Danh sách cuộc trò chuyện | Chưa có trong contract | "Chưa có cuộc trò chuyện nào." |
+| Thông tin chuyến đã gom ⟨Δ 31/12 TASK-210⟩ | `tripDraft` của câu trả lời, khi `isReady` | Không có nút, không mở RD-31 |
 
 ## Tiêu chí hiển thị
 - Người dùng mở từ một chuyến và gõ "Ngày 2 bắt đầu muộn hơn" → thấy thẻ đề xuất có giờ cũ gạch ngang và giờ mới; lịch chưa đổi cho tới khi bấm "Đồng ý".
