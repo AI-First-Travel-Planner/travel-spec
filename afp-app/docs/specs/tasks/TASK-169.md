@@ -197,14 +197,14 @@ Cỡ L: `test(TASK-169)` đỏ trước `feat(TASK-169)`. Dùng `FakeProfileRepo
 
 SP-35 (máy thật, staging): theo `TEST_PLAN.md`. Bước "tài khoản khác thấy ảnh" chỉ chạy sau khi có TASK-170.
 
-**Test cũ phải đổi, cần Sang duyệt Type B:**
+**Test cũ phải đổi (Type B, Sang duyệt 30/12/2026):**
 - `test/me_screen_test.dart`, ca "chọn ảnh đại diện: đổi ảnh rồi hoàn tác được": đang chọn ảnh mẫu `danang` trong lưới. Lưới bị bỏ theo mockup đã duyệt, thay bằng TC-T169-11, 12.
 - `test/features/profile/presentation/edit_sheet_test.dart:35`: câu của công tắc khi tắt, theo §6 mục 8.
 
 ## 11. Giả định & Câu hỏi mở
 
-- **Q1 (cần Sang duyệt):** đổi câu dưới công tắc "Hồ sơ công khai" theo §6 mục 8. Không đổi thì app nói sai với người dùng về việc ai thấy ảnh.
-- **Q2 (cần Sang duyệt):** hai chỗ sửa test cũ ở §10.
+- **Q1, đã chốt (Sang 30/12/2026):** đổi câu dưới công tắc "Hồ sơ công khai" theo §6 mục 8.
+- **Q2, đã chốt (Sang 30/12/2026):** sửa hai chỗ test cũ ở §10.
 - A1: trong tấm Sửa hồ sơ, kết quả hiện ở dòng dưới ảnh thay vì snackbar, vì snackbar bị tấm che. Mockup chưa vẽ riêng trạng thái này.
 - A2: ảnh `metadataNotRemoved` dùng câu chung "Ảnh này không dùng được ở đây"; không nói tới EXIF với người dùng.
 - A3: `url` là URL ký, đổi mỗi lần đọc, nên ảnh có thể tải lại khi mở màn. Chưa thêm bộ nhớ đệm ảnh (cần package).

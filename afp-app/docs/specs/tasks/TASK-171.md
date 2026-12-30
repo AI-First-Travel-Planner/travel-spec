@@ -103,11 +103,11 @@ Không có mã lỗi mới; mã của `notification-api.md` giữ như TASK-149.
 
 SP-34: thêm bước nhìn dòng theo dõi có ảnh của người theo dõi.
 
-**Test cũ phải đổi, cần Sang duyệt Type B:** `test/app/sign_out_test.dart:309` và `:342` đang đặt và kiểm `me.photo`. Field bị gỡ, nên hai dòng này thay bằng TC-T171-5, cùng ý: tài khoản sau không thấy ảnh của tài khoản trước.
+**Test cũ phải đổi (Type B, Sang duyệt 30/12/2026):** `test/app/sign_out_test.dart:309` và `:342` đang đặt và kiểm `me.photo`. Field bị gỡ, nên hai dòng này thay bằng TC-T171-5, cùng ý: tài khoản sau không thấy ảnh của tài khoản trước.
 
 ## 11. Giả định & Câu hỏi mở
 
-- **Q1 (cần Sang duyệt):** sửa `sign_out_test.dart` như §10.
+- **Q1, đã chốt (Sang 30/12/2026):** sửa `sign_out_test.dart` như §10.
 - A1: có `actor` nhưng không có ảnh thì giữ icon thay vì chữ tắt, để dòng còn cho biết loại thông báo. Page RD-05 ghi "ảnh người hoặc icon".
 
 ## 12. Files to Create/Modify
