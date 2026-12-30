@@ -70,6 +70,7 @@ Chưa có trong MASTER: dòng thời gian kiểu câu chuyện, khối ngày có
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
+| Ảnh đại diện người đăng | `avatar` theo `community-api.md` v0.2 §3.2 ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
 | Tên chuyến, ảnh, người đăng, lời kể | Chưa có trong contract | Không có lời kể thì ẩn khối |
 | Ngày đi, đã chi | Chưa có trong contract; chỉ có khi người đăng cho xem | Ẩn dòng |
 | Số người | Chưa có trong contract (`Trip.travelerCount` chỉ là chuyến của mình) | Ẩn ô "Người" |

@@ -19,7 +19,7 @@
 ## Bố cục
 Từ trên xuống:
 - Thanh trên: nút quay lại. Lịch đã lưu có thêm nút La Cà "Nhờ La Cà sửa lịch trình" và nút ba chấm "Tuỳ chọn chuyến đi". Phương án đang xem có nút "Chi phí ước tính" thay hai nút này. Cuộn qua ảnh bìa thì thanh có nền sáng và tên chuyến.
-- Ảnh bìa: tên điểm đến và tên phương án. Dòng phụ: ngày đi đến ngày về (vd "25/12 – 27/12/2026"; phương án đang xem ghi "3 ngày"), số người, số hoạt động. Bên phải có nút "Xem đường đi trên bản đồ".
+- Ảnh bìa: tên điểm đến và tên phương án. Dòng phụ: ngày đi đến ngày về (vd "25/12 – 27/12/2026"; phương án đang xem ghi "3 ngày"), số người, số hoạt động. Bên phải có nút "Xem đường đi trên bản đồ". Ảnh máy chủ có nút ⓘ (vùng chạm 48dp, hình tròn trắng 32dp) ở mép phải, ngay dưới thanh trên, mờ hết khi vừa cuộn (trước tên điểm đến) để không chồng nút bản đồ; bấm mở tấm "Thông tin ảnh". Ảnh đóng gói không có nút (Sang chốt 30/12/2026).
 - Lịch đã lưu: bốn tab Lịch trình, Chi tiêu, Kỷ niệm, Ghi chú nằm dưới ảnh bìa và dính trên đầu khi cuộn.
 - Dải "Lịch trình chưa khớp": "Ngày hoặc điểm đến đã đổi. Lịch trình được giữ nguyên, bạn có thể tạo lại." kèm nút "Lên lịch lại". Chỉ hiện khi chuyến bị lệch.
 - Ô "Thêm mô tả" (lịch đã lưu). Chuyến chép từ lịch người khác có dòng "Từ lịch của {tên}".
@@ -86,6 +86,7 @@ Chưa có trong MASTER: nút cộng nổi kèm menu nổi; menu nổi cạnh ch�
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Ngày, điểm đến, số người, ngân sách | `GET /trip/trips/{tripId}`: `startDate`, `endDate`, `destinations`, `travelerCount` | Chưa có số người: hiện "1" và chi phí ghi "Tạm tính 1 người" |
+| Ảnh bìa | `GET /trip/destinations` → `photos[0]` của điểm đến đầu | Ảnh đóng gói, rồi ảnh mặc định |
 | Ngày và nơi trong ngày | `Itinerary.days[]`, `Day.activities[]` (`startTime`, `endTime`, `place.name`, `isPinned`) | Ngày rỗng: trạng thái ngày còn trống |
 | Cảnh báo trong thẻ | `Activity.warnings[].type`: `time_overlap`, `outside_opening_hours`, `opening_hours_unknown` | Không có cảnh báo thì không hiện |
 | Quãng đường, phương tiện ở cột trái | `Day.legs[]`: `distance`, `transportMode` | `status = unknown` hoặc `null`: "chưa xác định" |
