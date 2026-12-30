@@ -2,15 +2,15 @@
 
 **Complexity**: M (quy trình L do chạm contract hoặc nhiều hệ) · **Nhóm việc**: Hoàn thiện · **Estimate**: 8h dự kiến · **Session**: 1 phiên  
 **Chain**: CH-135-tro-chuyen (6/7)  
-**Dependencies**: TASK-136 (blocks) — cuộc chat REST; TASK-202 (contract) — realtime-api v0.1 sau khi ký, dùng socket giả khi kiểm app.  
-**Parallel**: no — cùng `lib/features/chat/state/chat_thread_controller.dart` với TASK-201 tại điểm mở cuộc từ thông báo; và cùng `lib/core/di/sample_overrides.dart` với TASK-136 đã merge. Kiểm lại thứ tự trên main trước code.  
+**Dependencies**: TASK-136 (blocks) — cuộc chat REST; TASK-196 (file) — danh sách thật đang dùng chung controller và `sample_overrides`; TASK-202 (contract) — realtime-api v0.1 sau khi ký, dùng socket giả khi kiểm app.  
+**Parallel**: no — cùng `lib/features/chat/state/chat_thread_controller.dart` với TASK-201 tại điểm mở cuộc từ thông báo; và cùng `lib/core/di/sample_overrides.dart`, `lib/features/chat/state/chat_thread_controller.dart` với TASK-196. Kiểm lại thứ tự trên main trước code.  
 **Trạng thái**: Chờ ký contract và đối chiếu file bằng `task-collision.sh`; chưa bắt đầu thi công.
 
 ## 1. Mục đích và phạm vi
 Thay chu kỳ hỏi khi socket đang hoạt động. Giữ REST để gửi và bù tin. Mở một kết nối mỗi phiên app foreground; ưu tiên dev/staging giữ điều kiện production của CR-023.
 
 ## 2. Truy vết
-FR-KP-73, AC-NN-89.1, 89.2, R-12.5; ADR-AP-06; Mẫu và export RD-03 `afp-design/app/pages/rd-03-tro-chuyen.md` và `exports/screens/rd-03-tro-chuyen.png`; [TEST_PLAN](../TEST_PLAN.md) SP-59 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
+FR-KP-73, AC-NN-89.1, 89.2, R-12.5; ADR-AP-06; Mẫu và export RD-03 `afp-design/app/pages/rd-03-tro-chuyen.md` và `exports/screens/rd-03-tro-chuyen.png`; [TEST_PLAN](../TEST_PLAN.md) SP-60 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
 
 ## 3. Yêu cầu chức năng
 - FR-T199-1 — Kết nối bằng vé, heartbeat và đóng khi rời foreground.
@@ -41,9 +41,9 @@ Không log raw frame, vé hoặc URL có query. Ghim web_socket_channel 3.0.3 sa
 - AC-3 — WHEN người dùng ra nền, đổi tài khoản hoặc thoát app THEN hệ thống SHALL huỷ socket và lịch hỏi của phiên cũ.
 
 ## 10. Kiểm thử
-- TC-1 — SP-59 — hai thiết bị, đo độ trễ nhận, xác nhận không có polling định kỳ lúc WebSocket tốt.
-- TC-2 — SP-59 — mạng rớt lúc A gửi nhiều tin, khung trùng hoặc không đúng thứ tự; không mất hay lặp; cursor chỉ đi qua REST.
-- TC-3 — SP-59 — ra nền, mở lại, thay tài khoản, socket chưa có route và quá hạn heartbeat.
+- TC-1 — SP-60 — hai thiết bị, đo độ trễ nhận, xác nhận không có polling định kỳ lúc WebSocket tốt.
+- TC-2 — SP-60 — mạng rớt lúc A gửi nhiều tin, khung trùng hoặc không đúng thứ tự; không mất hay lặp; cursor chỉ đi qua REST.
+- TC-3 — SP-60 — ra nền, mở lại, thay tài khoản, socket chưa có route và quá hạn heartbeat.
 
 ## 11. Giả định và câu hỏi mở
 Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim spec trước khi báo PASS. Phạm vi ngoài CR-026 phải dừng để báo.

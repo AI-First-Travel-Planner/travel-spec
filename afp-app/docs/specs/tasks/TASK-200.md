@@ -10,7 +10,7 @@
 Hiện công tắc Tin nhắn nếu backend trả field messages, dùng luồng xin quyền thông báo hiện hành. Giữ hai công tắc cũ như trước.
 
 ## 2. Truy vết
-FR-TK-12, FR-KP-77, CQ-CH-02, ADR-AP-02; RD-39e `afp-design/app/pages/rd-39-cai-dat.md`; [TEST_PLAN](../TEST_PLAN.md) SP-60 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
+FR-TK-12, FR-KP-77, CQ-CH-02, ADR-AP-02; RD-39e `afp-design/app/pages/rd-39-cai-dat.md`; [TEST_PLAN](../TEST_PLAN.md) SP-61 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
 
 ## 3. Yêu cầu chức năng
 - FR-T200-1 — Đọc messages mà vẫn chấp nhận response backend cũ thiếu field.
@@ -41,8 +41,8 @@ Không thêm quyền hoặc package.
 - AC-3 — WHEN người dùng đổi Tin nhắn THEN hệ thống SHALL gửi riêng messages và giữ các giá trị khác.
 
 ## 10. Kiểm thử
-- TC-1 — SP-60 — kiểm response server cũ và mới.
-- TC-2 — SP-60 — bật/tắt, từ chối quyền, offline và thử lại.
+- TC-1 — SP-61 — kiểm response server cũ và mới.
+- TC-2 — SP-61 — bật/tắt, từ chối quyền, offline và thử lại.
 - TC-3 — Regression — hai công tắc cũ thay đổi và lưu như hiện tại.
 
 ## 11. Giả định và câu hỏi mở

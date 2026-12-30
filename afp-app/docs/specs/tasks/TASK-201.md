@@ -2,7 +2,7 @@
 
 **Complexity**: M (quy trình L do chạm contract hoặc nhiều hệ) · **Nhóm việc**: Hoàn thiện · **Estimate**: 8h dự kiến · **Session**: 1 phiên  
 **Chain**: CH-200-thong-bao-tin-nhan (2/2)  
-**Dependencies**: TASK-200 (file) — dashboard; TASK-204 (contract) — loại FCM và đích chat sau khi ký; TASK-136 (blocks) — màn chat thật; TASK-199 (file) — bộ điều khiển của màn chat.  
+**Dependencies**: TASK-200 (file) — dashboard; TASK-204 (contract) — loại FCM và đích chat sau khi ký; TASK-136 (blocks) — màn chat thật; TASK-196 (file) — bộ điều khiển chat dùng chung; TASK-199 (file) — bộ điều khiển của màn chat.  
 **Parallel**: no — cùng `lib/features/chat/state/chat_thread_controller.dart` với TASK-199 và `scripts/dashboard/data.mjs` với TASK-200.  
 **Trạng thái**: Chờ ký contract và đối chiếu file bằng `task-collision.sh`; chưa bắt đầu thi công.
 
@@ -10,7 +10,7 @@
 Đọc target chat trong hộp RD-05 và khi bấm FCM để mở đúng cuộc RD-03c. Không thay cách nhận, hiện banner hoặc mở hộp của các loại cũ.
 
 ## 2. Truy vết
-FR-KP-73, 76, 77, ADR-AP-02; RD-05 `afp-design/app/pages/rd-05-thong-bao.md` và Mẫu và export RD-03 `afp-design/app/pages/rd-03-tro-chuyen.md` và `exports/screens/rd-03-tro-chuyen.png`; [TEST_PLAN](../TEST_PLAN.md) SP-60 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
+FR-KP-73, 76, 77, ADR-AP-02; RD-05 `afp-design/app/pages/rd-05-thong-bao.md` và Mẫu và export RD-03 `afp-design/app/pages/rd-03-tro-chuyen.md` và `exports/screens/rd-03-tro-chuyen.png`; [TEST_PLAN](../TEST_PLAN.md) SP-61 · [CR-026](../../../../afp-ecosystem/cr/CR-026-tin-nhan-websocket-fcm.md) · CASC-E-056.
 
 ## 3. Yêu cầu chức năng
 - FR-T201-1 — Nhận type chat ở FCM, dùng notificationId để đọc target có kiểm quyền.
@@ -41,8 +41,8 @@ Không log tin, URL có vé hoặc token. Tái sử dụng Firebase client và l
 - AC-3 — WHEN app nhận FCM chat khi foreground THEN hệ thống SHALL không hiện thêm banner và giữ xử lý của thông báo khác.
 
 ## 10. Kiểm thử
-- TC-1 — SP-60 — FCM test từ nền hoặc khởi động lạnh, đọc đúng cuộc.
-- TC-2 — SP-60 — đích bị chặn, logout/đổi account trong lúc gọi và bấm trùng.
+- TC-1 — SP-61 — FCM test từ nền hoặc khởi động lạnh, đọc đúng cuộc.
+- TC-2 — SP-61 — đích bị chặn, logout/đổi account trong lúc gọi và bấm trùng.
 - TC-3 — Regression — thông báo cũ vẫn mở hộp, vẫn có banner theo TASK-152; chat FCM ở foreground không có banner lặp.
 
 ## 11. Giả định và câu hỏi mở

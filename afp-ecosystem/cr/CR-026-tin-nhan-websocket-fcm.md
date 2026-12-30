@@ -40,5 +40,5 @@ TASK-136 đang dùng REST với mốc `since` để bù tin. Luồng này đã h
 
 - Chọn công tắc `messages` riêng, mặc định tắt; bật cùng luồng xin quyền thông báo hiện có. Tôn trọng tắt thông báo từng cuộc. Gộp theo cuộc và dùng câu “Bạn có tin nhắn mới” trên màn khóa.
 - Contract [realtime-api](../api-contracts/realtime-api.md), [chat-api](../api-contracts/chat-api.md), [notification-api](../api-contracts/notification-api.md); ADR [ADR-E14](../ecosystem-adrs/ADR-E14-websocket-cho-nhan-rieng.md); CASC-E-056.
-- Backend TASK-202 phát sự kiện tức thì, TASK-203 lưu công tắc, TASK-204 ghi hộp và gửi FCM. App TASK-199 nhận WebSocket, TASK-200 nối công tắc, TASK-201 mở thông báo tin nhắn. Ca thử Backend SP-14/15 và App SP-59/60.
+- Backend TASK-202 phát sự kiện tức thì, TASK-203 lưu công tắc, TASK-204 ghi hộp và gửi FCM. App TASK-199 nhận WebSocket, TASK-200 nối công tắc, TASK-201 mở thông báo tin nhắn. Ca thử Backend SP-14/15 và App SP-60/61.
 - Quyết định được ghi ở [DECISIONS](../progress/DECISIONS.md). Phiếu vẫn chờ review và ký contract. Phạm vi mở rộng ngoài chat, realtime cho chat hoặc loại thông báo tin nhắn phải báo lại trước khi sửa.
