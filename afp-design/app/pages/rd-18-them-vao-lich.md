@@ -105,5 +105,5 @@ Chưa có trong MASTER: chip "Tìm gần đây" có nút "Xoá hết"; màn ghim
 
 ## Ghi chú
 - Phần lấy từ OnDetour, vượt FL: tour, nhập thủ công, ghim vị trí, tìm gần đây (OFL-08). Contract chỉ nhận `placeId` thuộc dữ liệu điểm đến (`ITINERARY_PLACE_NOT_ALLOWED`), nên nơi nhập thủ công chưa lưu được.
-- Thứ tự kết quả tìm theo contract là điểm đánh giá giảm dần (CQ-PL-01 còn mở). Mockup chưa thể hiện thứ tự.
+- Thứ tự kết quả tìm theo contract là số lượt đánh giá giảm dần rồi điểm đánh giá (`place-api.md` v0.9, CQ-PL-01). Mockup chưa thể hiện thứ tự.
 - Mockup hiện dòng "Chưa có giờ mở cửa"; MASTER §7 dùng "chưa rõ giờ mở cửa, kiểm trước khi đi". Cần chọn một bản.
