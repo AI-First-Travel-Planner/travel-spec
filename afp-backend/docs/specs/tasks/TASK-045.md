@@ -5,6 +5,8 @@
 **Parallel**: no — chạm cùng tệp với TASK-044 (`account`, `integrations/identity`); làm sau khi TASK-044 merge hoặc xếp nhánh lên nhánh TASK-044
 
 > Viết 16/12/2026, theo ADR-E06 sửa 16/12/2026 P4 và `account-api.md` v1.0 (Bình chốt 16/12/2026).
+>
+> **Sửa 30/12/2026:** câu "Đổi email ở Firebase không thu hồi phiên" ở §6 là sai, đo trên staging. Phản hồi và cách gửi thư của §2.14 theo TASK-185 (`account-api.md` v1.3, CR-021); phần còn lại của phiếu này vẫn đúng.
 
 ## 1. Mục đích & Phạm vi
 Tài khoản số điện thoại thêm, đổi, gỡ một email liên hệ và nhận thư xác minh tới email đó (§2.14, §2.15). Firebase chỉ gửi thư tới email đang gắn với người dùng, nên Backend đổi email của người dùng Firebase từ email nội bộ sang email liên hệ, gỡ thì đổi về (ADR-E06 P4).
