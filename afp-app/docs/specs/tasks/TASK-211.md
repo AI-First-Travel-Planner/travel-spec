@@ -84,7 +84,7 @@ n/a: thông tin chỉ ở bộ nhớ của màn chat.
 ## 6. Quy tắc nghiệp vụ & Biên
 
 1. **Nguồn.** Dùng `tripDraft` có mặt gần nhất. `null` ở câu sau thì giữ bản trước (contract §3.8: thông tin vẫn còn).
-2. **La Cà chưa gom gì** (chưa câu nào có `tripDraft` đọc được): đọc từ câu của người dùng, lấy câu gần nhất có nhắc. Nơi đến theo bộ nhận tên sẵn có (`TripDraft.fromPrompt`); số người là "một mình" hoặc "{1 đến 20} người", số đứng trọn ("45 người" không đọc thành 5) và số ngoài khoảng thì bỏ qua, giữ số của câu trước. Khi hết lượt, câu còn trong ô nhập cũng được đọc như câu mới nhất.
+2. **La Cà chưa gom gì** (chưa câu nào có `tripDraft` đọc được): đọc từ câu của người dùng, lấy câu gần nhất có nhắc. Nơi đến theo bộ nhận tên sẵn có (`TripDraft.fromPrompt`), tên phải đứng trọn từ ("thuế" không phải Huế), tối đa 5 nơi đầu; số người là "một mình" hoặc "{1 đến 20} người", số đứng trọn ("45 người", "1.005 người" không đọc thành 5) và số ngoài khoảng thì bỏ qua, giữ số của câu trước. Khi hết lượt, câu còn trong ô nhập cũng được đọc như câu mới nhất.
 3. **Sai dạng** thì bỏ cả bản đó, câu trả lời vẫn hiện: sai kiểu, sai định dạng ngày giờ, ngày không có thật, nơi đến thiếu `id` hoặc `name`. Khác TASK-210 có chủ ý: nút "Xem lại thông tin chuyến" mất vì thông tin coi là cũ, còn thanh hiện lại theo bản đọc được gần nhất, kể cả bản đã đủ.
 4. **Giá trị không dùng được** thì để trống riêng phần đó: chỉ có một trong hai ngày, ngày về trước ngày đi, ngân sách từ 0 trở xuống, số người ngoài 1 đến 20.
 5. **Mã lạ** ở sở thích, phương tiện, và phương tiện giữa các thành phố khi chỉ có một nơi: như TASK-210 §6 luật 3.
@@ -122,7 +122,7 @@ NFR-02 · NFR-10 · NFR-11 (vùng chạm 48, cỡ chữ 130%, trình đọc màn
 | TC-T211-1 | Repository: `isReady = false`, Đà Lạt, 2 người, `cafe` lạ và `food`, mọi field khác `null` | Phần đã gom có Đà Lạt kèm `id`, 2 người; `plannedTrip` là `null` |
 | TC-T211-2 | Repository: `tripDraft` `null`; là mảng; `destinations` có phần tử thiếu `id`; `budgetVnd` là chuỗi; ngày `2027-02-30` | Không có phần đã gom, chữ của câu trả lời còn |
 | TC-T211-3 | Repository: chỉ có `startDate`; ngày về trước ngày đi; ngân sách 0; 25 người, kèm Huế | Có Huế; ngày, ngân sách, số người trống |
-| TC-T211-4 | Đọc từ câu người dùng: "Lên lịch Đà Lạt, 2 người" rồi "Thôi đi Vũng Tàu"; "Huế rồi Đà Nẵng, một mình"; "đi biển cho mát"; "đoàn 45 người"; "2 người" rồi "đoàn 45 người" | Vũng Tàu, 2 người; Huế, Đà Nẵng, 1 người; trống; trống; 2 người |
+| TC-T211-4 | Đọc từ câu người dùng: "Lên lịch Đà Lạt, 2 người" rồi "Thôi đi Vũng Tàu"; "Huế rồi Đà Nẵng, một mình"; "đi biển cho mát"; "đoàn 45 người"; "2 người" rồi "đoàn 45 người"; "Đà Lạt" rồi "gồm thuế chưa"; sáu nơi trong một câu | Vũng Tàu, 2 người; Huế, Đà Nẵng, 1 người; trống; trống; 2 người; Đà Lạt; năm nơi đầu |
 | TC-T211-5 | Đổi sang nháp RD-31: phần đã gom đủ mọi field; chỉ có nơi đến, không có `id` | Đúng từng giá trị; có nơi đến, các mục còn lại trống |
 | TC-T211-6 | Widget: chưa hỏi; đang chờ câu đầu; câu trả lời về | Không thanh; không thanh; "Đà Lạt", "2 người", "Tạo chuyến" |
 | TC-T211-7 | Widget: câu đầu có `tripDraft` Đà Lạt, câu sau `null`, câu sau nữa Vũng Tàu | Đà Lạt; Đà Lạt; Vũng Tàu |
