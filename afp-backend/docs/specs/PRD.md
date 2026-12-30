@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.24 · Ngày: 30/12/2026 (thay v2.23)
+> Schema: DEV-PRD-1.1 · Version: v2.26 · Ngày: 30/12/2026 (thay v2.24)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.26 — 30/12/2026 — thêm FR-BE-67 (nhắn riêng hai người, CR-023, TASK-193, 194). Contract mới `chat-api.md` v0.1 (CASC-E-055). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR. Số v2.25, FR-BE-66 dành cho CR-022.
 > Change log: v2.24 — 30/12/2026 — thêm FR-BE-65 (bài check-in, TASK-187, 188). Đồng bộ `community-api.md` v0.3 (CASC-E-053). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.23 — 30/12/2026 — AC-BE-40.6: danh sách địa điểm xếp theo số lượt đánh giá trước, điểm đánh giá sau (TASK-186, CQ-PL-01). Đồng bộ `place-api.md` v0.9 (CASC-E-052). Bình chọn 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.22 — 30/12/2026 — FR-BE-08: thêm AC-BE-08.8, Backend tự chạy tiếp bước xoá danh tính IdP khi lần đầu lỗi (TASK-184). Không đổi contract. Bình chọn cách làm 30/12/2026, chờ Sang duyệt trên PR.
@@ -1328,6 +1329,24 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-65.9 — Given xoá tài khoản Then bài, ảnh, bình luận, lượt thích mất ngay.
 - **Ngoài phạm vi:** gắn chuyến, Kỷ niệm, khoản chi (AC-KP-62.5, CQ-CM-06).
 - **Phụ thuộc:** FR-BE-53, 54, 56, 63
+
+### FR-BE-67 — Nhắn riêng
+
+- **Mô tả:** Hai người nhắn riêng: chữ, ảnh, nơi đã lưu, bài đăng; trả lời, thu hồi, thả tim, đã đọc, tìm, gửi cho nhiều người.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `chat` + `community`, `media`, `place` · `chat-api.md` v0.1 §2.
+- **AC:**
+  - AC-BE-67.1 — Given hai người cùng mở cuộc với nhau Then một cuộc duy nhất.
+  - AC-BE-67.2 — Given mốc `latestSyncSeq` lần trước When gọi `since` Then nhận mọi tin mới hoặc đổi, không sót, không trùng khi ghép theo `id` (R-12.5, AC-NN-89.2).
+  - AC-BE-67.3 — Given gửi lại cùng `Idempotency-Key` hoặc `clientMessageId` Then không tạo tin thứ hai.
+  - AC-BE-67.4 — Given hai bên chặn nhau Then cuộc không có ở danh sách, tìm; mọi thao tác `404`; bỏ chặn thì hiện lại (R-12.1).
+  - AC-BE-67.5 — Given bài trong tin mà người đọc không xem được Then chỉ báo không xem được, không kèm thông tin bài.
+  - AC-BE-67.6 — Given thu hồi Then nội dung bị xoá khỏi CSDL; given xoá tài khoản Then tin còn cho người kia, không còn tên, ảnh người đã xoá.
+  - AC-BE-67.7 — Given nơi chưa lưu When gửi Then `CHAT_SHARE_NOT_ALLOWED` (AC-KP-73.1).
+  - AC-BE-67.8 — Given từ khoá không dấu Then tìm ra cuộc và tin có dấu.
+  - AC-BE-67.9 — Given gửi cho nhiều người mà một người đã chặn Then người khác vẫn nhận.
+- **Ngoài phạm vi:** nhóm chuyến, La Cà trong nhóm, WebSocket, đẩy, báo cáo tin (`chat-api.md` §1.2).
+- **Phụ thuộc:** FR-BE-49, 53, 65
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-62 · R-09.1, R-09.6.
 
