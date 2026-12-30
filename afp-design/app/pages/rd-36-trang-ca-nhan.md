@@ -6,7 +6,7 @@
 | Tính năng | FL-25 · OnDetour: OFL-01, OFL-26, OFL-27 |
 | Giai đoạn | FL-25: GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.5). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Mức ai xem được: `GET /api/app/v1/community/me/shares` (`community-api.md` v0.2 §2.5) ⟨Δ 30/12 TASK-172⟩. Hồ sơ công khai, người theo dõi, check-in, Đã lưu: chưa có trong contract |
+| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.5). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Mức ai xem được: `GET /api/app/v1/community/me/shares` (`community-api.md` v0.2 §2.5) ⟨Δ 30/12 TASK-172⟩. Người theo dõi, đang theo dõi: `community-api.md` v0.2 §2.2 ⟨Δ 30/12 TASK-183⟩. Hồ sơ công khai, check-in, Đã lưu: chưa có trong contract |
 | Export | [`rd-36-trang-ca-nhan.png`](../exports/screens/rd-36-trang-ca-nhan.png) · [`rd-36-trang-ca-nhan@states.png`](../exports/screens/rd-36-trang-ca-nhan@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=36`](../prototype/index.html?man=36) · mã `../prototype/man-36.js` |
 
@@ -19,7 +19,7 @@ Thanh trên: tên hiển thị lớn, "@tên người dùng" nhỏ bên dưới.
 
 Từ trên xuống:
 - Ảnh đại diện tròn có nút máy ảnh nhỏ ("Đổi ảnh đại diện"). Bên cạnh là giới thiệu và nút icon Instagram, Facebook (chỉ hiện cái đã điền). Chưa có giới thiệu và liên kết thì thay bằng nút chữ "Thêm vài dòng giới thiệu và liên kết mạng xã hội để mọi người biết thêm về bạn."
-- Hai nút số: "{n} người theo dõi", "{n} đang theo dõi".
+- Hai nút số: "{n} người theo dõi", "{n} đang theo dõi". Chạm số nào mở tấm của số đó, kể cả khi là 0 ⟨Δ 30/12 TASK-183⟩.
 - Nút "Sửa hồ sơ" có icon bút.
 - Khi đã tới ít nhất một nơi (chuyến đang đi hoặc đã đi, không tính chuyến sắp đi ⟨Δ 30/12 TASK-172⟩): tiêu đề "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh tại từng thành phố, góc có nút "Mở bản đồ lớn". Hai thành phố sát nhau chung một ghim có số. Hoàng Sa, Trường Sa ghi nhãn "Việt Nam".
 - Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}". Dưới là danh sách:
@@ -43,6 +43,8 @@ Tấm "Chọn ảnh" ⟨Δ 30/12 TASK-178⟩: lưới ba cột, ô đầu "Chụ
 Trong tấm "Sửa hồ sơ", đổi ảnh có hiệu lực ngay, không chờ nút "Lưu" ⟨Δ 30/12 TASK-169⟩. Dưới ảnh có câu "Ảnh đổi ngay, không cần bấm Lưu."; kết quả, câu lỗi và "Hoàn tác" cũng hiện ở dòng này vì tấm che snackbar.
 
 Tấm trượt "Người theo dõi" hoặc "Đang theo dõi": mỗi người một dòng, nút "Đang theo dõi", "Theo dõi" hoặc "Theo dõi lại". Bỏ theo dõi thì dòng vẫn ở đó để bấm lại.
+
+Trong hai tấm này ⟨Δ 30/12 TASK-183⟩: dòng có ảnh đại diện, tên, "@tên người dùng" (chưa đặt thì ẩn) và nút. Mới theo dõi xếp trước, cuộn tới cuối thì tải thêm. Ở tấm "Người theo dõi", người mình chưa theo dõi có nút "Theo dõi lại"; ở tấm "Đang theo dõi", người vừa bỏ theo dõi có nút "Theo dõi". Chạm ảnh hoặc tên thì đóng tấm rồi mở RD-08; quay lại là về Trang cá nhân. Hai số trên trang đổi theo sau khi máy chủ nhận.
 
 Bản đồ lớn: toàn màn, kéo để xem, nút phóng to và thu nhỏ. Thanh trên có nút quay lại và "Đã tới {n} thành phố". Ghim có nhãn tên thành phố. Chạm ghim mở tấm trượt tên thành phố, dòng phụ "{n} chuyến đi · {n} check-in", danh sách chuyến và check-in ở đó.
 
@@ -84,6 +86,8 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Không đọc được ảnh trong máy ⟨Δ 30/12 TASK-178⟩ | "Không đọc được ảnh trong máy", "Thử lại, hoặc chọn bằng trình chọn ảnh của điện thoại." | "Thử lại", "Mở trình chọn ảnh" |
 | Đang theo dõi rỗng | "Bạn chưa theo dõi ai. Mở một bài ở Khám phá rồi chọn Theo dõi, bài của họ sẽ có ở tab Bạn bè." | Không có |
 | Người theo dõi rỗng | "Chưa có ai theo dõi bạn. Check-in công khai sẽ giúp mọi người tìm thấy bạn." | Không có |
+| Đọc danh sách theo dõi: đang tải, lỗi, mất mạng ⟨Δ 30/12 TASK-183⟩ | Theo MASTER §6, nằm trong tấm. Lỗi khi tải thêm thì giữ người đã có, câu lỗi ở cuối danh sách | "Thử lại" |
+| Theo dõi, bỏ theo dõi không được ⟨Δ 30/12 TASK-183⟩ | Nút về như cũ, câu lỗi hiện trên tấm | Bấm lại |
 | Đã lưu rỗng | Theo thẻ: "Chưa lưu nơi nào", "Chưa lưu bài nào", "Chưa lưu lịch trình nào", "Chưa lưu sự kiện nào", kèm câu hướng dẫn. Thẻ Lịch trình: "Lịch trình bạn lưu từ người khác sẽ nằm ở đây. Chuyến bạn tạo nằm ở Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ | "Mở Khám phá": mở Khám phá (RD-60) |
 | Bỏ lưu | Snackbar "Đã bỏ lưu" | "Hoàn tác" |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
@@ -94,7 +98,8 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 |---|---|---|
 | Ảnh đại diện ⟨Δ 30/12 TASK-169⟩ | `avatar` của `GET /community/me/profile` (`community-api.md` v0.2 §3.1) | Hình mặc định |
 | Tên hiển thị, tên người dùng, giới thiệu, Instagram, Facebook | Chưa có trong contract | Ẩn phần chưa có |
-| Số người theo dõi, đang theo dõi | Chưa có trong contract | Ẩn hai nút số |
+| Số người theo dõi, đang theo dõi ⟨Δ 30/12 TASK-183⟩ | `followerCount`, `followingCount` của `GET /community/me/profile` | Thiếu một số thì ẩn cả hai nút |
+| Danh sách người theo dõi, đang theo dõi ⟨Δ 30/12 TASK-183⟩ | `GET /community/profiles/{accountId}/followers`, `…/following` | Theo bảng Trạng thái |
 | Thành phố đã tới | Ghép từ chuyến đang đi, đã đi ⟨Δ 30/12 TASK-172⟩ và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: chưa có trong contract | Không có nơi nào thì ẩn cả mục bản đồ |
 | Thẻ Chuyến đi | `GET /trip/trips` | Rỗng thì trạng thái rỗng |
 | Mức ai xem được của chuyến ⟨Δ 30/12 TASK-172⟩ | `GET /community/me/shares`; đã đọc đủ mà chuyến không có trong danh sách là Riêng tư | Chưa đọc được hoặc đọc thiếu: ẩn nhãn và nút |
