@@ -4,7 +4,7 @@
 **Chain**: CH-184-danh-gia-dia-diem (3/3)
 **Dependencies**: TASK-184 (blocks) — kho dữ liệu đánh giá, khối tổng điểm, hàng sao, thời gian viết, khối "Đánh giá của bạn", màn viết · TASK-185 (file) — cùng sửa `place_detail_screen.dart`; làm sau khi 185 vào `main` · TASK-112 (blocks, đã vào `main`) — tấm lý do báo cáo, chặn (`hideRevision` có từ TASK-089) · `community-api.md` v0.2 §2.4, §2.11, §3.10 (contract, đã ký; `registry.md` ghi `impl`, staging có route)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-186` (30/12), tính với phiếu chưa vào `main`: mười ba file đánh giá của TASK-184 (`lib/features/place/domain/place_review.dart`, `lib/features/place/data/dto/place_review_dto.dart`, `lib/features/place/data/dto/place_review_dto.freezed.dart`, `lib/features/place/data/dto/place_review_dto.g.dart`, `lib/features/place/data/place_review_api.dart`, `lib/features/place/data/remote_place_review_repository.dart`, `lib/features/place/state/place_review_controller.dart`, `test/support/fake_place_review_repository.dart`, `test/features/place/data/remote_place_review_repository_test.dart`, `test/staging/place_review_staging_test.dart`, `lib/features/place/presentation/widgets/place_review_section.dart`, `test/features/place/state/place_review_controller_test.dart`, `test/features/place/presentation/place_review_test.dart`) với TASK-184; `lib/features/place/presentation/place_detail_screen.dart`, `scripts/dashboard/data.mjs` với TASK-184, 185; `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 044, 094, 107, 162, 164, 165, 184, 185, 187. Làm sau 184 và 185
-**Trạng thái**: Sang duyệt phiếu và D1 ở §11 ngày 30/12/2026; sửa theo D2 (bố cục kiểu Google Maps) cùng ngày. `/task-review` độc lập 30/12/2026: lượt một NEEDS-FIX (sáu điểm, tám góp ý). Sang chốt D3, D4 cùng ngày; đã sửa, chờ chấm lại các dòng đã sửa.
+**Trạng thái**: Sang duyệt phiếu và D1 ở §11 ngày 30/12/2026; sửa theo D2 (bố cục kiểu Google Maps) cùng ngày. `/task-review` độc lập 30/12/2026: lượt một NEEDS-FIX (sáu điểm, tám góp ý). Sang chốt D3, D4 cùng ngày; đã sửa. Lượt hai NEEDS-FIX còn hai câu (§4 "Thử lại", §6 luật 4), người chấm ghi sửa đúng hai câu này thì đủ PASS; đã sửa theo đúng đề xuất.
 
 ## 1. Mục đích & Phạm vi
 
@@ -42,7 +42,7 @@ Người dùng đọc được đánh giá của người khác về một đị
 - **FR-T186-1 — Đọc danh sách.** Mở RD-06 thì gọi `GET …/reviews?limit=20&offset=0` cùng lúc với các phần khác. Khối trên trang và màn "Đánh giá" dùng chung kết quả này. Chi tiết nơi lỗi mà người dùng chạm Thử lại thì đọc lại cả danh sách này.
 - **FR-T186-2 — Khối trên trang.** Tiêu đề "Đánh giá" và tối đa ba đánh giá mới nhất của người khác; của mình không lặp lại vì đã ở khối trên. Mỗi đánh giá: ảnh đại diện và tên, ba chấm, dòng dưới là số sao và thời gian viết (TASK-184 §6 luật 9), rồi lời đánh giá; chỉ chấm sao thì không có dòng chữ. Lời dài hơn ba dòng thì cắt và có "Xem thêm", chạm thì hiện hết tại chỗ. Có trên ba đánh giá của người khác thì thêm nút "Xem thêm đánh giá ({n})", n là `pagination.total`.
 - **FR-T186-3 — Màn "Đánh giá".** Mở từ nút đó, là một màn riêng: thanh trên có "Đánh giá" và tên nơi; khối tổng điểm; "Đánh giá của bạn" kèm nút sửa nếu đã chấm (mở màn viết của TASK-184); rồi đánh giá của người khác theo thứ tự máy chủ, cùng cách hiện như trên trang. Tổng điểm ở màn này không có tiêu đề "Tổng quan đánh giá". Còn cách cuối danh sách dưới 400dp thì tải trang kế, 20 mục một lần, tới khi hết (§6 luật 3, 4); bỏ mục trùng `id`.
-- **FR-T186-4 — Mở trang người viết.** Chạm ảnh hoặc tên thì mở RD-08 (`CommunityNavigator.openPerson`); chạm tên ở "Đánh giá của bạn" thì mở Trang cá nhân. Quay lại thì chỗ đang cuộn còn nguyên, trừ khi vừa chặn người đó: danh sách đọc lại từ đầu.
+- **FR-T186-4 — Mở trang người viết.** Chạm ảnh hoặc tên thì mở RD-08 (`CommunityNavigator.openPerson`); chạm tên ở "Đánh giá của bạn" thì mở Trang cá nhân. Quay lại thì chỗ đang cuộn còn nguyên, trừ khi vừa chặn hoặc ẩn người đó, hoặc ẩn bài của họ: danh sách đọc lại từ đầu.
 - **FR-T186-5 — Báo cáo người viết.** Ba chấm mở tấm "Đánh giá của {tên}" có "Xem trang của {tên}" và "Báo cáo {tên}". Báo cáo dùng tấm lý do có sẵn (`showReportSheet`, tiêu đề `personReportTitle`, câu phụ `personReportSubtitle` có sẵn), gửi `targetType = account`, `targetId` là `author.accountId`. Xong thì báo "Đã gửi báo cáo" nếu màn còn mở; lỗi thì vẫn báo ở màn đang xem dù đã rời màn, như `_report` ở `person_screen.dart`.
 - **FR-T186-6 — Giữ danh sách đúng.** Máy chủ nhận xong việc gửi, sửa, xoá hoặc Hoàn tác đánh giá của mình (TASK-184) thì đọc lại danh sách từ trang đầu. Chặn hoặc bỏ chặn một người trong phiên thì đọc lại cả danh sách và điểm chung, vì máy chủ tính lại cả hai theo người xem. Trong lúc đọc lại thì giữ dữ liệu cũ (§6 luật 9).
 
@@ -56,7 +56,7 @@ Theo export `rd-06-danh-gia@states.png` (nhóm "phần đánh giá trên trang �
 | Đang đọc lại (gửi, sửa, xoá, Hoàn tác, chặn) | Giữ khối cũ; dòng của người vừa chặn bỏ ngay | Giữ thanh trên, tổng điểm, "Đánh giá của bạn"; vòng xoay ở phần danh sách |
 | Đang tải trang sau | Giữ nguyên | Vòng xoay cuối danh sách |
 | Rỗng (chưa ai khác đánh giá) | Ẩn | Không mở được từ trang. Đang mở mà đọc lại thấy không còn ai: còn đánh giá của mình thì chỉ hiện khối tổng điểm và khối đó; không còn cái nào thì `StateView` rỗng "Chưa có đánh giá nào." |
-| Lỗi ở trang đầu, cả lần đầu và khi đọc lại | Ẩn, trang vẫn mở | Đang mở mà đọc lại lỗi: tổng điểm và "Đánh giá của bạn" vẫn giữ; phần danh sách là câu lỗi và "Thử lại" |
+| Lỗi ở trang đầu, cả lần đầu và khi đọc lại | Ẩn, trang vẫn mở | Đang mở mà đọc lại lỗi: "Đánh giá của bạn" vẫn giữ, tổng điểm cũng vậy nếu điểm chung đọc được; phần danh sách là câu lỗi và "Thử lại" |
 | Mất mạng ở trang đầu | Như trên | Như trên, câu "Không có kết nối mạng. Kiểm tra kết nối rồi thử lại." và "Thử lại" |
 | Lỗi, mất mạng ở trang sau | Giữ nguyên | Giữ các dòng đã có, "Thử lại" cuối danh sách |
 | 1 đến 3 đánh giá của người khác | Hiện hết, không có nút xem thêm đánh giá | Danh sách đủ. Gặp khi đang mở mà số người giảm |
@@ -66,7 +66,7 @@ Theo export `rd-06-danh-gia@states.png` (nhóm "phần đánh giá trên trang �
 Khi điểm chung đang thiếu (TASK-184 §6 luật 3):
 - Chưa biết đánh giá của mình, vì lần đọc đầu chưa xong hoặc lỗi: màn "Đánh giá" không có tổng điểm và "Đánh giá của bạn"; đánh giá của mình nằm trong danh sách, theo `isMine`, không có ba chấm.
 - Đã biết đánh giá của mình, nhưng đọc lại điểm bị lỗi: chỉ ẩn tổng điểm, vẫn có "Đánh giá của bạn".
-- "Thử lại" ở màn này đọc lại cả danh sách, và điểm chung nếu đang thiếu.
+- "Thử lại" khi đọc trang đầu lỗi thì đọc lại cả danh sách, và điểm chung nếu đang thiếu. "Thử lại" cuối danh sách chỉ gọi lại trang vừa lỗi.
 
 Tấm ba chấm tự dựng trong `place_review_list.dart`, không dùng `CommunitySheet`, `CommunitySheetRow`: export không có câu phụ và mỗi dòng có icon (`AppIcons.navMe`, `AppIcons.flag`), hai widget đó không cho như vậy.
 
@@ -115,7 +115,7 @@ n/a: không lưu cục bộ. Danh sách nằm trong state của phiên.
 1. Máy chủ đã bỏ đánh giá của người chặn nhau (R-12.1); `total` cũng đã trừ.
 2. `total` và điểm chung tính cả đánh giá của mình, nên màn "Đánh giá" luôn có đánh giá của mình để số khớp.
 3. `offset` tính theo máy chủ (0, 20, 40…), không theo số dòng còn lại sau khi bỏ trùng. Hết khi `offset` vừa gọi cộng 20 bằng hoặc lớn hơn `total`, hoặc trang trả về rỗng; không so số dòng đang hiện với `total`.
-4. Mỗi lúc chỉ một lượt tải trang sau. Danh sách đọc lại từ đầu thì bỏ kết quả của lượt đang chạy; đọc lại nhiều lần thì chỉ nhận lần mới nhất. Trang sau lỗi thì cuộn không tự gọi lại, chờ chạm "Thử lại" (rule 04). Danh sách ngắn, không cuộn được, mà còn trang sau thì tải tiếp ngay, tới khi đủ dài hoặc hết. Theo mẫu `_tripGrid` ở `lib/features/profile/presentation/saved_screen.dart` (nghe cả `ScrollNotification` và `ScrollMetricsNotification`) và `SavedTripsController`, thêm điều kiện dừng khi trang rỗng vì mẫu chưa có.
+4. Mỗi lúc chỉ một lượt tải trang sau. Đang đọc lại từ đầu thì không tải trang sau: lúc đó phần danh sách là vòng xoay, nội dung ngắn lại nên mẫu bên dưới sẽ tưởng là đã gần cuối. Danh sách đọc lại từ đầu thì bỏ kết quả của lượt đang chạy; đọc lại nhiều lần thì chỉ nhận lần mới nhất. Trang sau lỗi thì cuộn không tự gọi lại, chờ chạm "Thử lại" (rule 04). Danh sách ngắn, không cuộn được, mà còn trang sau thì tải tiếp ngay, tới khi đủ dài hoặc hết. Theo mẫu `_tripGrid` ở `lib/features/profile/presentation/saved_screen.dart` (nghe cả `ScrollNotification` và `ScrollMetricsNotification`) và `SavedTripsController`, thêm điều kiện dừng khi trang rỗng vì mẫu chưa có.
 5. Một mục sai hình dạng thì bỏ riêng mục đó, danh sách vẫn hiện. Thiếu `pagination` thì cả trang là lỗi.
 6. Báo cáo xong thì đánh giá vẫn hiện: máy chủ chỉ ẩn bình luận đã báo cáo, không ẩn đánh giá.
 7. Đổi tài khoản thì bỏ kết quả cũ (`communitySessionProvider`) và ẩn khối ngay, không giữ dữ liệu cũ như luật 9.
@@ -147,7 +147,7 @@ n/a: không lưu cục bộ. Danh sách nằm trong state của phiên.
 - **AC-T186-2** — WHEN có trên ba đánh giá của người khác, THE SYSTEM SHALL hiện "Xem thêm đánh giá ({n})" và mở màn "Đánh giá" với danh sách đủ khi chạm.
 - **AC-T186-3** — IF chưa có ai khác đánh giá, hoặc đọc trang đầu gặp lỗi, THEN THE SYSTEM SHALL ẩn khối "Đánh giá" và các phần khác của trang vẫn hiện.
 - **AC-T186-4** — WHEN còn cách cuối màn "Đánh giá" dưới 400dp mà chưa hết đánh giá, THE SYSTEM SHALL tải trang kế; lỗi thì giữ các dòng đã có, hiện "Thử lại" và không tự gọi lại khi người dùng cuộn.
-- **AC-T186-5** — WHEN chọn một lý do ở "Báo cáo {tên}", THE SYSTEM SHALL gửi báo cáo người viết và báo "Đã gửi báo cáo" (AC-KP-71.3).
+- **AC-T186-5** — WHEN chọn một lý do ở "Báo cáo {tên}", THE SYSTEM SHALL gửi báo cáo người viết và báo "Đã gửi báo cáo" nếu màn còn mở (AC-KP-71.3).
 - **AC-T186-6** — WHEN máy chủ nhận xong việc gửi, sửa, xoá hoặc Hoàn tác đánh giá của mình, THE SYSTEM SHALL đọc lại danh sách để số lượt khớp với máy chủ.
 - **AC-T186-7** — WHEN vừa chặn một người viết trong phiên, THE SYSTEM SHALL không còn hiện đánh giá của người đó (R-12.1).
 - **AC-T186-8** — WHEN chạm "Xem thêm" ở một lời đánh giá dài, THE SYSTEM SHALL hiện hết lời đó tại chỗ.
@@ -177,7 +177,7 @@ n/a: không lưu cục bộ. Danh sách nằm trong state của phiên.
 | TC-T186-17 | widget | Chặn Quốc Huy trong phiên, máy chủ trả danh sách không còn người này | Dòng Quốc Huy mất ngay; chỉ sau khi máy chủ nhận chặn mới đọc lại danh sách và `review-summary`, mỗi thứ một lần |
 | TC-T186-18 | widget | Cỡ chữ 130%, cả trang địa điểm và màn "Đánh giá" | `tester.takeException()` là `null`; ba chấm rộng ít nhất 48dp |
 | TC-T186-19 | staging | Tài khoản thử, một nơi thật. Đã có đánh giá của tài khoản này thì nhớ lại và xoá trước. Chấm 4 sao, đọc danh sách, xoá, đọc lại | Trang đầu có một mục `isMine: true`, 4 sao; xoá xong không còn. Cuối ca gửi lại đánh giá đã nhớ, nếu có |
-| TC-T186-20 | widget | Ở màn "Đánh giá" chạm nút sửa, đổi 5 sao, "Lưu"; lần đọc lại chưa trả | Về màn "Đánh giá", "Đánh giá của bạn" có 5 sao, tổng điểm cũ còn, vòng xoay ở phần danh sách; có kết quả thì danh sách hiện lại |
+| TC-T186-20 | widget | `total: 25`; ở màn "Đánh giá" chạm nút sửa, đổi 5 sao, "Lưu"; lần đọc lại chưa trả | Về màn "Đánh giá", "Đánh giá của bạn" có 5 sao, tổng điểm cũ còn, vòng xoay ở phần danh sách; trong lúc chờ không gọi `offset=20`; có kết quả thì danh sách hiện lại |
 | TC-T186-21 | state | `total: 45`; trang 2 trả về rỗng | Coi là hết, không gọi `offset=40` |
 | TC-T186-22 | widget | Màn 400×2400, `total: 25`, mỗi đánh giá chỉ có sao: mở màn "Đánh giá", không cuộn | Tự gọi `offset=20` đúng một lần; đủ 25 |
 | TC-T186-23 | state | Đổi `communitySessionProvider` trong lúc đang tải | Kết quả cũ không ghi vào, không còn dữ liệu cũ; đọc lại từ `offset=0` |
