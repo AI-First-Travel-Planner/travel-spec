@@ -28,6 +28,7 @@ Từ trên xuống, không có thanh điều hướng đáy:
 - Mỗi thẻ:
   - Phần ảnh: tên phương án, dòng "Ước tính {tổng} cho {n} người". Chưa có số người thì ghi "mỗi người".
   - Góc ảnh có nút cờ "Báo phương án không phù hợp".
+  - Ảnh máy chủ có thêm nút ⓘ (vùng chạm 48dp, hình tròn trắng 32dp) ở góc trên phải của mỗi thẻ; thẻ đang mở thì nút nằm bên trái nút cờ. Bấm mở tấm "Thông tin ảnh". Ảnh đóng gói không có nút (Sang chốt 30/12/2026).
   - Phần mở ra:
     - Ba dòng "Ngày 1", "Ngày 2", "Ngày 3", mỗi dòng là tên các nơi trong ngày.
     - Dòng cảnh báo có icon khi vượt ngân sách: "Vượt ngân sách của bạn {X}".
@@ -78,7 +79,7 @@ Chưa có trong MASTER: thẻ phương án dạng mở rộng một thẻ mỗi 
 |---|---|---|
 | Thứ tự thẻ | `PlanOption.rank` tăng dần, theo nhịp đi từ contract v0.14 | Không có |
 | Tên phương án: "Khám phá nhiều", "Vừa phải", "Thong thả" ⟨Δ 27/12 CR-015⟩ | `PlanOption.pace` (contract v0.14) | `null` hoặc giá trị lạ: "Phương án {rank}" |
-| Ảnh thẻ | Ảnh điểm đến có sẵn trong ứng dụng | Ảnh mặc định |
+| Ảnh thẻ | `GET /trip/destinations` → `photos[0]` của điểm đến đầu, ba thẻ chung ảnh, mỗi thẻ một góc cắt | Ảnh đóng gói, rồi ảnh mặc định |
 | Tổng chi phí | `costEstimate.totalVnd`, có chữ "Ước tính" | Không có |
 | "cho {n} người" / "mỗi người" | `costEstimate.travelerCountUsed`, `isTravelerCountAssumed` | `isTravelerCountAssumed = true` thì theo nhãn MASTER §7 "Tạm tính 1 người" |
 | Ba ngày đầu | `days[0..2].activities[].place.name` theo giờ bắt đầu | Ngày không có hoạt động: "Chưa có hoạt động" |
