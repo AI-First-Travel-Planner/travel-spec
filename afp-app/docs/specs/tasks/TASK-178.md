@@ -4,7 +4,7 @@
 **Chain**: CH-177-quyen-anh (2/2)
 **Dependencies**: TASK-177 (blocks) — tấm giải thích quyền, luồng "Chụp ảnh" mà ô đầu của lưới gọi lại · TASK-177 (file) — cùng sửa manifest, `check-android.sh`, tấm chọn ảnh · ADR-AP-03 sửa 30/12/2026, ADR-E10 sửa 30/12/2026 (cùng PR spec này)
 **Parallel**: no — `blocks` bởi TASK-177; trùng `pubspec.yaml` với TASK-034, 035, 037, 038, 039, 040, 042, 043, 044, 152; `android/app/src/main/AndroidManifest.xml`, `scripts/ci/check-android.sh` với TASK-035, 044, 152, 177; `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 152, 162, 164; `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 044, 087, 094, 107, 162, 164, 165, 177; `test/me_screen_test.dart` với TASK-177; `.claude/rules/02-tech-stack.md` với TASK-034, 035, 040, 044, 152, 177; `docs/tech-stack-deps.md` với TASK-152, 177; sáu file ở `lib/core/shared/media/`, `lib/features/profile/`, `test/` với TASK-177 (đã kiểm bằng `task-collision.sh` 30/12/2026, chỉ kể phiếu chưa có mã ở `main`). File chung chỉ thêm dòng: phiếu vào sau rebase, sinh lại l10n
-**Trạng thái**: Sang duyệt mockup, package `photo_manager` và cách tách phiếu 30/12/2026 (journal `travel-connect/docs/progress/journal/2026-12-30-quyen-may-anh-thu-vien.md`). `/task-review` độc lập: lượt một và lượt hai NEEDS-FIX, đã sửa theo cách người chấm ghi là đủ để PASS. Chưa build, chưa chạy máy thật. Quy trình cỡ L (rule 11): thêm package, manifest, quyền máy, Data safety.
+**Trạng thái**: Sang duyệt mockup, package `photo_manager` và cách tách phiếu 30/12/2026 (journal `travel-connect/docs/progress/journal/2026-12-30-quyen-may-anh-thu-vien.md`). `/task-review` độc lập: ba lượt NEEDS-FIX, mỗi lượt đã sửa; lượt ba (30/12/2026) còn một lỗi về nơi giữ ảnh nhỏ và ba góp ý nhỏ, đã sửa theo cách người chấm ghi là đủ để PASS, không chấm lại. Chưa build, chưa chạy máy thật. Quy trình cỡ L (rule 11): thêm package, manifest, quyền máy, Data safety.
 
 ## 1. Mục đích & Phạm vi
 
@@ -42,7 +42,7 @@
 - **FR-T178-3 — Đường đi khi bấm "Chọn từ thư viện".** Chưa hỏi: hiện tấm "Cho phép xem ảnh". Một số ảnh hoặc tất cả: hiện tấm "Chọn ảnh". Bị từ chối: mở trình chọn ảnh của Android, không hỏi lại. Trong tấm giải thích, "Tiếp tục" mở hộp của Android; "Chọn ảnh mà không cấp quyền" mở trình chọn ảnh và không tính là từ chối.
 - **FR-T178-4 — Lưới ảnh.** Ba cột, ô đầu "Chụp ảnh" (đi theo luồng TASK-177), sau đó là ảnh trong máy, mới nhất trước. Sắp theo ngày thêm vào máy, giảm dần. Tải từng trang 60 ảnh khi cuộn, ảnh nhỏ 256 px; hết ảnh khi đã đọc đủ số trang tính từ tổng số ảnh, không dựa vào độ dài một trang vì plugin bỏ ảnh có tệp đã mất. Chạm một ảnh thì đóng tấm và tải lên ngay.
 - **FR-T178-5 — Chỉ một số ảnh.** Trên lưới có "Bạn đang cho app xem {n} ảnh." và "Chọn thêm". "Chọn thêm" mở hộp chọn của Android, xong thì đọc lại mức quyền và danh sách. Mức quyền được đọc trước mỗi lần đọc danh sách; không còn quyền thì theo §6 mục 9.
-- **FR-T178-6 — Tải ảnh đã chọn.** Lấy đường dẫn ảnh gốc, đưa vào đúng bước làm sạch, xin chữ ký, tải của TASK-151. Lõi thêm lối vào nhận đường dẫn có sẵn; dừng, thử lại, hoàn tác giữ như TASK-169.
+- **FR-T178-6 — Tải ảnh đã chọn.** Lấy đường dẫn ảnh gốc, đưa vào đúng bước làm sạch, xin chữ ký, tải của TASK-151. Lõi thêm lối vào nhận đường dẫn có sẵn; dừng, thử lại, hoàn tác giữ như TASK-169. Lấy seam thư viện ảnh trước khi chờ làm sạch và dọn cache trước khi kiểm lượt còn hiệu lực, để dừng hoặc đóng trang giữa chừng vẫn dọn.
 
 ## 4. Giao diện & Trạng thái
 
@@ -91,13 +91,14 @@ Hàm của `photo_manager` 3.13.0 được dùng (đã đối chiếu mã nguồ
 1. Chỉ xin quyền khi người dùng bấm "Tiếp tục" hoặc "Chọn thêm".
 2. Không mở được kho cờ: coi như chưa hỏi. Người dùng thấy lại tấm giải thích, không bị kẹt.
 3. Đóng hộp của Android mà không chọn gì: Android coi là từ chối, app cũng vậy.
-4. Ảnh nhỏ và tên, mã, đường dẫn ảnh chỉ ở bộ nhớ; không log, không đưa vào Crashlytics, không gửi đi. Chỉ ảnh được chạm mới tải lên.
+4. Tên, mã, đường dẫn ảnh chỉ ở bộ nhớ. Ảnh nhỏ do `photo_manager` ghi tạm trong cache riêng của app, dọn khi tấm đóng (mục 6). Tất cả không log, không đưa vào Crashlytics, không gửi đi. Chỉ ảnh được chạm mới tải lên.
 5. Ảnh gốc luôn qua bước làm sạch (bỏ EXIF, GPS) của TASK-151. App không khai `ACCESS_MEDIA_LOCATION`.
-6. Trên Android 10, `photo_manager` chép ảnh gốc vào cache của app: gọi `clearFileCache()` ngay khi bước làm sạch xong, dù được hay lỗi, để bản còn vị trí không nằm lại. Ảnh bị bỏ vì đóng tấm (mục 8) cũng dọn. Đang có lượt khác làm sạch thì để lượt đó dọn. Ảnh từ máy ảnh và trình chọn ảnh không gọi.
+6. Trên Android 10, `photo_manager` chép ảnh gốc vào cache của app: gọi `clearFileCache()` ngay khi bước làm sạch xong, dù được hay lỗi, để bản còn vị trí không nằm lại. Ảnh bị bỏ vì đóng tấm (mục 8) cũng dọn. Tấm lưới đóng mà không trả đường dẫn ảnh (đóng, "Chụp ảnh", "Mở trình chọn ảnh", mất quyền) thì cũng gọi, để ảnh nhỏ không nằm lại. Dọn ở mọi bản Android, vì ảnh nhỏ được lưu ở mọi bản. Tấm có trả đường dẫn thì không gọi lúc đóng, vì sẽ xoá mất tệp trước khi làm sạch. Đang có lượt khác làm sạch thì để lượt đó dọn. Bước làm sạch ảnh từ máy ảnh và trình chọn ảnh không gọi.
 7. Không lấy được đường dẫn ảnh (ảnh vừa bị xoá, hỏng): ở lại tấm, hiện "Ảnh này không dùng được ở đây. Hãy chọn lại ảnh.".
 8. Chạm hai ảnh liền nhau: chỉ ảnh đầu được dùng. Đóng tấm khi đang lấy đường dẫn thì bỏ ảnh đó và dọn cache.
 9. Quyền không còn khi tấm đang mở (bị thu, hoặc sau "Chọn thêm"): ghi cờ, đóng lưới, mở trình chọn ảnh của Android. Không hiện "Chưa có ảnh nào trong máy", vì thiếu quyền thì Android trả danh sách rỗng chứ không báo lỗi.
 10. Kết quả đọc danh sách của lượt cũ về muộn sau "Chọn thêm" hoặc "Thử lại" thì bỏ.
+11. Chạm đúp hoặc đóng màn khi đang đọc hay xin quyền: như TASK-177 §6 mục 5, không mở hai tấm, màn đã đóng thì dừng.
 
 ## 7. Xử lý lỗi
 
@@ -139,12 +140,12 @@ Cỡ L: `test(TASK-178)` đỏ trước `feat(TASK-178)`.
 | TC-T178-4 | widget (lưới) | Đang tải; 130 ảnh rồi cuộn hết; trang đầu chỉ trả 58 ảnh; máy không có ảnh; một ảnh nhỏ không đọc được | Ô giữ chỗ; tải ba trang 60, 60, 10, không trùng, đúng thứ tự; vẫn tải trang sau; trạng thái rỗng; ô nền xám, chạm được |
 | TC-T178-5 | widget (lưới) | Trang đầu lỗi rồi "Thử lại"; trang hai lỗi; "Mở trình chọn ảnh" | Có lưới; ảnh trang đầu còn, ô cuối "Thử lại"; trả kết quả "trình chọn ảnh" |
 | TC-T178-6 | widget (lưới) | Một số ảnh: 4 ảnh, "Chọn thêm" thành 6; còn 0 ảnh | "Bạn đang cho app xem 4 ảnh." rồi 6; câu 0 ảnh và nút còn đó |
-| TC-T178-7 | widget (lưới) | Chạm ảnh; chạm nhanh hai ảnh; ảnh không có đường dẫn; ô "Chụp ảnh" | Trả đường dẫn; chỉ ảnh đầu; ở lại, có câu báo; trả kết quả "chụp ảnh" |
+| TC-T178-7 | widget (lưới) | Chạm ảnh; chạm nhanh hai ảnh; ảnh không có đường dẫn; ô "Chụp ảnh"; đóng tấm không chọn; đóng tấm khi đang lấy đường dẫn | Trả đường dẫn, tấm không gọi dọn cache; chỉ ảnh đầu; ở lại, có câu báo; trả kết quả "chụp ảnh", dọn cache một lần; dọn một lần; không trả ảnh, dọn một lần sau khi có đường dẫn |
 | TC-T178-8 | widget (lưới) | Lượt đọc cũ về sau "Chọn thêm"; quyền không còn sau "Chọn thêm"; quyền không còn khi tải trang sau | Danh sách mới không bị ghi đè; hai ca sau trả kết quả "trình chọn ảnh", có ghi cờ, không hiện trạng thái rỗng |
 | TC-T178-9 | widget (RD-36) | Chưa hỏi → "Tiếp tục" → cho phép → chạm ảnh | Tấm giải thích, lưới, "Đang tải ảnh lên", đúng đường dẫn vào bước làm sạch |
 | TC-T178-10 | widget (RD-36) | "Tiếp tục" → từ chối; bấm lại; "Chọn ảnh mà không cấp quyền" rồi bấm lại | Mở trình chọn ảnh; mở thẳng, không xin quyền; mở trình chọn ảnh, lần sau vẫn có tấm giải thích |
-| TC-T178-11 | widget (RD-36) | Ô "Chụp ảnh" khi chưa có quyền máy ảnh | Tấm "Cho phép dùng máy ảnh" của TASK-177 |
-| TC-T178-12 | state | Tải từ đường dẫn: thành công; dừng; mất mạng rồi thử lại; làm sạch lỗi | Cùng thứ tự bước như TASK-169; không gọi `PUT`; không mở lại lưới. Mọi ca gọi dọn cache đúng một lần, sau bước làm sạch |
+| TC-T178-11 | widget (RD-36) | Ô "Chụp ảnh" khi chưa có quyền máy ảnh; bấm đúp "Chọn từ thư viện" khi đang đọc quyền; đóng màn khi đang đọc quyền | Tấm "Cho phép dùng máy ảnh" của TASK-177; chỉ một tấm; không mở tấm, không ném lỗi |
+| TC-T178-12 | state | Tải từ đường dẫn: thành công; dừng; mất mạng rồi thử lại; làm sạch lỗi; đóng Trang cá nhân khi đang làm sạch | Cùng thứ tự bước như TASK-169; không gọi `PUT`; không mở lại lưới; báo lỗi như TASK-169; không tải lên, không ném lỗi. Mọi ca gọi dọn cache đúng một lần, sau bước làm sạch |
 | TC-T178-13 | widget | 360 × 780, chữ 130%: tấm giải thích, lưới, lỗi | Không tràn, nút không bị cắt, vùng chạm ≥ 48dp |
 | TC-T178-14 | android | Đọc `AndroidManifest.xml` | Có `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`; không có `READ_MEDIA_VIDEO`, `ACCESS_MEDIA_LOCATION` |
 | TC-T178-15 | build | Build debug và release, `check-android.sh` cho từng bản; ca âm: chạy script trên manifest thử có `READ_EXTERNAL_STORAGE` viết nhiều dòng thiếu `maxSdkVersion`, và có `READ_MEDIA_VIDEO` viết nhiều dòng | Đạt; `READ_EXTERNAL_STORAGE` có `maxSdkVersion="32"`; R8 không lỗi; hai ca âm đều đỏ và in đúng tên quyền vi phạm (thay tạm manifest gộp của `devDebug`, build lại sau khi thử) |
