@@ -4,7 +4,7 @@
 **Chain**: CH-108-noi-cong-dong (6/6) — TASK-108 nền → TASK-109 bảng tin, thích, lưu · TASK-110 bình luận · TASK-111 hồ sơ người khác, theo dõi · TASK-112 ẩn, chặn, báo cáo · TASK-113 chuyến chia sẻ, chép
 **Dependencies**: TASK-108 (blocks) — `SharedTripApi.getSharedTrip`, `SharedTripDto`, `toSummary` · TASK-109 (data) — code song song được, chỉ merge sau 109 vì bảng tin phải là bài thật mới mở được chuyến thật (Sang chốt 26/12) · `community-api.md` v0.1.3, `place-api.md` v0.2 (contract, signed, đã có trên staging)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-113` (26/12): trùng `lib/core/di/data_overrides.dart` (TASK-108 đến 113, mỗi phiếu sửa một dòng cổng của mình; cùng file với các phiếu chưa merge 030, 033–035, 037–040, 043, 086) · `lib/core/shared/community/data/shared_trip_api.dart` (TASK-108, làm trước) · còn lại (`shared_trip_screen.dart`, `shared_trip_controller.dart`, `use_trip_sheets.dart` và test, `community_navigator.dart`) chỉ trùng phiếu đã merge (089, 093), không chặn. Chạy cùng lúc với 109–112 được trên worktree riêng
-**Trạng thái**: Quy trình cỡ L (rule 11): 1 màn và 1 tấm chép, 3 route, 12 file, không chạm contract; đổi giá trị kỳ vọng của test cũ (Type B, Sang phán 26/12, §11 A5) nên đi cỡ L. Lịch trên staging thiếu tên nơi so với contract, nên lấy tên bằng route có sẵn (Sang chốt 26/12/2026, journal `2026-12-26-task-108-noi-cong-dong.md`).
+**Trạng thái**: Quy trình cỡ L (rule 11): 1 màn và 1 tấm chép, 3 route, 12 file, không chạm contract; đổi giá trị kỳ vọng của test cũ (Type B, Sang phán 26/12, §11 A5) nên đi cỡ L. Sửa 31/12/2026 (Sang chốt, BUG-045): máy chủ trả kèm `place` đúng contract, nên bỏ bước tra từng nơi; xem §11 A1.
 
 ## 1. Mục đích & Phạm vi
 
@@ -37,9 +37,9 @@ RD-10 hiện chuyến chia sẻ thật: đầu chuyến, lịch từng ngày có
   - `itinerary` `null` thì `days` là `null`; màn đã có trạng thái "chưa có lịch" ở TASK-093.
   - Ngày thứ i (đếm từ 1) theo thứ tự máy chủ thành `SharedDay(dayIndex: i, date: day.date)`. `lodgingName` để `null`.
 - **FR-T113-2 — Tên và loại nơi.**
-  - Gom các `placeId` khác nhau trong lịch, rồi gọi `GET /place/places/{placeId}`, tối đa 4 lời gọi cùng lúc.
+  - Đọc `id`, `name`, `type`, `category` từ `activities[].place` (`community-api.md` §3.4). Không gọi `GET /place/places/{placeId}`.
   - Mỗi hoạt động thành `SharedActivity { placeId, name, type, startTime, endTime }`.
-  - Một nơi lỗi (404, mất mạng, 5xx) thì tên là "chưa xác định" (`L10n.notDetermined`) và loại `other`; các nơi khác vẫn hiện.
+  - Tên thiếu hoặc trống thì là "chưa xác định" (`L10n.notDetermined`), loại thiếu thì `other`; các nơi khác vẫn hiện.
   - Chỉ khi lời gọi chuyến lỗi thì cả màn mới lỗi.
 - **FR-T113-3 — Loại nơi.** Map sang `StopType`:
   - Theo `type`: `dining` thành `dining`, `lodging` thành `lodging`.
@@ -62,11 +62,11 @@ Bố cục giữ như TASK-093; chỉ đổi chỗ hiện câu lỗi trong tấm
 
 | Trạng thái | Hiển thị |
 |---|---|
-| Đang tải | Khung xương (đợi xong cả tên nơi rồi mới hiện lịch) |
+| Đang tải | Khung xương |
 | Không tìm thấy | "Không tìm thấy chuyến đi được chia sẻ." và nút Quay lại |
 | Lỗi, mất mạng | `StateView` có Thử lại |
 | Chuyến không còn lịch | Câu "chưa có lịch" của TASK-093 |
-| Một nơi không lấy được | Dòng hoạt động ghi "chưa xác định", biểu tượng loại chung |
+| Một nơi thiếu tên | Dòng hoạt động ghi "chưa xác định", biểu tượng loại chung |
 | Tấm chép: lỗi một ô | Câu đỏ dưới đúng ô đó |
 | Tấm chép: lỗi chung | Câu dưới biểu mẫu (cách hiện có) |
 | Chép xong | Đóng tấm, mở lịch của chuyến vừa chép; lần đầu kèm snackbar "Đã chép vào Chuyến đi của tôi" |
@@ -77,8 +77,7 @@ Auth Bearer. Ghép id bằng `Uri.encodeComponent`.
 
 | Method · Path | Request | Response |
 |---|---|---|
-| `GET /api/app/v1/community/shared-trips/{sharedTripId}` | TASK-108 | `200 { data: SharedTrip }` (§3.4), đọc bằng `SharedTripDto` |
-| `GET /api/app/v1/place/places/{placeId}` | Không body | `200 { data: PlaceDetail }` · chỉ đọc `place.id` uuid, `place.name` string, `place.type` (`attraction` \| `lodging` \| `dining`), `place.category` string? |
+| `GET /api/app/v1/community/shared-trips/{sharedTripId}` | TASK-108 | `200 { data: SharedTrip }` (§3.4), đọc bằng `SharedTripDto`; ở `activities[].place` chỉ đọc `id` uuid, `name` string, `type` (`attraction` \| `lodging` \| `dining`), `category` string? |
 | `POST /api/app/v1/community/shared-trips/{sharedTripId}/copies` | Header `Idempotency-Key` bắt buộc · Body: `startDate` string `YYYY-MM-DD`, bắt buộc, không trước hôm nay · `budgetVnd` int, bắt buộc · `travelerCount` int, tuỳ chọn | `201` hoặc `200 { data: { tripId: uuid, isNew: bool } }`; `isNew` đọc từ body |
 
 Lỗi `422 TRIP_VALIDATION_FAILED` mang `error.details.fieldErrors[] { field, code, messageVi }`. `ApiClient` đã đọc vào `ApiFailure.fieldErrors`.
@@ -92,7 +91,7 @@ n/a: không lưu cục bộ. Tên nơi không lưu đệm giữa hai lần mở 
 1. Đã chép rồi thì máy chủ trả chuyến cũ, `isNew = false`, không tạo bản trùng (R-08.5). App mở chuyến đó, không báo "Đã chép vào Chuyến đi của tôi".
 2. `startDate`, `endDate` `null` (người đăng tắt `showDates`) thì mọi `date` của ngày là `null`; màn ghi "Ngày 1, Ngày 2…".
 3. `costEstimate` `null` thì màn ẩn dòng chi phí (`shared_trip_screen.dart:446–454`, cách hiện có), không hiện 0.
-4. Cùng một `placeId` xuất hiện nhiều lần chỉ gọi một lần. Không quá 4 lời gọi nơi chạy cùng lúc.
+4. Mở RD-10 chỉ có một lời gọi đọc chuyến, không gọi thêm theo số nơi.
 5. Gửi lại sau lỗi mạng giữ nguyên `Idempotency-Key` (cách hiện có ở `copyTripControllerProvider`).
 6. Không log tên nơi, lời kể, id (NFR-02).
 
@@ -102,7 +101,6 @@ n/a: không lưu cục bộ. Tên nơi không lưu đệm giữa hai lần mở 
 |---|---|---|
 | Mất mạng, lỗi máy chủ (chuyến) | `OfflineFailure`, `NetworkFailure`, `ServerFailure` | `StateView` có Thử lại |
 | Không có, link đổi, riêng tư, bị chặn | `COMMUNITY_SHARED_TRIP_NOT_FOUND` (404) · Không tìm thấy chuyến đi được chia sẻ. · Shared trip not found. | Câu cố định, nút Quay lại |
-| Nơi không còn | `PLACE_NOT_FOUND` (404) · Không tìm thấy địa điểm. · Place not found. | Dòng đó ghi "chưa xác định" |
 | Chép khi chuyến không còn, riêng tư, bị chặn | `COMMUNITY_SHARED_TRIP_NOT_FOUND` (404) | Câu `messageVi` dưới biểu mẫu |
 | Chép chuyến đã hết lịch | `COMMUNITY_COPY_NO_ITINERARY` (409) · Chuyến này chưa có lịch trình để chép. · This trip has no itinerary to copy. | Câu dưới biểu mẫu |
 | Chép chuyến của mình | `COMMUNITY_COPY_OWN_TRIP` (422) · Đây là chuyến của bạn. · This is your own trip. | Câu dưới biểu mẫu |
@@ -118,8 +116,8 @@ NFR-02 · NFR-10 (4 trạng thái) · rule 04 (thiếu ≠ 0; Idempotency-Key).
 
 ## 9. Acceptance Criteria (EARS)
 
-- **AC-T113-1** — WHEN mở RD-10 của chuyến có 2 ngày, 5 hoạt động ở 4 nơi khác nhau, THE SYSTEM SHALL gọi `GET …/shared-trips/{id}` một lần và `GET /place/places/{placeId}` đúng 4 lần.
-- **AC-T113-2** — WHEN một nơi trả `404 PLACE_NOT_FOUND`, THE SYSTEM SHALL hiện "chưa xác định" cho hoạt động đó và hiện đủ các hoạt động còn lại.
+- **AC-T113-1** — WHEN mở RD-10 của chuyến có 2 ngày, 5 hoạt động ở 4 nơi khác nhau, THE SYSTEM SHALL gọi `GET …/shared-trips/{id}` một lần và không gọi `GET /place/places/{placeId}`.
+- **AC-T113-2** — WHEN `place` của một hoạt động thiếu tên, THE SYSTEM SHALL hiện "chưa xác định" cho hoạt động đó và hiện đủ các hoạt động còn lại.
 - **AC-T113-3** — WHEN chép thành công, THE SYSTEM SHALL gọi ngay `openMyTrip` với `tripId` vừa nhận, và `openMyTrip` mở `ItineraryScreen.server`; WHEN `isNew = false`, THE SYSTEM SHALL không hiện "Đã chép vào Chuyến đi của tôi".
 - **AC-T113-4** — WHEN chép trả `422 TRIP_VALIDATION_FAILED` có `fieldErrors` ở `budgetVnd`, THE SYSTEM SHALL hiện câu đó dưới ô ngân sách.
 - **AC-T113-5** — WHEN gửi biểu mẫu ở màn Nhờ AI chỉnh, THE SYSTEM SHALL không gọi mạng và hiện "Tính năng này sẽ có ở bản sau." (TC-T113-10; giao diện đã có ở `adjust_trip_screen_test.dart` "AC-T093-5").
@@ -128,18 +126,18 @@ NFR-02 · NFR-10 (4 trạng thái) · rule 04 (thiếu ≠ 0; Idempotency-Key).
 
 | Mã | Tình huống | Kỳ vọng |
 |---|---|---|
-| TC-T113-1 | Chuyến 2 ngày, 5 hoạt động, `placeId` p1, p2, p1, p3, p4 | 1 request chuyến, 4 request nơi; `days.length == 2`, `days[1].dayIndex == 2` |
-| TC-T113-2 | Nơi p2 trả 404 | Hoạt động của p2: `name == "chưa xác định"`, `type == other`; các hoạt động khác đúng tên |
+| TC-T113-1 | Chuyến 2 ngày, 5 hoạt động, nơi p1, p2, p1, p3, p4 | 1 request chuyến, không có request nơi; `days.length == 2`, `days[1].dayIndex == 2` |
+| TC-T113-2 | Nơi p2 có `name`, `type` là `null` | Hoạt động của p2: `name == "chưa xác định"`, `type == other`; các hoạt động khác đúng tên |
 | TC-T113-3 | Nơi `{type: attraction, category: temple_church}`; `{attraction, entertainment}`; `{attraction, museum}` | `spiritual`; `entertainment`; `attraction` |
 | TC-T113-4 | Nơi `{type: dining}` | `StopType.dining` |
-| TC-T113-5 | `itinerary: null` | `days == null`, không gọi `place` |
+| TC-T113-5 | `itinerary: null` | `days == null` |
 | TC-T113-6 | `copyTrip(startDate: "2027-01-10", budgetVnd: 8000000, travelerCount: 2, key: "k1")` trả `201` | Body đúng, header `Idempotency-Key: k1`; `(tripId, isNew: true)` |
 | TC-T113-7 | `copyTrip` trả `200 {isNew: false}`; và `201 {isNew: false}` | Cả hai `isNew == false` (đọc body) |
 | TC-T113-8 | `copyTrip` trả 422 `TRIP_VALIDATION_FAILED`, `fieldErrors: [{field: budgetVnd, messageVi: "Ngân sách tối thiểu 100.000 đ"}]` | Widget: câu hiện dưới ô ngân sách, không ở câu chung |
 | TC-T113-9 | `openMyTrip(context, "trip-9")`, override `itineraryRepositoryProvider` bằng repository giả | Đẩy `ItineraryScreen` có `serverTripId == "trip-9"` |
 | TC-T113-10 | `requestAdjustment` | `UnsupportedFailure`, không có request |
 | TC-T113-11 | `remoteOverrides`: đọc `sharedTripRepositoryProvider` (ca nằm trong `remote_shared_trip_repository_test.dart`) | Là `RemoteSharedTripRepository`; sau `invalidate(communitySessionProvider)` là instance mới |
-| TC-T113-13 | Chuyến có 6 `placeId` khác nhau, adapter giữ phản hồi tới khi ca cho đi | Lúc cao nhất có đúng 4 request nơi đang chờ; xong đủ 6 |
+| TC-T113-13 | Bỏ 31/12 (Sang chốt), không còn bước tra từng nơi | — |
 | TC-T113-14 | Widget `use_trip_sheets_test.dart`: chép, repository giả trả `isNew: false` | `navigator.calls == ['my-trip:copy-t1']`; không có "Đã chép vào Chuyến đi của tôi" |
 | TC-T113-12 | Staging thật: lấy `data[0].sharedTrip.id` của `GET /community/feed?tab=for_you&limit=1` qua `getEnvelope` (`FeedItem` có dạng `{ kind, sharedTrip }`), rồi `fetchSharedTrip` (`test/staging`; bỏ qua khi thiếu `API_BASE_URL`, `STAGING_ID_TOKEN` hoặc bảng tin rỗng) | `Ok`, mỗi hoạt động có `name` khác rỗng |
 
@@ -147,9 +145,9 @@ Lớp test: unit (repository, adapter Dio giả) và widget (`use_trip_sheets_te
 
 ## 11. Giả định & Câu hỏi mở
 
-- A1 — **Lệch contract, đã ghi handoff.** `community-api.md` §3.4 ghi `SharedActivity { date, startTime, endTime, place }`, nhưng OpenAPI staging 26/12 chỉ có `placeId`. Sang chốt theo staging: app tra `GET /place/places/{id}`. Đề nghị backend trả kèm `place { name, type }` để bỏ N lời gọi; ghi ở `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md`. Backend sửa xong thì phiếu sau bỏ bước tra.
+- A1 — **Đóng 31/12 (BUG-045), không lệch contract.** Máy chủ trả `activities[].place` đúng `community-api.md` §3.4 từ bản đầu (travel-backend `6ebc088`, 18/12). OpenAPI staging ghi `placeId` là sai, vì springdoc lấy nhầm lớp trùng tên `Activity` của lệnh sửa lịch. Sang chốt 31/12: đọc `place` kèm trong lịch, bỏ bước tra `GET /place/places/{id}` đã chọn ngày 26/12.
 - A2: map `category` sang `StopType` là cách hiện của app, contract không quy định (`place-api.md` §3.1 chỉ liệt kê `category`).
-- A3: tối đa 4 lời gọi nơi cùng lúc là con số chọn để không dồn tải; chưa đo.
+- A3: bỏ 31/12, không còn bước tra từng nơi.
 - A4: trước đây `openMyTrip` mở danh sách chuyến vì mã chuyến mẫu không có trên máy chủ (`lib/app/community_navigator.dart:46`). Nối xong thì mở thẳng chuyến. Chỗ gọi khác: `person_screen.dart:251` (`_openTogether`, chuyến chung) dùng mã mẫu `my-da-nang`; trước khi staging có chuyến chung, mở mục này sẽ ra màn lỗi. Chấp nhận theo lời chốt "`main` lẫn thật và mẫu" (26/12); mục chuyến chung đang ẩn khi nối RD-08 (TASK-111).
 - A5 — **Type B, Sang phán 26/12** (journal `2026-12-26-task-108-noi-cong-dong.md`; treo hard rule #3 cho đúng hai chỗ). Chép xong mở chuyến ngay nên trong `test/features/shared_trip/use_trip_sheets_test.dart`:
 
@@ -163,7 +161,7 @@ Lớp test: unit (repository, adapter Dio giả) và widget (`use_trip_sheets_te
 ## 12. Files to Create/Modify
 
 - `lib/core/shared/community/data/shared_trip_api.dart` — sửa (thêm `copyTrip`)
-- `lib/core/shared/community/data/place_name_api.dart` — tạo mới
+- `lib/core/shared/community/data/place_name_api.dart` — tạo mới, xoá 31/12
 - `lib/core/shared/community/data/remote_shared_trip_repository.dart` — tạo mới
 - `lib/core/di/data_overrides.dart` — sửa (cổng `sharedTripRepositoryProvider`)
 - `lib/app/community_navigator.dart` — sửa (`openMyTrip`)
