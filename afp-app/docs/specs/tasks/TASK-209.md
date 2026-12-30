@@ -3,8 +3,8 @@
 **Complexity**: M (công ~6h; quy trình cỡ L theo rule 11 vì vượt 12 file; 1 màn sẵn có, 1 endpoint mới, không chạm contract) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~6h · **Session**: 1 Claude Code session
 **Chain**: CH-208-la-ca-theo-chuyen (2/2) — TASK-208 mở lại tin cũ ở RD-28 · **TASK-209 các dòng La Cà theo chuyến ở RD-03**
 **Dependencies**: TASK-208 (blocks) — chạm dòng phải thấy lại tin cũ, `ProposalApplier.currentVersion` · TASK-196 (blocks, đã vào `main`) — danh sách trò chuyện · `assistant-api.md` v0.6 §2.4, §3.9 (contract, Backend đã chạy trên staging)
-**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-208 (`lib/features/assistant/presentation/assistant_screen.dart`, `test/staging/assistant_staging_test.dart`, chuỗi l10n), TASK-193 (`lib/core/shared/community/domain/community_navigator.dart`, `lib/app/community_navigator.dart`, `test/support/fake_community_navigator.dart`), TASK-199 và TASK-164 (`lib/core/di/sample_overrides.dart`), TASK-201 (`lib/app/community_navigator.dart`). Chuỗi l10n (`lib/core/l10n/arb/app_vi.arb` và hai file sinh mã) trùng với các phiếu chưa xong: TASK-035 đến 039, 094, 107, 162, 164, 165, 184 (đang mở PR), 185, 186, 188, 191 đến 194
-**Trạng thái**: Sang chốt cách tách và số dòng ngày 31/12/2026 (§11 A1, A2). `/task-review` PASS, Sang duyệt 31/12/2026.
+**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-208 (`lib/features/assistant/presentation/assistant_screen.dart`, `test/staging/assistant_staging_test.dart`, chuỗi l10n), TASK-193 (`lib/core/shared/community/domain/community_navigator.dart`, `lib/app/community_navigator.dart`, `test/support/fake_community_navigator.dart`), TASK-199 và TASK-164 (`lib/core/di/sample_overrides.dart`), TASK-201 (`lib/app/community_navigator.dart`), TASK-210 (CR-024 phần 1, đang viết ở nhánh khác, so tay với §12 của phiếu đó: `lib/core/shared/community/domain/community_navigator.dart`, `lib/app/community_navigator.dart`, `test/support/fake_community_navigator.dart`, `lib/features/assistant/presentation/assistant_screen.dart`, `test/staging/assistant_staging_test.dart`, chuỗi l10n; phiếu nào vào `main` sau thì gộp phiếu trước). Chuỗi l10n (`lib/core/l10n/arb/app_vi.arb` và hai file sinh mã) trùng với các phiếu chưa xong: TASK-035 đến 039, 094, 107, 162, 164, 165, 184 (đang mở PR), 185, 186, 188, 191 đến 194
+**Trạng thái**: Sang chốt cách tách và số dòng ngày 31/12/2026 (§11 A1, A2). `/task-review` PASS, Sang duyệt 31/12/2026. Phần thêm sau đó (Sang chốt "thêm bốn điểm đó rồi soát lại") soát lại PASS cùng ngày.
 
 ## 1. Mục đích & Phạm vi
 
@@ -47,7 +47,7 @@ RD-03, chỉ thẻ "Tất cả". Thẻ "Chưa đọc", "Nhóm" và phần Tìm k
 | Phần của dòng | Hiển thị |
 |---|---|
 | Ảnh | Tròn 56, ảnh điểm đến đầu. Không có hoặc tải hỏng thì ảnh đóng gói theo tên điểm đến, không khớp thì ảnh mặc định |
-| Tên | "La Cà · {điểm đến}". Hai nơi thì "Đà Nẵng, Hội An"; từ ba nơi thì "Đà Nẵng, Hội An và 2 nơi". Không có tên thì "La Cà · chưa xác định" |
+| Tên | "La Cà · {điểm đến}, {ngày đi}", vd "La Cà · Đà Nẵng, 12/1". Hai nơi thì "Đà Nẵng, Hội An"; từ ba nơi thì "Đà Nẵng, Hội An và 2 nơi". Không có tên thì "La Cà · chưa xác định, 12/1". Một dòng; dài quá thì cắt phần tên nơi, ngày vẫn thấy: "La Cà · Đà Nẵng, Hội…, 12/1" |
 | Câu phụ | Tin của mình: "Bạn: {câu}". Tin của La Cà: câu đó. Đang trả lời: "La Cà đang xem lịch trình". Hỏng: "La Cà chưa trả lời được câu này. Bạn thử lại nhé." |
 | Giờ | Hôm nay thì giờ, trước đó thì "Hôm qua" hoặc ngày, như các dòng khác |
 
@@ -60,7 +60,7 @@ RD-03, chỉ thẻ "Tất cả". Thẻ "Chưa đọc", "Nhóm" và phần Tìm k
 | Đang tải thêm chuyến | Nút "Xem thêm chuyến" đổi thành vòng quay |
 | Tải thêm chuyến hỏng | Giữ các dòng đang có, "Chưa tải được các chuyến." và "Thử lại" |
 
-Chuỗi mới: "La Cà · {điểm đến}", "Xem thêm chuyến", "Chưa tải được các chuyến.".
+Chuỗi mới: "La Cà · {điểm đến}, {ngày đi}", "Xem thêm chuyến", "Chưa tải được các chuyến.".
 Vùng chạm ít nhất 48; cỡ chữ 130% ở khung 360×640 không tràn. Trình đọc màn hình đọc mỗi dòng thành một câu: tên, câu phụ, giờ.
 
 ## 5. Giao diện tích hợp & Dữ liệu
@@ -80,19 +80,20 @@ Response `200`: `data` là `TripConversation[]` (§3.9), có tin gần nhất tr
 |---|---|---|---|
 | `tripId` | UUID | — | Mở cuộc |
 | `destinationNames` | string[] | — | Tên dòng |
+| `startDate` | `YYYY-MM-DD` | — | Ngày đi ở tên dòng |
 | `photo` | `Photo` | ✔ | `photo.url` |
 | `lastMessage.role` | `user` · `assistant` | — | "Bạn: " ở câu phụ |
 | `lastMessage.status` | `pending` · `completed` · `unsupported` · `failed` | — | Câu phụ |
 | `lastMessage.text` | string (≤100) | ✔ | Câu phụ. Chưa nhắn câu nào thì là lời chào |
 | `lastMessageAt` | ISO UTC | — | Giờ |
 
-Không đọc `conversationId`, `startDate`, `endDate`: RD-28 tự lấy cuộc theo `tripId`.
+Không đọc `conversationId`, `endDate`: RD-28 tự lấy cuộc theo `tripId`.
 
 Đã đối chiếu mã `travel-backend` `745cbea` ngày 31/12/2026: khớp contract. `/v3/api-docs` của staging mô tả `lastMessage` của route này bằng kiểu `LastMessage` của trò chuyện do trùng tên lớp; dữ liệu trả về vẫn là `role`, `status`, `text`. TC-T209-20 kiểm lại trên staging.
 
 **Cổng trong mã:**
 - Cổng mới ở `lib/features/chat/domain/trip_assistant.dart`: đọc một trang các cuộc. Không import tính năng `assistant` (rule 03 luật 3).
-- `CommunityNavigator` thêm lối mở La Cà của một chuyến, nhận `tripId`, tên điểm đến đầu (dùng ở màn La Cà và làm nơi đến của RD-63, `null` khi không có) và tên chuyến đã ghép (tiêu đề RD-63).
+- `CommunityNavigator` thêm lối mở La Cà của một chuyến, nhận `tripId`, tên điểm đến đầu (dùng ở màn La Cà và làm nơi đến của RD-63, `null` khi không có) và tên chuyến đã ghép (tiêu đề RD-63, vd "Đà Nẵng, Hội An", không có "La Cà ·" và ngày).
 - `AssistantScreen` thêm tham số tuỳ chọn cho việc bấm "Xem lịch trình". Không truyền thì đóng màn và trả ngày như TASK-122.
 
 ## 5b. Data model & Migration
@@ -106,7 +107,7 @@ n/a: không lưu cục bộ. Danh sách nằm trong bộ nhớ của phiên.
 3. **Làm mới** cùng lúc với danh sách người và theo đúng cách của nó (TASK-196 §6 quy tắc 3, 4): lấy lại từ `offset` 0 đủ số dòng đã tải rồi thay toàn bộ; lượt mới thay lượt cũ còn chạy, bỏ trang đang tải dở. Đang mở rộng thì vẫn mở rộng.
 4. **Hai phần tải riêng.** Phần này lỗi không đổi trạng thái danh sách người và ngược lại.
 5. **Câu phụ:** xuống dòng trong câu đổi thành dấu cách. `text` `null` ở `completed`, `unsupported` và `status` lạ thì câu phụ để trống.
-6. **Dòng hỏng dữ liệu** (thiếu `tripId` hoặc `lastMessage`) thì bỏ riêng dòng đó, các dòng khác vẫn hiện. Vị trí trang sau tính theo số dòng máy chủ đã trả.
+6. **Dòng hỏng dữ liệu** (thiếu `tripId` hoặc `lastMessage`) thì bỏ riêng dòng đó, các dòng khác vẫn hiện. `startDate` thiếu hoặc sai dạng thì dòng vẫn hiện, tên không có ngày. Vị trí trang sau tính theo số dòng máy chủ đã trả.
 7. **Mở cuộc từ RD-03** phải có lịch của chuyến để áp đề xuất: màn bọc theo dõi (`watch`) `savedItineraryProvider(tripId)` và dựng lại La Cà khi lịch đổi; `ItineraryProposalApplier` chỉ tạo một lần cho cả lần mở, vì nó nhớ lần gửi chưa rõ kết quả. Lịch chưa tải xong hoặc tải lỗi thì vẫn đọc tin, nhắn được; đề xuất cũ chưa có nút (TASK-208 §6 quy tắc 11). Lịch đang lỗi thì tải lại mỗi khi tin cũ tải được (kể cả sau "Thử lại") và khi app về từ nền. Đồng ý một đề xuất vừa nhận lúc lịch chưa tải xong thì vẫn lưu nhưng không có "Hoàn tác", vì không có bản trước để trả về.
 8. **"Xem lịch trình"** mở RD-63 của chuyến đó, có tên chuyến và nơi đến, ở trên La Cà; quay lại thì về La Cà.
 9. **Rời La Cà lúc đang lưu:** đang gửi "Đồng ý" hoặc "Hoàn tác" thì giữ lịch sống tới khi lời gọi xong, kể cả khi màn đã đóng; không ném lỗi, không báo gì thêm. Từ RD-63 thì lịch vốn được màn dưới giữ, từ RD-03 thì không, nên màn bọc phải tự giữ.
@@ -141,8 +142,8 @@ NFR-02 (không log nội dung trò chuyện) · NFR-10 (đủ bốn trạng thá
 
 | Mã | Tình huống | Kỳ vọng |
 |---|---|---|
-| TC-T209-1 | Repository: trang đầu, trang sau | `GET /api/app/v1/assistant/trips` với `limit=20&offset=0`, rồi `offset=20`; đọc đúng `tripId`, tên, ảnh, `role`, `status`, `text`, giờ, `total` |
-| TC-T209-2 | Repository: `photo` `null`; `text` `null`; một dòng thiếu `lastMessage`; `status` lạ | Dòng có ảnh `null`; dòng có câu `null`; bỏ riêng dòng thiếu nhưng vẫn đếm vào vị trí trang sau; không lỗi |
+| TC-T209-1 | Repository: trang đầu, trang sau | `GET /api/app/v1/assistant/trips` với `limit=20&offset=0`, rồi `offset=20`; đọc đúng `tripId`, tên, ngày đi, ảnh, `role`, `status`, `text`, giờ, `total` |
+| TC-T209-2 | Repository: `photo` `null`; `text` `null`; một dòng thiếu `lastMessage`; `startDate` sai dạng; `status` lạ | Dòng có ảnh `null`; dòng có câu `null`; dòng có ngày `null`; bỏ riêng dòng thiếu `lastMessage` nhưng vẫn đếm vào vị trí trang sau; không lỗi |
 | TC-T209-3 | Repository: 500, mất mạng, thiếu `pagination` | Lỗi tương ứng; trường hợp cuối là lỗi máy chủ |
 | TC-T209-4 | Controller: 2 chuyến; 3 chuyến; 5 chuyến; rồi chạm Xem thêm | Hiện 2, không nút; hiện 3, không nút; hiện 3 có nút, chạm thì hiện 5, hết nút, không gọi thêm |
 | TC-T209-5 | Controller: `total` 25, trang đầu 20; chạm hai lần, trang sau có 1 dòng trùng | Lần đầu hiện 20, chưa gọi; lần sau gọi `offset=20`, ra 24 dòng, hết nút |
@@ -150,16 +151,16 @@ NFR-02 (không log nội dung trò chuyện) · NFR-10 (đủ bốn trạng thá
 | TC-T209-7 | Controller: tải thêm lỗi rồi Thử lại | Giữ 20 dòng; thử lại ra thêm dòng |
 | TC-T209-8 | Controller: hết phiên; đăng nhập tài khoản khác | Không còn dòng của tài khoản trước; thu về ba dòng |
 | TC-T209-9 | Controller: không có cổng | Không gọi, không có khối, không lỗi |
-| TC-T209-10 | Widget: ba chuyến với tin của mình "Đổi quán ăn ngày 1", tin La Cà, tin `pending` | "La Cà · Đà Nẵng" với "Bạn: Đổi quán ăn ngày 1"; câu của La Cà không có tên phía trước; "La Cà đang xem lịch trình". Cả ba nằm giữa dòng "La Cà" và cuộc với người đầu tiên |
+| TC-T209-10 | Widget: ba chuyến với tin của mình "Đổi quán ăn ngày 1", tin La Cà, tin `pending` | "La Cà · Đà Nẵng, 12/1" với "Bạn: Đổi quán ăn ngày 1"; câu của La Cà không có tên phía trước; "La Cà đang xem lịch trình". Cả ba nằm giữa dòng "La Cà" và cuộc với người đầu tiên |
 | TC-T209-11 | Widget: tin `failed`; chuyến chưa nhắn câu nào; câu có xuống dòng | Câu báo hỏng; lời chào; một dòng liền |
-| TC-T209-12 | Widget: 1, 2 và 4 điểm đến; không có tên | "La Cà · Huế"; "La Cà · Đà Nẵng, Hội An"; "La Cà · Đà Nẵng, Hội An và 2 nơi"; "La Cà · chưa xác định" |
+| TC-T209-12 | Widget, ngày đi 12/01: 1, 2 và 4 điểm đến; không có tên; không có ngày; hai chuyến Đà Nẵng đi 12/01 và 03/02 | "La Cà · Huế, 12/1"; "La Cà · Đà Nẵng, Hội An, 12/1"; "La Cà · Đà Nẵng, Hội An và 2 nơi, 12/1"; "La Cà · chưa xác định, 12/1"; "La Cà · Huế"; hai dòng khác nhau ở "12/1" và "3/2" |
 | TC-T209-13 | Widget: đang tải; 500; "Thử lại" được; danh sách người đã có từ đầu | Khung xương; "Chưa tải được các chuyến."; các dòng. Danh sách người hiện suốt cả ba bước |
 | TC-T209-14 | Widget: danh sách người lỗi, phần chuyến được | Các dòng theo chuyến hiện; bên dưới là trạng thái lỗi của TASK-196 |
 | TC-T209-15 | Widget: chuyển thẻ "Chưa đọc", "Nhóm", mở Tìm | Không có dòng theo chuyến |
 | TC-T209-16 | Widget: chạm một dòng; quay lại; app về từ nền; kéo xuống khi mất mạng | Mở đúng `tripId` và tên; mỗi lần trở lại gọi lại cả hai danh sách; một snackbar |
 | TC-T209-17 | Màn bọc: mở từ RD-03, đề xuất cũ cùng `version` với lịch vừa tải; "Đồng ý"; "Xem lịch trình"; quay lại | Lúc lịch chưa tải thì chưa có nút, tải xong thì có; lưu đúng một lần; mở RD-63 của chuyến với tên nơi đến, không phải "chưa xác định"; quay lại thấy La Cà |
 | TC-T209-18 | Màn bọc: lịch tải lỗi, app ra nền rồi về; vừa đồng ý xong thì quay về Trò chuyện | Vẫn đọc và nhắn được, đề xuất cũ chưa có nút, lịch tải lại được thì có; thanh "Hoàn tác" đóng |
-| TC-T209-19 | Widget: cỡ chữ 130%, khung 360×640, tên bốn điểm đến, có nút Xem thêm; trình đọc màn hình | Không tràn; mỗi dòng đọc thành một câu gồm tên, câu phụ, giờ |
+| TC-T209-19 | Widget: cỡ chữ 130%, khung 360×640, tên bốn điểm đến, có nút Xem thêm; trình đọc màn hình | Không tràn; "12/1" vẫn thấy trọn ở tên dòng; mỗi dòng đọc thành một câu gồm tên đủ, câu phụ, giờ |
 | TC-T209-20 | Staging: không token; có `STAGING_ID_TOKEN` | Lỗi chưa đăng nhập; đọc được trang đầu, mỗi dòng có `tripId`, `role`, `status`. Thiếu biến thì bỏ qua và ghi lý do |
 | TC-T209-21 | Màn bọc: bấm "Đồng ý" rồi quay về Trò chuyện trước khi máy chủ trả lời; máy chủ trả thành công; trả `409` xung đột | Lưu đúng một lần, không ném lỗi ở cả hai trường hợp; mở lại dòng thấy lịch mới nhất |
 | TC-T209-22 | Màn bọc: "Xem lịch trình", chuyến bị xoá, quay về | La Cà đóng, thấy Trò chuyện |
@@ -173,7 +174,7 @@ Smoke: SP-63 (TEST_PLAN).
 
 - A1 (Sang chốt 31/12/2026, "Hai phiếu: 208 rồi 209"): làm sau TASK-208, vì chạm dòng mà màn trống thì người dùng tưởng mất tin.
 - A2 (Sang chốt 31/12/2026, "Ba chuyến gần nhất, có Xem thêm").
-- A3: tên dòng là "La Cà · {điểm đến}". Chỉ ghi điểm đến thì dễ lẫn với nhóm chat của chuyến, nhóm này dùng tên thành phố (design RD-03, TASK-137). Hai chuyến cùng nơi sẽ cùng tên, phân biệt bằng câu gần nhất và giờ.
+- A3: tên dòng là "La Cà · {điểm đến}, {ngày đi}" (Sang đồng ý thêm ngày 31/12/2026). Chỉ ghi điểm đến thì dễ lẫn với nhóm chat của chuyến, nhóm này dùng tên thành phố (design RD-03, TASK-137). Ngày đi để phân biệt hai chuyến cùng nơi. Ở khung 360, tên một nơi dài như "Thừa Thiên Huế" đã hết chỗ, nên cắt tên nơi chứ không cắt ngày; trình đọc màn hình đọc đủ cả tên.
 - A4: mọi chuyến có lịch đều có dòng, kể cả chưa nhắn câu nào, đúng như máy chủ trả về. Câu phụ khi đó là lời chào. AC-LT-37.7 và R-06.4 ghi cuộc chưa hỏi gì thì không lưu: máy chủ đúng là chưa có cuộc nào (`conversationId` `null`), dòng này chỉ là lối vào.
 - A5: "Xem lịch trình" mở từ đây vào ngày mặc định của RD-63, chưa nhảy đúng ngày vừa sửa như khi mở từ lịch trình. Muốn nhảy đúng ngày phải sửa thêm hai file của RD-63 và vượt trần 24 file; làm ở phiếu sau nếu cần.
 - A6: bản prod chưa có màn Trò chuyện (chờ chính sách quyền riêng tư có mục tin nhắn, TASK-136). Khi mở ở prod thì mục đó cần nói cả tin với La Cà.
