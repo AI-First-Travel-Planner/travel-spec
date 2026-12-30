@@ -4,7 +4,7 @@
 **Dependencies**: TASK-189 (blocks) — cột và field · TASK-016 (file, đã xong) — chọn phương án · `itinerary-api.md` v0.21 §2.6 (contract, **chưa ký**)
 **Parallel**: no — `ItineraryService.java` trùng TASK-189, 191, 192. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Hai câu này chờ Sang.** Chưa code cho tới khi Sang trả lời và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Chưa code cho tới khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan ghim Bà Nà, ghi chú "vé đã mua", rồi tạo lại lịch. Chọn phương án mới thì máy chủ xoá mọi ngày cũ và ghi lại, nên hiện nay ghi chú mất dù Bà Nà vẫn còn. Sau phiếu này ghi chú theo Bà Nà sang lịch mới.

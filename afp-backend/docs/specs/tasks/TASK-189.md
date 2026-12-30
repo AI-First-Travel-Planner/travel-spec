@@ -4,7 +4,7 @@
 **Dependencies**: TASK-025, TASK-027 (file, đã xong) — `PUT`, `PATCH` hoạt động · `itinerary-api.md` v0.21 §2.8, §2.9, §3.4, §3.15 (contract, sửa cùng PR với phiếu này, **chưa ký**) · CR-022 (contract)
 **Parallel**: no — `ItineraryService.java`, `ItineraryView.java` trùng TASK-190, 191, 192; `ItineraryEditService.java`, `ActivityEdits.java`, `ItineraryController.java` trùng TASK-191. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Hai câu này chờ Sang.** Chưa code cho tới khi Sang trả lời và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Chưa code cho tới khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan ghi "Mang áo khoác, vé đã mua" và đặt 450.000đ cho buổi tham quan Bà Nà. Mở lại app vẫn thấy. Lan lỡ xoá hoạt động rồi bấm Hoàn tác thì ghi chú và số tiền trở lại.
@@ -17,7 +17,7 @@ Ví dụ: Lan ghi "Mang áo khoác, vé đã mua" và đặt 450.000đ cho buổ
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | FR-BE-66 (AC-BE-66.1, 66.2, 66.3, 66.7) · FR-BE-41 · FR-LT-28 (AC-LT-28.2) | |
-| CR | CR-022 | Câu 3 chốt; câu 1, 2 chờ Sang |
+| CR | CR-022 | Câu 3 chốt; câu 1, 2: Bình chọn A, 30/12/2026; chờ Sang xác nhận |
 | Contract | `itinerary-api.md` v0.21 §2.8, §2.9, §3.4, §3.11, §3.15, §4.1 | CASC-E-054 |
 | Rule | `03-structure.md` · `04-conventions.md` · `07-ai-project.md` | |
 
@@ -136,7 +136,7 @@ Câu chữ hai mã mới lấy ở contract §4.1.
 **Map TEST_PLAN:** SP-02 (lưu và mở lại lịch), SP-05 (chia sẻ), SP-08 (La Cà).
 
 ## 11. Giả định & Câu hỏi mở
-- **Câu 1 (CR-022), chờ Sang.** Chọn B thì `PATCH` phải nhận cả giờ, ngày và viết lại §5, §6.1.
+- **Câu 1 (CR-022): Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Nếu đổi sang B thì `PATCH` phải nhận cả giờ, ngày và viết lại §5, §6.1.
 - **Câu 3, đã chốt: Bình, 30/12/2026.** Ngân sách là tiền cả nhóm.
 - **A1 — Chưa vào chi phí.** Từ lúc phiếu này lên tới TASK-192, đặt ngân sách chưa đổi tổng chi phí. App chưa mở nút nên người dùng không thấy.
 - **A2 — Cần TASK-190 trước khi App mở nút.** Thiếu nó, tạo lại lịch làm mất ghi chú của cả nơi đã ghim.

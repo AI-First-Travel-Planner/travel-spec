@@ -1,6 +1,6 @@
 # CR-022 · Ghi chú, ngân sách riêng, nơi dự phòng của hoạt động
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp, chờ Sang trả lời câu 1 và câu 2.** Contract v0.21 và bốn phiếu đi kèm soạn sẵn theo đề xuất A của hai câu đó. Bình chốt câu 3, câu 4 ngày 30/12/2026.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp. Câu 1 và câu 2: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Contract v0.21 và bốn phiếu đi kèm soạn sẵn theo đề xuất A của hai câu đó. Bình chốt câu 3, câu 4 ngày 30/12/2026.
 
 | Trường | Nội dung |
 |---|---|
@@ -46,21 +46,21 @@ Phần còn thiếu là ghi chú, ngân sách riêng, nơi dự phòng, và câu
 
 | | |
 |---|---|
-| **TL thẩm định** | Bình (Backend TL): chốt câu 3, 4 ngày 30/12/2026 |
-| **Người đối trọng** | Sang: chưa trả lời câu 1, 2 |
+| **TL thẩm định** | Bình (Backend TL): chốt câu 3, 4 và chọn A cho câu 1, 2 ngày 30/12/2026 |
+| **Người đối trọng** | Sang: chưa xác nhận câu 1, 2 |
 | **Ảnh hưởng contract / cascade** | CASC-E-054, chỉ thêm. App đang chạy không hỏng |
 | **Ảnh hưởng dữ liệu người dùng** | Ghi chú có thể chứa thông tin cá nhân: không gửi AI, không chia sẻ, không ghi nhật ký |
 
 ## 4. Phương án
 
-### Câu 1. Phạm vi — **chờ Sang**
+### Câu 1. Phạm vi — **Bình chọn A, 30/12/2026; chờ Sang xác nhận**
 
 | | Nội dung | Được | Mất |
 |---|---|---|---|
 | **A** (đề xuất) | Chỉ làm phần còn thiếu | Bốn phiếu nhỏ; App không phải sửa phần đã nối | Khác danh sách route trong issue |
 | **B** | Đủ sáu route và `version` từng hoạt động | Đúng nguyên văn issue | Trái quyết định 23/12; hai đường ghi song song; App nối lại TASK-120 |
 
-### Câu 2. Thứ tự trong ngày (CQ-IT-03) — **chờ Sang**
+### Câu 2. Thứ tự trong ngày (CQ-IT-03) — **Bình chọn A, 30/12/2026; chờ Sang xác nhận**
 
 | | Nội dung | Được | Mất |
 |---|---|---|---|
@@ -86,11 +86,11 @@ Ghi chú mất, **App báo trước** khi người dùng chọn phương án. N�
 
 | | |
 |---|---|
-| **Phương án chọn** | Câu 1, câu 2: **chưa có**. Câu 3: cả nhóm. Câu 4: mất, App báo trước |
-| **Người quyết · ngày** | Bình · 30/12/2026 (câu 3, 4) |
-| **Đã ghi DECISIONS** | chưa; ghi khi Sang trả lời câu 1, 2 |
+| **Phương án chọn** | Câu 1, câu 2: A (Bình chọn A, 30/12/2026; chờ Sang xác nhận). Câu 3: cả nhóm. Câu 4: mất, App báo trước |
+| **Người quyết · ngày** | Bình · 30/12/2026 (cả bốn câu); Sang chưa xác nhận câu 1, 2 |
+| **Đã ghi DECISIONS** | chưa; ghi khi Sang xác nhận câu 1, 2 |
 
-### Nếu Sang chọn B
+### Nếu Sang không đồng ý, chọn B
 
 | Câu | Phải viết lại |
 |---|---|
