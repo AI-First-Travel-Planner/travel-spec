@@ -42,7 +42,7 @@ Người dùng mở một địa điểm thì chấm được từ 1 đến 5 sa
 ## 3. Yêu cầu chức năng
 
 - **FR-T184-1 — Đọc điểm chung.** Mở RD-06 thì gọi `GET …/review-summary` cùng lúc với chi tiết và hai dải nơi gần. Mỗi nơi giữ kết quả riêng. Đổi tài khoản thì bỏ kết quả cũ (`communitySessionProvider`).
-- **FR-T184-2 — Điểm ở đầu trang.** Có lượt chấm: sao, điểm một chữ số thập phân và số lượt, dạng "4.3 (18)". `count = 0`: "Đánh giá: chưa xác định". Lúc mở trang, đang tải hoặc lỗi: không hiện dòng điểm, vì khi đó chưa biết là có ai chấm hay chưa. Không dùng `Place.rating` ở đầu trang nữa.
+- **FR-T184-2 — Điểm ở đầu trang.** Có lượt chấm: sao, điểm một chữ số thập phân và số lượt, dạng "4.3 (18)". `count = 0`: "Đánh giá: Không có". Lúc mở trang, đang tải hoặc lỗi: không hiện dòng điểm, vì khi đó chưa biết là có ai chấm hay chưa. Không dùng `Place.rating` ở đầu trang nữa.
 - **FR-T184-3 — Khối đánh giá trên trang.** Nằm dưới mục "Bản đồ" và dòng "Xem trên trang nhà cung cấp", trên "Tham quan gần đây", theo thứ tự:
   - "Tổng quan đánh giá": điểm trung bình chữ lớn, hàng năm sao tô theo điểm lẻ (4.3 tô 86%), "{n} đánh giá". `count = 0` thì không có khối này.
   - Chưa chấm: "Xếp hạng và đánh giá", câu "Chia sẻ trải nghiệm để giúp người đi sau." và năm sao rỗng. Chạm sao thứ n mở màn viết với n sao chọn sẵn; chưa gửi gì.
@@ -58,7 +58,7 @@ Theo export `rd-06-danh-gia@states.png` (nhóm "phần đánh giá trên trang �
 | Trạng thái | Đầu trang | Khối đánh giá trên trang |
 |---|---|---|
 | Đang tải | Không có dòng điểm, nhãn loại vẫn hiện | Ẩn |
-| Chưa ai chấm | "Đánh giá: chưa xác định" | "Xếp hạng và đánh giá", năm sao rỗng; không có "Tổng quan đánh giá" |
+| Chưa ai chấm | "Đánh giá: Không có" | "Xếp hạng và đánh giá", năm sao rỗng; không có "Tổng quan đánh giá" |
 | Có người chấm, mình chưa | "4.3 (17)" | "Tổng quan đánh giá", rồi "Xếp hạng và đánh giá" |
 | Mình đã chấm | "4.3 (18)" | "Tổng quan đánh giá", rồi "Đánh giá của bạn" |
 | Lỗi, mất mạng khi đọc điểm lúc mở trang | Không có dòng điểm | Ẩn cả khối, trang vẫn mở (`place-api.md` §2.2). Mở lại trang thì đọc lại |
@@ -146,7 +146,7 @@ n/a: không lưu cục bộ. Kết quả nằm trong state của phiên, nguồn
 ## 9. Acceptance Criteria (EARS)
 
 - **AC-T184-1** — WHEN mở RD-06 của nơi có người chấm, THE SYSTEM SHALL hiện ở đầu trang điểm trung bình và số lượt do người dùng app chấm (AC-KP-60.1).
-- **AC-T184-2** — WHEN nơi chưa có ai chấm, THE SYSTEM SHALL ghi "Đánh giá: chưa xác định", không hiện 0 (AC-KP-60.1, AC-KP-58.1).
+- **AC-T184-2** — WHEN nơi chưa có ai chấm, THE SYSTEM SHALL ghi "Đánh giá: Không có", không hiện 0 (AC-KP-60.1, AC-KP-58.1).
 - **AC-T184-3** — WHEN gửi đánh giá lần đầu thành công, THE SYSTEM SHALL đổi khối thành "Đánh giá của bạn", hiện điểm chung mới lấy từ máy chủ (AC-KP-60.1) và báo "Cảm ơn bạn đã đánh giá" nếu màn viết còn mở.
 - **AC-T184-4** — WHEN sửa đánh giá thành công, THE SYSTEM SHALL hiện số sao, lời mới và báo "Đã lưu đánh giá" nếu màn viết còn mở.
 - **AC-T184-5** — WHEN xoá đánh giá của mình thành công, THE SYSTEM SHALL báo "Đã xoá đánh giá" có Hoàn tác và hiện điểm chung tính lại (AC-KP-60.2).
@@ -172,7 +172,7 @@ n/a: không lưu cục bộ. Kết quả nằm trong state của phiên, nguồn
 | TC-T184-9 | state | Đổi tài khoản trong lúc `PUT` đang chạy | Kết quả cũ không ghi vào phiên mới |
 | TC-T184-10 | widget | `Place.rating = 4.6`, `ratingCount = 12850`; điểm chung 4.3, 18 lượt | Đầu trang có "4.3 (18)", không có "4.6 (12.850)" |
 | TC-T184-11 | widget | Điểm chung 4.7, 4699 lượt | "4.7 (4.699)" |
-| TC-T184-12 | widget | `Place.rating = 4.6`, chưa ai chấm | "Đánh giá: chưa xác định"; không có "4.6", "0.0" |
+| TC-T184-12 | widget | `Place.rating = 4.6`, chưa ai chấm | "Đánh giá: Không có"; không có "4.6", "0.0" |
 | TC-T184-13 | widget | Chưa chấm, chạm sao thứ 4 | Màn viết mở, 4 sao, chữ "Thích", "0/500", nút "Gửi đánh giá", không có "Xoá đánh giá"; chưa gọi `PUT` |
 | TC-T184-14 | widget | Trong màn viết chạm lần lượt 1 đến 5 sao | "Tệ", "Chưa ổn", "Tạm được", "Thích", "Rất thích" |
 | TC-T184-15 | widget | Gửi thành công | Màn viết đóng, snackbar "Cảm ơn bạn đã đánh giá", khối "Đánh giá của bạn", đầu trang theo điểm mới |
@@ -181,7 +181,7 @@ n/a: không lưu cục bộ. Kết quả nằm trong state của phiên, nguồn
 | TC-T184-18 | widget | Gửi gặp `OfflineFailure` | Màn viết còn mở, giữ số sao và chữ, snackbar mất mạng |
 | TC-T184-19 | widget | `PUT` trả `422` với `fieldErrors.content` | Câu của máy chủ dưới ô chữ, màn viết còn mở |
 | TC-T184-20 | widget | Đọc điểm chung lúc mở trang lỗi | Không có dòng điểm, không có khối chấm sao; tên, bảng thông tin, dải nơi gần vẫn hiện |
-| TC-T184-21 | widget | Đang tải điểm chung | Không có "Đánh giá: chưa xác định" |
+| TC-T184-21 | widget | Đang tải điểm chung | Đầu trang không hiện chữ "Đánh giá: Không có" |
 | TC-T184-22 | widget | Dán 600 ký tự vào ô chữ | Ô giữ 500 ký tự |
 | TC-T184-23 | widget | Chạm "Gửi đánh giá" hai lần liền | Một lời gọi `PUT` |
 | TC-T184-24 | widget | Cỡ chữ 130%, khối đã chấm và màn viết khi sửa | `tester.takeException()` là `null`; mỗi sao rộng ít nhất 48dp, có nhãn "{n} sao" |
@@ -205,7 +205,7 @@ SP: SP-47 (đã có trong `TEST_PLAN.md`).
 ## 11. Giả định & Câu hỏi mở
 
 **Sang chốt 30/12/2026:**
-- **D1** — Điểm đầu trang là điểm của người dùng app, thay cho `Place.rating`. Chưa ai chấm thì ghi "Đánh giá: chưa xác định", không lấy điểm nguồn thay vào. Sang xác nhận lại 30/12/2026 ("nếu không có để không có") khi biết staging đã có nơi mang điểm nguồn: từ 28/12 staging có thêm 4.044 nơi nạp từ dữ liệu ngoài git (travel-backend `DEPLOYS.md`), trong đó có nơi đã có điểm (`afp-backend` TASK-186 §1). Các nơi này sẽ đổi từ có điểm sang "chưa xác định" ở đầu trang tới khi có người dùng chấm; thẻ nơi gần đó vẫn hiện `Place.rating`.
+- **D1** — Điểm đầu trang là điểm của người dùng app, thay cho `Place.rating`. Chưa ai chấm thì ghi "Đánh giá: Không có", không lấy điểm nguồn thay vào. Sang xác nhận lại 30/12/2026 ("nếu không có để không có") và chốt chữ của nhãn cùng ngày khi biết staging đã có nơi mang điểm nguồn: từ 28/12 staging có thêm 4.044 nơi nạp từ dữ liệu ngoài git (travel-backend `DEPLOYS.md`), trong đó có nơi đã có điểm (`afp-backend` TASK-186 §1). Các nơi này sẽ đổi từ có điểm sang "Không có" ở đầu trang tới khi có người dùng chấm; thẻ nơi gần đó vẫn hiện `Place.rating`. Nhãn mới chỉ dùng ở đầu trang RD-06, khi biết chắc `count = 0`: đổi giá trị khoá `placeDetailRatingUnknown`, khoá này chỉ dùng ở đó. Màn khác thiếu `Place.rating` vẫn ghi "Đánh giá: chưa xác định". Ghi chú ở `community-api.md` §3.11 còn chữ cũ; làm theo nhãn mới này.
 - **D2** — Đánh giá của mọi người làm ở phiếu riêng (TASK-186), vẽ mockup và duyệt trước.
 - **D3** — "Có trong {n} lịch trình" là phiếu thứ hai của chain (TASK-185).
 - **D4** — Xoá đánh giá có Hoàn tác như bản chạy thử; page spec RD-06 sửa theo.
@@ -219,7 +219,7 @@ SP: SP-47 (đã có trong `TEST_PLAN.md`).
 | Test cũ | Đang kiểm | Đổi thành |
 |---|---|---|
 | "nơi tham quan đủ dữ liệu" (dòng 142) | "4.6 (12.850)" từ `Place.rating` | Cùng chữ, dữ liệu vào từ điểm chung (4.6, 12850 lượt) |
-| TC-T114-7 (dòng 172) | `Place.rating = null` ⇒ "Đánh giá: chưa xác định" | Giữ chữ, dữ liệu vào là `count = 0` |
+| TC-T114-7 (dòng 172) | `Place.rating = null` ⇒ "Đánh giá: chưa xác định" | "Đánh giá: Không có", dữ liệu vào là `count = 0` |
 | TC-T114-13b (dòng 315) | "4.7 (4.699)" từ `Place.rating` | Thay bằng TC-T184-11, cùng chữ |
 | "có điểm mà không có số lượt" (dòng 321) | "4.2" từ `Place.rating` | Bỏ: `count` luôn có trong `ReviewSummary` |
 
