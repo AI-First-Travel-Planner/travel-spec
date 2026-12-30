@@ -1,10 +1,10 @@
 # TASK-044: RD-15 — Nhìn lại chuyến đi: tuỳ chọn phim và xuất video trên máy
 
-**Complexity**: M (công ~8h; quy trình cỡ L theo rule 11: mã Android, `AndroidManifest.xml`, quyền máy, tệp tạm trên máy) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
+**Complexity**: M (công ~8h: bớt ffmpeg, PNG, `gal`, nghĩa vụ giấy phép; phần Kotlin và dựng khung đã chạy được ở bản đo thử; quy trình cỡ L theo rule 11: mã Android, `AndroidManifest.xml`, quyền máy, tệp tạm trên máy) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-043-nhin-lai-chuyen-di (2/2) — TASK-043 phim trên bản đồ, trạng thái rỗng → **TASK-044 tuỳ chọn phim, xuất video**
 **Dependencies**: TASK-043 (blocks) — dùng `RecapScreen`, `buildFilmTimeline(dayNumber:)`, `frameAt`, lớp phim `film_frame.dart`, `MapViewport` · TASK-041 (blocks), đã vào `main`: `FileExportService.share` · các phiếu ở dòng Parallel (file): phiếu làm sau rebase
 **Parallel**: no — đụng các phiếu cùng nhóm việc chưa có commit `feat` trên `main` ngày 30/12 (`task-collision.sh "Hoàn thiện" TASK-044`): `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/gen/app_localizations.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/arb/app_vi.arb` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/design_system/tokens/app_icons.dart` với TASK-043, 165 · `android/app/src/main/AndroidManifest.xml` với TASK-035 · `scripts/ci/check-android.sh` với TASK-035 · `lib/core/map/app_map.dart` với TASK-043, 107, 165 · `test/support/recording_app_map.dart` với TASK-043, 107, 165 · `lib/core/map/vietmap_app_map.dart` với TASK-043, 107, 165 · `lib/features/trip_recap/presentation/recap_screen.dart` với TASK-043
-**Trạng thái**: viết lại 30/12/2026. Sang chốt 30/12/2026: "dùng MediaCodec cho TASK-044, làm tiếp luôn" (đường 4 ở §11 Q1 bản 22/12). Không thêm package. Chỗ đổi so với AC, TC cũ liệt kê ở §11.
+**Trạng thái**: viết lại 30/12/2026. Sang chốt 30/12/2026: "dùng MediaCodec cho TASK-044, làm tiếp luôn" (đường 4 ở §11 Q1 bản 22/12). Đã đo thử trên máy ảo cùng ngày (§8). Không thêm package. Chỗ đổi so với AC, TC cũ liệt kê ở §11.
 
 ## 1. Mục đích & Phạm vi
 
@@ -24,7 +24,7 @@
 | PRD | FR-CD-51 (`docs/rd-spec/PRD.md`): chọn ngày, tốc độ, video dọc hoặc vuông; AC-CD-51.3 | |
 | Userflow | UF-10 · R-10.3 | |
 | NFR | NFR-04 (dựng trên máy) · rule 04 (xin quyền đúng lúc, từ chối thì phần khác vẫn chạy) | |
-| ADR | ADR-E05 S8, S24 (ghi công), S21 (quyền) · ADR-E10 (soi manifest) · `docs/rd-spec/TECH-ARCHITECTURE.md` §3.2 ("ghép phim nhìn lại bằng `MediaCodec` qua platform channel") | ADR-AP cho hạng mục "video trên máy": ghi vào `docs/tech-stack-deps.md` theo lời chốt |
+| ADR | ADR-E05 S8, S24 (ghi công), S21 (quyền) · ADR-E10 mục Kiểm manifest, sửa 30/12/2026 (cho phép `WRITE_EXTERNAL_STORAGE` với `maxSdkVersion="28"` ở bản có TASK-044) · `docs/rd-spec/TECH-ARCHITECTURE.md` §3.2 ("ghép phim nhìn lại bằng `MediaCodec` qua platform channel") | ADR-AP-05 (`architecture.md`), thêm cùng lượt spec này. Spike mà `TECH-ARCHITECTURE.md` đòi trước khi làm RD-15: đã chạy, số ở §8 |
 | Contract | Không có API | Dữ liệu phim lấy từ TASK-043 |
 | Design | `specs/afp-design/app/pages/rd-15-nhin-lai-chuyen-di.md` (khung RD-15e → 15h) · export `rd-15-nhin-lai-chuyen-di@states.png` · prototype `spikes/design/man-15.js` | `MASTER.md`: `BottomSheet`, `ChipGroup`, `Button`, `Snackbar` |
 | Consumer | `afp-app` | |
@@ -36,14 +36,16 @@
   - `ensureSavePermission()` → `bool`. Android 10 trở lên luôn `true`, không hỏi. Android 8, 9 xin `WRITE_EXTERNAL_STORAGE`.
   - `start({width, height, fps})` mở `MediaCodec` H.264 (`video/avc`, `COLOR_FormatYUV420Flexible`) và `MediaMuxer` ghi vào thư mục tạm của app.
   - `addFrame(Uint8List rgba)` đổi sang YUV, đưa vào bộ mã hoá, trả về khi khung đã nhận. Mốc thời gian là `số khung ÷ fps`.
-  - `finish(fileName)` đóng tệp, chép vào `MediaStore` (`Movies/`), trả bytes để chia sẻ. `cancel()` dừng và xoá tệp tạm.
+  - `finish(fileName)` đóng tệp, chép vào `MediaStore` (`Movies/`), trả **đường dẫn** tệp tạm để chia sẻ, không đưa cả MP4 qua kênh. Chép dở thì xoá luôn mục vừa tạo trong `MediaStore`. `cancel()` dừng và xoá tệp tạm.
   - Mã hoá chạy ở luồng nền của Android. Mọi lỗi về `Failure`, không throw qua lớp.
   - `AndroidManifest.xml`: `WRITE_EXTERNAL_STORAGE` với `maxSdkVersion="28"`. `scripts/ci/check-android.sh`: cho phép đúng quyền này và bắt buộc có `maxSdkVersion="28"`.
-- **FR-T044-2 — Chụp nền bản đồ qua seam.** `AppMapController.capture({center, zoom, width, height})` → ảnh JPEG: đặt camera, chờ bản đồ vẽ xong (tối đa 1 giây), rồi chụp phần giữa khung đúng tỉ lệ yêu cầu.
+- **FR-T044-2 — Chụp nền bản đồ qua seam.** `AppMapController.capture(center, zoom)` → `MapSnapshot { jpeg, viewport }`: đặt camera, chờ bản đồ đứng yên (tối đa 2 giây) thêm 100 ms cho khung cuối lên hình, rồi chụp cả vùng bản đồ (`skipIfUnchanged: false`). `viewport` là `MapViewport` của ảnh, kích thước dp thật của vùng bản đồ, để nơi dùng tính đúng vị trí trên mọi máy.
+  - Lúc dựng video, màn gắn **một bản đồ riêng** rộng gấp rưỡi khung hình, nằm dưới lớp che. Camera của bản đồ người dùng đang xem không bị dời, nên huỷ, lỗi hay xong thì phim trên màn giữ nguyên chỗ.
+  - Một ảnh dùng cho nhiều khung: khung sau vẽ lại ảnh đã dịch và phóng theo camera, chụp ảnh mới khi ảnh cũ không còn phủ hết khung hoặc lệch quá khoảng nửa mức phóng.
 - **FR-T044-3 — Tấm "Tuỳ chọn phim" (RD-15e).** Nút ở thanh trên, ẩn khi rỗng. Mở tấm thì phim dừng. "Tốc độ": "Chậm" (×0,6), "Vừa" (×1, mặc định), "Nhanh" (×1,6); đổi thì thời điểm phim giữ nguyên. "Xem": "Cả chuyến", "Ngày {n}" theo các ngày có nơi định vị được; đổi thì phim dựng lại, về đầu, dừng, đóng tấm. Rời màn là về mặc định.
 - **FR-T044-4 — Tấm "Xuất video" (RD-15f).** Nút chính ở chân màn, ẩn khi rỗng, khoá khi bản đồ nền chưa sẵn sàng. Chạm thì phim dừng. Dòng phụ "{độ dài} · {Cả chuyến | Ngày n}", độ dài = `T ÷ tốc độ`. "Khung hình": "Dọc 9:16" (mặc định), "Vuông 1:1". Câu nội dung và nút "Tạo video" đúng chữ design.
-- **FR-T044-5 — Dựng video (RD-15g).** Xin quyền lưu lúc này; từ chối thì không dựng, tấm vẫn mở. Với mỗi khung `k` từ 0, thời điểm phim `k ÷ 24 × tốc độ` tới `T`: chụp nền (dùng lại ảnh trước khi camera không đổi), vẽ nền, lớp phim, thẻ và dòng ghi công ngoài màn hình, lấy điểm ảnh RGBA 720×1280 hoặc 720×720, đưa cho `addFrame`. Tiến độ theo số khung. "Huỷ" hoặc nút quay lại của hệ thống: dừng, xoá tệp tạm, đóng tấm, "Đã huỷ tạo video.".
-- **FR-T044-6 — Đã tạo video (RD-15h).** "Đã lưu "Nhin-lai-{thành phố}.mp4" vào Thư viện ảnh.", "Chia sẻ" (`FileExportService.share`, `video/mp4`, rồi snackbar "Đã mở bảng chia sẻ của điện thoại."), "Xong".
+- **FR-T044-5 — Dựng video (RD-15g).** Xin quyền lưu lúc này; từ chối thì không dựng, tấm vẫn mở. Android 8, 9: hiện tấm giải thích trước hộp quyền của hệ thống (rule 04; chữ ở §11 A4). Với mỗi khung `k` từ 0, thời điểm phim `k ÷ 24 × tốc độ` tới `T`: vẽ nền, lớp phim, thẻ và dòng ghi công ngoài màn hình ở khung 360×640 dp hoặc 360×360 dp, lấy điểm ảnh RGBA gấp đôi (720×1280, 720×720), đưa cho `addFrame`. Controller nhận hàm dựng khung từ ngoài vào, không import presentation. Tiến độ theo số khung. "Huỷ" hoặc nút quay lại của hệ thống: dừng, xoá tệp tạm, đóng tấm, "Đã huỷ tạo video.".
+- **FR-T044-6 — Đã tạo video (RD-15h).** "Đã lưu "Nhin-lai-{thành phố}.mp4" vào Thư viện ảnh.", "Chia sẻ" (`FileExportService.shareFile(path, mimeType)`, hàm mới nhận đường dẫn, rồi snackbar "Đã mở bảng chia sẻ của điện thoại."), "Xong".
 
 ## 4. Giao diện & Trạng thái
 
@@ -53,7 +55,7 @@ Màn: RD-15, khung RD-15e, 15f, 15g, 15h. Token theo `MASTER.md`.
 |---|---|---|---|
 | Tuỳ chọn phim (RD-15e) | Chạm icon "Tuỳ chọn phim" | Chip đang chọn có `selected` | Chọn tốc độ, chọn ngày |
 | Xuất video (RD-15f) | Chạm "Xuất video" | Dòng phụ độ dài và phạm vi | Chọn khung, "Tạo video" |
-| Đang xin quyền | Android 8, 9, lần đầu | Hộp quyền của hệ thống | Cho phép · Từ chối |
+| Đang xin quyền | Android 8, 9, lần đầu | Tấm giải thích (§11 A4), rồi hộp quyền của hệ thống | Tiếp tục · Để sau; Cho phép · Từ chối |
 | Đang tạo video (RD-15g) | Đang dựng | Thanh tiến độ, "{p}%", "Giữ ứng dụng mở trong lúc tạo, khoảng {độ dài}." | "Huỷ" |
 | Đã tạo video (RD-15h) | Lưu xong | Icon tích, tên tệp | "Chia sẻ" · "Xong" |
 | Đã huỷ | Chạm "Huỷ" | Snackbar "Đã huỷ tạo video." | Không |
@@ -68,7 +70,7 @@ Không gọi API. Dữ liệu là `RecapFilm` của TASK-043. Nền bản đồ 
 
 ## 5b. Data model & Migration
 
-n/a. Không có CSDL. Tệp MP4 tạm nằm trong thư mục tạm của app, xoá khi xong, huỷ, lỗi; mở lượt mới thì xoá tệp sót của lượt trước.
+n/a. Không có CSDL. Tệp MP4 tạm nằm trong thư mục tạm của app, xoá khi huỷ, lỗi, rời màn; xong thì giữ tới lúc rời màn để chia sẻ. Mở lượt mới thì xoá tệp sót của lượt trước.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
@@ -79,7 +81,8 @@ n/a. Không có CSDL. Tệp MP4 tạm nằm trong thư mục tạm của app, xo
 - **Quyền:** chỉ xin lúc chạm "Tạo video". Không xin quyền đọc ảnh, vị trí.
 - **App về nền khi đang dựng:** Flutter ngừng vẽ nên lượt dựng tạm dừng, quay lại thì chạy tiếp. Hệ thống tắt app thì mất lượt dựng, tệp tạm được xoá ở lượt sau.
 - **Một lượt mỗi lần.** Rời màn khi đang dựng là huỷ, không snackbar.
-- **Bản đồ vẽ chậm hoặc mất mạng giữa chừng:** quá 1 giây thì chụp nền đang có, không dừng cả video.
+- **Bản đồ vẽ chậm hoặc mất mạng giữa chừng:** quá 2 giây thì chụp nền đang có, không dừng cả video; nền có thể thiếu chi tiết ở đoạn đó.
+- **Hạn mức ô bản đồ** (ADR-E05 S23): dựng video dùng lại ô đã lưu đệm lúc xem phim, chỉ tải thêm phần rìa.
 - **Số khung** = `ceil(T ÷ tốc độ × 24)`.
 - **Không log** đường dẫn, tên tệp, toạ độ.
 
@@ -99,7 +102,8 @@ Không có mã lỗi máy chủ. Lỗi cục bộ về `Failure`:
 
 - NFR-04 / R-10.3: dựng trên máy.
 - **Data safety:** không phát sinh loại dữ liệu thu thập mới. Manifest gộp có thêm đúng một quyền `WRITE_EXTERNAL_STORAGE`, `maxSdkVersion="28"`.
-- Hiệu năng (đề xuất, chưa đo): phim 20 giây dựng xong ≤2 phút trên máy tầm trung; app vẫn nhận nút "Huỷ" trong lúc dựng.
+- Hiệu năng (đề xuất, chưa đo trên máy thật): phim 60 giây dựng xong ≤2 phút trên máy tầm trung; app vẫn nhận nút "Huỷ" trong lúc dựng.
+- **Số đo thử 30/12/2026** (máy ảo Android 16, bản debug, 5 nơi, 2 ngày): 319 khung, phim 13,3 giây, dựng 111 giây (dựng khung 44, mã hoá 44, chờ và chụp nền 20 cho 13 ảnh), tệp 8,3 MB, đúng 720×1280, đúng độ dài. `MapViewport` lệch 0,00 dp so với SDK ở ba mức phóng. Số giây trên máy ảo không dùng để kết luận mục tiêu.
 - Chip, nút ≥48dp; thanh tiến độ có nhãn và giá trị cho trình đọc màn hình; chữ 130% không vỡ tấm ở màn 360dp.
 
 ## 9. Acceptance Criteria (EARS)
@@ -133,10 +137,13 @@ TDD: `test(TASK-044)` đỏ trước `feat(TASK-044)`. `VideoExporter`, seam xu�
 | TC-10 | Widget: từ chối quyền · mã hoá lỗi | Snackbar §11 A4, tấm "Xuất video" còn · snackbar `stateErrorMessage`; phim vẫn phát được | — |
 | TC-11 | Widget: phim rỗng | Không có "Tuỳ chọn phim", "Xuất video" | — |
 | TC-12 | Khung video dựng ngoài màn | Đúng 720×1280 điểm ảnh; không có thanh điều khiển, địa chỉ, chữ tiền "đ", tên thành viên; có dòng ghi công | — |
-| TC-13 | `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug` | Đạt; manifest gộp có `WRITE_EXTERNAL_STORAGE` với `maxSdkVersion="28"` | — |
+| TC-13 | `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug` | Đạt; manifest gộp có `WRITE_EXTERNAL_STORAGE` với `maxSdkVersion="28"`, không thêm quyền khác | — |
 | TC-14 | Máy ảo hoặc máy thật Android 10+, và một máy Android 8, 9 nếu có | Video mở được trong Thư viện ảnh; dọc và vuông đúng tỉ lệ, đúng độ dài; thời gian dựng ghi journal | SP-48 |
 | TC-15 | Widget: bản đồ nền chưa sẵn sàng | "Xuất video" khoá; "Tuỳ chọn phim" vẫn dùng được | — |
-| TC-16 | Đoạn đứng yên dài 1,4 giây | Chỉ chụp nền một lần cho cả đoạn | — |
+| TC-16 | Đoạn đứng yên dài 1,4 giây · đoạn đi 5 km | Chụp nền một lần cho cả đoạn · số lần chụp dưới một phần tư số khung; mọi khung đều được ảnh phủ kín | — |
+| TC-18 | Vẽ ảnh nền chụp ở camera khác camera của khung | Một điểm trên ảnh nền rơi đúng chỗ `MapViewport.project` của điểm đó trong khung (lệch dưới 1 dp) | — |
+| TC-19 | Huỷ, lỗi, xong | Bản đồ của phim trên màn không nhận thêm lệnh `moveTo` nào từ lượt dựng | — |
+| TC-20 | Android 8, 9 (kênh báo cần quyền): "Để sau" | Không mở hộp quyền, không dựng, tấm "Xuất video" còn | — |
 | TC-17 | `VideoExporter` trên kênh giả: kênh báo lỗi, kênh vắng | `Err`, không throw | — |
 
 Không gọi AI, không cần eval case (rule 07).
@@ -152,14 +159,18 @@ Không gọi AI, không cần eval case (rule 07).
 | Package | `ffmpeg_kit_flutter_new_min`, `gal` | Không thêm | Lời chốt trên; `MediaStore` thay `gal` |
 | FR-T044-2, 5, TC-03 → TC-05 | Ghi từng khung ra PNG rồi ffmpeg; tiến độ 0–80, 80–100 | Đưa thẳng RGBA vào bộ mã hoá; tiến độ theo số khung | Không tốn chỗ trên máy; không còn hai giai đoạn |
 | TC-04 | Huỷ lúc dựng khung thì không gọi encoder | Huỷ thì không gọi `finish`, có gọi `cancel` | Bộ mã hoá chạy cùng lúc với dựng khung |
-| `FileExportService` | Thêm `createTempDir`, `deleteTemp` | Không đổi | Tệp tạm do kênh Kotlin giữ |
+| TC-12 | Không nói tới địa chỉ, kích thước | Cấm địa chỉ; kiểm 720×1280 và dòng ghi công | Câu trên tấm nói video chỉ gồm bản đồ, tên nơi, giờ |
+| TC-14, §8 | Đo kích thước AAB, mục tiêu tăng ≤20 MB mỗi ABI | Bỏ; thêm "đúng độ dài" | Không còn thư viện native thêm vào |
+| Mất mạng | Không chặn xuất video | Không chặn, nhưng nền có thể thiếu chi tiết | Nền là bản đồ thật, tải theo ô |
+| Xin quyền (Android 8, 9) | Mở thẳng hộp quyền | Có tấm giải thích trước | Rule 04 |
+| `FileExportService` | Thêm `createTempDir`, `deleteTemp` | Thêm `shareFile` | Tệp tạm do kênh Kotlin giữ; chia sẻ theo đường dẫn để không đọc cả MP4 vào bộ nhớ |
 | `lib/core/map/` | Không sửa | Thêm `capture` | Seam chưa chụp được bản đồ |
 | TC-11 | Kịch bản `empty` | Repository giả trong `test/` | Không còn kịch bản giả |
-| Thêm mới | — | AC-9, AC-10, TC-15 → TC-17 | Ghi công, bản đồ chưa sẵn sàng, chụp lại ảnh cũ, lỗi kênh |
+| Thêm mới | — | AC-9, AC-10, TC-15 → TC-20 | Ghi công, bản đồ chưa sẵn sàng, dùng lại ảnh nền, lỗi kênh, vị trí ghim, camera của phim, giải thích quyền |
 
 **Cần Sang chốt:**
-- **A3 (chữ ghi công trong video):** đề xuất "© Vietmap · © OpenStreetMap contributors". ADR-E05 S8 yêu cầu ghi OpenStreetMap ở nơi hiện tuyến; yêu cầu riêng của Vietmap còn mở (OQ-VM3).
-- **A4 (chữ khi từ chối quyền, chỉ Android 8, 9):** đề xuất "Cần quyền lưu ảnh để lưu video vào Thư viện ảnh.". Design chưa có câu này.
+- **A3 (chữ ghi công trong video):** đề xuất "© Vietmap · © OpenStreetMap contributors". ADR-E05 S8 yêu cầu ghi OpenStreetMap ở nơi hiện tuyến; yêu cầu riêng của Vietmap còn mở (OQ-VM3). Ảnh chụp không có logo Vietmap, và chưa rõ điều khoản Vietmap có cho đưa hình bản đồ vào video người dùng chia sẻ hay không: cần hỏi Vietmap trước khi phát hành bản có tính năng này.
+- **A4 (chữ về quyền, chỉ Android 8, 9; design chưa có):** tấm giải thích "Cho phép lưu video" · "Travel Connect cần quyền này để lưu video vào Thư viện ảnh." · "Tiếp tục", "Để sau". Từ chối: "Chưa có quyền lưu video vào Thư viện ảnh."
 
 **Giả định:**
 - **A1:** 24 khung mỗi giây, 720×1280 và 720×720, khoảng 6 Mbit/giây.
@@ -174,6 +185,7 @@ Không gọi AI, không cần eval case (rule 07).
 - `scripts/ci/check-android.sh` — sửa
 - `docs/tech-stack-deps.md` — sửa (hạng mục "video trên máy")
 - `lib/core/video/video_exporter.dart` — tạo mới
+- `lib/core/export/file_export_service.dart` — sửa (`shareFile`)
 - `lib/core/map/app_map.dart` — sửa (`capture`)
 - `lib/core/map/vietmap_app_map.dart` — sửa
 - `lib/core/design_system/tokens/app_icons.dart` — sửa
@@ -192,4 +204,4 @@ Không gọi AI, không cần eval case (rule 07).
 - `test/features/trip_recap/frame_renderer_test.dart` — tạo mới
 - `test/features/trip_recap/video_export_sheet_test.dart` — tạo mới (RD-15e → 15h)
 
-Tổng 23 file, trong trần 24.
+Tổng 24 file, đúng trần. Bản đo thử nằm ngoài repo, không commit.
