@@ -203,9 +203,9 @@ Tiền tố: `/api/app/v1/account`. Header theo `_conventions.md` §5. Hành vi 
   - Đăng ký lại cùng email sau khi xoá ⇒ tài khoản mới, không có dữ liệu cũ (AC-F08.4).
   - Dữ liệu đã gửi nhà cung cấp AI, email được lưu bao lâu: **Chờ quyết (OQ-27)** — nội dung màn xác nhận (AC-F08.2) do App hiển thị, không qua contract.
 - **Lỗi:** `401 AUTH_*` · `503 COMMON_SERVICE_UNAVAILABLE` (bước 3 lỗi — dữ liệu ở bước 2 có thể đã xoá; App gọi lại cùng request).
-- **Idempotency:** gọi lại sau khi bước 2 đã xong ⇒ Backend nhận ra qua nhật ký xoá và chạy tiếp bước 3, trả `200`. Mất kết nối hoặc nhận lỗi máy chủ rồi gọi lại nhận `401 AUTH_TOKEN_*` (danh tính đã xoá nên App không còn token hợp lệ) ⇒ App coi là đã xoá, đăng xuất trên máy.
+- **Idempotency:** gọi lại sau khi bước 2 đã xong ⇒ Backend nhận ra qua nhật ký xoá và chạy tiếp bước 3, trả `200`. Mất kết nối hoặc nhận lỗi máy chủ rồi gọi lại nhận `401 AUTH_TOKEN_*` (nhiều khả năng danh tính đã xoá nên App không còn token hợp lệ) ⇒ App coi là đã xoá, đăng xuất trên máy.
   - Từ v1.2.1: `401 AUTH_SESSION_REVOKED` ở endpoint này, dù là lần gọi nào, nghĩa là token bị thu hồi và tài khoản **chưa xoá**. Danh tính đã xoá dữ liệu không nhận mã này, vì vẫn gọi lại được để chạy tiếp bước 3. App không báo đã xoá, yêu cầu đăng nhập lại.
-  - Lần gọi đầu nhận `401` bất kỳ ⇒ chưa xoá gì, App xử lý như hết phiên.
+  - Lần gọi đầu nhận `401 AUTH_TOKEN_*` ⇒ lời gọi này không xoá gì và App chưa đủ căn cứ báo đã xoá; xử lý như hết phiên.
 
 ### 2.10 Trang mở từ liên kết email (không phải JSON API)
 
@@ -455,7 +455,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v1.0.1 | 16/12/2026 | §5: id tài khoản mock `mock:phone-user` là `…0000000a0005`; v1.0 ghi `…a0003` trùng `mock:user-unverified`. Không đổi endpoint, shape, mã lỗi | CASC-E-021 |
 | v1.1 | 18/12/2026 | Gộp Google vào tài khoản email chưa xác minh: gỡ mật khẩu, thu hồi phiên mật khẩu mở trước đó (`401 AUTH_SESSION_REVOKED`), §2.2, §2.3 thêm `503 COMMON_SERVICE_UNAVAILABLE`; §1 ghi khoá đăng nhập do Firebase; mock `mock:user-unverified-google`, hậu tố `@<epoch>` cho `auth_time`; đóng CQ-AC-01. Không đổi shape, không mã lỗi mới. Nguồn: AC-F04.5 sửa 18/12/2026, ADR-E06 sửa 18/12/2026, TASK-066 | CASC-E-027 |
 | v1.2 | 19/12/2026 | **Breaking:** `POST /me` (token email) và `POST /phone-registrations` bắt buộc `displayName`; Google lấy claim `name` khi không gửi. Thêm `Account.displayName`, `PATCH /me` đổi tên (§2.16). Tên hiển thị một nguồn cho tài khoản và cộng đồng. Lỗi dùng mã có sẵn (`COMMON_VALIDATION_FAILED`, `ACCOUNT_REGISTRATION_INVALID`). Mock `mock:google-no-name`. App đề nghị thêm (Bình chuyển lời 19/12/2026). Nguồn: TASK-067 | CASC-E-028 |
-| v1.2.1 | 30/12/2026 | §2.9: gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` là **chưa xoá**, chỉ `401 AUTH_TOKEN_*` sau lần chưa rõ kết quả mới coi là đã xoá; v1.2 ghi chung `401`. Backend đã chạy đúng vậy (TASK-017 FR-T017-5). Không đổi endpoint, shape, mã lỗi. Nguồn: Sang chốt 30/12/2026, travel-connect BUG-044 | CASC-E-049 |
+| v1.2.1 | 30/12/2026 | §2.9: gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` là **chưa xoá**, chỉ `401 AUTH_TOKEN_*` sau lần mất kết nối hoặc lỗi máy chủ mới coi là đã xoá; v1.2 ghi chung `401` và chỉ nêu mất kết nối. Backend đã chạy đúng vậy (TASK-017 FR-T017-5). Không đổi endpoint, shape, mã lỗi. Nguồn: Sang chốt 30/12/2026, travel-connect BUG-044 | CASC-E-049 |
 
 ## 7. Câu hỏi mở
 

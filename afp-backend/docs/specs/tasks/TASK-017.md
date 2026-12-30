@@ -6,6 +6,8 @@
 
 > Viết 02/12/2026 theo kế hoạch 2 tuần việc 9, 10. Cách thu hồi token (OQ-BE-11): theo đúng `account-api.md` §2.6 — **dấu băm token tới hết hạn**, không dùng `sessions_valid_after` (cột đó thu hồi mọi thiết bị, trái AC-BE-06.4). CQ-AC-04: đường 1, không bắt xác thực lại.
 
+> ⚠️ **Thay một phần bởi `account-api.md` v1.2.1 §2.9 (30/12/2026, CASC-E-049):** bảng màn, dòng `account-delete-confirm`, ý "`401` ⇒ coi là đã xoá". Nay `401 AUTH_SESSION_REVOKED` là chưa xoá; chỉ `401 AUTH_TOKEN_*` khi gọi lại sau lần mất kết nối hoặc lỗi máy chủ mới coi là đã xoá. **Vẫn đúng:** mọi FR và AC, gồm FR-T017-5; mã Backend không đổi.
+
 ## 1. Mục đích & Phạm vi
 Người dùng đăng xuất khỏi thiết bị đang dùng, và xoá hẳn tài khoản ngay trong ứng dụng (Luật 91/2025, chính sách Google Play) — dữ liệu đang dùng mất ngay, danh tính ở IdP bị xoá, không khôi phục được.
 

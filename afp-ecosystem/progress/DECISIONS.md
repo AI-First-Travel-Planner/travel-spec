@@ -5,7 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
-| 30/12/2026 | Gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` thì coi là chưa xoá: app không báo đã xoá, về đăng nhập. Sửa chữ `account-api.md` §2.9 và RD-74. Chạm afp-app, afp-design, contract; Backend không đổi | Sang | travel-connect BUG-044, PR #272 | CASC-E-049 |
+| 30/12/2026 | Gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` thì coi là chưa xoá: app không báo đã xoá, về đăng nhập. Sửa chữ `account-api.md` §2.9 và RD-74. Chạm afp-app, afp-design, contract, afp-backend (chỉ tài liệu) | Sang | travel-connect BUG-044, PR #272 | CASC-E-049 |
 | 30/12/2026 | Đổi email liên hệ của tài khoản số điện thoại: `account-api.md` §2.14 trả thêm `customToken` để app mở lại phiên; máy khác phải đăng nhập lại. Chạm afp-backend, afp-app, afp-design, contract | Sang chốt hướng · chờ Bình xác nhận | travel-backend #172 | CR-021 |
 | 30/12/2026 | App xin quyền máy ảnh khi chụp, quyền xem ảnh khi chọn từ thư viện rồi hiện lưới ảnh trong app (`photo_manager`). ADR-E10 mở các quyền này. Rủi ro đã nhận: Play có thể từ chối quyền xem ảnh. Chạm afp-app, ecosystem | Sang | journal app `2026-12-30-quyen-may-anh-thu-vien.md` | ADR-AP-03, ADR-E10 sửa 30/12/2026 · TASK-177, 178 |
 | 30/12/2026 | Gửi mã SMS: dùng giới hạn sẵn có của Firebase, 5 SMS mỗi số trong 4 giờ, thay mức 5 lần/số/ngày; app và Backend không đếm thêm, app vẫn giữ khoảng 60 giây. Chạm afp-app, ecosystem | Sang | TASK-173 §11 Q1 | ADR-E06 P3 sửa 30/12/2026 |

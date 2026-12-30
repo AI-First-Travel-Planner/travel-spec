@@ -43,8 +43,8 @@ Không hỏi lại mật khẩu, không bắt gõ chữ xác nhận.
 | Hỏi lần hai | Hộp thoại "Xoá vĩnh viễn tài khoản?" | "Huỷ" đóng hộp, không gọi máy chủ · "Xoá vĩnh viễn" gọi xoá |
 | Đang xoá | Nút phải đổi thành "Đang xoá…", cả hai nút khoá. Chạm nền ngoài hộp không đóng hộp | Không có |
 | Đã xoá | Máy chủ trả `200`. Xoá phiên trên máy, về màn chào, snackbar "Tài khoản của bạn đã được xoá." | Đăng ký hoặc đăng nhập tài khoản khác |
-| Gọi lại nhận `401 AUTH_TOKEN_*` sau lỗi máy chủ hoặc mất mạng | Coi như đã xoá xong (danh tính đã bị xoá ở lần trước) | Như Đã xoá |
-| Lần gọi đầu nhận `401`, hoặc nhận `401 AUTH_SESSION_REVOKED` ở bất kỳ lần nào | Tài khoản chưa bị xoá: không báo đã xoá. Phiên không còn hiệu lực thì về màn đăng nhập với câu báo phiên đã hết hạn | Đăng nhập lại rồi xoá |
+| Gọi lại nhận `401 AUTH_TOKEN_*` sau lỗi máy chủ hoặc mất mạng | Coi như đã xoá xong (nhiều khả năng danh tính đã bị xoá ở lần trước) | Như Đã xoá |
+| Lần gọi đầu nhận `401`, hoặc nhận `401 AUTH_SESSION_REVOKED` ở bất kỳ lần nào | Không báo đã xoá. Phiên không còn hiệu lực thì về màn đăng nhập với câu báo phiên đã hết hạn | Đăng nhập lại rồi xoá |
 | Lỗi `503` | Đóng hộp thoại, giữ màn. Câu lỗi theo MASTER §6, kèm mã tham chiếu | Thử lại gửi lại đúng yêu cầu cũ |
 | Mất mạng | Đóng hộp thoại, giữ màn. Câu mất mạng theo MASTER §6 | Thử lại |
 
