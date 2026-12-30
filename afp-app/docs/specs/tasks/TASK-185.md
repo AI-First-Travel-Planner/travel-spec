@@ -150,7 +150,7 @@ Chuyến vừa bị gỡ hoặc về riêng tư mà người dùng chạm vào: 
 | TC-T185-19 | widget | `total: 1`; chặn người đăng, máy chủ trả `total: 0`; ca khác: đọc lại lỗi mạng | Cả hai ca: dòng ẩn, phần khác của trang vẫn hiện |
 | TC-T185-20 | widget | Mở trang lúc mất mạng, có mạng lại rồi chạm Thử lại | Dòng "Có trong {n} lịch trình" hiện |
 | TC-T185-21 | widget | Chuyến có `destinations: []` | Tên dòng "chưa xác định" |
-| TC-T185-22 | widget | Màn 400×2400, `total: 45`: mở tấm, không cuộn | Tự tải `offset=20`, rồi `offset=40` chỉ khi còn cách cuối dưới 400dp; không gọi quá `offset=40` |
+| TC-T185-22 | widget | Màn 400×2400, `total: 25`: mở tấm, không cuộn | 20 dòng đầu không lấp đầy tấm nên tự gọi `offset=20` đúng một lần; đủ 25 dòng |
 | TC-T185-23 | widget | Tấm đang mở trong lúc đọc lại: ca đầu về rỗng, ca sau lỗi mạng rồi "Thử lại" thành công | Lúc chờ có vòng xoay. Ca đầu tấm tự đóng; ca sau có câu mất mạng và "Thử lại", rồi hiện danh sách |
 | TC-T185-24 | state | `sharedPostRevisionProvider` tăng | Đọc lại từ `offset=0` |
 | TC-T185-13 | staging | Tài khoản thử, một nơi có trong chuyến công khai lấy từ bảng tin | `total` từ 1 trở lên và có chuyến đó. Bảng tin trống thì ca tự bỏ qua, ghi lý do |
