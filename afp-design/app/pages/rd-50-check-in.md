@@ -6,23 +6,42 @@
 | Tính năng | FL-25 · OnDetour: OFL-23 |
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Chưa có. Bài check-in, ảnh, chấm điểm, ai xem được chưa có endpoint. Tìm nơi dùng được `GET /api/app/v1/place/destinations/{destinationId}/places` (chỉ trong sáu điểm đến); nơi trong lịch hôm nay đọc từ `GET /api/app/v1/itinerary/trips/{tripId}/itinerary` |
+| Backend | Có, `community-api.md` v0.3 §2.12 (gợi ý nơi, đăng, sửa, xoá) và `media-api.md` v0.1.2 (ảnh) ⟨Δ 30/12 CH-188⟩. Chưa có: gắn chuyến, Kỷ niệm, Chi tiêu |
+| Phiếu app | TASK-190 bước 1 · TASK-191 bước 2 · TASK-192 bước 3, đăng · TASK-193 sửa, xoá · TASK-194 bộ lọc, khung ảnh |
 | Export | [`rd-50-check-in.png`](../exports/screens/rd-50-check-in.png) · [`rd-50-check-in@states.png`](../exports/screens/rd-50-check-in@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=50`](../prototype/index.html?man=50) · mã `../prototype/man-50.js` |
 
+## Khác với ảnh export ⟨Δ 30/12 CH-188⟩
+
+Ảnh export chưa vẽ lại; chỗ nào khác thì theo chữ ở trang này.
+
+| Trong export | Bản làm | Vì sao |
+|---|---|---|
+| Khung ngắm, đổi máy ảnh, tỉ lệ, đèn chớp (RD-50, 50d) | Ảnh lớn đang xem, nút "Chụp ảnh" mở máy ảnh của điện thoại | Sang chốt 27/12 (TASK-177) |
+| Nền sáng ở bước 1 | Nền tối toàn màn | Không còn khung ngắm, nền tối để nhìn rõ ảnh |
+| Ô "Máy ảnh" đầu lưới chọn ảnh của ảnh đại diện | Không có ở lưới chọn nhiều, đúng như RD-50f | Chụp giữa chừng sẽ mất các ảnh đang chọn |
+| "Ghim bản đồ", "Dùng “{chữ đã gõ}”" (RD-50g, 50h) | Không có | Máy chủ chỉ nhận nơi có trong dữ liệu địa điểm |
+| "Tìm kiếm gần đây" (RD-50g) | Không có | PRD không đòi, cần lưu trên máy |
+| Danh sách đánh số, "Mở rộng" (RD-50i, 50k) | Không có | AC-KP-62.6 chỉ có đậm, nghiêng, danh sách, xuống dòng |
+| Ảnh trên thẻ nơi (RD-50i, 50k) | Icon loại nơi | Gợi ý nơi của máy chủ không có ảnh |
+| Chip chuyến, "Ghi vào Chi tiêu" (RD-50k, 50m) | Không có tới khi Backend làm (B-43) | AC-KP-62.5 chờ route |
+| "Hiện trong bài" (RD-50m) | Thay bằng câu "Ai xem được bài cũng thấy số tiền này." | Máy chủ luôn trả chi phí cho người xem |
+| "Hoàn tác" sau khi đăng, xoá (RD-50o) | Không có; xoá thì hỏi trước | Máy chủ xoá hẳn bài |
+
 ## Đi vào và đi ra
 
-- Vào: nút giữa thanh điều hướng (máy ảnh); "Check-in tại đây" ở Chi tiết địa điểm (RD-06); khối "Check-in tại đây" ở Chi tiết hoạt động (RD-57), có nút chụp và nút chọn ảnh. Mở từ RD-06, RD-57 thì nơi và chuyến đi đã điền sẵn.
+- Vào: mục "Check-in" ở menu nút giữa; nút ở thẻ Check-in trống của RD-36; "Check-in tại đây" ở Chi tiết địa điểm (RD-06); khối "Check-in tại đây" ở Chi tiết hoạt động (RD-57), có nút chụp và nút chọn ảnh. Mở từ RD-06, RD-57 thì nơi và chuyến đi đã điền sẵn.
 - Ra: đăng xong mở bài vừa đăng (RD-09), quay lại là về đúng chỗ lúc bắt đầu. Đóng mà không đăng thì về chỗ cũ. Menu bài của mình có ở RD-09 và RD-36.
 
 ## Bố cục
 
 Bước 1, Chụp ảnh (nền tối, toàn màn):
-- Thanh trên: nút đóng; nút đổi máy ảnh trước sau (khi đã có ảnh), nút tỉ lệ "3:2", "4:3", "1:1", nút đèn chớp.
-- Khung ngắm. Chụp được một tấm thì khung nhỏ lại, dưới có dòng "Chụp thêm toàn cảnh, món ngon, người đi cùng" (đủ thì "Đủ 6 ảnh cho một bài"; đang xem một tấm thì "Ảnh {i}/{n}") và hàng ảnh nhỏ, cuối hàng là nút "+" chụp thêm.
+- Thanh trên: nút đóng, tên "Check-in".
+- Chưa có ảnh: icon máy ảnh, "Thêm ít nhất một ảnh nơi bạn đang ở", nút "Chụp ảnh", nút "Chọn ảnh có sẵn".
+- Có ảnh: ảnh đang xem ở giữa, "Ảnh {i}/{n}" (đủ thì thêm "Đủ 6 ảnh cho một bài"), hàng ảnh nhỏ theo thứ tự, cuối hàng là ô "+" để chụp hoặc chọn thêm. Ảnh đang tải có vòng quay, ảnh lỗi có dấu cảnh báo.
 - Chip "Khung ảnh" và bốn thẻ nhóm bộ lọc: "Du lịch", "Tông màu", "Phim", "Đen trắng". Dưới là dải chip bộ lọc, đầu dải luôn là "Gốc". Du lịch: Biển, Đà Lạt, Phố cổ, Món ngon. Tông màu: Ấm, Lạnh, Tươi, Trong. Phim: Phim cũ, Phai màu, Đêm. Đen trắng: Đen trắng, Tương phản, Nâu xưa.
-- Chân: nút chọn ảnh có sẵn (đang xem một tấm thì nút xoá ảnh), nút chụp tròn ở giữa, bên phải là nút "Tiếp ({n})" khi đã có ảnh.
-- Bấm một ảnh nhỏ: khung ngắm hiện ảnh đó để đổi bộ lọc, khung; nút chụp thành "Trở lại chụp".
+- Chân: "Xoá ảnh này", nút "Tiếp ({n})".
+- Bấm một ảnh nhỏ: ảnh đó thành ảnh đang xem để đổi bộ lọc, khung. Ảnh đã đăng (khi sửa bài) không có bộ lọc, khung.
 
 Tấm "Khung ảnh": dải bốn mẫu "Không khung", "Ảnh lấy liền", "Thẻ địa điểm", "Cuộn phim". Hai mẫu giữa in tên nơi và ngày lên ảnh ("Tên nơi" khi chưa chọn nơi).
 
@@ -30,64 +49,64 @@ Tấm "Chọn ảnh", phụ "Còn chọn được {n} ảnh": lưới ảnh tron
 
 Bước 2, "Bạn đang ở đâu?":
 - Hàng ảnh nhỏ đã chụp. Ô tìm "Tìm quán, địa danh, địa chỉ", có nút xoá chữ.
-- Chưa gõ: chip "Vị trí hiện tại", "Ghim bản đồ"; "Tìm kiếm gần đây" với nút "Xoá hết" và các chip đã tìm; mục "Lịch trình hôm nay" (khi đang đi một chuyến); mục "Gần bạn". Mỗi dòng nơi: ảnh hoặc icon loại, tên, địa chỉ, khoảng cách.
-- Đang gõ: tối đa 8 kết quả; tên chưa có thì dòng "Dùng “{chữ đã gõ}”", phụ "Nơi này chưa có trong ứng dụng".
-- Ghim bản đồ: bản đồ toàn màn, ghim cố định giữa, "Kéo bản đồ để đưa ghim tới đúng chỗ", nút "Ghim ở đây", rồi tấm "Nơi này tên là gì?" với ô gợi ý "Ví dụ: Quán nước đầu ngõ", nút "Dùng nơi này".
+- Chưa gõ: chip "Dùng vị trí hiện tại" khi chưa cho vị trí; mục "Lịch trình hôm nay" (khi đang đi một chuyến); mục "Gần bạn" (trong 2 km, khi có vị trí). Mỗi dòng nơi: icon loại, tên, địa chỉ, khoảng cách.
+- Chỉ cho vị trí gần đúng: dòng "Đang dùng vị trí gần đúng nên bài có thể không được xác thực." và nút "Dùng vị trí chính xác". Bấm mà mức chưa đổi thì nút thành "Mở Cài đặt".
+- Đang gõ: tối đa 8 kết quả; không có thì "Không tìm thấy nơi nào tên “{chữ}”.", "Chỉ check-in được nơi đã có trong ứng dụng.".
+- Tấm trước khi xin quyền: "Cho phép dùng vị trí", "Travel Connect dùng vị trí để gợi ý nơi gần bạn và xác nhận bạn đang ở đó. Vị trí gửi lên máy chủ lúc bạn chọn nơi và đăng bài, không được lưu lại.", nút "Tiếp tục", "Để sau".
 
 Bước 3, "Check-in" (sửa bài thì "Sửa bài"):
-- Thẻ nơi: ảnh, tên, địa chỉ (thiếu thì "Địa chỉ: chưa xác định"), sao nếu có, icon bút để đổi nơi.
-- Dòng vị trí: "Bạn đang ở đây" (xanh) khi cách dưới 1 km và check-in hôm nay. Còn lại: "Bạn đang cách địa điểm này {x} km.", "Nơi này chưa có vị trí trên bản đồ." hoặc "Check-in cho ngày đã qua.", nối thêm "Bài sẽ ghi “Chưa xác thực vị trí”."
+- Thẻ nơi: icon loại nơi, tên, địa chỉ (thiếu thì "Địa chỉ: chưa xác định"), icon bút để đổi nơi (sửa bài thì không đổi được).
+- Dòng vị trí: "Bạn đang ở đây" (xanh) khi cách tới 1 km và check-in hôm nay. Còn lại: "Bạn đang cách địa điểm này {x}.", "Nơi này chưa có vị trí trên bản đồ.", "Chưa bật vị trí." hoặc "Check-in cho ngày đã qua.", nối thêm "Bài sẽ ghi “Chưa xác thực vị trí”." Sửa bài thì không có dòng này.
 - Hàng ảnh nhỏ, nút "Sửa ảnh" về bước 1.
-- Mục "Đánh giá trải nghiệm": ô chữ có gợi ý "Cảm nghĩ của bạn thế nào về địa điểm này?", thanh công cụ In đậm, In nghiêng, Danh sách, Danh sách đánh số, nút "Mở rộng" ("Thu nhỏ").
-- Bốn hàng chấm 1 đến 5 sao: "Đồ ăn", "Giá cả", "Không gian", "Dịch vụ". Bấm lại sao đang chọn để bỏ.
-- Bốn chip: ngày ("Hôm nay", "Hôm qua", hoặc "{d} thg {m}"), chi phí ("Ghi chi phí" hoặc số tiền), chuyến ("Không gắn chuyến" hoặc tên chuyến), ai xem được ("Công khai", "Bạn bè", "Chỉ mình tôi").
+- Mục "Đánh giá trải nghiệm": ô chữ có gợi ý "Cảm nghĩ của bạn thế nào về địa điểm này?", thanh công cụ In đậm, In nghiêng, Danh sách; tối đa 2.000 ký tự.
+- Bốn hàng chấm 1 đến 5 sao: "Đồ ăn", "Giá cả", "Không gian", "Dịch vụ". Bấm lại sao đang chọn để bỏ. Nơi không bán đồ ăn thì không có hàng "Đồ ăn".
+- Ba chip: ngày ("Hôm nay", "Hôm qua", hoặc "{d} thg {m}"), chi phí ("Ghi chi phí" hoặc số tiền), ai xem được ("Công khai", "Bạn bè", "Chỉ mình tôi").
 - Chân: nút quay lại, nút chính "Đăng check-in" ("Lưu check-in" khi Chỉ mình tôi, "Lưu bài" khi sửa).
 
 Các tấm của bước 3:
 - "Check-in ngày nào?": hôm nay và 6 ngày trước.
-- "Gắn với chuyến nào?", phụ "Ảnh sẽ được giữ trong Kỷ niệm của chuyến.": các chuyến đã bắt đầu, và "Không gắn chuyến".
-- "Ai xem được bài này?": "Công khai" (Mọi người xem được ở Khám phá), "Bạn bè" (Chỉ bạn bè của bạn xem được), "Chỉ mình tôi" (Không ai khác thấy bài này).
-- "Bạn đã chi bao nhiêu?": ô tiền; công tắc "Ghi vào Chi tiêu", phụ "Chuyến {tên}, bạn trả, chia đều {n} người" (chỉ khi gắn chuyến); công tắc "Hiện trong bài", phụ "Người xem biết chỗ này tốn bao nhiêu"; nút "Lưu"; đã có thì thêm "Bỏ chi phí".
+- "Ai xem được bài này?": "Công khai" (Mọi người xem được ở Khám phá), "Bạn bè" (Người đang theo dõi bạn xem được), "Chỉ mình tôi" (Không ai khác thấy bài này). Mặc định "Bạn bè". Bản prod chưa có "Công khai" (`community-api.md` §1.3).
+- "Bạn đã chi bao nhiêu?": ô tiền, dòng "Ai xem được bài cũng thấy số tiền này.", nút "Lưu"; đã có thì thêm "Bỏ chi phí".
 
-Menu bài của mình: "Sửa bài", "Ai xem được", "Xoá bài" (đỏ).
+Menu bài của mình: "Sửa bài", "Ai xem được", "Xoá bài" (đỏ). Hộp xoá: "Xoá bài này?", "Bài cùng lượt thích và bình luận sẽ mất, không lấy lại được.", "Giữ lại", "Xoá bài".
 
 ## Component
 
-`AppBar`, `IconButton`, `Button`, `ChipGroup`, `SearchField`, `PlaceRow`, `MapView`, `BottomSheet`, `Dialog`, `Switch`, `MoneyField`, `TextField`, `RatingInput`, `Snackbar`, `PostCard`.
-Chưa có trong MASTER: màn máy ảnh (khung ngắm, nút chụp, dải bộ lọc, chọn khung ảnh), lưới chọn nhiều ảnh có số thứ tự, ô chữ có định dạng, bốn hàng chấm sao theo mặt, ghim giữa bản đồ.
+`AppBar`, `IconButton`, `Button`, `ChipGroup`, `SearchField`, `PlaceRow`, `BottomSheet`, `Dialog`, `MoneyField`, `TextField`, `RatingInput`, `Snackbar`, `PostCard`.
+Chưa có trong MASTER: màn ảnh nền tối (dải ảnh nhỏ, dải bộ lọc, chọn khung ảnh), lưới chọn nhiều ảnh có số thứ tự, ô chữ có định dạng, bốn hàng chấm sao theo mặt.
 
 ## Trạng thái
 
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Chưa cho dùng máy ảnh | "Cho phép dùng máy ảnh?", "Để chụp check-in ngay trong ứng dụng. Không cho phép thì bạn vẫn chọn được ảnh có sẵn." | "Cho phép"; nút chọn ảnh vẫn dùng được |
-| Đủ 6 ảnh | Nút chụp và chọn ảnh khoá; chọn thêm: "Mỗi bài tối đa 6 ảnh" | Xoá bớt |
+| Chưa cho dùng máy ảnh | Tấm giải thích quyền máy ảnh dùng chung với ảnh đại diện (TASK-177) | "Tiếp tục"; đã từ chối thì có "Mở Cài đặt"; nút chọn ảnh vẫn dùng được |
+| Đủ 6 ảnh | Không còn ô "+"; chọn thêm: "Mỗi bài tối đa 6 ảnh." | Xoá bớt |
 | Xoá một ảnh | Snackbar "Đã xoá ảnh" | "Hoàn tác" |
 | Ở xa nơi này | Dòng vị trí xám, bài ghi "Chưa xác thực vị trí" | Vẫn đăng được |
 | Bỏ dở | Hộp thoại "Bỏ những gì bạn đã nhập?" (sửa bài: "Bỏ các thay đổi?"), "Những gì bạn vừa nhập sẽ không lấy lại được." | "Ở lại", "Bỏ". Chưa nhập gì thì đóng luôn |
-| Vừa đăng | Mở bài vừa đăng, snackbar "Đã đăng check-in" hoặc "Đã lưu check-in" | "Hoàn tác" gỡ bài, gỡ ảnh khỏi Kỷ niệm, gỡ khoản chi |
+| Đang đăng | Nút chính quay vòng, "Đang tải ảnh {k}/{n}" rồi "Đang đăng bài" | Đóng thì hỏi trước |
+| Vừa đăng | Mở bài vừa đăng, snackbar "Đã đăng check-in" hoặc "Đã lưu check-in" | Không có |
 | Sửa bài | Snackbar "Đã lưu bài" | Không có |
-| Xoá bài | Snackbar "Đã xoá bài". Ảnh vẫn ở Kỷ niệm, khoản chi vẫn ở Chi tiêu | "Hoàn tác" |
+| Xoá bài | Hộp xác nhận, rồi snackbar "Đã xoá bài" | Không có |
+| Bài vừa đổi ở nơi khác | "Bài này vừa được sửa ở nơi khác. Vui lòng tải lại." | "Tải lại" |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6. Lỗi khi đăng thì giữ ảnh và chữ đã nhập | Thử lại |
 
 ## Dữ liệu hiển thị
 
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Bài check-in, ảnh, ai xem được, chấm điểm | Chưa có trong contract | Không đăng được |
-| Nơi trong lịch hôm nay | `Itinerary.days[]` của hôm nay, `activities[].place` | Ẩn mục |
-| Nơi gần, khoảng cách | `Place.coordinates`; danh sách gần theo vị trí: chưa có trong contract | Ẩn mục Gần bạn |
-| Tìm nơi | `GET /place/destinations/{destinationId}/places` chỉ trong sáu điểm đến; tìm mọi nơi ở Việt Nam: chưa có trong contract | Dòng "Dùng “{chữ đã gõ}”" |
-| Địa chỉ | Chưa có trong contract | "Địa chỉ: chưa xác định" |
-| Sao của nơi | `Place.rating`, `ratingCount` | `null`: ẩn |
-| Ghi vào Chi tiêu, Kỷ niệm | Theo RD-22, RD-11, chưa có trong contract | Ẩn công tắc |
+| Bài check-in, ảnh, ai xem được, chấm điểm, chi phí | `CheckIn` (`community-api.md` v0.3 §3.14) | Không chấm, không chi phí, không lời kể: ẩn |
+| Nơi trong lịch hôm nay, nơi gần, tìm nơi | `POST community/checkin/place-suggestions`: `todayPlaces`, `nearbyPlaces`, `searchResults` | Mục trống thì ẩn |
+| Khoảng cách | `distanceMeters` | `null`: ẩn |
+| Địa chỉ | `address` | Bước 2: tên thành phố; bước 3: "Địa chỉ: chưa xác định" |
+| Ghi vào Chi tiêu, Kỷ niệm | Chưa có trong contract | Không hiện |
 
 ## Tiêu chí hiển thị
 
 - Người dùng từ chối quyền máy ảnh → vẫn chọn được ảnh có sẵn và đăng bài.
 - Người dùng chỉ có ảnh và nơi → đăng được; cảm nghĩ, sao, ngày, chi phí đều bỏ trống được.
-- Người dùng check-in cách nơi đó từ 1 km, hoặc chọn ngày đã qua → bài ghi "Chưa xác thực vị trí".
-- Người dùng gắn chuyến và bật "Ghi vào Chi tiêu" → ảnh vào Kỷ niệm của chuyến, khoản chi vào Chi tiêu, người dùng là người trả, chia đều.
+- Người dùng check-in cách nơi đó hơn 1 km, hoặc chọn ngày đã qua → bài ghi "Chưa xác thực vị trí".
+- Người dùng không cho vị trí → vẫn tìm và chọn được nơi.
 - Người dùng chọn "Chỉ mình tôi" → nút chính ghi "Lưu check-in", bài không lên Khám phá.
 
 ## Mã khung trong mockup
@@ -113,6 +132,6 @@ Chưa có trong MASTER: màn máy ảnh (khung ngắm, nút chụp, dải bộ l
 ## Ghi chú
 
 - Phần ngoài mô tả FL-25 (đăng, đánh giá 1 đến 5 sao), lấy từ OnDetour OFL-23: chụp trong app, bộ lọc, khung ảnh, chấm bốn mặt, báo khi ở xa. Phần gắn chuyến, ảnh vào Kỷ niệm, tiền vào Chi tiêu là của dự án.
-- FL-25 đánh giá một mức 1 đến 5 sao; mockup chấm bốn mặt. Cần chốt khi viết PRD GĐ3.
-- Quyền máy ảnh, vị trí chỉ xin lúc cần (MASTER §5). Ảnh và vị trí phải khai Data safety; tiêu chí vi phạm còn chờ Q-08.
-- Bạn bè là mức xem mới, chưa có quan hệ bạn bè trong contract nào.
+- Chấm bốn mặt theo PRD AC-KP-62.4.
+- Quyền máy ảnh, vị trí chỉ xin lúc cần (MASTER §5). Vị trí chính xác: ADR-AP-04 sửa 30/12/2026. Ảnh, nội dung bài và vị trí phải khai Data safety.
+- "Bạn bè" là mức `followers` của contract: người đang theo dõi, không cần chấp nhận.
