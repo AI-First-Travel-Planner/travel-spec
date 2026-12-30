@@ -71,7 +71,7 @@ Phần 1 trước (Backend rồi App), Phần 2 sau. Hai phần không phụ thu
 
 | | |
 |---|---|
-| **Phương án chọn** | §4 theo Q1, Q2 đã chốt; chờ Sang duyệt contract và phần App |
+| **Phương án chọn** | §4 theo Q1, Q2 đã chốt; Sang đồng ý contract và phần App (Bình báo lại 31/12/2026). Phần 1: `assistant-api.md` v0.5, TASK-205. Phần 2: v0.6, TASK-206; lời chào sinh lúc đọc thay vì ghi lúc chọn phương án, nên chuyến cũ cũng có và không cần chuyển dữ liệu |
 | **Đã ghi DECISIONS** | Chưa |
 
 ## 6. Cần chốt
@@ -80,4 +80,4 @@ Phần 1 trước (Backend rồi App), Phần 2 sau. Hai phần không phụ thu
 |---|---|---|---|
 | Q1 | Đủ thông tin thì mở màn tạo chuyến điền sẵn cho người dùng bấm xác nhận, hay tạo lịch luôn không hỏi? | Mở màn điền sẵn: AI có thể hiểu sai ngày hoặc tiền, và mỗi lần tạo lịch tốn tiền AI | **Chốt** theo đề xuất, thêm bong bóng nhắc (§4.1 mục 6) · Bình 31/12/2026 |
 | Q2 | Tin nhắn La Cà theo chuyến giữ bao lâu? Trước đây chốt 2 giờ (21/12/2026) | Giữ tới khi xoá chuyến; không giữ thì dòng ở màn Trò chuyện mở ra trống | **Chốt** theo đề xuất · Bình 31/12/2026; Sang xác nhận cùng Q3 |
-| Q3 | Duyệt đổi contract `assistant-api.md` và phần App | — | Sang |
+| Q3 | Duyệt đổi contract `assistant-api.md` và phần App | — | **Đồng ý** · Sang, Bình báo lại 31/12/2026 |
