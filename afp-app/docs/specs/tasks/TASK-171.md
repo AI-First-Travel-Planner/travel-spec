@@ -1,10 +1,10 @@
 # TASK-171: Ảnh người gửi trong Thông báo, dọn ảnh đại diện mẫu
 
-**Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
+**Complexity**: S (quy trình cỡ L theo rule 11: 14 file, vượt ngưỡng 12 file của cỡ M) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 Claude Code session
 **Chain**: CH-169-anh-dai-dien (3/3)
 **Dependencies**: TASK-170 (blocks) — `MediaRefDto`, `accountAvatarProvider`, chữ tắt khi ảnh lỗi · `notification-api.md` v0.1.1 §3.1 (contract, `signed`, đã có trên staging)
 **Parallel**: no — `blocks` bởi TASK-170; trùng `lib/features/notifications/presentation/notifications_screen.dart` với TASK-155; `lib/features/profile/presentation/me_screen.dart` với TASK-169 (đã kiểm bằng `task-collision.sh` 30/12, chỉ kể phiếu chưa có mã ở `main`)
-**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập: lượt một PASS, đã sửa; lượt hai đang chờ kết luận. Sang chốt tách phiếu 30/12 (journal `travel-connect/docs/progress/journal/2026-12-30-phieu-anh-dai-dien.md`).
+**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập: lượt một PASS, lượt hai còn một câu ở `MASTER.md` (`Avatar`) trái phiếu; đã sửa, người chấm ghi sửa xong là PASS, không cần lượt ba. Sang chốt tách phiếu 30/12 (journal `travel-connect/docs/progress/journal/2026-12-30-phieu-anh-dai-dien.md`).
 
 ## 1. Mục đích & Phạm vi
 

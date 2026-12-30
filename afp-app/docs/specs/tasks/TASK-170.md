@@ -1,10 +1,10 @@
 # TASK-170: Ảnh đại diện ở Trang chủ, bài đăng, bình luận, trang người khác
 
-**Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
+**Complexity**: S (quy trình cỡ L theo rule 11: 21 file, vượt ngưỡng 12 file của cỡ M) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~5h · **Session**: 1 Claude Code session
 **Chain**: CH-169-anh-dai-dien (2/3)
 **Dependencies**: TASK-169 (blocks) — `MyProfile.avatar`, chỗ duy nhất đọc ảnh của mình · `community-api.md` v0.2 §3.1, §3.2 (contract, `signed`, đã có trên staging)
 **Parallel**: no — `blocks` bởi TASK-169; trùng `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 152, 162, 164; `test/core/shared/community/remote_feed_repository_test.dart` với TASK-162, 164; `lib/core/shared/community/presentation/community_widgets.dart` với TASK-094 (đã kiểm bằng `task-collision.sh` 30/12, chỉ kể phiếu chưa có mã ở `main`). Các file chung chỉ thêm dòng
-**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập: lượt một NEEDS-FIX, đã sửa; lượt hai đang chờ kết luận. Sang chốt tách phiếu 30/12 (journal `travel-connect/docs/progress/journal/2026-12-30-phieu-anh-dai-dien.md`).
+**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập: lượt một NEEDS-FIX, lượt hai còn một câu ở `MASTER.md` (`Avatar`) trái phiếu; đã sửa, người chấm ghi sửa xong là PASS, không cần lượt ba. Sang chốt tách phiếu 30/12 (journal `travel-connect/docs/progress/journal/2026-12-30-phieu-anh-dai-dien.md`).
 
 ## 1. Mục đích & Phạm vi
 
