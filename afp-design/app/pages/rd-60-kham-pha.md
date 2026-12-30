@@ -17,6 +17,7 @@
   - Chạm tên người đăng → RD-08 Trang người khác; bài của mình → RD-36 Trang cá nhân.
   - Chạm ảnh bài check-in → RD-09 bài đầy đủ. Chạm ảnh hoặc tên chuyến chia sẻ → RD-10.
   - Chạm tên nơi trên ảnh → RD-06 Chi tiết địa điểm.
+  - Ba chấm trên bài chuyến đi của mình → RD-14: "Ai xem được" mở tấm Chia sẻ chuyến đi, "Sửa bài đăng" mở màn Sửa bài đăng ⟨Δ 30/12 TASK-179⟩.
   - Nút bình luận → tấm bình luận của RD-09. Nút gửi → tấm "Gửi cho ai?" của RD-09.
 
 ## Bố cục
@@ -48,6 +49,7 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 | Có bài | Bảng tin như bố cục | Thích, bình luận, gửi, lưu, mở bài |
 | Đã thích, đã lưu | Tim và dấu trang tô đặc, số thích cộng 1 | Chạm lại để bỏ |
 | Tuỳ chọn bài (RD-60g) | Menu ba mục: "Ẩn bài này", "Ẩn bài của {tên}", "Báo cáo" | Chọn một mục |
+| Tuỳ chọn bài chuyến đi của mình (RD-14f) ⟨Δ 30/12 TASK-179⟩ | Menu hai mục: "Sửa bài đăng", "Ai xem được". Bản chưa mở mức Công khai chỉ có "Ai xem được" | "Sửa bài đăng" mở màn Sửa bài đăng, "Ai xem được" mở tấm Chia sẻ chuyến đi (RD-14) |
 | Đã ẩn | Bài biến khỏi bảng tin. Snackbar "Đã ẩn bài này" hoặc "Đã ẩn mọi bài của {tên}" | Hoàn tác |
 | Hỏi báo cáo | Hộp thoại "Báo cáo bài này?", nội dung "Bài của {tên} sẽ được gửi đi kiểm duyệt. Người đăng không biết ai báo cáo." | "Huỷ", "Báo cáo" (nút đỏ). Gửi xong: snackbar "Đã gửi báo cáo" |
 | Rỗng, tab thành phố | "Hết bài để xem", "Không còn bài nào quanh {thành phố}." | Không có |

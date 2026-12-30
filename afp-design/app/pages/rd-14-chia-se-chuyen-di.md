@@ -13,14 +13,14 @@
 ## Đi vào và đi ra
 
 - Vào: Quản lý chuyến đi, dòng "Chia sẻ chuyến đi" (RD-11); menu ba chấm của lịch trình (RD-63); menu ba chấm trên bài của mình ở Khám phá (RD-60), mục "Ai xem được" hoặc "Sửa bài đăng".
-- Ra: "Xem bài đăng" mở tab thứ hai của Khám phá (RD-60). "Gửi link" mở bảng chia sẻ của điện thoại. Đăng xong quay về chỗ đã mở.
+- Ra: "Xem bài đăng" mở thẳng bài đó ở Chuyến được chia sẻ (RD-10), quay lại là về tấm ⟨Δ 30/12 TASK-179, Sang chốt; bản trước: tab thứ hai của Khám phá⟩. "Gửi link" mở bảng chia sẻ của điện thoại. Đăng xong quay về chỗ đã mở.
 
 ## Bố cục
 
 Tấm "Chia sẻ chuyến đi", câu phụ "Ai xem được chuyến đi này?":
 - Ba nút chọn một, có icon: "Riêng tư", "Chỉ link", "Công khai". Chuyến mới luôn là Riêng tư.
 - Dưới là câu giải thích theo mức: "Chỉ thành viên chuyến đi xem được.", "Ai có link đều xem được.", "Hiện ở Khám phá, mọi người xem và lưu được."
-- Mức Chỉ link hoặc Công khai thêm: dòng "Người xem thấy gì", dòng phụ liệt kê phần đang hiện (vd "Lịch trình, ngày đi, chi phí"); mức Công khai thêm dòng "Xem bài đăng", phụ "Trong Khám phá".
+- Mức Chỉ link hoặc Công khai thêm: dòng "Người xem thấy gì", dòng phụ liệt kê phần đang hiện (vd "Lịch trình, ngày đi, chi phí"); mức Công khai thêm dòng "Xem bài đăng", phụ "Trong Khám phá", và dòng "Sửa bài đăng" mở màn Sửa bài đăng ⟨Δ 30/12 TASK-179, Sang chốt⟩.
 - Hai nút ngang: "Chép link" (viền), "Gửi link" (chính). Dưới cùng nút chữ "Đổi link khác".
 
 Tấm "Người xem thấy gì?", câu phụ "Lịch trình luôn hiện":
@@ -48,7 +48,7 @@ Chưa có trong MASTER: nhóm ba nút chọn một có icon (mức xem), khung �
 |---|---|---|
 | Riêng tư | Chỉ có ba nút mức xem và câu giải thích | Chọn mức khác |
 | Chỉ link | Thêm "Người xem thấy gì", nút chép, gửi, đổi link. Bật: snackbar "Đã bật link" | "Hoàn tác" |
-| Công khai | Chọn thì mở màn Đăng lên Khám phá. Đăng xong: "Đã đăng lên Khám phá"; tấm có thêm "Xem bài đăng" | "Hoàn tác" |
+| Công khai | Chọn thì mở màn Đăng lên Khám phá. Đăng xong: "Đã đăng lên Khám phá"; tấm có thêm "Xem bài đăng", "Sửa bài đăng" ⟨Δ 30/12 TASK-179⟩ | "Hoàn tác" |
 | Chưa có lịch trình | "Chỉ link" và "Công khai" khoá; câu "Chọn xong lịch trình rồi mới chia sẻ được." | Không có |
 | Về Riêng tư | Snackbar "Link đã gửi không mở được nữa". Bật lại là link mới | "Hoàn tác" |
 | Từ Công khai về Chỉ link | Snackbar "Đã gỡ khỏi Khám phá" | "Hoàn tác" |
@@ -56,6 +56,7 @@ Chưa có trong MASTER: nhóm ba nút chọn một có icon (mức xem), khung �
 | Chép link | Snackbar "Đã chép link" | Không có |
 | Sửa bài | Màn "Sửa bài đăng", nút "Lưu". Xong: "Đã lưu bài đăng" | "Hoàn tác" |
 | Đang lưu, lỗi, mất mạng | Theo MASTER §6. Lỗi thì giữ mức xem cũ và chữ đã gõ | Thử lại |
+| Mở từ bài của mình ở Khám phá, đang tìm chuyến ⟨Δ 30/12 TASK-179⟩ | Đang tải, lỗi, mất mạng theo MASTER §6 trong khung tấm hoặc màn Sửa bài đăng. Không còn chuyến: đóng khung, "Không tìm thấy chuyến đi." | Thử lại |
 
 ## Dữ liệu hiển thị
 
