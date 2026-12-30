@@ -27,7 +27,7 @@ Không thêm màn. App hiển thị trên RD-03c; tiêu chí các trạng thái 
 Vé và phiên chỉ ở bộ nhớ của một replica; dữ liệu tin dùng CSDL chat hiện có. Không migration.
 
 ## 6. Quy tắc nghiệp vụ và trường hợp biên
-Luồng auth cho upgrade giới hạn đúng path socket, kiểm và đổi vé trước `101`. Kiểm lại phiên và quyền xem chat trước khi gửi. Phát sự kiện nội bộ trong giao dịch chat; chỉ listener WebSocket chuyển khung sau commit. Rollback thì không phát. Nếu biết khung bị bỏ hoặc không gửi được, gửi `resync`; nếu không bảo đảm phát được thì đóng socket `1011`. Không đưa khung chứa dữ liệu của một người vào hàng của người khác.
+Luồng auth cho upgrade giới hạn đúng path socket, kiểm và đổi vé trước `101`: `SecurityConfig` chỉ mở `GET` ở đúng path socket, vì đường này không có Bearer; mọi matcher khác giữ nguyên. Kiểm lại phiên và quyền xem chat trước khi gửi. Phát sự kiện nội bộ trong giao dịch chat; chỉ listener WebSocket chuyển khung sau commit. Rollback thì không phát. Nếu biết khung bị bỏ hoặc không gửi được, gửi `resync`; nếu không bảo đảm phát được thì đóng socket `1011`. Không đưa khung chứa dữ liệu của một người vào hàng của người khác.
 
 ## 7. Xử lý lỗi
 Trước `101` trả HTTP `401`, `403` hoặc `429` theo realtime-api §2.2. Sau `101` mới dùng mã đóng ở §3; phiên hết hạn hoặc bị thu hồi đóng `4401`. Không thêm mã lỗi cho API ngoài phạm vi.
@@ -67,4 +67,19 @@ Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim sp
 - `src/main/java/com/aitravelplanner/chat/application/ChatShareService.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/test/java/com/aitravelplanner/realtime/RealtimeTicketIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/test/java/com/aitravelplanner/realtime/RealtimeSocketIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/common/security/SecurityConfig.java` — mở `GET` đúng path socket
+- `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — hai đường dẫn của `realtime`
+- `src/main/java/com/aitravelplanner/realtime/application/RealtimeSessionCheck.java` — tạo mới, kiểm phiên bằng IdentityProvider và SessionGuard đang có
+- `src/main/java/com/aitravelplanner/realtime/application/RealtimeConnection.java` — tạo mới, hàng gửi có giới hạn của một socket
+- `src/main/java/com/aitravelplanner/chat/persistence/ChatConversationRepository.java` — đọc đã tiến, tắt thông báo có đổi hay không
+- `src/test/java/com/aitravelplanner/realtime/RealtimeSocketTest.java` — tạo mới, WebSocket thật không cần CSDL
+- `src/test/java/com/aitravelplanner/realtime/application/RealtimeTicketsTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/realtime/application/RealtimeSessionsTest.java` — tạo mới
+- `src/main/java/com/aitravelplanner/realtime/application/RealtimeSignOut.java` — tạo mới, đăng xuất thì đóng kết nối và bỏ vé của lần đăng nhập đó
+- `src/main/java/com/aitravelplanner/account/application/SignOutService.java` — phát sự kiện đăng xuất
+- `src/main/java/com/aitravelplanner/account/application/SignedOutEvent.java` — tạo mới
+- `src/main/java/com/aitravelplanner/chat/application/ChatAccess.java` — tìm cuộc mà không ném lỗi
+- `src/test/java/com/aitravelplanner/chat/ChatFixtures.java` — cho module khác dùng
+- `.claude/rules/02-tech-stack.md` — thêm dòng `spring-boot-starter-websocket` (ADR-E14)
+- `.claude/rules/03-structure.md` — thêm module `realtime`
 - `docs/progress/journal/2026-12-31-task-202-websocket-tin-nhan.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
