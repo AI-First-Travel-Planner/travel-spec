@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 30/12/2026 | Gửi mã SMS: dùng giới hạn sẵn có của Firebase, 5 SMS mỗi số trong 4 giờ, thay mức 5 lần/số/ngày; app và Backend không đếm thêm, app vẫn giữ khoảng 60 giây. Chạm afp-app, ecosystem | Sang | TASK-173 §11 Q1 | ADR-E06 P3 sửa 30/12/2026 |
 | 29/12/2026 | Người dùng thêm được nơi chưa có giờ, nơi tự gõ tên, nơi ghim trên bản đồ; đổi R-01, AC-F28.7. AI vẫn chỉ đề xuất nơi có trong dữ liệu. Nơi tự thêm không gửi AI, không chia sẻ, xoá cùng chuyến. Chạm afp-backend, afp-app, contract | Bình chốt · **Sang đồng ý, Bình báo lại 29/12/2026** | CR-019 §6 (Q1 → Q5) | CR-019 · CASC-E-044 |
 | 29/12/2026 | Lịch trải cả ngày: chừa giờ ăn, nghỉ, nhận và trả phòng; khung 07:00–22:00; giờ đi không cắt ngày 1 của chuyến từ 2 ngày, La Cà theo cùng luật; Thong thả trải tới chiều tối, thay CR-015 S5. Cờ mặc định tắt. Chạm afp-backend, afp-app, contract; App đã ACK | Bình chốt · **Sang xác nhận, Bình báo lại 29/12/2026** | CR-016 §6 (S1 → S4, S6) | CR-016 · TASK-161 → 163 |
 | 29/12/2026 | Chỉ phương án Khám phá nhiều được vượt ngân sách, tối đa 20%; hai phương án còn lại phải trong ngân sách. Vượt thì giảm phòng, quán, rồi thay điểm có vé đắt. Thêm BRULE-ATP-52, sửa BRULE-ATP-11; thay ý "ngân sách chỉ là thông tin" của CR-015 §5.6. Chạm afp-backend, afp-app, contract | Bình chốt hướng · **Sang đồng ý, Bình báo lại 29/12/2026** | TASK-160 §11 Q1 → Q5 | TASK-160 · CASC-E-042 |
