@@ -1,7 +1,7 @@
 # TASK-135: RD-03 — Danh sách trò chuyện, tìm, nhắn tin mới (giao diện trên dữ liệu mẫu)
 
 **Complexity**: M (ngân sách ≤8h; quy trình chạy theo cỡ L, xem Trạng thái) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
-**Chain**: CH-135-tro-chuyen (1/3) — TASK-135 danh sách, tìm, nhắn tin mới · TASK-136 cuộc trò chuyện · TASK-137 nhóm, bình chọn, @La Cà (136, 137 chưa viết phiếu)
+**Chain**: CH-135-tro-chuyen (1/7) — TASK-135 danh sách, tìm, nhắn tin mới · TASK-136 cuộc trò chuyện riêng · TASK-196 danh sách, tìm bằng dữ liệu thật · TASK-197 thao tác trên tin · TASK-198 gửi kèm, Thông tin · TASK-199 tin đến tức thì · TASK-137 nhóm, bình chọn, @La Cà (chia lại 30/12/2026, xem TASK-136)
 **Dependencies**: TASK-125 (blocks, đã merge) — `lib/core/di/sample_overrides.dart`, cách gắn dữ liệu mẫu chỉ ở dev và staging · TASK-121 (file, chưa merge) — cùng sửa `home_screen.dart` và ba file l10n; dòng La Cà mở RD-28 theo cách Trang chủ đang mở lúc code (§6 quy tắc 7) · `docs/rd-spec/api-contracts/chat.md` v0.1-draft (contract, chưa ký, staging chưa có route `chat` nào) — chạy bằng dữ liệu mẫu
 **Parallel**: no — các chỗ trùng với phiếu chưa vào `main`: ba file l10n (`lib/core/l10n/arb/app_vi.arb` và hai file sinh mã `lib/core/l10n/gen/`) với TASK-035, 036, 037, 038, 039, 043, 044, 087, 088, 094, 107, 121, 122, 124, 138; `lib/features/trip_create/presentation/home_screen.dart` với TASK-121; `lib/core/design_system/tokens/app_icons.dart` với TASK-138; `lib/app/community_navigator.dart` với TASK-113. Mọi phiếu trùng khác trong kết quả lệnh đã có commit `feat(` trên `main`. Phiếu này chỉ thêm dòng vào các file trùng; ai merge sau thì rebase và sinh lại mã l10n. Kiểm bằng `TASKS_DIR=<travel-spec nhánh app/spec/task-135-rd-03-danh-sach>/afp-app/docs/specs/tasks task-collision.sh "Hoàn thiện" TASK-135` (27/12), đối chiếu `git log origin/main --grep "feat(TASK-NNN)"` cùng ngày
 **Trạng thái**: Nháp 27/12/2026, `/task-review` vòng 2 **PASS**, chờ Sang duyệt. Vòng 1 NEEDS-FIX (thiếu "Bạn: " ở nhắn riêng, chặn trong nhóm, nhánh RD-39 không làm được, nguồn theo dõi của bản mẫu, dòng Parallel kê sai phiếu đã vào `main`, thanh đáy, ảnh nhóm), đã sửa cả bảy; vòng 2 PASS, một ghi chú về ca nút tạo chuyến đã thêm vào TC-T135-25. Quy trình cỡ L (rule 11): vượt trần 12 file của cỡ M. Lời chốt của Sang 27/12 ở journal `travel-connect/docs/progress/journal/2026-12-27-task-135-rd-03-tro-chuyen.md`. 29/12/2026: Sang chốt nút giữa mở menu làm nhanh, sửa FR-T135-1 và TC-T135-25 (mã ở travel-connect PR #217).
@@ -15,7 +15,7 @@ Staging chưa có API trò chuyện. Màn chạy trên dữ liệu mẫu ở b�
 **Trong phạm vi:** khung RD-03 (danh sách), RD-03l (nhắn tin mới), RD-03m (tìm tin nhắn), RD-03n (tài khoản mới); cổng `ChatRepository` và bản mẫu; điểm vào từ thanh đáy.
 
 **Ngoài phạm vi:**
-- Màn cuộc trò chuyện (RD-03b đến 03k): TASK-136, 137. Phiếu này mở màn chờ mã `RD-03b` khi chạm một cuộc, một tin trong kết quả tìm, hay chọn người ở "Nhắn cho ai?".
+- Màn cuộc trò chuyện (RD-03b đến 03k): TASK-136, 137; mở từ danh sách này thì ở TASK-196 (chia lại 30/12/2026). Phiếu này mở màn chờ mã `RD-03b` khi chạm một cuộc, một tin trong kết quả tìm, hay chọn người ở "Nhắn cho ai?".
 - Nút "Nhắn tin" ở RD-08 (`openChat`): giữ màn chờ, TASK-136 nối.
 - Chấm báo có tin chưa đọc trên mục "Cộng đồng" ở thanh đáy (prototype `app.js` dòng 39, page spec không ghi): ngoài phiếu, §11 A6.
 - Đánh dấu đã đọc (§2.9), tắt thông báo (§2.10): làm trong màn cuộc trò chuyện (TASK-136, 137). Danh sách chỉ hiện trạng thái.
