@@ -19,17 +19,18 @@
 | Feature | FR-KP-61, 62, 63, 59, 71 (RD) | |
 | PRD hệ | FR-BE-65 | AC-BE-65.6 → 65.8 |
 | Contract | `community-api.md` v0.3 §2, §2.7, §2.8, §2.10, §2.12, §3.8, §3.9 | CASC-E-053 |
+| Contract | `notification-api.md` v0.1.3 §3.3 | CASC-E-053 |
 
 ## 3. Yêu cầu chức năng
 - **FR-T188-1 — Một chỗ hỏi quyền.** `VisiblePosts` trả loại, tác giả của bài người gọi xem được, cho cả hai loại; mọi dịch vụ bài đăng, báo cáo, thông báo dùng chỗ này.
 - **FR-T188-2 — Bảng tin.** Một truy vấn gộp hai loại, xếp chung, phân trang chung; dựng mỗi loại một lô.
 - **FR-T188-3 — Thích, bình luận.** Hành vi, mã lỗi, giới hạn như chuyến được chia sẻ.
 - **FR-T188-4 — Lưu.** Bảng riêng; bài của mình ⇒ `COMMUNITY_SAVE_OWN_POST`; mất quyền ⇒ không hiện, dòng giữ.
-- **FR-T188-5 — Thông báo.** Thích, bình luận, trả lời bài check-in tạo thông báo như chuyến; bài mất ⇒ `target.available = false`.
+- **FR-T188-5 — Thông báo.** Thích, bình luận, trả lời bài check-in tạo thông báo như chuyến, câu hiển thị riêng (`notification-api.md` v0.1.3 §3.3); bài mất ⇒ `target.available = false`.
 - **FR-T188-6 — Hồ sơ.** `likeCount` cộng lượt thích trên bài check-in `public`.
 
 ## 5b. Data model & Migration
-Cùng `V47`: `community_post_like`, `community_comment`, `community_hidden_post` thêm `check_in_id` (FK cascade), `shared_trip_id` cho phép `null`, đúng một cột có giá trị; cột sinh `post_id` để đọc và làm khoá. Bản máy chủ cũ vẫn ghi được khi đang chuyển bản. `community_saved_check_in` tạo mới.
+Cùng `V47`: `community_post_like`, `community_comment`, `community_hidden_post` thêm `check_in_id` (FK cascade), `shared_trip_id` cho phép `null`, đúng một cột có giá trị; cột sinh `post_id` để đọc và làm khoá. Bản máy chủ cũ vẫn ghi được khi đang chuyển bản. `community_saved_check_in` tạo mới. `notification` thêm `post_kind` (`null` ⇒ chuyến hoặc không phải bài) để chọn câu cả khi bài đã xoá.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 - Bài bị xoá giữa lúc kiểm và lúc ghi ⇒ khoá ngoại chặn ⇒ `404 COMMUNITY_POST_NOT_FOUND`.
@@ -69,4 +70,5 @@ Eval: không có AI — không cần eval case (rule 07).
 - `src/main/java/com/aitravelplanner/community/persistence/{PostLike,PostComment,HiddenPost,CommunityFeed}Repository.java`, `SavedCheckInRepository.java` — sửa, tạo mới
 - `src/main/java/com/aitravelplanner/community/application/{PostLike,PostComment,HiddenPost,CommunityFeed,SavedList}Service.java`, `PostReportTarget.java`, `CommunityNotificationQueries.java` — sửa
 - `src/main/java/com/aitravelplanner/community/api/…` — sửa
+- `src/main/java/com/aitravelplanner/notification/…` (câu hiển thị, cột `post_kind`) — sửa
 - `src/test/java/com/aitravelplanner/community/CheckInPostIT.java` — tạo mới
