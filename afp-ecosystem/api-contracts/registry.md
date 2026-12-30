@@ -47,12 +47,12 @@
 | DELETE | `/api/app/v1/itinerary/trips/{tripId}/itinerary/unscheduled-suggestions/{suggestionId}` | `itinerary-api.md` v0.20 | impl | 1 | F-GD1-19 | Lịch trình | Bỏ một dòng "Chưa xếp giờ"; `version` · CR-019 (TASK-169, travel-backend #168) |
 | GET | `/api/app/v1/routing/trips/{tripId}/itinerary/map` | `route-api.md` v0.1 | impl | 1 | F-GD1-31, 32 | Bản đồ | Đường vẽ `polyline5` lưu cùng chặng khi chọn phương án, không đọc `route_cache` (TASK-032, travel-backend #56); lịch lưu trước V14 ⇒ đoạn `unavailable` |
 | GET | `/api/app/v1/routing/destination-order` | `route-api.md` v0.3 | impl | 1 | F-GD1-33 | Tạo / sửa chuyến đi | Should · Hoàn thiện; theo `intercityTransport` (v0.2), bảng chặng liên tỉnh; TASK-035, travel-backend #61; số phút từng chặng `inputLegs`, `suggestedLegs` (v0.3) TASK-173, travel-backend #166; staging đã nạp bảng 09/12/2026 |
-| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
+| GET | `/api/app/v1/community/me/profile` | `community-api.md` v0.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84); `avatar` (v0.2, TASK-176, travel-backend #170) |
 | PUT | `/api/app/v1/community/me/profile` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | Tên người dùng duy nhất · CR-007 (TASK-046, travel-backend #84) |
-| PUT | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | scaffold | — | FR-KP-68 (RD) | RD-36 | Đặt, đổi ảnh đại diện; ảnh `kind = avatar` đã `ready` · TASK-176 |
-| DELETE | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | scaffold | — | FR-KP-68 (RD) | RD-36 | Về hình mặc định · TASK-176 |
+| PUT | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | impl | — | FR-KP-68 (RD) | RD-36 | Đặt, đổi ảnh đại diện; ảnh `kind = avatar` đã `ready` · TASK-176, travel-backend #170 |
+| DELETE | `/api/app/v1/community/me/profile/avatar` | `community-api.md` v0.2 | impl | — | FR-KP-68 (RD) | RD-36 | Về hình mặc định · TASK-176, travel-backend #170 |
 | GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
-| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88) |
+| GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88); `avatar`, cả hồ sơ riêng tư; đã chặn thì `null` (v0.2, TASK-176, travel-backend #170) |
 | GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |
 | PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 (TASK-047, travel-backend #85; `409 COMMUNITY_BLOCKED` TASK-048, travel-backend #86) |
 | DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-047, travel-backend #85) |
@@ -96,7 +96,7 @@
 | POST | `/api/app/v1/media/uploads/{mediaId}/complete` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; kiểm lại, kiểm nội dung · CR-008 · TASK-070 |
 | GET | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Hỏi 2 giây khi `processing` · CR-008 · TASK-070 |
 | DELETE | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Chỉ ảnh chưa gắn · CR-008 · TASK-070 |
-| GET | `/api/app/v1/notification/notifications` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Phân trang `limit`, `offset` · CR-009 · TASK-068 |
+| GET | `/api/app/v1/notification/notifications` | `notification-api.md` v0.1.1 | impl | — | FR-KP-76 (RD) | RD-05 | Phân trang `limit`, `offset` · CR-009 · TASK-068; `actor.avatar` (v0.1.1, TASK-177, travel-backend #170) |
 | POST | `/api/app/v1/notification/notifications/{notificationId}/read` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Trả `target` để mở màn; dùng cả khi chạm đẩy · CR-009 · TASK-068 |
 | POST | `/api/app/v1/notification/notifications/read-all` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | AC-KP-76.1 · CR-009 · TASK-068 |
 | GET | `/api/app/v1/notification/unread-count` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | Chuông | Gọi khi trở lại màn hình, không hỏi định kỳ · CR-009 · TASK-068 |
