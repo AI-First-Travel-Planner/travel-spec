@@ -502,7 +502,7 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 | `version` | integer | — | Dùng khi sửa |
 | `createdAt`, `updatedAt` | ISO UTC | — | |
 
-Gọi lại `POST /community/posts` cùng `Idempotency-Key` ⇒ cùng bài, URL ảnh ký lại; bài đã bị xoá ở giữa ⇒ `photos = []`.
+Gọi lại `POST /community/posts` cùng `Idempotency-Key` ⇒ cùng bài, URL ảnh ký lại; bài đã bị xoá ở giữa ⇒ `photos = []`. `409 MEDIA_NOT_READY` và `429 COMMON_RATE_LIMITED` không giữ làm kết quả của khoá: gọi lại cùng khoá thì chạy lại từ đầu.
 
 ### 3.15 `FourRatings`
 
