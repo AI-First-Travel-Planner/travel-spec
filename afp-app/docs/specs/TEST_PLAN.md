@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-app · v0.2 · 31/12/2026 (SP-60 và 61 cho CR-026; SP-62 cho CR-024)
+# TEST_PLAN — afp-app · v0.2 · 31/12/2026 (SP-60 và 61 cho CR-026; SP-62 và 63 cho CR-024)
 
 > Mobile TL (Yến Nhi) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR; e2e xuyên hệ do người backend chạy luân phiên (`docs/specflow/ROLES-AND-AGENTS.md` §1). Smoke chạy trên **máy Android thật** với staging. Test case sinh cùng lúc với task.
 
@@ -67,6 +67,7 @@
 | SP-60 | Hai máy A/B mở nhắn riêng; gửi qua lại khi socket nối, bật chế độ máy bay ở B, gửi khi B offline, mở lại kết nối; đưa app ra nền và trở lại; bỏ khung cuối và không gửi thêm tin; thử vé hết hạn trước `101` và phiên hết hạn sau `101` | F-89, F-73 (TASK-199) | Không hỏi định kỳ khi đã nối và bù xong; tin hiện qua socket; bù đủ, không trùng; ghi độ trễ quan sát được; khung cuối được bù qua `resync` hoặc nối lại; phân biệt lỗi HTTP bắt tay với mã đóng phiên |
 | SP-61 | B bật Tin nhắn và cấp quyền; A gửi khi B khóa màn hình; B bấm để mở cuộc; làm lại khi tắt cuộc, tắt công tắc và với đẩy cộng đồng; B đọc hết tin trong cuộc khi foreground, ra nền, A gửi tin tiếp trong 5 phút | F-77, F-73, F-12 (TASK-200, 201) | Câu chung trên màn khóa, mở đúng cuộc; tắt chỉ dừng đẩy tin nhắn; thông báo cũ hoạt động như trước; B vẫn nhận FCM của nhóm mới |
 | SP-62 | Lịch trình chuyến đã có lịch (staging) → nút La Cà → "Ngày 2 bắt đầu muộn hơn", chưa bấm gì → quay lại, mở La Cà lại; Đồng ý → quay lại, mở La Cà lại; hỏi một câu rồi thoát ngay, mở lại; hỏi tới khi có hơn 30 tin rồi cuộn lên đầu; tắt mạng, mở La Cà, bật mạng → Thử lại; mở hỏi chung từ Trang chủ | F-37 (TASK-208) | Tin cũ còn, mở ra ở tin mới nhất; đề xuất chưa bấm vẫn có hai nút, đồng ý rồi thì thành "Đề xuất trước đó"; câu đang dở vẫn nhận được trả lời; cuộn lên không nhảy chỗ, trên cùng là lời chào; mất mạng thì có Thử lại và chưa gửi được; hỏi chung vẫn là cuộc mới |
+| SP-63 | Tài khoản có ít nhất bốn chuyến đã có lịch (staging): Cộng đồng → Tất cả → Xem thêm chuyến; chạm một dòng "La Cà · …", nhắn một câu, quay lại; chạm dòng đó, nhờ sửa lịch → Đồng ý → Xem lịch trình; tắt mạng, mở lại màn → Thử lại; sang thẻ Chưa đọc, Nhóm | F-37 (TASK-209) | Ba dòng dưới dòng La Cà rồi hiện hết; dòng vừa nhắn lên đầu với câu mới nhất; lịch của đúng chuyến đổi; hỏng phần này thì dòng La Cà vẫn mở được; hai thẻ kia không có các dòng này |
 
 ## (b) Automation
 
