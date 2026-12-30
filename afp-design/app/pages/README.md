@@ -1,6 +1,6 @@
 # Mục lục màn app
 
-> Bộ màn hiện hành là bộ RD: 41 màn, 355 khung. Sang duyệt từng màn ngày 13 và 14/12/2026 và chốt viết page spec theo bộ này ngày 14/12/2026.
+> Bộ màn hiện hành là bộ RD: 41 màn, 363 khung. Sang duyệt từng màn ngày 13 và 14/12/2026 và chốt viết page spec theo bộ này ngày 14/12/2026.
 > Bản chạy thử: [`../prototype/index.html`](../prototype/index.html), thêm `?man=01` để mở một màn. Ảnh: `../exports/screens/<tệp>.png` là khung chính, `<tệp>@states.png` là mọi khung của màn.
 > Màn chỉ có mã OnDetour (OFL), không có FL: vẽ được, nhưng muốn dựng phải có phiếu CR (rule 08).
 
@@ -61,7 +61,7 @@
 | RD-36 | [Trang cá nhân](rd-36-trang-ca-nhan.md) | FL-25 | OFL-01, OFL-26, OFL-27 | 13 |
 | RD-73 | [Hồ sơ du lịch](rd-73-ho-so-du-lich.md) | FL-02, FL-05 |  | 7 |
 | RD-05 | [Thông báo](rd-05-thong-bao.md) | FL-29, FL-07, FL-27 | OFL-40, OFL-30 | 8 |
-| RD-39 | [Cài đặt](rd-39-cai-dat.md) | FL-01, FL-22, FL-29 | OFL-02, OFL-05, OFL-06, OFL-29 | 15 |
+| RD-39 | [Cài đặt](rd-39-cai-dat.md) | FL-01, FL-22, FL-29 | OFL-02, OFL-05, OFL-06, OFL-29 | 23 |
 | RD-47 | [Quyền riêng tư](rd-47-quyen-rieng-tu.md) | FL-31, FL-34 | OFL-03, OFL-28, OFL-39 | 8 |
 | RD-74 | [Xoá tài khoản](rd-74-xoa-tai-khoan.md) | FL-03, FL-34 | OFL-04 | 4 |
 
@@ -70,7 +70,7 @@
 Bộ SCR-APP của MASTER v1.3 (52 màn, các tệp `scr-app-*.md`) đã xoá ở MASTER v1.5 (17/12/2026); còn trong lịch sử git.
 Các tệp không có tiền tố `rd-` hay `scr-app-` là bộ 27 màn cũ theo PRD-GD1, đi với `../MASTER-v0.3.md`. Giữ lại vì nhiều TASK còn dẫn tới; không dùng để dựng màn mới.
 
-Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Backend đăng nhập bằng email, không có OTP. Không dùng lại hai mã này.
+Đã rút: SCR-APP-06 Số điện thoại, SCR-APP-07 Mã OTP. Không dùng lại hai mã này. Đăng nhập bằng số điện thoại nay nằm ở RD-71 (RD-71j), RD-72 (RD-72j) ⟨Δ 30/12 TASK-173⟩.
 
 ## Yêu cầu chức năng nằm ở màn nào
 

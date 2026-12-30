@@ -6,7 +6,7 @@
 | Tính năng | FL-03, FL-34 · OnDetour: OFL-04 |
 | Giai đoạn | FL-03: GĐ1 · FL-34: GĐ3 |
 | Mã BRD | FR-ATP-09, 110; BRULE-ATP-42, 49 · TR-ATP-01, 05 |
-| Backend | Có. `DELETE /api/app/v1/account/me` (`account-api.md` v0.2, §2.9) |
+| Backend | Có. `DELETE /api/app/v1/account/me` (`account-api.md` v1.2.1, §2.9) |
 | Export | [`rd-74-xoa-tai-khoan.png`](../exports/screens/rd-74-xoa-tai-khoan.png) · [`rd-74-xoa-tai-khoan@states.png`](../exports/screens/rd-74-xoa-tai-khoan@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=74`](../prototype/index.html?man=74) · mã `../prototype/man-74.js` |
 
@@ -39,11 +39,12 @@ Không hỏi lại mật khẩu, không bắt gõ chữ xác nhận.
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Mở màn | Danh sách dữ liệu bị xoá, chưa gọi máy chủ | "Xoá tài khoản" mở hộp thoại · "Giữ tài khoản" quay lại |
+| Mở màn | Danh sách dữ liệu bị xoá, chưa gửi yêu cầu xoá. Số chuyến đọc ngầm, không có vòng xoay hay câu lỗi riêng | "Xoá tài khoản" mở hộp thoại · "Giữ tài khoản" quay lại |
 | Hỏi lần hai | Hộp thoại "Xoá vĩnh viễn tài khoản?" | "Huỷ" đóng hộp, không gọi máy chủ · "Xoá vĩnh viễn" gọi xoá |
 | Đang xoá | Nút phải đổi thành "Đang xoá…", cả hai nút khoá. Chạm nền ngoài hộp không đóng hộp | Không có |
 | Đã xoá | Máy chủ trả `200`. Xoá phiên trên máy, về màn chào, snackbar "Tài khoản của bạn đã được xoá." | Đăng ký hoặc đăng nhập tài khoản khác |
-| Gọi lại nhận `401` | Coi như đã xoá xong (danh tính đã bị xoá ở lần trước) | Như Đã xoá |
+| Gọi lại nhận `401 AUTH_TOKEN_*` sau lỗi máy chủ hoặc mất mạng | Coi như đã xoá xong (nhiều khả năng danh tính đã bị xoá ở lần trước) | Như Đã xoá |
+| Lần gọi đầu nhận `401`, hoặc nhận `401 AUTH_SESSION_REVOKED` ở bất kỳ lần nào | Không báo đã xoá. Phiên không còn hiệu lực thì về màn đăng nhập với câu báo phiên đã hết hạn | Đăng nhập lại rồi xoá |
 | Lỗi `503` | Đóng hộp thoại, giữ màn. Câu lỗi theo MASTER §6, kèm mã tham chiếu | Thử lại gửi lại đúng yêu cầu cũ |
 | Mất mạng | Đóng hộp thoại, giữ màn. Câu mất mạng theo MASTER §6 | Thử lại |
 
@@ -53,7 +54,7 @@ Mockup chỉ vẽ bốn trạng thái đầu. Lỗi và mất mạng theo MASTER
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Email ở dòng mở đầu | `GET /api/app/v1/account/me` → `email` (đã có từ lúc khởi động) | Không có email thì bỏ đoạn "tài khoản {email}", chỉ ghi "Xoá vĩnh viễn tài khoản" |
-| Số chuyến đi | `GET /api/app/v1/trip/trips` | Không đếm được thì ghi "Mọi chuyến đi" |
+| Số chuyến đi | `GET /api/app/v1/trip/trips` → `pagination.total` | Đang đọc, không đếm được hoặc bằng 0 thì ghi "Mọi chuyến đi" |
 | Câu "Người đi cùng cũng mất chuyến đó" | Chưa có trong contract (chuyến đi nhóm, FL-27) | Ẩn câu này |
 | Dòng "Bài viết và ảnh" | Chưa có trong contract (bài đăng, FL-25) | Chữ cố định, không cần dữ liệu |
 | Kết quả xoá | `DELETE /api/app/v1/account/me` → `deletedAt` | App không hiện `deletedAt` |

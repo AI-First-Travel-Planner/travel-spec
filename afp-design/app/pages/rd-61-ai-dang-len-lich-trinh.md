@@ -30,6 +30,7 @@ Phần trên là ảnh nơi đến, phần dưới là tờ trắng bo góc trê
 **Phần ảnh** (chiếm phần còn lại phía trên tờ trắng):
 - Ảnh phủ kín, có lớp tối ở mép trên và mép dưới để đọc được chữ trắng.
 - Góc trên trái: nút tròn 48dp mũi tên xuống, nền xanh đêm mờ. Nhãn đọc màn hình "Thu nhỏ, AI vẫn làm tiếp".
+- Góc trên phải: nút ⓘ (vùng chạm 48dp, hình tròn trắng 32dp) khi đang hiện ảnh máy chủ, mở tấm "Thông tin ảnh" của đúng ảnh đang hiện. Chuyến nhiều nơi thì nhãn tên nơi nằm bên trái nút. Ảnh đóng gói, cảnh vẽ không có nút (Sang chốt 30/12/2026).
 - Góc dưới trái: tên nơi đến kiểu bưu thiếp (Phudu 700, chữ vàng viền xanh đêm, nghiêng −3°). Cỡ chữ nhỏ dần theo độ dài tên; nhiều nơi thì "A, B và N nơi". Dưới tên là "{số ngày}, {số người}".
 - Góc dưới phải: La Cà đứng trên mép tờ trắng, đổi tư thế theo bước.
 
@@ -44,7 +45,7 @@ Phần trên là ảnh nơi đến, phần dưới là tờ trắng bo góc trê
 
 **Khi xong:**
 - Tiêu đề "Có {n} phương án cho bạn". Dòng phụ "Bạn xem rồi chọn phương án ưng ý nhé."; chỉ có một phương án thì "Bạn xem có hợp ý không nhé."
-- Các thẻ ảnh đánh số xoè ra, số thẻ theo `optionCount`. Nút chính "Xem {n} phương án". La Cà vui mừng. Ẩn nút thu nhỏ.
+- Các thẻ ảnh đánh số xoè ra, số thẻ theo `optionCount`. Phần trên đang hiện ảnh máy chủ thì các thẻ dùng chính ảnh đó, mỗi thẻ một góc cắt, để nút ⓘ ghi công đúng cho mọi ảnh trên màn. Nút chính "Xem {n} phương án". La Cà vui mừng. Ẩn nút thu nhỏ.
 
 ### Bốn bước
 Theo `PlanJob.stage`. Không ghi phần trăm.
@@ -65,6 +66,7 @@ Theo `PlanJob.stage`. Không ghi phần trăm.
 | Từ 4 ảnh | Mỗi bước một ảnh, mờ dần sang nhau |
 | 1 đến 3 ảnh | Lần lượt các ảnh, khung hình lia sang góc khác theo bước |
 | Không có ảnh | Cảnh vẽ núi đồi, đi từ bình minh, ban ngày, hoàng hôn tới đêm theo bốn bước. Không dùng ảnh của nơi khác |
+| Ảnh máy chủ tải xong giữa chừng | Đổi ở lần đổi khung kế tiếp (đổi bước hoặc đổi nơi), không giật ảnh đang hiện |
 | Chuyến nhiều nơi | Ảnh lần lượt đổi qua từng nơi, nhãn tên nơi ở góc trên phải. Nơi không có ảnh thì bỏ qua |
 
 ## Component
@@ -96,7 +98,7 @@ Không có trạng thái rỗng.
 |---|---|---|
 | Tên điểm đến | `Trip.destinations[].name` theo `order` | Không có trường hợp thiếu |
 | Số ngày, số người | `Trip.calendarDays`, `Trip.travelerCount` | `travelerCount = null` thì chỉ ghi số ngày |
-| Ảnh nơi đến, ảnh trên thẻ | Ảnh có sẵn trong ứng dụng, theo `Destination.code`. Staging chưa trả ảnh (kiểm `/v3/api-docs` 24/12/2026) | Cảnh vẽ |
+| Ảnh nơi đến, ảnh trên thẻ | `GET /trip/destinations` → `photos` (tối đa 4) | Ảnh đóng gói, rồi cảnh vẽ |
 | Trạng thái lượt | `PlanJob.status` | Không có |
 | Bước đang làm | `PlanJob.stage` | Giữ bước đang hiện; chưa có lần nào thì bước 1 |
 | Theo thông tin bạn nhập | Ngày đi, ngày về, số người, ngân sách của chuyến | Không hiện dòng đó |

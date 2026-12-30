@@ -23,6 +23,7 @@ Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy
 - Thanh trên: nút quay lại, tiêu đề "Chuyến đi mới" (chuyến mới) hoặc "Thông tin chuyến" (chuyến đã có).
 - Dải thẻ điểm đến trượt ngang theo thứ tự đi.
   - Mỗi thẻ có ảnh nền và tên nơi. Nơi chưa có ảnh: nền `primary-container`, icon ghim màu `primary`, tên nơi màu `on-primary-container`, không phủ tối, không dùng mảng xanh đặc.
+  - Thẻ đang hiện ảnh máy chủ có nút ⓘ ở góc trên phải (vùng chạm 48dp, hình tròn trắng 32dp). Bấm mở tấm "Thông tin ảnh", không mở Chọn điểm đến. Ảnh đóng gói không có nút (Sang chốt 30/12/2026).
   - Cỡ thẻ: cao 184dp, rộng 236dp khi có 1 nơi, 148dp khi có từ 2 nơi. Thẻ "Chọn điểm đến" khi chưa chọn nơi nào rộng hết lề.
   - Từ 2 nơi thì thẻ có số thứ tự.
   - Cuối dải: thẻ "Chọn điểm đến" khi chưa chọn, "Thêm" khi đã chọn, ẩn khi đủ 5 nơi.
@@ -45,12 +46,13 @@ Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy
 Chọn điểm đến:
 - Tiêu đề "Bạn đi đâu?". Ô tìm "Tìm thành phố, tỉnh", gõ không dấu vẫn tìm được.
 - Chưa chọn nơi nào thì có câu "Chọn theo thứ tự bạn sẽ đi, nhiều nhất 5 nơi." Đã chọn thì thay bằng dải chip "{số} {tên} ×"; bấm chip là bỏ nơi đó.
-- Danh sách nơi: ảnh hoặc icon, tên. Không có dòng tỉnh thành vì `GET /trip/destinations` không trả field này (Sang duyệt 22/12, TASK-020 A1). Nơi đã chọn có số thứ tự bên phải.
+- Danh sách nơi: ảnh hoặc icon, tên. Không có dòng tỉnh thành vì `GET /trip/destinations` không trả field này (Sang duyệt 22/12, TASK-020 A1). Nơi đã chọn có số thứ tự bên phải. Dòng đang hiện ảnh máy chủ có nút ⓘ 48dp ở cuối dòng, trước số thứ tự.
 - Chân màn: "Xong" khi chọn 1 nơi, "Chọn {n} nơi" khi chọn nhiều, mờ khi chưa chọn.
 
 Thứ tự điểm đến:
 - Hai tab "Thứ tự hiện tại" và "AI đề xuất", mỗi tab ghi tổng thời gian di chuyển.
 - Danh sách đánh số. Giữa hai nơi là mũi tên, không ghi thời gian từng chặng (Sang chốt 24/12, TASK-083).
+- Ảnh nhỏ ở mỗi dòng: đang hiện ảnh máy chủ thì có dấu ⓘ ở góc ảnh, chạm ảnh mở tấm "Thông tin ảnh".
 - Ở tab "Thứ tự hiện tại", mỗi dòng có nút "Đưa {nơi} lên" và "Đưa {nơi} xuống".
 - Dòng cuối theo phương tiện giữa các thành phố (Sang duyệt 24/12, TASK-083). Chỉ hiện khi có tổng thời gian:
   - Ô tô cá nhân, xe khách, hoặc chưa chọn: "Thời gian di chuyển là ước tính theo đường bộ."
@@ -103,6 +105,9 @@ Chưa có trong MASTER:
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Danh sách nơi chọn được | `GET /trip/destinations` → `id`, `code`, `name` | Lỗi tải thì trạng thái lỗi trong Chọn điểm đến |
+| Ảnh thẻ điểm đến | `GET /trip/destinations` → `photos[0]`, ghép theo `destinationId` | Ảnh đóng gói; không có thì nền nhạt và icon ghim |
+| Ảnh nhỏ trong danh sách, thứ tự điểm đến | `coverPhoto` | Như trên |
+| Tấm "Thông tin ảnh" | `author`, `license`, `licenseUrl`, `sourceUrl` của ảnh đang hiện | Trường `null` thì ẩn dòng |
 | Điểm đến theo thứ tự | `Trip.destinations[]` theo `order`; gửi `destinationIds` theo thứ tự | Không có |
 | Ngày đi, về, số ngày | `startDate`, `endDate`, `calendarDays` | "Chọn ngày" |
 | Ngân sách | `budgetVnd` | "Nhập số tiền" |

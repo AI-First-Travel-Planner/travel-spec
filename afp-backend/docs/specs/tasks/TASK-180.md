@@ -3,7 +3,7 @@
 **Complexity**: S · **Nhóm việc**: Hoàn thiện · **Estimate**: ~3h · **Session**: 1 phiên
 **Chain**: none
 **Dependencies**: TASK-115 (blocks: bảng `place_photo`, kiểu `Photo`) · `place-api.md` v0.8 (contract) · ADR-E11 mục 12 (Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR)
-**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-180` (30/12/2026): `Place.java` với TASK-170 (chưa code), và cùng giữ số migration kế tiếp. Các file còn lại trùng với TASK-034, 035, 037, 044, 052, 105, 106, 108, 115, 141, 161, 174, đều đã merge
+**Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-180` (30/12/2026): `Place.java` với TASK-170 (PR travel-backend 175), và cùng giữ số migration kế tiếp. Các file còn lại trùng với TASK-034, 035, 037, 044, 052, 105, 106, 108, 115, 141, 161, 174, đều đã merge
 
 > Viết 30/12/2026 theo [CR-020](../../../../afp-ecosystem/cr/CR-020-anh-google-maps-demo.md).
 
@@ -18,7 +18,7 @@ Quán ăn, chỗ ở chưa có ảnh. Bản demo nội bộ cần hiện ảnh c
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-GD1-22, 23 | Gợi ý lưu trú, ăn uống |
-| BRD | BRULE-ATP-50 | Trái câu "Ảnh phải có quyền dùng"; chờ Sang duyệt ngoại lệ, CR-020 Q2 |
+| BRD | BRULE-ATP-50 | Dùng ngoại lệ cho bản demo nội bộ, CR-020 Q2 |
 | PRD hệ | FR-BE-64 (AC-BE-64.1 → 64.3) | v2.21 |
 | CR · ADR | CR-020 · ADR-E11 mục 12 | |
 | Contract | `place-api.md` v0.8 §3.7 | CASC-E-048, không đổi field |
@@ -96,7 +96,7 @@ Không giá trị mong đợi nào của test cũ đổi.
 
 ## 11. Giả định & Câu hỏi mở
 - **Q1 — Nạp những nơi nào?** Chốt 30/12/2026: 300 ảnh Bình đã duyệt, 50 nơi mỗi điểm đến (CR-020 Q1).
-- **Q2 — Ngoại lệ của BRULE-ATP-50.** CR-020 Q2, chờ Sang. **Chặn merge phần code.**
+- **Q2 — Ngoại lệ của BRULE-ATP-50.** Đã thêm vào BRD (CR-020 Q2). Sang đồng ý, Bình báo lại 30/12/2026; chờ duyệt trên PR. PR spec merge trước PR code.
 - **A1 — Link còn dùng được tới lúc demo.** Chưa rõ hạn của link; mở thử lại vài ngày trước buổi demo.
 - **A2 — App không phải sửa.** Đọc mã App ngày 30/12/2026: ẩn giấy phép khi `null`, mở được `sourceUrl`, ảnh tải lỗi thì hiện khung thay thế. Chưa chạy trên máy ảo hay máy thật.
 

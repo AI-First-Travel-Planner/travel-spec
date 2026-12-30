@@ -59,6 +59,8 @@ Chưa có trong MASTER: dòng bình luận có trả lời lồng một tầng, 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
+| Ảnh đại diện người đăng, người bình luận | `avatar` theo `community-api.md` v0.2 §3.2 ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
+| Ảnh của mình ở ô viết | `avatar` của `GET /community/me/profile` (§3.1) ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
 | Ảnh, lời kể, lúc đăng, người đăng | Chưa có trong contract | Không có lời kể thì ẩn khối |
 | Điểm bốn mặt | Chưa có trong contract | Ẩn mặt chưa chấm |
 | Tên nơi, điểm, địa chỉ | Nơi trong dữ liệu: `Place.name`, `rating`, `ratingCount`; địa chỉ chưa có trong contract | `rating` null: ẩn sao. Địa chỉ: "Địa chỉ: chưa xác định" |

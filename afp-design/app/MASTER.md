@@ -178,7 +178,7 @@ Máy bật giảm chuyển động thì mọi hiệu ứng tắt, nội dung kh�
 ### 3.5 Icon, ảnh, nhân vật
 
 - Icon Phosphor (MIT): nét thường cho phần lớn màn, nét đậm ở cỡ 18, bản hai màu cho loại địa điểm và mục cài đặt.
-- Ảnh chỉ dùng cho sáu điểm đến, đóng gói sẵn trong app. Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
+- Ảnh điểm đến lấy từ máy chủ (`Destination.photos`, `coverPhoto`, `trip-api.md` v0.5); chưa có, đang tải hoặc tải lỗi thì dùng ảnh đóng gói sẵn trong app. Ảnh máy chủ luôn có nút ⓘ mở tấm "Thông tin ảnh" (tác giả, giấy phép, ảnh gốc); ảnh đóng gói không có nút này (Sang chốt 30/12/2026). Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
 - Từng địa điểm chưa có ảnh từ backend: hiện khung theo loại (tham quan, ăn uống, nơi ở), không mượn ảnh nơi khác.
 - Nhân vật là ghim bản đồ đội nón lá, năm tâm trạng: chào, đang nghĩ, xong việc, có lỗi, mất mạng.
 
@@ -214,7 +214,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
 | `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
-| `Avatar` | Điều hướng | M1 | Hình vẽ mặc định cho mọi tài khoản vì backend chưa có ảnh đại diện và tên. Chữ cái đầu tên chỉ dùng trong danh sách nhóm, chờ backend. | 51, 34, 35, 38, 42, 49 |
+| `Avatar` | Điều hướng | M1 | Ảnh người dùng đã đặt, cắt giữa trong khung tròn. Chưa có ảnh hoặc ảnh không tải được: hình vẽ mặc định cho chính mình ở Trang chủ, Trang cá nhân, Cài đặt; chỗ khác là chữ tắt của tên. ⟨Δ 30/12 TASK-169⟩ | 51, 34, 35, 38, 42, 49 |
 | `TripStatus` | Chuyến đi | M1 | Bốn trạng thái của chuyến, thêm hai trạng thái của lần tạo. | 11 |
 | `ActivityRow` | Chuyến đi | M1 | Nét liền vì đây là lịch đã chọn. Cảnh báo nằm ngay trong dòng. Thứ tự theo giờ bắt đầu. | 04, 51, 20, 21, 38 |
 | `LegRow` | Chuyến đi | M1 | Số tính gần đúng thì gắn "ước tính". Thiếu thời gian thì ghi "chưa xác định". Không có tuyến thì không vẽ đường trên bản đồ. Chỉ xem, không đổi được phương tiện từng chặng. | 51, 20, 27 |
@@ -336,7 +336,7 @@ Trang màn theo cột Backend. BRD v1.3 cần sửa theo qua phiếu CR, hoặc 
 
 | BRD v1.3 | Backend | Màn |
 |---|---|---|
-| Đăng nhập số điện thoại và OTP (FR-ATP2-01, 04, 07) | Email và mật khẩu, Google | 05, 53, 54, 55; rút 06, 07 |
+| Đăng nhập số điện thoại và OTP (FR-ATP2-01, 04, 07) | Có từ `account-api.md` v1.0: mã SMS lúc đăng ký và quên mật khẩu, đăng nhập bằng số và mật khẩu; Sang chốt làm ở app 30/12/2026, vẽ ở RD-71, RD-72 ⟨Δ 30/12 TASK-173⟩ | 05, 53, 54, 55; rút 06, 07 |
 | Tự liên kết hai tài khoản (FR-ATP2-77) | Google cùng email đã xác minh thì vào chung tài khoản | 45 |
 | Ba ô đồng ý, có ô giữ chuyến ẩn danh (FR-ATP2-08, 85) | Một ô đồng ý; xoá tài khoản là xoá hết | 10, 46, 47, 53 |
 | Bản sao lưu mất sau 7 ngày | Tối đa 30 ngày | 47 |

@@ -1,5 +1,5 @@
 ---
-version: v0.1.1
+version: v0.1.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -199,7 +199,7 @@ Các công tắc khác của RD-39e (`activityReminder`, `delayAndWeather`, `inv
 
 - `notification`: câu cố định ở §3.3. `data`: `{ "type": "…", "notificationId": "…" }`, mọi giá trị là chuỗi.
 - Chạm vào ⇒ app gọi §2.2 rồi mở đích.
-- App đang mở: không hiện thông báo hệ thống, chỉ gọi lại §2.4. Đang ở màn chờ của lượt tạo đó ⇒ bỏ qua, vì §2.2 của `itinerary-api.md` đã báo.
+- App đang mở: hiện thông báo hệ thống bằng thông báo cục bộ, chỉ có tiêu đề là đúng câu nhận được, cùng `tag = notificationId` để không trùng dòng; và gọi lại §2.4. Đang ở màn chờ của lượt tạo đó ⇒ không hiện `plan.job.completed`, vì §2.2 của `itinerary-api.md` đã báo; đẩy không mang `jobId` nên app bỏ mọi `plan.job.completed` khi đang ở màn chờ (CR-017).
 - Giao **ít nhất một lần, có thể mất**: có thể tới hai lần với cùng `notificationId` (máy thay dòng cũ); quá 1 giờ chưa gửi được ⇒ bỏ. Hộp thông báo mới là nguồn đúng.
 
 | Gửi Google (FCM) | Không gửi |
@@ -244,6 +244,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.1.2 | 30/12/2026 | §3.6: app đang mở thì hiện thông báo cục bộ thay vì chỉ gọi lại §2.4. Không đổi field, endpoint, mã lỗi; Backend không đổi mã. Nguồn: CR-017 | CASC-E-050 |
 | v0.1.1 | 29/12/2026 | `actor` có thêm `avatar` theo `ProfileSummary` của `community-api.md` v0.2. Additive. Nguồn: TASK-177 | CASC-E-047 |
 | v0.1 | 19/12/2026 | Tạo: 8 endpoint, 5 loại thông báo từ tính năng đã có, công tắc 2 nhóm, thông điệp đẩy FCM. Từ nháp RD `notification.md` v0.1-draft. 20/12: chốt CQ-NT-01…04 (§7), công tắc chỉ điều khiển đẩy | CASC-E-030 |
 
