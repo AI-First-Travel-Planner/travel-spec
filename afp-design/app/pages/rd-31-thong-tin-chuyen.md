@@ -43,7 +43,7 @@ Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy
 - Chân màn cố định:
   - Chuyến mới hoặc chuyến chưa có lịch: nút chính "Lên lịch với AI". Khi đủ thông tin, dưới đó có nút chữ "Lưu, lên lịch sau" (chuyến mới) hoặc "Lưu thay đổi" (chuyến chưa có lịch, đã sửa). Chưa đủ thông tin hoặc chưa sửa gì thì nút chữ không hiện, không để nút mờ. Đang gửi thì nút giữ nguyên chỗ, hiện vòng chờ.
   - Chuyến đã có lịch trình hoặc đang có phương án: chỉ có nút chính "Lưu thay đổi", mờ khi chưa sửa gì.
-- ⟨Δ 31/12 TASK-210⟩ Vào từ La Cà: hình La Cà rộng 64dp ở góc dưới phải, nằm trên chân màn, bên trái là bong bóng "Mình điền sẵn rồi nè. Bạn xem lại rồi bấm tạo nhé!" (nền `surface`, bo `md`, bóng thẻ). Chạm bong bóng hoặc bắt đầu sửa thì bong bóng ẩn, hình còn lại và không nhận chạm. Không che nút ở chân màn.
+- ⟨Δ 31/12 TASK-210⟩ Vào từ La Cà: hình La Cà rộng 64dp ở góc dưới phải, nằm trên chân màn, bên trái là bong bóng "Mình điền sẵn rồi nè. Bạn xem lại rồi bấm tạo nhé!" (nền `primaryContainer`, bo `md`, bóng thẻ). Chạm bong bóng hoặc bắt đầu sửa thì bong bóng ẩn, hình còn lại và không nhận chạm. Không che nút ở chân màn.
 
 Chọn điểm đến:
 - Tiêu đề "Bạn đi đâu?". Ô tìm "Tìm thành phố, tỉnh", gõ không dấu vẫn tìm được.

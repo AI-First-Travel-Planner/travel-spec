@@ -41,7 +41,7 @@ Người dùng nhờ La Cà lên lịch ở cuộc hỏi chung. La Cà hỏi d�
 | Đủ rồi mà câu sau La Cà gom lại (`tripDraft` có, chưa đủ) | Không còn nút nào, tới khi đủ lại |
 | Đủ rồi mà câu sau nói chuyện khác (`tripDraft` là `null`) | Nút giữ ở câu cũ |
 | Chờ trả lời, lỗi, mất mạng, hết lượt | Như TASK-121 §4 |
-| RD-31 vào từ La Cà | La Cà rộng 64 ở góc dưới phải, nằm trên chân màn; bong bóng nền `surface`, bo `md`, bóng `card`, bên trái hình |
+| RD-31 vào từ La Cà | La Cà rộng 64 ở góc dưới phải, nằm trên chân màn; bong bóng nền `primaryContainer` (không chìm vào thẻ trắng phía sau), bo `md`, bóng `card`, bên trái hình |
 | RD-31 sau khi ẩn bong bóng | Còn hình La Cà, không nhận chạm |
 | RD-31 vào từ chỗ khác | Không có La Cà |
 
