@@ -30,8 +30,8 @@ Người dùng có lịch đã lưu nhưng chưa có cách xem lại cả chuy�
 | PRD | FR-CD-51 (`docs/rd-spec/PRD.md`): AC-CD-51.1 (rỗng), AC-CD-51.2 (tự phát, trừ khi giảm chuyển động) | AC-CD-51.3 (xuất video) thuộc TASK-044 |
 | Userflow | UF-10 · R-10.1 (chưa có lịch trình thì chưa có gì để nhìn lại) | |
 | NFR | rule 04 (4 trạng thái, nhãn thiếu, không log vị trí) · vùng chạm ≥48dp, chữ 130% | |
-| ADR | ADR-E05 (bản đồ hiển thị) qua seam TASK-031 | Không có quyết định kiến trúc mới |
-| Contract CONSUME | `route-api.md` v0.3 §2.1, §3.1 · `itinerary-api.md` §2.7, §3.3 → §3.6. Cả hai route `impl` trong `registry.md` | Không đổi contract |
+| ADR | ADR-E05 (bản đồ hiển thị) qua seam TASK-031 | Thư mục feature mới: §11 A6 |
+| Contract CONSUME | `route-api.md` v0.3 §2.1, §3.1 · `itinerary-api.md` v0.20 §2.7, §3.3 → §3.6, §3.9 · `place-api.md` §3.1 (`place.address`). Cả hai route `impl` trong `registry.md` | Không đổi contract |
 | Design | `specs/afp-design/app/pages/rd-15-nhin-lai-chuyen-di.md` (khung RD-15, 15b, 15c, 15d, 15i) · export `rd-15-nhin-lai-chuyen-di.png`, `rd-15-nhin-lai-chuyen-di@states.png` · prototype `spikes/design/man-15.js` · lối vào `rd-11-chuyen-di-cua-toi.md` dòng 35 | `MASTER.md`: `AppBar`, `MapView`, `Mascot`, `StateView`, `PlaceTile`, `IconButton`, `Snackbar` |
 | Consumer | `afp-app` | |
 | Chain | TASK-043: dữ liệu, dòng thời gian, phim, rỗng, lối vào. TASK-044: tuỳ chọn phim, xuất video | |
@@ -49,7 +49,7 @@ Người dùng có lịch đã lưu nhưng chưa có cách xem lại cả chuy�
   - Sang ngày mới: 1,2 giây, không có đoạn "đi".
   - `dayNumber` khác null: chỉ lấy các nơi của ngày đó (TASK-044 dùng).
   - `frameAt(timeline, t)` trả: loại đoạn, vị trí La Cà (đi trên `path` theo tỉ lệ ease-in-out; không có `path` thì nội suy thẳng để dời camera, không vẽ đường), số ngày, nơi trên thẻ, giờ đồng hồ, phần tuyến đã đi, mức phóng.
-  - Mức phóng: 15 khi dừng. Khi đi, hạ mức phóng vừa đủ để nền không trôi quá 260dp mỗi giây (thấp nhất 5), đổi êm ở 20% đầu và 20% cuối đoạn. Sang ngày: phóng thu lại rồi mở ra, đổi chỗ ở giữa đoạn.
+  - Mức phóng: 15 khi dừng. Khi đi, hạ mức phóng vừa đủ để tốc độ trôi trung bình của đoạn, tính ở mức phóng đó, không quá 260dp mỗi giây (thấp nhất 5), đổi êm ở 20% đầu và 20% cuối đoạn. Sang ngày: phóng thu lại rồi mở ra, đổi chỗ ở giữa đoạn.
 - **FR-T043-3 — Bổ sung seam bản đồ `lib/core/map/`.** `AppMapController.moveTo(MapLatLng center, double zoom)` đặt camera ngay, không chuyển động. `AppMap.interactive` (mặc định `true`); `false` thì tắt kéo và phóng. `MapViewport { center, zoom, size }` có `project(MapLatLng)` đổi toạ độ sang dp theo phép chiếu Web Mercator (ô 512dp ở mức phóng 0). RD-56 và RD-02 không đổi hành vi.
 - **FR-T043-4 — Màn phim RD-15, 15b, 15c, 15d.** `RecapScreen(trip: TripSummary)`.
   - Thanh trên: nút quay lại, tiêu đề "Nhìn lại chuyến đi".
@@ -69,7 +69,7 @@ Màn: RD-15, khung RD-15, 15b, 15c, 15d, 15i. Token, màu ngày, chữ theo `MAS
 | Trạng thái | Khi nào | Hiển thị | Hành động |
 |---|---|---|---|
 | Đang tải | Đang gọi repository | `AsyncStateView` vòng chờ, tiêu đề "Nhìn lại chuyến đi" | Quay lại |
-| Lỗi | `ServerFailure`, `ApiFailure` khác 404 | `l.stateErrorMessage` | "Thử lại" gọi lại `load` |
+| Lỗi | `ServerFailure`, `NetworkFailure` (hết giờ chờ), `ApiFailure` khác 404 | `l.stateErrorMessage` | "Thử lại" gọi lại `load` |
 | Mất mạng | `OfflineFailure` | `l.stateOfflineMessage` | "Thử lại" |
 | Không còn chuyến | `ApiFailure(TRIP_NOT_FOUND)` | Snackbar `l.tripNotFound`, đóng màn | Không |
 | Rỗng (RD-15i) | Không nơi nào có toạ độ, hoặc `ITINERARY_NOT_FOUND` | La Cà suy nghĩ, "Chưa có gì để nhìn lại", câu hướng dẫn | "Mở lịch trình" |
@@ -109,7 +109,7 @@ Hai GET, không `Idempotency-Key`. DTO chỉ đọc field trong bảng, field kh
 | `days[].destinationId` | UUIDv7 | — | Tên thành phố (đối chiếu `TripSummary.destinations`) |
 | `days[].activities[].id` | UUIDv7 | — | Ghép với `points[].activityId` |
 | `days[].activities[].startTime`, `endTime` | `HH:mm` | — | Giờ đồng hồ |
-| `days[].activities[].place.address` | string | có | Dòng địa chỉ (đã dùng ở RD-56, TASK-147) |
+| `days[].activities[].place.address` | string | có | Dòng địa chỉ (`place-api.md` §3.1; RD-56 đã dùng, TASK-147) |
 | `days[].legs[]` | `fromActivityId`, `toActivityId`, `transportMode`, `distance.meters`, `duration.minutes` | `transportMode`, `meters`, `minutes` có thể null | Phương tiện, quãng đường, thời gian chạy đồng hồ |
 
 Không thêm field, không đổi contract.
@@ -126,7 +126,7 @@ n/a. Không lưu cục bộ. `RecapFilm` chỉ sống trong state của màn.
 - **Phương tiện, quãng đường:** tên phương tiện dùng chữ có sẵn của RD-56, quãng đường theo `km()` ("0.6 km"). Thiếu `transportMode` hoặc không có chặng: "Di chuyển" với icon đường đi. Không có `meters`: chỉ hiện tên phương tiện.
 - **Giờ đồng hồ:** đang dừng = `startTime` của nơi đó. Đang đi = giờ rời nơi trước (`endTime`, thiếu thì `startTime`) cộng `tỉ lệ thời gian đã qua của đoạn (tuyến tính) × minutes`, làm tròn phút. Không có `minutes`: tạm lấy 20 phút (§11 A2). `startTime` null: ẩn thẻ đồng hồ.
 - **Tên thành phố:** `TripSummary.destinations` khớp `destinationId` của ngày; không khớp thì `TripSummary.title`; cả hai null thì `l.notDetermined`.
-- **Lệch phiên bản:** `itineraryVersion` khác `Itinerary.version` thì tải lại cả hai đúng một lần; vẫn lệch thì dùng dữ liệu vừa tải, như RD-56 (TASK-086 FR-T086-4). Mapper ghép theo `activityId` nên phần không khớp chỉ thiếu giờ hoặc phương tiện.
+- **Lệch phiên bản:** `itineraryVersion` khác `Itinerary.version` thì tải lại cả hai đúng một lần; vẫn lệch thì dùng dữ liệu vừa tải, lần tải lại lỗi thì giữ kết quả lần đầu, như RD-56 (TASK-086 FR-T086-4). Mapper ghép theo `activityId` nên phần không khớp chỉ thiếu giờ hoặc phương tiện.
 - **Một nơi duy nhất:** phim chỉ có một đoạn dừng, `T = 1,4`.
 - **Không lộ dữ liệu ngoài phim:** không hiện chi phí, người đi cùng.
 - **Quyền riêng tư:** không xin quyền vị trí. Không log toạ độ, tên nơi.
@@ -138,7 +138,7 @@ n/a. Không lưu cục bộ. `RecapFilm` chỉ sống trong state của màn.
 |---|---|---|---|---|
 | `TRIP_NOT_FOUND` | 404 | Không tìm thấy chuyến đi. | Trip not found. | Snackbar `l.tripNotFound`, đóng màn |
 | `ITINERARY_NOT_FOUND` | 404 | theo `itinerary-api.md` §4 | theo `itinerary-api.md` §4 | Trạng thái rỗng RD-15i (R-10.1) |
-| `COMMON_INTERNAL_ERROR` | 500 | Có lỗi xảy ra, vui lòng thử lại. | — | `l.stateErrorMessage` + "Thử lại" |
+| `COMMON_INTERNAL_ERROR` | 500 | Có lỗi xảy ra, vui lòng thử lại. | Something went wrong, please retry. | `l.stateErrorMessage` + "Thử lại" |
 | Mất mạng | — | — | — | `l.stateOfflineMessage` + "Thử lại" |
 | Thân trả về sai dạng | — | — | — | `l.stateErrorMessage` + "Thử lại"; không lộ thân thô |
 
@@ -152,7 +152,7 @@ n/a. Không lưu cục bộ. `RecapFilm` chỉ sống trong state của màn.
 ## 9. Acceptance Criteria (EARS)
 
 - AC-1: WHEN người dùng mở Quản lý chuyến đi của một chuyến đã có lịch trình ở RD-11d THE SYSTEM SHALL hiện dòng "Nhìn lại chuyến đi"; WHEN chuyến chưa có lịch trình THE SYSTEM SHALL không hiện dòng đó.
-- AC-2: WHEN màn tải xong phim có ít nhất một nơi có toạ độ AND máy không bật giảm chuyển động THE SYSTEM SHALL tự phát phim từ nơi đầu tiên với thẻ "Ngày 1" (AC-CD-51.2).
+- AC-2: WHEN màn tải xong phim có ít nhất một nơi có toạ độ AND bản đồ nền đã sẵn sàng AND máy không bật giảm chuyển động THE SYSTEM SHALL tự phát phim từ nơi đầu tiên với thẻ "Ngày 1" (AC-CD-51.2).
 - AC-3: WHILE máy bật giảm chuyển động THE SYSTEM SHALL đứng ở khung đầu và chỉ phát khi người dùng bấm "Phát".
 - AC-4: WHEN phim chạy qua chuyến 2 ngày THE SYSTEM SHALL đưa La Cà qua các nơi có toạ độ đúng thứ tự lịch trình và hiện chữ lớn "Ngày 2" khi sang ngày thứ hai.
 - AC-5: IF một nơi không định vị được hoặc một đoạn không có đường THEN THE SYSTEM SHALL bỏ qua nơi đó và không vẽ đường giả.
@@ -187,6 +187,7 @@ TDD: `test(TASK-043)` đỏ trước `feat(TASK-043)`. Bản đồ thay bằng `
 | TC-18 | Widget: khoá bản đồ bị từ chối | Có "Không tải được bản đồ."; không có La Cà, ghim; không tự phát; bấm "Phát" thì thẻ vẫn đổi nơi | — |
 | TC-19 | Widget: `TRIP_NOT_FOUND` · `ITINERARY_NOT_FOUND` | Đóng màn kèm snackbar · trạng thái rỗng | — |
 | TC-20 | `frameAt`: đoạn đi 100 km | Mức phóng giữa đoạn thấp hơn lúc dừng, không dưới 5; hai đầu đoạn bằng mức lúc dừng | — |
+| TC-21 | Widget: nơi không có `place.address` · app về nền khi đang phát | "Địa chỉ: chưa xác định" · phim dừng, nút "Phát" | — |
 
 Không gọi AI, không cần eval case (rule 07). Khi có máy ảo hoặc máy thật và khoá bản đồ: đối chiếu export (rule 08), kiểm ghim nằm đúng chỗ trên nền bản đồ.
 
@@ -201,9 +202,16 @@ Không gọi AI, không cần eval case (rule 07). Khi có máy ảo hoặc máy
 | Lệch phiên bản | Báo lỗi sau một lần tải lại | Dùng dữ liệu vừa tải | Cùng cách với RD-56 |
 | Địa chỉ | Luôn "chưa xác định" | `place.address`, thiếu mới ghi "chưa xác định" | Staging đã trả (TASK-147) |
 | TC-10 | Seam nhận ghim, tuyến | Seam nhận `moveTo`; ghim, tuyến ở lớp phim | FR-T043-3 |
+| AC-2, FR-T043-5, TC-10 | Tải xong là tự phát | Chờ thêm bản đồ nền sẵn sàng; bản đồ lỗi thì không tự phát | Phim 20 giây chạy trên nền trống thì người xem mất phần đầu |
+| §4, sang ngày mới | Hành động "Không" | Vẫn tạm dừng, kéo được | Thanh điều khiển luôn có trên màn |
+| Quãng đường | "1,2 km", "800 m" | `km()`: "1.2 km", "0.8 km" | Cùng cách viết với RD-63, RD-56 và khung RD-15b |
+| Sửa `lib/core/map/` | Seam thiếu thì dừng | Bổ sung `moveTo`, `interactive`, `MapViewport` | Seam hiện không đặt được tâm và mức phóng |
+| TC-06 | Có nhãn "Đang đến" | Loại đoạn "đang đi"; nhãn kiểm ở TC-12 | Hàm thuần không trả chữ. Giá trị giờ giữ nguyên |
+| TC-07 | Kịch bản `empty` ra phim rỗng | Kiểm phim rỗng ở TC-02, TC-08 | Không còn kịch bản giả |
+| Thêm mới | — | AC-9, TC-17 → TC-21 | Bản đồ nền lỗi, phép chiếu, mức phóng, thiếu địa chỉ, về nền |
 | Tham số ngày | `dayIndex` | `dayNumber` | Trùng tên với RD-56; giá trị vẫn là `dayIndex` của contract |
 
-Test TASK-163 đang khẳng định RD-11d không có dòng "Nhìn lại chuyến đi" (TASK-163 §11 Q1: ẩn "tới khi có màn thật"). Màn đã có nên bỏ đúng chuỗi đó khỏi danh sách ẩn.
+**Giá trị kỳ vọng đổi ở test đã có (Type B, hard rule #3, cần Sang chốt):** TASK-163 TC-03, AC-05 (`trip_manage_screen_test.dart`): RD-11d từ đúng 4 dòng thành 5 dòng, "Nhìn lại chuyến đi" ra khỏi danh sách chữ bị ẩn (6 còn 5 chữ). TASK-163 §11 Q1 đã ghi ẩn "tới khi có màn thật".
 
 - **Q1 (CR):** F-51 ghi "Could · Cần CR". Sang giao làm ngày 30/12/2026 (`00-authority` §A, rule 08 luật 1); PO lập CR song song.
 - **A1:** đoạn không có đường: camera lướt thẳng, không vẽ tuyến. Design ghi "cách thể hiện chưa vẽ trong mockup".
@@ -211,6 +219,7 @@ Test TASK-163 đang khẳng định RD-11d không có dòng "Nhìn lại chuyế
 - **A3:** thêm SP-47 vào `TEST_PLAN.md` trong cùng lượt.
 - **A4:** DTO riêng của `trip_recap`, không import feature `map` (rule 03 luật 3), như TASK-086 đã làm với `itinerary`.
 - **A5:** `moveTo` đi qua kênh nền tảng nên nền bản đồ có thể chậm hơn lớp phim một, hai khung khi camera chạy. Kiểm trên máy; thấy rõ thì làm trễ lớp phim bằng đúng khoảng đó.
+- **A6:** thư mục `lib/features/trip_recap/` có từ bản 22/12, chưa có trong bảng ở rule 03. Bổ sung dòng đó ở PR ghim spec của phiếu này, tách khỏi phần mã.
 
 ## 12. Files to Create/Modify
 
