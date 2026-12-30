@@ -53,6 +53,7 @@
 | SP-46 | Tài khoản A (staging) theo dõi B và C, B theo dõi A → A mở Trang cá nhân → chạm "người theo dõi", "Theo dõi lại" nếu có → đóng → chạm "đang theo dõi" → bỏ theo dõi C → theo dõi lại → bỏ theo dõi → đóng tấm, xem số → mở lại tấm → chạm tên B, quay lại; tắt mạng rồi mở tấm, bật mạng → Thử lại | F-69 (TASK-183) | Danh sách đúng người thật; bỏ theo dõi thì dòng C còn đó, mở lại tấm mới mất; số "đang theo dõi" đổi theo; mở đúng trang của B; mất mạng thì báo mất mạng, không báo chưa theo dõi ai |
 | SP-47 | Tài khoản thử (staging) → mở một nơi chưa chấm → chạm sao thứ 4, viết một câu, Gửi đánh giá → sửa thành 5 sao, Lưu → Xoá đánh giá → Hoàn tác → xoá lại; tắt mạng rồi gửi | F-60 (TASK-184) | Điểm và số lượt ở đầu trang đổi sau mỗi lần; Hoàn tác trả đúng số sao và câu cũ; mất mạng thì tấm vẫn mở, giữ chữ đã gõ |
 | SP-48 | Tài khoản thử (staging) → mở một nơi có trong chuyến công khai → chạm "Có trong {n} lịch trình" → chạm một chuyến, quay lại; mở một nơi không có trong chuyến nào | F-60 (TASK-185) | Tấm chỉ có chuyến công khai, mở đúng RD-10; nơi không có chuyến nào thì không có dòng này |
+| SP-49 | Hai tài khoản thử A, B (staging): B chấm một nơi có viết lời → A mở nơi đó → Xem tất cả → chạm tên B, quay lại → ba chấm → Báo cáo B → chặn B ở trang của B, quay lại nơi đó | F-60 (TASK-186) | A thấy đánh giá của B, đúng sao và ngày; báo "Đã gửi báo cáo"; chặn xong thì đánh giá của B mất và số lượt giảm |
 
 ## (b) Automation
 
