@@ -153,7 +153,7 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 **Sang chốt 28/12/2026:** banner khi app đang mở (mở CR-017); tách phiếu này khỏi TASK-154; journal `2026-12-28-noi-day-va-tai-anh.md`.
 
 - **Q1, quyền `VIBRATE`: Sang chốt cho phép 30/12/2026.** `flutter_local_notifications` 22.3.3 khai `VIBRATE` và `POST_NOTIFICATIONS` trong manifest của package. Quyền thường, không có hộp hỏi người dùng, không thu dữ liệu; ADR-E10 đã sửa cùng ngày.
-- **Q3, xấp xỉ `plan.job.completed`:** contract (sau CR-017) bỏ banner ở "màn chờ của lượt tạo đó"; đẩy không mang `jobId` nên app bỏ mọi `plan.job.completed` khi màn chờ ở trên cùng và còn tự báo được. CR-017 ghi cùng câu này.
+- **Q3, xấp xỉ `plan.job.completed`:** contract (sau CR-017) bỏ banner ở "màn chờ của lượt tạo đó"; đẩy không mang `jobId` nên app bỏ mọi `plan.job.completed` khi màn chờ ở trên cùng và còn tự báo được. CR-017 ghi xấp xỉ này; phiếu thu hẹp thêm: hết giờ chờ hoặc lượt lỗi thì vẫn hiện.
 - **Q4, gọi lại §2.4:** CR-017 phương án A có "và gọi lại §2.4": phiếu này gọi `unreadCountController.refresh()` của TASK-150 mỗi khi `onMessage` tới lúc ở màn chính (FR-T152-1).
 - **Q2, CR-017: đã ký 30/12/2026.** Contract lên v0.1.2 (v0.1.1 đã dùng cho ảnh đại diện, CASC-E-047). PR sửa contract merge thì ghim lại submodule `specs/` rồi mới `/implement-task`.
 - **Q5, một thông báo ra hai dòng: Sang chốt chấp nhận 30/12/2026.** Máy chủ gửi lặp cùng `notificationId`, lần đầu lúc app đang mở, lần sau lúc app ở nền: dòng của app và dòng FCM khác mã nên không thay nhau. Contract §3.6 ghi "máy thay dòng cũ"; đây là ca lệch được chấp nhận, đổi lại bấm dòng nào ra đúng dòng đó.
