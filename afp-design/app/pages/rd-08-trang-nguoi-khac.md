@@ -57,7 +57,8 @@ Chưa có trong MASTER: menu tuỳ chọn bật ra từ nút ba chấm; thẻ "�
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Tên, tên người dùng, ảnh, giới thiệu | Chưa có trong contract | Hình mặc định, ẩn giới thiệu |
+| Ảnh đại diện | `avatar` theo `community-api.md` v0.2 §3.1 ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
+| Tên, tên người dùng, giới thiệu | Chưa có trong contract | Ẩn giới thiệu |
 | Số người theo dõi, lượt thích, "Đang theo dõi bạn" | Chưa có trong contract | Ẩn hàng số và nhãn |
 | Trạng thái theo dõi, ẩn bài, chặn | Chưa có trong contract | Ẩn nút và mục menu |
 | Chuyến đi chung | Chưa có trong contract (thành viên chuyến, FL-27) | Ẩn thẻ |

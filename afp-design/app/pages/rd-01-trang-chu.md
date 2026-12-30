@@ -74,7 +74,7 @@ Chưa có trong MASTER:
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Tên trong "Chào {tên}", ảnh đại diện | Chưa có trong contract (`Account` không có tên, ảnh) | Ảnh mặc định của MASTER `Avatar`; chưa chốt câu chào khi thiếu tên |
+| Tên trong "Chào {tên}", ảnh đại diện | `displayName`, `avatar` của `GET /community/me/profile` (`community-api.md` v0.2 §3.1) ⟨Δ 30/12 TASK-170⟩ | Hình mặc định của MASTER `Avatar`; thiếu tên thì "Chào bạn" (BUG-012) |
 | Danh sách chuyến | `GET /trip/trips` → `TripSummary` | Không có chuyến thì ẩn mục |
 | Tên chuyến | `destinations[].name` theo `order`, kèm số ngày từ `calendarDays` | Không có trường hợp thiếu |
 | Trạng thái chuyến | `planning.jobStatus` (`queued`, `running` → "AI đang lên lịch trình"), `planning.optionsPending` → "Có 3 phương án, chọn một", `hasItinerary` → "Đã lưu lịch trình", `itineraryMismatch` → "Lịch trình chưa khớp", còn lại "Chưa có lịch trình" | Không có |

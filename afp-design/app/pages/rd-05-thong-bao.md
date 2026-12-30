@@ -71,6 +71,7 @@ Chưa có trong MASTER: dòng thông báo (ảnh hoặc icon, chữ, giờ, dấ
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Danh sách thông báo, trạng thái đã đọc | Chưa có trong contract | Không dựng thẻ Tất cả |
+| Ảnh người gửi ở dòng thông báo | `actor.avatar` theo `notification-api.md` v0.1.1 §3.1 ⟨Δ 30/12 TASK-171⟩ | Icon theo loại thông báo |
 | Phương án AI đã xong | `GET /trip/trips/{tripId}` → `planning`; số phương án từ `GET /planner/plan-jobs/{jobId}/options` | Không có `planning` thì không có dòng |
 | Lời mời, yêu cầu tham gia, nhận lời, từ chối | Chưa có trong contract (FL-27) | Ẩn thẻ Lời mời và Yêu cầu |
 | Hai người cùng sửa, thay đổi trong chuyến | Chưa có trong contract | Ẩn dòng |
