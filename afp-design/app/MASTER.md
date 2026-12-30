@@ -214,7 +214,7 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | `StateView` | Phản hồi | M1 | Màn nào lấy dữ liệu từ máy chủ cũng có đủ bốn trạng thái. | 09, 51, 52, 11, 17, 20, 21, 22, 23, 26, 33, 35, 36, 37, 38, 39, 44, 48, 49 |
 | `TripCard` | Chuyến đi | M1 | Tên chuyến là các điểm đến theo thứ tự, ảnh là ảnh điểm đến. Thẻ lớn cho chuyến gần nhất, dòng nhỏ cho bản nháp và chuyến đã qua. | 51, 11, 49 |
 | `PlaceTile` | Chuyến đi | M1 | Khung theo loại địa điểm và tên. Backend chưa có ảnh địa điểm, không mượn ảnh nơi khác. Chưa có điểm đánh giá thì ẩn. | 36 |
-| `Avatar` | Điều hướng | M1 | Ảnh người dùng đã đặt, cắt giữa trong khung tròn. Chưa có ảnh hoặc ảnh không tải được: hình vẽ mặc định cho chính mình, chữ tắt của tên cho người khác. ⟨Δ 30/12 TASK-169⟩ | 51, 34, 35, 38, 42, 49 |
+| `Avatar` | Điều hướng | M1 | Ảnh người dùng đã đặt, cắt giữa trong khung tròn. Chưa có ảnh hoặc ảnh không tải được: hình vẽ mặc định cho chính mình ở Trang chủ, Trang cá nhân, Cài đặt; chỗ khác là chữ tắt của tên. ⟨Δ 30/12 TASK-169⟩ | 51, 34, 35, 38, 42, 49 |
 | `TripStatus` | Chuyến đi | M1 | Bốn trạng thái của chuyến, thêm hai trạng thái của lần tạo. | 11 |
 | `ActivityRow` | Chuyến đi | M1 | Nét liền vì đây là lịch đã chọn. Cảnh báo nằm ngay trong dòng. Thứ tự theo giờ bắt đầu. | 04, 51, 20, 21, 38 |
 | `LegRow` | Chuyến đi | M1 | Số tính gần đúng thì gắn "ước tính". Thiếu thời gian thì ghi "chưa xác định". Không có tuyến thì không vẽ đường trên bản đồ. Chỉ xem, không đổi được phương tiện từng chặng. | 51, 20, 27 |
