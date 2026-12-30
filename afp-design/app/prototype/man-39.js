@@ -2,6 +2,8 @@
 STATE.st = () => ({ open: '', lang: 'Tiếng Việt', cur: 'VND', auto: false, dark: false, push: new Set(['r', 'l', 'i', 'g', 'm']), code: '', in: '', fb: { k: 0, v: '' } });
 /* on: đang tắt mạng; dl: các chuyến đã tải và lúc tải; was: bản chụp lúc mất mạng, để biết chuyến nào đã sửa; q: các chuyến đang gửi lên */
 STATE.of = () => ({ on: false, dl: new Map([['dn', '08:40 hôm nay']]), load: null, was: {}, q: [] });
+/* Tài khoản số điện thoại: ph là số đăng nhập, rỗng là tài khoản email hoặc Google. m: email liên hệ; ok: đã xác minh; no: đã lưu mà chưa gửi được thư; v, er: ô đang nhập và lỗi của ô */
+STATE.ce = () => ({ ph: '', m: '', ok: false, no: false, v: '', er: '', busy: false });
 const LANG39 = ['Tiếng Việt', 'English', 'ไทย', '日本語', '繁體中文', '简体中文', 'Русский', 'हिन्दी', '한국어', 'Français', 'Deutsch', 'Español'];
 /* Tỷ giá minh hoạ: một đơn vị đổi được bao nhiêu đồng */
 const CUR39 = { VND: ['₫', 'Việt Nam Đồng', 1], USD: ['$', 'Đô la Mỹ', 26300], EUR: ['€', 'Euro', 30500], GBP: ['£', 'Bảng Anh', 35000], JPY: ['¥', 'Yên Nhật', 168], KRW: ['₩', 'Won Hàn Quốc', 18], THB: ['฿', 'Baht Thái Lan', 810], SGD: ['S$', 'Đô la Singapore', 20300], AUD: ['A$', 'Đô la Úc', 17300], CAD: ['C$', 'Đô la Canada', 18900], TWD: ['NT$', 'Đô la Đài Loan', 850], RUB: ['₽', 'Rúp Nga', 330], INR: ['₹', 'Rupee Ấn Độ', 295] };
@@ -15,7 +17,7 @@ const paint39 = (app, root) => {
 
 /* Những màn và việc phải có mạng mới làm được. Còn lại dùng dữ liệu đã tải */
 const NET39 = { explore: ['Khám phá', 1], social: ['Cộng đồng', 3], chat: ['Trò chuyện'], user: ['Trang cá nhân'], post: ['Bài viết'], shared: ['Lịch trình được chia sẻ'], place: ['Địa điểm'], tours: ['Tour'], tour: ['Tour'] };
-const DO39 = new Set(['plan', 'start31', 'go31', 'redo', 'redo2', 'goal65', 'run65', 'ask28', 'add18', 'send50', 'yes05', 'req05', 'join13', 'dl39', 'mail39', 'send39', 'okcode39']);
+const DO39 = new Set(['plan', 'start31', 'go31', 'redo', 'redo2', 'goal65', 'run65', 'ask28', 'add18', 'send50', 'yes05', 'req05', 'join13', 'dl39', 'mail39', 'send39', 'okcode39', 'save39', 'resend39', 'drop39']);
 const need39 = (S, n) => S.of.on && NET39[n] && `<div class="c64"><header class="nh39">${NET39[n][1] ? '' : ib('arrow-left', 'Quay lại', a('back'))}<h1>${NET39[n][0]}</h1></header><div class="scroll"><div class="state">${mascot('hi', 'still')}<b>Phần này cần có mạng</b><p>Các chuyến đi đã tải vẫn xem và sửa được.</p><button type="button" class="btn primary" ${a('net39')}>Dùng mạng trở lại</button><button type="button" class="btn text" ${a('go', 'trips', 'Chuyến đi')}>Xem chuyến đã tải</button></div></div></div>${NET39[n][1] ? NAV(NET39[n][1]) : ''}`;
 const stop39 = (app, f) => app.S.of.on && DO39.has(f) && (app.toast('Việc này cần có mạng. Bạn đang tắt mạng trong Cài đặt'), true);
 const far39 = (S, k) => S.of.on && !S.of.dl.has(k);
@@ -28,12 +30,16 @@ const sw39 = (ic, n, act, on, sub, off) => `<label class="switchrow">${ic ? I(ic
 const pick39 = (S, k, l, note) => S.st.open === k ? `<div class="pk39"><div>${l.map(([v, t]) => `<button type="button" aria-pressed="${S.st[k] === v}" ${a('set39', k, v)}>${t}</button>`).join('')}</div>${note ? `<p>${note}</p>` : ''}</div>` : '';
 const tog39 = (S, ic, n, k, val) => row39(ic, n, a('open39', k), { val, go: S.st.open === k ? 'caret-up' : 'caret-down', more: `aria-expanded="${S.st.open === k}"` });
 const MAIL39 = 'hoaian@example.com';
+/* Email liên hệ, chỉ có ở tài khoản số điện thoại */
+const mask39 = ph => `${ph.slice(0, 3)}•••${ph.slice(-4)}`;
+const tag39 = ok => `<i class="${ok ? 'ok' : ''}">${I(ok ? 'check-circle' : 'warning-circle', 1)}${ok ? 'Đã xác minh' : 'Chưa xác minh'}</i>`;
+const ce39 = ({ ce }) => !ce.ph ? '' : ce.m ? row39('envelope-simple', 'Email liên hệ', a('ce39'), { sub: `<u>${esc(ce.m)}</u>${tag39(ce.ok)}` }) : row39('envelope-simple', 'Email liên hệ', a('edit39'), { sub: 'Chưa có' });
 SCREEN.settings = S => {
   const { st, of } = S, old = S.home.mine, ok = S.au.ok ?? old, inv = inv05(S).length, rq = req05(S).length;
   return `<div class="c64 m11 st39"><header>${ib('arrow-left', 'Quay lại', a('back'))}<h1>Cài đặt</h1></header><div class="scroll" data-k="st39">
-<section class="ac39">${pic36(S.me36)}<div><b>${esc(S.me36.n)}</b><span>${S.au.mail}</span><small>Đăng nhập bằng ${S.au.g ? 'Google' : 'email'}${ok ? `<i>${I('check-circle', 1)}Đã xác minh</i>` : ''}</small></div></section>
-${vf72(S)}
-<div class="box11">${row39('suitcase', 'Hồ sơ du lịch', a('go', 'profile', 'Hồ sơ du lịch'), { sub: 'Sở thích và cách đi của bạn' })}</div>
+<section class="ac39">${pic36(S.me36)}<div><b>${esc(S.me36.n)}</b><span>${S.ce.ph ? mask39(S.ce.ph) : S.au.mail}</span><small>Đăng nhập bằng ${S.ce.ph ? 'số điện thoại' : S.au.g ? 'Google' : 'email'}${ok && !S.ce.ph ? `<i>${I('check-circle', 1)}Đã xác minh</i>` : ''}</small></div></section>
+${S.ce.ph ? '' : vf72(S)}
+<div class="box11">${row39('suitcase', 'Hồ sơ du lịch', a('go', 'profile', 'Hồ sơ du lịch'), { sub: 'Sở thích và cách đi của bạn' })}${ce39(S)}</div>
 <h2 class="sec">Tuỳ chọn</h2><div class="box11">${tog39(S, 'translate', 'Ngôn ngữ', 'lang', st.lang)}${pick39(S, 'lang', LANG39.map(x => [x, x]))}
 ${sw39('translate', 'Tự động dịch bài viết', a('auto39'), st.auto)}
 ${tog39(S, 'coins', 'Tiền tệ', 'cur', st.cur)}${pick39(S, 'cur', Object.entries(CUR39).map(([k, c]) => [k, `${c[0]} ${c[1]}`]), 'Giá gốc là đồng Việt Nam. Tiền khác là số quy đổi ước tính.')}
@@ -75,9 +81,16 @@ OVER.far39 = (S, k) => `<section class="dialog dlg" role="alertdialog" aria-labe
 
 OVER.code39 = S => sheet63('Nhập mã giới thiệu', '', `<p class="ht39">Nhập mã của người đã giới thiệu ứng dụng cho bạn. Mã chỉ dùng được trong 3 ngày sau khi đăng ký.</p><div class="fm36"><label><small>Mã giới thiệu</small><span><input class="cd39" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="INV-tennguoidung" aria-describedby="er39" value="${esc(S.st.in)}"></span></label><p id="er39" role="status"></p></div><button type="button" class="btn primary block" ${S.st.in.trim() ? '' : 'disabled'} ${a('okcode39')}>Nhập mã</button>`, 's13 e36 f39');
 OVER.fb39 = S => { const { k, v } = S.st.fb; return sheet63('Góp ý và báo lỗi', '', `<div class="opt">${['Góp ý', 'Báo lỗi'].map((t, i) => `<button type="button" class="chip" aria-pressed="${i === k}" ${a('kind39', i)}>${t}</button>`).join('')}</div><div class="fm36"><label><small>Nội dung</small><textarea class="tx39" rows="4" maxlength="1000" placeholder="${k ? 'Bạn đang làm gì thì gặp lỗi?' : 'Bạn muốn ứng dụng tốt hơn ở chỗ nào?'}">${esc(v)}</textarea></label></div><button type="button" class="btn primary block" ${v.trim() ? '' : 'disabled'} ${a('send39')}>Gửi</button>`, 's13 e36 f39'); };
+/* Thêm hoặc đổi email liên hệ. Đang lưu thì khoá ô và nút, vì phiên đang được mở lại */
+const far39c = `<p class="fr39">${I('info')}<span>Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.</span></p>`;
+OVER.edit39 = ({ ce }) => sheet63(ce.m ? 'Đổi email liên hệ' : 'Thêm email liên hệ', '', `<p class="ht39">Email này không dùng để đăng nhập hay đặt lại mật khẩu.</p><div class="fm36"><label><small>Email</small><span>${I('envelope-simple')}<input class="ce39" type="email" maxlength="254" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="ten@example.com" aria-invalid="${!!ce.er}" aria-describedby="ec39" ${ce.busy ? 'disabled' : ''} value="${esc(ce.v)}"></span></label><p id="ec39" role="status" class="${ce.er ? 'bad' : ''}">${ce.er}</p></div>${far39c}<button type="button" class="btn primary block" ${lock39(ce) ? 'disabled' : ''} ${a('save39')}>${ce.busy ? 'Đang lưu…' : 'Lưu email'}</button>`, 's13 e36 f39');
+const lock39 = ce => ce.busy || !ce.v.trim() || ce.v.trim().toLowerCase() === ce.m.toLowerCase();
+OVER.ce39 = ({ ce }) => sheet63('Email liên hệ', '', `<div class="ce39"><b>${esc(ce.m)}</b>${tag39(ce.ok)}${ce.ok ? '' : `<p class="${ce.no ? 'no' : ''}">${ce.no ? 'Đã lưu email nhưng chưa gửi được email xác minh.' : 'Mở email chúng tôi đã gửi và bấm liên kết để xác minh. Không thấy thì xem thêm trong thư rác.'}</p><button type="button" class="btn primary block" ${a('resend39')}>Gửi lại email xác minh</button>`}</div><div class="rw39"><button type="button" ${a('edit39')}>${I('pencil-simple')}Đổi email</button><button type="button" class="red" ${a('askdrop39')}>${I('trash')}Gỡ email</button></div>`, 's13');
+OVER.drop39 = ({ ce }) => dlg31('Gỡ email liên hệ?', `${esc(ce.m)} sẽ không còn trong tài khoản. Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.`, 'Huỷ', ['drop39'], 'Gỡ');
 SCREEN.settings.input = (app, e) => {
   const { st } = app.S, btn = app.el.querySelector('.f39 .primary'); if (!btn) return;
-  if (e.matches('.cd39')) { st.in = e.value; const t = app.el.querySelector('#er39'); t.textContent = t.className = ''; } else if (e.matches('.tx39')) st.fb.v = e.value; else return;
+  if (e.matches('.cd39')) { st.in = e.value; const t = app.el.querySelector('#er39'); t.textContent = t.className = ''; } else if (e.matches('.tx39')) st.fb.v = e.value;
+  else if (e.matches('.ce39')) { const { ce } = app.S, t = app.el.querySelector('#ec39'); ce.v = e.value; ce.er = t.textContent = t.className = ''; e.setAttribute('aria-invalid', 'false'); btn.disabled = lock39(ce); return; } else return;
   btn.disabled = !e.value.trim();
 };
 /* Chữ theo MSG-LOGOUT. Còn thay đổi chưa gửi thì phải nói trước, không để mất */
@@ -98,6 +111,20 @@ Object.assign(ACT, {
   push39(app, k) { const { S } = app; flip(S.st.push, k); app.draw(); if (S.st.push.has(k) && !on05(S) && S.nt.on == null) ACT.may05(app); },
   nt39(app, i) { app.S.nt.t = i; ACT.go(app, 'noti', 'Thông báo'); },
   mail39(app) { app.toast(`Đã gửi lại email xác minh tới ${app.S.au.mail}.`); },
+  ce39(app) { app.clear(); app.open('ce39'); },
+  edit39(app) { const { ce } = app.S; Object.assign(ce, { v: ce.m, er: '', busy: false }); app.clear(); app.open('edit39'); },
+  /* Email mẫu an.nguyen@example.com đã thuộc tài khoản khác; đuôi @loi.example là đã lưu mà chưa gửi được thư */
+  save39(app) {
+    const { ce } = app.S, v = ce.v.trim();
+    ce.er = !MAIL71.test(v) ? 'Email không đúng định dạng.' : v === GG71[1][0] ? 'Email này đã được dùng cho tài khoản khác.' : '';
+    if (ce.er) { app.open('edit39'); if (!app.quiet) app.el.querySelector('input.ce39')?.focus(); return; }
+    const done = () => { Object.assign(ce, { m: v, ok: false, no: v.endsWith('@loi.example'), busy: false }); app.close(); app.draw(); if (ce.no) app.open('ce39'); else app.toast(`Đã gửi email xác minh tới ${esc(v)}.`); };
+    if (app.quiet) return done();
+    ce.busy = true; app.open('edit39'); setTimeout(done, 1200);
+  },
+  resend39(app) { const { ce } = app.S; ce.no = false; app.close(); app.draw(); app.toast(`Đã gửi lại email xác minh tới ${esc(ce.m)}.`); },
+  askdrop39(app) { app.open('drop39'); },
+  drop39(app) { Object.assign(app.S.ce, { m: '', ok: false, no: false }); app.close(); app.draw(); app.toast('Đã gỡ email liên hệ'); },
   code39(app) { app.open('code39'); },
   okcode39(app) {
     const { st } = app.S, u = st.in.trim().replace(/^inv-/i, '').toLowerCase(), t = app.el.querySelector('#er39');
@@ -131,6 +158,9 @@ Object.assign(ACT, {
 });
 
 const on39 = (f, n) => app => { ACT.go(app, 'me'); ACT.go(app, 'settings', ''); if (n) ACT.go(app, n, ''); f?.(app); };
+/* Tài khoản số điện thoại, đã có hoặc chưa có email liên hệ */
+const ph39 = (ce, f) => app => { Object.assign(app.S.ce, { ph: '0901234567' }, ce); on39(f)(app); };
+const CE39 = 'hoaian.lienhe@example.com';
 /* Sửa giờ một hoạt động trong lúc không có mạng */
 const edit39 = app => { ACT.net39(app); app.S.jobs.dn.cur.days[1].at(-1).t += 30; app.draw(); app.clear(); };
 MAN.push(['39', 'Cài đặt', 'home', [
@@ -149,4 +179,12 @@ MAN.push(['39', 'Cài đặt', 'home', [
   ['n', 'Góp ý và báo lỗi', on39(app => ACT.fb39(app))],
   ['o', 'Đăng xuất', on39(app => ACT.out39(app))],
   ['p', 'Đã đăng xuất', on39(app => ACT.bye39(app))],
+  ['q', 'Tài khoản số điện thoại, chưa có email liên hệ', ph39()],
+  ['r', 'Thêm email liên hệ', ph39({}, app => { ACT.edit39(app); app.S.ce.v = CE39; app.open('edit39'); })],
+  ['s', 'Email đã dùng cho tài khoản khác', ph39({}, app => { app.S.ce.v = GG71[1][0]; ACT.save39(app); })],
+  ['t', 'Đã lưu email, chờ xác minh', ph39({}, app => { app.S.ce.v = CE39; ACT.save39(app); })],
+  ['u', 'Xem email liên hệ chưa xác minh', ph39({ m: CE39 }, app => ACT.ce39(app))],
+  ['v', 'Đã lưu nhưng chưa gửi được email xác minh', ph39({ m: CE39, no: true }, app => ACT.ce39(app))],
+  ['x', 'Email liên hệ đã xác minh', ph39({ m: CE39, ok: true })],
+  ['y', 'Gỡ email liên hệ', ph39({ m: CE39, ok: true }, app => ACT.askdrop39(app))],
 ]]);
