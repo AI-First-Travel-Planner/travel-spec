@@ -146,7 +146,7 @@ Câu chữ dùng bản đã có ở contract §4. Không thêm mã. §2.14 thôi
 | TC-01 | Tích hợp `ContactEmailIT` | `PUT` email mới | `200`, `customToken = mock-custom-token`, `verificationEmailSent = true`; thư gửi bằng `customToken`, không bằng token của request |
 | TC-02 | Tích hợp `ContactEmailIT` | `PUT` lại cùng email, khác hoa thường | `200`, có `customToken`, khoá `verificationEmailSent` có mặt và `null`; không thêm thư, không đổi email ở Firebase |
 | TC-03 | Tích hợp `ContactEmailIT` | `DELETE` khi có email; `DELETE` khi không có | Cả hai `200`, có `customToken`, `verificationEmailSent = null`, `account.contactEmail = null` |
-| TC-04 | Tích hợp `ContactEmailIT` | Đổi `customToken` lỗi; gửi thư lỗi; vượt hạn mức; `mail-down@example.com` | Bốn ca đều `200`, `verificationEmailSent = false`, email đã lưu |
+| TC-04 | Tích hợp `ContactEmailIT` | Đổi `customToken` lỗi; gửi thư lỗi; vượt hạn mức; `contact-mail-down@example.com` | Bốn ca đều `200`, `verificationEmailSent = false`, email đã lưu |
 | TC-05 | Tích hợp `ContactEmailIT` | CSDL báo trùng sau khi Firebase đã đổi (trigger thử); lỗi CSDL khác | Cả hai `503`; Firebase về email cũ, đúng trạng thái xác minh cũ |
 | TC-06 | Tích hợp `ContactEmailIT` | Firebase đã đổi nhưng báo quá hạn | `503`; Firebase về email cũ; gọi lại `PUT` cùng email thì `200` |
 | TC-07 | Tích hợp `ContactEmailIT` | Như TC-05 và đổi về cũng lỗi; rồi `PUT` email đang có, hoặc `DELETE` khi chưa có | `200`, có `customToken`; email ở Firebase khớp CSDL |
