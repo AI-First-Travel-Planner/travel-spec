@@ -244,7 +244,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
-| v0.1.2 | 30/12/2026 | §3.6: app đang mở thì hiện thông báo cục bộ thay vì chỉ gọi lại §2.4. Không đổi field, endpoint, mã lỗi; Backend không đổi mã. Nguồn: CR-017 | CASC-E-049 |
+| v0.1.2 | 30/12/2026 | §3.6: app đang mở thì hiện thông báo cục bộ thay vì chỉ gọi lại §2.4. Không đổi field, endpoint, mã lỗi; Backend không đổi mã. Nguồn: CR-017 | CASC-E-050 |
 | v0.1.1 | 29/12/2026 | `actor` có thêm `avatar` theo `ProfileSummary` của `community-api.md` v0.2. Additive. Nguồn: TASK-177 | CASC-E-047 |
 | v0.1 | 19/12/2026 | Tạo: 8 endpoint, 5 loại thông báo từ tính năng đã có, công tắc 2 nhóm, thông điệp đẩy FCM. Từ nháp RD `notification.md` v0.1-draft. 20/12: chốt CQ-NT-01…04 (§7), công tắc chỉ điều khiển đẩy | CASC-E-030 |
 

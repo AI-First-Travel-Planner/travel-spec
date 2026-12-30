@@ -46,6 +46,6 @@ Khi người dùng đang mở app mà có thông báo đẩy tới (lời mời,
 |---|---|
 | **Phương án chọn** | A |
 | **Người quyết · ngày** | Sang · 28/12/2026 (hướng), 30/12/2026 (ký) · Bình duyệt phần Backend, Sang báo lại 30/12/2026 |
-| **Delta hồ sơ** | `notification-api.md` v0.1.1 → v0.1.2 (§3.6, changelog) · CASC-E-049 · ADR-E10 (`VIBRATE`) · app TASK-152 · ADR-AP-02 |
+| **Delta hồ sơ** | `notification-api.md` v0.1.1 → v0.1.2 (§3.6, changelog) · CASC-E-050 · ADR-E10 (`VIBRATE`) · app TASK-152 · ADR-AP-02 |
 | **Branch / PR** | Phiếu này: travel-spec `app/spec/task-151-154-day-anh`. Sửa contract: `ecosystem/spec/cr-017-banner-app-dang-mo` |
 | **Đã ghi DECISIONS** | có (28/12/2026, 30/12/2026) |
