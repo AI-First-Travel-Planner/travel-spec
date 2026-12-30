@@ -49,7 +49,7 @@ Sau TASK-153 và TASK-154, đẩy chỉ hiện khi app ở nền hoặc đã t�
 - Bấm lúc app đang chạy (`onDidReceiveNotificationResponse`) và lúc app được mở lại từ banner sau khi đã tắt (`getNotificationAppLaunchDetails`): đưa payload vào `push_open_controller.dart` (TASK-154), cùng quy tắc FR-T154-2, FR-T154-3.
 
 **FR-T152-3: Kênh, biểu tượng.**
-- Tạo kênh Android lúc khởi động: mã `general`, tên "Thông báo chung" qua `lib/core/l10n/strings.dart`, mức quan trọng mặc định. Banner cục bộ dùng kênh này.
+- Tạo kênh Android lúc khởi động: mã `general`, tên "Thông báo chung" qua `lib/core/l10n/strings.dart`, mức quan trọng **cao** (`Importance.high`): mức mặc định chỉ kêu và hiện biểu tượng trên thanh trạng thái, không trượt xuống đầu màn hình như CR-017 mục 1 yêu cầu. Kênh tạo rồi thì app không nâng mức được, nên phải đúng từ bản đầu. FCM dùng chung kênh nên thông báo lúc app ở nền cũng trượt xuống. Banner cục bộ dùng kênh này.
 - `AndroidManifest.xml`: `com.google.firebase.messaging.default_notification_channel_id = general`; `com.google.firebase.messaging.default_notification_icon = @drawable/ic_stat_notification`.
 - `android/app/src/main/res/drawable/ic_stat_notification.xml`: vector đơn sắc (trắng trên nền trong), vẽ lại từ lớp monochrome của biểu tượng app `android/app/src/main/res/drawable-xxxhdpi/ic_launcher_monochrome.png` (commit `02360f4` tweak(branding)), bỏ lề vùng an toàn của adaptive icon. MASTER không có biểu tượng app (§3.5 chỉ có icon Phosphor), nên Nhi (Mobile TL) duyệt hình trên PR (rule 08 luật 2). Không dùng ảnh nhiều màu (Android hiện thành ô trắng).
 - Khởi tạo package: `AndroidInitializationSettings('@drawable/ic_stat_notification')` (bản 22.x bắt buộc biểu tượng).
