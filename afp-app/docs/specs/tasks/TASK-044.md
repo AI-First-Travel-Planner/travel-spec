@@ -3,7 +3,7 @@
 **Complexity**: M (công ~8h: bớt ffmpeg, PNG, `gal`, nghĩa vụ giấy phép; phần Kotlin và dựng khung đã chạy được ở bản đo thử; quy trình cỡ L theo rule 11: mã Android, `AndroidManifest.xml`, quyền máy, tệp tạm trên máy) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-043-nhin-lai-chuyen-di (2/2) — TASK-043 phim trên bản đồ, trạng thái rỗng → **TASK-044 tuỳ chọn phim, xuất video**
 **Dependencies**: TASK-043 (blocks) — dùng `RecapScreen`, `buildFilmTimeline(dayNumber:)`, `frameAt`, lớp phim `film_frame.dart`, `MapViewport` · TASK-041 (blocks), đã vào `main`: `FileExportService.share` · các phiếu ở dòng Parallel (file): phiếu làm sau rebase
-**Parallel**: no — đụng các phiếu cùng nhóm việc chưa có commit `feat` trên `main` ngày 30/12 (`task-collision.sh "Hoàn thiện" TASK-044`): `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/gen/app_localizations.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/arb/app_vi.arb` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/design_system/tokens/app_icons.dart` với TASK-043, 165 · `android/app/src/main/AndroidManifest.xml` với TASK-035 · `scripts/ci/check-android.sh` với TASK-035 · `lib/core/map/app_map.dart` với TASK-043, 107, 165 · `test/support/recording_app_map.dart` với TASK-043, 107, 165 · `lib/core/map/vietmap_app_map.dart` với TASK-043, 107, 165 · `lib/features/trip_recap/presentation/recap_screen.dart` với TASK-043
+**Parallel**: no — đụng các phiếu cùng nhóm việc chưa có commit `feat` trên `main` ngày 30/12 (`task-collision.sh "Hoàn thiện" TASK-044`): `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/gen/app_localizations.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/arb/app_vi.arb` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/design_system/tokens/app_icons.dart` với TASK-043, 165 · `android/app/src/main/AndroidManifest.xml` với TASK-035 · `scripts/ci/check-android.sh` với TASK-035 · `lib/core/map/app_map.dart` với TASK-043, 107, 165 · `test/support/recording_app_map.dart` với TASK-043, 107, 165 · `lib/core/map/vietmap_app_map.dart` với TASK-043, 107, 165 · `lib/core/export/file_export_service.dart` với TASK-037, 042 · `lib/features/trip_recap/presentation/recap_screen.dart` với TASK-043
 **Trạng thái**: viết lại 30/12/2026. Sang chốt 30/12/2026: "dùng MediaCodec cho TASK-044, làm tiếp luôn" (đường 4 ở §11 Q1 bản 22/12). Đã đo thử trên máy ảo cùng ngày (§8). Không thêm package. Chỗ đổi so với AC, TC cũ liệt kê ở §11.
 
 ## 1. Mục đích & Phạm vi
@@ -33,14 +33,15 @@
 ## 3. Yêu cầu chức năng
 
 - **FR-T044-1 — Kênh `vn.travelconnect.app/video` (Kotlin) và seam `lib/core/video/video_exporter.dart`.** `VideoExporter` (file Dart duy nhất gọi kênh):
-  - `ensureSavePermission()` → `bool`. Android 10 trở lên luôn `true`, không hỏi. Android 8, 9 xin `WRITE_EXTERNAL_STORAGE`.
+  - `canSave()` → `bool`, chỉ đọc trạng thái: Android 10 trở lên luôn `true`; Android 8, 9 là đã có `WRITE_EXTERNAL_STORAGE` chưa. `requestSavePermission()` → `bool` mở hộp quyền của hệ thống, chỉ gọi sau tấm giải thích.
   - `start({width, height, fps})` mở `MediaCodec` H.264 (`video/avc`, `COLOR_FormatYUV420Flexible`) và `MediaMuxer` ghi vào thư mục tạm của app.
   - `addFrame(Uint8List rgba)` đổi sang YUV, đưa vào bộ mã hoá, trả về khi khung đã nhận. Mốc thời gian là `số khung ÷ fps`.
-  - `finish(fileName)` đóng tệp, chép vào `MediaStore` (`Movies/`), trả **đường dẫn** tệp tạm để chia sẻ, không đưa cả MP4 qua kênh. Chép dở thì xoá luôn mục vừa tạo trong `MediaStore`. `cancel()` dừng và xoá tệp tạm.
+  - `finish(fileName)` đóng tệp, đổi tên tệp tạm thành đúng `Nhin-lai-{thành phố}.mp4` (người nhận chia sẻ thấy tên này), chép vào `MediaStore` (`Movies/`), trả **đường dẫn** tệp tạm để chia sẻ, không đưa cả MP4 qua kênh. Chép dở thì xoá luôn mục vừa tạo trong `MediaStore`. `cancel()` dừng và xoá tệp tạm.
   - Mã hoá chạy ở luồng nền của Android. Mọi lỗi về `Failure`, không throw qua lớp.
   - `AndroidManifest.xml`: `WRITE_EXTERNAL_STORAGE` với `maxSdkVersion="28"`. `scripts/ci/check-android.sh`: cho phép đúng quyền này và bắt buộc có `maxSdkVersion="28"`.
 - **FR-T044-2 — Chụp nền bản đồ qua seam.** `AppMapController.capture(center, zoom)` → `MapSnapshot { jpeg, viewport }`: đặt camera, chờ bản đồ đứng yên (tối đa 2 giây) thêm 100 ms cho khung cuối lên hình, rồi chụp cả vùng bản đồ (`skipIfUnchanged: false`). `viewport` là `MapViewport` của ảnh, kích thước dp thật của vùng bản đồ, để nơi dùng tính đúng vị trí trên mọi máy.
   - Lúc dựng video, màn gắn **một bản đồ riêng** rộng gấp rưỡi khung hình, nằm dưới lớp che. Camera của bản đồ người dùng đang xem không bị dời, nên huỷ, lỗi hay xong thì phim trên màn giữ nguyên chỗ.
+  - `AppMap` không báo ra ngoài khi nạp lỗi, nên lượt dựng chờ bản đồ riêng sẵn sàng tối đa 20 giây (hơn giờ chờ 15 giây của `AppMap`); quá thì báo lỗi như dòng "Chụp bản đồ lỗi" ở §7.
   - Một ảnh dùng cho nhiều khung: khung sau vẽ lại ảnh đã dịch và phóng theo camera, chụp ảnh mới khi ảnh cũ không còn phủ hết khung hoặc lệch quá khoảng nửa mức phóng.
 - **FR-T044-3 — Tấm "Tuỳ chọn phim" (RD-15e).** Nút ở thanh trên, ẩn khi rỗng. Mở tấm thì phim dừng. "Tốc độ": "Chậm" (×0,6), "Vừa" (×1, mặc định), "Nhanh" (×1,6); đổi thì thời điểm phim giữ nguyên. "Xem": "Cả chuyến", "Ngày {n}" theo các ngày có nơi định vị được; đổi thì phim dựng lại, về đầu, dừng, đóng tấm. Rời màn là về mặc định.
 - **FR-T044-4 — Tấm "Xuất video" (RD-15f).** Nút chính ở chân màn, ẩn khi rỗng, khoá khi bản đồ nền chưa sẵn sàng. Chạm thì phim dừng. Dòng phụ "{độ dài} · {Cả chuyến | Ngày n}", độ dài = `T ÷ tốc độ`. "Khung hình": "Dọc 9:16" (mặc định), "Vuông 1:1". Câu nội dung và nút "Tạo video" đúng chữ design.
@@ -92,9 +93,9 @@ Không có mã lỗi máy chủ. Lỗi cục bộ về `Failure`:
 
 | Điều kiện | Nguồn | App hiển thị |
 |---|---|---|
-| Từ chối quyền lưu | `ensureSavePermission` | Snackbar §11 A4; không dựng |
+| Từ chối quyền lưu | `requestSavePermission` | Snackbar §11 A4; không dựng |
 | Máy không mở được bộ mã hoá, lỗi mã hoá, hết chỗ trống | `start`, `addFrame`, `finish` | Snackbar `l.stateErrorMessage`; xoá tệp tạm |
-| Chụp bản đồ lỗi | `capture` | Như trên |
+| Bản đồ riêng không sẵn sàng sau 20 giây, chụp bản đồ lỗi | `AppMap`, `capture` | Như trên |
 | Người dùng huỷ | | Snackbar "Đã huỷ tạo video." |
 | Chia sẻ lỗi | `FileExportService` | Snackbar `l.stateErrorMessage`; tấm RD-15h vẫn mở |
 
@@ -132,7 +133,7 @@ TDD: `test(TASK-044)` đỏ trước `feat(TASK-044)`. `VideoExporter`, seam xu�
 | TC-05 | Controller: từ chối quyền · `addFrame` trả lỗi | Không gọi `start`; trạng thái từ chối quyền · trạng thái lỗi, `cancel` gọi một lần | — |
 | TC-06 | Widget RD-15e: mở khi đang phát → "Nhanh" → "Ngày 2" | Phim dừng; "Vừa" chọn sẵn; chọn "Ngày 2" thì tấm đóng, thời gian `0:00`, tổng đổi theo ngày 2 | — |
 | TC-07 | Widget RD-15f: chuyến 2 ngày, tốc độ Vừa | Dòng phụ "{m:ss} · Cả chuyến"; "Dọc 9:16" chọn sẵn; câu nội dung đúng chữ | — |
-| TC-08 | Widget RD-15g → RD-15h | "0%" tới "100%"; câu "Giữ ứng dụng mở…"; "Đã lưu "Nhin-lai-…mp4" vào Thư viện ảnh."; "Chia sẻ" gọi `share` với tên `Nhin-lai-…mp4`, `video/mp4` và snackbar "Đã mở bảng chia sẻ của điện thoại."; "Xong" đóng tấm | — |
+| TC-08 | Widget RD-15g → RD-15h | "0%" tới "100%"; câu "Giữ ứng dụng mở…"; "Đã lưu "Nhin-lai-…mp4" vào Thư viện ảnh."; "Chia sẻ" gọi `shareFile` với đường dẫn kết thúc bằng `Nhin-lai-…mp4`, `video/mp4` và snackbar "Đã mở bảng chia sẻ của điện thoại."; "Xong" đóng tấm | — |
 | TC-09 | Widget: "Huỷ" · nút quay lại của hệ thống khi đang tạo | Snackbar "Đã huỷ tạo video." ở cả hai; vuốt tấm xuống không đóng tấm | — |
 | TC-10 | Widget: từ chối quyền · mã hoá lỗi | Snackbar §11 A4, tấm "Xuất video" còn · snackbar `stateErrorMessage`; phim vẫn phát được | — |
 | TC-11 | Widget: phim rỗng | Không có "Tuỳ chọn phim", "Xuất video" | — |
@@ -143,7 +144,8 @@ TDD: `test(TASK-044)` đỏ trước `feat(TASK-044)`. `VideoExporter`, seam xu�
 | TC-16 | Đoạn đứng yên dài 1,4 giây · đoạn đi 5 km | Chụp nền một lần cho cả đoạn · số lần chụp dưới một phần tư số khung; mọi khung đều được ảnh phủ kín | — |
 | TC-18 | Vẽ ảnh nền chụp ở camera khác camera của khung | Một điểm trên ảnh nền rơi đúng chỗ `MapViewport.project` của điểm đó trong khung (lệch dưới 1 dp) | — |
 | TC-19 | Huỷ, lỗi, xong | Bản đồ của phim trên màn không nhận thêm lệnh `moveTo` nào từ lượt dựng | — |
-| TC-20 | Android 8, 9 (kênh báo cần quyền): "Để sau" | Không mở hộp quyền, không dựng, tấm "Xuất video" còn | — |
+| TC-21 | Bản đồ riêng không sẵn sàng | Sau 20 giây trạng thái lỗi, `cancel` gọi một lần, không treo | — |
+| TC-20 | `canSave()` là `false` (Android 8, 9): "Để sau" | Không mở hộp quyền, không dựng, tấm "Xuất video" còn | — |
 | TC-17 | `VideoExporter` trên kênh giả: kênh báo lỗi, kênh vắng | `Err`, không throw | — |
 
 Không gọi AI, không cần eval case (rule 07).
@@ -159,6 +161,7 @@ Không gọi AI, không cần eval case (rule 07).
 | Package | `ffmpeg_kit_flutter_new_min`, `gal` | Không thêm | Lời chốt trên; `MediaStore` thay `gal` |
 | FR-T044-2, 5, TC-03 → TC-05 | Ghi từng khung ra PNG rồi ffmpeg; tiến độ 0–80, 80–100 | Đưa thẳng RGBA vào bộ mã hoá; tiến độ theo số khung | Không tốn chỗ trên máy; không còn hai giai đoạn |
 | TC-04 | Huỷ lúc dựng khung thì không gọi encoder | Huỷ thì không gọi `finish`, có gọi `cancel` | Bộ mã hoá chạy cùng lúc với dựng khung |
+| TC-08 | "Chia sẻ" gọi `share` với tên tệp | Gọi `shareFile` với đường dẫn mang tên đó | Chia sẻ theo đường dẫn |
 | TC-12 | Không nói tới địa chỉ, kích thước | Cấm địa chỉ; kiểm 720×1280 và dòng ghi công | Câu trên tấm nói video chỉ gồm bản đồ, tên nơi, giờ |
 | TC-14, §8 | Đo kích thước AAB, mục tiêu tăng ≤20 MB mỗi ABI | Bỏ; thêm "đúng độ dài" | Không còn thư viện native thêm vào |
 | Mất mạng | Không chặn xuất video | Không chặn, nhưng nền có thể thiếu chi tiết | Nền là bản đồ thật, tải theo ô |
@@ -166,7 +169,7 @@ Không gọi AI, không cần eval case (rule 07).
 | `FileExportService` | Thêm `createTempDir`, `deleteTemp` | Thêm `shareFile` | Tệp tạm do kênh Kotlin giữ; chia sẻ theo đường dẫn để không đọc cả MP4 vào bộ nhớ |
 | `lib/core/map/` | Không sửa | Thêm `capture` | Seam chưa chụp được bản đồ |
 | TC-11 | Kịch bản `empty` | Repository giả trong `test/` | Không còn kịch bản giả |
-| Thêm mới | — | AC-9, AC-10, TC-15 → TC-20 | Ghi công, bản đồ chưa sẵn sàng, dùng lại ảnh nền, lỗi kênh, vị trí ghim, camera của phim, giải thích quyền |
+| Thêm mới | — | AC-9, AC-10, TC-15 → TC-21 | Ghi công, bản đồ chưa sẵn sàng, dùng lại ảnh nền, lỗi kênh, vị trí ghim, camera của phim, giải thích quyền |
 
 **Cần Sang chốt:**
 - **A3 (chữ ghi công trong video):** đề xuất "© Vietmap · © OpenStreetMap contributors". ADR-E05 S8 yêu cầu ghi OpenStreetMap ở nơi hiện tuyến; yêu cầu riêng của Vietmap còn mở (OQ-VM3). Ảnh chụp không có logo Vietmap, và chưa rõ điều khoản Vietmap có cho đưa hình bản đồ vào video người dùng chia sẻ hay không: cần hỏi Vietmap trước khi phát hành bản có tính năng này.
