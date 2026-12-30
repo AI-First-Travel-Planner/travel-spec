@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.22 · Ngày: 30/12/2026 (thay v2.21)
+> Schema: DEV-PRD-1.1 · Version: v2.24 · Ngày: 30/12/2026 (thay v2.22)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.24 — 30/12/2026 — thêm FR-BE-65 (bài check-in, TASK-187, 188). Đồng bộ `community-api.md` v0.3 (CASC-E-053). Số v2.23 dành cho PR của TASK-186 đang mở. Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.22 — 30/12/2026 — FR-BE-08: thêm AC-BE-08.8, Backend tự chạy tiếp bước xoá danh tính IdP khi lần đầu lỗi (TASK-184). Không đổi contract. Bình chọn cách làm 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.21 — 30/12/2026 — thêm FR-BE-64 (ảnh ngoài cho quán ăn, chỗ ở ở bản demo nội bộ, CR-020, TASK-180). Đồng bộ `place-api.md` v0.8 (CASC-E-048). Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR.
 > Change log: v2.20 — 29/12/2026 — Thêm FR-BE-63 (ảnh đại diện) theo issue travel-backend #141 (Sang chốt 26/12/2026), TASK-176, 177. Đồng bộ `community-api.md` v0.2, `media-api.md` v0.1.2, `notification-api.md` v0.1.1 (CASC-E-047).
@@ -1308,6 +1309,26 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 - **Phụ thuộc:** FR-BE-47, FR-BE-49
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-68, AC-KP-68.5 · FR-NN-87 · issue travel-backend #141.
+
+### FR-BE-65 — Bài check-in
+
+- **Mô tả:** Người dùng đăng bài check-in ở một nơi, có ảnh, lời kể, điểm bốn mặt, chi phí, mức xem; người khác đọc, thích, bình luận, lưu.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `community` + `media`, `place`, `itinerary`, `notification` · `community-api.md` v0.3 §2.12, §2.7, §2.8, §2.10.
+- **AC:**
+  - AC-BE-65.1 — Given ảnh `checkin` đã `ready` của mình When đăng Then `201`, bài có đủ ảnh theo thứ tự; quá 6 ảnh ⇒ `COMMUNITY_PHOTO_LIMIT_EXCEEDED`; một bước hỏng thì không tạo gì (AC-KP-62.1).
+  - AC-BE-65.2 — Given lịch trình hôm nay, vị trí hoặc từ khoá When gọi gợi ý Then trả nơi trong lịch hôm nay, nơi trong 2 km, nơi khớp tên; không có vị trí vẫn tìm được (AC-KP-62.2).
+  - AC-BE-65.3 — Given vị trí trong 1 km và ngày ghé là hôm nay Then `isVerified = true`; còn lại `false` và vẫn đăng được (AC-KP-62.3). Vị trí không có trong CSDL, log.
+  - AC-BE-65.4 — Given nơi không bán đồ ăn When chấm `food` Then `422` (AC-KP-62.4).
+  - AC-BE-65.5 — Given lời kể có định dạng khác đậm, nghiêng, danh sách, xuống dòng Then bỏ định dạng, giữ chữ (AC-KP-62.6).
+  - AC-BE-65.6 — Given hai thiết bị cùng sửa Then một bên `200`, bên kia `409`; xoá bài ⇒ mất bình luận, lượt thích, lượt lưu, thôi giữ ảnh (AC-KP-62.7).
+  - AC-BE-65.7 — Given mức xem `followers` Then chỉ tác giả và người đang theo dõi tác giả xem được; `private` chỉ tác giả; chặn hai chiều ⇒ `404`; áp cho mọi thao tác trên bài.
+  - AC-BE-65.8 — Given bảng tin Then chuyến và bài check-in xếp chung theo thời gian, phân trang không trùng, không sót.
+  - AC-BE-65.9 — Given xoá tài khoản Then bài, ảnh, bình luận, lượt thích mất ngay.
+- **Ngoài phạm vi:** gắn chuyến, Kỷ niệm, khoản chi (AC-KP-62.5, CQ-CM-06).
+- **Phụ thuộc:** FR-BE-53, 54, 56, 63
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-KP-62 · R-09.1, R-09.6.
 
 ## 4. Non-Functional Requirements
 
