@@ -206,5 +206,6 @@ Smoke: SP-46 (TEST_PLAN), hai tài khoản trên staging.
 - `test/features/profile/presentation/me_screen_profile_test.dart` — sửa (Type B §11 A1)
 - `test/me_screen_test.dart` — sửa (Type B §11 A1)
 - `test/staging/community_people_staging_test.dart` — sửa (TC-T183-19, 20)
+- `test/support/fake_follow_repository.dart` — tạo mới (kho giả của hai danh sách, dùng chung cho ba file test)
 
 Sổ cập nhật cùng PR theo rule 13, không tính vào 24 file: `scripts/dashboard/data.mjs` (việc J5 đang gộp hai việc: gỡ phần danh sách theo dõi, giữ phần tìm theo tên người dùng ở cột "Cần viết phiếu"), `docs/progress/CHECKLIST-TINH-NANG.md`, `docs/progress/BLOCKERS.md` (B-16, §1), journal của phiếu.
