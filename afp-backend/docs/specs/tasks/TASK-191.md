@@ -4,7 +4,7 @@
 **Dependencies**: TASK-189 (blocks) — `PATCH`, `PUT` mở rộng · TASK-190 (blocks) — phép ghép khi chọn phương án · TASK-033 (file, đã xong) — tính lại chặng · `itinerary-api.md` v0.21 §2.8, §2.9, §2.13, §3.4 (contract, **chưa ký**)
 **Parallel**: no — `ItineraryService.java`, `ItineraryView.java` trùng TASK-189, 190, 192; `ItineraryEditService.java`, `ActivityEdits.java` trùng TASK-189. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Bình cho code trước ở nhánh trên máy, chưa push (31/12/2026); nếu Sang chọn khác thì sửa lại phần API. Chỉ mở PR code sau khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026.** Contract v0.21 đã merge 31/12/2026 (PR travel-spec 271). Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan định đi biển Mỹ Khê lúc 15:00, chọn Bảo tàng Chăm làm dự phòng. Trời mưa, Lan bấm "Đổi sang": 15:00 thành Bảo tàng Chăm, Mỹ Khê lui về dự phòng, đường đi tính lại. Tạnh mưa thì bấm lần nữa để đổi về.
@@ -17,7 +17,7 @@ Ví dụ: Lan định đi biển Mỹ Khê lúc 15:00, chọn Bảo tàng Chăm 
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | FR-BE-66 (AC-BE-66.3, 66.4, 66.5, 66.7) · FR-LT-28 (AC-LT-28.1) | |
-| CR | CR-022 | Câu 1: Bình chọn A, 30/12/2026; chờ Sang xác nhận |
+| CR | CR-022 | Câu 1: Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026 |
 | Contract | `itinerary-api.md` v0.21 §2.6, §2.8, §2.9, §2.13, §3.4, §3.15, §4.1 | CASC-E-054 |
 | Rule | `03-structure.md` · BRULE-ATP-01 | |
 
@@ -56,7 +56,7 @@ Không có khoá ngoại vì nơi cũ lui về làm dự phòng có thể là n�
 | Đường ghi | Điều kiện |
 |---|---|
 | `PATCH` | Nơi có sẵn, chưa ẩn, thuộc điểm đến của ngày, cùng `type`, khác nơi đang dùng |
-| `PUT`, `id = null` (hoàn tác) | Nơi có sẵn của các điểm đến trong chuyến, kể cả đã ẩn, hoặc nơi tự thêm của chính chuyến; khác nơi đang dùng |
+| `PUT`, `id = null` (hoàn tác) | Nơi có sẵn của các điểm đến trong chuyến hoặc trong lịch, kể cả đã ẩn, hoặc nơi tự thêm của chính chuyến; khác nơi đang dùng |
 | `backup-swap` | Nơi cũ, không kiểm lại |
 
 Hoàn tác nới hơn vì nơi dự phòng có thể đã bị ẩn sau khi đặt, và chặn lại sẽ làm hỏng việc hoàn tác xoá. Sai ⇒ `ITINERARY_BACKUP_NOT_ALLOWED`.
@@ -65,14 +65,14 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 
 ### 6.2 `backup-swap`
 1. Khoá chuyến, tìm lịch, tìm hoạt động, so `version` như `PATCH`. Không có dự phòng ⇒ `422 ITINERARY_NO_BACKUP`.
-2. Nơi dự phòng không còn đọc được (`backup = null` ở response) ⇒ cũng `422 ITINERARY_NO_BACKUP`. Nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến ⇒ `422 ITINERARY_BACKUP_OUTSIDE_TRIP`, `backup` vẫn trả về, không lưu gì (Bình đồng ý, 31/12/2026; chờ Sang duyệt). Nơi ngoài các điểm đến đó mà thành nơi chính thì cả lịch không mở được nữa.
+2. Nơi dự phòng không còn đọc được (`backup = null` ở response) ⇒ cũng `422 ITINERARY_NO_BACKUP`. Nơi dự phòng nằm ngoài các điểm đến của lịch và của chuyến ⇒ `422 ITINERARY_BACKUP_OUTSIDE_TRIP`, `backup` vẫn trả về, không lưu gì (Bình đồng ý, 31/12/2026). Nơi ngoài các điểm đến đó mà thành nơi chính thì cả lịch không mở được nữa.
 3. Đổi chỗ hai cột trong một câu ghi, `isManuallyEdited = true`, giữ ngày, giờ, `isPinned`, `note`, `budgetVnd`.
 4. Nơi vừa vào lịch rời "Chưa xếp giờ", như `PUT`.
 5. Xoá chặng nội thành của ngày đó; sau commit tính lại như TASK-033. Tính lỗi thì lần đổi vẫn thành công.
 6. Không kiểm giờ mở cửa hay trùng giờ để chặn; cảnh báo tính ở response.
 
 ### 6.3 Đọc
-- Nơi dự phòng đọc chung truy vấn địa điểm của lịch. Nơi ở ngoài các điểm đến đó thì đọc thêm một lần cho cả lịch, không đọc từng hoạt động.
+- Nơi dự phòng đọc chung truy vấn địa điểm của lịch. Nơi ở ngoài các điểm đến đó thì đọc thêm một lần cho cả lịch, không đọc từng hoạt động: một câu tìm điểm đến có nơi đó, rồi đọc địa điểm của riêng các điểm đến ấy. Chuyến chia sẻ không trả dự phòng nên không đọc thêm.
 - Không tìm thấy ⇒ `backup = null`, ghi một dòng cảnh báo có `tripId`, `placeId`. Không ném lỗi như với nơi chính.
 - Nơi dự phòng không vào chặng, bản đồ, chi phí, cảnh báo, lời gọi AI, chuyến chia sẻ.
 
@@ -94,7 +94,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 | `TRIP_NOT_FOUND`, `ITINERARY_NOT_FOUND`, `ITINERARY_ACTIVITY_NOT_FOUND` | 404 | Như §2.9 |
 
 ## 8. NFR liên quan
-- Đọc lịch thêm tối đa một truy vấn (§6.3).
+- Lịch không có dự phòng nằm ngoài các điểm đến: không thêm truy vấn. Có thì thêm một câu tìm điểm đến và một lần đọc cho mỗi điểm đến tìm được (§6.3).
 - Tính lại chặng theo hạn mức có sẵn của TASK-033.
 
 ## 9. Acceptance Criteria (EARS)
@@ -134,7 +134,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 **Map TEST_PLAN:** SP-02.
 
 ## 11. Giả định & Câu hỏi mở
-- **Câu 1 (CR-022): Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Nếu đổi sang B thì route này trả `ItineraryResult`, nhận `version` của hoạt động; phần còn lại giữ.
+- **Câu 1 (CR-022): Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026.** Nếu đổi sang B thì route này trả `ItineraryResult`, nhận `version` của hoạt động; phần còn lại giữ.
 - **A1** — Danh sách nơi cho người dùng chọn lấy từ `GET /place/destinations/{id}/places` lọc theo loại. App đang dùng route này.
 - **A2** — Hoàn tác "Đổi sang" không trả `isManuallyEdited` về `false`. Chỉ ảnh hưởng lúc tạo lại lịch: hoạt động đó được giữ.
 
@@ -152,6 +152,9 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPinService.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryBackupService.java` — tạo mới (đổi sang)
 - `src/main/java/com/aitravelplanner/place/application/PlaceService.java` — sửa (đọc nơi theo id, kể cả đã ẩn)
+- `src/main/java/com/aitravelplanner/integrations/places/PlaceSource.java` — sửa (đọc nơi theo id)
+- `src/main/java/com/aitravelplanner/place/persistence/DbPlaceSource.java` — sửa (như trên)
+- `src/main/java/com/aitravelplanner/place/persistence/PlaceStore.java` — sửa (tìm điểm đến có nơi cần đọc)
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPlaceUsage.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/ItineraryController.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivityPatchRequest.java` — sửa

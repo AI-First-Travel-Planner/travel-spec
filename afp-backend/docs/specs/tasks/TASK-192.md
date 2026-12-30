@@ -4,7 +4,7 @@
 **Dependencies**: TASK-189 (blocks) — `budgetVnd` đã lưu · TASK-079 (file, đã xong) — xem trước chi phí của La Cà · `itinerary-api.md` v0.21 §3.8 (contract, **chưa ký**) · CR-022 câu 3 (contract), Bình chốt 30/12/2026
 **Parallel**: no — `ItineraryService.java` trùng TASK-189, 190, 191. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Bình cho code trước ở nhánh trên máy, chưa push (31/12/2026); nếu Sang chọn khác thì sửa lại phần API. Chỉ mở PR code sau khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026.** Contract v0.21 đã merge 31/12/2026 (PR travel-spec 271). Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: nhóm 3 người, Lan đặt 450.000đ cho Bà Nà. Tổng chi phí phải cộng đúng 450.000đ, không phải 1.350.000đ, và không cộng thêm giá vé của Bà Nà.
