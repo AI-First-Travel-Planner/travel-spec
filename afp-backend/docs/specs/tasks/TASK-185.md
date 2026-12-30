@@ -1,10 +1,10 @@
 # TASK-185: Đổi email liên hệ mà vẫn giữ phiên đăng nhập
 **Complexity**: M · **Nhóm việc**: Hoàn thiện · **Estimate**: ~1h, chưa tính chờ duyệt và thử với hộp thư thật · **Session**: 1 phiên làm việc
 **Chain**: none
-**Dependencies**: TASK-044, TASK-045 (file, đã xong) — tài khoản số điện thoại, `ContactEmailService` · TASK-184 (file, đã xong) — giới hạn chờ Firebase · `account-api.md` v1.3 §2.13, §2.14, §2.15 (contract, sửa cùng PR với phiếu này, **chưa ký**) · CR-021 (contract) — Q1, Q2 chờ Bình
+**Dependencies**: TASK-044, TASK-045 (file, đã xong) — tài khoản số điện thoại, `ContactEmailService` · TASK-184 (file, đã xong) — giới hạn chờ Firebase · `account-api.md` v1.3 §2.13, §2.14, §2.15 (contract, sửa cùng PR với phiếu này, **chưa ký**) · CR-021 (contract) — Bình chốt Q1, Q2 ngày 30/12/2026
 **Parallel**: no — `postman/travel-backend.postman_collection.json` trùng TASK-172 (chưa bắt đầu). Các tệp khác trùng với TASK-034, 044, 045, 066, 067, 184, đều đã merge (kiểm bằng `task-collision.sh` 30/12/2026)
 
-> Viết 30/12/2026 theo travel-backend issue 172 và CR-021 phương án A (Sang chốt hướng 30/12/2026). Chưa code cho tới khi contract v1.3 merge, App ACK CASC-E-051, và Bình chốt Q1, Q2 ở §11.
+> Viết 30/12/2026 theo travel-backend issue 172 và CR-021 phương án A (Sang chốt hướng 30/12/2026). Bình chốt Q1, Q2 và cho sửa năm test cũ ngày 30/12/2026 (§10, §11). Chưa code cho tới khi Sang duyệt, App ACK CASC-E-051 và contract v1.3 merge.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan đăng ký bằng số điện thoại rồi thêm email. Hiện nay app báo lỗi dù email đã lưu, không có thư nào tới, và trong vòng một giờ Lan bị đăng xuất. Lý do: Firebase huỷ phiên khi email đổi, còn máy chủ gửi thư bằng chính phiên vừa bị huỷ. Sau phiếu này, Lan nhận thư ngay và vẫn đang đăng nhập.
@@ -21,7 +21,7 @@ Ví dụ: Lan đăng ký bằng số điện thoại rồi thêm email. Hiện n
 | Loại | ID | Ghi chú |
 |---|---|---|
 | Feature | F-92 · FR-TK-92 (AC-TK-92.2, AC-TK-92.5) · AC-TK-91.7 | PRD app |
-| CR | CR-021 | Phương án A; Q1, Q2 chờ Bình |
+| CR | CR-021 | Phương án A; Q1, Q2 Bình chốt 30/12/2026 |
 | Contract | `account-api.md` v1.3 §1.1, §2.13, §2.14, §2.15, §5 | CASC-E-051, phá vỡ |
 | ADR | ADR-E06 sửa 16/12/2026 P4 (thêm đoạn 30/12/2026), S1, S3, S4 | |
 | PRD hệ | Chưa có mục email liên hệ | Không sửa, theo CR-021 |
@@ -158,7 +158,7 @@ Câu chữ dùng bản đã có ở contract §4. Không thêm mã. §2.14 thôi
 | TC-13 | Unit `FirebaseIdentityProviderMappingTest` | Token `custom` có `ct_iat`; không có; sai kiểu | Đọc đúng; `null`; `null` |
 
 ### Test cũ phải đổi giá trị mong đợi
-Contract đổi nên năm test của `ContactEmailIT` (TASK-045) phải đổi. **Bình phải đồng ý từng test trước khi sửa** (hard rule #3):
+Contract đổi nên năm test của `ContactEmailIT` (TASK-045) phải đổi. **Bình đồng ý ngày 30/12/2026** cho sửa đúng năm test dưới đây, đúng như cột "Đổi thành" (hard rule #3):
 
 | Test | Đang mong đợi | Đổi thành |
 |---|---|---|
@@ -176,9 +176,9 @@ Các test còn lại của `ContactEmailIT` và mọi test của `PhoneAccountIT
 **Map TEST_PLAN:** chưa có kịch bản riêng ở Backend; app dùng SP-45.
 
 ## 11. Giả định & Câu hỏi mở
-- **Q1 (Bình, CR-021) — Lỗi sau khi Firebase đã đổi email.** Đề xuất: luôn `503`; `409` chỉ dùng khi Firebase chưa đổi gì. Phiếu và contract đang viết theo đề xuất này.
-- **Q2 (Bình, CR-021) — `customToken` cũ sau khi đặt lại mật khẩu.** Đề xuất: cách (a), chặn bằng `ct_iat`. Chọn (b), chấp nhận rủi ro, thì bỏ FR-T185-6, AC-T185-8, TC-11, TC-13, §6.4 và câu tương ứng ở contract §2.13.
-- **A1 — `ct_iat` còn sau khi làm mới phiên** là suy từ cách Firebase cấp token, chưa thử. Nếu mất thì Q2a không chặn được phiên đã làm mới và phải chọn lại.
+- **Q1 (CR-021) — Lỗi sau khi Firebase đã đổi email. Đã chốt: Bình, 30/12/2026.** Luôn trả `503`; `409` chỉ dùng khi Firebase chưa đổi gì.
+- **Q2 (CR-021) — `customToken` cũ sau khi đặt lại mật khẩu. Đã chốt: Bình, 30/12/2026.** Chọn cách (a): token cấp trước lần đặt lại hết tác dụng, chặn bằng `ct_iat` (§6.4).
+- **A1 — `ct_iat` còn sau khi làm mới phiên** là suy từ cách Firebase cấp token, chưa thử. Nếu mất thì cách (a) không chặn được phiên đã làm mới; khi đó dừng và báo Bình.
 - **A2 — ID token đổi từ `customToken` vẫn có `phone_number`.** Đăng nhập §2.12 đang chạy bằng đúng đường này trên staging, và đổi email không gỡ số khỏi người dùng Firebase.
 - **A3 — Người dùng Firebase trống sau khi xoá tài khoản.** `customToken` còn hạn 1 giờ, nên dùng nó sau khi tài khoản đã xoá có thể tạo lại `uid` không có email, số điện thoại. Backend vẫn từ chối vì `deletion_log` có dấu băm. Khe này đã có từ §2.12; không sửa ở phiếu này.
 - **A4 — Người cầm ID token còn hạn** vẫn đổi được nó thành phiên lâu dài qua §2.14 trước khi mật khẩu được đặt lại. CR-021 chấp nhận; chặn hẳn phải bắt nhập lại mật khẩu.
