@@ -79,6 +79,7 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Email | `GET /account/me` → `email` | Không có |
+| Số điện thoại ⟨Δ 30/12 TASK-174⟩ | `GET /account/me` → `phoneNumber`; hiện ở chỗ email, dạng che `090•••4567` (`account-api.md` v1.2 §3.1). Dòng nhỏ ghi "Đăng nhập bằng số điện thoại" | `null` thì hiện email. Tài khoản số không có nhãn "Đã xác minh"; mở lại app mà chưa đọc được tài khoản, không có cả email lẫn số: hiện "chưa xác định", ẩn dòng cách đăng nhập và nhãn |
 | Cách đăng nhập | `GET /account/me` → `signInMethods` | Có cả hai thì ghi theo cách đang dùng ở phiên này |
 | Nhãn "Đã xác minh", dải nhắc | `GET /account/me` → `emailVerification` | `not_required` (chỉ Google): không hiện dải nhắc |
 | Gửi lại email | `POST /account/me/email-verification` | Lỗi `429`, `503` hiện đúng `messageVi` |
