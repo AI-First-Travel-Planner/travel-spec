@@ -39,7 +39,7 @@ Không hỏi lại mật khẩu, không bắt gõ chữ xác nhận.
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
-| Mở màn | Danh sách dữ liệu bị xoá, chưa gọi máy chủ | "Xoá tài khoản" mở hộp thoại · "Giữ tài khoản" quay lại |
+| Mở màn | Danh sách dữ liệu bị xoá, chưa gửi yêu cầu xoá. Số chuyến đọc ngầm, không có vòng xoay hay câu lỗi riêng | "Xoá tài khoản" mở hộp thoại · "Giữ tài khoản" quay lại |
 | Hỏi lần hai | Hộp thoại "Xoá vĩnh viễn tài khoản?" | "Huỷ" đóng hộp, không gọi máy chủ · "Xoá vĩnh viễn" gọi xoá |
 | Đang xoá | Nút phải đổi thành "Đang xoá…", cả hai nút khoá. Chạm nền ngoài hộp không đóng hộp | Không có |
 | Đã xoá | Máy chủ trả `200`. Xoá phiên trên máy, về màn chào, snackbar "Tài khoản của bạn đã được xoá." | Đăng ký hoặc đăng nhập tài khoản khác |
@@ -53,7 +53,7 @@ Mockup chỉ vẽ bốn trạng thái đầu. Lỗi và mất mạng theo MASTER
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Email ở dòng mở đầu | `GET /api/app/v1/account/me` → `email` (đã có từ lúc khởi động) | Không có email thì bỏ đoạn "tài khoản {email}", chỉ ghi "Xoá vĩnh viễn tài khoản" |
-| Số chuyến đi | `GET /api/app/v1/trip/trips` | Không đếm được thì ghi "Mọi chuyến đi" |
+| Số chuyến đi | `GET /api/app/v1/trip/trips` → `pagination.total` | Đang đọc, không đếm được hoặc bằng 0 thì ghi "Mọi chuyến đi" |
 | Câu "Người đi cùng cũng mất chuyến đó" | Chưa có trong contract (chuyến đi nhóm, FL-27) | Ẩn câu này |
 | Dòng "Bài viết và ảnh" | Chưa có trong contract (bài đăng, FL-25) | Chữ cố định, không cần dữ liệu |
 | Kết quả xoá | `DELETE /api/app/v1/account/me` → `deletedAt` | App không hiện `deletedAt` |
