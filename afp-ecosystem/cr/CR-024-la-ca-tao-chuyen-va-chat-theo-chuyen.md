@@ -1,6 +1,6 @@
 # CR-024 · La Cà hỏi đủ thông tin rồi mở màn tạo lịch, và cuộc trò chuyện La Cà của từng chuyến
 
-> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp**, chờ chốt §6. Chưa có contract, chưa có TASK. Nối tiếp [CR-011](CR-011-tro-ly-la-ca.md) và BUG-015 của travel-backend.
+> Phiếu Change Request — [Lối A](../../docs/specflow/NEW-FEATURE-WORKFLOW.md). **Bản nháp**, Bình đã chốt Q1, Q2, chờ Sang Q3. Chưa có contract, chưa có TASK. Nối tiếp [CR-011](CR-011-tro-ly-la-ca.md) và BUG-015 của travel-backend.
 
 | Trường | Nội dung |
 |---|---|
@@ -45,6 +45,7 @@
 3. Thông tin đã biết lưu cùng cuộc trò chuyện, vì AI chỉ được đọc 6 tin gần nhất.
 4. Mỗi lượt hỏi một thứ, theo thứ tự: điểm đến → ngày đi và số ngày → ngân sách. Không hỏi các trường tuỳ chọn; người dùng tự nói thì điền luôn.
 5. `isReady = true` ⇒ App mở màn tạo chuyến đã điền sẵn. Người dùng xem lại rồi bấm "Lên lịch với AI". La Cà không tự tạo chuyến.
+6. Ở màn tạo chuyến vừa điền sẵn, hình La Cà đứng góc dưới phải kèm một bong bóng nhỏ, vd "Mình điền sẵn rồi nè. Bạn xem lại rồi bấm tạo nhé!". Câu soạn sẵn, không gọi AI. Bong bóng tự ẩn khi người dùng chạm vào nó hoặc bắt đầu sửa, không che nút tạo. Chỉ hiện khi vào màn này từ La Cà.
 
 Ví dụ:
 
@@ -70,13 +71,13 @@ Phần 1 trước (Backend rồi App), Phần 2 sau. Hai phần không phụ thu
 
 | | |
 |---|---|
-| **Phương án chọn** | Chưa chốt |
+| **Phương án chọn** | §4 theo Q1, Q2 đã chốt; chờ Sang duyệt contract và phần App |
 | **Đã ghi DECISIONS** | Chưa |
 
 ## 6. Cần chốt
 
 | # | Câu hỏi | Đề xuất | Người quyết |
 |---|---|---|---|
-| Q1 | Đủ thông tin thì mở màn tạo chuyến điền sẵn cho người dùng bấm xác nhận, hay tạo lịch luôn không hỏi? | Mở màn điền sẵn: AI có thể hiểu sai ngày hoặc tiền, và mỗi lần tạo lịch tốn tiền AI | Bình |
-| Q2 | Tin nhắn La Cà theo chuyến giữ bao lâu? Trước đây chốt 2 giờ (21/12/2026) | Giữ tới khi xoá chuyến; không giữ thì dòng ở màn Trò chuyện mở ra trống | Bình, Sang |
+| Q1 | Đủ thông tin thì mở màn tạo chuyến điền sẵn cho người dùng bấm xác nhận, hay tạo lịch luôn không hỏi? | Mở màn điền sẵn: AI có thể hiểu sai ngày hoặc tiền, và mỗi lần tạo lịch tốn tiền AI | **Chốt** theo đề xuất, thêm bong bóng nhắc (§4.1 mục 6) · Bình 31/12/2026 |
+| Q2 | Tin nhắn La Cà theo chuyến giữ bao lâu? Trước đây chốt 2 giờ (21/12/2026) | Giữ tới khi xoá chuyến; không giữ thì dòng ở màn Trò chuyện mở ra trống | **Chốt** theo đề xuất · Bình 31/12/2026; Sang xác nhận cùng Q3 |
 | Q3 | Duyệt đổi contract `assistant-api.md` và phần App | — | Sang |
