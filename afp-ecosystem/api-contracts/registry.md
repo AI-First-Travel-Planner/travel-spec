@@ -115,5 +115,17 @@
 | POST | `/api/app/v1/assistant/messages` | `assistant-api.md` v0.1 | impl | 2 | FL-21 | RD-28 | `Idempotency-Key`; `202`, trừ một lượt · CR-011 · TASK-073 |
 | GET | `/api/app/v1/assistant/messages/{messageId}` | `assistant-api.md` v0.1 | impl | 2 | FL-21 | RD-28 | Hỏi mỗi 2 giây khi `pending`; tối đa 60 giây · CR-011 · TASK-073 |
 | GET | `/api/app/v1/assistant/quota` | `assistant-api.md` v0.1 | impl | 2 | OFL-39 | RD-28h, 28k | 30 lượt mỗi ngày, cấu hình được · CR-011 · TASK-073 |
+| GET | `/api/app/v1/chat/conversations` | `chat-api.md` v0.1 | impl | — | FR-KP-72, 73 (RD) | RD-03 | `unread`, `limit`, `offset` · TASK-193 · CR-023 |
+| POST | `/api/app/v1/chat/direct` | `chat-api.md` v0.1 | impl | — | FR-KP-73 (RD) | RD-08 · RD-03g | Một cặp một cuộc · TASK-193 · CR-023 |
+| GET | `/api/app/v1/chat/contacts` | `chat-api.md` v0.1 | impl | — | FR-KP-73 (RD) | RD-03l | `q` · TASK-194 · CR-023 |
+| GET | `/api/app/v1/chat/conversations/{conversationId}/messages` | `chat-api.md` v0.1 | impl | — | FR-KP-72, 73 (RD) | RD-03c | `before` hoặc `since` · TASK-193 · CR-023 |
+| POST | `/api/app/v1/chat/conversations/{conversationId}/messages` | `chat-api.md` v0.1 | impl | — | FR-KP-72, 73 (RD) | RD-03c | `Idempotency-Key`; ảnh `kind = chat_image` · TASK-193 · CR-023 |
+| DELETE | `/api/app/v1/chat/conversations/{conversationId}/messages/{messageId}` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03h, 03i | Thu hồi · TASK-193 · CR-023 |
+| PUT | `/api/app/v1/chat/conversations/{conversationId}/messages/{messageId}/heart` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03j | TASK-193 · CR-023 |
+| DELETE | `/api/app/v1/chat/conversations/{conversationId}/messages/{messageId}/heart` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03k | TASK-193 · CR-023 |
+| POST | `/api/app/v1/chat/conversations/{conversationId}/read` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03c | `upToSeq` · TASK-193 · CR-023 |
+| PUT | `/api/app/v1/chat/conversations/{conversationId}/mute` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03m, 03n | TASK-193 · CR-023 |
+| GET | `/api/app/v1/chat/search` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03m | `q` không dấu · TASK-194 · CR-023 |
+| POST | `/api/app/v1/chat/shares` | `chat-api.md` v0.1 | impl | — | FR-KP-63, 73 (RD) | M04 | `Idempotency-Key`; tới 10 người · TASK-194 · CR-023 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->

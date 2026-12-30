@@ -11,7 +11,7 @@
 | Bản chạy thử | [`prototype/index.html?man=10`](../prototype/index.html?man=10) · mã `../prototype/man-10.js` |
 
 ## Đi vào và đi ra
-- Vào: chuyến chia sẻ ở RD-60, RD-04, RD-02, RD-06, RD-08, RD-36; lịch của mọi người ở RD-01; dòng "Từ lịch của {tên}" ở RD-62.
+- Vào: chuyến chia sẻ ở RD-60, RD-04, RD-02, RD-06, RD-08, RD-36; lịch của mọi người ở RD-01; dòng "Từ lịch của {tên}" ở RD-62; nút "Mở app" trên trang chờ của link chia sẻ ⟨Δ 30/12 TASK-195, Sang chốt⟩.
 - Ra:
   - "Video" → RD-15. "Bản đồ" → RD-56 với lịch đang xem.
   - Tên nơi trong ngày → RD-06. Người đăng → RD-08.
@@ -65,6 +65,7 @@ Chưa có trong MASTER: dòng thời gian kiểu câu chuyện, khối ngày có
 | AI đang bận | Snackbar "AI đang lên lịch một chuyến khác. Bạn đợi một chút nhé" | Chờ |
 | AI chỉnh xong (RD-10i) | RD-62 với ba phương án "Gần với bản gốc", "Thong thả", "Tiết kiệm", mỗi phương án có "Từ lịch của {tên}". Điều không đáp ứng được ghi kèm icon cảnh báo, vd "Bỏ {n} điểm dừng vì chỉ đi {n} ngày", "Vượt ngân sách của bạn {tiền}" | Chọn phương án |
 | Bài của bạn (RD-10k) | Không có nút Lưu, không có Theo dõi; nút chính "Mở lịch trình". Chỉ hiện phần mình đã cho xem ở RD-14 | Mở lịch, sửa bài ở RD-14 |
+| Mở từ link ⟨Δ 30/12 TASK-195⟩ | Đang tải như RD-10, rồi hiện chuyến. Chưa đăng nhập thì đăng nhập xong mới mở. Link không còn dùng được: "Link cũ không mở được nữa", "Chuyến này đã đổi link hoặc không còn chia sẻ. Bạn xin người gửi link mới nhé." | "Đóng" |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
 
 ## Dữ liệu hiển thị
