@@ -38,8 +38,8 @@ Sau TASK-153 và TASK-154, đẩy chỉ hiện khi app ở nền hoặc đã t�
 
 **FR-T152-1: Banner khi app đang mở (CR-017).**
 - `firebase_push_client.dart` thêm luồng `onMessage` (trả `notification.title`, `data.type`, `data.notificationId`).
-- Có phần `notification`: hiện thông báo cục bộ chỉ với tiêu đề = `notification.title` nguyên văn (câu cố định của §3.3). Contract không định nghĩa `body` và Backend chỉ đặt `title` (`FcmPushSender.toMessage`), nên không đọc `body`. `AndroidNotificationDetails(tag: notificationId)` và mã thông báo cố định `0`, giống FCM khi app ở nền ⇒ cùng thông báo tới lần hai, hoặc tới lúc ở nền rồi lúc đang mở, chỉ còn một dòng. Payload = `notificationId`. Thiếu `notificationId` (phòng thủ): không đặt `tag`, payload rỗng.
-- Bỏ qua: `data.type == "plan.job.completed"` khi màn chờ lượt tạo (`planning_screen.dart`) đang hiện. Đẩy không mang `jobId`, nên đây là xấp xỉ: đang ở màn chờ thì bỏ mọi `plan.job.completed`, không riêng lượt đang chờ (§11 Q3, ghi cả ở CR-017). "Đang hiện" là màn chờ còn mở **và** ở trên cùng: bị RD-05 hoặc màn khác che thì màn chờ không tự báo, nên vẫn hiện banner. Cách giữ: `Provider` trong `push_banner_controller.dart` trả một đối tượng thường, không phải provider có trạng thái, vì Riverpod 3.5 ném lỗi khi ghi provider trong `initState` và `dispose`. Đối tượng có `enter(bool Function() isOnTop)` trả về một mã, `leave(mã)`, và getter `showing` (đúng khi có ít nhất một màn đang mở trả `isOnTop() == true`). `planning_screen.dart` gọi `enter` ở `initState` với `ModalRoute.of(context)?.isCurrent == true`, gọi `leave` ở `dispose` qua biến `_container` đã có (`planning_screen.dart:73`). Giữ theo từng màn để màn cũ đóng muộn không tắt phần của màn mới. Quyền khác `granted`: bỏ qua (hệ điều hành cũng chặn).
+- Có phần `notification`: hiện thông báo cục bộ chỉ với tiêu đề = `notification.title` nguyên văn (câu cố định của §3.3). Contract không định nghĩa `body` và Backend chỉ đặt `title` (`FcmPushSender.toMessage`), nên không đọc `body`. `AndroidNotificationDetails(tag: notificationId)` và mã thông báo (`id`) tính ổn định từ `notificationId`. Không dùng chung mã `0`: package lấy `id` làm mã của `PendingIntent`, nên hai banner cùng mã thì bấm dòng cũ lại nhận payload của dòng mới. Trước khi hiện, gỡ dòng FCM đã hiện lúc app ở nền (mã `0`, cùng `tag`) ⇒ cùng thông báo tới lần hai lúc đang mở, hoặc tới lúc ở nền rồi lúc đang mở, chỉ còn một dòng. Ca ngược lại (hiện lúc đang mở, rồi FCM gửi lặp lúc ở nền) có thể ra hai dòng, chấp nhận. Payload = `notificationId`. Thiếu `notificationId` (phòng thủ): không đặt `tag`, payload rỗng.
+- Bỏ qua: `data.type == "plan.job.completed"` khi màn chờ lượt tạo (`planning_screen.dart`) đang hiện. Đẩy không mang `jobId`, nên đây là xấp xỉ: đang ở màn chờ thì bỏ mọi `plan.job.completed`, không riêng lượt đang chờ (§11 Q3, ghi cả ở CR-017). "Đang hiện" là màn chờ còn mở, ở trên cùng **và** còn tự báo được: bị RD-05 hoặc màn khác che, đã hết giờ chờ (`PlanRunning.timedOut`) hoặc lượt đã lỗi thì màn chờ không tự báo, nên vẫn hiện banner. Cách giữ: `Provider` trong `push_banner_controller.dart` trả một đối tượng thường, không phải provider có trạng thái, vì Riverpod 3.5 ném lỗi khi ghi provider trong `initState` và `dispose`. Đối tượng có `enter(bool Function() isOnTop)` trả về một mã, `leave(mã)`, và getter `showing` (đúng khi có ít nhất một màn đang mở trả `isOnTop() == true`). `planning_screen.dart` gọi `enter` ở `initState` với hàm kiểm `ModalRoute.of(context)?.isCurrent == true` và trạng thái lượt, gọi `leave` ở `dispose` qua biến `_container` đã có (`planning_screen.dart:73`). Giữ theo từng màn để màn cũ đóng muộn không tắt phần của màn mới. Quyền khác `granted`: bỏ qua (hệ điều hành cũng chặn).
 - `onMessage` không có phần `notification`: không hiện banner.
 - Chỉ xử lý `onMessage` khi app ở màn chính (`_Stage.home`, gồm mọi màn mở từ đó) và không đang đóng phiên, cùng mốc `enterHome()` / `close()` của `PushOpenController` (`lib/app/app.dart`, `_syncPushOpen`). Ngoài lúc đó (đang khởi động, chưa đăng nhập, đang đăng xuất hoặc xoá tài khoản): không hiện banner, không gọi `refresh()`.
 - Mọi `onMessage` lúc ở màn chính (kể cả lúc không hiện banner): gọi `unreadCountController.refresh()` (`lib/core/shared/notifications/state/unread_count_controller.dart`, TASK-150) để chuông Trang chủ cập nhật (contract §2.4, §3.6). Lượt hỏi trước chưa xong thì `refresh()` tự bỏ lượt này, theo TASK-150.
@@ -127,9 +127,9 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 
 | # | Case | Kỳ vọng | Smoke |
 |---|---|---|---|
-| TC-T152-1 | Controller: `onMessage` có `title`, `notificationId` | Fake banner nhận đúng `title`, không có thân, `tag = notificationId`, mã `0`, payload `notificationId` | — |
+| TC-T152-1 | Controller: `onMessage` có `title`, `notificationId` | Fake banner nhận đúng `title`, `notificationId` đúng | — |
 | TC-T152-2 | Controller: `onMessage` có `title`, thiếu `notificationId` | Banner có tiêu đề, không đặt `tag`, payload rỗng; bấm thì mở RD-05 không gọi API (TASK-154) | — |
-| TC-T152-3 | Controller: hai lần cùng `notificationId` | Hai lần hiện cùng `tag`, cùng mã | — |
+| TC-T152-3 | Controller: hai lần cùng `notificationId` | Hai lần hiện cùng `notificationId` | — |
 | TC-T152-4 | Controller: `plan.job.completed` khi cờ màn chờ bật; loại khác khi cờ bật; `plan.job.completed` khi cờ tắt | Không banner; có banner; có banner | — |
 | TC-T152-5 | Controller: quyền `denied`; `onMessage` không có `notification` | Không banner | — |
 | TC-T152-6 | Controller: fake banner phát lần bấm có payload; chi tiết lần mở app có payload | `push_open_controller` nhận đúng `notificationId` cả hai lần | SP-27 |
@@ -141,8 +141,10 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 | TC-T152-14 | Controller: `onMessage` trước `enterHome()`; sau `close()`; sau `enterHome()` lần nữa | Hai lần đầu không banner, không `refresh()`; lần cuối có cả hai | — |
 | TC-T152-15 | Controller: hai màn chờ cùng mở, màn cũ `leave` sau khi màn mới `enter` | `showing` vẫn `true` | — |
 | TC-T152-16 | Widget (`test/app/push_open_test.dart`, dựng app thật): ở Trang chủ thì `onMessage` tới; chưa đăng nhập thì `onMessage` tới; bấm banner ở Trang chủ | Fake banner nhận một lần; không nhận; mở RD-05 | — |
+| TC-T152-17 | Seam (`test/core/push/local_banner_client_test.dart`, chặn method channel của package): hiện hai thông báo khác nhau; hiện lại cùng thông báo; thiếu `notificationId`; tạo kênh; chi tiết lần mở app | Hai `id` khác nhau; cùng `id` và `tag`, mỗi lần có gỡ dòng mã `0` cùng `tag`; không `tag`, payload rỗng ra lần bấm không mã; kênh `general` mức cao; không có thân | — |
+| TC-T152-18 | Widget (cùng file TC-T152-11): lượt tạo chạy quá giờ chờ | `showing` là `false` | — |
 | TC-T152-8 | `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug`; `flutter build appbundle --flavor prod --release --obfuscate --split-debug-info=build/symbols` | Cả hai build xanh (desugaring); kiểm manifest thoát 0; manifest gộp có hai `meta-data` mặc định của FCM | — |
-| TC-T152-9 | Máy thật Android 13+ (thủ công): app đang mở, tài khoản khác thích bài; bấm banner; gửi lặp cùng thông báo; app ở nền nhận đẩy rồi mở app nhận lặp | Có banner với biểu tượng đơn sắc; bấm mở RD-05; lặp chỉ một dòng; kênh "Thông báo chung" có trong Cài đặt Android của app | SP-27 |
+| TC-T152-9 | Máy thật Android 13+ (thủ công): app đang mở, tài khoản khác thích bài; bấm banner; gửi lặp cùng thông báo; app ở nền nhận đẩy rồi mở app nhận lặp; hai thông báo cùng lúc, bấm dòng cũ; mở app nguội bằng banner, để hệ điều hành đóng app rồi mở lại từ biểu tượng và từ màn Gần đây | Có banner với biểu tượng đơn sắc; bấm mở RD-05; lặp chỉ một dòng; bấm dòng nào đọc đúng dòng đó; mở lại không tự bật RD-05; kênh "Thông báo chung" có trong Cài đặt Android của app | SP-27 |
 
 **Map TEST_PLAN:** SP-27 (bước banner khi app đang mở).
 
@@ -155,7 +157,7 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 - **Q4, gọi lại §2.4:** CR-017 phương án A có "và gọi lại §2.4": phiếu này gọi `unreadCountController.refresh()` của TASK-150 mỗi khi `onMessage` tới lúc ở màn chính (FR-T152-1).
 - **Q2, CR-017: đã ký 30/12/2026.** Contract lên v0.1.2 (v0.1.1 đã dùng cho ảnh đại diện, CASC-E-047). PR sửa contract merge thì ghim lại submodule `specs/` rồi mới `/implement-task`.
 - **Ghim package:** `flutter_local_notifications` **22.3.3** (`compileSdk` 36, desugaring `desugar_jdk_libs` 2.1.4). Không lên dòng 23.x: từ 23.0.0 package đòi `compileSdk` 37 và Android Gradle Plugin 9.1.1, còn app ghim `compileSdk` 36 (rule 02) và 9.1.0.
-- **Giả định:** FCM khi app ở nền hiện thông báo với `tag = notificationId`, mã `0` (`FcmPushSender.java` ở `travel-backend` origin/main `0334072`); banner cục bộ dùng đúng cặp này để thay được dòng đó.
+- **Giả định:** FCM khi app ở nền hiện thông báo với `tag = notificationId`, mã `0` (`FcmPushSender.java` ở `travel-backend` origin/main `0334072`); banner cục bộ gỡ đúng cặp này trước khi hiện dòng của mình.
 
 ## 12. Files to Create/Modify
 
@@ -181,3 +183,4 @@ Cỡ L (rule 11): `test(TASK-152)` đỏ trước `feat(TASK-152)`. Dùng `test/
 - `test/core/shared/push_device/push_banner_controller_test.dart` — tạo mới
 - `test/features/itinerary_options/planning_screen_push_flag_test.dart` — tạo mới
 - `test/app/push_open_test.dart` — sửa
+- `test/core/push/local_banner_client_test.dart` — tạo mới
