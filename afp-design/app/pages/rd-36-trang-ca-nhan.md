@@ -6,7 +6,7 @@
 | Tính năng | FL-25 · OnDetour: OFL-01, OFL-26, OFL-27 |
 | Giai đoạn | FL-25: GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.1). Hồ sơ công khai, ảnh đại diện, người theo dõi, check-in, mức ai xem được, Đã lưu: chưa có trong contract |
+| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.1). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Hồ sơ công khai, người theo dõi, check-in, mức ai xem được, Đã lưu: chưa có trong contract |
 | Export | [`rd-36-trang-ca-nhan.png`](../exports/screens/rd-36-trang-ca-nhan.png) · [`rd-36-trang-ca-nhan@states.png`](../exports/screens/rd-36-trang-ca-nhan@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=36`](../prototype/index.html?man=36) · mã `../prototype/man-36.js` |
 
@@ -29,10 +29,12 @@ Từ trên xuống:
 Tấm trượt "Sửa hồ sơ": ảnh đại diện có nút máy ảnh; ô "Tên hiển thị" (tối đa 50); ô "Tên người dùng" có "@" phía trước (tối đa 30), dòng nhắc "Bạn bè gõ tên này để mời bạn đi cùng"; ô "Giới thiệu ngắn" gợi ý "Bạn thích đi đâu, ăn gì?" (tối đa 280); ô "Instagram", "Facebook" (dán cả đường link thì chỉ giữ tên); công tắc "Hồ sơ công khai"; nút "Lưu".
 
 Công tắc "Hồ sơ công khai" ⟨Δ 29/12 TASK-167⟩: hàng cuối trước nút "Lưu", nền như ô nhập, bấm cả hàng để đổi. Mặc định tắt. Chỉ có hiệu lực khi bấm "Lưu", không có bước xác nhận.
-- Tắt: "Người khác mở trang của bạn chỉ thấy tên và tên người dùng."
+- Tắt: "Người khác mở trang của bạn chỉ thấy ảnh, tên và tên người dùng." ⟨Δ 30/12 TASK-169⟩
 - Bật: "Người khác xem được giới thiệu, người theo dõi, lượt thích và chuyến bạn để công khai."
 
-Tấm trượt "Ảnh đại diện": lưới ảnh trong máy, ô đầu là "Hình mặc định". Ảnh đang dùng có dấu tích.
+Tấm trượt "Ảnh đại diện" ⟨Δ 30/12 TASK-169⟩: ba dòng có icon: "Chọn từ thư viện", "Chụp ảnh", "Dùng hình mặc định" (chỉ khi đang có ảnh). Câu dưới cùng: "Mọi người đều thấy ảnh này, kể cả khi hồ sơ riêng tư." Thay lưới ảnh trong máy, vì app không xin quyền đọc ảnh; thư viện và máy ảnh là của điện thoại.
+
+Trong tấm "Sửa hồ sơ", đổi ảnh có hiệu lực ngay, không chờ nút "Lưu" ⟨Δ 30/12 TASK-169⟩. Dưới ảnh có câu "Ảnh đổi ngay, không cần bấm Lưu."; kết quả, câu lỗi và "Hoàn tác" cũng hiện ở dòng này vì tấm che snackbar.
 
 Tấm trượt "Người theo dõi" hoặc "Đang theo dõi": mỗi người một dòng, nút "Đang theo dõi", "Theo dõi" hoặc "Theo dõi lại". Bỏ theo dõi thì dòng vẫn ở đó để bấm lại.
 
@@ -46,7 +48,7 @@ Màn "Đã lưu": thanh trên nút quay lại, tiêu đề "Đã lưu". Thẻ "�
 ## Component
 `AppBar`, `BottomNav`, `Avatar`, `Button`, `IconButton`, `Tabs`, `PostCard`, `TextField`, `BottomSheet`, `StateView`, `Mascot`, `Snackbar`, `PlaceRow`. Định nghĩa ở `MASTER.md` §4.
 
-Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên vẽ sẵn, ghim ảnh, không dùng `MapView`); thẻ chuyến đi trên trang cá nhân kèm mức ai xem được; ô lưới bài đã lưu; lưới chọn ảnh đại diện.
+Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên vẽ sẵn, ghim ảnh, không dùng `MapView`); thẻ chuyến đi trên trang cá nhân kèm mức ai xem được; ô lưới bài đã lưu.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
@@ -59,7 +61,12 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Tên hiển thị trống | Nút "Lưu" khoá | Điền tên |
 | Đang lưu hồ sơ | Nút "Lưu" có vòng chờ, công tắc "Hồ sơ công khai" không đổi được ⟨Δ 29/12 TASK-167⟩ | Chờ |
 | Đã lưu hồ sơ | Snackbar "Đã lưu hồ sơ" | Không có |
-| Đổi ảnh từ trang | Snackbar "Đã đổi ảnh đại diện" | "Hoàn tác" |
+| Đang tải ảnh lên ⟨Δ 30/12 TASK-169⟩ | Ảnh vừa chọn hiện mờ, vòng chờ quanh ảnh, câu "Đang tải ảnh lên". Nút máy ảnh thành nút x "Dừng tải ảnh" | Dừng thì về ảnh cũ |
+| Đổi ảnh từ trang | Snackbar "Đã đổi ảnh đại diện", chỉ sau khi máy chủ nhận | "Hoàn tác" |
+| Đang bỏ ảnh, đang hoàn tác ⟨Δ 30/12 TASK-169⟩ | Ảnh đang dùng mờ, vòng chờ quanh ảnh | Chờ |
+| Bỏ ảnh ⟨Δ 30/12 TASK-169⟩ | Hình mặc định, snackbar "Đã về hình mặc định" | "Hoàn tác" |
+| Đổi ảnh lỗi, mất mạng ⟨Δ 30/12 TASK-169⟩ | Ảnh cũ giữ nguyên. Câu lỗi có icon ngay dưới ảnh, ở lại tới khi xử lý | "Thử lại" |
+| Ảnh không dùng được ⟨Δ 30/12 TASK-169⟩ | "Ảnh này không phù hợp quy tắc cộng đồng.", "Ảnh quá 10 MB. Hãy chọn ảnh nhỏ hơn.", "Định dạng ảnh này chưa được hỗ trợ.", "Ảnh này không dùng được ở đây. Hãy chọn lại ảnh." hoặc "Không mở được thư viện hoặc máy ảnh." | "Chọn ảnh khác" |
 | Đang theo dõi rỗng | "Bạn chưa theo dõi ai. Mở một bài ở Khám phá rồi chọn Theo dõi, bài của họ sẽ có ở tab Bạn bè." | Không có |
 | Người theo dõi rỗng | "Chưa có ai theo dõi bạn. Check-in công khai sẽ giúp mọi người tìm thấy bạn." | Không có |
 | Đã lưu rỗng | Theo thẻ: "Chưa lưu nơi nào", "Chưa lưu bài nào", "Chưa lưu lịch trình nào", "Chưa lưu sự kiện nào", kèm câu hướng dẫn. Thẻ Lịch trình: "Lịch trình bạn lưu từ người khác sẽ nằm ở đây. Chuyến bạn tạo nằm ở Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ | "Mở Khám phá": mở Khám phá (RD-60) |
@@ -69,7 +76,8 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Tên hiển thị, tên người dùng, ảnh, giới thiệu, Instagram, Facebook | Chưa có trong contract | Hình mặc định, ẩn phần chưa có |
+| Ảnh đại diện ⟨Δ 30/12 TASK-169⟩ | `avatar` của `GET /community/me/profile` (`community-api.md` v0.2 §3.1) | Hình mặc định |
+| Tên hiển thị, tên người dùng, giới thiệu, Instagram, Facebook | Chưa có trong contract | Ẩn phần chưa có |
 | Số người theo dõi, đang theo dõi | Chưa có trong contract | Ẩn hai nút số |
 | Thành phố đã tới | Ghép từ chuyến đã đi và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: chưa có trong contract | Không có nơi nào thì ẩn cả mục bản đồ |
 | Thẻ Chuyến đi | `GET /trip/trips` | Rỗng thì trạng thái rỗng |
@@ -104,6 +112,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | RD-36n | Lịch trình đã lưu |
 
 ## Ghi chú
+- Tấm "Ảnh đại diện" (RD-36h) và các trạng thái đổi ảnh chưa có trong export và `prototype/man-36.js`; hình lấy ở mockup Sang duyệt 30/12/2026: `travel-connect/spikes/design/rd-36-anh-dai-dien.html`. Ảnh đại diện đọc từ `Profile.avatar` (`community-api.md` v0.2 §3.1).
 - Công tắc "Hồ sơ công khai" chưa có trong export và `prototype/man-36.js`; hình lấy ở mockup Sang duyệt 29/12/2026: `travel-connect/spikes/design/rd-36-cong-tac-cong-khai.html`.
 - Phần trong FL: đăng chuyến đi, lưu lịch trình cộng đồng, tương tác (FL-25, GĐ3).
 - Phần lấy từ OnDetour, ngoài FL: hồ sơ công khai có tên người dùng, ảnh, giới thiệu, liên kết mạng xã hội (OFL-01); bản đồ thành phố đã tới (OFL-27); người theo dõi; lưu địa điểm và sự kiện. Rule 08 áp khi viết task: phần ngoài FL cần phiếu CR trước khi dựng.

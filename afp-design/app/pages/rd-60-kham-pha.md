@@ -67,7 +67,7 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 |---|---|---|
 | Thành phố ở tab đầu ⟨Δ 29/12 ADR-AP-04⟩ | Có vị trí: tên điểm đến gần nhất do Backend trả (CR-018, chưa có trong contract). Chưa cho vị trí: điểm đến của chuyến đang đi bắt đầu sớm nhất, lấy điểm đến của ngày hôm nay theo lịch, không có thì điểm đến đầu tiên | Không có cả hai: "Gần bạn" |
 | Bài check-in, chuyến chia sẻ | Chưa có trong contract | Rỗng theo bảng trạng thái |
-| Tên, ảnh đại diện người đăng | Chưa có trong contract | Ảnh đại diện mặc định theo `Avatar` |
+| Tên, ảnh đại diện người đăng | `displayName`, `avatar` theo `community-api.md` v0.2 §3.2 ⟨Δ 30/12 TASK-170⟩ | Chữ tắt của tên |
 | Điểm, số lượt đánh giá của nơi | Chưa có trong contract (`Place.rating`, `ratingCount` chỉ có ở danh sách địa điểm theo điểm đến) | Ẩn sao |
 | Khoảng cách "{n} km" | Chưa có trong contract | Ẩn khoảng cách |
 | Số thích, số bình luận | Chưa có trong contract | Hiện 0 khi máy chủ trả 0 |
@@ -92,4 +92,4 @@ Chưa có trong MASTER: menu bật ra (popup menu ba mục), chú thích nhỏ (
 - Phần trong FL-25: đăng, tương tác, báo cáo vi phạm. Phần lấy từ OnDetour, ngoài FL: tab theo thành phố gần mình (OFL-22), dịch bài (OFL-28), ẩn bài và ẩn người (OFL-26, OFL-28), xác thực vị trí của bài.
 - Tab đầu cần vị trí. Mockup không vẽ lúc chưa có quyền vị trí; cần chốt tab đầu dùng thành phố nào khi người dùng từ chối quyền (MASTER §5: từ chối thì phần khác vẫn chạy). ⟨Δ 29/12 ADR-AP-04⟩: đã chốt theo ADR-AP-04 mục 3, 6 (Sang 28/12, 29/12): xem các dòng có dấu Δ ở bảng Trạng thái và Dữ liệu hiển thị. Chỉ xin quyền khi bấm "Bật vị trí"; vuốt sang tab không tính là bấm. Mockup chưa vẽ các trạng thái này (rule 08 luật 1 treo, Sang chốt 28/12). Phiếu TASK-161, TASK-162.
 - Tiêu chí nội dung vi phạm và thời hạn xử lý còn mở ở Q-08 của Feature List.
-- `Avatar` trong MASTER ghi hình vẽ mặc định vì backend chưa có tên và ảnh đại diện; mockup vẽ chữ tắt và tên người.
+- Người đăng chưa có ảnh thì hiện chữ tắt của tên, theo `Avatar` trong MASTER ⟨Δ 30/12 TASK-170⟩.
