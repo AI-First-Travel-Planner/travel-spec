@@ -61,7 +61,7 @@
 | RD-36 | [Trang cá nhân](rd-36-trang-ca-nhan.md) | FL-25 | OFL-01, OFL-26, OFL-27 | 13 |
 | RD-73 | [Hồ sơ du lịch](rd-73-ho-so-du-lich.md) | FL-02, FL-05 |  | 7 |
 | RD-05 | [Thông báo](rd-05-thong-bao.md) | FL-29, FL-07, FL-27 | OFL-40, OFL-30 | 8 |
-| RD-39 | [Cài đặt](rd-39-cai-dat.md) | FL-01, FL-22, FL-29 | OFL-02, OFL-05, OFL-06, OFL-29 | 15 |
+| RD-39 | [Cài đặt](rd-39-cai-dat.md) | FL-01, FL-22, FL-29 | OFL-02, OFL-05, OFL-06, OFL-29 | 23 |
 | RD-47 | [Quyền riêng tư](rd-47-quyen-rieng-tu.md) | FL-31, FL-34 | OFL-03, OFL-28, OFL-39 | 8 |
 | RD-74 | [Xoá tài khoản](rd-74-xoa-tai-khoan.md) | FL-03, FL-34 | OFL-04 | 4 |
 

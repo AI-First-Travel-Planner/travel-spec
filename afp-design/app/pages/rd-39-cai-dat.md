@@ -6,7 +6,7 @@
 | Tính năng | FL-01, FL-22, FL-29 · OnDetour: OFL-02, OFL-05, OFL-06, OFL-29 |
 | Giai đoạn | FL-01: GĐ1 · FL-22: GĐ2 · FL-29: GĐ2 |
 | Mã BRD | BR-ATP-01; FR-ATP-01, 02, 03, 06, 07, 08, 111; BRULE-ATP-41 · SR-ATP-43; FR-ATP-43, 44; NFR-ATP-04 · BR-ATP-100; FR-ATP-100; BRULE-ATP-31 |
-| Backend | Một phần. `GET /api/app/v1/account/me`, `POST /api/app/v1/account/me/email-verification`, `POST /api/app/v1/account/sign-out` (`account-api.md` v0.3). `GET`, `PATCH /api/app/v1/notification/settings` (`notification-api.md` v0.1): hai loại thông báo. Dùng khi mất mạng, góp ý: chưa có trong contract |
+| Backend | Một phần. `GET /api/app/v1/account/me`, `POST /api/app/v1/account/me/email-verification`, `POST /api/app/v1/account/sign-out` (`account-api.md` v0.3). `GET`, `PATCH /api/app/v1/notification/settings` (`notification-api.md` v0.1): hai loại thông báo. Dùng khi mất mạng, góp ý: chưa có trong contract. Email liên hệ ⟨Δ 30/12 TASK-175⟩: `PUT`, `DELETE /account/me/contact-email`, `POST …/contact-email/verification` (`account-api.md` §2.14, §2.15); phản hồi mới của §2.14 theo CR-021, chờ contract ký |
 | Export | [`rd-39-cai-dat.png`](../exports/screens/rd-39-cai-dat.png) · [`rd-39-cai-dat@states.png`](../exports/screens/rd-39-cai-dat@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=39`](../prototype/index.html?man=39) · mã `../prototype/man-39.js` |
 
@@ -19,6 +19,7 @@ Thanh trên nền sáng: nút quay lại, tiêu đề "Cài đặt". Từ trên 
 - Khối tài khoản: ảnh đại diện, tên hiển thị, email, dòng nhỏ "Đăng nhập bằng Google" hoặc "Đăng nhập bằng email", kèm nhãn "Đã xác minh" có dấu tích khi email đã xác minh.
 - Chưa xác minh email: dải "Email của bạn chưa được xác minh. Chưa xác minh thì không đặt lại mật khẩu được." và nút "Gửi lại email".
 - Dòng "Hồ sơ du lịch", câu phụ "Sở thích và cách đi của bạn".
+- Dòng "Email liên hệ" ⟨Δ 30/12 TASK-175⟩, cùng khối và ngay dưới "Hồ sơ du lịch", icon phong thư. Chỉ có ở tài khoản số điện thoại. Chưa có email: câu phụ "Chưa có", chạm mở tấm "Thêm email liên hệ". Đã có: câu phụ là email (một dòng, dài thì cắt "…") và nhãn "Chưa xác minh" màu cảnh báo hoặc "Đã xác minh" màu thành công, chạm mở tấm "Email liên hệ". Tài khoản số không có dải nhắc xác minh ở đầu màn.
 - Mục "Tuỳ chọn":
   - "Ngôn ngữ", bên phải là ngôn ngữ đang dùng. Chạm thì mở ngay bên dưới 12 lựa chọn, chạm lại thì gập.
   - Công tắc "Tự động dịch bài viết".
@@ -54,6 +55,19 @@ Tấm trượt "Nhập mã giới thiệu": câu "Nhập mã của người đã
 
 Tấm trượt "Góp ý và báo lỗi": hai chip "Góp ý", "Báo lỗi"; ô "Nội dung" tối đa 1000 ký tự, gợi ý "Bạn muốn ứng dụng tốt hơn ở chỗ nào?" hoặc "Bạn đang làm gì thì gặp lỗi?"; nút "Gửi" khoá khi ô trống.
 
+Tấm trượt "Thêm email liên hệ", hoặc "Đổi email liên hệ" khi đã có email ⟨Δ 30/12 TASK-175⟩, từ trên xuống:
+- Câu "Email này không dùng để đăng nhập hay đặt lại mật khẩu."
+- Ô "Email" (icon phong thư, bàn phím email, tối đa 254 ký tự), gợi ý "ten@example.com". Đổi email thì điền sẵn email đang có. Lỗi đỏ dưới ô.
+- Dòng có icon chữ i: "Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại."
+- Nút chính "Lưu email", khoá khi ô trống hoặc email không đổi. Bàn phím mở thì tấm nằm trên bàn phím, nút vẫn thấy.
+
+Tấm trượt "Email liên hệ" ⟨Δ 30/12 TASK-175⟩, từ trên xuống:
+- Email đầy đủ (dài thì xuống dòng) và nhãn "Chưa xác minh" hoặc "Đã xác minh".
+- Chưa xác minh: câu "Mở email chúng tôi đã gửi và bấm liên kết để xác minh. Không thấy thì xem thêm trong thư rác." và nút chính "Gửi lại email xác minh".
+- Hai dòng "Đổi email" và "Gỡ email" (chữ đỏ).
+
+Hộp thoại gỡ email liên hệ ⟨Δ 30/12 TASK-175⟩: "Gỡ email liên hệ?", "{email} sẽ không còn trong tài khoản. Máy khác đang đăng nhập tài khoản này sẽ phải đăng nhập lại.", nút "Huỷ" và "Gỡ".
+
 Hộp thoại đăng xuất: "Đăng xuất?", "Chuyến đi đã lưu vẫn còn khi bạn đăng nhập lại.", nút "Huỷ" và "Đăng xuất". Còn thay đổi chưa gửi thì thay bằng "Còn thay đổi chưa gửi", "Thay đổi ở chuyến {danh sách} mới chỉ có trên máy này. Dùng mạng để gửi rồi hãy đăng xuất.", nút "Đóng" và "Dùng mạng và gửi".
 
 ## Component
@@ -65,6 +79,15 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Chưa xác minh email | Dải nhắc và nút "Gửi lại email". Gửi xong: snackbar "Đã gửi lại email xác minh tới {email}." | Gửi lại |
+| Đang lưu, đang gỡ email liên hệ ⟨Δ 30/12 TASK-175⟩ | Nút ghi "Đang lưu…" (hộp thoại gỡ: "Đang gỡ…"), khoá ô, nút và không cho đóng, vì app đang mở lại phiên | Chờ |
+| Email liên hệ sai hoặc trùng ⟨Δ 30/12 TASK-175⟩ | Dưới ô: "Email không đúng định dạng." · "Email này đã được dùng cho tài khoản khác." Giữ email đang có; gõ lại thì lỗi mất | Sửa ô |
+| Đã lưu email liên hệ ⟨Δ 30/12 TASK-175⟩ | Đóng tấm, dòng hiện email với nhãn "Chưa xác minh". Snackbar "Đã gửi email xác minh tới {email}." Người dùng vẫn đang đăng nhập | Mở email để xác minh |
+| Đã lưu, chưa gửi được thư ⟨Δ 30/12 TASK-175⟩ | Đổi sang tấm "Email liên hệ", câu hướng dẫn thay bằng "Đã lưu email nhưng chưa gửi được email xác minh." màu cảnh báo | "Gửi lại email xác minh" |
+| Gửi lại email xác minh ⟨Δ 30/12 TASK-175⟩ | Snackbar "Đã gửi lại email xác minh tới {email}." Lỗi `429`, `503` hiện đúng `messageVi`. Email đã được xác minh từ trước: đổi nhãn thành "Đã xác minh", ẩn nút gửi lại | Không có |
+| Vừa xác minh trên trình duyệt ⟨Δ 30/12 TASK-175⟩ | Quay lại app hoặc mở lại Cài đặt thì đọc lại tài khoản, nhãn đổi thành "Đã xác minh" | Không có |
+| Đã gỡ email liên hệ ⟨Δ 30/12 TASK-175⟩ | Dòng về "Chưa có". Snackbar "Đã gỡ email liên hệ". Người dùng vẫn đang đăng nhập | Thêm lại |
+| Lưu, gỡ email liên hệ gặp lỗi máy chủ, mất mạng ⟨Δ 30/12 TASK-175⟩ | Giữ tấm hoặc hộp thoại, giữ chữ đã gõ, hiện `messageVi` hoặc câu mất mạng của MASTER §6 ngay trên nút. Không viết "chưa lưu được", vì mất phản hồi thì email có thể đã lưu | Bấm lại nút |
+| Không mở lại được phiên sau khi lưu, gỡ ⟨Δ 30/12 TASK-175⟩ | Về màn Đăng nhập có dải "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." (RD-71) | Đăng nhập lại |
 | Đổi tiền tệ | Mọi số tiền trong app đổi sang tiền đã chọn, có "≈". Snackbar "Giá hiện bằng {tên tiền}, số ước tính" | "Hoàn tác" |
 | Bật, tắt tự dịch | Snackbar "Bài tiếng nước ngoài sẽ hiện bằng tiếng Việt" hoặc "Bài viết hiện bằng tiếng gốc" | Không có |
 | Đang không dùng mạng, có sửa | Mục "Chờ gửi" | Tắt công tắc để gửi |
@@ -80,6 +103,7 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 |---|---|---|
 | Email | `GET /account/me` → `email` | Không có |
 | Số điện thoại ⟨Δ 30/12 TASK-174⟩ | `GET /account/me` → `phoneNumber`; hiện ở chỗ email, dạng che `090•••4567` (`account-api.md` v1.2 §3.1). Dòng nhỏ ghi "Đăng nhập bằng số điện thoại" | `null` thì hiện email. Tài khoản số không có nhãn "Đã xác minh"; mở lại app mà chưa đọc được tài khoản, không có cả email lẫn số: hiện "chưa xác định", ẩn dòng cách đăng nhập và nhãn |
+| Email liên hệ ⟨Δ 30/12 TASK-175⟩ | `GET /account/me` → `contactEmail`, `contactEmailVerification` | `contactEmail` là `null`: "Chưa có". Tài khoản email, Google, hoặc chưa đọc được tài khoản: ẩn dòng |
 | Cách đăng nhập | `GET /account/me` → `signInMethods` | Có cả hai thì ghi theo cách đang dùng ở phiên này |
 | Nhãn "Đã xác minh", dải nhắc | `GET /account/me` → `emailVerification` | `not_required` (chỉ Google): không hiện dải nhắc |
 | Gửi lại email | `POST /account/me/email-verification` | Lỗi `429`, `503` hiện đúng `messageVi` |
@@ -97,6 +121,8 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 
 ## Tiêu chí hiển thị
 - Người dùng chưa xác minh email → thấy dải nhắc ngay dưới khối tài khoản.
+- Tài khoản số điện thoại → thấy dòng "Email liên hệ"; tài khoản email, Google → không có dòng này (AC-TK-92.1). ⟨Δ 30/12 TASK-175⟩
+- Người dùng thêm, đổi hoặc gỡ email liên hệ → được báo trước là máy khác phải đăng nhập lại; máy đang dùng vẫn đăng nhập (AC-TK-92.5). ⟨Δ 30/12 TASK-175⟩
 - Người dùng chọn tiền khác VND → mọi số tiền hiện kèm "≈", dữ liệu và ô nhập vẫn là đồng.
 - Người dùng bật "Không dùng mạng" rồi sửa một chuyến đã tải → thay đổi nằm ở "Chờ gửi" tới khi dùng mạng lại.
 - Người dùng còn thay đổi chưa gửi mà bấm "Đăng xuất" → không đăng xuất được, được mời gửi trước.
@@ -120,6 +146,14 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 | RD-39n | Góp ý và báo lỗi |
 | RD-39o | Đăng xuất |
 | RD-39p | Đã đăng xuất |
+| RD-39q | Tài khoản số điện thoại, chưa có email liên hệ |
+| RD-39r | Thêm email liên hệ |
+| RD-39s | Email đã dùng cho tài khoản khác |
+| RD-39t | Đã lưu email, chờ xác minh |
+| RD-39u | Xem email liên hệ chưa xác minh |
+| RD-39v | Đã lưu nhưng chưa gửi được email xác minh |
+| RD-39x | Email liên hệ đã xác minh |
+| RD-39y | Gỡ email liên hệ |
 
 ## Ghi chú
 - Phần trong FL: tài khoản, xác minh email, đăng xuất (FL-01); dùng khi mất mạng (FL-22, GĐ2); nhắc lịch (FL-29, GĐ2).
@@ -127,3 +161,4 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 - GĐ1 chỉ có một locale `vi` (NFR-GD1-09, `02-tech-stack.md`). Danh sách 12 ngôn ngữ chỉ dựng khi có CR.
 - Hai người cùng sửa khi dùng mạng lại: app hỏi người dùng chọn bản, không tự gộp, theo nguyên tắc không tự đổi lịch trình. Cách máy chủ báo xung đột chưa có trong contract.
 - Câu đăng xuất theo MSG-LOGOUT.
+- Email liên hệ ⟨Δ 30/12 TASK-175⟩: F-92, FR-TK-92 (PRD app); phiên và gửi thư theo CR-021. Email này hiện chưa dùng vào việc gì ngoài lưu và xác minh (chưa có thông báo qua email, `account-api.md` §2.14), nên tấm chỉ nói nó không dùng để làm gì, không hứa công dụng.
