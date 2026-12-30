@@ -27,7 +27,7 @@ consumers: [afp-app]
 | `checkin` | Bài check-in | `community-api.md` v0.3 §2.12 | Đã có |
 | `trip_cover`, `trip_memory` | Chuyến, kỷ niệm | `trip-api.md` (FR-CD-42, 44) | Khi làm nhóm "đi cùng nhau" |
 | `receipt` | Khoản chi, lượt quét hoá đơn | `expense-api.md` | Khi làm nhóm chi tiêu |
-| `chat_image` | Tin nhắn | `chat-api.md` | Khi làm chat |
+| `chat_image` | Tin nhắn | `chat-api.md` v0.1 §2.5 | Đã có |
 | `assistant_attachment`, `contribution` | Trợ lý, đóng góp địa điểm | Contract riêng | Chưa xếp lịch |
 
 Mọi giá trị `kind` có ngay từ v0.1 để app dựng một luồng tải dùng chung; Backend nhận cả 8 loại. Mỗi contract gắn ảnh tự kiểm `kind` và trả `MEDIA_*` ở §4.
