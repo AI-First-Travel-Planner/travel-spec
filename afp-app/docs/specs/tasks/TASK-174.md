@@ -32,7 +32,7 @@ Tài khoản số điện thoại không nhận được liên kết qua email, 
 | Contract CONSUME | `account-api.md` v1.2 §2.13, §3.1, §4.2 · `registry.md` |
 | Consumer | Khách chưa đăng nhập (KH), người dùng cuối (EU) |
 | TEST_PLAN | SP-39 |
-| **Chain** | TASK-173 (1/3) đăng ký, đăng nhập bằng số · TASK-175 (3/3) email liên hệ, chưa viết, chờ kết quả B-39 |
+| **Chain** | TASK-173 (1/3) đăng ký, đăng nhập bằng số · TASK-175 (3/3) email liên hệ |
 
 ## 3. Yêu cầu chức năng
 
