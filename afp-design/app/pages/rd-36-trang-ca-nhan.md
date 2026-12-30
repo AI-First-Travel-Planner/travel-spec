@@ -32,7 +32,13 @@ Công tắc "Hồ sơ công khai" ⟨Δ 29/12 TASK-167⟩: hàng cuối trước
 - Tắt: "Người khác mở trang của bạn chỉ thấy ảnh, tên và tên người dùng." ⟨Δ 30/12 TASK-169⟩
 - Bật: "Người khác xem được giới thiệu, người theo dõi, lượt thích và chuyến bạn để công khai."
 
-Tấm trượt "Ảnh đại diện" ⟨Δ 30/12 TASK-169⟩: ba dòng có icon: "Chọn từ thư viện", "Chụp ảnh", "Dùng hình mặc định" (chỉ khi đang có ảnh). Câu dưới cùng: "Mọi người đều thấy ảnh này, kể cả khi hồ sơ riêng tư." Thay lưới ảnh trong máy, vì app không xin quyền đọc ảnh; thư viện và máy ảnh là của điện thoại.
+Tấm trượt "Ảnh đại diện" ⟨Δ 30/12 TASK-169⟩: ba dòng có icon: "Chọn từ thư viện", "Chụp ảnh", "Dùng hình mặc định" (chỉ khi đang có ảnh). Câu dưới cùng: "Mọi người đều thấy ảnh này, kể cả khi hồ sơ riêng tư." Máy ảnh là của điện thoại.
+
+Xin quyền máy ảnh ⟨Δ 30/12 TASK-177⟩: bấm "Chụp ảnh" khi chưa có quyền thì hiện tấm "Cho phép dùng máy ảnh", câu "Travel Connect cần quyền máy ảnh để bạn chụp ảnh. App chỉ mở máy ảnh khi bạn bấm “Chụp ảnh”.", nút "Tiếp tục" (mở hộp của Android), nút chữ "Để sau" (về tấm "Ảnh đại diện"). Đã có quyền thì vào thẳng máy ảnh.
+
+Xin quyền xem ảnh ⟨Δ 30/12 TASK-178⟩: bấm "Chọn từ thư viện" lần đầu thì hiện tấm "Cho phép xem ảnh", câu "Travel Connect cần quyền xem ảnh để hiện ảnh trong máy ngay tại đây. Chỉ ảnh bạn chọn mới được tải lên.", nút "Tiếp tục", nút chữ "Chọn ảnh mà không cấp quyền" (mở trình chọn ảnh của Android).
+
+Tấm "Chọn ảnh" ⟨Δ 30/12 TASK-178⟩: lưới ba cột, ô đầu "Chụp ảnh", sau đó là ảnh trong máy, mới nhất trước. Chạm một ảnh là dùng ngay. Người dùng chỉ cho xem một số ảnh thì trên lưới có câu "Bạn đang cho app xem {n} ảnh." và nút "Chọn thêm".
 
 Trong tấm "Sửa hồ sơ", đổi ảnh có hiệu lực ngay, không chờ nút "Lưu" ⟨Δ 30/12 TASK-169⟩. Dưới ảnh có câu "Ảnh đổi ngay, không cần bấm Lưu."; kết quả, câu lỗi và "Hoàn tác" cũng hiện ở dòng này vì tấm che snackbar.
 
@@ -48,7 +54,7 @@ Màn "Đã lưu": thanh trên nút quay lại, tiêu đề "Đã lưu". Thẻ "�
 ## Component
 `AppBar`, `BottomNav`, `Avatar`, `Button`, `IconButton`, `Tabs`, `PostCard`, `TextField`, `BottomSheet`, `StateView`, `Mascot`, `Snackbar`, `PlaceRow`. Định nghĩa ở `MASTER.md` §4.
 
-Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên vẽ sẵn, ghim ảnh, không dùng `MapView`); thẻ chuyến đi trên trang cá nhân kèm mức ai xem được; ô lưới bài đã lưu.
+Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên vẽ sẵn, ghim ảnh, không dùng `MapView`); thẻ chuyến đi trên trang cá nhân kèm mức ai xem được; ô lưới bài đã lưu; tấm giải thích trước khi xin quyền; lưới ảnh trong máy có ô chụp đầu tiên.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
@@ -68,6 +74,14 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Bỏ ảnh ⟨Δ 30/12 TASK-169⟩ | Hình mặc định, snackbar "Đã về hình mặc định" | "Hoàn tác" |
 | Đổi ảnh lỗi, mất mạng ⟨Δ 30/12 TASK-169⟩ | Ảnh cũ giữ nguyên. Câu lỗi có icon ngay dưới ảnh, ở lại tới khi xử lý | "Thử lại" |
 | Ảnh không dùng được ⟨Δ 30/12 TASK-169⟩ | "Ảnh này không phù hợp quy tắc cộng đồng.", "Ảnh quá 10 MB. Hãy chọn ảnh nhỏ hơn.", "Định dạng ảnh này chưa được hỗ trợ.", "Ảnh này không dùng được ở đây. Hãy chọn lại ảnh." hoặc "Không mở được thư viện hoặc máy ảnh." | "Chọn ảnh khác" |
+| Từ chối quyền máy ảnh ⟨Δ 30/12 TASK-177⟩ | "Chưa có quyền dùng máy ảnh." ngay dưới ảnh. Cho phép trong Cài đặt rồi quay lại thì câu này mất | "Mở Cài đặt" |
+| Từ chối quyền xem ảnh ⟨Δ 30/12 TASK-178⟩ | Mở trình chọn ảnh của Android; những lần sau mở thẳng, không hỏi lại | Chọn ảnh ở đó |
+| Đang tải ảnh trong máy ⟨Δ 30/12 TASK-178⟩ | Ô trống giữ chỗ, ô "Chụp ảnh" vẫn bấm được | Chờ hoặc chụp |
+| Máy chưa có ảnh ⟨Δ 30/12 TASK-178⟩ | "Chưa có ảnh nào trong máy", "Chụp một tấm để dùng làm ảnh đại diện." | "Chụp ảnh" |
+| Chỉ cho xem một số ảnh, còn 0 ảnh ⟨Δ 30/12 TASK-178⟩ | "Bạn đang cho app xem 0 ảnh.", lưới chỉ có ô "Chụp ảnh" | "Chọn thêm" |
+| Lỗi khi cuộn tải thêm ảnh ⟨Δ 30/12 TASK-178⟩ | Giữ ảnh đã có, ô cuối là nút | "Thử lại" |
+| Ảnh vừa chạm không dùng được ⟨Δ 30/12 TASK-178⟩ | Ở lại lưới, câu "Ảnh này không dùng được ở đây. Hãy chọn lại ảnh." | Chọn ảnh khác |
+| Không đọc được ảnh trong máy ⟨Δ 30/12 TASK-178⟩ | "Không đọc được ảnh trong máy", "Thử lại, hoặc chọn bằng trình chọn ảnh của điện thoại." | "Thử lại", "Mở trình chọn ảnh" |
 | Đang theo dõi rỗng | "Bạn chưa theo dõi ai. Mở một bài ở Khám phá rồi chọn Theo dõi, bài của họ sẽ có ở tab Bạn bè." | Không có |
 | Người theo dõi rỗng | "Chưa có ai theo dõi bạn. Check-in công khai sẽ giúp mọi người tìm thấy bạn." | Không có |
 | Đã lưu rỗng | Theo thẻ: "Chưa lưu nơi nào", "Chưa lưu bài nào", "Chưa lưu lịch trình nào", "Chưa lưu sự kiện nào", kèm câu hướng dẫn. Thẻ Lịch trình: "Lịch trình bạn lưu từ người khác sẽ nằm ở đây. Chuyến bạn tạo nằm ở Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ | "Mở Khám phá": mở Khám phá (RD-60) |
@@ -115,6 +129,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | RD-36n | Lịch trình đã lưu |
 
 ## Ghi chú
+- Tấm xin quyền và tấm "Chọn ảnh" chưa có trong export; hình lấy ở mockup Sang duyệt 30/12/2026: `travel-connect/spikes/design/rd-36-quyen-anh.html`. Hộp xin quyền, máy ảnh, trình chọn ảnh là của Android, chữ do Android đặt.
 - Tấm "Ảnh đại diện" (RD-36h) và các trạng thái đổi ảnh chưa có trong export và `prototype/man-36.js`; hình lấy ở mockup Sang duyệt 30/12/2026: `travel-connect/spikes/design/rd-36-anh-dai-dien.html`. Ảnh đại diện đọc từ `Profile.avatar` (`community-api.md` v0.2 §3.1).
 - Công tắc "Hồ sơ công khai" chưa có trong export và `prototype/man-36.js`; hình lấy ở mockup Sang duyệt 29/12/2026: `travel-connect/spikes/design/rd-36-cong-tac-cong-khai.html`.
 - Phần trong FL: đăng chuyến đi, lưu lịch trình cộng đồng, tương tác (FL-25, GĐ3).
