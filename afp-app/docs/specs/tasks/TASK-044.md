@@ -76,11 +76,13 @@ n/a. Không có CSDL. Tệp MP4 tạm nằm trong thư mục tạm của app, xo
 ## 6. Quy tắc nghiệp vụ & Biên
 
 - **Dựng trên máy** (R-10.3, NFR-04): không gửi khung, video, toạ độ đi đâu.
-- **Nội dung video:** chỉ bản đồ, ngày và thành phố, tên các nơi, giờ đến, dòng ghi công. Không có địa chỉ, chi phí, người đi cùng, thanh điều khiển.
+- **Nội dung video:** chỉ bản đồ, ngày và thành phố, tên các nơi, giờ đến, dòng ghi công. Không có địa chỉ, phương tiện, quãng đường, chi phí, người đi cùng, thanh điều khiển; lúc đang đi vẫn có nhãn "Đang đến", dưới chân La Cà là ghim chứ không phải biểu tượng phương tiện.
 - **Ghi công:** ảnh chụp không kèm logo của SDK, nên mỗi khung có dòng chữ nhỏ ghi nguồn bản đồ (ADR-E05 S8, S24; chữ ở §11 A3).
 - **Tên tệp:** `Nhin-lai-{thành phố}.mp4`; thành phố của ngày đầu trong phạm vi đang xem, không có thì tên chuyến, không có nữa thì `Nhin-lai.mp4`; bỏ dấu (gồm đ → d), ký tự khác chữ và số thành `-`, gộp `-` liền nhau. Trùng tên thì hệ thống tự thêm hậu tố, câu RD-15h hiện tên gốc.
 - **Quyền:** chỉ xin lúc chạm "Tạo video". Không xin quyền đọc ảnh, vị trí.
-- **App về nền khi đang dựng:** Flutter ngừng vẽ nên lượt dựng tạm dừng, quay lại thì chạy tiếp. Hệ thống tắt app thì mất lượt dựng, tệp tạm được xoá ở lượt sau.
+- **App về nền khi đang dựng:** Flutter ngừng vẽ nên lượt dựng tạm dừng, quay lại thì chạy tiếp. Bị ẩn đúng lúc đang chụp nền thì bỏ ảnh đó, quay lại chụp lại. Hệ thống tắt app thì mất lượt dựng, tệp tạm được xoá ở lượt sau.
+- **Màn hình luôn sáng** trong lúc dựng (`FLAG_KEEP_SCREEN_ON`, không cần quyền), xong, huỷ hay lỗi thì trả như cũ.
+- **Đang lưu vào Thư viện ảnh** (đã dựng xong mọi khung): khoá nút "Huỷ", vì tệp đã hoặc sắp nằm trong Thư viện ảnh.
 - **Một lượt mỗi lần.** Rời màn khi đang dựng là huỷ, không snackbar.
 - **Bản đồ vẽ chậm hoặc mất mạng giữa chừng:** quá 2 giây thì chụp nền đang có, không dừng cả video; nền có thể thiếu chi tiết ở đoạn đó.
 - **Hạn mức ô bản đồ** (ADR-E05 S23): dựng video dùng lại ô đã lưu đệm lúc xem phim, chỉ tải thêm phần rìa.
@@ -139,7 +141,7 @@ TDD: `test(TASK-044)` đỏ trước `feat(TASK-044)`. `VideoExporter`, seam xu�
 | TC-11 | Widget: phim rỗng | Không có "Tuỳ chọn phim", "Xuất video" | — |
 | TC-12 | Khung video dựng ngoài màn | Đúng 720×1280 điểm ảnh; không có thanh điều khiển, địa chỉ, chữ tiền "đ", tên thành viên; có dòng ghi công | — |
 | TC-13 | `flutter build apk --flavor dev --debug` rồi `bash scripts/ci/check-android.sh devDebug` | Đạt; manifest gộp có `WRITE_EXTERNAL_STORAGE` với `maxSdkVersion="28"`, không thêm quyền khác | — |
-| TC-14 | Máy ảo hoặc máy thật Android 10+, và một máy Android 8, 9 nếu có | Video mở được trong Thư viện ảnh; dọc và vuông đúng tỉ lệ, đúng độ dài; thời gian dựng ghi journal | SP-48 |
+| TC-14 | Máy ảo hoặc máy thật Android 10+, và một máy Android 8, 9 nếu có | Video mở được trong Thư viện ảnh; dọc và vuông đúng tỉ lệ, đúng độ dài; thời gian dựng ghi journal | SP-52 |
 | TC-15 | Widget: bản đồ nền chưa sẵn sàng | "Xuất video" khoá; "Tuỳ chọn phim" vẫn dùng được | — |
 | TC-16 | Đoạn đứng yên dài 1,4 giây · đoạn đi 5 km | Chụp nền một lần cho cả đoạn · số lần chụp dưới một phần tư số khung; mọi khung đều được ảnh phủ kín | — |
 | TC-18 | Vẽ ảnh nền chụp ở camera khác camera của khung | Một điểm trên ảnh nền rơi đúng chỗ `MapViewport.project` của điểm đó trong khung (lệch dưới 1 dp) | — |
@@ -178,7 +180,7 @@ Không gọi AI, không cần eval case (rule 07).
 **Giả định:**
 - **A1:** 24 khung mỗi giây, 720×1280 và 720×720, khoảng 6 Mbit/giây.
 - **A2:** `MediaCodec` với `COLOR_FormatYUV420Flexible` có trên mọi máy Android 8 trở lên (yêu cầu tương thích của Android cho bộ mã hoá H.264); máy không mở được thì báo lỗi chung.
-- **A5:** thêm SP-48 vào `TEST_PLAN.md` trong cùng lượt.
+- **A5:** thêm SP-52 vào `TEST_PLAN.md` trong cùng lượt.
 
 ## 12. Files to Create/Modify
 
