@@ -87,6 +87,7 @@ Ghi chú mất, **App báo trước** khi người dùng chọn phương án. N�
 | | |
 |---|---|
 | **Phương án chọn** | Câu 1, câu 2: A (Bình chọn A, 30/12/2026; chờ Sang xác nhận). Câu 3: cả nhóm. Câu 4: mất, App báo trước |
+| **Chốt thêm** | Bình, 31/12/2026: mỗi hoạt động một ghi chú và một nơi dự phòng, chưa làm "Chuyển vào dự phòng" (thiết kế RD-57 vẽ danh sách, cần Sang sửa); tổng của chuyến chia sẻ có bật "Chi phí" gồm ngân sách riêng |
 | **Người quyết · ngày** | Bình · 30/12/2026 (cả bốn câu); Sang chưa xác nhận câu 1, 2 |
 | **Đã ghi DECISIONS** | chưa; ghi khi Sang xác nhận câu 1, 2 |
 

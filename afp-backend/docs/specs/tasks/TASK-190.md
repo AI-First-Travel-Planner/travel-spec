@@ -4,7 +4,7 @@
 **Dependencies**: TASK-189 (blocks) — cột và field · TASK-016 (file, đã xong) — chọn phương án · `itinerary-api.md` v0.21 §2.6 (contract, **chưa ký**)
 **Parallel**: no — `ItineraryService.java` trùng TASK-189, 191, 192. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Chưa code cho tới khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Bình cho code trước ở nhánh trên máy, chưa push (31/12/2026); nếu Sang chọn khác thì sửa lại phần API. Chỉ mở PR code sau khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan ghim Bà Nà, ghi chú "vé đã mua", rồi tạo lại lịch. Chọn phương án mới thì máy chủ xoá mọi ngày cũ và ghi lại, nên hiện nay ghi chú mất dù Bà Nà vẫn còn. Sau phiếu này ghi chú theo Bà Nà sang lịch mới.
@@ -96,6 +96,7 @@ Không có test cũ nào phải đổi giá trị mong đợi.
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/itinerary/domain/ActivityExtrasMatcher.java` — tạo mới
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/persistence/ItineraryActivityRepository.java` — sửa (đọc ghi chú của lịch cũ)
 - `src/test/java/com/aitravelplanner/itinerary/domain/ActivityExtrasMatcherTest.java` — tạo mới
 - `src/test/java/com/aitravelplanner/itinerary/api/ItinerarySelectionExtrasIT.java` — tạo mới
 - `docs/progress/journal/2026-12-30-task-190-giu-ghi-chu-khi-chon-phuong-an.md` — tạo mới (ngày theo lúc làm)

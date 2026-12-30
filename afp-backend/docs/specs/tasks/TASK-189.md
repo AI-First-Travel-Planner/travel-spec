@@ -4,7 +4,7 @@
 **Dependencies**: TASK-025, TASK-027 (file, đã xong) — `PUT`, `PATCH` hoạt động · `itinerary-api.md` v0.21 §2.8, §2.9, §3.4, §3.15 (contract, sửa cùng PR với phiếu này, **chưa ký**) · CR-022 (contract)
 **Parallel**: no — `ItineraryService.java`, `ItineraryView.java` trùng TASK-190, 191, 192; `ItineraryEditService.java`, `ActivityEdits.java`, `ItineraryController.java` trùng TASK-191. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Chưa code cho tới khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Bình cho code trước ở nhánh trên máy, chưa push (31/12/2026); nếu Sang chọn khác thì sửa lại phần API. Chỉ mở PR code sau khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan ghi "Mang áo khoác, vé đã mua" và đặt 450.000đ cho buổi tham quan Bà Nà. Mở lại app vẫn thấy. Lan lỡ xoá hoạt động rồi bấm Hoàn tác thì ghi chú và số tiền trở lại.
@@ -45,7 +45,7 @@ Máy chủ không có màn. Trạng thái ở app theo RD-57 (`rd-57-chi-tiet-ho
 `PATCH` lên trước `backupPlaceId` (TASK-191). Trong thời gian đó gửi riêng `backupPlaceId` nhận `422 COMMON_VALIDATION_FAILED`.
 
 ## 5b. Data model & Migration
-- Tạm `V48__itinerary_activity_note_budget.sql`. Ngày 30/12/2026 `main` ở V46, bài check-in (TASK-187) dùng V47.
+- Tạm `V49__itinerary_activity_note_budget.sql`. Ngày 31/12/2026 `main` ở V48 (nhắn riêng, TASK-193).
 - **Chọn số lúc ghép:** ngay trước khi merge, lấy số liền sau số lớn nhất trên `main`.
 
 ```sql
@@ -123,7 +123,7 @@ Câu chữ hai mã mới lấy ở contract §4.1.
 | TC-09 | Tích hợp `ItineraryNoteBudgetIT` | Chia sẻ chuyến, người khác xem và chép | Không có `note`, `budgetVnd` ở hoạt động; bản chép là `null` |
 | TC-10 | Unit `ActivityEditsTest` | Hoạt động mới có giá trị; hoạt động cũ gửi giá trị sai | `Create` mang giá trị; hoạt động cũ không lỗi, không đổi |
 
-### Test cũ phải đổi giá trị mong đợi — **chờ Bình đồng ý**
+### Test cũ phải đổi giá trị mong đợi — **Bình đồng ý, 31/12/2026**
 | Test | Đang mong đợi | Đổi thành |
 |---|---|---|
 | `ItineraryQueryIT.get_returnsSameItineraryAsSelected_allFields` | Hoạt động có đúng 8 field | Thêm `note`, `budgetVnd` (10 field) |
@@ -143,16 +143,18 @@ Câu chữ hai mã mới lấy ở contract §4.1.
 - **A3 — Mỗi lần lưu tăng `version`,** nên đề xuất La Cà hoặc bản tối ưu đang mở sẽ gặp `409`. Giống `isPinned` hiện nay.
 
 ## 12. Files to Create/Modify
-- `src/main/resources/db/migration/V48__itinerary_activity_note_budget.sql` — tạo mới (số theo §5b)
+- `src/main/resources/db/migration/V49__itinerary_activity_note_budget.sql` — tạo mới (số theo §5b)
 - `src/main/java/com/aitravelplanner/itinerary/persistence/ItineraryActivityEntity.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/domain/ActivityEdits.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/domain/ActivityExtras.java` — tạo mới (kiểm và giữ các giá trị)
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryView.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryEditService.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPinService.java` — sửa (nơi xử lý `PATCH`)
 - `src/main/java/com/aitravelplanner/itinerary/api/ItineraryController.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/PinRequest.java` — đổi thành `ActivityPatchRequest.java`
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivityPatchRequest.java` — tạo mới
+- `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivityFields.java` — tạo mới (đọc đúng kiểu JSON)
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivitiesUpdateRequest.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ItineraryResponse.java` — sửa
 - `src/main/java/com/aitravelplanner/common/api/ErrorCode.java` — sửa

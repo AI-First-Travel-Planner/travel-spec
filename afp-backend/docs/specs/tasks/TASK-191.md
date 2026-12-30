@@ -4,7 +4,7 @@
 **Dependencies**: TASK-189 (blocks) — `PATCH`, `PUT` mở rộng · TASK-190 (blocks) — phép ghép khi chọn phương án · TASK-033 (file, đã xong) — tính lại chặng · `itinerary-api.md` v0.21 §2.8, §2.9, §2.13, §3.4 (contract, **chưa ký**)
 **Parallel**: no — `ItineraryService.java`, `ItineraryView.java` trùng TASK-189, 190, 192; `ItineraryEditService.java`, `ActivityEdits.java` trùng TASK-189. Làm lần lượt theo chain
 
-> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Chưa code cho tới khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
+> Viết 30/12/2026 theo travel-backend issue 114 và CR-022, đề xuất A của câu 1 và câu 2. **Cả hai câu: Bình chọn A, 30/12/2026; chờ Sang xác nhận.** Bình cho code trước ở nhánh trên máy, chưa push (31/12/2026); nếu Sang chọn khác thì sửa lại phần API. Chỉ mở PR code sau khi Sang xác nhận và contract v0.21 merge. Không merge trước buổi demo 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 Ví dụ: Lan định đi biển Mỹ Khê lúc 15:00, chọn Bảo tàng Chăm làm dự phòng. Trời mưa, Lan bấm "Đổi sang": 15:00 thành Bảo tàng Chăm, Mỹ Khê lui về dự phòng, đường đi tính lại. Tạnh mưa thì bấm lần nữa để đổi về.
@@ -40,7 +40,7 @@ Máy chủ không có màn. Trạng thái ở app theo RD-57 (`rd-57-chi-tiet-ho
 `PATCH`, `PUT …/activities[]` thêm `backupPlaceId` (UUID \| null). `Activity.backup.place` là `Place` như `Activity.place`.
 
 ## 5b. Data model & Migration
-- Tạm `V49__itinerary_activity_backup.sql`; chọn số lúc ghép như TASK-189 §5b.
+- Tạm `V50__itinerary_activity_backup.sql`; chọn số lúc ghép như TASK-189 §5b.
 
 ```sql
 ALTER TABLE itinerary_activity
@@ -65,7 +65,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 
 ### 6.2 `backup-swap`
 1. Khoá chuyến, tìm lịch, tìm hoạt động, so `version` như `PATCH`. Không có dự phòng ⇒ `422 ITINERARY_NO_BACKUP`.
-2. Nơi dự phòng không còn đọc được (`backup = null` ở response) ⇒ cũng `422 ITINERARY_NO_BACKUP`.
+2. Nơi dự phòng không còn đọc được (`backup = null` ở response), hoặc nằm ngoài các điểm đến của lịch và của chuyến ⇒ cũng `422 ITINERARY_NO_BACKUP`. Nơi ngoài các điểm đến đó mà thành nơi chính thì cả lịch không mở được nữa.
 3. Đổi chỗ hai cột trong một câu ghi, `isManuallyEdited = true`, giữ ngày, giờ, `isPinned`, `note`, `budgetVnd`.
 4. Nơi vừa vào lịch rời "Chưa xếp giờ", như `PUT`.
 5. Xoá chặng nội thành của ngày đó; sau commit tính lại như TASK-033. Tính lỗi thì lần đổi vẫn thành công.
@@ -120,7 +120,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 | TC-10 | Tích hợp `ItinerarySelectionExtrasIT` | Chọn phương án còn nơi đó; phương án có nơi đó và dự phòng thuộc điểm đến khác | Dự phòng còn ở cả hai |
 | TC-11 | Tích hợp `ItineraryBackupIT` | Chia sẻ, chép, hỏi La Cà | Tên nơi dự phòng không có trong dữ liệu gửi đi |
 
-### Test cũ phải đổi giá trị mong đợi — **chờ Bình đồng ý**
+### Test cũ phải đổi giá trị mong đợi — **Bình đồng ý, 31/12/2026**
 | Test | Đang mong đợi (sau TASK-189) | Đổi thành |
 |---|---|---|
 | `ItineraryQueryIT.get_returnsSameItineraryAsSelected_allFields` | Hoạt động có 10 field | Thêm `backup` (11 field) |
@@ -136,7 +136,7 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 - **A2** — Hoàn tác "Đổi sang" không trả `isManuallyEdited` về `false`. Chỉ ảnh hưởng lúc tạo lại lịch: hoạt động đó được giữ.
 
 ## 12. Files to Create/Modify
-- `src/main/resources/db/migration/V49__itinerary_activity_backup.sql` — tạo mới (số theo §5b)
+- `src/main/resources/db/migration/V50__itinerary_activity_backup.sql` — tạo mới (số theo §5b)
 - `src/main/java/com/aitravelplanner/common/api/ApiPaths.java` — sửa
 - `src/main/java/com/aitravelplanner/common/api/ErrorCode.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/persistence/ItineraryActivityEntity.java` — sửa
@@ -146,6 +146,9 @@ Chuyển hoạt động sang ngày của điểm đến khác: giữ dự phòng
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryView.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryService.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryEditService.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPinService.java` — sửa
+- `src/main/java/com/aitravelplanner/itinerary/application/ItineraryBackupService.java` — tạo mới (đổi sang)
+- `src/main/java/com/aitravelplanner/place/application/PlaceService.java` — sửa (đọc nơi theo id, kể cả đã ẩn)
 - `src/main/java/com/aitravelplanner/itinerary/application/ItineraryPlaceUsage.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/ItineraryController.java` — sửa
 - `src/main/java/com/aitravelplanner/itinerary/api/dto/ActivityPatchRequest.java` — sửa
