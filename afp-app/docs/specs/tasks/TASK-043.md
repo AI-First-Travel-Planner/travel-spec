@@ -110,7 +110,7 @@ Hai GET, không `Idempotency-Key`. DTO chỉ đọc field trong bảng, field kh
 | `days[].activities[].id` | UUIDv7 | — | Ghép với `points[].activityId` |
 | `days[].activities[].startTime`, `endTime` | `HH:mm` | — | Giờ đồng hồ |
 | `days[].activities[].place.address` | string | có | Dòng địa chỉ (`place-api.md` §3.1; RD-56 đã dùng, TASK-147) |
-| `days[].legs[]` | `fromActivityId`, `toActivityId`, `transportMode`, `distance.meters`, `duration.minutes` | `transportMode`, `meters`, `minutes` có thể null | Phương tiện, quãng đường, thời gian chạy đồng hồ |
+| `days[].legs[]` | `fromActivityId`, `toActivityId`, `transportMode`, `distance.meters`, `duration.minutes`, `source.name` | `transportMode`, `meters`, `minutes` có thể null | Phương tiện, quãng đường, thời gian chạy đồng hồ; nguồn để ghi công |
 
 Không thêm field, không đổi contract.
 
@@ -129,6 +129,8 @@ n/a. Không lưu cục bộ. `RecapFilm` chỉ sống trong state của màn.
 - **Lệch phiên bản:** `itineraryVersion` khác `Itinerary.version` thì tải lại cả hai đúng một lần; vẫn lệch thì dùng dữ liệu vừa tải, lần tải lại lỗi thì giữ kết quả lần đầu, như RD-56 (TASK-086 FR-T086-4). Mapper ghép theo `activityId` nên phần không khớp chỉ thiếu giờ hoặc phương tiện.
 - **Một nơi duy nhất:** phim chỉ có một đoạn dừng, `T = 1,4`.
 - **Không lộ dữ liệu ngoài phim:** không hiện chi phí, người đi cùng.
+- **Ghi công** (ADR-E05 S8, S24): phim có chặng mà `source.name` chứa "OpenStreetMap" thì hiện dòng "© OpenStreetMap contributors" dưới khung phim, như RD-56. Logo Vietmap nằm ngay dưới hàng thẻ ngày, không bị thẻ nơi, La Cà hay chữ "Ngày {n}" che. Design chưa có dòng ghi công; thêm khi review mã 30/12/2026.
+- **Tự phát một lần:** người dùng đã bấm Phát, Tạm dừng hoặc kéo trước khi bản đồ sẵn sàng thì không tự phát nữa.
 - **Quyền riêng tư:** không xin quyền vị trí. Không log toạ độ, tên nơi.
 - **Hiệu năng:** mỗi khung chỉ dựng lại lớp phim, đồng hồ, thanh thời gian; không dựng lại `AppMap`. Lệnh `moveTo` trước chưa xong thì chỉ giữ vị trí mới nhất, không xếp hàng.
 
