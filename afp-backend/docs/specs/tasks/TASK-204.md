@@ -3,7 +3,7 @@
 **Complexity**: M (quy trình L do chạm contract hoặc nhiều hệ) · **Nhóm việc**: Hoàn thiện · **Estimate**: 8h dự kiến · **Session**: 1 phiên  
 **Chain**: CH-202-tin-nhan (3/3)  
 **Dependencies**: TASK-202 (blocks) — dùng sự kiện tin mới; TASK-203 (blocks) — công tắc messages và bỏ hàng chờ đúng loại.  
-**Parallel**: no — cùng `src/main/java/com/aitravelplanner/notification/persistence/PushOutboxRepository.java` với TASK-203.  
+**Parallel**: no — cùng `src/main/java/com/aitravelplanner/notification/persistence/PushOutboxRepository.java` với TASK-203; cùng `ChatSender.java` và `ChatService.java` trong `src/main/java/com/aitravelplanner/chat/application/` với TASK-202.  
 **Trạng thái**: Chờ ký contract và đối chiếu file bằng `task-collision.sh`; chưa bắt đầu thi công.
 
 ## 1. Mục đích và phạm vi
@@ -24,10 +24,10 @@ RD-05 hiện thông báo tin mới. Khi bấm thông báo ở màn khóa, app m�
 [notification-api](../../../../afp-ecosystem/api-contracts/notification-api.md) §2.1–2.2, §3.1–3.7. Thêm loại string `chat.message.received` và target `chat_conversation` với UUID conversationId/accountId. FCM vẫn gửi type và notificationId string cùng câu cố định. Sự kiện dùng khi POST tin hoặc share hiện có tạo tin thật.
 
 ## 5b. Lưu trữ và migration
-Flyway forward-only mở constraint type và target_kind cho giá trị mới. Thêm trường đích cuộc và số tin gộp chỉ dùng ở dòng chat. Tái sử dụng trigger xoá theo actor, notification và push_outbox. Chọn số migration kế tiếp sau TASK-203 ở base thực tế.
+Flyway forward-only mở constraint type và target_kind cho giá trị mới. Thêm trường đích cuộc, số tin gộp và `seq` cuối của nhóm chỉ dùng ở dòng chat. Tái sử dụng trigger xoá theo actor, notification và push_outbox. Chọn số migration kế tiếp sau TASK-203 ở base thực tế.
 
 ## 6. Quy tắc nghiệp vụ và trường hợp biên
-Ghi hộp và outbox trong transaction của sự kiện mới; khóa theo người nhận trong lúc gộp. Thử lại cùng mã tin, rollback, blocked và self không tạo đẩy. Tách hạn mức và dọn dữ liệu cho type chat để các loại cũ giữ hành vi. Không gửi text, tên, ID cuộc hoặc ID người gửi tới FCM.
+Ghi hộp và outbox đồng bộ trước commit trong chính giao dịch lưu tin mới; không dùng đường listener sau commit và giao dịch riêng đang phục vụ các loại thông báo cũ. WebSocket chỉ chuyển khung sau commit; worker FCM đọc outbox đã commit. Khoá theo người nhận và đối chiếu mốc đọc khi gộp; mốc đọc đạt `seq` cuối thì đóng nhóm, bỏ đẩy chưa gửi, để tin sau mốc mở nhóm mới. Khi dispatch kiểm lại mốc đọc. Thử lại cùng mã tin, rollback, blocked và self không tạo đẩy. Giữ 90 ngày; cắt riêng 200 dòng chat và 200 dòng còn lại mỗi người; hạn mức đẩy của chat tính riêng. Không gửi text, tên, ID cuộc hoặc ID người gửi tới FCM.
 
 ## 7. Xử lý lỗi
 404 NOTIFICATION_NOT_FOUND theo hợp đồng khi người gọi không có quyền. Thử lại/token chết và TTL outbox giữ ADR-E12.
@@ -40,17 +40,24 @@ MockPushSender cho kiểm thử tự động. Chỉ bật thử FCM thật với
 - AC-2 — WHEN tắt cuộc hoặc công tắc sau enqueue THEN hệ thống SHALL bỏ đẩy chat chưa gửi và giữ hộp.
 - AC-3 — WHEN app xin đọc đích hợp lệ THEN hệ thống SHALL trả conversationId và accountId đúng mà payload FCM không mang hai giá trị.
 - AC-4 — WHEN chat vượt giới hạn push THEN hệ thống SHALL không làm hụt hạn mức của thông báo cộng đồng và lượt lập lịch.
+- AC-5 — WHEN người nhận đã đọc tới tin cuối nhóm khi app foreground, sau đó ra nền và có tin mới trong cùng 5 phút THEN hệ thống SHALL mở nhóm mới với ID riêng và xếp đẩy nếu đủ điều kiện.
+- AC-6 — WHEN giao dịch lưu tin rollback sau khi đã ghi hộp và outbox THEN hệ thống SHALL không lưu tin, dòng hộp hay outbox, không phát WebSocket và không gửi FCM.
+- AC-7 — WHEN một trong hai tập thông báo vượt 200 dòng THEN hệ thống SHALL cắt riêng tập đó, không làm mất dòng thuộc tập còn lại trong giới hạn giữ.
 
 ## 10. Kiểm thử
 - TC-1 — SP-15 — A gửi ba tin, một nhóm, cài đặt bật/tắt; A retry, B chặn, người khác không đọc được đích.
 - TC-2 — SP-15 — rollback, mute sau enqueue, token đổi chủ, thất bại FCM và gửi lại; kiểm payload chỉ có câu chung và ID thông báo.
 - TC-3 — Regression — chạy NotificationIT, NotificationPushIT, ChatIT và ChatDiscoveryIT; so giá trị mong đợi cũ, thêm ca chat không chiếm quota/cap của loại cũ.
+- TC-4 — SP-15 — A gửi, B đọc hết trong chat khi foreground, không đọc dòng hộp, rồi ra nền. A gửi tiếp trong 5 phút, kiểm có nhóm và lượt đẩy mới. Nếu B chỉ đọc một phần nhóm thì chưa đóng nhóm.
+- TC-5 — SP-15 — ép rollback sau khi tạo dữ liệu; kiểm tin, hộp, outbox đều vắng và socket, FCM đều không nhận; giao dịch thành công đối chiếu thứ tự commit rồi mới phát/gửi.
+- TC-6 — SP-15 — trộn 201 dòng chat với 200 dòng loại cũ, rồi vượt trần ở tập cũ. Mỗi tập giữ đúng 200 dòng mới nhất còn trong 90 ngày; tập còn lại không bị cắt.
 
 ## 11. Giả định và câu hỏi mở
 Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim spec trước khi báo PASS. Phạm vi ngoài CR-026 phải dừng để báo.
 
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/chat/application/ChatSender.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/chat/application/ChatService.java` — nối mốc đọc của cuộc chat với việc đóng nhóm đẩy tin nhắn.
 - `src/main/java/com/aitravelplanner/notification/application/NotificationRecorder.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/application/NotificationService.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/application/NotificationCleanupJob.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai

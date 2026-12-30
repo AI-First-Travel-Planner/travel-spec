@@ -9,7 +9,7 @@ consumers: [afp-app]
 > Contract cho **nhắn riêng giữa hai người**: danh sách cuộc, lịch sử, gửi chữ, ảnh, nơi, bài, trả lời, thu hồi, thả tim, đã đọc, tìm.
 > Phiếu: [CR-023](../cr/CR-023-nhan-rieng.md), travel-backend issue 162. Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. `ProfileSummary`, chặn, bài đăng, nơi đã lưu: [`community-api.md`](./community-api.md) v0.3. Ảnh: [`media-api.md`](./media-api.md). Mã lỗi dùng chung: [`account-api.md`](./account-api.md) §4.1.
 > Nguồn nghiệp vụ: RD PRD v0.8 FR-KP-73, phần nhắn riêng của FR-KP-72, R-12.1, R-12.5, AC-NN-89.2; chuyển từ nháp `travel-connect/docs/rd-spec/api-contracts/chat.md` v0.1-draft. Chỗ khác nháp ghi ở §1.3.
-> **Không gọi AI.** REST chat không gọi FCM trực tiếp. Ghi hàng chờ đẩy theo [notification-api](notification-api.md) §3.6; phát khung theo [realtime-api](realtime-api.md) sau khi tin đã lưu.
+> **Không gọi AI.** Thông báo tin mới và hàng chờ đẩy được ghi trong giao dịch lưu tin theo [notification-api](notification-api.md) §1.3. Worker gửi FCM từ hàng chờ sau commit; WebSocket cũng chỉ phát khung sau commit theo [realtime-api](realtime-api.md).
 
 ## 1. Phạm vi
 
@@ -133,6 +133,7 @@ Tối đa một trong `mediaId`, `placeId`, `postId`; được kèm `text`.
 
 - **Request:** `{ "upToSeq": 42 }` (≥ 0; lớn hơn tin cuối ⇒ tính tới tin cuối). Chỉ tăng, không lùi. Không cần `Idempotency-Key`.
 - **Response `200`:** `{ "unreadCount": 0 }`. Người kia không biết mình đã đọc.
+- Khi mốc đọc thực tế của thành viên đạt `seq` cuối của nhóm thông báo cùng cuộc, kết thúc nhóm và bỏ đẩy chưa gửi theo [notification-api](notification-api.md) §1.3. Áp dụng cả khi mốc đọc tiến do gửi tin theo §2.5. Không đổi `readAt` của dòng hộp.
 - **Lỗi:** `404 CHAT_CONVERSATION_NOT_FOUND` · `422 COMMON_VALIDATION_FAILED`.
 
 ### 2.9 `PUT /api/app/v1/chat/conversations/{conversationId}/mute` — tắt, bật thông báo của cuộc
