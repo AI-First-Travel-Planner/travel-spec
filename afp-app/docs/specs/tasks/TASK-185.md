@@ -4,7 +4,7 @@
 **Chain**: CH-184-danh-gia-dia-diem (2/3)
 **Dependencies**: TASK-184 (file) — cùng sửa `place_detail_screen.dart` và ba test của RD-06; làm sau khi 184 vào `main` · TASK-113 (blocks, đã vào `main`) — màn RD-10 mở từ tấm · TASK-109 (blocks, đã vào `main`) — `SharedTripSummaryDto`, `toSummary` · TASK-112 (blocks, đã vào `main`) — ẩn, chặn nối máy chủ; `hideRevision` có từ TASK-089 · `community-api.md` v0.2 §2.11, §3.5 (contract, đã ký; `registry.md` ghi `impl`, staging có route)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-185` (30/12), tính với phiếu chưa vào `main`: `lib/features/place/presentation/place_detail_screen.dart`, `test/features/place/presentation/place_detail_screen_test.dart`, `test/features/place/presentation/place_photo_gallery_test.dart`, `test/features/place/presentation/save_place_test.dart`, `scripts/dashboard/data.mjs` với TASK-184; `lib/features/place/presentation/place_detail_screen.dart`, `scripts/dashboard/data.mjs` với TASK-186; `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 044, 094, 107, 162, 164, 165, 184, 186; `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 162, 164, 184. Làm sau TASK-184; TASK-186 làm sau phiếu này. Với các phiếu còn lại chỉ thêm khối mới, ai merge sau thì gộp `main`
-**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập 30/12/2026: lượt một NEEDS-FIX (chín điểm). Sang duyệt cách sửa cùng ngày (D1, D2 ở §11); đã sửa. Lượt hai NEEDS-FIX, còn hai điểm nhỏ về tải tiếp và năm góp ý; đã sửa hết.
+**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập 30/12/2026: lượt một NEEDS-FIX (chín điểm). Sang duyệt cách sửa cùng ngày (D1, D2 ở §11); đã sửa. Lượt hai NEEDS-FIX, còn hai điểm nhỏ về tải tiếp và năm góp ý. Lượt ba PASS; ba góp ý chữ đã sửa.
 
 ## 1. Mục đích & Phạm vi
 
@@ -46,7 +46,7 @@
 
 Theo export `rd-06-chi-tiet-dia-diem@states.png`, khung RD-06 (dòng ở đầu trang) và RD-06l (tấm). Token lấy theo MASTER. Tấm và dòng tự dựng trong `place_shared_trips_sheet.dart`:
 - Khung tấm theo mẫu `followers_sheet.dart` (`ListView.builder`, cao tối đa tới vùng an toàn của màn hình), thêm câu phụ dưới tiêu đề. Không dùng `CommunitySheet` vì nó dựng hết mọi dòng cùng lúc; không dùng `CommunitySheetRow` vì không có chỗ cho khung biểu tượng đầu dòng.
-- Không chép cách tải tiếp của `followers_sheet.dart`: mẫu đó tải khi vòng xoay được dựng, nên có thể tải ngay lúc mở tấm. Tải tiếp theo mẫu `_tripGrid` ở `lib/features/profile/presentation/saved_screen.dart`: nghe cả `ScrollNotification` và `ScrollMetricsNotification`, tải khi `extentAfter` dưới 400dp và trang sau không đang lỗi. State theo mẫu `SavedTripsController`.
+- Không chép cách tải tiếp của `followers_sheet.dart`: mẫu đó tải khi vòng xoay được dựng, nên có thể tải ngay lúc mở tấm. Tải tiếp theo mẫu `_tripGrid` ở `lib/features/profile/presentation/saved_screen.dart`: nghe cả `ScrollNotification` và `ScrollMetricsNotification`, tải khi `extentAfter` dưới 400dp và trang sau không đang lỗi. State theo mẫu `SavedTripsController`, thêm điều kiện dừng khi trang trả về rỗng (§6 luật 3) vì mẫu chưa có.
 
 | Trạng thái | Dòng ở đầu trang | Tấm |
 |---|---|---|
@@ -101,7 +101,7 @@ n/a: không lưu cục bộ.
 
 | Tình huống | Mã (HTTP) | messageVi · messageEn | UX |
 |---|---|---|---|
-| Nơi không có hoặc đã ngừng dùng | `COMMUNITY_PLACE_NOT_FOUND` (404) | "Không tìm thấy địa điểm." · "Place not found." | Ẩn dòng |
+| Nơi không có hoặc đã ngừng dùng | `COMMUNITY_PLACE_NOT_FOUND` (404) | "Không tìm thấy địa điểm." · "Place not found." | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
 | `limit`, `offset` sai | `COMMON_VALIDATION_FAILED` (422) | theo máy chủ | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
 | Chưa đăng ký, phiên hết | `ACCOUNT_NOT_REGISTERED` (403) · `AUTH_*` (401) | theo máy chủ | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
 | Mất mạng, lỗi máy chủ | `OfflineFailure`, `NetworkFailure`, `ServerFailure` | — | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
@@ -161,7 +161,7 @@ SP: SP-48 (đã có trong `TEST_PLAN.md`).
 
 **Sang chốt 30/12/2026:**
 - **D1** — Ẩn, chặn hoặc bỏ các việc đó thì đọc lại danh sách từ đầu (FR-T185-5, §6 luật 6).
-- **D2** — Tự dựng danh sách trong tấm theo mẫu tấm người theo dõi, chỉ tải tiếp khi cuộn (§4). Ngoại lệ duy nhất là danh sách ngắn, không cuộn được (§6 luật 5).
+- **D2** — Tự dựng danh sách trong tấm theo mẫu tấm người theo dõi, chỉ tải tiếp khi cuộn (§4). Ngoại lệ là lúc mở tấm đã còn cách cuối dưới 400dp, gồm cả danh sách ngắn không cuộn được (§6 luật 5).
 
 **Giả định:**
 - **A1** — Export RD-06l có ảnh ở từng dòng nhưng `SharedTripSummary` không có field ảnh. Dòng hiện khung biểu tượng 48dp với `AppIcons.path`.
@@ -172,7 +172,7 @@ SP: SP-48 (đã có trong `TEST_PLAN.md`).
 
 ## 12. Files to Create/Modify
 
-Journal ở `docs/progress/journal/` là sổ ghi, không tính vào số file. `communityOverrides` có sẵn ở `test/support/fake_community_navigator.dart`: trạng thái ẩn, chặn cần các cổng feed, people, safety.
+Journal ở `docs/progress/journal/` là sổ ghi, không tính vào số file. `communityOverrides` có sẵn trong `test/support`: trạng thái ẩn, chặn cần các cổng feed, people, safety.
 
 - `lib/features/place/domain/place_shared_trips.dart` — tạo mới (giao diện `PlaceSharedTripRepository`)
 - `lib/features/place/data/place_shared_trip_api.dart` — tạo mới
