@@ -83,7 +83,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Số người theo dõi, đang theo dõi | Chưa có trong contract | Ẩn hai nút số |
 | Thành phố đã tới | Ghép từ chuyến đang đi, đã đi ⟨Δ 30/12 TASK-172⟩ và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: chưa có trong contract | Không có nơi nào thì ẩn cả mục bản đồ |
 | Thẻ Chuyến đi | `GET /trip/trips` | Rỗng thì trạng thái rỗng |
-| Mức ai xem được của chuyến ⟨Δ 30/12 TASK-172⟩ | `GET /community/me/shares`; chuyến không có trong danh sách là Riêng tư | Chưa đọc được: ẩn nhãn và nút |
+| Mức ai xem được của chuyến ⟨Δ 30/12 TASK-172⟩ | `GET /community/me/shares`; đã đọc đủ mà chuyến không có trong danh sách là Riêng tư | Chưa đọc được hoặc đọc thiếu: ẩn nhãn và nút |
 | Số người đi | Danh sách chuyến không có | Ẩn |
 | Check-in của mình | Chưa có trong contract | Giữ thẻ Check-in, ghi "Sắp có" (Sang chốt giữ thẻ 30/12) ⟨Δ 30/12 TASK-172⟩ |
 | Đã lưu (nơi, bài, lịch trình, sự kiện), ghi chú lúc lưu | Chưa có trong contract | Ẩn nút "Đã lưu" |
