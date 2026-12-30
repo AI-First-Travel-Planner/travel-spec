@@ -12,10 +12,11 @@
 
 ## Đi vào và đi ra
 - Vào hỏi chung: nút "Hỏi La Cà" ở Trang chủ RD-01. Mở một cuộc mới.
-- Vào theo chuyến: nút La Cà ở Lịch trình RD-63. Mở tiếp cuộc gần nhất của chuyến đó, chưa có thì mở cuộc mới.
+- Vào theo chuyến: nút La Cà ở Lịch trình RD-63. Mở tiếp cuộc của chuyến đó, chưa nhắn câu nào thì thấy khung RD-28d. Mỗi chuyến một cuộc, giữ tới khi xoá chuyến ⟨Δ 31/12 TASK-208⟩.
+- Vào theo chuyến từ Trò chuyện RD-03: dòng "La Cà · {điểm đến}, {ngày đi}" ⟨Δ 31/12 TASK-209⟩.
 - Ra:
   - Nút quay lại về màn trước.
-  - "Xem lịch trình" → RD-63, đúng ngày vừa sửa.
+  - "Xem lịch trình" → RD-63, đúng ngày vừa sửa. Vào từ RD-03 thì mở ngày mặc định của RD-63 ⟨Δ 31/12 TASK-209⟩.
   - "Xem chi phí" → RD-64.
   - "Tìm cách gần hơn", "Tìm cách rẻ hơn" → RD-65.
   - "Lên lịch" trên thẻ nơi đi → RD-61.
@@ -30,11 +31,12 @@ Từ trên xuống, không có thanh điều hướng đáy:
 - Vùng tin nhắn cuộn dọc.
   - Tin của người dùng nằm phải, có ảnh nếu gửi ảnh.
   - Tin của La Cà nằm trái. Câu vừa hỏi được cuộn lên đầu để thấy trọn câu trả lời.
+  - Theo chuyến ⟨Δ 31/12 TASK-208⟩: mở ra ở tin mới nhất; cuộn lên thì tải tiếp tin cũ, tin đang đọc không nhảy chỗ; tin chưa đầy màn thì tự tải tiếp. Hết tin cũ thì lời chào của La Cà nằm trên cùng.
 - Cuộc mới, hỏi chung: La Cà xách vali, tiêu đề "Mình là La Cà, bạn cần gì nào?", ba gợi ý:
   - "Gợi ý nơi đi cuối tuần"
   - "Tháng này đi biển ở đâu?"
   - "Ảnh này chụp ở đâu?" (mở chọn ảnh)
-- Cuộc mới, theo chuyến: La Cà cầm bản đồ, tiêu đề "Chuyến {điểm đến}, bạn muốn đổi gì?", ba gợi ý:
+- Cuộc mới, theo chuyến: La Cà cầm bản đồ, tiêu đề "Chuyến {điểm đến}, bạn muốn đổi gì?", lời chào của máy chủ ngay dưới ⟨Δ 31/12 TASK-208⟩, ba gợi ý:
   - "Ngày 2 bắt đầu muộn hơn"
   - "Đổi quán ăn ngày 1"
   - "Ngày 2 đi nhẹ hơn"
@@ -54,6 +56,7 @@ Các loại trả lời của La Cà:
   - Dòng tiền "Bớt {X}, ước tính" hoặc "Thêm {X}, ước tính"; thiếu quãng đường thì "Tiền đi lại: chưa xác định".
   - Cảnh báo giờ nếu có.
   - Hai nút ngang "Giữ nguyên" và "Đồng ý".
+  - Mở lại cuộc cũ ⟨Δ 31/12 TASK-208⟩: đề xuất còn hạn và lịch chưa đổi từ lúc đề xuất thì vẫn có hai nút. Hết hạn hoặc lịch đã đổi thì tiêu đề là "Đề xuất trước đó", giữ các dòng thay đổi và dòng tiền, bỏ cảnh báo, không có nút. Chưa đọc xong lịch thì giữ tiêu đề "Đề xuất thay đổi", chưa có nút.
 - ⟨Δ 31/12 TASK-210⟩ Lên lịch qua chat: La Cà hỏi từng điều còn thiếu bằng chữ. Đủ rồi thì dưới câu trả lời có thông tin chuyến mới nhất có nút viền "Xem lại thông tin chuyến"; La Cà gom lại mà chưa đủ thì nút mất.
 - Nút đi tiếp: "Xem chi phí", "Tìm cách gần hơn", "Tìm cách rẻ hơn".
 - Nút "Nhớ cho lần sau" khi người dùng kể sở thích mà chưa bật ghi nhớ.
@@ -92,6 +95,10 @@ Chưa có trong MASTER: thẻ đề xuất thay đổi có danh sách trước �
 | Xoá cuộc trò chuyện | Snackbar "Đã xoá cuộc trò chuyện" kèm "Hoàn tác" | "Hoàn tác" |
 | Hết lượt | Ô nhập thay bằng La Cà ngủ, "Hết lượt hôm nay", "Ngày mai bạn hỏi tiếp nhé. Bạn vẫn tự sửa lịch trình được." Gợi ý bị ẩn hoặc mờ | Tự sửa ở RD-63 |
 | Đang chờ trả lời | Ba chấm; nút gửi mờ; không mở hay xoá được cuộc khác | Đợi |
+| Đang tải tin cũ khi mở ⟨Δ 31/12 TASK-208⟩ | Khung xương vài bong bóng; gõ được, nút gửi mờ | Đợi |
+| Không tải được tin cũ khi mở ⟨Δ 31/12 TASK-208⟩ | Lỗi, mất mạng theo MASTER §6 ở vùng tin; câu đang gõ giữ nguyên, nút gửi mờ | Thử lại |
+| Tải tiếp tin cũ hỏng ⟨Δ 31/12 TASK-208⟩ | "Chưa tải được tin cũ." ở đầu danh sách; tin đang có giữ nguyên | Thử lại |
+| Mở lại khi La Cà đang trả lời ⟨Δ 31/12 TASK-208⟩ | Ba chấm ở cuối, nút gửi mờ, rồi hiện câu trả lời | Đợi |
 | Lỗi, mất mạng | Theo MASTER §6. Câu đang gõ giữ nguyên, không trừ lượt | Thử lại |
 
 ## Dữ liệu hiển thị
@@ -99,6 +106,7 @@ Chưa có trong MASTER: thẻ đề xuất thay đổi có danh sách trước �
 |---|---|---|
 | Câu trả lời, thẻ nơi đi, đoán ảnh | Chưa có trong contract | Không có |
 | Thẻ đề xuất thay đổi | Chưa có trong contract. Khi đồng ý, ứng dụng gửi lịch mới bằng `PUT …/itinerary/activities` với `version` hiện tại | `409 ITINERARY_VERSION_CONFLICT` thì báo "Lịch trình đã khác lúc đề xuất…" |
+| Tin cũ, lời chào của cuộc theo chuyến ⟨Δ 31/12 TASK-208⟩ | `assistant-api.md` §2.5 | Chưa nhắn câu nào thì khung RD-28d. Cuộc hỏi chung không có tin cũ |
 | Tên điểm đến của chuyến | `Trip.destinations[].name` | Không có |
 | Tiền chênh lệch | Chưa có trong contract | "Tiền đi lại: chưa xác định" |
 | Số lượt còn lại, tổng 20 | Chưa có trong contract | Ẩn dòng lượt |

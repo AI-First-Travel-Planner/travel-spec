@@ -14,11 +14,12 @@
 ## Đi vào và đi ra
 - Vào: mục "Cộng đồng" ở thanh điều hướng đáy. Nhóm chat từ một chuyến đi (RD-11). "Nhắn tin" ở trang người khác (RD-08). Gửi bài hoặc nơi từ RD-09, RD-10, RD-60. Dòng tin nhắn ở Thông báo (RD-05).
 - Ra ⟨Δ 30/12 TASK-187⟩: icon "Tìm bạn bè" mở màn Tìm bạn bè; chạm người tìm thấy mở trang người khác (RD-08), là chính mình thì mở Trang cá nhân (RD-36).
-- Ra: dòng "La Cà" mở Trợ lý AI riêng (RD-28). Trong cuộc trò chuyện: "Mở lịch trình" (RD-63), "Thành viên" (RD-13), "Xem trang cá nhân" (RD-08), thẻ nơi (RD-06), thẻ check-in (RD-09), thẻ chuyến (RD-10), nút "Xem chi tiêu" (RD-22). Mở lại cuộc đang có ở phía dưới thì quay về đó, không chồng thêm.
+- Ra: dòng "La Cà" mở Trợ lý AI riêng (RD-28). Dòng "La Cà · {điểm đến}, {ngày đi}" mở cuộc La Cà của chuyến đó (RD-28) ⟨Δ 31/12 TASK-209⟩. Trong cuộc trò chuyện: "Mở lịch trình" (RD-63), "Thành viên" (RD-13), "Xem trang cá nhân" (RD-08), thẻ nơi (RD-06), thẻ check-in (RD-09), thẻ chuyến (RD-10), nút "Xem chi tiêu" (RD-22). Mở lại cuộc đang có ở phía dưới thì quay về đó, không chồng thêm.
 
 ## Bố cục
 Danh sách, thanh trên ⟨Δ 30/12 TASK-187⟩: tiêu đề "Trò chuyện", icon bạn bè "Tìm bạn bè", icon "Nhắn tin mới". Ngay dưới là ô "Tìm tên hoặc tin nhắn" luôn hiện, thay icon kính lúp (nền trắng, bo tròn, cao 48; trình đọc màn hình đọc "Tìm trong trò chuyện"); chạm vào mở phần Tìm bên dưới. Dưới ô là hàng thẻ "Tất cả", "Chưa đọc", "Nhóm"; tin nhắn riêng nằm trong "Tất cả". Có thanh điều hướng đáy.
 - Thẻ Tất cả có dòng đầu cố định: ảnh La Cà, "La Cà", "Trợ lý AI của riêng bạn".
+- Ngay dưới, chỉ ở thẻ Tất cả ⟨Δ 31/12 TASK-209⟩: mỗi chuyến đã có lịch một dòng, tin gần nhất trước, hiện ba dòng rồi nút chữ "Xem thêm chuyến" mở tiếp tại chỗ (Sang chốt 31/12/2026). Mỗi dòng: ảnh điểm đến đầu; "La Cà · {điểm đến}, {ngày đi}", vd "La Cà · Đà Nẵng, 12/1", dài quá thì cắt tên nơi, giữ ngày (hai nơi thì "Đà Nẵng, Hội An", từ ba nơi thì "Đà Nẵng, Hội An và 2 nơi"); câu gần nhất, câu của mình thì có "Bạn: "; giờ hoặc ngày. Không có số chưa đọc. La Cà đang trả lời thì câu phụ là "La Cà đang xem lịch trình". Không vào phần Tìm.
 - Mỗi cuộc một dòng, mới trước: ảnh bìa chuyến (nhóm) hoặc ảnh người (nhắn riêng); tên thành phố hoặc tên người; tin cuối, nhóm thì có "{người}: " phía trước; giờ (hôm nay) hoặc ngày; số tin chưa đọc, hoặc icon trăng khi đã tắt thông báo.
 - Tin cuối dạng đặc biệt: "Tin nhắn đã thu hồi", "Bình chọn: {câu hỏi}", "Đã gửi một ảnh", "Đã gửi {nơi}", "Đã gửi bài ở {nơi}", "Đã gửi một chuyến đi".
 - Chuyến có từ hai người đã tham gia thì tự có nhóm chat. Không hiện cuộc nhắn riêng với người đã chặn.
@@ -61,6 +62,8 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Tìm bạn bè, đang tìm | Khung xương đúng hình một dòng người | Không có |
 | Tìm bạn bè, không thấy | La Cà, "Không tìm thấy người này", "Kiểm tra lại tên người dùng rồi tìm lại." Người đã chặn nhau cũng hiện câu này | Sửa tên |
 | Tìm không thấy | "Không tìm thấy", "Thử một tên hoặc từ khác nhé." (trong một cuộc: "Thử một từ khác nhé.") | Sửa từ |
+| Các dòng La Cà theo chuyến, đang tải ⟨Δ 31/12 TASK-209⟩ | Hai dòng khung xương dưới dòng La Cà; cuộc với người khác không phải chờ | Không có |
+| Các dòng La Cà theo chuyến, hỏng ⟨Δ 31/12 TASK-209⟩ | "Chưa tải được các chuyến." dưới dòng La Cà; phần còn lại vẫn dùng được | Thử lại |
 | Cuộc mới, chưa có tin | Ảnh, tên, "Gửi lời chào để bắt đầu." | Nhắn tin |
 | La Cà đang trả lời | Ba chấm, ẩn chip gợi ý | Không có |
 | Tin đang gửi ⟨Δ 30/12 TASK-136⟩ | Bong bóng mờ, dòng nhỏ "Đang gửi" | Không có |
@@ -73,7 +76,7 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Sao chép | Snackbar "Đã sao chép" | Không có |
 | Xoá cuộc nhắn riêng | Về danh sách, snackbar "Đã xoá cuộc trò chuyện" | "Hoàn tác" |
 | Đã chặn người nhắn riêng | Bỏ các tin khỏi màn ⟨Δ 30/12 TASK-136⟩. Thay ô nhập bằng "Bạn đã chặn {tên}" và nút "Bỏ chặn". Chặn mở hộp thoại chặn của RD-08 | "Bỏ chặn" |
-| Tài khoản mới | Chỉ có dòng La Cà và trạng thái rỗng | Không có |
+| Tài khoản mới | Chỉ có dòng La Cà và trạng thái rỗng. Chưa chuyến nào có lịch thì không có dòng theo chuyến ⟨Δ 31/12 TASK-209⟩ | Không có |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6. Đang không dùng mạng (RD-39): "Phần này cần có mạng" | Thử lại |
 
 ## Dữ liệu hiển thị
@@ -81,6 +84,7 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 |---|---|---|
 | Người tìm thấy ⟨Δ 30/12 TASK-187⟩ | `GET /api/app/v1/community/profiles/by-username/{username}` | Tên trống thì "Người dùng"; chưa có ảnh thì chữ tắt của tên |
 | Danh sách cuộc, chưa đọc, tắt thông báo ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.1, §2.9 | Bản prod: màn chờ. Người kia đã xoá tài khoản: "Người dùng đã xoá", ảnh chữ tắt ⟨Δ 31/12 TASK-196⟩ |
+| Các dòng La Cà theo chuyến ⟨Δ 31/12 TASK-209⟩ | `assistant-api.md` §2.4 | Bản prod: màn chờ. Chưa có ảnh: ảnh đóng gói theo tên điểm đến |
 | Tìm, người ở "Nhắn cho ai?" ⟨Δ 31/12 TASK-196⟩ | `chat-api.md` §2.10, §2.3 | Bản prod: màn chờ. Tin tìm được chưa rõ người kia: ảnh chữ tắt |
 | Tin nhắn riêng ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.2, §2.4, §2.5, §2.8 | Bản prod: màn chờ. Loại tin lạ: "Tin nhắn không hiển thị được ở phiên bản này" |
 | Tên nhóm, ảnh bìa, ngày đi | Chuyến đi: `GET /api/app/v1/trip/trips/{tripId}` → `destinations` | Ảnh điểm đến mặc định |
