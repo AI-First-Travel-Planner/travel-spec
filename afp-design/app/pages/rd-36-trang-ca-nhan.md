@@ -6,13 +6,13 @@
 | Tính năng | FL-25 · OnDetour: OFL-01, OFL-26, OFL-27 |
 | Giai đoạn | FL-25: GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.1). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Hồ sơ công khai, người theo dõi, check-in, mức ai xem được, Đã lưu: chưa có trong contract |
+| Backend | Một phần. Thẻ Chuyến đi đọc `GET /api/app/v1/trip/trips` (`trip-api.md` v0.5). Ảnh đại diện: `community-api.md` v0.2 §2.1 ⟨Δ 30/12 TASK-169⟩. Mức ai xem được: `GET /api/app/v1/community/me/shares` (`community-api.md` v0.2 §2.5) ⟨Δ 30/12 TASK-172⟩. Hồ sơ công khai, người theo dõi, check-in, Đã lưu: chưa có trong contract |
 | Export | [`rd-36-trang-ca-nhan.png`](../exports/screens/rd-36-trang-ca-nhan.png) · [`rd-36-trang-ca-nhan@states.png`](../exports/screens/rd-36-trang-ca-nhan@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=36`](../prototype/index.html?man=36) · mã `../prototype/man-36.js` |
 
 ## Đi vào và đi ra
 - Vào: mục "Tài khoản" ở thanh điều hướng đáy.
-- Ra: "Đã lưu" (màn Đã lưu), "Ví" (thuộc RD-22 Chi tiêu), "Cài đặt" (RD-39). Chạm một chuyến mở chuyến đó (RD-63 khi đã có lịch). Nút đổi ai xem được mở Chia sẻ chuyến đi (RD-14). Chạm một check-in mở bài (RD-09). Chạm người trong danh sách theo dõi mở trang người đó (RD-08). Nút trống mở Check-in (RD-50) hoặc lên lịch với AI (RD-01).
+- Ra: "Đã lưu" (màn Đã lưu), "Ví" (thuộc RD-22 Chi tiêu), "Cài đặt" (RD-39). Chạm một chuyến mở chuyến đó: RD-63 khi đã có lịch, thông tin chuyến khi chưa có ⟨Δ 30/12 TASK-172⟩. Nút đổi ai xem được mở Chia sẻ chuyến đi (RD-14). Chạm một check-in mở bài (RD-09). Chạm người trong danh sách theo dõi mở trang người đó (RD-08). Nút trống mở lên lịch với AI (RD-01); nút mở Check-in (RD-50) có khi làm xong RD-50 ⟨Δ 30/12 TASK-172⟩.
 
 ## Bố cục
 Thanh trên: tên hiển thị lớn, "@tên người dùng" nhỏ bên dưới. Bên phải ba nút icon: "Đã lưu", "Ví", "Cài đặt". Có thanh điều hướng đáy, mục "Tài khoản" đang chọn.
@@ -21,10 +21,10 @@ Từ trên xuống:
 - Ảnh đại diện tròn có nút máy ảnh nhỏ ("Đổi ảnh đại diện"). Bên cạnh là giới thiệu và nút icon Instagram, Facebook (chỉ hiện cái đã điền). Chưa có giới thiệu và liên kết thì thay bằng nút chữ "Thêm vài dòng giới thiệu và liên kết mạng xã hội để mọi người biết thêm về bạn."
 - Hai nút số: "{n} người theo dõi", "{n} đang theo dõi".
 - Nút "Sửa hồ sơ" có icon bút.
-- Khi đã tới ít nhất một nơi: tiêu đề "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh tại từng thành phố, góc có nút "Mở bản đồ lớn". Hai thành phố sát nhau chung một ghim có số. Hoàng Sa, Trường Sa ghi nhãn "Việt Nam".
+- Khi đã tới ít nhất một nơi (chuyến đang đi hoặc đã đi, không tính chuyến sắp đi ⟨Δ 30/12 TASK-172⟩): tiêu đề "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh tại từng thành phố, góc có nút "Mở bản đồ lớn". Hai thành phố sát nhau chung một ghim có số. Hoàng Sa, Trường Sa ghi nhãn "Việt Nam".
 - Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}". Dưới là danh sách:
   - Check-in: thẻ bài như ở Khám phá.
-  - Chuyến đi: thẻ có "Bạn", "Chuyến đi · {mức xem}", nút icon đổi ai xem được. Mức xem là "Riêng tư", "Chỉ link" hoặc "Công khai".
+  - Chuyến đi: thẻ có "Bạn", "Chuyến đi · {mức xem}", nút icon đổi ai xem được. Mức xem là "Riêng tư", "Chỉ link" hoặc "Công khai". Chuyến đã lưu lịch ghi khoảng ngày và "Đang đi", "Sắp đi" hoặc "Đã đi"; chuyến khác ghi câu trạng thái như RD-11. Thứ tự như RD-11. ⟨Δ 30/12 TASK-172⟩
 
 Tấm trượt "Sửa hồ sơ": ảnh đại diện có nút máy ảnh; ô "Tên hiển thị" (tối đa 50); ô "Tên người dùng" có "@" phía trước (tối đa 30), dòng nhắc "Bạn bè gõ tên này để mời bạn đi cùng"; ô "Giới thiệu ngắn" gợi ý "Bạn thích đi đâu, ăn gì?" (tối đa 280); ô "Instagram", "Facebook" (dán cả đường link thì chỉ giữ tên); công tắc "Hồ sơ công khai"; nút "Lưu".
 
@@ -54,8 +54,9 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Chưa có giới thiệu | Nút chữ mời thêm giới thiệu | Mở "Sửa hồ sơ" |
-| Tài khoản mới | 0 người theo dõi, không có bản đồ, thẻ Tất cả rỗng: "Chưa có gì ở đây", "Check-in một nơi hoặc lên lịch chuyến đầu tiên." | "Check-in" |
-| Rỗng thẻ Check-in | "Bạn chưa check-in nơi nào", "Chụp một tấm ảnh ở nơi bạn đang đứng để bắt đầu." | "Check-in" |
+| Tài khoản mới | 0 người theo dõi, không có bản đồ, thẻ Tất cả rỗng: "Chưa có gì ở đây", "Kể nơi bạn muốn đến, AI sẽ lên lịch." ⟨Δ 30/12 TASK-172⟩ | "Lên lịch với AI" |
+| Thẻ Check-in khi chưa có RD-50 ⟨Δ 30/12 TASK-172⟩ | Icon máy ảnh, "Bạn chưa check-in nơi nào", nhãn "Sắp có" | Không có |
+| Rỗng thẻ Check-in, khi đã có RD-50 | "Bạn chưa check-in nơi nào", "Chụp một tấm ảnh ở nơi bạn đang đứng để bắt đầu." | "Check-in" |
 | Rỗng thẻ Chuyến đi | "Bạn chưa có chuyến đi nào", "Kể nơi bạn muốn đến, AI sẽ lên lịch." | "Lên lịch với AI" |
 | Tên người dùng sai | Dòng nhắc đỏ: "Chỉ dùng chữ cái không dấu, số và dấu gạch dưới", "Tên này đã có người dùng" hoặc "Cần ít nhất 3 ký tự". Nút "Lưu" khoá | Sửa ô |
 | Tên hiển thị trống | Nút "Lưu" khoá | Điền tên |
@@ -72,6 +73,7 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Đã lưu rỗng | Theo thẻ: "Chưa lưu nơi nào", "Chưa lưu bài nào", "Chưa lưu lịch trình nào", "Chưa lưu sự kiện nào", kèm câu hướng dẫn. Thẻ Lịch trình: "Lịch trình bạn lưu từ người khác sẽ nằm ở đây. Chuyến bạn tạo nằm ở Chuyến đi của tôi." ⟨Δ 29/12 BUG-036⟩ | "Mở Khám phá": mở Khám phá (RD-60) |
 | Bỏ lưu | Snackbar "Đã bỏ lưu" | "Hoàn tác" |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
+| Đọc danh sách chuyến lỗi, mất mạng ⟨Δ 30/12 TASK-172⟩ | Câu lỗi nằm trong thẻ Chuyến đi và Tất cả; phần hồ sơ vẫn dùng được, bản đồ ẩn | Thử lại |
 
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
@@ -79,10 +81,11 @@ Chưa có trong MASTER: bản đồ thành phố đã tới (đường biên v�
 | Ảnh đại diện ⟨Δ 30/12 TASK-169⟩ | `avatar` của `GET /community/me/profile` (`community-api.md` v0.2 §3.1) | Hình mặc định |
 | Tên hiển thị, tên người dùng, giới thiệu, Instagram, Facebook | Chưa có trong contract | Ẩn phần chưa có |
 | Số người theo dõi, đang theo dõi | Chưa có trong contract | Ẩn hai nút số |
-| Thành phố đã tới | Ghép từ chuyến đã đi và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: chưa có trong contract | Không có nơi nào thì ẩn cả mục bản đồ |
+| Thành phố đã tới | Ghép từ chuyến đang đi, đã đi ⟨Δ 30/12 TASK-172⟩ và check-in có vị trí. Chuyến: `GET /trip/trips`; check-in: chưa có trong contract | Không có nơi nào thì ẩn cả mục bản đồ |
 | Thẻ Chuyến đi | `GET /trip/trips` | Rỗng thì trạng thái rỗng |
-| Mức ai xem được của chuyến | Chưa có trong contract | Ẩn nhãn và nút |
-| Check-in của mình | Chưa có trong contract | Ẩn thẻ Check-in |
+| Mức ai xem được của chuyến ⟨Δ 30/12 TASK-172⟩ | `GET /community/me/shares`; chuyến không có trong danh sách là Riêng tư | Chưa đọc được: ẩn nhãn và nút |
+| Số người đi | Danh sách chuyến không có | Ẩn |
+| Check-in của mình | Chưa có trong contract | Giữ thẻ Check-in, ghi "Sắp có" (Sang chốt giữ thẻ 30/12) ⟨Δ 30/12 TASK-172⟩ |
 | Đã lưu (nơi, bài, lịch trình, sự kiện), ghi chú lúc lưu | Chưa có trong contract | Ẩn nút "Đã lưu" |
 | Địa chỉ nơi đã lưu | Chưa có trong contract | "Địa chỉ: chưa xác định" |
 
