@@ -76,13 +76,13 @@ n/a. Không có CSDL. Tệp MP4 tạm nằm trong thư mục tạm của app, xo
 ## 6. Quy tắc nghiệp vụ & Biên
 
 - **Dựng trên máy** (R-10.3, NFR-04): không gửi khung, video, toạ độ đi đâu.
-- **Nội dung video:** chỉ bản đồ, ngày và thành phố, tên các nơi, giờ đến, dòng ghi công. Không có địa chỉ, phương tiện, quãng đường, chi phí, người đi cùng, thanh điều khiển; lúc đang đi vẫn có nhãn "Đang đến".
+- **Nội dung video:** chỉ bản đồ, ngày và thành phố, tên các nơi, giờ đến, dòng ghi công. Không có địa chỉ, phương tiện, quãng đường, chi phí, người đi cùng, thanh điều khiển; lúc đang đi vẫn có nhãn "Đang đến", dưới chân La Cà là ghim chứ không phải biểu tượng phương tiện.
 - **Ghi công:** ảnh chụp không kèm logo của SDK, nên mỗi khung có dòng chữ nhỏ ghi nguồn bản đồ (ADR-E05 S8, S24; chữ ở §11 A3).
 - **Tên tệp:** `Nhin-lai-{thành phố}.mp4`; thành phố của ngày đầu trong phạm vi đang xem, không có thì tên chuyến, không có nữa thì `Nhin-lai.mp4`; bỏ dấu (gồm đ → d), ký tự khác chữ và số thành `-`, gộp `-` liền nhau. Trùng tên thì hệ thống tự thêm hậu tố, câu RD-15h hiện tên gốc.
 - **Quyền:** chỉ xin lúc chạm "Tạo video". Không xin quyền đọc ảnh, vị trí.
-- **App về nền khi đang dựng:** Flutter ngừng vẽ nên lượt dựng tạm dừng, quay lại thì chạy tiếp. Bị ẩn đúng lúc đang chụp nền thì bỏ ảnh đó, quay lại chụp lại.
+- **App về nền khi đang dựng:** Flutter ngừng vẽ nên lượt dựng tạm dừng, quay lại thì chạy tiếp. Bị ẩn đúng lúc đang chụp nền thì bỏ ảnh đó, quay lại chụp lại. Hệ thống tắt app thì mất lượt dựng, tệp tạm được xoá ở lượt sau.
 - **Màn hình luôn sáng** trong lúc dựng (`FLAG_KEEP_SCREEN_ON`, không cần quyền), xong, huỷ hay lỗi thì trả như cũ.
-- **Đang lưu vào Thư viện ảnh** (đã dựng xong mọi khung): khoá nút "Huỷ", vì tệp đã hoặc sắp nằm trong Thư viện ảnh. Hệ thống tắt app thì mất lượt dựng, tệp tạm được xoá ở lượt sau.
+- **Đang lưu vào Thư viện ảnh** (đã dựng xong mọi khung): khoá nút "Huỷ", vì tệp đã hoặc sắp nằm trong Thư viện ảnh.
 - **Một lượt mỗi lần.** Rời màn khi đang dựng là huỷ, không snackbar.
 - **Bản đồ vẽ chậm hoặc mất mạng giữa chừng:** quá 2 giây thì chụp nền đang có, không dừng cả video; nền có thể thiếu chi tiết ở đoạn đó.
 - **Hạn mức ô bản đồ** (ADR-E05 S23): dựng video dùng lại ô đã lưu đệm lúc xem phim, chỉ tải thêm phần rìa.
