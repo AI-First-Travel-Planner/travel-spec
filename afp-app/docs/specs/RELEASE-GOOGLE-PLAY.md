@@ -29,6 +29,7 @@
 - [ ] Dữ liệu thu thập: email, hồ sơ du lịch, chuyến đi, vị trí: khai từ bản có phiếu đầu tiên gửi toạ độ lên máy chủ (TASK-162 gửi vị trí gần đúng, TASK-035 gửi vị trí chính xác): không chia sẻ, tuỳ chọn, chỉ khi app mở, không lưu (ADR-E10 sửa 28/12, ADR-AP-04). TASK-160 chỉ xin quyền, chưa thu. Bản có TASK-160, 161 mà chưa có TASK-162 hoặc TASK-035 không lên track production: xin quyền vị trí mà chưa dùng (Sang chốt 29/12)
 - [ ] Chia sẻ với bên thứ ba: nhà cung cấp AI, bản đồ/tuyến, email, crash/analytics (theo ADR-E03…E06). Từ bản có TASK-165: vị trí gần đúng có thể tới Vietmap, vì bản đồ tải ô quanh chỗ người dùng khi bấm "Về vị trí của tôi"; soát định nghĩa "chia sẻ" của Play rồi khai trước khi bản đó lên track production, câu "không chia sẻ" ở dòng trên không áp cho trường hợp này (Sang chốt 29/12)
 - [ ] Ảnh: khai từ bản có TASK-169 (ảnh đại diện): thu thập, tuỳ chọn, gửi tới kho ảnh Cloudinary, đã bỏ vị trí trên máy; soát định nghĩa "chia sẻ" của Play cho kho ảnh trước khi khai (`media-api.md` §3.4)
+- [ ] Số điện thoại: khai từ bản có TASK-173: thu thập, tuỳ chọn, để quản lý tài khoản; Google (Firebase) nhận và giữ số khi gửi mã SMS; soát định nghĩa "chia sẻ" của Play trước khi khai
 - [ ] Mã hoá khi truyền · người dùng yêu cầu xoá được
 
 **Nội dung**
