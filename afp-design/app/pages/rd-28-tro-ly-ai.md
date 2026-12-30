@@ -12,6 +12,7 @@
 
 ## Đi vào và đi ra
 - Vào hỏi chung: nút "Hỏi La Cà" ở Trang chủ RD-01. Mở một cuộc mới.
+- ⟨Δ 31/12⟩ Vào hỏi chung kèm câu kể: nút "Lên lịch với AI" ở RD-01. Mở một cuộc mới và gửi ngay câu đó (Sang chốt 31/12).
 - Vào theo chuyến: nút La Cà ở Lịch trình RD-63. Mở tiếp cuộc của chuyến đó, chưa nhắn câu nào thì thấy khung RD-28d. Mỗi chuyến một cuộc, giữ tới khi xoá chuyến ⟨Δ 31/12 TASK-208⟩.
 - Vào theo chuyến từ Trò chuyện RD-03: dòng "La Cà · {điểm đến}, {ngày đi}" ⟨Δ 31/12 TASK-209⟩.
 - Ra:
@@ -21,6 +22,7 @@
   - "Tìm cách gần hơn", "Tìm cách rẻ hơn" → RD-65.
   - "Lên lịch" trên thẻ nơi đi → RD-61.
   - ⟨Δ 31/12 TASK-210⟩ Hỏi chung, đủ nơi đến, ngày, ngân sách → tự mở RD-31 điền sẵn, một lần cho mỗi câu trả lời; "Xem lại thông tin chuyến" mở lại.
+  - ⟨Δ 31/12 TASK-211⟩ Hỏi chung, thanh "Tạo chuyến" → RD-31 điền sẵn phần đã có, phần thiếu để trống.
 
 ## Bố cục
 Từ trên xuống, không có thanh điều hướng đáy:
@@ -58,6 +60,7 @@ Các loại trả lời của La Cà:
   - Hai nút ngang "Giữ nguyên" và "Đồng ý".
   - Mở lại cuộc cũ ⟨Δ 31/12 TASK-208⟩: đề xuất còn hạn và lịch chưa đổi từ lúc đề xuất thì vẫn có hai nút. Hết hạn hoặc lịch đã đổi thì tiêu đề là "Đề xuất trước đó", giữ các dòng thay đổi và dòng tiền, bỏ cảnh báo, không có nút. Chưa đọc xong lịch thì giữ tiêu đề "Đề xuất thay đổi", chưa có nút.
 - ⟨Δ 31/12 TASK-210⟩ Lên lịch qua chat: La Cà hỏi từng điều còn thiếu bằng chữ. Đủ rồi thì dưới câu trả lời có thông tin chuyến mới nhất có nút viền "Xem lại thông tin chuyến"; La Cà gom lại mà chưa đủ thì nút mất.
+- ⟨Δ 31/12 TASK-211⟩ Thanh Tạo chuyến, chỉ ở hỏi chung, nằm trên ô nhập từ sau câu trả lời đầu tiên: ảnh nơi đến, tên nơi, "{n} người", nút chính "Tạo chuyến". Chưa có nơi đến thì "Chưa có nơi đến", "Chọn ở bước sau". Ẩn khi đang gõ và khi đang có nút "Xem lại thông tin chuyến". Nút mờ khi đang gửi hoặc La Cà đang trả lời. La Cà lỗi hoặc hết lượt thì thanh vẫn dùng được (Sang chốt 31/12).
 - Nút đi tiếp: "Xem chi phí", "Tìm cách gần hơn", "Tìm cách rẻ hơn".
 - Nút "Nhớ cho lần sau" khi người dùng kể sở thích mà chưa bật ghi nhớ.
 
@@ -113,6 +116,7 @@ Chưa có trong MASTER: thẻ đề xuất thay đổi có danh sách trước �
 | Điều đã nhớ | Chưa có trong contract | "Chưa có gì…" |
 | Danh sách cuộc trò chuyện | Chưa có trong contract | "Chưa có cuộc trò chuyện nào." |
 | Thông tin chuyến đã gom ⟨Δ 31/12 TASK-210⟩ | `tripDraft` của câu trả lời, khi `isReady` | Không có nút, không mở RD-31 |
+| Thanh Tạo chuyến ⟨Δ 31/12 TASK-211⟩ | `tripDraft` gần nhất, kể cả chưa đủ; chưa có thì tên nơi và số người trong câu người dùng kể | "Chưa có nơi đến" |
 
 ## Tiêu chí hiển thị
 - Người dùng mở từ một chuyến và gõ "Ngày 2 bắt đầu muộn hơn" → thấy thẻ đề xuất có giờ cũ gạch ngang và giờ mới; lịch chưa đổi cho tới khi bấm "Đồng ý".

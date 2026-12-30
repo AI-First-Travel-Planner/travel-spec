@@ -13,6 +13,7 @@
 ## Đi vào và đi ra
 - Chuyến mới: nút cộng ở Chuyến đi của tôi (RD-11) mở menu ba mục "Kể cho AI" (về Trang chủ), "Tự điền thông tin" (màn này), "Nhập mã tham gia" (RD-13). Từ trạng thái rỗng của RD-11: "Tự điền thông tin".
 - ⟨Δ 31/12 TASK-210⟩ Từ La Cà RD-28 khi đã đủ thông tin: chuyến mới điền sẵn mọi điều đã nói.
+- ⟨Δ 31/12 TASK-211⟩ Từ thanh "Tạo chuyến" ở RD-28 khi chưa đủ thông tin: chuyến mới điền sẵn phần đã có, phần thiếu để trống.
 - Chuyến đã có: Quản lý chuyến ở RD-11; dòng chuyến "Chưa có lịch trình" ở Trang chủ hoặc RD-11.
 - Ra:
   - "Lên lịch với AI" → RD-61.
@@ -43,7 +44,7 @@ Thông tin chuyến, từ trên xuống, không có thanh điều hướng đáy
 - Chân màn cố định:
   - Chuyến mới hoặc chuyến chưa có lịch: nút chính "Lên lịch với AI". Khi đủ thông tin, dưới đó có nút chữ "Lưu, lên lịch sau" (chuyến mới) hoặc "Lưu thay đổi" (chuyến chưa có lịch, đã sửa). Chưa đủ thông tin hoặc chưa sửa gì thì nút chữ không hiện, không để nút mờ. Đang gửi thì nút giữ nguyên chỗ, hiện vòng chờ.
   - Chuyến đã có lịch trình hoặc đang có phương án: chỉ có nút chính "Lưu thay đổi", mờ khi chưa sửa gì.
-- ⟨Δ 31/12 TASK-210⟩ Vào từ La Cà: hình La Cà rộng 64dp ở góc dưới phải, nằm trên chân màn, bên trái là bong bóng "Mình điền sẵn rồi nè. Bạn xem lại rồi bấm tạo nhé!" (nền `primaryContainer`, bo `md`, bóng thẻ). Chạm bong bóng hoặc bắt đầu sửa thì bong bóng ẩn, hình còn lại và không nhận chạm. Không che nút ở chân màn.
+- ⟨Δ 31/12 TASK-210⟩ Vào từ La Cà khi đã đủ thông tin (vào từ thanh "Tạo chuyến" thì không có hình và bong bóng, TASK-211): hình La Cà rộng 64dp ở góc dưới phải, nằm trên chân màn, bên trái là bong bóng "Mình điền sẵn rồi nè. Bạn xem lại rồi bấm tạo nhé!" (nền `primaryContainer`, bo `md`, bóng thẻ). Chạm bong bóng hoặc bắt đầu sửa thì bong bóng ẩn, hình còn lại và không nhận chạm. Không che nút ở chân màn.
 
 Chọn điểm đến:
 - Tiêu đề "Bạn đi đâu?". Ô tìm "Tìm thành phố, tỉnh", gõ không dấu vẫn tìm được.
