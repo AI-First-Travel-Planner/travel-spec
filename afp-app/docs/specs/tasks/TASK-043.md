@@ -219,7 +219,7 @@ Không gọi AI, không cần eval case (rule 07). Khi có máy ảo hoặc máy
 - **A3:** thêm SP-47 vào `TEST_PLAN.md` trong cùng lượt.
 - **A4:** DTO riêng của `trip_recap`, không import feature `map` (rule 03 luật 3), như TASK-086 đã làm với `itinerary`.
 - **A5:** `moveTo` đi qua kênh nền tảng nên nền bản đồ có thể chậm hơn lớp phim một, hai khung khi camera chạy. Kiểm trên máy; thấy rõ thì làm trễ lớp phim bằng đúng khoảng đó.
-- **A6:** thư mục `lib/features/trip_recap/` có từ bản 22/12, chưa có trong bảng ở rule 03. Bổ sung dòng đó ở PR ghim spec của phiếu này, tách khỏi phần mã.
+- **A6:** thư mục `lib/features/trip_recap/` có từ bản 22/12, chưa có trong bảng ở rule 03. Bổ sung dòng đó theo ADR-AP, chờ Sang chốt, ở PR ghim spec của phiếu này, tách khỏi phần mã.
 
 ## 12. Files to Create/Modify
 
