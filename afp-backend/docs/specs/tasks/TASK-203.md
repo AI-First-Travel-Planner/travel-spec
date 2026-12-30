@@ -24,7 +24,7 @@ Công tắc ở RD-39e do App TASK-200 sở hữu.
 [notification-api](../../../../afp-ecosystem/api-contracts/notification-api.md) §2.6, §3.4. PATCH `messages` boolean tùy chọn, `null` không hợp lệ; GET/PATCH trả `messages` boolean cùng `tripChanges` và `community` như cũ.
 
 ## 5b. Lưu trữ và migration
-Thêm notification_settings.messages boolean NOT NULL DEFAULT false bằng Flyway forward-only. Chọn số kế tiếp từ MIGRATIONS.md và main tại thời điểm chuẩn bị migration; không sửa V34/V35.
+Thêm notification_settings.messages boolean NOT NULL DEFAULT false bằng Flyway forward-only. Dùng V55: `main` đã có V51 và V54, V52 và V53 bỏ trống. Trước khi merge đối chiếu lại `docs/db/MIGRATIONS.md` và `main`; không sửa V34/V35.
 
 ## 6. Quy tắc nghiệp vụ và trường hợp biên
 PATCH bỏ field thì giữ nguyên; áp dụng quyết định của CQ-CH-02. Khi tắt, hủy loại mới trong cùng phạm vi người dùng; test hai công tắc cũ.
@@ -43,6 +43,7 @@ Không thêm thông tin cá nhân vào response, log hoặc cài đặt.
 ## 10. Kiểm thử
 - TC-1 — SP-15 — GET tài khoản cũ và mới, PATCH từng field và kiểm vắng field, null.
 - TC-2 — SP-15 — đổi messages nhiều lần, đăng nhập máy thứ hai thấy cùng cài đặt.
+- Ca cũ của TASK-068 trong `NotificationIT` coi `messages` là field lạ (`422`). Contract v0.2 đã thêm field này, nên ca đó đổi sang một tên khác không có trong contract khi người quyết xác nhận.
 - TC-3 — SP-15 — tắt khi có nhiều loại outbox; chỉ loại chat bị ảnh hưởng.
 
 ## 11. Giả định và câu hỏi mở
@@ -55,6 +56,6 @@ Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim sp
 - `src/main/java/com/aitravelplanner/notification/persistence/NotificationSettingsRepository.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/persistence/PushOutboxRepository.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/test/java/com/aitravelplanner/notification/NotificationIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
-- `src/main/resources/db/migration/V<next>__notification_messages_setting.sql` — xác định số tuần tự khi ghim base
-- `docs/progress/MIGRATIONS.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/resources/db/migration/V55__notification_messages_setting.sql` — tạo mới (số theo §5b)
+- `docs/db/MIGRATIONS.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `docs/progress/journal/2026-12-31-task-203-cong-tac-tin-nhan.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai

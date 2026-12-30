@@ -24,10 +24,10 @@ RD-05 hiện thông báo tin mới. Khi bấm thông báo ở màn khóa, app m�
 [notification-api](../../../../afp-ecosystem/api-contracts/notification-api.md) §2.1–2.2, §3.1–3.7. Thêm loại string `chat.message.received` và target `chat_conversation` với UUID conversationId/accountId. FCM vẫn gửi type và notificationId string cùng câu cố định. Sự kiện dùng khi POST tin hoặc share hiện có tạo tin thật.
 
 ## 5b. Lưu trữ và migration
-Flyway forward-only mở constraint type và target_kind cho giá trị mới. Thêm trường đích cuộc, số tin gộp và `seq` cuối của nhóm chỉ dùng ở dòng chat. Tái sử dụng trigger xoá theo actor, notification và push_outbox. Chọn số migration kế tiếp sau TASK-203 ở base thực tế.
+Flyway forward-only mở constraint type và target_kind cho giá trị mới. Thêm trường đích cuộc, số tin gộp và `seq` cuối của nhóm chỉ dùng ở dòng chat. Tái sử dụng trigger xoá theo actor, notification và push_outbox. Dùng V56, ngay sau V55 của TASK-203.
 
 ## 6. Quy tắc nghiệp vụ và trường hợp biên
-Ghi hộp và outbox đồng bộ trước commit trong chính giao dịch lưu tin mới; không dùng đường listener sau commit và giao dịch riêng đang phục vụ các loại thông báo cũ. WebSocket chỉ chuyển khung sau commit; worker FCM đọc outbox đã commit. Khoá theo người nhận và đối chiếu mốc đọc khi gộp; mốc đọc đạt `seq` cuối thì đóng nhóm, bỏ đẩy chưa gửi, để tin sau mốc mở nhóm mới. Khi dispatch kiểm lại mốc đọc. Thử lại cùng mã tin, rollback, blocked và self không tạo đẩy. Giữ 90 ngày; cắt riêng 200 dòng chat và 200 dòng còn lại mỗi người; hạn mức đẩy của chat tính riêng. Không gửi text, tên, ID cuộc hoặc ID người gửi tới FCM.
+Ghi hộp và outbox đồng bộ trước commit trong chính giao dịch lưu tin mới; không dùng đường listener sau commit và giao dịch riêng đang phục vụ các loại thông báo cũ. WebSocket chỉ chuyển khung sau commit; worker FCM đọc outbox đã commit. Khoá dòng cuộc khi gửi và khi đọc để đối chiếu mốc đọc khi gộp, khoá người nhận khi ghi hộp; gửi nhiều người thì khoá người nhận theo thứ tự id để không khoá chết; mốc đọc đạt `seq` cuối thì đóng nhóm, bỏ đẩy chưa gửi, để tin sau mốc mở nhóm mới. Khi dispatch kiểm lại mốc đọc. Thử lại cùng mã tin, rollback, blocked và self không tạo đẩy. Giữ 90 ngày; cắt riêng 200 dòng chat và 200 dòng còn lại mỗi người; hạn mức đẩy của chat tính riêng. Không gửi text, tên, ID cuộc hoặc ID người gửi tới FCM.
 
 ## 7. Xử lý lỗi
 404 NOTIFICATION_NOT_FOUND theo hợp đồng khi người gọi không có quyền. Thử lại/token chết và TTL outbox giữ ADR-E12.
@@ -58,6 +58,10 @@ Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim sp
 ## 12. Files to Create/Modify
 - `src/main/java/com/aitravelplanner/chat/application/ChatSender.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/chat/application/ChatService.java` — nối mốc đọc của cuộc chat với việc đóng nhóm đẩy tin nhắn.
+- `src/main/java/com/aitravelplanner/notification/application/ChatNotificationRecorder.java` — tạo mới, ghi hộp trong giao dịch gửi tin
+- `src/main/java/com/aitravelplanner/chat/application/ChatNotificationQueries.java` — tạo mới, mốc đọc, tắt thông báo, quyền xem cho module thông báo
+- `src/main/java/com/aitravelplanner/chat/application/ChatShareService.java` — phát sự kiện theo thứ tự người nhận
+- `src/main/java/com/aitravelplanner/chat/persistence/ChatConversationRepository.java` — đọc mốc và trạng thái tắt của thành viên
 - `src/main/java/com/aitravelplanner/notification/application/NotificationRecorder.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/application/NotificationService.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/application/NotificationCleanupJob.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
@@ -71,7 +75,9 @@ Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim sp
 - `src/main/java/com/aitravelplanner/notification/api/dto/NotificationResponse.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/test/java/com/aitravelplanner/notification/NotificationIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/test/java/com/aitravelplanner/notification/NotificationPushIT.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/test/java/com/aitravelplanner/notification/ChatNotificationIT.java` — tạo mới
+- `src/test/java/com/aitravelplanner/notification/ChatNotificationRecorderTest.java` — tạo mới, không cần CSDL
 - `src/test/java/com/aitravelplanner/notification/NotificationTextsTest.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
-- `src/main/resources/db/migration/V<next>__notification_chat_message.sql` — xác định số tuần tự khi ghim base
-- `docs/progress/MIGRATIONS.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/resources/db/migration/V56__notification_chat_message.sql` — tạo mới (số theo §5b)
+- `docs/db/MIGRATIONS.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `docs/progress/journal/2026-12-31-task-204-fcm-tin-nhan.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
