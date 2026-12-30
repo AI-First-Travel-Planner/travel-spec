@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-app · v0.1 (khung) · 23/10/2026
+# TEST_PLAN — afp-app · v0.2 · 31/12/2026 (SP-60 và 61 cho CR-026)
 
 > Mobile TL (Yến Nhi) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR; e2e xuyên hệ do người backend chạy luân phiên (`docs/specflow/ROLES-AND-AGENTS.md` §1). Smoke chạy trên **máy Android thật** với staging. Test case sinh cùng lúc với task.
 
@@ -64,6 +64,8 @@
 | SP-57 | Tài khoản thử (staging) có một bài check-in → ba chấm → Sửa bài, bỏ một ảnh, thêm một ảnh, đổi lời kể → Lưu; Ai xem được → Chỉ mình tôi; sửa cùng bài trên máy thứ hai rồi lưu ở máy thứ nhất → Tải lại; Xoá bài → Giữ lại → Xoá bài | F-62 (TASK-193) | Nội dung mới hiện ở mọi màn; máy thứ nhất báo bài đã sửa ở nơi khác, không ghi đè; xoá xong bài mất khỏi Khám phá và Trang cá nhân |
 | SP-58 | Máy thật (staging): check-in ba ảnh, mỗi ảnh một bộ lọc, một ảnh khung "Thẻ địa điểm" → chọn nơi → đổi ngày → Đăng → mở bài vừa đăng | F-62 (TASK-194) | Ảnh trong bài giống bản xem trước; khung in đúng tên nơi và ngày đã đổi; ghi thời gian dựng một ảnh |
 | SP-59 | Tài khoản A và B (staging), hai máy thật: A mở trang của B → Nhắn tin → gửi "Chào bạn" → về Trang chủ → Cộng đồng; B mở Cộng đồng → chạm cuộc với A, trả lời, quay lại; A để app ra nền, mở lại; A tìm "chao ban", chạm tin tìm được; A → Nhắn tin mới → chọn một người đang theo dõi; A chặn B rồi bỏ chặn; tắt mạng, kéo xuống, bật mạng → Thử lại; lắc máy xem log lời gọi tìm | F-73 (TASK-196) | Cuộc vừa nhắn đứng đầu với "Bạn: Chào bạn"; ở máy B có số chưa đọc, đọc xong quay lại thì hết; mở lại app thấy tin trả lời; tìm không dấu ra đúng tin và mở đúng cuộc; chặn thì cuộc mất, bỏ chặn thì hiện lại; mất mạng vẫn giữ danh sách; không còn cuộc mẫu; log che từ khoá tìm |
+| SP-60 | Hai máy A/B mở nhắn riêng; gửi qua lại khi socket nối, bật chế độ máy bay ở B, gửi khi B offline, mở lại kết nối; đưa app ra nền và trở lại; bỏ khung cuối và không gửi thêm tin; thử vé hết hạn trước `101` và phiên hết hạn sau `101` | F-89, F-73 (TASK-199) | Không hỏi định kỳ khi đã nối và bù xong; tin hiện qua socket; bù đủ, không trùng; ghi độ trễ quan sát được; khung cuối được bù qua `resync` hoặc nối lại; phân biệt lỗi HTTP bắt tay với mã đóng phiên |
+| SP-61 | B bật Tin nhắn và cấp quyền; A gửi khi B khóa màn hình; B bấm để mở cuộc; làm lại khi tắt cuộc, tắt công tắc và với đẩy cộng đồng; B đọc hết tin trong cuộc khi foreground, ra nền, A gửi tin tiếp trong 5 phút | F-77, F-73, F-12 (TASK-200, 201) | Câu chung trên màn khóa, mở đúng cuộc; tắt chỉ dừng đẩy tin nhắn; thông báo cũ hoạt động như trước; B vẫn nhận FCM của nhóm mới |
 
 ## (b) Automation
 

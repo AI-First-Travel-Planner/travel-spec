@@ -1,5 +1,5 @@
 ---
-version: v0.1.3
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -21,7 +21,7 @@ consumers: [afp-app]
 | FR-KP-77 | Đăng ký, gỡ máy nhận đẩy; gửi đẩy | §2.5, §3.6 | RD-05e, 05f |
 | FR-TK-12 | Công tắc theo nhóm | §2.6 | RD-39e |
 
-Năm loại thông báo, đều từ tính năng **đã có** trên Backend:
+Các loại thông báo:
 
 | `type` | Gửi cho | Khi nào | Công tắc | `target.kind` |
 |---|---|---|---|---|
@@ -30,6 +30,7 @@ Năm loại thông báo, đều từ tính năng **đã có** trên Backend:
 | `feed.like.received` | Chủ bài | `community-api.md` §2.8 thích bài | `community` | `post` |
 | `feed.comment.received` | Chủ bài | `community-api.md` §2.8 bình luận | `community` | `post` |
 | `feed.reply.received` | Người viết bình luận được trả lời | `community-api.md` §2.8 trả lời | `community` | `post` |
+| `chat.message.received` | Thành viên còn lại của cuộc nhắn riêng | Ghi hộp và hàng chờ cùng giao dịch tạo tin theo [chat-api](chat-api.md) §2.5 hoặc §2.11; chỉ gửi FCM sau khi commit | `messages` và tắt thông báo từng cuộc | `chat_conversation` |
 
 ### 1.2 Chưa có trong v0.1
 
@@ -39,7 +40,7 @@ Thêm sau theo kiểu additive, cùng contract của tính năng đó:
 |---|---|
 | Lời mời, xin vào chuyến, đổi vai, bình chọn, người khác đổi lịch; hai thẻ "Lời mời", "Yêu cầu" của RD-05 (tham số `tab`) | Nhóm đi cùng nhau |
 | Khoản chi, chia tiền | Nhóm chi tiêu |
-| Tin nhắn, gọi `@` | Nhóm chat |
+| Gọi `@` trong nhóm | Nhóm chat |
 | Nhắc 30 phút trước hoạt động (AC-NN-90.1, 90.2) | Lịch gửi theo giờ hẹn; contract riêng |
 | Kết quả báo cáo, nội dung bị ẩn | Trang quản trị: Backend mới nhận báo cáo, chưa có bước xử lý |
 | Bài mới của người mình theo dõi | Bài check-in (`community-api.md` v0.2) |
@@ -50,7 +51,7 @@ Thêm sau theo kiểu additive, cùng contract của tính năng đó:
 
 - **Đường dẫn:** domain `notification`, tiền tố `/api/app/v1/notification/`.
 - **Hộp nằm ở Backend:** đọc ở máy này thì máy khác cũng thành đã đọc.
-- **Giữ:** 90 ngày và tối đa 200 thông báo mới nhất mỗi người (nháp RD CQ-E23, Sang chốt 17/12/2026).
+- **Giữ:** 90 ngày và tối đa 200 thông báo mới nhất mỗi người cho tất cả loại hiện có ngoài `chat.message.received` (nháp RD CQ-E23, Sang chốt 17/12/2026). `chat.message.received` có trần riêng 200 dòng mới nhất mỗi người, vẫn trong 90 ngày; xem §3.7.
 - **Công tắc chỉ điều khiển đẩy** (CQ-NT-01, Bình chốt 20/12/2026): mọi loại **luôn ghi hộp**; tắt `tripChanges` hoặc `community` ⇒ chỉ không đẩy loại đó. Giống các mạng xã hội lớn: hộp "Hoạt động" luôn đủ, cài đặt chỉ cho thông báo trên màn khoá. Khác nháp RD (tắt `community` thì không ghi hộp) để người dùng mới vẫn thấy hoạt động cộng đồng.
 - **Không tự báo mình:** làm trên bài của chính mình, trả lời chính mình ⇒ không tạo.
 - **Một bình luận, một thông báo cho mỗi người nhận:** chủ bài cũng là người được trả lời ⇒ chỉ nhận `feed.reply.received`.
@@ -58,8 +59,17 @@ Thêm sau theo kiểu additive, cùng contract của tính năng đó:
 - **Quyền xem bài:** người nhận không còn quyền xem bài (`community-api.md` §2) ⇒ không tạo `feed.reply.received`.
 - **Chống lặp:** cùng người làm, cùng loại, cùng đối tượng trong 24 giờ (thích, bỏ thích rồi thích lại; theo dõi lại) ⇒ chỉ một thông báo. Không áp cho bình luận, trả lời. Bỏ thích, bỏ theo dõi không gỡ thông báo đã tạo.
 - **Gộp lượt thích:** nhiều người thích cùng bài trong 5 phút kể từ thông báo đầu, thông báo đó chưa đọc ⇒ gộp làm một, `groupedCount` là số người; chỉ đẩy lần đầu.
-- **Tần suất đẩy:** tối đa 60 lần mỗi giờ mỗi người (nháp RD CQ-E23); vượt ⇒ chỉ ghi hộp.
+- **Tần suất đẩy:** tối đa 60 lần mỗi giờ mỗi người cho tất cả loại ngoài `chat.message.received` (nháp RD CQ-E23); vượt ⇒ chỉ ghi hộp. Tin nhắn dùng một hạn mức riêng cùng mức.
 - **Xin quyền đúng lúc (R-13.1, AC-KP-77.1):** app chỉ xin quyền thông báo khi người dùng bấm bật. Từ chối ⇒ hộp vẫn dùng được.
+
+**Riêng `chat.message.received` (CR-026):**
+
+- Ghi hộp cho người nhận còn quyền xem, kể cả khi công tắc Tin nhắn tắt hoặc cuộc bị tắt thông báo. Không tự báo người gửi. Gửi lại cùng mã tin không tạo thông báo mới. Thả tim, thu hồi, đánh dấu đã đọc và thay cài đặt không tạo thông báo tin mới.
+- Gộp theo người nhận và cuộc trò chuyện trong 5 phút từ dòng thông báo đầu, khi dòng hộp còn chưa đọc và mốc đã đọc của người nhận trong cuộc còn nhỏ hơn `seq` của tin mới nhất đã gộp. Giữ cùng `id`; `groupedCount` đếm số tin. Chỉ xếp đẩy một lần cho mỗi nhóm khi đủ điều kiện. Nếu nhóm chưa từng xếp đẩy, một tin đến sau khi bật lại có thể là lần đầu đủ điều kiện; bật lại không đẩy bù tin cũ.
+- Khi mốc đã đọc trong chat đạt hoặc vượt `seq` của tin cuối của một nhóm, nhóm đó kết thúc, kể cả dòng hộp vẫn chưa đọc. Khóa và đối chiếu mốc đọc với `seq` cuối của nhóm trong cùng giao dịch khi thay đổi nhóm. Bỏ lượt đẩy của nhóm chưa gửi và kiểm lại mốc ngay trước dispatch. Tin đến sau mốc đọc mở nhóm mới, có thể được đẩy theo điều kiện hiện hành dù vẫn trong 5 phút của nhóm trước. Chỉ đọc một phần nhóm thì chưa kết thúc nhóm. Đọc trong chat không tự thay `readAt` của dòng hộp.
+- Chỉ đẩy khi công tắc `messages` bật, cuộc chưa tắt thông báo, thiết bị còn thuộc người nhận và đã cấp quyền, người nhận còn quyền xem. Tắt công tắc, tắt cuộc, chặn hoặc mất quyền thì bỏ dòng đẩy đang chờ của cuộc tương ứng. Kiểm lại ngay trước khi gửi qua FCM. Đọc một thông báo qua §2.2 đánh dấu dòng hộp; thao tác đó chưa thay mốc đọc tin của chat.
+- Trước khi commit giao dịch lưu tin mới, ghi hoặc gộp dòng hộp và ghi outbox nếu đủ điều kiện trong chính giao dịch đó. Rollback thì không có dòng hộp hoặc outbox mới và không phát khung WebSocket. Worker gọi FCM sau commit từ outbox; không gọi FCM trong giao dịch lưu tin.
+
 
 ### 1.4 Khác nháp RD
 
@@ -152,7 +162,7 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 | `type` | string | — | §1.1. App gặp loại lạ ⇒ hiện `title`, `body`, không mở đích |
 | `title`, `body` | string | — | Tiếng Việt, Backend dựng lúc trả (§3.3); có tên người nên không ghi log |
 | `actor` | `ProfileSummary` | ✔ | `community-api.md` §3.2, có `avatar` từ v0.1.1; người làm gần nhất. `null` = do hệ thống (`plan.job.completed`) |
-| `groupedCount` | integer | — | Số người trong nhóm gộp; 1 nếu không gộp |
+| `groupedCount` | integer | — | Số người trong nhóm gộp; riêng chat là số tin. Giá trị 1 nếu không gộp |
 | `target` | `NotificationTarget` | — | §3.2 |
 | `readAt` | ISO UTC | ✔ | `null` = chưa đọc |
 | `createdAt` | ISO UTC | — | Lúc của sự kiện đầu tiên trong nhóm gộp |
@@ -164,8 +174,9 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 | `plan_options` | `tripId`, `jobId` | RD-62 (AC-KP-76.3) |
 | `profile` | `accountId` | RD-08 |
 | `post` | `postId`; thêm `commentId` với bình luận, trả lời | RD-10 |
+| `chat_conversation` | `conversationId`, `accountId` là người còn lại trong cuộc | RD-03c, kiểm quyền bằng API chat đang có |
 
-Mọi response có đủ `kind`, `available`, `tripId`, `jobId`, `postId`, `commentId`, `accountId`; field không dùng là `null`. `kind` lạ ⇒ app không mở đích. `plan_options` thành `available = false` khi chuyến đã xoá hoặc phương án của lượt đó không còn chờ chọn.
+Mọi response có đủ `kind`, `available`, `tripId`, `jobId`, `postId`, `commentId`, `accountId`; field không dùng là `null`. `kind` lạ ⇒ app không mở đích. `plan_options` thành `available = false` khi chuyến đã xoá hoặc phương án của lượt đó không còn chờ chọn. Field `conversationId` chỉ có cho đích chat. Đích chat không còn quyền phải theo quy tắc chặn hiện hành hoặc trả `available = false`; app mở hộp thông báo khi không mở được đích.
 
 ### 3.3 Chữ hiển thị
 
@@ -177,6 +188,8 @@ Mọi response có đủ `kind`, `available`, `tripId`, `jobId`, `postId`, `comm
 | `feed.comment.received` | "{tên}" · "đã bình luận về chuyến bạn chia sẻ" | "Có bình luận mới trên chuyến bạn chia sẻ" |
 | `feed.reply.received` | "{tên}" · "đã trả lời bình luận của bạn" | "Có người trả lời bình luận của bạn" |
 
+Với `chat.message.received`, trong hộp hiện tiêu đề “Tin nhắn”, nội dung “Bạn có tin nhắn mới” (hoặc “Bạn có N tin nhắn mới”). Trên màn khóa chỉ hiện “Bạn có tin nhắn mới”.
+
 Bài check-in (`community-api.md` v0.3 §2.12): `body` là "đã thích bài check-in của bạn", "đã bình luận về bài check-in của bạn"; trên màn khoá là "Có người thích bài check-in của bạn", "Có bình luận mới trên bài check-in của bạn". Câu trả lời bình luận giữ nguyên.
 
 Không bao giờ chép nội dung bình luận vào thông báo. Tài khoản chưa có tên hiển thị ⇒ "Một người dùng".
@@ -187,32 +200,33 @@ Không bao giờ chép nội dung bình luận vào thông báo. Tài khoản ch
 |---|---|---|---|
 | `tripChanges` | boolean | `true` | Đẩy `plan.job.completed`; hộp luôn ghi |
 | `community` | boolean | `false` (nháp RD CQ-E23) | Đẩy 4 loại `profile.*`, `feed.*`; hộp luôn ghi (CQ-NT-01) |
+| `messages` | boolean | `false` | Đẩy `chat.message.received`; hộp luôn ghi |
 
-Các công tắc khác của RD-39e (`activityReminder`, `delayAndWeather`, `invitesAndRequests`, `messages`) thêm cùng tính năng; app ẩn công tắc chưa có trong response.
+Các công tắc khác của RD-39e (`activityReminder`, `delayAndWeather`, `invitesAndRequests`) thêm cùng tính năng; app ẩn công tắc chưa có trong response.
 
 ### 3.5 Enum
 
 | Enum | Giá trị |
 |---|---|
 | `PushPermission` | `granted` · `denied` · `unknown` (chưa hỏi) |
-| `TargetKind` | `plan_options` · `profile` · `post` |
+| `TargetKind` | `plan_options` · `profile` · `post` · `chat_conversation` |
 
 ### 3.6 Thông điệp đẩy (không phải endpoint)
 
 - `notification`: câu cố định ở §3.3. `data`: `{ "type": "…", "notificationId": "…" }`, mọi giá trị là chuỗi.
-- Chạm vào ⇒ app gọi §2.2 rồi mở đích.
-- App đang mở: hiện thông báo hệ thống bằng thông báo cục bộ, chỉ có tiêu đề là đúng câu nhận được, cùng `tag = notificationId` để không trùng dòng; và gọi lại §2.4. Đang ở màn chờ của lượt tạo đó ⇒ không hiện `plan.job.completed`, vì §2.2 của `itinerary-api.md` đã báo; đẩy không mang `jobId` nên app bỏ mọi `plan.job.completed` khi đang ở màn chờ (CR-017).
+- Chạm vào ⇒ app gọi §2.2 rồi mở đích. Với `chat.message.received`, khi phiên hiện tại và đích hợp lệ, mở RD-03c bằng cặp `accountId` và `conversationId` trả về. App dùng API mở cuộc đã có, kiểm ID trả về trùng đích. Lỗi, thiếu đích hoặc hết thời gian chờ ⇒ mở hộp như hiện tại. Các loại FCM cũ tiếp tục mở hộp.
+- App đang mở: hiện thông báo hệ thống bằng thông báo cục bộ, chỉ có tiêu đề là đúng câu nhận được, cùng `tag = notificationId` để không trùng dòng; và gọi lại §2.4. Đang ở màn chờ của lượt tạo đó ⇒ không hiện `plan.job.completed`, vì §2.2 của `itinerary-api.md` đã báo; đẩy không mang `jobId` nên app bỏ mọi `plan.job.completed` khi đang ở màn chờ (CR-017). Riêng `chat.message.received` khi foreground không hiện banner cục bộ; cập nhật số chưa đọc theo cơ chế hiện hành và dùng WebSocket để cập nhật cuộc đang mở.
 - Giao **ít nhất một lần, có thể mất**: có thể tới hai lần với cùng `notificationId` (máy thay dòng cũ); quá 1 giờ chưa gửi được ⇒ bỏ. Hộp thông báo mới là nguồn đúng.
 
 | Gửi Google (FCM) | Không gửi |
 |---|---|
-| Token máy, `type`, `notificationId`, câu cố định | Tên người, tên chuyến, nội dung bình luận, email, số điện thoại, vị trí |
+| Token máy, `type`, `notificationId`, câu cố định | Tên người, tên chuyến, nội dung bình luận, email, số điện thoại, vị trí; nội dung tin nhắn, mã cuộc và mã người gửi |
 
 ### 3.7 Lưu trữ
 
 | Dữ liệu | Giữ | Khi xoá tài khoản |
 |---|---|---|
-| Hộp thông báo | 90 ngày, tối đa 200 | Xoá ngay hộp của người đó; thông báo ở hộp người khác do người đó tạo ra cũng xoá (nhóm gộp còn người khác ⇒ chỉ bớt người đó) |
+| Hộp thông báo | 90 ngày; mỗi người tối đa 200 dòng mới nhất ngoài chat và 200 dòng mới nhất của `chat.message.received`, cắt riêng từng tập. Khi đủ cả hai, hộp gộp có thể có đến 400 dòng | Xoá ngay hộp của người đó; thông báo ở hộp người khác do người đó tạo ra cũng xoá (nhóm gộp còn người khác ⇒ chỉ bớt người đó) |
 | Máy và token FCM | Tới khi gỡ, FCM báo token chết, hoặc 60 ngày không có `PUT` (CQ-NT-04) | Xoá ngay |
 | Hàng chờ đẩy | Xoá sau khi gửi hoặc bỏ, chậm nhất 24 giờ | Xoá ngay |
 | Công tắc | Cùng tài khoản | Xoá ngay |
@@ -246,6 +260,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.2 | 31/12/2026 | Thêm công tắc `messages`, `chat.message.received`, đích chat và đẩy qua outbox. Giữ các loại cũ | CASC-E-056 |
 | v0.1.3 | 30/12/2026 | §3.3: câu riêng cho thích, bình luận bài check-in; `target.kind = post` dùng cho cả bài check-in, mở bằng `GET /community/posts/{postId}`. Không đổi field, endpoint, mã lỗi. Nguồn: TASK-188 | CASC-E-053 |
 | v0.1.2 | 30/12/2026 | §3.6: app đang mở thì hiện thông báo cục bộ thay vì chỉ gọi lại §2.4. Không đổi field, endpoint, mã lỗi; Backend không đổi mã. Nguồn: CR-017 | CASC-E-050 |
 | v0.1.1 | 29/12/2026 | `actor` có thêm `avatar` theo `ProfileSummary` của `community-api.md` v0.2. Additive. Nguồn: TASK-177 | CASC-E-047 |

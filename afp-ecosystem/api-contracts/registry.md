@@ -105,14 +105,14 @@
 | POST | `/api/app/v1/media/uploads/{mediaId}/complete` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; kiểm lại, kiểm nội dung · CR-008 · TASK-070 |
 | GET | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Hỏi 2 giây khi `processing` · CR-008 · TASK-070 |
 | DELETE | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Chỉ ảnh chưa gắn · CR-008 · TASK-070 |
-| GET | `/api/app/v1/notification/notifications` | `notification-api.md` v0.1.1 | impl | — | FR-KP-76 (RD) | RD-05 | Phân trang `limit`, `offset` · CR-009 · TASK-068; `actor.avatar` (v0.1.1, TASK-177, travel-backend #170) |
-| POST | `/api/app/v1/notification/notifications/{notificationId}/read` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | Trả `target` để mở màn; dùng cả khi chạm đẩy · CR-009 · TASK-068 |
+| GET | `/api/app/v1/notification/notifications` | `notification-api.md` v0.2 | impl | — | FR-KP-76 (RD) | RD-05 | Hộp đã làm; loại tin nhắn ở TASK-204 |
+| POST | `/api/app/v1/notification/notifications/{notificationId}/read` | `notification-api.md` v0.2 | impl | — | FR-KP-76 (RD) | RD-05 | Trả `target` để mở màn; đích chat ở TASK-204 |
 | POST | `/api/app/v1/notification/notifications/read-all` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | RD-05 | AC-KP-76.1 · CR-009 · TASK-068 |
 | GET | `/api/app/v1/notification/unread-count` | `notification-api.md` v0.1 | impl | — | FR-KP-76 (RD) | Chuông | Gọi khi trở lại màn hình, không hỏi định kỳ · CR-009 · TASK-068 |
 | PUT | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | impl | — | FR-KP-77 (RD) | RD-05e, 05f | Token FCM + trạng thái quyền; ADR-E12 · CR-009 · TASK-069 |
 | DELETE | `/api/app/v1/notification/devices/{deviceId}` | `notification-api.md` v0.1 | impl | — | FR-KP-77 (RD) | — | Gọi trước khi đăng xuất · CR-009 · TASK-069 |
-| GET | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | 2 công tắc · CR-009 · TASK-068 |
-| PATCH | `/api/app/v1/notification/settings` | `notification-api.md` v0.1 | impl | — | FR-TK-12 (RD) | RD-39e | Chỉ gửi công tắc cần đổi · CR-009 · TASK-068 |
+| GET | `/api/app/v1/notification/settings` | `notification-api.md` v0.2 | impl | — | FR-TK-12 (RD) | RD-39e | Hai công tắc cũ đã làm; bổ sung `messages` ở TASK-203 |
+| PATCH | `/api/app/v1/notification/settings` | `notification-api.md` v0.2 | impl | — | FR-TK-12 (RD) | RD-39e | Chỉ gửi công tắc cần đổi; `messages` ở TASK-203 |
 | POST | `/api/app/v1/assistant/messages` | `assistant-api.md` v0.1 | impl | 2 | FL-21 | RD-28 | `Idempotency-Key`; `202`, trừ một lượt · CR-011 · TASK-073 |
 | GET | `/api/app/v1/assistant/messages/{messageId}` | `assistant-api.md` v0.1 | impl | 2 | FL-21 | RD-28 | Hỏi mỗi 2 giây khi `pending`; tối đa 60 giây · CR-011 · TASK-073 |
 | GET | `/api/app/v1/assistant/quota` | `assistant-api.md` v0.1 | impl | 2 | OFL-39 | RD-28h, 28k | 30 lượt mỗi ngày, cấu hình được · CR-011 · TASK-073 |
@@ -128,5 +128,8 @@
 | PUT | `/api/app/v1/chat/conversations/{conversationId}/mute` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03m, 03n | TASK-193 · CR-023 |
 | GET | `/api/app/v1/chat/search` | `chat-api.md` v0.1 | impl | — | FR-KP-72 (RD) | RD-03m | `q` không dấu · TASK-194 · CR-023 |
 | POST | `/api/app/v1/chat/shares` | `chat-api.md` v0.1 | impl | — | FR-KP-63, 73 (RD) | M04 | `Idempotency-Key`; tới 10 người · TASK-194 · CR-023 |
+
+| POST | `/api/app/v1/realtime/tickets` | `realtime-api.md` v0.1 | scaffold | — | FR-NN-89 (RD) | RD-03 | Cấp vé một lần, TTL 30 giây · CR-026 · TASK-202 |
+| GET | `/api/app/v1/realtime/socket` | `realtime-api.md` v0.1 | scaffold | — | FR-NN-89 (RD) | RD-03 | WebSocket Upgrade bằng vé · CR-026 · TASK-202 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
