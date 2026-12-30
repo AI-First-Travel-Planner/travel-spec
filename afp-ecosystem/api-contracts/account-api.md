@@ -1,5 +1,5 @@
 ---
-version: v1.3
+version: v1.3.1
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -454,7 +454,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | §2.12 với `+84900000002` / `mock-password-1` | `200`, `customToken = "mock-custom-token"`; sai mật khẩu ⇒ `401 AUTH_INVALID_CREDENTIALS`; `+84900000009` ⇒ `429 AUTH_SIGN_IN_LOCKED` — từ v1.0 |
 | §2.14 `PUT` với `taken@example.com` | `409 ACCOUNT_CONTACT_EMAIL_IN_USE` — từ v1.0 |
 | §2.14 thành công | `customToken = "mock-custom-token"`; `verificationEmailSent = true` khi `PUT` email mới, `null` khi `DELETE` hoặc `PUT` cùng email — từ v1.3 |
-| §2.14 `PUT` với `mail-down@example.com` | `200`, email đã lưu, `verificationEmailSent = false` — từ v1.3 |
+| §2.14 `PUT` với `contact-mail-down@example.com` | `200`, email đã lưu, `verificationEmailSent = false` — từ v1.3 |
 | `Bearer mock:google-new` | Từ v1.2: token có claim `name = "Google New"` ⇒ `POST /me` không gửi `displayName` vẫn `201`, `displayName = "Google New"` |
 | `Bearer mock:google-no-name` | Danh tính Google không có claim `name`, chưa có tài khoản ATP ⇒ `POST /me` không gửi `displayName` trả `422 COMMON_VALIDATION_FAILED` fieldError `displayName`; gửi kèm thì `201` — từ v1.2 |
 | Tài khoản mock có sẵn | `mock:user-b` có `displayName = "Mock User 2"`; các tài khoản mock khác `displayName = null` (như tài khoản tạo trước v1.2) — từ v1.2 |
@@ -475,6 +475,7 @@ Môi trường thử bật mock theo ADR-E07 (*Proposed*). Magic value **chỉ c
 | v1.2 | 19/12/2026 | **Breaking:** `POST /me` (token email) và `POST /phone-registrations` bắt buộc `displayName`; Google lấy claim `name` khi không gửi. Thêm `Account.displayName`, `PATCH /me` đổi tên (§2.16). Tên hiển thị một nguồn cho tài khoản và cộng đồng. Lỗi dùng mã có sẵn (`COMMON_VALIDATION_FAILED`, `ACCOUNT_REGISTRATION_INVALID`). Mock `mock:google-no-name`. App đề nghị thêm (Bình chuyển lời 19/12/2026). Nguồn: TASK-067 | CASC-E-028 |
 | v1.2.1 | 30/12/2026 | §2.9: gọi lại xoá tài khoản nhận `401 AUTH_SESSION_REVOKED` là **chưa xoá**, chỉ `401 AUTH_TOKEN_*` sau lần mất kết nối hoặc lỗi máy chủ mới coi là đã xoá; v1.2 ghi chung `401` và chỉ nêu mất kết nối. Backend đã chạy đúng vậy (TASK-017 FR-T017-5). Không đổi endpoint, shape, mã lỗi. Nguồn: Sang chốt 30/12/2026, travel-connect BUG-044 | CASC-E-049 |
 | v1.3 | 30/12/2026 | **Breaking:** §2.14 `PUT`, `DELETE` trả `{ customToken, verificationEmailSent, account }` thay cho `Account`, vì IdP huỷ phiên khi đổi email; lỗi gửi thư ở §2.14 không còn là `503 ACCOUNT_EMAIL_SEND_FAILED` hay `429`. §2.15 nêu điều kiện ID token, §2.13 làm `customToken` cũ hết tác dụng. Không mã lỗi mới. Chưa có bản App nào gọi §2.14. Nguồn: CR-021, travel-backend issue 172, TASK-185 | CASC-E-051 |
+| v1.3.1 | 30/12/2026 | Không breaking, chỉ sửa giá trị giả lập ở §5: email làm §2.14 gửi thư lỗi đổi từ `mail-down@example.com` sang `contact-mail-down@example.com`. Địa chỉ cũ là email của tài khoản mock `mock:mail-down` nên `PUT` nhận `409 ACCOUNT_CONTACT_EMAIL_IN_USE`. Nguồn: TASK-185 | — |
 
 ## 7. Câu hỏi mở
 
