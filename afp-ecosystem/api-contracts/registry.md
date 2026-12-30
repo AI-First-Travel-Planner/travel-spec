@@ -73,6 +73,7 @@
 | GET | `/api/app/v1/community/me/shares` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 · RD-63 | CR-007 (TASK-053, travel-backend #91) |
 | GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-054, travel-backend #92) |
 | GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 (TASK-054, travel-backend #92) |
+| GET | `/s/{linkToken}` | `community-api.md` v0.4 §3.12 | scaffold | — | FR-CD-48 (RD) | Trình duyệt | Trang HTML công khai, ngoài `/api`; mở app bằng `travelconnect://s/{linkToken}` · TASK-207 |
 | GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-054, travel-backend #92) |
 | GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 (TASK-056, travel-backend #94) |
 | PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 (TASK-059, travel-backend #97) |
