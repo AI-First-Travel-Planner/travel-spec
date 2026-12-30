@@ -73,8 +73,13 @@ Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim sp
 - `src/main/java/com/aitravelplanner/realtime/application/RealtimeConnection.java` — tạo mới, hàng gửi có giới hạn của một socket
 - `src/main/java/com/aitravelplanner/chat/persistence/ChatConversationRepository.java` — đọc đã tiến, tắt thông báo có đổi hay không
 - `src/test/java/com/aitravelplanner/realtime/RealtimeSocketTest.java` — tạo mới, WebSocket thật không cần CSDL
-- `src/test/java/com/aitravelplanner/realtime/RealtimeTicketsTest.java` — tạo mới
-- `src/test/java/com/aitravelplanner/realtime/RealtimeSessionsTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/realtime/application/RealtimeTicketsTest.java` — tạo mới
+- `src/test/java/com/aitravelplanner/realtime/application/RealtimeSessionsTest.java` — tạo mới
+- `src/main/java/com/aitravelplanner/realtime/application/RealtimeSignOut.java` — tạo mới, đăng xuất thì đóng kết nối và bỏ vé của lần đăng nhập đó
+- `src/main/java/com/aitravelplanner/account/application/SignOutService.java` — phát sự kiện đăng xuất
+- `src/main/java/com/aitravelplanner/account/application/SignedOutEvent.java` — tạo mới
+- `src/main/java/com/aitravelplanner/chat/application/ChatAccess.java` — tìm cuộc mà không ném lỗi
+- `src/test/java/com/aitravelplanner/chat/ChatFixtures.java` — cho module khác dùng
 - `.claude/rules/02-tech-stack.md` — thêm dòng `spring-boot-starter-websocket` (ADR-E14)
 - `.claude/rules/03-structure.md` — thêm module `realtime`
 - `docs/progress/journal/2026-12-31-task-202-websocket-tin-nhan.md` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai

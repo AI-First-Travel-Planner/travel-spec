@@ -69,6 +69,7 @@ Review lại cổng contract và chạy `task-collision.sh` ở checkout ghim sp
 - `src/main/java/com/aitravelplanner/notification/application/PushDispatcher.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/domain/NotificationType.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/domain/TargetKind.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
+- `src/main/java/com/aitravelplanner/notification/domain/NotificationRules.java` — khoảng gộp 5 phút của tin nhắn
 - `src/main/java/com/aitravelplanner/notification/domain/NotificationTexts.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/persistence/NotificationRepository.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
 - `src/main/java/com/aitravelplanner/notification/persistence/PushOutboxRepository.java` — tạo mới hoặc sửa theo hiện trạng ở commit triển khai
