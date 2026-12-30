@@ -92,14 +92,14 @@
 | PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 (TASK-064, travel-backend #97) |
 | DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-064, travel-backend #97) |
 | GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
-| POST | `/api/app/v1/community/checkin/place-suggestions` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-50 | Gợi ý nơi; vị trí không lưu, không log · TASK-187 |
-| POST | `/api/app/v1/community/posts` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-50 | `Idempotency-Key`; ảnh `kind = checkin` · TASK-187 |
-| GET | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-09 · RD-10 | Mở bài theo id, cả hai loại · TASK-188 |
-| PATCH | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-09 | `version` · TASK-187 |
-| DELETE | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-09 | TASK-187 |
-| GET | `/api/app/v1/community/profiles/{accountId}/check-ins` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-08 · RD-36 | TASK-187 |
-| PUT | `/api/app/v1/community/me/saved/check-ins/{postId}` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-09 | TASK-188 |
-| DELETE | `/api/app/v1/community/me/saved/check-ins/{postId}` | `community-api.md` v0.3 | scaffold | — | FR-KP-62 (RD) | RD-09 · RD-36 | TASK-188 |
+| POST | `/api/app/v1/community/checkin/place-suggestions` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-50 | Gợi ý nơi; vị trí không lưu, không log · TASK-187 |
+| POST | `/api/app/v1/community/posts` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-50 | `Idempotency-Key`; ảnh `kind = checkin` · TASK-187 |
+| GET | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 · RD-10 | Mở bài theo id, cả hai loại · TASK-188 |
+| PATCH | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | `version` · TASK-187 |
+| DELETE | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | TASK-187 |
+| GET | `/api/app/v1/community/profiles/{accountId}/check-ins` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-08 · RD-36 | TASK-187 |
+| PUT | `/api/app/v1/community/me/saved/check-ins/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | TASK-188 |
+| DELETE | `/api/app/v1/community/me/saved/check-ins/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 · RD-36 | TASK-188 |
 | POST | `/api/app/v1/media/uploads` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; trả chữ ký tải thẳng lên kho ảnh · CR-008, ADR-E11 · TASK-070 |
 | POST | `/api/app/v1/media/uploads/{mediaId}/complete` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; kiểm lại, kiểm nội dung · CR-008 · TASK-070 |
 | GET | `/api/app/v1/media/{mediaId}` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | Hỏi 2 giây khi `processing` · CR-008 · TASK-070 |
