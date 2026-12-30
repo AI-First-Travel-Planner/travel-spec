@@ -151,7 +151,7 @@ Smoke: SP-53 (TEST_PLAN), hai tài khoản trên staging, cần trang chờ củ
 - A2: `launchMode="singleTop"` cùng `taskAffinity=""` có thể làm trình duyệt mở thêm một bản app thứ hai. Chưa thử; TC-T195-18 và 24 kiểm trên máy thật trước khi merge. Nếu xảy ra thì dừng, báo Sang trước khi đổi `launchMode`.
 - A3: đọc chuyến hai lần (`by-link` rồi theo id) để RD-10, thích, lưu, bình luận giữ nguyên cách chạy theo id.
 - A4: hai câu ở trạng thái link hỏng: câu đầu theo AC-CD-48.2, câu phụ là đề xuất.
-- A5 (đề xuất): link giữ qua lần hết phiên thì mở cho tài khoản nào đăng nhập tiếp theo, giống link nhận lúc chưa đăng nhập. Máy chủ cấp quyền xem theo tài khoản gọi `by-link`.
+- A5 (Sang chốt 31/12/2026): link giữ qua lần hết phiên thì mở cho tài khoản nào đăng nhập tiếp theo, giống link nhận lúc chưa đăng nhập. Máy chủ cấp quyền xem theo tài khoản gọi `by-link`.
 - Q1 (đã chốt, Sang 30/12/2026): ô dán link đặt ở Chuyến đi của tôi (RD-11), phiếu riêng. Thay chỗ chốt trước đó là Tìm kiếm (RD-04), vì RD-04 ở prod còn là màn chờ.
 - Q2 (chờ Backend và ecosystem, ESC-007): giao ước `travelconnect://s/{linkToken}` cần ghi vào `community-api.md` §3.12 hoặc contract trang web riêng (CQ-CM-04). App làm trước được, trang chờ thì cần chốt trước khi dựng.
 - Q3 (đã chốt, Sang 30/12/2026): nút tải trên trang chờ đặt theo môi trường: staging dẫn tới Firebase App Distribution, prod dẫn tới Google Play khi đã phát hành. Việc của Backend, không chặn phiếu này.
