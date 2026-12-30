@@ -13,7 +13,7 @@
 ## Đi vào và đi ra
 - Vào hỏi chung: nút "Hỏi La Cà" ở Trang chủ RD-01. Mở một cuộc mới.
 - Vào theo chuyến: nút La Cà ở Lịch trình RD-63. Mở tiếp cuộc của chuyến đó, chưa nhắn câu nào thì thấy khung RD-28d. Mỗi chuyến một cuộc, giữ tới khi xoá chuyến ⟨Δ 31/12 TASK-208⟩.
-- Vào theo chuyến từ Trò chuyện RD-03: dòng "La Cà · {điểm đến}" ⟨Δ 31/12 TASK-209⟩.
+- Vào theo chuyến từ Trò chuyện RD-03: dòng "La Cà · {điểm đến}, {ngày đi}" ⟨Δ 31/12 TASK-209⟩.
 - Ra:
   - Nút quay lại về màn trước.
   - "Xem lịch trình" → RD-63, đúng ngày vừa sửa. Vào từ RD-03 thì mở ngày mặc định của RD-63 ⟨Δ 31/12 TASK-209⟩.
@@ -30,7 +30,7 @@ Từ trên xuống, không có thanh điều hướng đáy:
 - Vùng tin nhắn cuộn dọc.
   - Tin của người dùng nằm phải, có ảnh nếu gửi ảnh.
   - Tin của La Cà nằm trái. Câu vừa hỏi được cuộn lên đầu để thấy trọn câu trả lời.
-  - Theo chuyến ⟨Δ 31/12 TASK-208⟩: mở ra ở tin mới nhất; cuộn lên thì tải tiếp tin cũ, tin đang đọc không nhảy chỗ. Hết tin cũ thì lời chào của La Cà nằm trên cùng.
+  - Theo chuyến ⟨Δ 31/12 TASK-208⟩: mở ra ở tin mới nhất; cuộn lên thì tải tiếp tin cũ, tin đang đọc không nhảy chỗ; tin chưa đầy màn thì tự tải tiếp. Hết tin cũ thì lời chào của La Cà nằm trên cùng.
 - Cuộc mới, hỏi chung: La Cà xách vali, tiêu đề "Mình là La Cà, bạn cần gì nào?", ba gợi ý:
   - "Gợi ý nơi đi cuối tuần"
   - "Tháng này đi biển ở đâu?"
