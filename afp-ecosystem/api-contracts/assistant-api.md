@@ -1,5 +1,5 @@
 ---
-version: v0.4
+version: v0.5
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -73,6 +73,7 @@ Quy tắc:
 | `text` | string, null | `null` khi `pending`, `failed` |
 | `placeSuggestions` | `PlaceSuggestion[]` | Tối đa 5; rỗng khi không có |
 | `proposal` | `ChangeProposal`, null | Chỉ khi `completed` ở cuộc theo chuyến |
+| `tripDraft` | `TripDraft`, null | Chỉ ở cuộc hỏi chung, khi câu vừa trả lời là để lên lịch (§3.8) |
 | `createdAt`, `completedAt` | ISO UTC, `completedAt` null khi `pending` | |
 
 `PlaceSuggestion`: `place` (`Place`, [`place-api.md`](./place-api.md) §3.1), `destinationName`, `reason` (string, tối đa 200 ký tự). Địa điểm không còn trong dữ liệu ⇒ thẻ biến mất khi đọc lại.
@@ -142,6 +143,8 @@ Gửi: câu đang hỏi, tối đa 6 tin gần nhất của cuộc (kèm nơi đ
 - Chỉ gửi mọi ngày khi người dùng nói rõ ("cả chuyến", "mọi ngày") hoặc chuyến có một ngày.
 - Vẫn không rõ ⇒ không gửi hoạt động của ngày nào; nhờ sửa hoặc hỏi về lịch đang có thì trả `day_unclear`. AI chỉ được báo số thứ tự các ngày chưa gửi.
 
+Cuộc hỏi chung thêm: tên các điểm đến lên lịch được và thông tin chuyến đã gom, trừ ngân sách (§3.8).
+
 Hai loại thông tin sau vẫn có thể tới Google vì nằm trong chữ người dùng gõ: tên người và địa chỉ.
 **Nơi tự thêm** (`Place.origin` khác `catalog`, từ v0.4): không gửi tên, địa chỉ, toạ độ; chỉ gửi khoảng giờ đã bận và nhãn chung "Nơi tự thêm". La Cà không tự thay nơi này. Người dùng tự gõ tên đó vào câu hỏi thì câu đó vẫn gửi đi như mọi câu hỏi. Nhờ La Cà đổi giờ hay bỏ nơi tự thêm ⇒ `not_supported` (CQ-AS-01).
 
@@ -151,6 +154,31 @@ Nhật ký hệ thống không ghi câu hỏi, câu trả lời. Google giữ c�
 ### 3.7 Lưu giữ
 
 Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn mỗi 10 phút), hoặc ngay khi xoá chuyến, xoá tài khoản. Số lượt mỗi ngày giữ 7 ngày.
+
+### 3.8 `TripDraft` — lên lịch qua chat
+
+Ở cuộc hỏi chung, người dùng nhờ lên lịch thì La Cà gom thông tin qua nhiều tin. Mỗi trả lời thuộc việc này kèm bản đang có:
+
+| Field | Kiểu | Ghi chú |
+|---|---|---|
+| `destinations` | `{ id, name }[]` | Đúng thứ tự đi; tối đa 5; rỗng khi chưa biết |
+| `startDate`, `endDate` | `YYYY-MM-DD`, null | |
+| `dayCount` | integer, null | Số ngày đã nói; có thể biết trước khi biết ngày đi |
+| `budgetVnd` | integer, null | Cả chuyến |
+| `departureTime`, `returnTime` | `HH:mm`, null | |
+| `travelerCount` | integer, null | 1–20 |
+| `interests` | `Interest[]` | Rỗng khi chưa nói |
+| `preferredTransport`, `intercityTransport` | `TransportMode`, null | |
+| `missing` | string[] | Trường bắt buộc của `TripInput` còn thiếu, theo thứ tự hỏi: `destinations`, `startDate`, `endDate`, `budgetVnd` |
+| `isReady` | boolean | `missing` rỗng |
+
+Giá trị đã qua giới hạn của `TripInput` ([`trip-api.md`](./trip-api.md) §3.2) lúc trả lời. Điều người dùng nói mà không dùng được (nơi ngoài danh mục, ngày đã qua, quá 14 ngày, số ngày ít hơn số điểm đến) thì không vào đây, `text` nói rõ và hỏi lại.
+
+- Mỗi `text` hỏi tối đa một điều còn thiếu. Không hỏi trường tuỳ chọn.
+- Đang gom mà hỏi chuyện khác ⇒ `tripDraft = null` ở trả lời đó; thông tin vẫn còn, tin sau gom tiếp. Người dùng nói không đi nữa ⇒ bỏ hết.
+- Thông tin nằm trong cuộc trò chuyện, xoá cùng cuộc (§3.7).
+
+**App:** `isReady = true` ⇒ mở màn tạo chuyến đã điền sẵn (`destinationIds` = `destinations[].id`), người dùng xem lại rồi bấm tạo; `POST /trip/trips` kiểm lại như mọi lần. Chỉ tự mở một lần cho mỗi trả lời; quay lại chat thì hiện nút để mở lại. Backend **không tự tạo chuyến**. Bong bóng nhắc ở màn tạo chuyến: CR-024 §4.1 mục 6.
 
 ## 4. Mã lỗi
 
@@ -176,6 +204,8 @@ Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn m�
 | `đổi điểm đầu ngày N` | Đổi nơi tham quan đầu ngày N sang nơi tham quan khác |
 | `thêm ngày N` | Thêm một nơi tham quan sau hoạt động cuối ngày N |
 | `dời ngày N sang ngày M` | Dời hoạt động cuối ngày N sang ngày M, giữ giờ |
+| Hỏi chung: `lên lịch`, tên điểm đến, `N ngày`, `dd/MM/yyyy`, `N triệu`, `N người` | `completed` với `tripDraft`; năm loại sau chỉ khi đang gom |
+| Hỏi chung, đang gom: `thôi không đi` | Bỏ bản đang gom, `tripDraft = null` |
 | Còn lại | `completed`, câu trả lời và tối đa 3 thẻ nơi đi |
 
 ## 6. Changelog
@@ -186,6 +216,7 @@ Cuộc trò chuyện bị xoá hẳn sau 2 giờ không có câu mới (dọn m�
 | v0.2 | 21/12/2026 | Đổi quán theo bữa: `days[].meals[]` thay `diningPlaceIds`, `Change.meal`, lý do `meal_unclear` (TASK-081) | CASC-E-034 |
 | v0.3 | 29/12/2026 | `no_valid_schedule`: khi Backend bật lịch trải cả ngày (mặc định tắt), chỉ chuyến trong ngày bị chặn đề xuất trước giờ đi. Không đổi field, mã lỗi (CR-016, TASK-163). Bình chốt, Sang đồng ý 29/12/2026 (Bình báo lại) | CASC-E-043 |
 | v0.4 | 29/12/2026 | §3.6: không gửi AI tên, địa chỉ, toạ độ nơi tự thêm. Không đổi field, mã lỗi (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
+| v0.5 | 31/12/2026 | `AssistantMessage.tripDraft` (§3.8): gom thông tin chuyến ở cuộc hỏi chung. Không đổi endpoint, mã lỗi (CR-024, TASK-205; Bình chốt; Sang đồng ý, Bình báo lại 31/12/2026) | CASC-E-057 |
 
 ## 7. Câu hỏi mở
 

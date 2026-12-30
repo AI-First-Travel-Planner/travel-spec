@@ -170,7 +170,7 @@ Bám `web-account-deletion.md`.
 
 **`assistant_conversation`** — `account_id → account CASCADE` · `trip_id → trip CASCADE`, trống khi hỏi chung · `created_at`, `last_message_at` (im 2 giờ ⇒ xoá hẳn).
 
-**`assistant_message`** — `conversation_id → assistant_conversation CASCADE` · `role` (`user` · `assistant`) · `status` (`pending` · `completed` · `unsupported` · `failed`) · `unsupported_reason` · `content` · `suggestions`, `proposal` jsonb · `quota_day` (ngày đã trừ lượt, để hoàn) · `seq` (thứ tự) · `created_at`, `completed_at`. Unique một phần: mỗi cuộc tối đa một dòng `pending`.
+**`assistant_message`** — `conversation_id → assistant_conversation CASCADE` · `role` (`user` · `assistant`) · `status` (`pending` · `completed` · `unsupported` · `failed`) · `unsupported_reason` · `content` · `suggestions`, `proposal` jsonb · `trip_draft` jsonb (V51, TASK-205: thông tin chuyến gom ở cuộc hỏi chung) · `quota_day` (ngày đã trừ lượt, để hoàn) · `seq` (thứ tự) · `created_at`, `completed_at`. Unique một phần: mỗi cuộc tối đa một dòng `pending`.
 
 **`assistant_quota`** — PK (`account_id`, `day`) · `used` (lượt, có hoàn) · `calls` (số lần gọi AI, không hoàn). `account_id → account CASCADE`; ngày theo giờ Việt Nam.
 
