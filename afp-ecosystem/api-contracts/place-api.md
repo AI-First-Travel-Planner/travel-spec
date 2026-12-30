@@ -1,5 +1,5 @@
 ---
-version: v0.9
+version: v0.10
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -207,7 +207,7 @@ Từ v0.4 (CR-014). Ảnh do đội dự án chọn và nạp, không phải ả
 
 App **phải** hiện `author`, `license` và mở được `licenseUrl`, `sourceUrl` ở trang chi tiết (điều kiện của giấy phép CC). Trường `null` thì ẩn.
 
-**Ảnh ngoài** (từ v0.8, CR-020): chỉ có ở bản demo nội bộ, khi Backend bật cờ; chỉ cho `dining`, `lodging` chưa có ảnh ở kho. Nhận biết: `license = null` và `sourceUrl` khác `null`. Mỗi nơi một ảnh. Ảnh ngoài có thể mất bất cứ lúc nào ⇒ tải lỗi thì App hiện khung theo loại, như khi không có ảnh.
+**Ảnh ngoài** (từ v0.8, CR-020): chỉ có ở bản demo nội bộ, khi Backend bật cờ; cho mọi địa điểm chưa có ảnh ở kho (trước v0.10 chỉ `dining`, `lodging`). Nhận biết: `license = null` và `sourceUrl` khác `null`. Mỗi nơi một ảnh. Ảnh ngoài có thể mất bất cứ lúc nào ⇒ tải lỗi thì App hiện khung theo loại, như khi không có ảnh.
 
 ### 3.8 Nơi tự thêm
 
@@ -274,6 +274,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.7 | 29/12/2026 | Thêm `Place.origin`, §3.8 nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.8 | 30/12/2026 | §3.7 thêm loại "ảnh ngoài": `license = null` kèm `sourceUrl` khác `null`. Không đổi field, kiểu (CR-020; Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR) | CASC-E-048 |
 | v0.9 | 30/12/2026 | §2.1: xếp theo số lượt đánh giá trước, điểm đánh giá sau; trước đây ngược lại. Không đổi field, kiểu, tham số (TASK-186; Bình chọn 30/12/2026, chờ Sang duyệt trên PR) | CASC-E-052 |
+| v0.10 | 31/12/2026 | §3.7: ảnh ngoài áp dụng cho cả `attraction`. Không đổi field, kiểu (CR-020 §8; Bình chọn 31/12/2026; chờ Sang duyệt trên PR) | CASC-E-060 |
 
 ## 7. Câu hỏi mở
 

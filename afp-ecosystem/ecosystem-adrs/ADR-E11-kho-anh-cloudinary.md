@@ -62,7 +62,7 @@ Chọn **A**.
    - Ảnh ngang, bản lưu ở kho rộng ít nhất 1.200 px. Người duyệt từng ảnh trước khi nạp.
 
 12. **Ngoại lệ: ảnh Google Maps cho bản demo nội bộ** (bổ sung 30/12/2026 theo [CR-020](../cr/CR-020-anh-google-maps-demo.md); Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR):
-   - Chỉ cho quán ăn, quán cà phê, chỗ ở chưa có ảnh ở kho. Điểm tham quan, điểm đến vẫn theo mục 10, 11.
+   - Chỉ cho địa điểm chưa có ảnh ở kho: quán ăn, quán cà phê, chỗ ở; từ 31/12/2026 thêm điểm tham quan (CR-020 §8; Bình chọn 31/12/2026; chờ Sang duyệt trên PR). Điểm đến vẫn theo mục 11.
    - Ảnh này chưa có giấy phép. Không ghi giấy phép, không ghi là ảnh đội tự chụp: `author` là "Google Maps", `sourceUrl` là trang của nơi đó trên Google Maps.
    - Không đưa vào kho. Backend chỉ lưu link gốc ở bảng riêng và ghép tham số cỡ lúc trả; App tải ảnh thẳng từ máy chủ ảnh của Google. Đây là ngoại lệ của mục 5 (URL ký) và của luật "gọi thẳng dịch vụ ngoài" như mục 1.
    - Có cờ `PLACES_EXTERNAL_PHOTOS`, mặc định tắt. Tắt cờ thì mọi ảnh loại này không còn trong response.

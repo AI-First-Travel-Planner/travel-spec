@@ -92,7 +92,7 @@ Ký hiệu trạng thái: ✅ đã chạy trên `main` · 📝 GĐ1, chốt chi 
 **`destination`** (V5, `trip`) — danh mục 6 điểm đến, id cố định mọi môi trường.
 `id uuid PK` · `code varchar(16) UNIQUE` · `name` · `timezone` · `sort_order smallint UNIQUE`.
 
-**`place_external_photo`** (`place`, TASK-180, CR-020) — link ảnh ngoài của quán ăn, chỗ ở, chỉ cho bản demo nội bộ; tách khỏi `place_photo` để xoá hết bằng một lệnh.
+**`place_external_photo`** (`place`, TASK-180, CR-020) — link ảnh ngoài của quán ăn, chỗ ở, điểm tham quan, chỉ cho bản demo nội bộ; tách khỏi `place_photo` để xoá hết bằng một lệnh.
 
 **`destination_photo`** (V41, `trip`, TASK-174) — ảnh điểm đến do đội nạp; chỉ giữ mã ảnh ở kho, không giữ URL ký.
 PK `(destination_id, position)`, `position smallint` 0–3 · `destination_id → destination` · `public_id varchar(255)`, `UNIQUE (destination_id, public_id)` · `width`, `height integer > 0`, `width > height` · `author varchar(255)` · `license varchar(64)` · `license_url varchar(1024)` (NULL khi `Public domain` không có trang) · `source_url varchar(1024)`.

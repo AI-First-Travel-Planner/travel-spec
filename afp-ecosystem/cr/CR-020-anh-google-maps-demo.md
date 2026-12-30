@@ -69,3 +69,12 @@ Thử 48 nơi nhiều đánh giá ở Đà Lạt: cả 48 link mở được, đ
 | **Delta hồ sơ** | BRD (BRULE-ATP-50) · ADR-E11 mục 12 · `place-api.md` v0.8 + CASC-E-048 · PRD backend FR-BE-64 · data-model · TASK-180 |
 | **Branch / PR** | `backend/spec/anh-ngoai-demo` · travel-spec PR 233 |
 | **Đã ghi DECISIONS** | 30/12/2026, ghi rõ chờ duyệt |
+
+## 8. Bổ sung 31/12/2026: thêm điểm tham quan, nạp mọi nơi có link
+
+Bình chọn 31/12/2026; chờ Sang duyệt trên PR.
+
+- **Đổi gì:** ảnh ngoài dùng cho cả điểm tham quan chưa có ảnh ở kho (sửa §5 điều kiện 1). Nạp mọi nơi có link, không chỉ ảnh đã có người xem (sửa Q1). Điều kiện 2 → 6 của §5 giữ nguyên.
+- **Vì sao:** 208 trong 300 điểm tham quan App hiện đầu tiên chưa có ảnh (bản sao CSDL staging 30/12/2026).
+- **Rủi ro:** đợt này có 3.950 ảnh, trong đó khoảng 550 ảnh đã xem bằng mắt. Phần còn lại có thể sai nơi hoặc rõ mặt người; ở lần thử trong §3 là 9 trong 48 ảnh. Thấy ảnh sai thì xoá dòng đó.
+- **Delta hồ sơ:** BRD (BRULE-ATP-50) · ADR-E11 mục 12 · `place-api.md` v0.10 + CASC-E-060 · PRD backend FR-BE-64 · data-model · TASK-180.
