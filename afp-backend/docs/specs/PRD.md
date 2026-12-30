@@ -1,9 +1,10 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.26 · Ngày: 30/12/2026 (thay v2.24)
+> Schema: DEV-PRD-1.1 · Version: v2.26 · Ngày: 30/12/2026 (thay v2.25)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
 > Change log: v2.26 — 30/12/2026 — thêm FR-BE-67 (nhắn riêng hai người, CR-023, TASK-193, 194). Contract mới `chat-api.md` v0.1 (CASC-E-055). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR. Số v2.25, FR-BE-66 dành cho CR-022.
+> Change log: v2.25 — 30/12/2026 — thêm FR-BE-66 (ghi chú, ngân sách riêng, nơi dự phòng của hoạt động, CR-022, TASK-189 → 192); sửa AC-BE-41.3. Đồng bộ `itinerary-api.md` v0.21 (CASC-E-054). Số v2.24, FR-BE-65 dành cho bài check-in (TASK-187, 188). Bình chốt CQ-IT-11, CQ-IT-12 ngày 30/12/2026; phạm vi: Bình chọn A, 30/12/2026; chờ Sang xác nhận.
 > Change log: v2.24 — 30/12/2026 — thêm FR-BE-65 (bài check-in, TASK-187, 188). Đồng bộ `community-api.md` v0.3 (CASC-E-053). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.23 — 30/12/2026 — AC-BE-40.6: danh sách địa điểm xếp theo số lượt đánh giá trước, điểm đánh giá sau (TASK-186, CQ-PL-01). Đồng bộ `place-api.md` v0.9 (CASC-E-052). Bình chọn 30/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.22 — 30/12/2026 — FR-BE-08: thêm AC-BE-08.8, Backend tự chạy tiếp bước xoá danh tính IdP khi lần đầu lỗi (TASK-184). Không đổi contract. Bình chọn cách làm 30/12/2026, chờ Sang duyệt trên PR.
@@ -979,12 +980,30 @@ Mỗi FR tự chứa. **Module** theo `.claude/rules/03-structure.md`. **Endpoin
 - **AC:**
   - AC-BE-41.1 — Given hoạt động chưa cố định When `PATCH isPinned = true` với `version` đúng Then `200`, `isPinned = true`, `version` tăng 1, `isManuallyEdited` không đổi (AC-F29.1; `itinerary-api.md` §2.9).
   - AC-BE-41.2 — Given hoạt động cố định When `PATCH isPinned = false` Then `isPinned = false` (AC-F29.2).
-  - AC-BE-41.3 — Given `version` cũ ⇒ `409 ITINERARY_VERSION_CONFLICT`; thiếu `version` hoặc `isPinned` ⇒ `422 COMMON_VALIDATION_FAILED`.
+  - AC-BE-41.3 — Given `version` cũ ⇒ `409 ITINERARY_VERSION_CONFLICT`; thiếu `version`, hoặc không có field nào để đổi (trước v0.21: thiếu `isPinned`) ⇒ `422 COMMON_VALIDATION_FAILED`.
   - AC-BE-41.4 — Given `activityId` không thuộc lịch trình ⇒ `404 ITINERARY_ACTIVITY_NOT_FOUND`; chưa có lịch trình ⇒ `404 ITINERARY_NOT_FOUND`.
 - **Business rules áp dụng:** BRULE-ATP-12.
 - **Phụ thuộc:** FR-BE-37.
 - **Priority:** Could · Hoàn thiện.
 - **Nguồn:** F-GD1-29 · FR-ATP-35 · `itinerary-api.md` §2.9.
+
+### FR-BE-66 — Ghi chú, ngân sách riêng, nơi dự phòng của hoạt động ⟨Δ 30/12 CR-022⟩
+
+- **Mô tả:** Người dùng gắn vào một hoạt động một ghi chú, một số tiền dự kiến cho cả nhóm, và một nơi dự phòng; đổi sang nơi dự phòng khi cần.
+- **Actor:** ND.
+- **Module · Endpoint:** `itinerary` + `costing`, `assistant` · `itinerary-api.md` v0.21 §2.6, §2.8, §2.9, §2.13.
+- **AC:**
+  - AC-BE-66.1 — Given hoạt động chưa có gì When `PATCH` `note`, `budgetVnd` Then `200`, `GET` lại thấy đúng; `version` tăng 1, `isManuallyEdited` không đổi; gửi `null` thì xoá (AC-LT-28.2).
+  - AC-BE-66.2 — Given body cũ `{ version, isPinned }` Then chạy như trước v0.21; Given field sai Then không lưu field nào.
+  - AC-BE-66.3 — Given xoá một hoạt động có ghi chú, ngân sách, dự phòng When App hoàn tác bằng `PUT` với `id = null` kèm ba giá trị Then nơi trở lại đủ ba giá trị; Given `PUT` có hoạt động cũ kèm hoặc không kèm ba field Then giá trị đang lưu không đổi.
+  - AC-BE-66.4 — Given nơi có ghi chú cũng nằm trong phương án mới When chọn Then hoạt động mới giữ đủ ba giá trị; hoạt động đã cố định trước khi tạo lượt không mất; nơi không còn trong phương án thì mất (CQ-IT-12).
+  - AC-BE-66.5 — Given hoạt động có dự phòng When đổi sang Then hai nơi đổi chỗ, giờ giữ nguyên, chặng của ngày tính lại; chưa có dự phòng ⇒ `422 ITINERARY_NO_BACKUP` (AC-LT-28.1).
+  - AC-BE-66.6 — Given 3 người, đặt 450.000 cho một hoạt động When đọc chi phí Then cộng đúng 450.000, không nhân 3; số xem trước của La Cà dùng cùng phép tính (AC-LT-28.2, CQ-IT-11).
+  - AC-BE-66.7 — Given ghi chú, ngân sách, dự phòng When tạo lại lịch, hỏi La Cà, chia sẻ, chép chuyến Then không có ba giá trị này ở dữ liệu gửi đi; nhật ký không có nội dung ghi chú.
+- **Ngoài phạm vi:** `version` riêng từng hoạt động, `undoToken`, đổi thứ tự độc lập với giờ (CQ-IT-03: Bình chọn A, 30/12/2026; chờ Sang xác nhận), nhiều nơi dự phòng.
+- **Phụ thuộc:** FR-BE-36, 37, 38, 41, 30.
+- **Priority:** Could · Hoàn thiện.
+- **Nguồn:** FR-LT-28 (bộ RD) · CR-022 · travel-backend issue 114.
 
 ### 3.F Bản đồ và thứ tự điểm đến — module `routing` (F-GD1-31, 32, 33)
 
