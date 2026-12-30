@@ -2,9 +2,9 @@
 
 **Complexity**: S (công ~4h; quy trình cỡ L theo rule 11 vì vượt 12 file; 1 màn, 1 endpoint đọc, không chạm contract, không thêm package) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
 **Chain**: CH-184-danh-gia-dia-diem (2/3)
-**Dependencies**: TASK-184 (file) — cùng sửa `place_detail_screen.dart` và ba test của RD-06; làm sau khi 184 vào `main` · TASK-113 (blocks, đã vào `main`) — màn RD-10 mở từ tấm · TASK-109 (blocks, đã vào `main`) — `SharedTripSummaryDto`, `toSummary` · TASK-112 (blocks, đã vào `main`) — ẩn, chặn trong phiên (`hideRevision`) · `community-api.md` v0.2 §2.11, §3.5 (contract, đã ký; `registry.md` ghi `impl`, staging có route)
+**Dependencies**: TASK-184 (file) — cùng sửa `place_detail_screen.dart` và ba test của RD-06; làm sau khi 184 vào `main` · TASK-113 (blocks, đã vào `main`) — màn RD-10 mở từ tấm · TASK-109 (blocks, đã vào `main`) — `SharedTripSummaryDto`, `toSummary` · TASK-112 (blocks, đã vào `main`) — ẩn, chặn nối máy chủ; `hideRevision` có từ TASK-089 · `community-api.md` v0.2 §2.11, §3.5 (contract, đã ký; `registry.md` ghi `impl`, staging có route)
 **Parallel**: no — `task-collision.sh "Hoàn thiện" TASK-185` (30/12), tính với phiếu chưa vào `main`: `lib/features/place/presentation/place_detail_screen.dart`, `test/features/place/presentation/place_detail_screen_test.dart`, `test/features/place/presentation/place_photo_gallery_test.dart`, `test/features/place/presentation/save_place_test.dart`, `scripts/dashboard/data.mjs` với TASK-184; `lib/features/place/presentation/place_detail_screen.dart`, `scripts/dashboard/data.mjs` với TASK-186; `lib/core/l10n/arb/app_vi.arb`, `lib/core/l10n/gen/app_localizations.dart`, `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 044, 094, 107, 162, 164, 165, 184, 186; `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 043, 094, 162, 164, 184. Làm sau TASK-184; TASK-186 làm sau phiếu này. Với các phiếu còn lại chỉ thêm khối mới, ai merge sau thì gộp `main`
-**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập 30/12/2026: lượt một NEEDS-FIX (chín điểm). Sang duyệt cách sửa cùng ngày (D1, D2 ở §11); đã sửa, chờ chấm lại các dòng đã sửa.
+**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review` độc lập 30/12/2026: lượt một NEEDS-FIX (chín điểm). Sang duyệt cách sửa cùng ngày (D1, D2 ở §11); đã sửa. Lượt hai NEEDS-FIX, còn hai điểm nhỏ về tải tiếp và năm góp ý; đã sửa hết.
 
 ## 1. Mục đích & Phạm vi
 
@@ -38,15 +38,15 @@
 
 - **FR-T185-1 — Đếm lịch trình.** Mở RD-06 thì gọi `GET …/shared-trips?limit=20&offset=0` cùng lúc với các phần khác. `pagination.total` lớn hơn 0 thì hiện dòng gạch chân "Có trong {n} lịch trình", có icon đường đi và mũi tên. Bằng 0, đang tải lần đầu hoặc lỗi thì ẩn dòng. Chi tiết nơi lỗi mà người dùng chạm Thử lại thì đọc lại cả danh sách này.
 - **FR-T185-2 — Tấm "Lịch trình công khai".** Chạm dòng đó mở tấm: tiêu đề, câu "Chỉ hiện các lịch trình được chia sẻ công khai.", nút đóng, danh sách theo thứ tự máy chủ trả. Mỗi dòng có khung biểu tượng 48dp (`AppIcons.path`), tên các điểm đến nối bằng dấu phẩy, dòng phụ "{tên người đăng} · {n} ngày"; chuyến của mình thì dòng phụ là "Chuyến của bạn". Không có điểm đến nào thì tên dòng ghi "chưa xác định".
-- **FR-T185-3 — Tải tiếp.** Tấm dùng lại trang đầu đã có, không gọi lại. Chỉ khi người dùng cuộn gần cuối mới tải trang kế, 20 mục một lần, tới khi hết (§6 luật 3); mở tấm mà chưa cuộn thì không tải. Bỏ mục trùng `id`. Lỗi ở trang sau thì hiện "Thử lại" cuối danh sách, giữ các dòng đã có.
+- **FR-T185-3 — Tải tiếp.** Tấm dùng lại trang đầu đã có, không gọi lại. Còn cách cuối danh sách dưới 400dp thì tải trang kế, 20 mục một lần, tới khi hết (§6 luật 3, 5). Danh sách còn dài hơn mức đó mà người dùng chưa cuộn thì không tải. Bỏ mục trùng `id`. Lỗi ở trang sau thì hiện "Thử lại" cuối danh sách, giữ các dòng đã có.
 - **FR-T185-4 — Mở lịch trình.** Chạm một dòng thì đóng tấm và mở RD-10 của chuyến đó (`CommunityNavigator.openSharedTrip`).
 - **FR-T185-5 — Giữ danh sách đúng.** Ẩn bài, ẩn người đăng, chặn, hoặc bỏ các việc đó trong phiên thì đọc lại từ trang đầu; bài chuyến đi của mình đổi (đăng, sửa mức, gỡ) cũng vậy (§6 luật 6).
 
 ## 4. Giao diện & Trạng thái
 
 Theo export `rd-06-chi-tiet-dia-diem@states.png`, khung RD-06 (dòng ở đầu trang) và RD-06l (tấm). Token lấy theo MASTER. Tấm và dòng tự dựng trong `place_shared_trips_sheet.dart`:
-- Khung tấm theo mẫu `followers_sheet.dart` (`ListView.builder`, giới hạn chiều cao), thêm câu phụ dưới tiêu đề. Không dùng `CommunitySheet` vì nó dựng hết mọi dòng cùng lúc và không cho theo dõi vị trí cuộn; không dùng `CommunitySheetRow` vì không có chỗ cho khung biểu tượng đầu dòng.
-- Không chép cách tải tiếp của `followers_sheet.dart`: mẫu đó tải khi vòng xoay được dựng, nên có thể tải ngay lúc mở tấm. Ở đây tải theo vị trí cuộn do người dùng kéo.
+- Khung tấm theo mẫu `followers_sheet.dart` (`ListView.builder`, cao tối đa tới vùng an toàn của màn hình), thêm câu phụ dưới tiêu đề. Không dùng `CommunitySheet` vì nó dựng hết mọi dòng cùng lúc; không dùng `CommunitySheetRow` vì không có chỗ cho khung biểu tượng đầu dòng.
+- Không chép cách tải tiếp của `followers_sheet.dart`: mẫu đó tải khi vòng xoay được dựng, nên có thể tải ngay lúc mở tấm. Tải tiếp theo mẫu `_tripGrid` ở `lib/features/profile/presentation/saved_screen.dart`: nghe cả `ScrollNotification` và `ScrollMetricsNotification`, tải khi `extentAfter` dưới 400dp và trang sau không đang lỗi. State theo mẫu `SavedTripsController`.
 
 | Trạng thái | Dòng ở đầu trang | Tấm |
 |---|---|---|
@@ -92,8 +92,8 @@ n/a: không lưu cục bộ.
 1. Máy chủ đã lọc: chỉ chuyến `public` có hoạt động ở nơi này; chuyến của mình chỉ khi đã `public`; bỏ người chặn nhau, bài và người đã ẩn. App hiện đúng danh sách máy chủ trả, không tự lọc `level`.
 2. {n} là `pagination.total`, không phải số dòng đã tải.
 3. `offset` tính theo máy chủ (0, 20, 40…), không theo số dòng còn lại sau khi bỏ trùng. Hết khi `offset` vừa gọi cộng 20 bằng hoặc lớn hơn `total`, hoặc trang trả về rỗng; không so số dòng đang hiện với `total`.
-4. Đổi tài khoản thì bỏ kết quả cũ (`communitySessionProvider`).
-5. Mỗi lúc chỉ một lượt tải trang sau. Danh sách đọc lại từ đầu hoặc đổi tài khoản thì bỏ kết quả của lượt đang chạy.
+4. Đổi tài khoản thì bỏ kết quả cũ (`communitySessionProvider`) và ẩn dòng ngay, không giữ số cũ trong lúc đọc lại. Khác với ẩn, chặn (luật 6), là lúc giữ số cũ.
+5. Mỗi lúc chỉ một lượt tải trang sau. Trang sau lỗi thì cuộn không tự gọi lại, chờ người dùng chạm "Thử lại" (rule 04). Danh sách ngắn hơn tấm, không cuộn được, mà còn trang sau thì tải tiếp ngay, tới khi đủ dài hoặc hết. Danh sách đọc lại từ đầu hoặc đổi tài khoản thì bỏ kết quả của lượt đang chạy.
 6. Đọc lại khi `communityInteractionsProvider` đổi `hideRevision` (ẩn, chặn và bỏ các việc đó, sau khi máy chủ xác nhận) hoặc `sharedPostRevisionProvider` đổi. RD-10 mở từ tấm này có mục ẩn bài, ẩn người đăng rồi quay về RD-06, nên không đọc lại thì trang còn số cũ và chuyến vừa ẩn.
 7. Một mục sai hình dạng thì bỏ riêng mục đó, danh sách vẫn hiện. Thiếu `pagination` thì cả trang là lỗi.
 
@@ -103,7 +103,7 @@ n/a: không lưu cục bộ.
 |---|---|---|---|
 | Nơi không có hoặc đã ngừng dùng | `COMMUNITY_PLACE_NOT_FOUND` (404) | "Không tìm thấy địa điểm." · "Place not found." | Ẩn dòng |
 | `limit`, `offset` sai | `COMMON_VALIDATION_FAILED` (422) | theo máy chủ | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
-| Chưa đăng ký, phiên hết | `ACCOUNT_NOT_REGISTERED` (403) · `AUTH_*` (401) | theo máy chủ | Phiên do phần chung xử lý; dòng vẫn ẩn như lỗi khác |
+| Chưa đăng ký, phiên hết | `ACCOUNT_NOT_REGISTERED` (403) · `AUTH_*` (401) | theo máy chủ | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
 | Mất mạng, lỗi máy chủ | `OfflineFailure`, `NetworkFailure`, `ServerFailure` | — | Trang đầu: ẩn dòng. Trang sau: "Thử lại" |
 
 Chuyến vừa bị gỡ hoặc về riêng tư mà người dùng chạm vào: RD-10 tự báo như hiện nay.
@@ -122,7 +122,8 @@ Chuyến vừa bị gỡ hoặc về riêng tư mà người dùng chạm vào: 
 - **AC-T185-4** — WHEN chạm một chuyến trong tấm, THE SYSTEM SHALL mở RD-10 của chuyến đó.
 - **AC-T185-5** — IF tải trang sau gặp lỗi, THEN THE SYSTEM SHALL giữ các dòng đã có và hiện "Thử lại".
 - **AC-T185-6** — WHEN vừa ẩn bài, ẩn hoặc chặn người đăng của một chuyến có trong danh sách, THE SYSTEM SHALL đọc lại, không còn hiện chuyến đó và đổi số ở đầu trang (R-12.1).
-- **AC-T185-7** — WHEN mở tấm mà chưa cuộn, THE SYSTEM SHALL không tải trang sau.
+- **AC-T185-7** — WHILE danh sách còn cách cuối từ 400dp trở lên, THE SYSTEM SHALL không tải trang sau.
+- **AC-T185-9** — IF tải trang sau gặp lỗi, THEN THE SYSTEM SHALL không tự gọi lại khi người dùng cuộn, chỉ gọi lại khi chạm "Thử lại".
 - **AC-T185-8** — WHEN chạm Thử lại sau khi chi tiết nơi lỗi, THE SYSTEM SHALL đọc lại cả danh sách lịch trình.
 
 ## 10. Test Cases
@@ -139,16 +140,19 @@ Chuyến vừa bị gỡ hoặc về riêng tư mà người dùng chạm vào: 
 | TC-T185-8 | widget | Chạm dòng; chuyến "Đà Nẵng", "Hội An" của "Minh Anh", 3 ngày | Tấm có "Lịch trình công khai", "Chỉ hiện các lịch trình được chia sẻ công khai.", "Đà Nẵng, Hội An", "Minh Anh · 3 ngày"; không gọi lại trang đầu |
 | TC-T185-9 | widget | Chuyến có `isMine: true` | Dòng phụ "Chuyến của bạn" |
 | TC-T185-10 | widget | Chạm một chuyến | Tấm đóng; `openSharedTrip` nhận đúng `id` |
-| TC-T185-11 | widget | Trang 2 mất mạng, rồi "Thử lại" thành công | Giữ 20 dòng, có "Thử lại"; sau đó đủ 25 |
+| TC-T185-11 | widget | `total: 25`; trang 2 mất mạng; cuộn lên xuống thêm; rồi "Thử lại" thành công | Giữ 20 dòng, có "Thử lại"; cuộn thêm không có lời gọi mới; sau Thử lại đủ 25 |
 | TC-T185-12 | widget | Cỡ chữ 130%, bốn điểm đến | `tester.takeException()` là `null`; dòng cao ít nhất 48dp |
 | TC-T185-14 | state | `total: 45`; trang 2 trả về rỗng | Coi là hết, không gọi `offset=40` |
-| TC-T185-15 | state | Đổi `communitySessionProvider` trong lúc trang 2 đang tải | Kết quả cũ không ghi vào; danh sách đọc lại từ `offset=0` |
+| TC-T185-15 | state | Đổi `communitySessionProvider` trong lúc trang 2 đang tải | Kết quả cũ không ghi vào; không còn số cũ trong lúc chờ; danh sách đọc lại từ `offset=0` |
 | TC-T185-16 | data | Một mục thiếu `dayCount`, một mục đúng, `total: 2` | Giữ mục đúng, `total` 2, không ném lỗi |
-| TC-T185-17 | widget | `total: 25`: mở tấm, chưa cuộn; rồi cuộn tới cuối | Lúc đầu chỉ có lời gọi `offset=0`; sau khi cuộn thêm đúng một lời gọi `offset=20` |
+| TC-T185-17 | widget | Màn 400×800, `total: 25`: mở tấm, chưa cuộn; rồi cuộn tới cuối | Lúc đầu chỉ có lời gọi `offset=0`; sau khi cuộn thêm đúng một lời gọi `offset=20` |
 | TC-T185-18 | widget | `total: 2`; ẩn bài của một chuyến trong phiên, máy chủ trả `total: 1` | Đọc lại từ `offset=0`; đầu trang "Có trong 1 lịch trình"; mở tấm không còn chuyến đó. Hoàn tác ẩn thì đọc lại và về 2 |
 | TC-T185-19 | widget | `total: 1`; chặn người đăng, máy chủ trả `total: 0`; ca khác: đọc lại lỗi mạng | Cả hai ca: dòng ẩn, phần khác của trang vẫn hiện |
 | TC-T185-20 | widget | Mở trang lúc mất mạng, có mạng lại rồi chạm Thử lại | Dòng "Có trong {n} lịch trình" hiện |
 | TC-T185-21 | widget | Chuyến có `destinations: []` | Tên dòng "chưa xác định" |
+| TC-T185-22 | widget | Màn 400×2400, `total: 45`: mở tấm, không cuộn | Tự tải `offset=20`, rồi `offset=40` chỉ khi còn cách cuối dưới 400dp; không gọi quá `offset=40` |
+| TC-T185-23 | widget | Tấm đang mở trong lúc đọc lại: ca đầu về rỗng, ca sau lỗi mạng rồi "Thử lại" thành công | Lúc chờ có vòng xoay. Ca đầu tấm tự đóng; ca sau có câu mất mạng và "Thử lại", rồi hiện danh sách |
+| TC-T185-24 | state | `sharedPostRevisionProvider` tăng | Đọc lại từ `offset=0` |
 | TC-T185-13 | staging | Tài khoản thử, một nơi có trong chuyến công khai lấy từ bảng tin | `total` từ 1 trở lên và có chuyến đó. Bảng tin trống thì ca tự bỏ qua, ghi lý do |
 
 SP: SP-48 (đã có trong `TEST_PLAN.md`).
@@ -157,7 +161,7 @@ SP: SP-48 (đã có trong `TEST_PLAN.md`).
 
 **Sang chốt 30/12/2026:**
 - **D1** — Ẩn, chặn hoặc bỏ các việc đó thì đọc lại danh sách từ đầu (FR-T185-5, §6 luật 6).
-- **D2** — Tự dựng danh sách trong tấm theo mẫu tấm người theo dõi, chỉ tải tiếp khi cuộn (§4).
+- **D2** — Tự dựng danh sách trong tấm theo mẫu tấm người theo dõi, chỉ tải tiếp khi cuộn (§4). Ngoại lệ duy nhất là danh sách ngắn, không cuộn được (§6 luật 5).
 
 **Giả định:**
 - **A1** — Export RD-06l có ảnh ở từng dòng nhưng `SharedTripSummary` không có field ảnh. Dòng hiện khung biểu tượng 48dp với `AppIcons.path`.
@@ -168,7 +172,7 @@ SP: SP-48 (đã có trong `TEST_PLAN.md`).
 
 ## 12. Files to Create/Modify
 
-Journal ở `docs/progress/journal/` là sổ ghi, không tính vào số file.
+Journal ở `docs/progress/journal/` là sổ ghi, không tính vào số file. `communityOverrides` có sẵn ở `test/support/fake_community_navigator.dart`: trạng thái ẩn, chặn cần các cổng feed, people, safety.
 
 - `lib/features/place/domain/place_shared_trips.dart` — tạo mới (giao diện `PlaceSharedTripRepository`)
 - `lib/features/place/data/place_shared_trip_api.dart` — tạo mới
@@ -184,9 +188,9 @@ Journal ở `docs/progress/journal/` là sổ ghi, không tính vào số file.
 - `test/features/place/data/remote_place_shared_trip_repository_test.dart` — tạo mới
 - `test/features/place/state/place_shared_trips_controller_test.dart` — tạo mới
 - `test/features/place/presentation/place_shared_trips_test.dart` — tạo mới
-- `test/features/place/presentation/place_detail_screen_test.dart` — sửa (gắn bản giả)
-- `test/features/place/presentation/place_photo_gallery_test.dart` — sửa (gắn bản giả)
-- `test/features/place/presentation/save_place_test.dart` — sửa (gắn bản giả)
+- `test/features/place/presentation/place_detail_screen_test.dart` — sửa (gắn bản giả và `communityOverrides`)
+- `test/features/place/presentation/place_photo_gallery_test.dart` — sửa (gắn bản giả và `communityOverrides`)
+- `test/features/place/presentation/save_place_test.dart` — sửa (gắn bản giả và `communityOverrides`)
 - `test/staging/place_shared_trips_staging_test.dart` — tạo mới
 - `scripts/dashboard/data.mjs` — sửa (rule 13)
 - `docs/progress/CHECKLIST-TINH-NANG.md` — sửa (rule 13)
