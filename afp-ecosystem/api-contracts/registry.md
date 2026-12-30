@@ -22,9 +22,9 @@
 | POST | `/api/app/v1/account/phone-registrations` | `account-api.md` v1.2 | impl | 1 | ADR-E06 P1–P3 | Đăng ký bằng SĐT (sau màn OTP) | Token `phone`; số lấy từ token; `Idempotency-Key`; TASK-044, travel-backend #78 |
 | POST | `/api/app/v1/account/sessions` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P2 | Đăng nhập (ô Email/SĐT là số) | Không cần đăng nhập; khoá 15' sau 5 lần sai; trả custom token; TASK-044, travel-backend #78 |
 | POST | `/api/app/v1/account/phone-password-resets` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P2 | Quên mật khẩu (ô là số, sau OTP) | Token `phone`; thu hồi phiên cũ; TASK-044, travel-backend #78 |
-| PUT | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Chỉ tài khoản SĐT; Firebase gửi thư xác minh; TASK-045, travel-backend #80 |
-| DELETE | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | TASK-045, travel-backend #80 |
-| POST | `/api/app/v1/account/me/contact-email/verification` | `account-api.md` v1.0.1 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Gửi lại thư; `Idempotency-Key`; TASK-045, travel-backend #80 |
+| PUT | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.3 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Chỉ tài khoản SĐT; Firebase gửi thư xác minh; TASK-045, travel-backend #80. ⏳ Mã đang chạy trả hình dạng v1.2.1; v1.3 (`customToken`) làm ở TASK-185 |
+| DELETE | `/api/app/v1/account/me/contact-email` | `account-api.md` v1.3 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | TASK-045, travel-backend #80. ⏳ Như dòng trên, v1.3 làm ở TASK-185 |
+| POST | `/api/app/v1/account/me/contact-email/verification` | `account-api.md` v1.3 | impl | 1 | ADR-E06 P4 | Hồ sơ · email liên hệ | Gửi lại thư; `Idempotency-Key`; TASK-045, travel-backend #80 |
 | GET | `/api/app/v1/trip/destinations` | `trip-api.md` v0.5 | impl | 1 | F-GD1-10, 34 | Tạo chuyến đi · RD-61, 62, 63 | 6 điểm đến, id cố định; ảnh điểm đến `photos`, `coverPhoto` (v0.5, TASK-174, travel-backend #167); toạ độ trung tâm `coordinates` (v0.4, TASK-169, travel-backend #168) |
 | POST | `/api/app/v1/trip/trips` | `trip-api.md` v0.2 | impl | 1 | F-GD1-10, 11 | Tạo chuyến đi | `Idempotency-Key`; `intercityTransport` (v0.2, TASK-035) |
 | GET | `/api/app/v1/trip/trips` | `trip-api.md` v0.1 | impl | 1 | F-GD1-27, 26 | Danh sách chuyến đi | Phân trang |

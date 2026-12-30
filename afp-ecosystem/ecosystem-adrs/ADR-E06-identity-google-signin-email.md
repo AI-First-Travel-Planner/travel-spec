@@ -95,7 +95,7 @@ Header `X-Firebase-Locale: vi` để Firebase dùng mẫu tiếng Việt (https:
 
 **S3. Khoá.** Khoá web API của dự án Firebase qua biến `FIREBASE_WEB_API_KEY` (không commit). Firebase Auth Emulator: gọi `http://<FIREBASE_AUTH_EMULATOR_HOST>/identitytoolkit.googleapis.com/v1/…`, thư không gửi thật, liên kết hiện ở nhật ký emulator.
 
-**S4. Lỗi.** Lỗi mạng, 5xx ⇒ `503 ACCOUNT_EMAIL_SEND_FAILED`. Firebase báo vượt hạn mức (`TOO_MANY_ATTEMPTS_TRY_LATER`, `RESET_PASSWORD_EXCEED_LIMIT`, `QUOTA_EXCEEDED`) ⇒ `429 COMMON_RATE_LIMITED`. `EMAIL_NOT_FOUND` (danh tính đã mất ở Firebase) ⇒ `409 … not_found`. Không log email, token, khoá.
+**S4. Lỗi.** Lỗi mạng, 5xx ⇒ `503 ACCOUNT_EMAIL_SEND_FAILED`. Firebase báo vượt hạn mức (`TOO_MANY_ATTEMPTS_TRY_LATER`, `RESET_PASSWORD_EXCEED_LIMIT`, `QUOTA_EXCEEDED`) ⇒ `429 COMMON_RATE_LIMITED`. `EMAIL_NOT_FOUND` (danh tính đã mất ở Firebase) ⇒ `409 … not_found`. Không log email, token, khoá. Riêng §2.14 (email liên hệ): từ `account-api.md` v1.3 lỗi gửi thư trả `200` với `verificationEmailSent = false`, vì App phải nhận được `customToken` (CR-021).
 
 **S5. Hệ quả nhận.**
 - Thời hạn liên kết theo Firebase ⇒ OQ-20 đóng theo hạn của IdP.
@@ -114,6 +114,8 @@ Bình chốt 16/12/2026, Sang duyệt ở PR này (hard rule #6). Thêm, không 
 **P3. Phạm vi số và chi phí.** Chỉ nhận số Việt Nam (+84); bật SMS region policy của Firebase chỉ cho +84. Cần gói Blaze; 0,12 USD/SMS về Việt Nam, 10 SMS đầu mỗi ngày miễn phí cho cả project (Identity Platform pricing, xem 16/12/2026). Gửi lại OTP: cách nhau 60 giây, số lần tối đa theo giới hạn sẵn có của Firebase, 5 SMS mỗi số trong 4 giờ, app và Backend không đếm thêm (Sang chốt 30/12/2026, thay mức 5 lần/số/ngày). Đăng ký bằng số đã có tài khoản: trước OTP không báo gì; sau OTP báo "số đã có tài khoản" vì người gọi đã chứng minh giữ số.
 
 **P4. Email liên hệ.** Tài khoản SĐT được thêm một email liên hệ ở hồ sơ. Backend đổi email của người dùng Firebase từ email nội bộ sang email liên hệ (`emailVerified = false`) rồi gọi `sendOobCode` `VERIFY_EMAIL` như S1, vì Firebase chỉ gửi thư tới email đang gắn với người dùng. Gỡ email liên hệ thì đổi về email nội bộ. Email liên hệ không dùng để đăng nhập: đăng nhập bằng email từ chối tài khoản SĐT bằng câu chung. Email liên hệ đã xác minh dùng được cho xoá tài khoản trên web; tài khoản SĐT chưa có email liên hệ đã xác minh thì xoá trong app. Gửi thông báo qua email chưa làm: Firebase không gửi thư tuỳ ý, khi cần thì chọn dịch vụ E2.
+
+*Sửa 30/12/2026 (CR-021, Sang chốt hướng):* Firebase huỷ phiên khi email của người dùng đổi (đo trên staging 30/12/2026). Vì vậy đổi hoặc gỡ email xong, Backend cấp custom token để App mở lại phiên trên máy đang dùng; máy khác phải đăng nhập lại. Backend cũng gửi thư xác minh bằng ID token lấy từ custom token mới, vì ID token của request đã bị Firebase từ chối.
 
 **Hệ quả thêm.** `account-api` bump major: `Account.email` thành nullable, thêm `phoneNumber`, `contactEmail`, `contactEmailVerification`, `SignInMethod` thêm `phone_password`; endpoint mới đăng ký bằng SĐT, đặt lại mật khẩu bằng OTP, email liên hệ (viết vào nháp contract tài khoản của bộ RD, kèm `CASC-E`, app ACK trước merge). Data safety và chính sách quyền riêng tư thêm số điện thoại (chia sẻ với Firebase để gửi OTP). Firebase thêm vân tay SHA-1, SHA-256 của khoá ký APK; APK phát qua Firebase App Distribution (CR-001) nên Play Integrity có thể không nhận, người dùng có thể phải qua reCAPTCHA — thử trên máy thật. Màn nhập OTP do bên FE vẽ thêm ở bộ RD.
 
