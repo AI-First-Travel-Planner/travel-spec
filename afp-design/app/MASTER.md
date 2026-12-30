@@ -178,7 +178,7 @@ Máy bật giảm chuyển động thì mọi hiệu ứng tắt, nội dung kh�
 ### 3.5 Icon, ảnh, nhân vật
 
 - Icon Phosphor (MIT): nét thường cho phần lớn màn, nét đậm ở cỡ 18, bản hai màu cho loại địa điểm và mục cài đặt.
-- Ảnh chỉ dùng cho sáu điểm đến, đóng gói sẵn trong app. Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
+- Ảnh điểm đến lấy từ máy chủ (`Destination.photos`, `coverPhoto`, `trip-api.md` v0.5); chưa có, đang tải hoặc tải lỗi thì dùng ảnh đóng gói sẵn trong app. Ảnh máy chủ luôn có nút ⓘ mở tấm "Thông tin ảnh" (tác giả, giấy phép, ảnh gốc); ảnh đóng gói không có nút này (Sang chốt 30/12/2026). Ảnh thật, có tác giả và giấy phép, không dùng ảnh do AI tạo.
 - Từng địa điểm chưa có ảnh từ backend: hiện khung theo loại (tham quan, ăn uống, nơi ở), không mượn ảnh nơi khác.
 - Nhân vật là ghim bản đồ đội nón lá, năm tâm trạng: chào, đang nghĩ, xong việc, có lỗi, mất mạng.
 
