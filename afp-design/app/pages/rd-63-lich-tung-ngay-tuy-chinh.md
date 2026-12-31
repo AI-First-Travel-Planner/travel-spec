@@ -43,7 +43,7 @@ Từ trên xuống:
 - Phương án đang xem: chân màn cố định hai nút "Lên lịch lại" và "Chọn lịch này".
 
 Tấm và menu mở từ màn:
-- Menu ba chấm của chuyến: Chi phí ước tính, Chia sẻ chuyến đi, Thành viên, Quản lý chuyến đi.
+- Menu ba chấm của chuyến: Chi phí ước tính, Chia sẻ chuyến đi (chỉ trưởng nhóm), Thành viên, Quản lý chuyến đi.
 - Menu của ngày: Thêm ngày trước, Thêm ngày sau, Chuyển ngày này tới…, Sắp xếp các ngày, Xoá ngày này (chữ đỏ). Chuyến một ngày thì ba mục sau bị khoá.
 - Giữ lâu một nơi: Chỉ đường, Chuyển, Cố định hoặc Bỏ cố định, Xoá.
 - Chạm chặng: tám phương tiện (Đi bộ, Xe máy, Taxi, xe công nghệ, Ô tô, Xe khách, Tàu hoả, Tàu thuỷ, Máy bay) và "Xem chặng".
@@ -99,6 +99,15 @@ Chưa có trong MASTER: nút cộng nổi kèm menu nổi; menu nổi cạnh ch�
 | Lệch thông tin | `Itinerary.mismatch.isMismatched` | `false` thì ẩn dải |
 | Dải gợi ý, tour, chuyến người khác | Chưa có trong contract | Ẩn dải |
 | Mô tả chuyến | Chưa có trong contract | Ô trống |
+
+## Theo vai trò ⟨Δ 31/12 TASK-230⟩
+Theo `collab-api.md` §1.2, áp cho cả RD-57, RD-64, RD-28 mở từ màn này.
+
+| Vai trò | Thấy gì |
+|---|---|
+| Trưởng nhóm | Đủ như trên |
+| Người sửa | Đủ nút sửa lịch. Không có "Chia sẻ chuyến đi", nút "Thông tin chuyến", lối sửa ngân sách và số người ở RD-64, "Lên lịch lại" |
+| Người xem, hoặc chưa đọc được vai trò | Chỉ xem: không có nút cộng, thêm ngày, menu của ngày, "Tối ưu", "Nhờ La Cà xếp lại", "Thêm mô tả", đổi quán, đổi chỗ ở. RD-57 không có menu, đổi giờ, cố định, sửa ghi chú, dự phòng, ngân sách. Hỏi La Cà được, không áp đề xuất vào lịch |
 
 ## Tiêu chí hiển thị
 - Người dùng đổi giờ một nơi cho chồng lên nơi khác → thẻ hiện "Trùng giờ với {tên}", lịch vẫn lưu, các nơi khác không đổi giờ.
