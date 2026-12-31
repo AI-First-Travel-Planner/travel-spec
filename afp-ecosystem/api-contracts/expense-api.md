@@ -141,4 +141,4 @@ Không có dịch vụ ngoài, chạy như thật ở mọi môi trường.
 
 | Phiên bản | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
-| v0.1 | 31/12/2026 | Khởi tạo: tổng hợp, danh sách, ghi, sửa, xoá khoản chi (CR-029, TASK-219). Bình chọn 31/12/2026; chờ Sang duyệt trên PR | CASC-E-066 |
+| v0.1 | 31/12/2026 | Khởi tạo: tổng hợp, danh sách, ghi, sửa, xoá khoản chi (CR-029, TASK-219). Bình chọn 31/12/2026; Sang đồng ý 31/12/2026 (Bình báo lại) | CASC-E-066 |

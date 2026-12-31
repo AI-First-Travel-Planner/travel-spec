@@ -105,4 +105,4 @@ Bộ tour mẫu nằm sẵn trong CSDL ở mọi môi trường. Khi `INTEGRATIO
 
 | Phiên bản | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
-| v0.1 | 31/12/2026 | Khởi tạo: danh sách, chi tiết, bộ tour mẫu (CR-028, TASK-218). Bình chọn 31/12/2026; chờ Sang duyệt trên PR | CASC-E-065 |
+| v0.1 | 31/12/2026 | Khởi tạo: danh sách, chi tiết, bộ tour mẫu (CR-028, TASK-218). Bình chọn 31/12/2026; Sang đồng ý 31/12/2026 (Bình báo lại) | CASC-E-065 |
