@@ -196,6 +196,8 @@ Bám `web-account-deletion.md`.
 
 **`trip.spending_budget_vnd bigint`** (V60, null được, > 0) — ngân sách chi tiêu, riêng với `budget_vnd`.
 
+**Gắn bài check-in** (TASK-220, V61) — `community_check_in.trip_id → trip ON DELETE SET NULL`; `expense.check_in_id → community_check_in ON DELETE SET NULL`, duy nhất; `expense.edited_by_hand boolean`. Kỷ niệm không có bảng riêng.
+
 ---
 
 ## 5. GĐ2 / GĐ3 — giữ ý của v1, chưa chốt cột
