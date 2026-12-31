@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 31/12/2026 | Bài check-in gắn được vào chuyến; Kỷ niệm bản đầu là ảnh của các bài đang gắn, tính lúc đọc, chưa tải ảnh thẳng. Chi phí của bài thành khoản chi, gỡ chuyến hoặc xoá bài thì mất theo (CQ-E07) | Bình yêu cầu 31/12/2026 · **chờ Sang duyệt trên PR** | TASK-220 | `community-api.md` v0.6 · CASC-E-067 |
 | 31/12/2026 | Chi tiêu của chuyến làm bản gọn trước: ghi, sửa, xoá khoản chi, tổng theo nhóm, so với ngân sách chi tiêu riêng `spendingBudgetVnd`. Chia tiền, Ví, quét hoá đơn làm sau | Bình chọn 31/12/2026 · Sang đồng ý 31/12/2026 (Bình báo lại) | CR-029 | `expense-api.md` v0.1 · `trip-api.md` v0.7 · CASC-E-066 |
 | 31/12/2026 | Tour quanh điểm đến dùng bộ dữ liệu mẫu, có cờ `isSample`, không gán cho công ty có thật; chưa thêm được tour vào lịch | Bình chọn 31/12/2026 · Sang đồng ý 31/12/2026 (Bình báo lại) | CR-028 | `tour-api.md` v0.1 · CASC-E-065 |
 | 31/12/2026 | Quán ăn, chỗ ở dùng thời lượng ước tính theo loại, có nhãn ước tính như điểm tham quan | Bình chọn 31/12/2026 · Sang đồng ý 31/12/2026 (Bình báo lại) | CR-012 §5.4 | `place-api.md` v0.11 · CASC-E-064 |

@@ -1,5 +1,5 @@
 ---
-version: v0.5
+version: v0.6
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -26,6 +26,7 @@ consumers: [afp-app]
 | FR-KP-59 | Đã lưu: địa điểm kèm ghi chú, chuyến được chia sẻ | §2.10 | RD-36, RD-06 |
 | FR-KP-60 | Chấm sao, viết đánh giá địa điểm; chuyến công khai có ghé nơi này | §2.11 | RD-06 |
 | FR-KP-62 | Check-in (từ v0.3): gợi ý nơi, đăng, sửa, xoá bài; bài hiện ở bảng tin, trang cá nhân; thích, bình luận, lưu, ẩn, báo cáo như chuyến được chia sẻ | §2.12, §2.7, §2.8, §2.10 | RD-50, RD-09, RD-08, RD-60 |
+| FR-KP-62, FR-CD-44 | Gắn, gỡ chuyến của bài check-in; ảnh vào Kỷ niệm, chi phí vào Chi tiêu của chuyến (từ v0.6) | §2.12, §2.13 | RD-50, RD-09, RD-11h |
 
 Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung cấp ngoài.
 
@@ -33,7 +34,7 @@ Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung c�
 
 | Phần | Vì sao | Khi nào |
 |---|---|---|
-| Gắn bài check-in vào chuyến, kỷ niệm, khoản chi do bài tạo (AC-KP-62.5) | Backend chưa có Kỷ niệm và chi tiêu; gắn mà không thêm ảnh, khoản chi vào chuyến thì sai AC (CQ-CM-06) | Cùng Kỷ niệm, chi tiêu: thêm `tripId`, `PUT`, `DELETE …/posts/{postId}/trip`, additive |
+| Tải ảnh thẳng vào Kỷ niệm, đặt tiêu đề và lời kể cho ảnh, bỏ một ảnh khỏi Kỷ niệm mà vẫn giữ ở bài (FR-CD-44) | v0.6 chỉ có ảnh từ bài check-in | Bản sau: thêm nguồn `upload`, additive |
 | Tab "Nơi đang ở" của bảng tin | Theo CR-018 | Bản sau |
 | Thông báo "bài mới của người mình theo dõi", tự dịch lời kể | Ngoài phần check-in cốt lõi | Bản sau |
 | Nhờ AI chỉnh chuyến được chia sẻ (AC-KP-64.3) | Cần `planner` nhận lịch gốc làm đầu vào | Đổi `itinerary-api.md` riêng |
@@ -310,7 +311,7 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 Đọc, không cần `Idempotency-Key`; dùng POST để vị trí không nằm trong URL.
 
 - **Request:** `{ "location": { "lat": 16.0678, "lng": 108.2208 }, "q": null, "limit": 20 }`. Mọi field không bắt buộc. `q` 2–100 ký tự sau khi cắt khoảng trắng; `limit` 1–30, mặc định 20, áp cho từng nhóm.
-- **Response `200`:** `{ todayPlaces, nearbyPlaces, searchResults }`, mỗi nhóm là `PlaceSuggestion[]` (§3.16).
+- **Response `200`:** `{ todayPlaces, nearbyPlaces, searchResults, suggestedTripId }`, mỗi nhóm là `PlaceSuggestion[]` (§3.16). `suggestedTripId` (từ v0.6): chuyến đang đi mà người gọi gắn bài được, để App gắn sẵn: chuyến của nơi đầu trong `todayPlaces`, không có thì chuyến đi qua điểm đến của nơi đầu trong `nearbyPlaces`; không có ⇒ `null`. Chỉ là gợi ý, người dùng đổi hoặc bỏ được.
   1. `todayPlaces`: nơi trong lịch trình **hôm nay** (giờ Việt Nam) của các chuyến đang đi của người gọi, theo giờ; một nơi chỉ hiện một lần. Không có ⇒ `[]`.
   2. `nearbyPlaces`: nơi trong 2 km quanh `location`, gần trước (CQ-E06). Không có `location` ⇒ `[]`.
   3. `searchResults`: khi có `q`: nơi có tên chứa `q`, không phân biệt hoa thường và dấu, mọi điểm đến; tên bắt đầu bằng `q` trước. Không có `q` ⇒ `[]`.
@@ -332,16 +333,19 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 | `visibility` | enum | ✔ | `public` · `followers` · `private` |
 | `visitedOn` | `YYYY-MM-DD` | — | Không sau hôm nay (giờ Việt Nam); vắng ⇒ hôm nay |
 | `location` | `{ lat, lng }` | — | Chỉ để tính `isVerified` |
+| `tripId` | UUIDv7 | — | Từ v0.6. Chuyến đã bắt đầu, người gọi là Trưởng nhóm hoặc Người sửa |
 
 ```json
 { "placeId": "01900000-0000-7000-8000-0000000e0101", "mediaIds": ["01900000-0000-7000-8000-0000000e0301"],
   "story": "Mì Quảng **rất đậm vị**, đi sớm đỡ đông.", "ratings": { "food": 5, "price": 4, "space": 3, "service": 4 },
-  "costVnd": 60000, "visibility": "public", "visitedOn": null, "location": { "lat": 16.0679, "lng": 108.2209 } }
+  "costVnd": 60000, "visibility": "public", "visitedOn": null, "location": { "lat": 16.0679, "lng": 108.2209 },
+  "tripId": "01900000-0000-7000-8000-0000000b0001" }
 ```
 
 - **Response `201`:** `CheckIn` (§3.14), `version = 1`.
 - **`isVerified = true`** khi `location` cách nơi không quá **1 km** đường chim bay **và** `visitedOn` là hôm nay (R-09.6). Còn lại `false`, bài vẫn đăng được (AC-KP-62.3). Không đổi khi sửa bài.
 - Một bước hỏng ⇒ không tạo gì. Tối đa ⏳ **20 bài mỗi ngày** (giờ Việt Nam) mỗi người, tính các bài đang còn (CQ-CM-07).
+- **Gắn chuyến** (từ v0.6, AC-KP-62.5, R-09.7): có `tripId` ⇒ ảnh của bài có trong Kỷ niệm của chuyến (§2.13), và nếu có `costVnd` thì tạo một khoản chi (`expense-api.md` §3.2): số tiền là `costVnd`, mô tả là tên nơi, ngày là `visitedOn`, nhóm `food` · `lodging` · `tickets` theo loại nơi `dining` · `lodging` · `attraction`, người ghi là người đăng. App đọc lại tổng chi ở `expense-api.md` §2.1. Lỗi thêm, kiểm sau lỗi về nơi: `404 TRIP_NOT_FOUND` · `403 TRIP_NOT_EDITOR` · `422 COMMUNITY_TRIP_NOT_STARTED`.
 - **Lỗi**, kiểm theo thứ tự: `422 COMMUNITY_PHOTO_LIMIT_EXCEEDED` (quá 6 ảnh) · `422 COMMON_VALIDATION_FAILED` (fieldError `placeId`, `mediaIds`, `story`, `ratings.food` …, `costVnd`, `visibility`, `visitedOn`, `location`) · `404 COMMUNITY_PLACE_NOT_FOUND` · `422 COMMON_VALIDATION_FAILED` tại `ratings.food` (nơi không bán đồ ăn) · `429 COMMON_RATE_LIMITED` · `MEDIA_NOT_FOUND`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED`, `MEDIA_NOT_READY`, `409 MEDIA_IN_USE` (ảnh đã ở bài khác) · `COMMON_IDEMPOTENCY_*`.
 
 #### `GET /api/app/v1/community/posts/{postId}` — mở một bài
@@ -354,14 +358,33 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 - **Response `200`:** `CheckIn`, `version` tăng 1. `mediaIds` mới thay cả danh sách; ảnh bị bỏ khỏi bài theo `media-api.md` §1.3.
 - **Lỗi:** `404 COMMUNITY_POST_NOT_FOUND` (không có, của người khác, hoặc là chuyến được chia sẻ) · `409 COMMUNITY_POST_VERSION_CONFLICT` (`details.currentVersion`) · các lỗi trường, ảnh như khi đăng.
 
+- **Bài đang gắn chuyến** (từ v0.6): đổi `mediaIds` thì Kỷ niệm đổi theo. Đổi `costVnd` thì khoản chi của bài đổi theo (tạo, sửa số tiền, xoá khi `null`), trừ khi người dùng đã sửa hoặc xoá khoản đó ở Chi tiêu: khi đó để nguyên (CQ-E07). `tripId` không đổi ở đây, gửi lên thì bỏ qua.
+
+#### `PUT` · `DELETE /api/app/v1/community/posts/{postId}/trip` — gắn, gỡ chuyến (từ v0.6)
+
+- **PUT request:** `{ "tripId": "…" }`. Chuyến **đã bắt đầu** (ngày đi không sau hôm nay, giờ Việt Nam), người gọi là Trưởng nhóm hoặc Người sửa. Làm như khi đăng kèm `tripId`. Đang gắn chuyến khác ⇒ chuyển sang chuyến này, gỡ ở chuyến cũ, trong cùng giao dịch. Đã gắn đúng chuyến ⇒ không đổi gì, không tạo thêm khoản chi.
+- **DELETE:** gỡ ảnh của bài khỏi Kỷ niệm và xoá khoản chi do bài tạo, kể cả khoản đã sửa tay (CQ-E07); mục khác của chuyến giữ nguyên. Tác giả gỡ được cả khi đã rời chuyến. Chưa gắn ⇒ không đổi gì.
+- **Response `200`:** `CheckIn`; có thay đổi thì `version` tăng 1. Cả hai gọi lại an toàn, không cần `Idempotency-Key`.
+- **Lỗi:** `404 COMMUNITY_POST_NOT_FOUND` (như `PATCH`) · `409 COMMUNITY_POST_VERSION_CONFLICT` (máy khác vừa đổi chuyến của bài; có thể gặp cả khi sửa, xoá bài) · riêng PUT: `422 COMMON_VALIDATION_FAILED` (`tripId`) · `404 TRIP_NOT_FOUND` · `403 TRIP_NOT_EDITOR` · `422 COMMUNITY_TRIP_NOT_STARTED`.
+
 #### `DELETE /api/app/v1/community/posts/{postId}` — xoá bài của mình
 
+- Bài đang gắn chuyến ⇒ gỡ như `DELETE …/trip` trước (từ v0.6).
 - Xoá luôn bình luận, lượt thích, lượt lưu, lượt ẩn của bài; bài thôi giữ ảnh. **Response `200`:** `{ "deletedAt": "…" }`. **Lỗi:** `404 COMMUNITY_POST_NOT_FOUND` (như trên; gọi lại sau khi xoá cũng `404`). Chuyến được chia sẻ thì gỡ ở §2.5.
 
 #### `GET /api/app/v1/community/profiles/{accountId}/check-ins`
 
 - **Response `200`:** danh sách `CheckIn` của người đó mà người gọi xem được, mới đăng trước, + `pagination`. Là chính họ ⇒ có cả `private`.
 - **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` · `403 COMMUNITY_PROFILE_PRIVATE` (như `…/shared-trips` §2.6; bài `public` của hồ sơ riêng tư vẫn hiện ở bảng tin).
+
+### 2.13 Kỷ niệm của chuyến (FR-CD-44, từ v0.6)
+
+#### `GET /api/app/v1/trip/trips/{tripId}/memories`
+
+- **Query:** `limit` 1–50 (mặc định 30), `offset`.
+- **Response `200`:** danh sách `TripMemory` (§3.17) + `pagination`: ảnh của mọi bài đang gắn chuyến, ngày ghé gần nhất trước, trong một bài theo thứ tự ảnh. Chưa có ⇒ `[]`.
+- Mọi thành viên có tài khoản xem được, kể cả ảnh của bài `private` hoặc `followers` (gắn vào chuyến là cho cả nhóm xem ảnh); chỉ có ảnh, tên nơi, ngày, người đăng, không có lời kể, điểm. App nên nói rõ điều này ở chỗ gắn chuyến.
+- **Lỗi:** `404 TRIP_NOT_FOUND`.
 
 ## 3. Mô hình dữ liệu
 
@@ -504,6 +527,7 @@ Giữ nguyên chữ hoa, chữ thường của token; không thêm `/` ở cuố
 ### 3.13 Xoá chuyến, xoá tài khoản
 
 - Từ v0.3, xoá tài khoản cũng xoá ngay mọi bài check-in của người đó và ảnh của bài (byte ảnh theo `media-api.md` §3.4).
+- Từ v0.6: xoá chuyến thì bài check-in đang gắn vẫn còn, `tripId` thành `null`. Xoá tài khoản người đăng thì ảnh mất khỏi Kỷ niệm; khoản chi của chuyến giữ lại, `createdBy = null` (`expense-api.md` §3.2).
 - Xoá chuyến ⇒ xoá chia sẻ, link, bình luận, lượt thích, lượt lưu của chuyến đó. Chuyến người khác đã chép không bị ảnh hưởng.
 - Xoá tài khoản (`DELETE /api/app/v1/account/me`) ⇒ xoá ngay hồ sơ cộng đồng, ảnh đại diện (byte ảnh ở kho theo `media-api.md` §3.4), chia sẻ, bình luận (cả trên bài người khác), lượt thích, lượt lưu, theo dõi hai chiều, chặn, ẩn, đánh giá, báo cáo do người đó gửi. Số đếm của người khác giảm theo (Bình chốt 17/12/2026; khớp journal RD mục 9 và Luật 91/2025).
 
@@ -526,6 +550,7 @@ Giữ nguyên chữ hoa, chữ thường của token; không thêm `/` ở cuố
 | `isLiked`, `isSaved` | boolean | — | |
 | `version` | integer | — | Dùng khi sửa |
 | `createdAt`, `updatedAt` | ISO UTC | — | |
+| `tripId` | UUIDv7 | ✔ | Từ v0.6. Chuyến đang gắn; chỉ tác giả thấy, người khác luôn `null`. Tác giả đã rời chuyến vẫn thấy để gỡ |
 
 Gọi lại `POST /community/posts` cùng `Idempotency-Key` ⇒ cùng bài, URL ảnh ký lại; bài đã bị xoá ở giữa ⇒ `photos = []`. `409 MEDIA_NOT_READY` và `429 COMMON_RATE_LIMITED` không giữ làm kết quả của khoá: gọi lại cùng khoá thì chạy lại từ đầu.
 
@@ -537,9 +562,22 @@ Gọi lại `POST /community/posts` cùng `Idempotency-Key` ⇒ cùng bài, URL 
 
 `{ placeId, name, type, address, destinationId, destinationName, distanceMeters, tripId, activityId, coverPhoto }` — `distanceMeters` làm tròn 10 m, có khi gửi `location` và nơi có toạ độ; `tripId`, `activityId` chỉ ở `todayPlaces`; còn lại `null`. `coverPhoto` (từ v0.5): `Photo` hoặc null, giống `Place.coverPhoto` (`place-api.md` §3.7).
 
+### 3.17 `TripMemory`
+
+| Field | Kiểu | Null | Ghi chú |
+|---|---|---|---|
+| `id` | UUIDv7 | — | |
+| `photo` | `MediaRef` | — | |
+| `source` | enum | — | `checkin`; bản sau thêm giá trị, App bỏ qua giá trị lạ |
+| `checkInId` | UUIDv7 | ✔ | Bài để mở; `null` khi người gọi không xem được bài |
+| `placeName` | string | ✔ | `null` khi nơi không còn trong dữ liệu |
+| `visitedOn` | `YYYY-MM-DD` | — | |
+| `createdBy` | `ProfileSummary` | — | |
+| `createdAt` | ISO UTC | — | Lúc đăng bài |
+
 ## 4. Mã lỗi
 
-Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND` (`trip-api.md`); `MEDIA_NOT_FOUND`, `MEDIA_NOT_READY`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED`, `MEDIA_IN_USE` (`media-api.md` §4).
+Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND`, `TRIP_NOT_EDITOR` (`trip-api.md`, `collab-api.md`); `MEDIA_NOT_FOUND`, `MEDIA_NOT_READY`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED`, `MEDIA_IN_USE` (`media-api.md` §4).
 
 | Code | HTTP | messageVi | messageEn |
 |---|---|---|---|
@@ -565,6 +603,7 @@ Mã chung: `account-api.md` §4.1. Mượn: `TRIP_NOT_FOUND` (`trip-api.md`); `M
 | `COMMUNITY_PHOTO_LIMIT_EXCEEDED` | 422 | Mỗi bài tối đa 6 ảnh. | Each post can have up to 6 photos. |
 | `COMMUNITY_POST_VERSION_CONFLICT` | 409 | Bài này vừa được sửa ở nơi khác. Vui lòng tải lại. | This post was changed on another device. Please reload. |
 | `COMMUNITY_SAVE_OWN_POST` | 422 | Đây là bài của bạn. | This is your own post. |
+| `COMMUNITY_TRIP_NOT_STARTED` | 422 | Chuyến này chưa bắt đầu nên chưa gắn được. | This trip has not started yet. |
 
 ## 5. Mock
 
@@ -583,6 +622,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.6 | 31/12/2026 | Gắn bài check-in vào chuyến: `tripId` khi đăng, `PUT`, `DELETE …/posts/{postId}/trip`, `CheckIn.tripId`, `suggestedTripId`; §2.13 Kỷ niệm của chuyến; một mã lỗi mới. Additive. Đóng CQ-CM-06. Theo bản nháp RD `checkin.md` §2.4 và travel-backend issue #191 mục 1. Nguồn: TASK-220. Bình yêu cầu 31/12/2026; chờ Sang duyệt trên PR | CASC-E-067 |
 | v0.5 | 31/12/2026 | §2.1: tìm người theo một phần tên (`GET /community/profiles/search`); §3.16: `PlaceSuggestion.coverPhoto`. Additive. Sang chốt hồ sơ riêng tư và route riêng 30/12/2026 (travel-backend issue #185); ảnh nơi theo issue #191 mục 2. Nguồn: TASK-215, TASK-216 | CASC-E-063 |
 | v0.4 | 31/12/2026 | §3.12: trang chờ `GET /s/{linkToken}` và giao ước mở app `travelconnect://s/{linkToken}`; §1.3: điều kiện bật mức `link` theo môi trường. Additive, không đổi endpoint JSON nào. Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188). Nguồn: TASK-207 | CASC-E-059 |
 | v0.3 | 30/12/2026 | Bài check-in: §2.12 gợi ý nơi, đăng, mở, sửa, xoá, danh sách theo người; `check_in` ở bảng tin (`FeedItem.checkIn`), Đã lưu (`SavedItem.checkIn`), thích, bình luận, ẩn, báo cáo; ba mã lỗi mới. Chưa có gắn chuyến (CQ-CM-06). Additive. Theo bản nháp RD của Sang và CQ-E03, E05, E06; Bình chốt làm 30/12/2026. Nguồn: TASK-187, TASK-188 | CASC-E-053 |
@@ -601,7 +641,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 | CQ-CM-02 | Thứ tự tab "Dành cho bạn" | Mới đăng hoặc mới cập nhật trước |
 | CQ-CM-03 | "Bạn bè" ở mức xem check-in (RD-50) | Người đang theo dõi người đăng (một chiều, Bình chốt 17/12/2026); áp từ v0.3 |
 | CQ-CM-04 | `WEB_BASE_URL` và trang chờ `/s/{token}` | Trang chờ: **đóng 31/12/2026**, theo §3.12. `WEB_BASE_URL` staging là địa chỉ staging; tên miền prod còn mở, chờ Sang |
-| CQ-CM-06 | Gắn bài check-in vào chuyến khi chưa có Kỷ niệm, chi tiêu | ⏳ quyết-định-tạm: (a) chưa có `tripId`, làm cùng Kỷ niệm, chi tiêu — đang áp; (b) lưu `tripId` trước, chưa thêm ảnh, khoản chi vào chuyến |
+| CQ-CM-06 | Gắn bài check-in vào chuyến khi chưa có Kỷ niệm, chi tiêu | **Đóng 31/12/2026**: Chi tiêu đã có (`expense-api.md` v0.1), Kỷ niệm là ảnh của các bài đang gắn (§2.13), có từ v0.6 |
 | CQ-CM-07 | Số bài check-in mỗi ngày | ⏳ quyết-định-tạm: (a) 20 bài — đang áp; (b) không giới hạn |
 | CQ-CM-05 | Ngưỡng `COMMON_RATE_LIMITED` cho bình luận, báo cáo | Theo OQ-16 |
 | Q-08 | Tiêu chí vi phạm, thời hạn xử lý (BRD) | Lý do báo cáo theo M03; xử lý theo journal RD mục 16, 17, ở contract quản trị; điều kiện bật mức `public` (§1.3) |
