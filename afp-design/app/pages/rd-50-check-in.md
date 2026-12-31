@@ -6,7 +6,7 @@
 | Tính năng | FL-25 · OnDetour: OFL-23 |
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
-| Backend | Có, `community-api.md` v0.3 §2.12 (gợi ý nơi, đăng, sửa, xoá) và `media-api.md` v0.1.2 (ảnh) ⟨Δ 30/12 CH-188⟩. Chưa có: gắn chuyến, Kỷ niệm, Chi tiêu |
+| Backend | Có, `community-api.md` v0.3 §2.12 (gợi ý nơi, đăng, sửa, xoá) và `media-api.md` v0.1.2 (ảnh) ⟨Δ 30/12 CH-188⟩; ảnh của nơi ở gợi ý có từ v0.5, §3.16 ⟨Δ 01/01 TASK-192⟩. Chưa có: gắn chuyến, Kỷ niệm, Chi tiêu |
 | Phiếu app | TASK-190 bước 1 · TASK-191 bước 2 · TASK-192 bước 3, đăng · TASK-193 sửa, xoá · TASK-194 bộ lọc, khung ảnh · TASK-225 bản đồ nhỏ ở bước 2 |
 | Export | [`rd-50-check-in.png`](../exports/screens/rd-50-check-in.png) · [`rd-50-check-in@states.png`](../exports/screens/rd-50-check-in@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=50`](../prototype/index.html?man=50) · mã `../prototype/man-50.js` |
@@ -24,7 +24,6 @@
 | "Tìm kiếm gần đây" (RD-50g) | Không có | PRD không đòi, cần lưu trên máy |
 | Không có bản đồ ở bước 2 | Bản đồ nhỏ có chấm vị trí | Sang duyệt mockup 31/12/2026 (TASK-225): travel-connect `spikes/design/rd-50-ban-do-vi-tri.html` |
 | Danh sách đánh số, "Mở rộng" (RD-50i, 50k) | Không có | AC-KP-62.6 chỉ có đậm, nghiêng, danh sách, xuống dòng |
-| Ảnh trên thẻ nơi (RD-50i, 50k) | Icon loại nơi | Gợi ý nơi của máy chủ không có ảnh |
 | Chip chuyến, "Ghi vào Chi tiêu" (RD-50k, 50m) | Không có tới khi Backend làm (B-43) | AC-KP-62.5 chờ route |
 | "Hiện trong bài" (RD-50m) | Thay bằng câu "Ai xem được bài cũng thấy số tiền này." | Máy chủ luôn trả chi phí cho người xem |
 | "Hoàn tác" sau khi đăng, xoá (RD-50o) | Không có; xoá thì hỏi trước | Máy chủ xoá hẳn bài |
@@ -50,7 +49,8 @@ Tấm "Chọn ảnh", phụ "Còn chọn được {n} ảnh": lưới ảnh tron
 
 Bước 2, "Bạn đang ở đâu?":
 - Hàng ảnh nhỏ đã chụp. Ô tìm "Tìm quán, địa danh, địa chỉ", có nút xoá chữ.
-- Chưa gõ: chip "Dùng vị trí hiện tại" khi chưa cho vị trí; mục "Lịch trình hôm nay" (khi đang đi một chuyến); mục "Gần bạn" (trong 2 km, khi có vị trí). Mỗi dòng nơi: icon loại, tên, địa chỉ, khoảng cách.
+- Chưa gõ: chip "Dùng vị trí hiện tại" khi chưa cho vị trí; mục "Lịch trình hôm nay" (khi đang đi một chuyến); mục "Gần bạn" (trong 2 km, khi có vị trí). Mỗi dòng nơi: ảnh vuông 56dp, tên, địa chỉ, khoảng cách.
+- Ảnh ở dòng nơi ⟨Δ 01/01 TASK-192⟩: không có ảnh, ảnh thiếu tác giả hoặc tải lỗi thì hiện icon loại nơi trong khung cùng cỡ, nơi vẫn chọn được. Ảnh đang hiện thì cuối dòng có nút ⓘ "Thông tin ảnh {nơi}", mở tấm "Thông tin ảnh" (tác giả, giấy phép, ảnh gốc); bấm nút này không chọn nơi. Nơi có ảnh thì chừa sẵn chỗ cho nút từ lúc ảnh chưa về, để dòng không nhảy.
 - Đã có vị trí mà quanh đó không có nơi nào: "Không có nơi nào trong 2 km quanh bạn. Hãy tìm theo tên nơi." ở mục "Gần bạn", hoặc thay câu gợi ý rỗng khi hôm nay không có lịch.
 - Đã có vị trí thì trên cùng danh sách có bản đồ nhỏ, cao 144dp, bo góc `radius.md`, đứng yên. Chấm `color.primary` viền trắng ở giữa, vòng `color.primary` nhạt là sai số. Góc trên bên phải có nút tròn "Đọc lại vị trí". Dưới bản đồ: "Vị trí của bạn, sai số khoảng {x}". Logo Vietmap và nút ghi công do SDK vẽ, không bị che.
 - Chỉ có vị trí gần đúng thì bản đồ thu nhỏ để thấy trọn vòng sai số; dòng gần đúng thay cho dòng sai số. Đang gõ tìm thì không có bản đồ.
@@ -59,7 +59,7 @@ Bước 2, "Bạn đang ở đâu?":
 - Tấm trước khi xin quyền: "Cho phép dùng vị trí", "Travel Connect dùng vị trí để gợi ý nơi gần bạn và xác nhận bạn đang ở đó. Vị trí gửi lên máy chủ lúc bạn chọn nơi và đăng bài, không được lưu lại. Bản đồ do Vietmap cung cấp nên Vietmap biết khu vực bạn đang đứng.", nút "Tiếp tục", "Để sau".
 
 Bước 3, "Check-in" (sửa bài thì "Sửa bài"):
-- Thẻ nơi: icon loại nơi, tên, địa chỉ (thiếu thì "Địa chỉ: chưa xác định"), icon bút để đổi nơi (sửa bài thì không đổi được).
+- Thẻ nơi: ảnh vuông 56dp, thiếu hoặc tải lỗi thì icon loại nơi trong khung cùng cỡ ⟨Δ 01/01 TASK-192⟩, tên, địa chỉ (thiếu thì "Địa chỉ: chưa xác định"), icon bút để đổi nơi (sửa bài thì không đổi được). Thẻ không có nút ⓘ vì cả thẻ là nút đổi nơi. Sửa bài thì luôn là icon, vì nơi trong `CheckIn` (§3.14) không có ảnh.
 - Dòng vị trí: "Bạn đang ở đây" (xanh) khi cách tới 1 km và check-in hôm nay. Còn lại: "Bạn đang cách địa điểm này {x}.", "Nơi này chưa có vị trí trên bản đồ.", "Chưa bật vị trí." hoặc "Check-in cho ngày đã qua.", nối thêm "Bài sẽ ghi “Chưa xác thực vị trí”." Sửa bài thì không có dòng này.
 - Hàng ảnh nhỏ, nút "Sửa ảnh" về bước 1.
 - Mục "Đánh giá trải nghiệm": ô chữ có gợi ý "Cảm nghĩ của bạn thế nào về địa điểm này?", thanh công cụ In đậm, In nghiêng, Danh sách; tối đa 2.000 ký tự.
@@ -105,6 +105,7 @@ Chưa có trong MASTER: màn ảnh nền tối (dải ảnh nhỏ, dải bộ l�
 | Bài check-in, ảnh, ai xem được, chấm điểm, chi phí | `CheckIn` (`community-api.md` v0.3 §3.14) | Không chấm, không chi phí, không lời kể: ẩn |
 | Nơi trong lịch hôm nay, nơi gần, tìm nơi | `POST community/checkin/place-suggestions`: `todayPlaces`, `nearbyPlaces`, `searchResults` | Mục trống thì ẩn, trừ "Gần bạn" khi đã có vị trí (câu ở Bố cục, bước 2) |
 | Khoảng cách | `distanceMeters` | `null`: ẩn |
+| Ảnh của nơi ⟨Δ 01/01 TASK-192⟩ | `coverPhoto` của `PlaceSuggestion` (`community-api.md` v0.5 §3.16), kiểu `Photo` (`place-api.md` §3.7) | Icon loại nơi trong khung cùng cỡ |
 | Chấm vị trí, sai số | Vị trí của máy, không gửi sai số đi đâu | Không có vị trí: không có bản đồ. Máy không báo sai số: "Vị trí của bạn", không có vòng |
 | Địa chỉ | `address` | Bước 2: tên thành phố; bước 3: "Địa chỉ: chưa xác định" |
 | Ghi vào Chi tiêu, Kỷ niệm | Chưa có trong contract | Không hiện |

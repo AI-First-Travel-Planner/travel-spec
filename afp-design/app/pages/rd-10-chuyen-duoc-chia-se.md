@@ -65,7 +65,8 @@ Chưa có trong MASTER: dòng thời gian kiểu câu chuyện, khối ngày có
 | Nhờ AI chỉnh (RD-10h) | Màn Nhờ AI chỉnh | "Lên lịch với AI" |
 | AI đang bận | Snackbar "AI đang lên lịch một chuyến khác. Bạn đợi một chút nhé" | Chờ |
 | AI chỉnh xong (RD-10i) | RD-62 với ba phương án "Gần với bản gốc", "Thong thả", "Tiết kiệm", mỗi phương án có "Từ lịch của {tên}". Điều không đáp ứng được ghi kèm icon cảnh báo, vd "Bỏ {n} điểm dừng vì chỉ đi {n} ngày", "Vượt ngân sách của bạn {tiền}" | Chọn phương án |
-| Bài của bạn (RD-10k) | Không có nút Lưu, không có Theo dõi; nút chính "Mở lịch trình". Chỉ hiện phần mình đã cho xem ở RD-14 | Mở lịch, sửa bài ở RD-14 |
+| Bài của bạn (RD-10k) | Không có nút Lưu, không có Theo dõi; nút chính "Mở lịch trình". Chỉ hiện phần mình đã cho xem ở RD-14. "Chia sẻ" mở tấm Chia sẻ chuyến đi; ba chấm có "Sửa bài đăng", "Ai xem được", không có Ẩn, Báo cáo. Bài đổi, hoặc vừa đóng lịch trình, tấm Chia sẻ, màn sửa bài thì đọc lại ⟨Δ 01/01/2027 TASK-236⟩ | Mở lịch, sửa bài ở RD-14 |
+| Bài của bạn, đang tìm chuyến ⟨Δ 01/01/2027 TASK-236⟩ | "Mở lịch trình": đang tải, lỗi, mất mạng theo MASTER §6 trong khung màn "Lịch trình". Không còn chuyến: đóng khung, "Không tìm thấy chuyến đi." Chia sẻ và ba chấm: như RD-14 | Thử lại, quay lại |
 | Mở từ link ⟨Δ 30/12 TASK-195⟩ | Đang tải như RD-10, rồi hiện chuyến. Chưa đăng nhập thì đăng nhập xong mới mở. Link không còn dùng được: "Link cũ không mở được nữa", "Chuyến này đã đổi link hoặc không còn chia sẻ. Bạn xin người gửi link mới nhé." | "Đóng" |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
 

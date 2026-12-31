@@ -48,7 +48,7 @@ Nối hai bước đã có với bước viết bài, đăng lên máy chủ và
 
 ## 4. Giao diện & Trạng thái
 
-Theo `rd-50-check-in.md` bước 3. Thứ tự từ trên xuống: thẻ nơi (icon loại nơi, tên, địa chỉ), dòng vị trí, dải ảnh và "Sửa ảnh", "Đánh giá trải nghiệm" (ô chữ, bốn hàng chấm), ba chip ngày, chi phí, ai xem được. Chân màn là nút chính "Đăng check-in", hoặc "Lưu check-in" với mức Chỉ mình tôi.
+Theo `rd-50-check-in.md` bước 3. Thứ tự từ trên xuống: thẻ nơi (ảnh của nơi, thiếu thì icon loại nơi ⟨Δ 01/01 TASK-192⟩; tên, địa chỉ), dòng vị trí, dải ảnh và "Sửa ảnh", "Đánh giá trải nghiệm" (ô chữ, bốn hàng chấm), ba chip ngày, chi phí, ai xem được. Chân màn là nút chính "Đăng check-in", hoặc "Lưu check-in" với mức Chỉ mình tôi.
 
 | Trạng thái | Hiển thị |
 |---|---|
@@ -196,6 +196,7 @@ SP: SP-56 (`TEST_PLAN.md`, cùng PR spec).
 - **A2 — Mặc định "Bạn bè".** Bản chạy thử mặc định "Công khai", nhưng bản prod chưa có mức này. "Bạn bè" giữ một mặc định cho mọi bản và không đưa bài lên Khám phá khi người dùng chưa chọn. Chữ mô tả đổi thành "Người đang theo dõi bạn xem được" vì ai cũng theo dõi được, không cần chấp nhận.
 - **A3 — Bỏ bốn phần trong design:** Hoàn tác sau khi đăng (máy chủ xoá hẳn, đã có Xoá bài ở TASK-193); danh sách đánh số và nút "Mở rộng" (AC-KP-62.6 chỉ có danh sách); công tắc "Hiện trong bài" (máy chủ luôn cho người xem thấy chi phí); chip chuyến và công tắc "Ghi vào Chi tiêu" (Backend chưa có, B-43). Phần Backend chưa có đã gửi: `docs/progress/cr-drafts/HANDOFF-backend-check-in.md` (travel-backend #191).
 - **A4 — Thẻ nơi không có ảnh.** Design vẽ ảnh nơi, nhưng gợi ý nơi của máy chủ không có ảnh (`community-api.md` §3.16). Dùng icon loại nơi.
+  **Hết hiệu lực** ⟨Δ 01/01 TASK-192⟩: `community-api.md` v0.5 thêm `PlaceSuggestion.coverPhoto`, Sang giao làm ngày 01/01/2027. Thẻ nơi và dòng nơi ở bước 2 hiện ảnh, thiếu hoặc lỗi thì icon loại nơi. Tiêu chí và ca kiểm (TC-T192-23 đến 29) ở travel-connect `docs/progress/journal/2027-01-01-task-192-anh-noi-check-in.md`.
 
 **Cần người làm phát hành biết:** bản prod có TASK-192 thì bài mức Bạn bè đã tới người khác. Báo cáo, chặn đã có (TASK-112), nhưng hàng chờ xử lý báo cáo chưa có (B-21). Xét cùng B-21 trước khi lên track Google Play.
 
