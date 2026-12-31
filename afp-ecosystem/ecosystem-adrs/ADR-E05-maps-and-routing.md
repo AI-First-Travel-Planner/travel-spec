@@ -1,6 +1,6 @@
 # ADR-E05: Bản đồ và tuyến đường
 
-**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe · sửa 09/12/2026 (lần 2): chặng liên tỉnh và thứ tự điểm đến theo phương tiện, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety · sửa 26/12/2026 (lần 3): App hiển thị bản đồ bằng Vietmap thay Mapbox, chờ Sang duyệt ở PR này
+**Status**: Accepted (Sang duyệt 26/10/2026) · sửa 08/12/2026 theo SPIKE-014 (Sang duyệt, PR #48) · sửa 09/12/2026: Vietmap cho tuyến xe · sửa 09/12/2026 (lần 2): chặng liên tỉnh và thứ tự điểm đến theo phương tiện, chờ Sang duyệt (PR này) · **Scope**: afp-app (`map`, seam bản đồ trong `core`) · afp-backend (`routing`, `integrations`) · `itinerary-api.md` (đường vẽ tuyến, chặng) · Data safety · sửa 26/12/2026 (lần 3): App hiển thị bản đồ bằng Vietmap thay Mapbox, chờ Sang duyệt ở PR này · sửa 31/12/2026 (lần 4): App được tải bản đồ quanh vị trí người dùng, Sang duyệt 31/12/2026
 **Người quyết**: Nhi (P3) · **Đối trọng**: Bình (P2) + agent `Mobile App Builder` · **Chặn**: F-GD1-20, 31, 32, 33 · INT-03 · OQ-01 (phần bản đồ)
 
 > Soạn 24/10/2026 · sửa 26/10/2026: đổi từ Google Maps/Routes sang **Mapbox** theo `AI_Travel_Planner_TechStack_v1.1.docx` (Sang chốt, DECISIONS 26/10). Sửa tại chỗ vì ADR còn `Proposed`. Chủ dự án Sang duyệt thành `Accepted`. Liên quan: ADR-E01 (app), E02 (cache Postgres), E03 (bộ xếp giờ dùng thời gian chặng), E04 (toạ độ, bảng liên tỉnh), E10 (token theo môi trường).
@@ -12,6 +12,8 @@
 > Sửa 09/12/2026 lần 2 (Bình chốt, Sang duyệt ở PR này): thời gian liên tỉnh lấy theo **phương tiện liên tỉnh người dùng chọn**, một nguồn cho cả gợi ý thứ tự điểm đến và chặng trong lịch trình; thay S6. Phần thay thế ở mục "Sửa 09/12/2026 lần 2".
 
 > Sửa 26/12/2026 lần 3 (Sang chốt tại chỗ "dùng vietmap" sau bản thử 26/12, Sang duyệt ở PR này): phần **App hiển thị** chuyển từ Mapbox sang **Vietmap Tilemap**; tuyến và chặng ở Backend giữ nguyên. Phần thay thế ở mục "Sửa 26/12/2026".
+
+> Sửa 31/12/2026 lần 4 (Sang chốt hướng tại chỗ "duyệt mockup, soạn sửa ADR-E05 và viết phiếu đi"; Sang duyệt S26 đến S29 cùng ngày): App được tải **ô bản đồ quanh vị trí người dùng** ở RD-02 và RD-50. Bổ sung S21, S23, S25; nhà cung cấp và phần Backend giữ nguyên. Ở mục "Sửa 31/12/2026 lần 4".
 
 ## Context
 
@@ -155,6 +157,40 @@ Sang chốt tại chỗ 26/12/2026 ("dùng vietmap") sau bản thử `spikes/vie
 - Rule 02 app, bảng "Dịch vụ phía app" dòng bản đồ; `docs/tech-stack-deps.md`; ADR-E10 (khoá bản đồ theo môi trường); `docs/rd-spec` nếu nhắc Mapbox.
 - Thêm dòng DECISIONS 26/12/2026.
 
+## Sửa 31/12/2026 lần 4 — Bản đồ quanh vị trí người dùng
+
+Sang chốt tại chỗ 31/12/2026 sau khi xem mockup `spikes/design/rd-50-ban-do-vi-tri.html` của travel-connect (TASK-225). Trước đó Sang đã chốt 29/12/2026 "giữ nút vị trí" ở RD-02 (TASK-165 §11 Q1), ghi ở ADR-AP-04 nhưng chưa ghi vào ADR này. Bổ sung S21, S23, S25; S19, S20, S22, S24 và phần Backend (mục 3 đến 5, S1 đến S18) giữ nguyên.
+
+**Vì sao đổi.** ADR này viết khi app chưa dùng vị trí máy: S14 và S25 chỉ tính tới toạ độ địa điểm và vùng người dùng tự kéo tới. Từ TASK-160 app có quyền vị trí. Người dùng không thấy chỗ mình đứng trên bản đồ thì không biết app đọc GPS đúng hay sai (BUG-059 của travel-connect).
+
+**S26. Nơi được dùng và điều kiện.** App được đặt bản đồ vào vị trí người dùng ở hai chỗ: RD-02 khi bấm "Về vị trí của tôi" hoặc "Gần bạn" (TASK-165), RD-50 bước 2 (TASK-225). Thêm chỗ thứ ba thì sửa mục này. Điều kiện chung:
+- Chỉ khi người dùng đã cho vị trí và chưa bấm "Ngừng dùng vị trí". Chưa cho thì không dựng bản đồ quanh vị trí.
+- Chấm vị trí và vòng sai số do App tự vẽ. Lớp vị trí của SDK vẫn tắt (`myLocationEnabled = false`), nên SDK không tự đọc vị trí.
+- Không gửi cho Vietmap toạ độ, sai số, tài khoản, `tripId`, tên nơi. Vietmap chỉ nhận yêu cầu ô bản đồ và địa chỉ IP như S25.
+
+**S27. Quyền trong manifest (thay phần quyền của S21).** S21 yêu cầu gỡ cả ba quyền SDK kéo vào. Nay `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` do chính App khai cho phần vị trí máy (ADR-AP-04, TASK-160, TASK-191), nên không gỡ. Vẫn gỡ `ACCESS_WIFI_STATE` và `ACCESS_BACKGROUND_LOCATION`. Bản đồ không phải lý do để thêm quyền.
+
+**S28. Hạn mức (bổ sung S23).** Bản đồ ở RD-50 mở ra mỗi lần check-in, không đợi người dùng bấm xem, nên tốn hạn mức hơn các bản đồ khác. App chỉ dựng khi đã có toạ độ, tối đa một lần cho mỗi lần mở bước 2 (trừ khi người dùng bấm "Thử lại" hoặc vị trí mất rồi có lại), không tự thử lại khi lỗi. Khoá đã kiểm trong phiên thì SDK không báo khi hết hạn mức (S22), người dùng có thể thấy chấm trên nền trống. Hết hạn mức thì mọi bản đồ trong App cùng lỗi, vì vậy OQ-VM1 phải có câu trả lời trước khi bản có TASK-225 gửi nhóm thử.
+
+**S29. Data safety (bổ sung S25).** Vietmap không nhận toạ độ nhưng suy ra được khu vực từ ô bản đồ. Google Play tính vùng dưới 3 km² là vị trí chính xác, và tính cả vị trí suy ra được ([Play Console Help](https://support.google.com/googleplay/android-developer/answer/10787469)).
+
+| Màn | Vùng Vietmap thấy | Loại theo Play |
+|---|---|---|
+| RD-50, quyền chính xác | Khung khoảng 270 × 120 m, ô bản đồ rộng khoảng 600 m (tính theo mức phóng 16,5, vĩ độ 16) | Vị trí chính xác |
+| RD-50, quyền gần đúng | Khung rộng khoảng 11 km khi sai số 2 km | Vị trí gần đúng |
+| RD-02 | Theo mức phóng đang xem; phóng to thì dưới 3 km² | Vị trí gần đúng khi chỉ có quyền gần đúng; có quyền chính xác thì khai như RD-50, soát lại khi làm TASK-165 |
+
+Khai trên Play Console trước khi bản có TASK-225 hoặc TASK-165 lên track production, cùng lúc soát xem Vietmap là bên xử lý thay hay bên được chia sẻ theo định nghĩa của Play. Chính sách quyền riêng tư nêu tên Vietmap và việc này.
+
+SDK có bộ nhớ đệm ô bản đồ, nên ô quanh chỗ đứng có thể còn trên máy sau khi đóng màn hoặc bấm "Ngừng dùng vị trí". Chưa xác nhận SDK có ghi đĩa không; kiểm ở SP-70, có thì ghi vào chính sách quyền riêng tư.
+
+**Phương án bỏ.**
+- Thu nhỏ bản đồ tới khi khung rộng từ 3 km² (khoảng 2,6 km bề ngang) để chỉ phải khai vị trí gần đúng: chấm không còn cho biết đang ở đường nào, mất mục đích của bản đồ.
+- Backend tải ảnh bản đồ rồi đưa cho App, để Vietmap không thấy IP của máy: thêm route và tốn hạn mức của khoá `default`. Vietmap vẫn thấy khu vực.
+- Không có bản đồ, chỉ ghi bằng chữ "Đã lấy được vị trí": người dùng không kiểm được vị trí đúng hay sai.
+
+**Việc phát sinh.** TASK-225; ADR-AP-04 (`architecture.md` §6) thêm RD-50; `RELEASE-GOOGLE-PLAY.md` dòng chia sẻ với bên thứ ba; design RD-50; SP-70; dòng DECISIONS 31/12/2026.
+
 ## Consequences
 
 - Tốt: token bí mật không lộ trên app; một lần gọi cho cả chặng và tuyến nên hai màn không lệch số; lưu đệm (nếu điều khoản cho phép) giảm độ trễ cho bộ xếp giờ (NFR-ATP-11).
@@ -182,7 +218,7 @@ Sang chốt tại chỗ 26/12/2026 ("dùng vietmap") sau bản thử `spikes/vie
 - ~~**Cần OQ mới:** chặng xe máy khi Mapbox không có profile xe máy~~ — đóng 08/12/2026: Valhalla `motor_scooter` (Sửa 08/12/2026 S2).
 - ~~**Cần OQ mới:** giá, quota, giới hạn Matrix và điều khoản lưu đệm của Mapbox~~ — đóng 08/12/2026: §2.10.1 cấm lưu ⇒ tuyến chuyển sang Valhalla, `route_cache` không hạn (S4). Hạn mức Mapbox còn áp cho phần hiển thị trên App.
 - ⏳ Hệ số hiệu chỉnh thời gian `auto`, `motor_scooter` nội thành (S3): tạm 1,5, chốt sau khi đo thêm. Chủ: Bình.
-- ⏳ OQ-VM1: hạn mức Tilemap của tài khoản Trial, có tính từng ô bản đồ không (S23). Chủ: Sang, xem Console.
+- ⏳ OQ-VM1: hạn mức Tilemap của tài khoản Trial, có tính từng ô bản đồ không (S23). Chủ: Sang, xem Console. Phải có trước khi bản có TASK-225 gửi nhóm thử (S28).
 - ⏳ OQ-VM2: khoá `public tile` có hạn chế được theo ứng dụng Android không, hay chỉ theo referer và IP (S20). Chủ: Sang hoặc hỏi Vietmap.
 - ⏳ OQ-VM3: yêu cầu ghi công ngoài logo Vietmap, kể cả OpenStreetMap (S24). Chủ: đọc điều khoản Vietmap.
 - ⏳ OQ-VM4: SDK Vietmap còn gửi gì ngoài yêu cầu ô bản đồ (S25). Chủ: App, bắt gói tin trên máy thật.

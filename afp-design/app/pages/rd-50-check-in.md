@@ -7,7 +7,7 @@
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-60; FR-ATP-60 đến 64; BRULE-ATP-60, 61, 62 |
 | Backend | Có, `community-api.md` v0.3 §2.12 (gợi ý nơi, đăng, sửa, xoá) và `media-api.md` v0.1.2 (ảnh) ⟨Δ 30/12 CH-188⟩. Chưa có: gắn chuyến, Kỷ niệm, Chi tiêu |
-| Phiếu app | TASK-190 bước 1 · TASK-191 bước 2 · TASK-192 bước 3, đăng · TASK-193 sửa, xoá · TASK-194 bộ lọc, khung ảnh |
+| Phiếu app | TASK-190 bước 1 · TASK-191 bước 2 · TASK-192 bước 3, đăng · TASK-193 sửa, xoá · TASK-194 bộ lọc, khung ảnh · TASK-225 bản đồ nhỏ ở bước 2 |
 | Export | [`rd-50-check-in.png`](../exports/screens/rd-50-check-in.png) · [`rd-50-check-in@states.png`](../exports/screens/rd-50-check-in@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=50`](../prototype/index.html?man=50) · mã `../prototype/man-50.js` |
 
@@ -22,6 +22,7 @@
 | Ô "Máy ảnh" đầu lưới chọn ảnh của ảnh đại diện | Không có ở lưới chọn nhiều, đúng như RD-50f | Chụp giữa chừng sẽ mất các ảnh đang chọn |
 | "Ghim bản đồ", "Dùng “{chữ đã gõ}”" (RD-50g, 50h) | Không có | Máy chủ chỉ nhận nơi có trong dữ liệu địa điểm |
 | "Tìm kiếm gần đây" (RD-50g) | Không có | PRD không đòi, cần lưu trên máy |
+| Không có bản đồ ở bước 2 | Bản đồ nhỏ có chấm vị trí | Sang duyệt mockup 31/12/2026 (TASK-225): travel-connect `spikes/design/rd-50-ban-do-vi-tri.html` |
 | Danh sách đánh số, "Mở rộng" (RD-50i, 50k) | Không có | AC-KP-62.6 chỉ có đậm, nghiêng, danh sách, xuống dòng |
 | Ảnh trên thẻ nơi (RD-50i, 50k) | Icon loại nơi | Gợi ý nơi của máy chủ không có ảnh |
 | Chip chuyến, "Ghi vào Chi tiêu" (RD-50k, 50m) | Không có tới khi Backend làm (B-43) | AC-KP-62.5 chờ route |
@@ -50,9 +51,12 @@ Tấm "Chọn ảnh", phụ "Còn chọn được {n} ảnh": lưới ảnh tron
 Bước 2, "Bạn đang ở đâu?":
 - Hàng ảnh nhỏ đã chụp. Ô tìm "Tìm quán, địa danh, địa chỉ", có nút xoá chữ.
 - Chưa gõ: chip "Dùng vị trí hiện tại" khi chưa cho vị trí; mục "Lịch trình hôm nay" (khi đang đi một chuyến); mục "Gần bạn" (trong 2 km, khi có vị trí). Mỗi dòng nơi: icon loại, tên, địa chỉ, khoảng cách.
+- Đã có vị trí mà quanh đó không có nơi nào: "Không có nơi nào trong 2 km quanh bạn. Hãy tìm theo tên nơi." ở mục "Gần bạn", hoặc thay câu gợi ý rỗng khi hôm nay không có lịch.
+- Đã có vị trí thì trên cùng danh sách có bản đồ nhỏ, cao 144dp, bo góc `radius.md`, đứng yên. Chấm `color.primary` viền trắng ở giữa, vòng `color.primary` nhạt là sai số. Góc trên bên phải có nút tròn "Đọc lại vị trí". Dưới bản đồ: "Vị trí của bạn, sai số khoảng {x}". Logo Vietmap và nút ghi công do SDK vẽ, không bị che.
+- Chỉ có vị trí gần đúng thì bản đồ thu nhỏ để thấy trọn vòng sai số; dòng gần đúng thay cho dòng sai số. Đang gõ tìm thì không có bản đồ.
 - Chỉ cho vị trí gần đúng: dòng "Đang dùng vị trí gần đúng nên bài có thể không được xác thực." và nút "Dùng vị trí chính xác". Bấm mà mức chưa đổi thì nút thành "Mở Cài đặt".
 - Đang gõ: tối đa 8 kết quả; không có thì "Không tìm thấy nơi nào tên “{chữ}”.", "Chỉ check-in được nơi đã có trong ứng dụng.".
-- Tấm trước khi xin quyền: "Cho phép dùng vị trí", "Travel Connect dùng vị trí để gợi ý nơi gần bạn và xác nhận bạn đang ở đó. Vị trí gửi lên máy chủ lúc bạn chọn nơi và đăng bài, không được lưu lại.", nút "Tiếp tục", "Để sau".
+- Tấm trước khi xin quyền: "Cho phép dùng vị trí", "Travel Connect dùng vị trí để gợi ý nơi gần bạn và xác nhận bạn đang ở đó. Vị trí gửi lên máy chủ lúc bạn chọn nơi và đăng bài, không được lưu lại. Bản đồ do Vietmap cung cấp nên Vietmap biết khu vực bạn đang đứng.", nút "Tiếp tục", "Để sau".
 
 Bước 3, "Check-in" (sửa bài thì "Sửa bài"):
 - Thẻ nơi: icon loại nơi, tên, địa chỉ (thiếu thì "Địa chỉ: chưa xác định"), icon bút để đổi nơi (sửa bài thì không đổi được).
@@ -72,7 +76,7 @@ Menu bài của mình: "Sửa bài", "Ai xem được", "Xoá bài" (đỏ). H�
 
 ## Component
 
-`AppBar`, `IconButton`, `Button`, `ChipGroup`, `SearchField`, `PlaceRow`, `BottomSheet`, `Dialog`, `MoneyField`, `TextField`, `RatingInput`, `Snackbar`, `PostCard`.
+`AppBar`, `IconButton`, `Button`, `ChipGroup`, `SearchField`, `PlaceRow`, `BottomSheet`, `Dialog`, `MoneyField`, `TextField`, `RatingInput`, `Snackbar`, `PostCard`, `MapView`.
 Chưa có trong MASTER: màn ảnh nền tối (dải ảnh nhỏ, dải bộ lọc, chọn khung ảnh), lưới chọn nhiều ảnh có số thứ tự, ô chữ có định dạng, bốn hàng chấm sao theo mặt.
 
 ## Trạng thái
@@ -80,6 +84,9 @@ Chưa có trong MASTER: màn ảnh nền tối (dải ảnh nhỏ, dải bộ l�
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Chưa cho dùng máy ảnh | Tấm giải thích quyền máy ảnh dùng chung với ảnh đại diện (TASK-177) | "Tiếp tục"; đã từ chối thì có "Mở Cài đặt"; nút chọn ảnh vẫn dùng được |
+| Đang đọc vị trí lần đầu | Khung cao bằng bản đồ và dòng sai số, "Đang tìm vị trí của bạn"; bên dưới là khung chờ | Vẫn tìm được nơi theo tên |
+| Vừa đổi giữa gần đúng và chính xác | Bản đồ cũ giữ nguyên, bên dưới ghi "Đang tìm vị trí của bạn" | Không có |
+| Không tải được bản đồ | "Không tải được bản đồ." trong khung; dòng sai số, khoảng cách, "Gần bạn" vẫn có | "Thử lại" |
 | Đủ 6 ảnh | Không còn ô "+"; chọn thêm: "Mỗi bài tối đa 6 ảnh." | Xoá bớt |
 | Xoá một ảnh | Snackbar "Đã xoá ảnh" | "Hoàn tác" |
 | Ở xa nơi này | Dòng vị trí xám, bài ghi "Chưa xác thực vị trí" | Vẫn đăng được |
@@ -96,8 +103,9 @@ Chưa có trong MASTER: màn ảnh nền tối (dải ảnh nhỏ, dải bộ l�
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Bài check-in, ảnh, ai xem được, chấm điểm, chi phí | `CheckIn` (`community-api.md` v0.3 §3.14) | Không chấm, không chi phí, không lời kể: ẩn |
-| Nơi trong lịch hôm nay, nơi gần, tìm nơi | `POST community/checkin/place-suggestions`: `todayPlaces`, `nearbyPlaces`, `searchResults` | Mục trống thì ẩn |
+| Nơi trong lịch hôm nay, nơi gần, tìm nơi | `POST community/checkin/place-suggestions`: `todayPlaces`, `nearbyPlaces`, `searchResults` | Mục trống thì ẩn, trừ "Gần bạn" khi đã có vị trí (câu ở Bố cục, bước 2) |
 | Khoảng cách | `distanceMeters` | `null`: ẩn |
+| Chấm vị trí, sai số | Vị trí của máy, không gửi sai số đi đâu | Không có vị trí: không có bản đồ. Máy không báo sai số: "Vị trí của bạn", không có vòng |
 | Địa chỉ | `address` | Bước 2: tên thành phố; bước 3: "Địa chỉ: chưa xác định" |
 | Ghi vào Chi tiêu, Kỷ niệm | Chưa có trong contract | Không hiện |
 
