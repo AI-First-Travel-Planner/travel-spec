@@ -3,8 +3,8 @@
 **Complexity**: M (công ~8h; quy trình cỡ L theo rule 11 vì vượt 12 file và sửa hai màn; không endpoint mới) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: TASK-113 (blocks, đã vào `main`) — đọc chuyến chia sẻ · TASK-086, TASK-087 (blocks, đã vào `main`) — RD-56 · TASK-043, TASK-044 (blocks, đã vào `main`) — RD-15 · `community-api.md` v0.6, `place-api.md` v0.11 (contract, signed)
-**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-193 và TASK-201 (`lib/app/community_navigator.dart`). PR travel-connect #334 (TASK-193) và #343 (TASK-194) đang mở cũng sửa file này. Phiếu này chỉ đổi hai hàm `openTripVideo`, `openTripMap`; PR vào sau thì gộp `main`
-**Trạng thái**: Sang chốt cách làm và duyệt phiếu ngày 31/12/2026 (§11 A1). Tự soát theo `/task-review` 31/12/2026, chưa soát độc lập: chạy lượt đó đạt PASS rồi mới `/implement-task`.
+**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-193 và TASK-201 (`lib/app/community_navigator.dart`). PR travel-connect #334 (TASK-193) và #343 (TASK-194) đang mở cũng sửa file này. Phiếu này chỉ đổi hai hàm `openTripVideo`, `openTripMap`; PR vào sau thì gộp `main`. Đụng thêm ba phiếu phim theo video mẫu, viết cùng ngày: TASK-222 (`film_timeline.dart`, `recap_screen.dart`), TASK-223 (`recap_film.dart`, `recap_screen.dart`), TASK-224 (`film_timeline.dart`, `recap_screen.dart`), đều trong `lib/features/trip_recap/`; phiếu vào sau thì gộp `main` và làm theo §11 A7
+**Trạng thái**: Sang chốt cách làm và duyệt phiếu ngày 31/12/2026 (§11 A1). `/task-review` 31/12/2026: NEEDS-FIX ở mục C, F, H. Đã bổ sung §7, §9 (AC-T221-12), §10 (dữ liệu mẫu, TC-T221-19 đến 21), §11 (A6, A7); Sang duyệt phần bổ sung 31/12/2026; soát lại đạt PASS rồi mới `/implement-task`.
 
 ## 1. Mục đích & Phạm vi
 
@@ -23,7 +23,7 @@ Máy chủ trả cho người xem tên, giờ, toạ độ từng nơi nhưng kh
 
 | Nguồn | Phần dùng |
 |---|---|
-| PRD | FR-KP-64 (AC-KP-64.1) · FR-LT-35 (AC-LT-35.1 đến 35.4; nguồn có RD-10e) · FR-CD-51 (AC-CD-51.1, 51.2) · R-08.7 |
+| PRD | FR-KP-64 (AC-KP-64.1) · FR-LT-35 (AC-LT-35.1 đến 35.4; nguồn có RD-10e) · FR-CD-51 (AC-CD-51.1, 51.2) · R-08.7. Hai chỗ làm khác PRD: §11 A6 |
 | Feature List | F-64 · F-35 · F-51 |
 | Userflow | UF-08 |
 | Design | `afp-design/app/pages/rd-10-chuyen-duoc-chia-se.md`, `rd-56-ban-do-chuyen-di.md`, `rd-15-nhin-lai-chuyen-di.md` (cả ba có dòng ⟨Δ 31/12 TASK-221⟩) · export `rd-10-chuyen-duoc-chia-se@states.png` (khung 10e), `rd-56-ban-do-chuyen-di.png`, `rd-15-nhin-lai-chuyen-di.png` |
@@ -117,6 +117,13 @@ n/a: không lưu trên máy.
 | `PLACE_NOT_FOUND` | 404 | Không tìm thấy địa điểm. | Place not found. | Ẩn dải ảnh như TASK-145, không báo |
 | Lỗi 5xx, thân sai dạng | — | — | — | Trạng thái lỗi, "Thử lại" |
 | Mất mạng | — | — | — | Trạng thái mất mạng, "Thử lại" |
+| `AUTH_TOKEN_MISSING` | 401 | Vui lòng đăng nhập. | Please sign in. | Như dưới bảng |
+| `AUTH_TOKEN_INVALID` | 401 | Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại. | Invalid session. Please sign in again. | Như dưới bảng |
+| `AUTH_TOKEN_EXPIRED` | 401 | Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại. | Session expired. Please sign in again. | Như dưới bảng |
+| `AUTH_SESSION_REVOKED` | 401 | Bạn đã đăng xuất. Vui lòng đăng nhập lại. | You have signed out. Please sign in again. | Như dưới bảng |
+| `ACCOUNT_NOT_REGISTERED` | 403 | Vui lòng xác nhận đủ 18 tuổi và đồng ý điều khoản để tiếp tục. | Please confirm you are 18+ and accept the terms to continue. | Như dưới bảng |
+
+Lỗi phiên (năm mã cuối, `account-api.md` §4.1): khi đọc chuyến thì hiện trạng thái lỗi có "Thử lại" như RD-56, RD-15 hiện nay; màn không tự đóng, không báo chuyến ngừng chia sẻ. Đưa về đăng nhập do `app.dart` lo ở lần đọc lại tài khoản. Khi đọc ảnh nơi thì ẩn dải ảnh như TASK-145.
 
 ## 8. NFR liên quan
 
@@ -135,10 +142,21 @@ NFR-02 · NFR-10 (đủ 4 trạng thái) · NFR-11 (vùng chạm 48dp, cỡ ch�
 - **AC-T221-9** — IF tải lỗi hoặc mất mạng, THEN THE SYSTEM SHALL hiện trạng thái tương ứng có "Thử lại"; WHEN bấm "Thử lại", THE SYSTEM SHALL tải lại chuyến.
 - **AC-T221-10** — THE SYSTEM SHALL giữ nguyên RD-56 và RD-15 của chuyến mình: tuyến, ngày tháng, "Xuất video", "Mở lịch trình".
 - **AC-T221-11** — IF vị trí, địa chỉ hoặc điểm đánh giá của một nơi sai dạng, THEN THE SYSTEM SHALL coi phần đó là thiếu và vẫn hiện cả chuyến.
+- **AC-T221-12** — IF máy chủ trả lỗi phiên (`AUTH_*`, `ACCOUNT_NOT_REGISTERED`) khi đọc chuyến, THEN THE SYSTEM SHALL hiện trạng thái lỗi có "Thử lại", không đóng màn và không báo chuyến ngừng chia sẻ.
 
 ## 10. Test Cases
 
 Bản đồ thay bằng `test/support/recording_app_map.dart`; repository giả chỉ nằm trong `test/`.
+
+**Dữ liệu của TC-T221-3 và TC-T221-5.** Chuyến có hai điểm đến: `d1` "Đà Nẵng", `d2` "Hội An", nên tên chuyến là "Đà Nẵng, Hội An", khác tên điểm đến của từng ngày.
+
+| Ngày | `destinationId` | Nơi, theo thứ tự |
+|---|---|---|
+| 1 | `d1` | 1: `type` `attraction`, `category` `beach`, có vị trí · 2: `type` `dining`, không có vị trí · 3: `type` `lodging`, có vị trí |
+| 2 (chỉ TC-T221-5) | `d2` | Một nơi, không có vị trí |
+| 3 (chỉ TC-T221-5) | `d9`, không có trong `destinations` | Một nơi, có vị trí |
+
+"Loại lạ" ở TC-T221-3 là lượt kiểm thứ hai: cùng chuyến, đổi `type` của nơi 3 thành `spa`.
 
 | Mã | Tình huống | Kỳ vọng |
 |---|---|---|
@@ -160,6 +178,9 @@ Bản đồ thay bằng `test/support/recording_app_map.dart`; repository giả 
 | TC-T221-16 | Khung 360×640, chữ 130%, ẩn ngày đi, cả hai màn | Không tràn; nút cao từ 48 |
 | TC-T221-17 | Test cũ của RD-56, RD-15, RD-10 | Xanh, không đổi giá trị kỳ vọng nào |
 | TC-T221-18 | Staging thật: mở một chuyến từ bảng tin | Có ít nhất một nơi có vị trí nằm trong Việt Nam. Thiếu token thì tự bỏ qua |
+| TC-T221-19 | Widget RD-56: chuyến 2 ngày, `date` `null`; xem thẻ nổi của nơi đang chọn; chọn "Tất cả" rồi mở danh sách | Dòng ngày của thẻ nổi là "Ngày 1"; danh sách có tiêu đề "Ngày 1", "Ngày 2"; cả màn không có chữ nào chứa "thg" hay tên thứ ("Th 2" đến "Th 7", "CN") |
+| TC-T221-20 | Widget RD-15: lỗi 500 rồi "Thử lại"; mất mạng rồi "Thử lại"; lần tải sau thành công | Mỗi lần bấm tải lại chuyến đúng một lần; phim hiện ra |
+| TC-T221-21 | Widget RD-56 và RD-15: 401 `AUTH_TOKEN_EXPIRED`; 403 `ACCOUNT_NOT_REGISTERED` | Trạng thái lỗi có "Thử lại"; màn còn mở; không có snackbar |
 
 Không gọi AI, không cần eval case. **Map TEST_PLAN:** SP-66.
 
@@ -170,6 +191,8 @@ Không gọi AI, không cần eval case. **Map TEST_PLAN:** SP-66.
 - A3: chỗ thiếu tuyến ghi "Không có dữ liệu tuyến đường", đúng chữ của page spec RD-56 và app, thay cho "chưa xác định" trong bản mô tả đã chốt.
 - A4: toạ độ có trong contract và trong mã Backend trên `main` ngày 31/12/2026. Chưa gọi thử staging; TC-T221-18 kiểm việc này.
 - A5: camera đi theo đường thẳng giữa hai nơi là chuyển cảnh, không phải tuyến, nên không vẽ (như TASK-043 AC-5).
+- A6: hai chỗ làm khác PRD v0.10, theo A1, chỉ áp cho chuyến được chia sẻ; chuyến của mình vẫn đúng PRD. (1) AC-LT-35.1 có "tuyến nối hai nơi liền nhau": ở đây chưa có tuyến, chờ Q1. (2) AC-CD-51.1 báo "Mở tab Lịch trình để thêm địa điểm có vị trí.": ở đây ghi "Chưa có địa điểm nào định vị được trên bản đồ.". PRD cần thêm hai ngoại lệ này, chờ Sang duyệt câu chữ; không chặn phiếu.
+- A7: TASK-222, 223, 224 vào `main` trước thì phiếu này làm thêm khi gộp: ẩn tên và ảnh của người đang xem trong phim (TASK-224 A2); đọc thêm `coverPhoto` của nơi (`place-api.md` §3.1) và dùng luật ảnh của TASK-223 §6 (TASK-223 A4). Phiếu này vào trước thì hai việc đó do TASK-223, 224 làm.
 - Q1 (Backend): cần tuyến, phương tiện, thời gian, quãng đường giữa các nơi trong `SharedTrip`. Handoff ở travel-connect `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md`, chờ Sang duyệt. Khi có thì nối bằng phiếu riêng, không chặn phiếu này.
 
 ## 12. Files to Create/Modify
