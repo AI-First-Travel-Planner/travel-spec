@@ -5,6 +5,12 @@
 **Dependencies**: TASK-135 (blocks, đã vào `main`) — RD-03 Trò chuyện · TASK-111 (blocks, đã vào `main`) — `PeopleApi`, `PersonProfileDto`, RD-08 · TASK-016 (blocks, đã vào `main`) — `UsernameRule` · `community-api.md` v0.2 §2.1, §3.1 (contract, backend đã chạy)
 **Parallel**: no — `task-collision.sh` ngày 30/12/2026: phiếu chưa có mã trong `main` đụng file là TASK-162 và TASK-164 (`community_repository.dart`, `mock_community_repository.dart`, `app_vi.arb` và 2 tệp sinh; TASK-164 thêm `sample_overrides_test.dart`), TASK-165, 184, 185, 186, 035 đến 039, 043, 044, 107 (`app_vi.arb` và 2 tệp sinh). Các phiếu này sửa phần khác của file; PR vào sau thì gộp `main` và sinh lại l10n
 **Trạng thái**: Sang giao việc và duyệt mockup ngày 30/12/2026, cho sửa bốn ca test cũ (§11 A5). Soát phiếu ngày 30/12/2026: PASS. Quy trình cỡ L (rule 11).
+**Thay đổi** ⟨Δ 01/01 TASK-187⟩: màn Tìm bạn bè chuyển sang `GET /api/app/v1/community/profiles/search` (`community-api.md` v0.5), tìm theo một phần tên, ra nhiều người. Sang giao nối ngày 31/12/2026. Tiêu chí và ca kiểm đang dùng ở travel-connect `docs/progress/journal/2027-01-01-task-187-tim-theo-mot-phan-ten.md`; màn ở `rd-03-tro-chuyen.md`. Những chỗ dưới đây hết hiệu lực với màn này, giữ lại để tra:
+- §1 "Ngoài phạm vi", dòng tìm theo tên hiển thị hoặc một phần tên; §11 A2; §11 A4 (tối thiểu nay là 2 ký tự).
+- FR-T187-3 (tên ô, "@", 30 ký tự, câu báo ký tự sai, tối thiểu 3 ký tự), FR-T187-4 (một dòng, "Đây là bạn", "Đang theo dõi bạn"), FR-T187-6 phần mở Trang cá nhân; AC-T187-2, 3 và 5 phần tương ứng.
+- §4: ba dòng Chưa tìm, ký tự sai, dưới 3 ký tự; tên ô khi trình đọc màn hình đọc. §5: route và bảng field. §6 mục 4: nay theo chặn, bỏ chặn, không theo `hideRevision`.
+- §10: TC-T187-10, 12, 14, 15, 16, 19, 20, 22 đổi kỳ vọng; thêm TC-T187-28 đến 32.
+- Còn hiệu lực: route `by-username` và TC-T187-1 đến 3, nay phục vụ tấm mời ở RD-13 (TASK-232).
 
 ## 1. Mục đích & Phạm vi
 
