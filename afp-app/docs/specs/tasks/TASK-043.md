@@ -6,6 +6,8 @@
 **Parallel**: no — đụng các phiếu cùng nhóm việc chưa có commit `feat` trên `main` ngày 30/12 (`task-collision.sh "Hoàn thiện" TASK-043`): `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 044, 094, 107, 162, 164, 165 · `lib/core/l10n/gen/app_localizations.dart` với TASK-035, 036, 037, 038, 039, 044, 094, 107, 162, 164, 165 · `lib/core/l10n/arb/app_vi.arb` với TASK-035, 036, 037, 038, 039, 044, 094, 107, 162, 164, 165 · `lib/core/di/data_overrides.dart` với TASK-034, 035, 037, 038, 039, 040, 094, 152, 162, 164 · `lib/core/design_system/tokens/app_icons.dart` với TASK-165 · `lib/core/map/app_map.dart` với TASK-107, 165 · `test/support/recording_app_map.dart` với TASK-107, 165 · `lib/core/map/vietmap_app_map.dart` với TASK-107, 165 · `lib/features/trip_recap/state/recap_controller.dart` với TASK-044 · `lib/features/trip_recap/presentation/recap_screen.dart` với TASK-044
 **Trạng thái**: viết lại 30/12/2026 để đọc staging thật, bỏ dữ liệu giả (Sang giao làm RD-15 ngày 30/12/2026: "Staging có dữ liệu bản đồ để dựng"). Bản 22/12 là phiếu UI dữ liệu giả. Chỗ đổi so với AC, TC cũ liệt kê ở §11.
 
+> ⟨Δ 31/12⟩ TASK-222 thay thời lượng, mức phóng, tốc độ trôi (FR-T043-2, TC-04, TC-20), ghim, nền sáng tối và cảnh sang ngày (FR-T043-4); TASK-223 thay thẻ nơi; TASK-224 thêm bìa ở đầu và thẻ kết ở cuối (AC-2, TC-05, TC-10, TC-11, TC-12). Bảng đổi giá trị ở §11 của từng phiếu. Sang chốt 31/12/2026.
+
 ## 1. Mục đích & Phạm vi
 
 Người dùng có lịch đã lưu nhưng chưa có cách xem lại cả chuyến. Phiếu này dựng phim ngắn trên bản đồ:

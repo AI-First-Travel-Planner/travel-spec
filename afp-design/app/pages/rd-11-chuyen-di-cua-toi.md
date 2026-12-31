@@ -22,7 +22,7 @@ Danh sách, từ trên xuống:
 - Email chưa xác minh: dải "Email của bạn chưa được xác minh. Chưa xác minh thì không đặt lại mật khẩu được." kèm nút "Gửi lại email" (RD-72).
 - Yêu cầu vào chuyến đang chờ (từ RD-13): mỗi yêu cầu một dòng "Chuyến của {tên}", dòng phụ "Chờ {tên} đồng ý".
 - Nhóm "Đang đi": thẻ lớn có ảnh bìa, dòng "Ngày {n}/{tổng}", tên chuyến, dòng việc kế tiếp "{giờ} {tên nơi}" hoặc "Hôm nay không còn hoạt động". Góc thẻ có nút ba chấm.
-- Nhóm "Sắp đi" rồi "Đã đi": mỗi chuyến một thẻ dạng vé. Bên trái: tên chuyến, dòng ngày "{dd/mm} – {dd/mm/yyyy}", hai ô số "Ngày" và "Người đi". Bên phải: ảnh bìa. Nút ba chấm ở góc.
+- Nhóm "Sắp đi" rồi "Đã đi": mỗi chuyến một vé nằm ngang, cùng mẫu với RD-36: tên, dòng phụ, "Ngày", "Ngày đi", "Tình trạng", ảnh bìa bên phải đường xé. Nút ba chấm ở góc phần chữ ⟨Δ 31/12 Sang duyệt mockup⟩. Ô "Người đi" không còn trên vé.
 - Tên chuyến là hai điểm đến đầu, nối dấu phẩy; từ ba nơi thêm "và {n} nơi". Chuyến mới nhất đứng đầu mỗi nhóm.
 - Thẻ đang chờ thì dòng ngày đổi thành nhãn trạng thái có icon: "AI đang lên lịch trình", "Chờ chọn phương án", "Có phương án mới", "Lịch trình chưa khớp", "Chưa có lịch trình", "Chưa tải về máy". "Lịch trình chưa khớp" dùng màu cảnh báo.
 - Nút nổi "+" ở góc dưới, nhãn đọc màn hình "Lên lịch chuyến mới". Ẩn khi danh sách rỗng.

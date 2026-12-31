@@ -15,16 +15,20 @@
 - Ra: "Đã lưu" (màn Đã lưu), "Ví" (thuộc RD-22 Chi tiêu), "Cài đặt" (RD-39). Chạm một chuyến mở chuyến đó: RD-63 khi đã có lịch, thông tin chuyến khi chưa có ⟨Δ 30/12 TASK-172⟩. Nút đổi ai xem được mở Chia sẻ chuyến đi (RD-14). Chạm một check-in mở bài (RD-09). Chạm người trong danh sách theo dõi mở trang người đó (RD-08). Nút trống mở lên lịch với AI (RD-01); nút mở Check-in (RD-50) có khi làm xong RD-50 ⟨Δ 30/12 TASK-172⟩.
 
 ## Bố cục
-Thanh trên: tên hiển thị lớn, "@tên người dùng" nhỏ bên dưới. Bên phải ba nút icon: "Đã lưu", "Ví", "Cài đặt". Có thanh điều hướng đáy, mục "Tài khoản" đang chọn.
+Thanh trên: "@tên người dùng" lớn, đậm, kèm icon bút; chạm cả dòng là mở "Sửa hồ sơ". Tên dài thì nhỏ chữ và xuống dòng, không cắt. Chưa đặt tên người dùng thì dòng này là tên hiển thị. Bên phải ba nút icon: "Đã lưu", "Ví", "Cài đặt" ⟨Δ 31/12 Sang duyệt mockup⟩. Có thanh điều hướng đáy, mục "Tài khoản" đang chọn.
 
 Từ trên xuống:
-- Ảnh đại diện tròn có nút máy ảnh nhỏ ("Đổi ảnh đại diện"). Bên cạnh là giới thiệu và nút icon Instagram, Facebook (chỉ hiện cái đã điền). Chưa có giới thiệu và liên kết thì thay bằng nút chữ "Thêm vài dòng giới thiệu và liên kết mạng xã hội để mọi người biết thêm về bạn."
-- Hai nút số: "{n} người theo dõi", "{n} đang theo dõi". Chạm số nào mở tấm của số đó, kể cả khi là 0 ⟨Δ 30/12 TASK-183⟩.
-- Nút "Sửa hồ sơ" có icon bút.
+- Ảnh đại diện tròn có nút máy ảnh nhỏ ("Đổi ảnh đại diện"). Bên cạnh là tên hiển thị, dưới tên là hai số theo dõi ⟨Δ 31/12 Sang duyệt mockup⟩.
+- Dưới ảnh, rộng hết màn: giới thiệu và nút icon Instagram, Facebook (chỉ hiện cái đã điền). Chưa có giới thiệu và liên kết thì thay bằng nút chữ "Thêm vài dòng giới thiệu và liên kết mạng xã hội để mọi người biết thêm về bạn."
+- Hai nút số: số đậm ở trên, "người theo dõi", "đang theo dõi" ở dưới. Trình đọc màn hình đọc liền "{n} người theo dõi" ⟨Δ 31/12 Sang duyệt mockup⟩. Chạm số nào mở tấm của số đó, kể cả khi là 0 ⟨Δ 30/12 TASK-183⟩.
 - Khi đã tới ít nhất một nơi (chuyến đang đi hoặc đã đi, không tính chuyến sắp đi ⟨Δ 30/12 TASK-172⟩): tiêu đề "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh tại từng thành phố, góc có nút "Mở bản đồ lớn". Hai thành phố sát nhau chung một ghim có số. Hoàng Sa, Trường Sa ghi nhãn "Việt Nam".
-- Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}". Dưới là danh sách:
-  - Check-in: thẻ bài như ở Khám phá.
-  - Chuyến đi: thẻ có "Bạn", "Chuyến đi · {mức xem}", nút icon đổi ai xem được. Mức xem là "Riêng tư", "Chỉ link" hoặc "Công khai". Chuyến đã lưu lịch ghi khoảng ngày và "Đang đi", "Sắp đi" hoặc "Đã đi"; chuyến khác ghi câu trạng thái như RD-11. Thứ tự như RD-11. ⟨Δ 30/12 TASK-172⟩
+- Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}", cuối hàng là hai nút "Xem lưới" và "Xem khung" ⟨Δ 31/12 Sang duyệt mockup⟩. Mặc định xem khung. RD-36 và RD-08 dùng chung lựa chọn, nhớ tới khi tắt app. Dưới là danh sách:
+  - Xem khung: check-in là thẻ bài như ở Khám phá; chuyến đi là vé nằm ngang.
+  - Xem lưới: hai cột, mọi ô cao bằng nhau. Check-in là ô ảnh kín có tên nơi và "Check-in · {ngày}". Chuyến đi là vé đứng, góc ảnh có icon ai xem được.
+  - Vé nằm ngang: bên trái là tên, một dòng phụ và ba thông tin ngắn; đường xé; bên phải là ảnh. Vé nào cũng cao bằng nhau. Nơi chưa có ảnh thì hiện icon, không mượn ảnh nơi khác.
+  - Vé đứng: ảnh ở trên, đường xé, tên và một dòng tóm tắt.
+  - Ba thông tin trên vé của mình: "Ngày", "Ngày đi", "Tình trạng". Dòng phụ là nơi đến; tên chuyến trùng nơi đến thì ghi khoảng ngày.
+  - Chuyến đi, xem khung: trên vé có ảnh và tên của mình, "Chuyến đi · {mức xem}", nút icon đổi ai xem được ⟨Δ 31/12 Sang duyệt mockup⟩. Mức xem là "Riêng tư", "Chỉ link" hoặc "Công khai". Chuyến đã lưu lịch ghi khoảng ngày và "Đang đi", "Sắp đi" hoặc "Đã đi"; chuyến khác ghi câu trạng thái như RD-11. Thứ tự như RD-11. ⟨Δ 30/12 TASK-172⟩
 
 Tấm trượt "Sửa hồ sơ": ảnh đại diện có nút máy ảnh; ô "Tên hiển thị" (tối đa 50); ô "Tên người dùng" có "@" phía trước (tối đa 30), dòng nhắc "Bạn bè gõ tên này để mời bạn đi cùng"; ô "Giới thiệu ngắn" gợi ý "Bạn thích đi đâu, ăn gì?" (tối đa 280); ô "Instagram", "Facebook" (dán cả đường link thì chỉ giữ tên); công tắc "Hồ sơ công khai"; nút "Lưu".
 
@@ -50,7 +54,8 @@ Bản đồ lớn: toàn màn, kéo để xem, nút phóng to và thu nhỏ. Tha
 
 Màn "Đã lưu": thanh trên nút quay lại, tiêu đề "Đã lưu". Thẻ "Địa điểm", "Bài viết", "Lịch trình", "Sự kiện", kèm số.
 - Địa điểm: ảnh hoặc icon loại nơi, tên, địa chỉ (thiếu thì "Địa chỉ: chưa xác định"), ghi chú lúc lưu, nút dấu trang để bỏ lưu.
-- Bài viết, Lịch trình: lưới ảnh hai cột, tên và người đăng, nút dấu trang.
+- Bài viết: lưới ảnh hai cột, tên và người đăng, nút dấu trang.
+- Lịch trình: lưới hai cột vé đứng, có tên người đăng ở chân vé, nút dấu trang ở góc ảnh ⟨Δ 31/12 Sang duyệt mockup⟩.
 - Sự kiện: dòng sự kiện, nút dấu trang.
 
 ## Component
