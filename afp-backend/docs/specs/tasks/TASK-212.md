@@ -11,7 +11,7 @@ Ví dụ: Lan tạo chuyến Đà Nẵng, mời Minh bằng tên người dùng;
 
 **In-scope:** `collab-api.md` v0.1 §2; ba loại thông báo `trip.*`; xoá tài khoản.
 
-**Out-of-scope:** quyền trên lịch trình (TASK-213); nhóm chat (TASK-214); bình chọn, nhật ký thay đổi, link mời, chia tiền; phía App.
+**Out-of-scope:** quyền trên lịch trình (TASK-213); nhóm chat (TASK-214); bình chọn, nhật ký thay đổi, chia tiền; phía App.
 
 ## 2. Truy vết
 | Loại | ID | Ghi chú |
@@ -26,8 +26,10 @@ Ví dụ: Lan tạo chuyến Đà Nẵng, mời Minh bằng tên người dùng;
 - **FR-T212-1 — Chủ chuyến giữ ở `trip.account_id`.** Bảng `trip_member` chỉ có thành viên khác và người chỉ có tên (Q-DB-05).
 - **FR-T212-2 — Module `collab`** giữ lời mời, mã, yêu cầu. Module `trip` giữ thành viên và là nơi duy nhất trả lời "người này có vai trò gì".
 - **FR-T212-3 — Khoá theo chuyến.** Mọi lần thêm người khoá dòng chuyến rồi mới đếm, nên không vượt 10 người khi nhiều người vào cùng lúc.
-- **FR-T212-4 — Vào chuyến một lần.** Nhận lời, được duyệt, được mời cùng lúc ⇒ một dòng thành viên; lời mời và yêu cầu còn lại của người đó với chuyến bị xoá cùng giao dịch.
+- **FR-T212-4 — Vào chuyến một lần.** Nhận lời, được duyệt, được mời cùng lúc ⇒ một dòng thành viên; yêu cầu còn lại của người đó với chuyến bị xoá cùng giao dịch; lời mời đã nhận giữ trạng thái `accepted` để nhận lại vẫn trả `200`, và bị xoá khi họ rời chuyến.
 - **FR-T212-5 — Mã.** Sinh bằng bộ sinh ngẫu nhiên an toàn; duy nhất toàn hệ. Mỗi người tối đa 10 lần nhập trong 10 phút, đếm cả lần đúng.
+- **FR-T212-5b — Link mời.** `GET /j/{code}` dùng khung trang của link chia sẻ (TASK-207), không tra mã, không log mã.
+- **FR-T212-5c — Vai trò mặc định** khi được mời, được duyệt là Người xem.
 - **FR-T212-6 — Thông báo** ghi sau khi giao dịch chính xong, hỏng thì giữ việc gốc như các loại đang có.
 - **FR-T212-7 — Xoá tài khoản.** Trước khi xoá: mỗi chuyến của người đó có Người sửa ⇒ chuyển cho Người sửa vào sớm nhất.
 - **FR-T212-8 — Log** chỉ id. Không log tên, mã, tên người dùng.
@@ -38,11 +40,12 @@ Theo contract. Không gọi dịch vụ ngoài.
 ## 5b. Data model & Migration
 `V57__trip_member.sql`:
 - `trip_member`: `id`, `trip_id` (cascade), `account_id` (cascade, trống với người chỉ có tên), `name`, `role`, `joined_at`. Duy nhất `(trip_id, account_id)` và `(trip_id, lower(name))`.
-- `trip_invitation`: `id`, `trip_id`, `invitee_id`, `inviter_id` (đều cascade), `role`, `status` (`pending` · `declined` · `accepted`), `created_at`, `expires_at`, `notified_at`. Duy nhất `(trip_id, invitee_id)`.
-- `trip_join_code`: `trip_id` khoá chính, `code` duy nhất, `created_at`, `expires_at`.
-- `trip_join_request`: `id`, `trip_id`, `applicant_id`, `created_at`, `notified_at`. Duy nhất `(trip_id, applicant_id)`.
+- `trip_invitation`: `id`, `trip_id`, `invitee_id`, `inviter_id` (đều cascade), `role`, `status` (`pending` · `declined` · `accepted`), `created_at`, `expires_at`. Duy nhất `(trip_id, invitee_id)`.
+- `trip_join_code`: `trip_id` khoá chính, `code` duy nhất, `expires_at`.
+- `trip_join_request`: `id`, `trip_id`, `applicant_id`, `created_at`. Duy nhất `(trip_id, applicant_id)`.
 - `trip_join_attempt`: `account_id`, `at`.
-- `notification`: thêm ba loại, ba đích vào ràng buộc.
+- `notification`: thêm ba loại, ba đích vào ràng buộc. Chống lặp 24 giờ đọc từ chính bảng này.
+- `assistant_conversation`: chỉ mục cuộc được giữ đổi từ `trip_id` sang `(trip_id, account_id)`, để mỗi thành viên có cuộc La Cà riêng về chuyến.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 | Tình huống | Xử lý |
@@ -77,6 +80,7 @@ Theo contract §4.
 | TC-06 | Integration | Đổi vai trò, đưa ra, rời, chuyển quyền; từng việc với `editor`, `viewer`, người ngoài | `403` hoặc `404` đúng bảng quyền |
 | TC-07 | Integration | Nhiều người nhận lời song song khi còn một chỗ | Đúng một người vào |
 | TC-08 | Integration | Xoá tài khoản Trưởng nhóm: có Người sửa, chỉ có Người xem | Chuyển; xoá |
+| TC-10 | Web `JoinLinkPageControllerTest` | Trang link mời: mở không đăng nhập, mã đúng dạng, sai dạng, không log mã | Đúng §3.8 |
 | TC-09 | Integration | Thông báo: ba loại, chữ, đích, `available`, không lặp trong 24 giờ | Đúng contract |
 
 Eval: không có AI — không cần eval case (rule 07).

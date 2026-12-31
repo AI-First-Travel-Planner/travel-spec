@@ -1377,7 +1377,7 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 
 ### FR-BE-68 — Đi cùng nhau
 
-- **Mô tả:** Một chuyến có nhiều thành viên với vai trò; mời bằng tên người dùng, vào bằng mã có duyệt, thêm người chỉ có tên; thành viên xem và sửa cùng một lịch trình.
+- **Mô tả:** Một chuyến có nhiều thành viên với vai trò; mời bằng tên người dùng, vào bằng mã hoặc link mời có duyệt, mặc định chỉ xem, thêm người chỉ có tên; thành viên xem và sửa cùng một lịch trình.
 - **Actor:** NC (người dùng đã đăng ký).
 - **Module · Endpoint:** `collab`, `trip` + `itinerary`, `planner`, `community`, `notification` · `collab-api.md` v0.1 §2.
 - **AC:**
@@ -1389,10 +1389,10 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-68.6 — Given rời hoặc bị đưa ra Then mất quyền ngay (AC-CD-45.7).
   - AC-BE-68.7 — Given Trưởng nhóm xoá tài khoản Then chuyến có Người sửa được giữ cho người đó; không có thì xoá (AC-TK-08.1).
   - AC-BE-68.8 — Given Người sửa Then sửa được lịch trình, không sửa, xoá, chia sẻ chuyến, không tạo hay chọn phương án (R-07.4, OQ-19).
-  - AC-BE-68.9 — Given Người xem Then chỉ xem; đường sửa trả `403`.
+  - AC-BE-68.9 — Given Người xem (mặc định khi vào chuyến) Then chỉ xem; đường sửa trả `403` cho tới khi Trưởng nhóm cấp quyền sửa.
   - AC-BE-68.10 — Given hai thành viên cùng lưu lịch từ một `version` Then một bên `409`, không ghi đè (BRULE-ATP-80, AC-ATP-80).
   - AC-BE-68.11 — Given danh sách chuyến Then gồm chuyến của mình và chuyến được mời, kèm vai trò, số thành viên.
-- **Ngoài phạm vi:** bình chọn, nhật ký thay đổi, chia tiền, link mời (CR-027 §4).
+- **Ngoài phạm vi:** bình chọn, nhật ký thay đổi, chia tiền (CR-027 §4).
 - **Phụ thuộc:** FR-BE-49, FR-BE-14
 - **Priority:** Could · GĐ3, làm sớm.
 - **Nguồn:** FL-27, FR-ATP-80, 81 · FR-CD-45.

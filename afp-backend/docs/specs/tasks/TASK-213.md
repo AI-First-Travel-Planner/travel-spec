@@ -37,7 +37,7 @@ Ví dụ: Minh là Người sửa, đổi giờ ăn tối; Lan mở lịch thấ
 - **FR-T213-6 — Danh sách** không thêm truy vấn theo số dòng.
 
 ## 5b. Data model & Migration
-n/a — dùng bảng của TASK-212.
+n/a — dùng bảng của TASK-212, gồm chỉ mục mới của `assistant_conversation`.
 
 ## 7. Xử lý lỗi
 Không phải thành viên ⇒ `404`. Là thành viên mà thiếu quyền ⇒ `403 TRIP_NOT_OWNER` hoặc `TRIP_NOT_EDITOR`.

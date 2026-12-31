@@ -19,7 +19,7 @@ consumers: [afp-app]
 |---|---|---|
 | Xem thành viên, lời mời, người xin vào | §2.1 | RD-13 |
 | Mời bằng tên người dùng, thu hồi lời mời | §2.2, §2.3 | RD-13c |
-| Mã tham gia, đổi mã | §2.4 | RD-13d |
+| Mã tham gia, link mời, đổi mã | §2.4, §3.8 | RD-13d |
 | Thêm người chưa có tài khoản | §2.5 | RD-13b |
 | Đổi vai trò, đưa ra khỏi chuyến, rời chuyến, chuyển quyền | §2.6 → §2.9 | RD-13 |
 | Lời mời của tôi, nhận, từ chối | §2.10, §2.11 | RD-05 |
@@ -53,7 +53,8 @@ consumers: [afp-app]
 | Nháp RD | v0.1 | Lý do |
 |---|---|---|
 | Người sửa cũng mời được, chờ Chủ chuyến duyệt | Chỉ Trưởng nhóm mời và lấy mã | Theo RD-13: nút thêm người chỉ có ở Trưởng nhóm. Thêm sau không phá bản cũ |
-| Mã `K7M2-9QXA`, kèm `joinUrl` | Mã 6 ký tự, không có link | Theo RD-13b, 13k. Link cần App nhận đường dẫn mới |
+| Mã `K7M2-9QXA`, kèm `joinUrl` | Mã 6 ký tự, kèm `joinUrl` mang chính mã đó | Độ dài theo RD-13b, 13k |
+| Mặc định Người sửa | Mặc định Người xem | Bình chốt 31/12: vào chuyến thì xem trước, Trưởng nhóm quyết ai được sửa |
 | Mời bằng `username` | `accountId` hoặc `username` | Kết quả tìm người đã có `accountId`; người chưa đặt tên người dùng vẫn mời được |
 | Lời mời trả `displayName` | Trả `ProfileSummary` | Đủ ảnh, tên người dùng để vẽ |
 | Không có thu hồi lời mời, thu hồi yêu cầu | Có | RD-13 có hai nút này |
@@ -70,7 +71,7 @@ Tiền tố `/api/app/v1/trip`, đều cần Bearer. `POST` có ghi *khoá* cầ
 
 ### 2.2 `POST /trips/{tripId}/invitations` — mời · *khoá* · Trưởng nhóm
 
-- **Request:** `{ "accountId": "…" }` hoặc `{ "username": "ha.tran" }`, đúng một trong hai; `role` `editor` (mặc định) hoặc `viewer`.
+- **Request:** `{ "accountId": "…" }` hoặc `{ "username": "ha.tran" }`, đúng một trong hai; `role` `viewer` (mặc định) hoặc `editor`.
 - **Response `201`:** `Invitation`. Đang có lời mời `pending` cho người đó ⇒ `200`, cùng lời mời, gia hạn 7 ngày, cập nhật `role`. Lời mời đã từ chối hoặc hết hạn ⇒ thay bằng lời mời mới, `201`.
 - Người được mời đã gửi yêu cầu vào chuyến ⇒ vẫn tạo lời mời; vào chuyến bằng đường nào trước thì đường kia kết thúc.
 - Thông báo `trip.invitation.received` tới người được mời, tối đa một lần trong 24 giờ cho mỗi chuyến.
@@ -83,7 +84,7 @@ Tiền tố `/api/app/v1/trip`, đều cần Bearer. `POST` có ghi *khoá* cầ
 ### 2.4 `POST /trips/{tripId}/join-code` — lấy mã · Trưởng nhóm
 
 - **Request:** `{ "renew": false }`. `false` (mặc định): trả mã đang dùng, chưa có hoặc hết hạn thì tạo mã. `true`: tạo mã khác, mã cũ hết tác dụng. Không cần `Idempotency-Key`.
-- **Response `200`:** `{ "code": "K7M29Q", "expiresAt": "…" }`.
+- **Response `200`:** `{ "code": "K7M29Q", "joinUrl": "https://…/j/K7M29Q", "expiresAt": "…" }`. App gửi `joinUrl` qua Zalo, tin nhắn; đổi mã thì link cũ cũng hết tác dụng.
 - Mỗi chuyến một mã. Mã gồm 6 ký tự trong `23456789ABCDEFGHJKMNPQRSTUVWXYZ`.
 
 ### 2.5 `POST /trips/{tripId}/members` — thêm người chưa có tài khoản · *khoá* · Trưởng nhóm
@@ -121,7 +122,7 @@ Tiền tố `/api/app/v1/trip`, đều cần Bearer. `POST` có ghi *khoá* cầ
 
 ### 2.11 `POST /invitations/{invitationId}/accept`, `/decline` — nhận, từ chối
 
-- **Response `200`:** `accept` ⇒ `{ "tripId": "…", "role": "editor" }`. `decline` ⇒ `{ "id": "…" }`. Gọi lại cùng việc ⇒ `200` như cũ.
+- **Response `200`:** `accept` ⇒ `{ "tripId": "…", "role": "viewer" }`. `decline` ⇒ `{ "id": "…" }`. Gọi lại cùng việc ⇒ `200` như cũ.
 - **Lỗi:** `404 TRIP_INVITATION_NOT_FOUND` (không có, không phải của mình, đã thu hồi, đã trả lời theo hướng kia, người mời đã chặn nhau) · `410 TRIP_INVITATION_EXPIRED` · `409 TRIP_MEMBER_LIMIT_REACHED`.
 
 ### 2.12 `POST /join-requests` — xin vào bằng mã · *khoá*
@@ -138,7 +139,8 @@ Tiền tố `/api/app/v1/trip`, đều cần Bearer. `POST` có ghi *khoá* cầ
 
 ### 2.14 `POST /trips/{tripId}/join-requests/{requestId}/approve`, `/reject` — duyệt · Trưởng nhóm
 
-- **Response `200`:** `approve` ⇒ `Member` (vào với vai trò `editor`; đổi ở §2.6). `reject` ⇒ `{ "id": "…" }`. Người bị từ chối không nhận thông báo.
+- **Request `approve`:** không cần thân, hoặc `{ "role": "editor" }`. Vắng `role` ⇒ `viewer`; đổi sau ở §2.6.
+- **Response `200`:** `approve` ⇒ `Member`. `reject` ⇒ `{ "id": "…" }`. Người bị từ chối không nhận thông báo.
 - `reject` xoá yêu cầu. App chờ hết thời gian "Hoàn tác" rồi mới gọi.
 - **Lỗi:** `404 TRIP_JOIN_REQUEST_NOT_FOUND` · `409 TRIP_MEMBER_LIMIT_REACHED`.
 - `approve` gửi `trip.join_request.approved` tới người xin.
@@ -166,7 +168,7 @@ Mọi khoá luôn có mặt, kể cả khi `null`.
 | `name` | string | Tên hiển thị; chưa đặt ⇒ "Một người dùng"; người chỉ có tên ⇒ tên đã nhập |
 | `profile` | `ProfileSummary` \| null | `null` với người chỉ có tên |
 | `isMe` | boolean | |
-| `joinedAt` | ISO UTC | Trưởng nhóm đầu tiên: lúc tạo chuyến |
+| `joinedAt` | ISO UTC | Trưởng nhóm: luôn là lúc tạo chuyến |
 
 ### 3.3 `Invitation`, `JoinRequest`
 
@@ -199,6 +201,12 @@ Mọi khoá luôn có mặt, kể cả khi `null`.
 
 Tên người, mã tham gia không ghi log.
 
+### 3.8 Link mời
+
+- `joinUrl` mở `GET /j/{code}` trên máy chủ: trang web công khai, không cần đăng nhập, cùng khung với link chia sẻ (`community-api.md` §3.12). Trang có câu mời, mã, nút "Mở app", nút "Tải ứng dụng" khi máy chủ có địa chỉ tải. Không tra mã và không có thông tin chuyến, nên mã sai hay hết hạn ra cùng một trang.
+- "Mở app" gọi `intent://j/{code}#Intent;scheme=travelconnect;package={ANDROID_PACKAGE};…;end`. Mã sai dạng ⇒ `intent://j#Intent;…`, chỉ mở app.
+- App nhận `travelconnect://j/{code}`: chưa đăng nhập thì đăng nhập trước, rồi mở màn nhập mã đã điền sẵn và gọi §2.12. **Vào bằng link vẫn chờ Trưởng nhóm đồng ý.**
+
 ## 4. Mã lỗi
 
 | Code | HTTP | messageVi | messageEn |
@@ -224,9 +232,10 @@ Không có dữ liệu mẫu riêng: `mock:user-a` tạo chuyến, mời `mock:u
 | Đầu vào | Kết quả |
 |---|---|
 | `user-a` mời `user-b`; `user-b` mở chuyến khi chưa nhận | `404 TRIP_NOT_FOUND` |
-| `user-b` nhận rồi mở lịch trình | `200`, `myRole = editor` |
+| `user-b` nhận rồi mở chi tiết chuyến | `200`, `myRole = viewer` |
 | `user-b` gọi `DELETE /trips/{tripId}` | `403 TRIP_NOT_OWNER` |
-| `user-a` đổi `user-b` thành `viewer`; `user-b` sửa lịch | `403 TRIP_NOT_EDITOR` |
+| `user-b` sửa lịch | `403 TRIP_NOT_EDITOR` |
+| `user-a` đổi `user-b` thành `editor`; `user-b` sửa lịch | `200` |
 | `user-a` gọi `/leave` | `409 TRIP_OWNER_CANNOT_LEAVE` |
 
 ## 6. Changelog
@@ -239,7 +248,7 @@ Không có dữ liệu mẫu riêng: `mock:user-a` tạo chuyến, mời `mock:u
 
 | Mã | Câu hỏi | Tạm |
 |---|---|---|
-| CQ-CL-01 | RD-13 chỉ vẽ "Trưởng nhóm" và "Thành viên"; RD PRD có Người sửa, Người xem. Giữ Người xem không | Có. Mặc định Người sửa; App chưa vẽ thì không gọi §2.6 |
-| CQ-CL-02 | BRULE-ATP-80 ghi mọi thành viên sửa được lịch | Đúng với mặc định; Người xem là lựa chọn của Trưởng nhóm. Cần sửa câu chữ BRD |
+| CQ-CL-01 | RD-13 chỉ vẽ "Trưởng nhóm" và "Thành viên"; RD PRD có Người sửa, Người xem. Giữ Người xem không | Có, và là mặc định (Bình chốt 31/12). App cần chỗ cho Trưởng nhóm cấp quyền sửa (§2.6), nếu không thì không ai ngoài Trưởng nhóm sửa được lịch |
+| CQ-CL-02 | BRULE-ATP-80 ghi mọi thành viên sửa được lịch | Đổi: chỉ người được Trưởng nhóm cấp quyền sửa. Cần sửa câu chữ BRD |
 | CQ-CL-03 | Người sửa có được mời người khác không | Không (theo RD-13) |
 | CQ-CL-04 | Chuyển quyền thì bài chia sẻ cũ về riêng tư | Có, vì bài đứng tên Trưởng nhóm cũ |

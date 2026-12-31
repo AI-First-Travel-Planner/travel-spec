@@ -180,7 +180,7 @@ Bám `web-account-deletion.md`.
 
 **`trip_member`** — `trip_id → trip CASCADE` · `account_id → account CASCADE`, trống với người chỉ có tên · `name` · `role` (`editor` · `viewer` · `named_only`) · `joined_at`. Duy nhất `(trip_id, account_id)`, `(trip_id, lower(name))`.
 
-**`trip_invitation`** — `trip_id`, `invitee_id`, `inviter_id` CASCADE · `role` · `status` · `expires_at` · `notified_at`. Duy nhất `(trip_id, invitee_id)`.
+**`trip_invitation`** — `trip_id`, `invitee_id`, `inviter_id` CASCADE · `role` · `status` · `created_at` · `expires_at`. Duy nhất `(trip_id, invitee_id)`.
 
 **`trip_join_code`** — `trip_id` PK · `code` duy nhất · `expires_at`. **`trip_join_request`** — duy nhất `(trip_id, applicant_id)`. **`trip_join_attempt`** — đếm lần nhập mã, dọn sau 10 phút.
 
