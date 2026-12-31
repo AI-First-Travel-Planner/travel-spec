@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Loại | Màn có hàng tab (Thành viên, Bình chọn, Hoạt động, Quản lý), kèm tấm trượt và hộp thoại. Màn riêng: Bình chọn mới, Tham gia chuyến đi |
+| Loại | Màn có hàng tab (Thành viên, Bình chọn, Hoạt động, Quản lý), kèm tấm trượt và hộp thoại. Màn riêng: Bình chọn mới, Mở bằng mã hoặc link ⟨Δ 01/01 TASK-235⟩ |
 | Tính năng | FL-27 · OnDetour: OFL-30, OFL-31 |
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
@@ -52,7 +52,7 @@ Mở bằng mã hoặc link (màn riêng) ⟨Δ 01/01 TASK-235, Sang chốt; b�
 - Ô trống: "Tiếp tục" mờ.
 - Mã: tự viết hoa, "Gửi yêu cầu", mờ khi chưa đủ 6 ký tự.
 - Link chia sẻ chuyến: một dòng, giữ nguyên hoa thường, "Mở chuyến" mở RD-10 (trạng thái "Mở từ link").
-- Dán không có mã, không có link chuyến: "Không thấy mã hoặc link chuyến đi trong phần vừa dán.", ô giữ như cũ.
+- Bấm "Dán" mà không có mã, không có link chuyến: "Không thấy mã hoặc link chuyến đi trong phần vừa dán.", ô giữ như cũ.
 
 ## Component
 
