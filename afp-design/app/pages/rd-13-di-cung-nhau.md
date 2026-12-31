@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Loại | Màn có hàng tab (Thành viên, Bình chọn, Hoạt động, Quản lý), kèm tấm trượt và hộp thoại. Màn riêng: Bình chọn mới, Tham gia chuyến đi |
+| Loại | Màn có hàng tab (Thành viên, Bình chọn, Hoạt động, Quản lý), kèm tấm trượt và hộp thoại. Màn riêng: Bình chọn mới, Mở bằng mã hoặc link ⟨Δ 01/01 TASK-235⟩ |
 | Tính năng | FL-27 · OnDetour: OFL-30, OFL-31 |
 | Giai đoạn | GĐ3 |
 | Mã BRD | BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
@@ -12,7 +12,7 @@
 
 ## Đi vào và đi ra
 
-- Vào: Quản lý chuyến đi (RD-11), menu ba chấm của lịch trình mục "Thành viên" (RD-63), dải báo "hai người cùng sửa" trên lịch trình. Tham gia bằng mã: thẻ Yêu cầu ở Thông báo (RD-05), nút "Nhập mã chuyến đi".
+- Vào: Quản lý chuyến đi (RD-11), menu ba chấm của lịch trình mục "Thành viên" (RD-63), dải báo "hai người cùng sửa" trên lịch trình. Tham gia bằng mã, mở chuyến bằng link: "Nhập mã hoặc dán link" ở Chuyến đi của tôi (RD-11), "Tham gia chuyến đi" ở nút giữa, "Nhập mã chuyến đi" ở thẻ Yêu cầu của Thông báo (RD-05) ⟨Δ 01/01 TASK-235⟩.
 - Ra: tab "Quản lý" về RD-11 Quản lý chuyến đi. Xem trang cá nhân của thành viên mở RD-08. Bấm một dòng nhật ký mở đúng ngày ở lịch trình hoặc tab Chi tiêu, Bình chọn. Gửi yêu cầu vào chuyến xong về RD-11.
 
 ## Bố cục
@@ -48,7 +48,11 @@ Tab Hoạt động:
 
 Trên lịch trình (RD-63): dải "{tên nơi}: hai người cùng sửa", "Chọn bản muốn giữ", bấm mở tab Hoạt động.
 
-Tham gia chuyến đi (màn riêng): "Nhập mã do người tạo chuyến gửi cho bạn.", ô "Mã 6 ký tự" tự viết hoa, nút biểu tượng "Dán mã" trong ô, dòng lỗi dưới ô, nút "Gửi yêu cầu" mờ khi chưa đủ 6 ký tự.
+Mở bằng mã hoặc link (màn riêng) ⟨Δ 01/01 TASK-235, Sang chốt; bản trước: "Tham gia chuyến đi", chỉ nhận mã⟩: "Nhập mã tham gia, hoặc dán link chuyến đi bạn được gửi.", ô "Mã hoặc link" (gợi ý "Mã 6 ký tự hoặc link"), nút biểu tượng "Dán" trong ô, dòng lỗi dưới ô, một nút chính:
+- Ô trống: "Tiếp tục" mờ.
+- Mã: tự viết hoa, "Gửi yêu cầu", mờ khi chưa đủ 6 ký tự.
+- Link chia sẻ chuyến: một dòng, giữ nguyên hoa thường, "Mở chuyến" mở RD-10 (trạng thái "Mở từ link").
+- Bấm "Dán" mà không có mã, không có link chuyến: "Không thấy mã hoặc link chuyến đi trong phần vừa dán.", ô giữ như cũ.
 
 ## Component
 
@@ -95,6 +99,7 @@ Chưa có trong MASTER: nút nổi và menu ba mục, thẻ bình chọn có tha
 - Trưởng nhóm đóng bình chọn đang hoà → hiện tấm "Đang hoà phiếu", chưa đóng cho tới khi chọn một nơi.
 - Hai người cùng sửa giờ một nơi → không bản nào bị ghi đè; người dùng thấy dải báo trên lịch trình và chọn bản giữ lại.
 - Người dùng nhập mã chưa đủ 6 ký tự → nút "Gửi yêu cầu" mờ.
+- Người dùng dán tin nhắn có link chia sẻ chuyến → ô chỉ còn link, nút thành "Mở chuyến" ⟨Δ 01/01 TASK-235⟩.
 
 ## Mã khung trong mockup
 
@@ -109,7 +114,7 @@ Chưa có trong MASTER: nút nổi và menu ba mục, thẻ bình chọn có tha
 | RD-13g | Đã đóng, đưa vào lịch |
 | RD-13h | Tạo bình chọn |
 | RD-13i | Hoạt động, hai người cùng sửa |
-| RD-13k | Xin vào chuyến bằng mã |
+| RD-13k | Xin vào chuyến bằng mã, mở chuyến bằng link |
 | RD-13l | Chờ được đồng ý |
 | RD-13m | Lịch trình báo hai người cùng sửa |
 
