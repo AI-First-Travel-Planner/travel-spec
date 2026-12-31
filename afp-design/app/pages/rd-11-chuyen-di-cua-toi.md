@@ -6,7 +6,7 @@
 | Tính năng | FL-15 · OnDetour: OFL-12, OFL-13 |
 | Giai đoạn | GĐ1 |
 | Mã BRD | BR-ATP-30; FR-ATP-34; BRULE-ATP-09, 18, 36, 48 |
-| Backend | Một phần. Danh sách `GET /api/app/v1/trip/trips`, xoá `DELETE /api/app/v1/trip/trips/{tripId}`, việc kế tiếp hôm nay `GET /api/app/v1/itinerary/trips/{tripId}/itinerary`. Ảnh bìa, ghi chú, việc cần làm, kỷ niệm, rời chuyến: chưa có |
+| Backend | Một phần. Danh sách `GET /api/app/v1/trip/trips`, xoá `DELETE /api/app/v1/trip/trips/{tripId}`, việc kế tiếp hôm nay `GET /api/app/v1/itinerary/trips/{tripId}/itinerary`. Vai trò và rời chuyến: `trip-api.md` v0.6 `myRole`, `collab-api.md` v0.1 §2.8 ⟨Δ 31/12 TASK-230⟩. Ảnh bìa, ghi chú, việc cần làm, kỷ niệm: chưa có |
 | Export | [`rd-11-chuyen-di-cua-toi.png`](../exports/screens/rd-11-chuyen-di-cua-toi.png) · [`rd-11-chuyen-di-cua-toi@states.png`](../exports/screens/rd-11-chuyen-di-cua-toi@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=11`](../prototype/index.html?man=11) · mã `../prototype/man-11.js` |
 
@@ -27,11 +27,11 @@ Danh sách, từ trên xuống:
 - Thẻ đang chờ thì dòng ngày đổi thành nhãn trạng thái có icon: "AI đang lên lịch trình", "Chờ chọn phương án", "Có phương án mới", "Lịch trình chưa khớp", "Chưa có lịch trình", "Chưa tải về máy". "Lịch trình chưa khớp" dùng màu cảnh báo.
 - Nút nổi "+" ở góc dưới, nhãn đọc màn hình "Lên lịch chuyến mới". Ẩn khi danh sách rỗng.
 
-Menu ba chấm của một chuyến: "Quản lý chuyến đi", "Đổi ảnh bìa", "Xoá chuyến đi" (chữ đỏ). Người được mời vào chuyến thấy "Rời chuyến đi" thay cho "Xoá chuyến đi".
+Menu ba chấm của một chuyến: "Quản lý chuyến đi", "Đổi ảnh bìa", "Xoá chuyến đi" (chữ đỏ). Người được mời vào chuyến (Người sửa, Người xem) thấy "Rời chuyến đi" thay cho "Xoá chuyến đi" và không có "Chia sẻ chuyến đi" ⟨Δ 31/12⟩.
 
 Quản lý chuyến đi (màn riêng):
 - Thanh trên: nút quay lại, tên chuyến. Hàng tab chung với RD-13: "Thành viên", "Bình chọn" (chỉ khi đã có lịch trình), "Hoạt động", "Quản lý".
-- Khối 1: "Trò chuyện", "Chia sẻ chuyến đi" (dòng phụ là mức xem khi không phải Riêng tư), "Đổi ảnh bìa", "Điểm đến và ngày đi".
+- Khối 1: "Trò chuyện", "Chia sẻ chuyến đi" (dòng phụ là mức xem khi không phải Riêng tư), "Thành viên" (khi chưa có hàng tab), "Đổi ảnh bìa", "Điểm đến và ngày đi". "Chia sẻ chuyến đi" và "Điểm đến và ngày đi" chỉ có ở trưởng nhóm ⟨Δ 31/12⟩.
 - Khối "Kể lại chuyến đi", chỉ khi đã có lịch trình: "Nhìn lại chuyến đi", "Xuất lịch trình".
 - Khối cuối: "Xoá chuyến đi" hoặc "Rời chuyến đi", chữ đỏ, không có mũi tên.
 
@@ -79,7 +79,7 @@ Chưa có trong MASTER: nút nổi "+", menu ba chấm bật lên, thẻ dạng 
 | Người đi | `Trip.travelerCount`. `TripSummary` chưa có trường này: chưa có trong contract | Ẩn ô "Người đi", không hiện 0 |
 | Việc kế tiếp (Đang đi) | `Itinerary.days[].activities[]` của hôm nay, `startTime`, `place.name` | "Hôm nay không còn hoạt động" |
 | Ảnh bìa | Chưa có trong contract. Mặc định: ảnh điểm đến đầu có sẵn trong app | Ảnh mặc định của app |
-| Vai trò trong chuyến (xoá hay rời) | Chưa có trong contract | Coi là người tạo, hiện "Xoá chuyến đi" |
+| Vai trò trong chuyến (xoá hay rời) | `TripSummary.myRole` | Vắng: coi là trưởng nhóm. Giá trị lạ: hiện "Rời chuyến đi" |
 | Ghi chú, việc cần làm, kỷ niệm | Chưa có trong contract | Trạng thái rỗng |
 
 ## Tiêu chí hiển thị

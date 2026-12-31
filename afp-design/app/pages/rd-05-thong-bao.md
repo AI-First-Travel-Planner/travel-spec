@@ -6,7 +6,7 @@
 | Tính năng | FL-29, FL-07, FL-27 · OnDetour: OFL-40, OFL-30 |
 | Giai đoạn | FL-29: GĐ2 · FL-07: GĐ1 · FL-27: GĐ3 |
 | Mã BRD | BR-ATP-100; FR-ATP-100; BRULE-ATP-31 · BR-ATP-20; FR-ATP-20, 29; SR-ATP-20; OBJ-ATP-02; BRULE-ATP-04, 10, 17, 18, 45, 47 · BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
-| Backend | Chưa có. Danh sách thông báo, lời mời, yêu cầu, nhắc lịch chưa có trong contract. Dòng "phương án đã xong" dựa trên trạng thái lượt tạo: `GET /api/app/v1/trip/trips/{tripId}` → `planning` (`trip-api.md` v0.2) |
+| Backend | Một phần. Danh sách thông báo: `notification-api.md` v0.3. Lời mời, yêu cầu của tôi: `collab-api.md` v0.1 §2.10 đến §2.13 ⟨Δ 31/12 TASK-233⟩. Nhắc lịch chưa có trong contract. Dòng "phương án đã xong" dựa trên trạng thái lượt tạo: `GET /api/app/v1/trip/trips/{tripId}` → `planning` (`trip-api.md` v0.2) |
 | Export | [`rd-05-thong-bao.png`](../exports/screens/rd-05-thong-bao.png) · [`rd-05-thong-bao@states.png`](../exports/screens/rd-05-thong-bao@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=05`](../prototype/index.html?man=05) · mã `../prototype/man-05.js` |
 
@@ -35,10 +35,10 @@ Thẻ "Tất cả":
   - Theo dõi: "{tên}" · "đã theo dõi bạn".
   - Bài mới: "{tên}" · "đã check-in ở {nơi}" hoặc "đã chia sẻ chuyến {tên chuyến}".
 
-Thẻ "Lời mời": mỗi lời mời một thẻ ảnh điểm đến, "{tên} mời bạn đi cùng", tên nơi lớn, "{khoảng ngày}, {số} người", hai nút "Từ chối" và "Tham gia".
+Thẻ "Lời mời": mỗi lời mời một thẻ có ảnh người mời, "{tên} mời bạn đi cùng", tên các điểm đến chữ lớn, "{khoảng ngày}", hai nút "Từ chối" và "Tham gia". Ảnh điểm đến và "{số} người" chờ contract có field ⟨Δ 31/12⟩.
 
 Thẻ "Yêu cầu":
-- Mục "Chờ bạn đồng ý": ảnh, "{tên} muốn tham gia chuyến {thành phố}", hai nút "Từ chối" và "Đồng ý".
+- Mục "Chờ bạn đồng ý": ảnh, "{tên} muốn tham gia chuyến {thành phố}", hai nút "Từ chối" và "Đồng ý". Chưa hiện vì contract chưa có danh sách gom mọi chuyến; trưởng nhóm vào từ dòng thông báo tới RD-13 ⟨Δ 31/12⟩.
 - Mục "Bạn đã gửi": "Chuyến của {tên}" · "Chờ {tên} đồng ý".
 
 Hộp xin quyền của hệ điều hành: icon chuông, "Cho phép ứng dụng gửi thông báo cho bạn?", nút "Cho phép" và "Không cho phép". Chỉ mở khi bấm "Bật thông báo", hoặc khi bật một công tắc ở màn con Thông báo của Cài đặt (RD-39e) lúc app chưa từng xin quyền.
@@ -62,7 +62,7 @@ Chưa có trong MASTER: dòng thông báo (ảnh hoặc icon, chữ, giờ, dấ
 | Rỗng, thẻ Tất cả | Nhân vật, "Chưa có thông báo", "Lời mời, nhắc lịch và việc của nhóm sẽ hiện ở đây." | Không có |
 | Rỗng, thẻ Lời mời | "Chưa có lời mời nào", "Khi có người mời bạn vào chuyến đi, lời mời sẽ hiện ở đây." | Không có |
 | Rỗng, thẻ Yêu cầu | "Không có yêu cầu đang chờ", "Có mã của bạn bè? Nhập mã để xin vào chuyến đi của họ." | "Nhập mã chuyến đi" |
-| Từ chối lời mời | Thẻ biến mất, snackbar "Đã từ chối lời mời của {tên}" | "Hoàn tác" |
+| Từ chối lời mời | Thẻ biến mất, snackbar "Đã từ chối lời mời của {tên}"; hết thời gian hoàn tác mới gửi | "Hoàn tác" |
 | Tham gia | Mở chuyến của người mời, snackbar "Bạn đã vào chuyến {nơi}". Chuyến nằm cùng danh sách với chuyến của mình | Rời chuyến ở màn thành viên (RD-13) |
 | Người đã chặn | Không hiện lời mời, yêu cầu, bài của người đó | Không có |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6 | Thử lại |
@@ -73,7 +73,7 @@ Chưa có trong MASTER: dòng thông báo (ảnh hoặc icon, chữ, giờ, dấ
 | Danh sách thông báo, trạng thái đã đọc | Chưa có trong contract | Không dựng thẻ Tất cả |
 | Ảnh người gửi ở dòng thông báo | `actor.avatar` theo `notification-api.md` v0.1.1 §3.1 ⟨Δ 30/12 TASK-171⟩ | Icon theo loại thông báo |
 | Phương án AI đã xong | `GET /trip/trips/{tripId}` → `planning`; số phương án từ `GET /planner/plan-jobs/{jobId}/options` | Không có `planning` thì không có dòng |
-| Lời mời, yêu cầu tham gia, nhận lời, từ chối | Chưa có trong contract (FL-27) | Ẩn thẻ Lời mời và Yêu cầu |
+| Lời mời, yêu cầu tham gia, nhận lời, từ chối | `GET /trip/invitations`, `GET /trip/join-requests` và các đường nhận, từ chối, thu hồi | Ngày không đọc được: "chưa xác định" |
 | Hai người cùng sửa, thay đổi trong chuyến | Chưa có trong contract | Ẩn dòng |
 | Nhắc lịch: tên nơi, giờ | `GET /itinerary/trips/{tripId}/itinerary` (hoạt động và giờ bắt đầu) | Thiếu giờ thì không nhắc hoạt động đó |
 | Nhắc lịch: thời gian đi tới nơi | Chặng trong lịch trình | "Thời gian đi chưa xác định" |

@@ -54,7 +54,7 @@ Mockup chỉ vẽ bốn trạng thái đầu. Lỗi và mất mạng theo MASTER
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
 | Email ở dòng mở đầu | `GET /api/app/v1/account/me` → `email` (đã có từ lúc khởi động) | Không có email thì bỏ đoạn "tài khoản {email}", chỉ ghi "Xoá vĩnh viễn tài khoản" |
-| Số chuyến đi | `GET /api/app/v1/trip/trips` → `pagination.total` | Đang đọc, không đếm được hoặc bằng 0 thì ghi "Mọi chuyến đi" |
+| Số chuyến đi | `GET /api/app/v1/trip/trips`, đọc hết các trang, chỉ đếm chuyến có `myRole = owner` ⟨Δ 31/12 TASK-230⟩ | Đang đọc, không đếm được hoặc bằng 0 thì ghi "Mọi chuyến đi" |
 | Câu "Người đi cùng cũng mất chuyến đó" | Chưa có trong contract (chuyến đi nhóm, FL-27) | Ẩn câu này |
 | Dòng "Bài viết và ảnh" | Chưa có trong contract (bài đăng, FL-25) | Chữ cố định, không cần dữ liệu |
 | Kết quả xoá | `DELETE /api/app/v1/account/me` → `deletedAt` | App không hiện `deletedAt` |
