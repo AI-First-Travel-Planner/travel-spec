@@ -3,8 +3,8 @@
 **Complexity**: M (công ~8h; quy trình cỡ L theo rule 11 vì vượt 12 file và sửa hai màn; không endpoint mới) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: none
 **Dependencies**: TASK-113 (blocks, đã vào `main`) — đọc chuyến chia sẻ · TASK-086, TASK-087 (blocks, đã vào `main`) — RD-56 · TASK-043, TASK-044 (blocks, đã vào `main`) — RD-15 · `community-api.md` v0.6, `place-api.md` v0.11 (contract, signed)
-**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-193 và TASK-201 (`lib/app/community_navigator.dart`). PR travel-connect #334 (TASK-193) và #343 (TASK-194) đang mở cũng sửa file này. Phiếu này chỉ đổi hai hàm `openTripVideo`, `openTripMap`; PR vào sau thì gộp `main`. Đụng thêm ba phiếu phim theo video mẫu, viết cùng ngày: TASK-222 (`film_timeline.dart`, `recap_screen.dart`), TASK-223 (`recap_film.dart`, `recap_screen.dart`), TASK-224 (`film_timeline.dart`, `recap_screen.dart`), đều trong `lib/features/trip_recap/`; phiếu vào sau thì gộp `main` và làm theo §11 A7
-**Trạng thái**: Sang chốt cách làm và duyệt phiếu ngày 31/12/2026 (§11 A1). `/task-review` 31/12/2026: NEEDS-FIX ở mục C, F, H. Đã bổ sung §7, §9 (AC-T221-12), §10 (dữ liệu mẫu, TC-T221-19 đến 21), §11 (A6, A7); Sang duyệt phần bổ sung 31/12/2026; soát lại đạt PASS rồi mới `/implement-task`.
+**Parallel**: no — kiểm bằng `task-collision.sh` 31/12/2026, trừ các phiếu đã vào `main`: đụng TASK-193 và TASK-201 (`lib/app/community_navigator.dart`). PR travel-connect #334 (TASK-193) và #343 (TASK-194) đang mở cũng sửa file này. Phiếu này chỉ đổi hai hàm `openTripVideo`, `openTripMap`; PR vào sau thì gộp `main`. Đụng thêm ba phiếu phim theo video mẫu, viết cùng ngày: TASK-222 (`film_timeline.dart`, `recap_screen.dart`), TASK-223 (`recap_film.dart`, `recap_screen.dart`), TASK-224 (`film_timeline.dart`, `recap_screen.dart`), đều trong `lib/features/trip_recap/`; phiếu vào sau thì gộp `main` và làm theo §11 A7. `scripts/dashboard/data.mjs` đụng TASK-193, 194, 199, 200, 201, 225: mỗi phiếu chỉ sửa dòng của mình, gộp `main` rồi chạy lại lệnh kiểm của rule 13
+**Trạng thái**: Sang chốt cách làm và duyệt phiếu ngày 31/12/2026 (§11 A1). `/task-review` 31/12/2026: NEEDS-FIX ở mục C, F, H. Đã bổ sung §7, §9 (AC-T221-12), §10 (dữ liệu mẫu, TC-T221-19 đến 21), §11 (A6, A7); Sang duyệt phần bổ sung 31/12/2026. Lượt hai, soát độc lập 31/12/2026: NEEDS-FIX ở mục F, G. Đã bổ sung §4, §6 luật 1, §10 (cách chạy, TC-T221-22 đến 27), §11 (A7, A8), §12. Soát lại mục F, G 31/12/2026: PASS. Sang duyệt 31/12/2026.
 
 ## 1. Mục đích & Phạm vi
 
@@ -50,7 +50,7 @@ Máy chủ trả cho người xem tên, giờ, toạ độ từng nơi nhưng kh
 | Đang tải | Bản đồ nền, tấm dưới ở trạng thái đang tải. Thanh trên ghi "Chuyến được chia sẻ" |
 | Có dữ liệu | Thanh trên ghi tên chuyến như RD-10. Mở ngày đầu tiên có nơi, chọn nơi đầu |
 | Hàng ngày | Có ngày đi: "Tất cả", "10 thg 1"… Ẩn ngày đi: "Tất cả", "Ngày 1", "Ngày 2"… |
-| Thẻ nơi, thẻ nổi, tiêu đề ngày trong danh sách | Có ngày đi: như RD-56. Ẩn ngày đi: chỉ "Ngày {n}" |
+| Thẻ nơi, thẻ nổi, tiêu đề ngày trong danh sách | Có ngày đi: như RD-56. Ẩn ngày đi: "Ngày {n}", bỏ thứ và ngày; thẻ nơi vẫn kèm giờ như RD-56 ("Ngày 1 · 08:00") |
 | Giữa hai nơi trong danh sách | "Không có dữ liệu tuyến đường" |
 | Có nơi không định vị được | Như RD-56e. Chạm dòng thì mở RD-06 |
 | Ngày không có hoạt động | "Ngày này chưa có hoạt động." |
@@ -97,7 +97,7 @@ n/a: không lưu trên máy.
 
 ## 6. Quy tắc nghiệp vụ & Biên
 
-1. **Số thứ tự** theo đúng thứ tự RD-10 đang hiện, đánh lại từ 1 mỗi ngày, tính cả nơi không có vị trí. Một nơi có mặt hai lần trong chuyến là hai điểm dừng, mỗi điểm một ghim.
+1. **Số thứ tự** theo đúng thứ tự RD-10 đang hiện, đánh lại từ 1 mỗi ngày, tính cả nơi không có vị trí. Một nơi có mặt hai lần trong chuyến là hai điểm dừng, mỗi điểm một ghim. Contract không có mã cho từng hoạt động, nên app tự ghép mã điểm dừng từ số ngày và thứ tự trong ngày, không dùng mã nơi.
 2. **Vị trí dùng được** khi có đủ `lat` và `lng` là số, `lat` từ −90 tới 90, `lng` từ −180 tới 180. Không đạt thì coi là không định vị được. `address`, `rating`, `ratingCount` sai kiểu thì coi là thiếu. Một field sai không được làm hỏng cả chuyến, kể cả RD-10.
 3. **Không có tuyến:** không nối đường thẳng, không tự tính phút hay quãng đường. Trong phim, camera và La Cà vẫn chuyển từ nơi này sang nơi kia như TASK-043 làm với đoạn thiếu tuyến.
 4. **Đồng hồ trong phim khi đang đi:** chạy từ giờ kết thúc nơi trước (thiếu thì giờ bắt đầu) tới giờ bắt đầu nơi sau, vì hai giờ này có thật trong lịch. Nơi sau bắt đầu sớm hơn hoặc thiếu giờ thì đứng ở giờ rời nơi trước. Luật này chỉ cho phim của chuyến chia sẻ; phim của chuyến mình giữ như TASK-043.
@@ -158,6 +158,12 @@ Bản đồ thay bằng `test/support/recording_app_map.dart`; repository giả 
 
 "Loại lạ" ở TC-T221-3 là lượt kiểm thứ hai: cùng chuyến, đổi `type` của nơi 3 thành `spa`.
 
+**Dữ liệu của TC-T221-9.** Trước khi mở RD-06, chọn ngày 2 và một nơi không phải nơi đầu, để thấy được lựa chọn có giữ hay không.
+
+**Dữ liệu của TC-T221-15 và TC-T221-22.** Dùng repository giả trong `test/` có toạ độ. Không dùng `MockCommunityRepository`: dữ liệu ở đó không có toạ độ nên phim luôn rỗng, "Xuất video" vắng dù mã sai.
+
+**Cách chạy TC-T221-18.** Đọc bảng tin `for_you` với `limit` 20 (`community-api.md` §2.7), chỉ lấy mục có `kind` là `shared_trip`, mở lần lượt và dừng ở chuyến đầu tiên có nơi có vị trí. "Trong Việt Nam" là `lat` từ 6 tới 24, `lng` từ 102 tới 118. Không chuyến nào còn hoạt động trong lịch thì bỏ qua; có chuyến còn hoạt động mà không nơi nào có vị trí thì đỏ. TC-T113-12 trong cùng file đang lấy mục đầu của bảng tin, gặp bài check-in thì lỗi: đổi sang lấy mục `shared_trip` đầu tiên, không có thì bỏ qua, giữ nguyên kỳ vọng.
+
 | Mã | Tình huống | Kỳ vọng |
 |---|---|---|
 | TC-T221-1 | Repository: nơi có `coordinates` 16.118, 108.278, `address` "Sơn Trà, Đà Nẵng", `rating` 4.6, `ratingCount` 120; ngày có `destinationId` `d1` | Đọc đúng từng giá trị |
@@ -181,6 +187,12 @@ Bản đồ thay bằng `test/support/recording_app_map.dart`; repository giả 
 | TC-T221-19 | Widget RD-56: chuyến 2 ngày, `date` `null`; xem thẻ nổi của nơi đang chọn; chọn "Tất cả" rồi mở danh sách | Dòng ngày của thẻ nổi là "Ngày 1"; danh sách có tiêu đề "Ngày 1", "Ngày 2"; cả màn không có chữ nào chứa "thg" hay tên thứ ("Th 2" đến "Th 7", "CN") |
 | TC-T221-20 | Widget RD-15: lỗi 500 rồi "Thử lại"; mất mạng rồi "Thử lại"; lần tải sau thành công | Mỗi lần bấm tải lại chuyến đúng một lần; phim hiện ra |
 | TC-T221-21 | Widget RD-56 và RD-15: 401 `AUTH_TOKEN_EXPIRED`; 403 `ACCOUNT_NOT_REGISTERED` | Trạng thái lỗi có "Thử lại"; màn còn mở; không có snackbar |
+| TC-T221-22 | Như TC-T221-15, bản đồ đã sẵn sàng, chuyến có hai nơi có vị trí trong một ngày; một lượt `isMine = false`, một lượt `isMine = true` | Cả hai lượt: phim đang phát, có nút "Tạm dừng", không có "Xuất video"; bấm "Bản đồ" và bấm "Video" mỗi lần đọc chuyến thêm đúng một lượt |
+| TC-T221-23 | Widget RD-56: `date` `null`, hai ngày đều có nơi; lúc mở màn; chọn "Ngày 2"; chọn "Tất cả" | Mỗi lúc đúng một tab được chọn, lần lượt "Ngày 1", "Ngày 2", "Tất cả" |
+| TC-T221-24 | Widget RD-56: `date` `null`, ngày 1 không có hoạt động, ngày 2 có một nơi có vị trí; mở màn; chạm "Ngày 1" | Mở ở "Ngày 2", có ghim "1"; sau khi chạm thì hiện "Ngày này chưa có hoạt động.", không có ghim |
+| TC-T221-25 | Widget RD-15: không nơi nào có vị trí; `itinerary` `null` | Cả hai có "Chưa có gì để nhìn lại", "Chưa có địa điểm nào định vị được trên bản đồ."; không có "Thêm vài địa điểm có vị trí vào lịch trình để La Cà cùng bạn đi lại chuyến này nhé." |
+| TC-T221-26 | Widget RD-15: có nơi có vị trí, `destinations` rỗng | Thẻ góc trên ghi "chưa xác định", không để trống |
+| TC-T221-27 | Widget RD-56 đang tải; widget RD-15 khi khoá bản đồ bị từ chối | RD-56: thanh trên "Chuyến được chia sẻ", không có hàng ngày. RD-15: "Không tải được bản đồ.", không có lớp phim, không tự phát; bấm "Phát" thì thẻ nơi vẫn đổi theo phim |
 
 Không gọi AI, không cần eval case. **Map TEST_PLAN:** SP-66.
 
@@ -192,7 +204,8 @@ Không gọi AI, không cần eval case. **Map TEST_PLAN:** SP-66.
 - A4: toạ độ có trong contract và trong mã Backend trên `main` ngày 31/12/2026. Chưa gọi thử staging; TC-T221-18 kiểm việc này.
 - A5: camera đi theo đường thẳng giữa hai nơi là chuyển cảnh, không phải tuyến, nên không vẽ (như TASK-043 AC-5).
 - A6: hai chỗ làm khác PRD v0.10, theo A1, chỉ áp cho chuyến được chia sẻ; chuyến của mình vẫn đúng PRD. (1) AC-LT-35.1 có "tuyến nối hai nơi liền nhau": ở đây chưa có tuyến, chờ Q1. (2) AC-CD-51.1 báo "Mở tab Lịch trình để thêm địa điểm có vị trí.": ở đây ghi "Chưa có địa điểm nào định vị được trên bản đồ.". PRD cần thêm hai ngoại lệ này, chờ Sang duyệt câu chữ; không chặn phiếu.
-- A7: TASK-222, 223, 224 vào `main` trước thì phiếu này làm thêm khi gộp: ẩn tên và ảnh của người đang xem trong phim (TASK-224 A2); đọc thêm `coverPhoto` của nơi (`place-api.md` §3.1) và dùng luật ảnh của TASK-223 §6 (TASK-223 A4). Phiếu này vào trước thì hai việc đó do TASK-223, 224 làm.
+- A7: TASK-222, 223, 224 vào `main` trước thì phiếu này làm thêm khi gộp: ẩn tên và ảnh của người đang xem trong phim (TASK-224 A2); đọc thêm `coverPhoto` của nơi (`place-api.md` §3.1) và dùng luật ảnh của TASK-223 §6 (TASK-223 A4); bìa phim lấy tên chuyến, ngày đi, ngày về, số ngày, điểm đến đầu tiên từ `SharedTrip` vì không có `TripSummary`. Phiếu này vào trước thì TASK-223, 224 làm các việc đó; riêng phần bìa TASK-224 chưa ghi, cần bổ sung vào phiếu đó.
+- A8: chú thích ở `lib/core/shared/community/domain/community_navigator.dart` còn ghi RD-15, RD-56 là màn chờ. Chỉ là chú thích, không ảnh hưởng hành vi; phiếu này không sửa vì §12 đã đủ 24 file. Phiếu sau nào chạm file đó thì sửa luôn.
 - Q1 (Backend): cần tuyến, phương tiện, thời gian, quãng đường giữa các nơi trong `SharedTrip`. Handoff ở travel-connect `docs/progress/cr-drafts/HANDOFF-backend-cong-dong.md`, chờ Sang duyệt. Khi có thì nối bằng phiếu riêng, không chặn phiếu này.
 
 ## 12. Files to Create/Modify
@@ -219,3 +232,5 @@ Không gọi AI, không cần eval case. **Map TEST_PLAN:** SP-66.
 - `test/features/trip_recap/shared_trip_recap_test.dart` — tạo mới
 - `test/app/community_navigator_test.dart` — sửa
 - `test/staging/community_shared_trip_staging_test.dart` — sửa
+- `scripts/dashboard/data.mjs` — sửa (rule 13: RD-10, RD-15, RD-56)
+- `docs/progress/CHECKLIST-TINH-NANG.md` — sửa (rule 13: F-64, F-35, F-51)
