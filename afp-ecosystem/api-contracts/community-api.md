@@ -1,5 +1,5 @@
 ---
-version: v0.6
+version: v0.7
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -28,7 +28,7 @@ consumers: [afp-app]
 | FR-KP-62 | Check-in (từ v0.3): gợi ý nơi, đăng, sửa, xoá bài; bài hiện ở bảng tin, trang cá nhân; thích, bình luận, lưu, ẩn, báo cáo như chuyến được chia sẻ | §2.12, §2.7, §2.8, §2.10 | RD-50, RD-09, RD-08, RD-60 |
 | FR-KP-62, FR-CD-44 | Gắn, gỡ chuyến của bài check-in; ảnh vào Kỷ niệm, chi phí vào Chi tiêu của chuyến (từ v0.6) | §2.12, §2.13 | RD-50, RD-09, RD-11h |
 
-Contract này **không gọi AI** và không gửi dữ liệu cho nhà cung cấp ngoài.
+Contract này **không gọi AI**. Dữ liệu gửi cho nhà cung cấp ngoài: ở `place-suggestions` (§2.12, từ v0.7): vị trí đã làm tròn và chữ đang gõ, để lấy `currentArea`, `areaPlaces`.
 
 ### 1.2 Chưa có trong v0.1
 
@@ -219,7 +219,7 @@ Từ v0.2. Đặt, đổi hoặc bỏ ảnh đại diện của mình (AC-KP-68.
 - **Query:** `tab` ∈ `for_you` · `following` (bắt buộc); `destinationId` (tuỳ chọn); `limit`, `offset`.
   - `for_you`: chuyến `public` và bài check-in `public` của mọi người, mới đăng hoặc mới cập nhật trước. ⏳ quyết-định-tạm: chưa cá nhân hoá (CQ-CM-02).
   - `following`: chuyến `public`, bài check-in `public` và `followers` của người mình theo dõi, mới trước (AC-KP-61.2).
-  - `destinationId`: chuyến có điểm đến này, bài check-in ở nơi thuộc điểm đến này.
+  - `destinationId`: chuyến có điểm đến này, bài check-in ở nơi thuộc điểm đến này. Bài ở nơi tự thêm không có điểm đến thì không ra khi lọc.
   - Xếp chung hai loại: chuyến theo lần đổi chia sẻ gần nhất, bài check-in theo `createdAt`. Sửa bài check-in không đẩy bài lên đầu.
 - **Lọc bỏ:** bài đã ẩn, người đã ẩn, chặn hai chiều; tab `following` bỏ chuyến, bài của chính mình.
 - **Response `200`:** danh sách `FeedItem` (§3.8) + `pagination`. `kind` lạ ⇒ App bỏ mục đó, vẫn đếm `offset` theo `pagination` (số mục hiện được có thể ít hơn `limit`).
@@ -304,18 +304,23 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 
 Ảnh tải trước theo `media-api.md` §2.1, §2.2 với `kind = checkin`.
 
-**Vị trí** (`location`): App chỉ gửi khi người dùng đã cho phép và bấm vào tính năng. Backend chỉ dùng trong lời gọi: **không lưu, không ghi log**. `lat` từ −90 tới 90, `lng` từ −180 tới 180; thiếu một trong hai hoặc ngoài khoảng ⇒ `422` tại `location`.
+**Vị trí** (`location`): App chỉ gửi khi người dùng đã cho phép và bấm vào tính năng. Backend chỉ dùng trong lời gọi: **không lưu, không ghi log**. Từ v0.7, ở `place-suggestions` Backend làm tròn còn 3 chữ số thập phân (khoảng 110 m) rồi gửi Vietmap để lấy tên khu vực và tên nơi gần đó (ADR-E05 S30–S34). `lat` từ −90 tới 90, `lng` từ −180 tới 180; thiếu một trong hai hoặc ngoài khoảng ⇒ `422` tại `location`.
 
 #### `POST /api/app/v1/community/checkin/place-suggestions` — gợi ý nơi
 
 Đọc, không cần `Idempotency-Key`; dùng POST để vị trí không nằm trong URL.
 
 - **Request:** `{ "location": { "lat": 16.0678, "lng": 108.2208 }, "q": null, "limit": 20 }`. Mọi field không bắt buộc. `q` 2–100 ký tự sau khi cắt khoảng trắng; `limit` 1–30, mặc định 20, áp cho từng nhóm.
-- **Response `200`:** `{ todayPlaces, nearbyPlaces, searchResults, suggestedTripId }`, mỗi nhóm là `PlaceSuggestion[]` (§3.16). `suggestedTripId` (từ v0.6): chuyến đang đi mà người gọi gắn bài được, để App gắn sẵn: chuyến của nơi đầu trong `todayPlaces`, không có thì chuyến đi qua điểm đến của nơi đầu trong `nearbyPlaces`; không có ⇒ `null`. Chỉ là gợi ý, người dùng đổi hoặc bỏ được.
+- **Response `200`:** `{ todayPlaces, nearbyPlaces, searchResults, suggestedTripId, currentArea, areaPlaces }`, ba nhóm đầu là `PlaceSuggestion[]` (§3.16). `suggestedTripId` (từ v0.6): chuyến đang đi mà người gọi gắn bài được, để App gắn sẵn: chuyến của nơi đầu trong `todayPlaces`, không có thì chuyến đi qua điểm đến của nơi đầu trong `nearbyPlaces`; không có ⇒ `null`. Chỉ là gợi ý, người dùng đổi hoặc bỏ được.
   1. `todayPlaces`: nơi trong lịch trình **hôm nay** (giờ Việt Nam) của các chuyến đang đi của người gọi, theo giờ; một nơi chỉ hiện một lần. Không có ⇒ `[]`.
   2. `nearbyPlaces`: nơi trong 2 km quanh `location`, gần trước (CQ-E06). Không có `location` ⇒ `[]`.
   3. `searchResults`: khi có `q`: nơi có tên chứa `q`, không phân biệt hoa thường và dấu, mọi điểm đến; tên bắt đầu bằng `q` trước. Không có `q` ⇒ `[]`.
-  4. Chỉ nơi có trong dữ liệu địa điểm và đang dùng; nơi tự thêm (`Place.origin` khác `catalog`) không có.
+  4. `currentArea` (từ v0.7): `{ name }` hoặc `null` — khu vực của `location`, gồm phường, xã và tỉnh, thành phố, ví dụ "Phường Dĩ An, Thành phố Hồ Chí Minh"; 1–100 ký tự, không có số nhà, tên đường. `null` khi không có `location`, khi có `q`, khi ngoài vùng có dữ liệu, khi dịch vụ lỗi, quá 2 giây hoặc hết hạn mức; các nhóm khác vẫn trả đủ, không có mã lỗi riêng. App dùng làm `custom.name` khi người dùng chọn "Vị trí hiện tại".
+  5. `areaPlaces` (từ v0.7): `[{ name, distanceMeters }]`, tối đa 10, gần trước — tên nơi quanh `location` từ Vietmap, **không có `placeId`**; `distanceMeters` làm tròn 10 m. App đăng bằng `custom.name`.
+     - Không có `q`: quán ăn, quán cà phê trong 500 m. Có `q` từ 2 ký tự: nơi mọi loại hợp với `q` trong 2 km.
+     - Bỏ nơi trùng tên với nơi đã có ở `todayPlaces`, `nearbyPlaces`, `searchResults` của lời gọi (không phân biệt hoa thường, dấu); trùng tên nhau thì giữ nơi gần nhất.
+     - `[]` khi không có `location`, không thấy nơi nào, dịch vụ lỗi, quá giờ hoặc hết hạn mức. App chờ 300 ms sau phím cuối rồi mới gọi.
+  6. Ba nhóm đầu chỉ có nơi trong dữ liệu địa điểm và đang dùng; nơi tự thêm (`Place.origin` khác `catalog`) không có.
 - **Lỗi:** `422 COMMON_VALIDATION_FAILED` (`q`, `limit`, `location`).
 
 #### `POST /api/app/v1/community/posts` — đăng bài
@@ -325,7 +330,8 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 
 | Field | Kiểu | Bắt buộc | Ràng buộc |
 |---|---|---|---|
-| `placeId` | UUIDv7 | ✔ | Nơi trong dữ liệu địa điểm, đang dùng |
+| `placeId` | UUIDv7 | khi không có `custom` | Nơi trong dữ liệu địa điểm, đang dùng |
+| `custom` | `{ name, coordinates }` | khi không có `placeId` | Từ v0.7, **nơi tự thêm**. `name` 1–100 ký tự sau khi cắt khoảng trắng, một dòng. `coordinates` `{ lat, lng }` hoặc `null`: chỗ ghim hoặc vị trí vừa đọc, chỉ dùng trong lời gọi để biết điểm đến |
 | `mediaIds` | UUIDv7[] | ✔ | 1–6 ảnh, không trùng, theo thứ tự hiện; ảnh của người gọi, `kind = checkin`, `ready`, chưa dùng ở bài khác |
 | `story` | string | — | ≤ 2.000 ký tự sau khi cắt khoảng trắng (CQ-E03); rỗng ⇒ `null`. Chỉ giữ `**đậm**`, `*nghiêng*`, danh sách `- ` và xuống dòng; định dạng Markdown, thẻ HTML khác bị bỏ, giữ chữ (AC-KP-62.6) |
 | `ratings` | `FourRatings` (§3.15) | — | Mỗi mặt số nguyên 1–5 hoặc `null`; `food` chỉ khi nơi là `dining` (AC-KP-62.4) |
@@ -344,9 +350,14 @@ Mọi endpoint §2.11: `404 COMMUNITY_PLACE_NOT_FOUND` khi nơi không có trong
 
 - **Response `201`:** `CheckIn` (§3.14), `version = 1`.
 - **`isVerified = true`** khi `location` cách nơi không quá **1 km** đường chim bay **và** `visitedOn` là hôm nay (R-09.6). Còn lại `false`, bài vẫn đăng được (AC-KP-62.3). Không đổi khi sửa bài.
+- **Nơi tự thêm** (từ v0.7, CR-025): gửi cả `placeId` và `custom`, hoặc không gửi cái nào ⇒ `422` tại `placeId`; sai tên, toạ độ ⇒ `422` tại `custom.name`, `custom.coordinates`.
+  - Điểm đến là của nơi gần nhất có trong dữ liệu trong 50 km quanh `custom.coordinates`; không có thì `null`. Toạ độ không lưu, không ghi log, không gửi nhà cung cấp ngoài.
+  - `isVerified` luôn `false`. `ratings.food` khác `null` ⇒ `422` tại `ratings.food`.
+  - Kèm `tripId`, `costVnd` ⇒ khoản chi nhóm `other`, mô tả là `custom.name`.
+  - Không thành địa điểm trong dữ liệu chung: không có trong gợi ý, tìm kiếm, đánh giá, lưu địa điểm. Không đổi được tên khi sửa bài.
 - Một bước hỏng ⇒ không tạo gì. Tối đa ⏳ **20 bài mỗi ngày** (giờ Việt Nam) mỗi người, tính các bài đang còn (CQ-CM-07).
 - **Gắn chuyến** (từ v0.6, AC-KP-62.5, R-09.7): có `tripId` ⇒ ảnh của bài có trong Kỷ niệm của chuyến (§2.13), và nếu có `costVnd` thì tạo một khoản chi (`expense-api.md` §3.2): số tiền là `costVnd`, mô tả là tên nơi, ngày là `visitedOn`, nhóm `food` · `lodging` · `tickets` theo loại nơi `dining` · `lodging` · `attraction`, người ghi là người đăng. App đọc lại tổng chi ở `expense-api.md` §2.1. Lỗi thêm, kiểm sau lỗi về nơi: `404 TRIP_NOT_FOUND` · `403 TRIP_NOT_EDITOR` · `422 COMMUNITY_TRIP_NOT_STARTED`.
-- **Lỗi**, kiểm theo thứ tự: `422 COMMUNITY_PHOTO_LIMIT_EXCEEDED` (quá 6 ảnh) · `422 COMMON_VALIDATION_FAILED` (fieldError `placeId`, `mediaIds`, `story`, `ratings.food` …, `costVnd`, `visibility`, `visitedOn`, `location`) · `404 COMMUNITY_PLACE_NOT_FOUND` · `422 COMMON_VALIDATION_FAILED` tại `ratings.food` (nơi không bán đồ ăn) · `429 COMMON_RATE_LIMITED` · `MEDIA_NOT_FOUND`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED`, `MEDIA_NOT_READY`, `409 MEDIA_IN_USE` (ảnh đã ở bài khác) · `COMMON_IDEMPOTENCY_*`.
+- **Lỗi**, kiểm theo thứ tự: `422 COMMUNITY_PHOTO_LIMIT_EXCEEDED` (quá 6 ảnh) · `422 COMMON_VALIDATION_FAILED` (fieldError `placeId`, `custom.name`, `custom.coordinates`, `mediaIds`, `story`, `ratings.food` …, `costVnd`, `visibility`, `visitedOn`, `location`) · `404 COMMUNITY_PLACE_NOT_FOUND` · `422 COMMON_VALIDATION_FAILED` tại `ratings.food` (nơi không bán đồ ăn) · `429 COMMON_RATE_LIMITED` · `MEDIA_NOT_FOUND`, `MEDIA_KIND_MISMATCH`, `MEDIA_REJECTED`, `MEDIA_NOT_READY`, `409 MEDIA_IN_USE` (ảnh đã ở bài khác) · `COMMON_IDEMPOTENCY_*`.
 
 #### `GET /api/app/v1/community/posts/{postId}` — mở một bài
 
@@ -538,7 +549,7 @@ Giữ nguyên chữ hoa, chữ thường của token; không thêm `/` ở cuố
 | `id` | UUIDv7 | — | `postId` |
 | `author` | `ProfileSummary` | — | |
 | `isMine` | boolean | — | |
-| `place` | `{ placeId, name, type, address, destinationId, destinationName }` | — | Dữ liệu hiện tại của nơi; nơi ngừng dùng sau khi đăng vẫn trả. `address` có thể `null` |
+| `place` | `{ placeId, name, type, address, destinationId, destinationName }` | — | Dữ liệu hiện tại của nơi; nơi ngừng dùng sau khi đăng vẫn trả. `address` có thể `null`. Từ v0.7, nơi tự thêm: `name` là `custom.name`; `placeId`, `type`, `address` là `null`; `destinationId`, `destinationName` có thể `null`. App nhận ra bằng `placeId = null` |
 | `photos` | `MediaRef[]` (`media-api.md` §3.1) | — | 1–6, theo thứ tự lúc đăng |
 | `story` | string | ✔ | |
 | `ratings` | `FourRatings` | ✔ | `null` khi không chấm mặt nào |
@@ -570,7 +581,7 @@ Gọi lại `POST /community/posts` cùng `Idempotency-Key` ⇒ cùng bài, URL 
 | `photo` | `MediaRef` | — | |
 | `source` | enum | — | `checkin`; bản sau thêm giá trị, App bỏ qua giá trị lạ |
 | `checkInId` | UUIDv7 | ✔ | Bài để mở; `null` khi người gọi không xem được bài |
-| `placeName` | string | ✔ | `null` khi nơi không còn trong dữ liệu |
+| `placeName` | string | ✔ | `null` khi nơi không còn trong dữ liệu; nơi tự thêm ⇒ `custom.name` |
 | `visitedOn` | `YYYY-MM-DD` | — | |
 | `createdBy` | `ProfileSummary` | — | |
 | `createdAt` | ISO UTC | — | Lúc đăng bài |
@@ -622,6 +633,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.7 | 31/12/2026 | §2.12: `place-suggestions` trả `currentArea`, `areaPlaces`; đăng bài nhận `custom` (nơi tự thêm) thay cho `placeId`. §3.14: `CheckIn.place` có `placeId`, `type`, `destinationId`, `destinationName` có thể `null` — **breaking**. Không thêm mã lỗi. Theo CR-025 phần nơi tự thêm và §8. Nguồn: TASK-230. Bình đồng ý 31/12/2026; chờ Sang duyệt trên PR và App ACK | CASC-E-068 |
 | v0.6 | 31/12/2026 | Gắn bài check-in vào chuyến: `tripId` khi đăng, `PUT`, `DELETE …/posts/{postId}/trip`, `CheckIn.tripId`, `suggestedTripId`; §2.13 Kỷ niệm của chuyến; một mã lỗi mới. Additive. Đóng CQ-CM-06. Theo bản nháp RD `checkin.md` §2.4 và travel-backend issue #191 mục 1. Nguồn: TASK-220. Bình yêu cầu 31/12/2026; chờ Sang duyệt trên PR | CASC-E-067 |
 | v0.5 | 31/12/2026 | §2.1: tìm người theo một phần tên (`GET /community/profiles/search`); §3.16: `PlaceSuggestion.coverPhoto`. Additive. Sang chốt hồ sơ riêng tư và route riêng 30/12/2026 (travel-backend issue #185); ảnh nơi theo issue #191 mục 2. Nguồn: TASK-215, TASK-216 | CASC-E-063 |
 | v0.4 | 31/12/2026 | §3.12: trang chờ `GET /s/{linkToken}` và giao ước mở app `travelconnect://s/{linkToken}`; §1.3: điều kiện bật mức `link` theo môi trường. Additive, không đổi endpoint JSON nào. Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188). Nguồn: TASK-207 | CASC-E-059 |

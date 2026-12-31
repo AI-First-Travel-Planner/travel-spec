@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 31/12/2026 | Check-in được ở nơi tự gõ tên hoặc bằng tên khu vực đang đứng (phường, thành phố), hoặc chọn nơi gần đó do Vietmap trả. Backend gửi vị trí người dùng làm tròn khoảng 110 m và chữ đang gõ cho Vietmap; không lưu, không log hai thứ này. Tên nơi người dùng chọn thì lưu ở bài. Bài luôn "Chưa xác thực vị trí" | Bình đồng ý 31/12/2026 · **chờ Sang duyệt trên PR** | CR-025 §8 | `community-api.md` v0.7 · CASC-E-068 · ADR-E05 S30–S34 |
 | 31/12/2026 | App được tải bản đồ Vietmap quanh vị trí người dùng ở RD-02, RD-50; Vietmap biết khu vực họ đứng, ở RD-50 tính là vị trí chính xác theo Google Play. Chấm do App vẽ, không gửi toạ độ cho Vietmap | Sang duyệt 31/12/2026 | TASK-225 · TASK-165 §11 Q1 | ADR-E05 S26–S29 · ADR-AP-04 |
 | 31/12/2026 | Bài check-in gắn được vào chuyến; Kỷ niệm bản đầu là ảnh của các bài đang gắn, tính lúc đọc, chưa tải ảnh thẳng. Chi phí của bài thành khoản chi, gỡ chuyến hoặc xoá bài thì mất theo (CQ-E07) | Bình yêu cầu 31/12/2026 · **chờ Sang duyệt trên PR** | TASK-220 | `community-api.md` v0.6 · CASC-E-067 |
 | 31/12/2026 | Chi tiêu của chuyến làm bản gọn trước: ghi, sửa, xoá khoản chi, tổng theo nhóm, so với ngân sách chi tiêu riêng `spendingBudgetVnd`. Chia tiền, Ví, quét hoá đơn làm sau | Bình chọn 31/12/2026 · Sang đồng ý 31/12/2026 (Bình báo lại) | CR-029 | `expense-api.md` v0.1 · `trip-api.md` v0.7 · CASC-E-066 |

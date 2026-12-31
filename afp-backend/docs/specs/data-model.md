@@ -198,6 +198,8 @@ Bám `web-account-deletion.md`.
 
 **Gắn bài check-in** (TASK-220, V61) — `community_check_in.trip_id → trip ON DELETE SET NULL`; `expense.check_in_id → community_check_in ON DELETE SET NULL`, duy nhất; `expense.edited_by_hand boolean`. Kỷ niệm không có bảng riêng.
 
+**Nơi tự thêm của bài check-in** (TASK-230, V62) 📝 — `community_check_in.custom_place_name varchar(100)`; `place_id`, `destination_id` cho phép `NULL`. CHECK: đúng một trong `place_id`, `custom_place_name` có giá trị; có `place_id` thì phải có `destination_id`. Không có cột toạ độ. `custom_place_name` là chữ người dùng gõ: không log.
+
 ---
 
 ## 5. GĐ2 / GĐ3 — giữ ý của v1, chưa chốt cột
