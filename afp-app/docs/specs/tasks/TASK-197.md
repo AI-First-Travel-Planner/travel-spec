@@ -4,7 +4,7 @@
 **Chain**: CH-135-tro-chuyen (4/7) — TASK-135 danh sách trên dữ liệu mẫu · TASK-136 cuộc trò chuyện riêng · TASK-196 danh sách, tìm, "Nhắn cho ai?" bằng dữ liệu thật · **TASK-197 trả lời, thả tim, thu hồi, sao chép** · TASK-198 gửi ảnh, nơi đã lưu, tấm Thông tin, tắt thông báo, xoá cuộc · TASK-199 tin đến tức thì qua WebSocket · TASK-137 nhóm chuyến (198 và 137 chưa viết phiếu)
 **Dependencies**: TASK-136 (blocks, đã vào `main`) — màn cuộc trò chuyện, `ChatApi`, ghép tin theo `syncSeq` · TASK-234 (blocks, đã vào `main`) — nhóm của chuyến dùng chung màn này · `chat-api.md` v0.3 §1.5, §2.4 đến §2.7, §2.12, §3.1, §3.2, §4 (contract, đã ký, staging có route)
 **Parallel**: no — `task-collision.sh` ngày 01/01/2027, chỉ tính phiếu chưa có mã trong `main`: TASK-199, TASK-201 (`lib/features/chat/state/chat_thread_controller.dart`), TASK-165 (`lib/core/design_system/tokens/app_icons.dart`), TASK-035, 036, 038, 039, 094, 107, 162, 165 (ba tệp l10n: `app_vi.arb` và 2 tệp sinh). PR #396 (TASK-187) đang mở cũng sửa ba tệp l10n. Các phiếu sửa phần khác của file; PR vào sau thì gộp `main` và sinh lại l10n
-**Trạng thái**: Sang chốt phạm vi ngày 01/01/2027 (§11 A1). `/task-review` PASS ngày 01/01/2027. Quy trình cỡ L (rule 11).
+**Trạng thái**: Sang chốt phạm vi ngày 01/01/2027 (§11 A1). `/task-review` PASS ngày 01/01/2027; sau đó thêm hộp thoại hỏi lại khi thu hồi theo lời Sang (§11 A2). Quy trình cỡ L (rule 11).
 
 ## 1. Mục đích & Phạm vi
 
@@ -38,7 +38,7 @@ Màn cuộc trò chuyện mới đọc và gửi được chữ. Phiếu này th
 - **FR-T197-1 — Menu của một tin.** Chạm một tin máy chủ đã nhận thì hiện menu cạnh tin đó: "Thả tim" hoặc "Bỏ tim", "Trả lời", "Sao chép", và "Thu hồi" (chữ đỏ) nếu là tin của mình. Mục nào không làm được thì không hiện (§6 quy tắc 1).
 - **FR-T197-2 — Thả tim, bỏ tim.** Chọn xong thì tim đổi ngay trên màn. Máy chủ báo lỗi thì trả lại như cũ và báo lý do. Tin có tim hiện hình tim ở góc dưới bong bóng, từ hai người trở lên thì kèm số.
 - **FR-T197-3 — Trả lời một tin.** Chọn "Trả lời" thì trên ô nhập hiện "Trả lời {người}" kèm nội dung tin, có nút "Thôi trả lời", con trỏ nằm sẵn trong ô nhập. Gửi thì tin mới kèm dòng trích tin gốc. Tin trả lời của người khác cũng hiện dòng trích.
-- **FR-T197-4 — Thu hồi tin của mình.** Chọn "Thu hồi" thì xoá tin ở cả hai phía. Tin thành "Tin nhắn đã thu hồi", app báo "Đã thu hồi tin nhắn". Dòng trích của các tin đã trả lời tin đó cũng đổi thành câu này.
+- **FR-T197-4 — Thu hồi tin của mình.** Chọn "Thu hồi" thì app hỏi lại bằng hộp thoại; bấm "Thu hồi" trong hộp thoại thì xoá tin ở cả hai phía. Tin thành "Tin nhắn đã thu hồi", app báo "Đã thu hồi tin nhắn". Dòng trích của các tin đã trả lời tin đó cũng đổi thành câu này.
 - **FR-T197-5 — Sao chép.** Chọn "Sao chép" thì chữ của tin vào bộ nhớ tạm, app báo "Đã sao chép".
 
 ## 4. Giao diện & Trạng thái
@@ -49,6 +49,7 @@ Theo `rd-03-tro-chuyen.md`, khung RD-03h, RD-03i. Màu, chữ, bo góc, khoảng
 - **Tim:** viên nhỏ nền `surface`, có bóng, hình tim đặc màu `error`, số khi từ 2 trở lên. Nằm đè góc phải dưới của bong bóng, ở cả hai bên, lấn xuống khoảng trống sẵn có giữa hai tin nên chiều cao của dòng không đổi. Không bấm được.
 - **Dòng trích:** ở trên cùng trong bong bóng, vạch đứng bên trái, một dòng, dài quá thì cắt: "{người}: {nội dung}". Màu theo chữ của bong bóng, mờ hơn.
 - **Thanh trả lời:** giữa danh sách và ô nhập, vạch đứng `primary` bên trái, "Trả lời {người}", dòng dưới là nội dung tin (một dòng), nút X "Thôi trả lời".
+- **Hộp thoại thu hồi:** hộp thoại xác nhận chung của app. Tiêu đề "Thu hồi tin nhắn này?", nội dung "Mọi người trong cuộc trò chuyện sẽ không còn thấy tin này. Thu hồi rồi không lấy lại được.", nút "Huỷ" và nút đỏ "Thu hồi". Bấm "Huỷ", chạm ra ngoài hoặc nút quay lại của máy thì đóng, tin giữ nguyên.
 - **{người}:** "Bạn" nếu là tin của mình. Nhắn riêng: tên người kia. Nhóm: tên người gửi tin gốc. Người gửi đã xoá tài khoản: "Người dùng đã xoá". Tên trong nhóm tra theo `senderId`: thành viên của nhóm trước, rồi tới người gửi của các tin đang có. Không tra được (vd người đó đã rời nhóm và tin của họ chưa tải tới): dòng trích chỉ hiện nội dung, không có "{người}: ".
 - **{nội dung} trong thanh trả lời và tin đang gửi:** chữ của tin nếu có; không thì "Đã gửi một ảnh", "Đã gửi {tên nơi}", "Đã gửi một địa điểm", "Đã gửi một bài viết", hoặc câu của `kind` lạ như TASK-136. Tin máy chủ đã nhận thì dùng `replyTo.preview`.
 
@@ -57,6 +58,7 @@ Theo `rd-03-tro-chuyen.md`, khung RD-03h, RD-03i. Màu, chữ, bo góc, khoảng
 | Đang tải, rỗng, lỗi, mất mạng lúc mở | Như TASK-136 §4. Chưa có tin thì không có menu, không có thanh trả lời |
 | Đang chờ máy chủ nhận tim | Tim đã đổi trên màn, không có dấu hiệu chờ |
 | Tim hỏng, mất mạng | Trả lại như cũ, snackbar kèm lý do (§7) |
+| Đang hỏi lại trước khi thu hồi | Hộp thoại thu hồi; tin chưa đổi, chưa gọi máy chủ |
 | Đang thu hồi | Bong bóng mờ đi như tin đang gửi, chạm không mở menu |
 | Thu hồi xong; người kia thu hồi tin của họ | "Tin nhắn đã thu hồi", không tim, không dòng trích. Tin mình vừa thu hồi thì có thêm snackbar "Đã thu hồi tin nhắn", không có "Hoàn tác" (§11 A2) |
 | Thu hồi hỏng, mất mạng | Tin trở lại như cũ, snackbar kèm lý do |
@@ -114,13 +116,13 @@ n/a: không lưu cục bộ. Tim đang chờ, tin đang thu hồi, tin đang tr�
    - "Sao chép": chỉ khi tin có chữ. Chép đúng `text`, không kèm câu thay thế của ảnh, nơi, bài.
    - "Thu hồi": chỉ tin của mình, lúc nào cũng được.
    - `kind` lạ vẫn có menu theo các luật trên.
-2. **Tim hiện ngay:** app giữ ý muốn mới nhất của mỗi tin trong lúc chờ máy chủ; số tim trên màn là số của máy chủ cộng hoặc trừ phần của mình. Đổi ý khi lượt trước chưa xong thì không gọi chồng: chờ lượt đó về rồi gửi ý mới nhất; lượt trước hỏng mà ý đã đổi thì không báo lỗi của lượt đó. Bấm "Thu hồi" thì bỏ ý tim đang chờ của tin đó; kết quả tim về sau không đổi tin, không báo gì.
+2. **Tim hiện ngay:** app giữ ý muốn mới nhất của mỗi tin trong lúc chờ máy chủ; số tim trên màn là số của máy chủ cộng hoặc trừ phần của mình. Đổi ý khi lượt trước chưa xong thì không gọi chồng: chờ lượt đó về rồi gửi ý mới nhất; lượt trước hỏng mà ý đã đổi thì không báo lỗi của lượt đó. Bấm "Thu hồi" trong hộp thoại thì bỏ ý tim đang chờ của tin đó; kết quả tim về sau không đổi tin, không báo gì.
 3. **Chốt tim:** máy chủ nhận thì đổi `isHeartedByMe` và cộng, trừ một vào tin đang giữ nếu tin đó chưa phản ánh và chưa thu hồi, giữ nguyên `syncSeq`. Không lấy số trong response, vì lượt bù về trước response có thể đã mang số mới hơn. Lượt bù kế tiếp trả bản đúng của máy chủ.
-4. **Thu hồi:** chờ máy chủ trả `200` rồi mới đổi tin, ghép theo `id` và `syncSeq` như TASK-136 quy tắc 2. Không đổi mốc bù tin.
+4. **Thu hồi:** chỉ gọi máy chủ sau khi người dùng bấm "Thu hồi" trong hộp thoại. Chờ máy chủ trả `200` rồi mới đổi tin, ghép theo `id` và `syncSeq` như TASK-136 quy tắc 2. Không đổi mốc bù tin.
 5. **Dòng trích theo tin gốc** (contract §2.6): biết một tin đã thu hồi, từ bất kỳ lời gọi nào và kể cả khi tin đó chưa tải tới, thì mọi tin đang giữ có `replyTo.messageId` là tin đó đều trích "Tin nhắn đã thu hồi". Áp cả với tin trả lời đang gửi, chưa gửi được và thanh trả lời.
 6. **Trả lời:** mỗi lúc một tin. Chọn tin khác thì thay. Bấm Gửi thì tin gốc đi theo tin đó và thanh trả lời đóng ngay. "Gửi lại" giữ nguyên tin gốc cùng `clientMessageId` và `Idempotency-Key`. Chữ đang gõ không đổi khi chọn hoặc thôi trả lời.
 7. **Phiên và chặn:** mở lại cuộc, bị chặn, không mở được, hết phiên thì bỏ tim đang chờ, tin đang thu hồi, thanh trả lời; kết quả về muộn bị bỏ và không báo gì. Rời màn cũng vậy; lệnh đã gửi vẫn tới máy chủ. Thay toàn bộ tin vì `CHAT_SYNC_TOO_OLD` thì giữ cả ba.
-8. **Menu đang mở** tính là màn bị phủ như TASK-136 quy tắc 5: ngừng hỏi tin mới, đóng menu thì hỏi ngay. Chọn một mục thì đọc lại tin theo `id` trước khi làm: tin đã thu hồi, đã bị ẩn vì chặn, không còn trong danh sách, hoặc cuộc không còn mở thì đóng menu và không làm gì, kể cả "Sao chép". "Trả lời" khi không còn gửi được cũng vậy.
+8. **Menu và hộp thoại thu hồi đang mở** tính là màn bị phủ như TASK-136 quy tắc 5: ngừng hỏi tin mới, đóng lại thì hỏi ngay. Chọn một mục thì đọc lại tin theo `id` trước khi làm: tin đã thu hồi, đã bị ẩn vì chặn, không còn trong danh sách, hoặc cuộc không còn mở thì đóng menu và không làm gì, kể cả "Sao chép". "Trả lời" khi không còn gửi được cũng vậy. "Thu hồi" đọc lại hai lần: trước khi mở hộp thoại và sau khi bấm "Thu hồi" trong hộp thoại.
 9. **Quyền riêng tư:** không ghi chữ của tin vào log. `text`, `preview` đã được che ở bảng log từ TASK-136. App chỉ đưa chữ vào bộ nhớ tạm khi người dùng bấm "Sao chép".
 10. **Tin đã thu hồi hoặc bị ẩn vì chặn** không có tim, không có dòng trích, dù máy chủ vẫn trả `replyTo`, `heartCount`, `isHeartedByMe`. Áp cho mọi lời gọi trả tin, cả tin của mình lẫn của người kia.
 
@@ -155,13 +157,14 @@ NFR-02 và `chat-api.md` §1.4 (không log nội dung tin) · NFR-10 (đủ bố
 - AC-T197-9: WHEN người dùng gửi khi đang trả lời một tin, THE SYSTEM SHALL gửi kèm `replyToMessageId`, hiện dòng trích ngay trên tin đang gửi và đóng thanh trả lời; WHEN không trả lời tin nào, THE SYSTEM SHALL không gửi khoá `replyToMessageId`.
 - AC-T197-10: WHEN "Gửi lại" một tin trả lời, THE SYSTEM SHALL giữ nguyên `replyToMessageId`, `clientMessageId` và `Idempotency-Key`.
 - AC-T197-11: WHEN máy chủ trả tin có `replyTo` và tin đó chưa thu hồi, không bị ẩn vì chặn, THE SYSTEM SHALL hiện "{người}: {preview}" ở đầu bong bóng.
-- AC-T197-12: WHEN người dùng chọn "Thu hồi" và máy chủ trả `200`, THE SYSTEM SHALL đổi tin thành "Tin nhắn đã thu hồi", bỏ tim và dòng trích, báo "Đã thu hồi tin nhắn" (AC-KP-72.3); WHEN tin của bất kỳ ai về từ máy chủ với `recalled` là `true`, THE SYSTEM SHALL không hiện tim và dòng trích của tin đó.
+- AC-T197-12: WHEN người dùng bấm "Thu hồi" trong hộp thoại và máy chủ trả `200`, THE SYSTEM SHALL đổi tin thành "Tin nhắn đã thu hồi", bỏ tim và dòng trích, báo "Đã thu hồi tin nhắn" (AC-KP-72.3); WHEN tin của bất kỳ ai về từ máy chủ với `recalled` là `true`, THE SYSTEM SHALL không hiện tim và dòng trích của tin đó.
 - AC-T197-13: IF thu hồi hỏng, THEN THE SYSTEM SHALL giữ tin như cũ và báo lý do.
 - AC-T197-14: WHEN app biết một tin đã thu hồi, THE SYSTEM SHALL đổi dòng trích của mọi tin trả lời tin đó thành "Tin nhắn đã thu hồi", kể cả khi tin gốc chưa tải tới.
 - AC-T197-15: WHEN người dùng chọn "Sao chép", THE SYSTEM SHALL đưa đúng chữ của tin vào bộ nhớ tạm và báo "Đã sao chép".
 - AC-T197-16: WHEN tim hoặc thu hồi trả `CHAT_CONVERSATION_NOT_FOUND`, THE SYSTEM SHALL chuyển sang trạng thái không mở được của TASK-136.
 - AC-T197-17: WHEN cuộc bị chặn, mở lại hoặc hết phiên trong lúc chờ máy chủ, THE SYSTEM SHALL bỏ kết quả về muộn và thanh trả lời; WHEN người dùng thu hồi một tin đang chờ tim, THE SYSTEM SHALL bỏ kết quả tim của tin đó.
 - AC-T197-18: WHILE cỡ chữ 130% ở khung 360, THE SYSTEM SHALL không tràn khung; mọi mục bấm được có vùng chạm ít nhất 48; tin mở được menu là nút với trình đọc màn hình.
+- AC-T197-19: WHEN người dùng chọn "Thu hồi" trong menu, THE SYSTEM SHALL hiện hộp thoại "Thu hồi tin nhắn này?" và chưa gọi máy chủ; WHEN người dùng đóng hộp thoại mà không bấm "Thu hồi", THE SYSTEM SHALL giữ tin nguyên và không gọi máy chủ.
 
 ## 10. Test Cases
 
@@ -190,18 +193,19 @@ NFR-02 và `chat-api.md` §1.4 (không log nội dung tin) · NFR-10 (đủ bố
 | TC-T197-21 | Widget: đang gõ "Chào", chọn "Trả lời" tin "Đi không?" của Minh Anh, rồi "Thôi trả lời"; trả lời tin của mình; trả lời tin nơi "Bà Nà" | "Trả lời Minh Anh" và "Đi không?", ô nhập có con trỏ; bỏ thì chữ "Chào" còn nguyên; "Trả lời Bạn"; "Đã gửi Bà Nà" |
 | TC-T197-22 | Widget: gửi trả lời khi máy chủ chưa trả lời, rồi trả tin có `replyTo` | Bong bóng đang gửi có "Minh Anh: Đi không?", thanh trả lời đã đóng; xong vẫn đúng một dòng trích |
 | TC-T197-23 | Widget: tin trích tin của mình, của người kia, của người đã xoá; trong nhóm: thành viên chưa có tin nào trong phần đã tải, người đã rời nhóm nhưng có tin đang hiện, người đã rời và không có tin nào; tin gốc đã thu hồi | "Bạn: …", "Minh Anh: …", "Người dùng đã xoá: …"; "Hà Trần: …", "Quang: …", chỉ có nội dung; "…: Tin nhắn đã thu hồi" |
-| TC-T197-24 | Widget: thu hồi tin của mình khi máy chủ chưa trả lời, rồi xong; hỏng | Bong bóng mờ, chạm không mở menu; "Tin nhắn đã thu hồi" và snackbar "Đã thu hồi tin nhắn" không có "Hoàn tác"; tin như cũ và snackbar lý do |
+| TC-T197-24 | Widget: thu hồi tin của mình, bấm "Thu hồi" trong hộp thoại, máy chủ chưa trả lời, rồi xong; hỏng | Bong bóng mờ, chạm không mở menu; "Tin nhắn đã thu hồi" và snackbar "Đã thu hồi tin nhắn" không có "Hoàn tác"; tin như cũ và snackbar lý do |
 | TC-T197-25 | Widget: sao chép tin nơi "Bà Nà" kèm chữ "Đi không?" | Bộ nhớ tạm là "Đi không?", snackbar "Đã sao chép" |
-| TC-T197-26 | Widget: khung 360, cỡ chữ 130%, sáng và tối: tin trích dài, tin 12 tim, thanh trả lời tên dài, mở menu ở tin cuối | Không lỗi tràn khung; vùng chạm ít nhất 48; menu nằm trọn trong màn. Chạm một tin giữa màn khi bàn phím đang mở (`viewInsets`), bàn phím đóng lúc menu hiện: menu vẫn sát dưới tin |
+| TC-T197-26 | Widget: khung 360, cỡ chữ 130%, sáng và tối: tin trích dài, tin 12 tim, thanh trả lời tên dài, mở menu ở tin cuối, mở hộp thoại thu hồi | Không lỗi tràn khung; vùng chạm ít nhất 48; menu nằm trọn trong màn. Chạm một tin giữa màn khi bàn phím đang mở (`viewInsets`), bàn phím đóng lúc menu hiện: menu vẫn sát dưới tin |
 | TC-T197-27 | Trình đọc màn hình: tin thường; tin có trích và 2 tim; tin đã thu hồi | "Minh Anh: Đi không?, 08:05" và là nút; câu có dòng trích và "2 lượt thả tim"; không phải nút. Gợi ý của tin là "mở thao tác với tin nhắn"; thanh trả lời là vùng tự đọc |
 | TC-T197-28 | Staging, có `STAGING_ID_TOKEN` và `STAGING_PEER_ACCOUNT_ID`: gửi một tin, trả lời tin đó, thả tim, bỏ tim, thu hồi tin đầu rồi thu hồi tin trả lời, bù bằng `since` | Tin trả lời có `replyTo` là tin đầu; lượt bù thấy tim đúng từng bước; tin đầu là đã thu hồi; tin trả lời sau khi thu hồi đọc ra không trích. Thiếu một trong hai biến thì bỏ qua và ghi lý do |
+| TC-T197-29 | Widget: chọn "Thu hồi" trong menu; bấm "Huỷ"; làm lại rồi chạm ra ngoài; làm lại, tin bị thu hồi từ máy khác khi hộp thoại đang mở, rồi bấm "Thu hồi" | Hộp thoại "Thu hồi tin nhắn này?" có "Huỷ" và "Thu hồi"; cả ba lần không có lời gọi thu hồi, không snackbar; hai lần đầu tin giữ nguyên |
 
 Smoke: SP-76 (TEST_PLAN), hai tài khoản trên staging.
 
 ## 11. Giả định & Câu hỏi mở
 
 - A1 (Sang chốt 01/01/2027): một phiếu cho trả lời, thả tim, bỏ tim, thu hồi, sao chép; không làm hoàn tác thu hồi, báo cáo tin (chờ Backend), gửi ảnh, nơi, tắt thông báo (TASK-198), tin tức thì (TASK-199). Ba endpoint mới, đúng trần; `POST …/messages` đã nối từ trước, chỉ thêm một trường.
-- A2: design có "Hoàn tác" ngay sau khi thu hồi nên không có hộp thoại hỏi lại. Backend chưa có route hoàn tác, mà thu hồi là xoá hẳn chữ ở cả hai phía. Phiếu thu hồi ngay sau hai lần chạm (chạm tin, chọn mục), không thêm hộp thoại. Sang muốn hỏi lại trước khi xoá thì thêm một hộp thoại.
+- A2 (Sang chốt 01/01/2027, sau `/task-review`): thêm hộp thoại hỏi lại trước khi thu hồi. Design không có hộp thoại vì có "Hoàn tác" ngay sau khi thu hồi, nhưng Backend chưa có route hoàn tác, mà thu hồi là xoá hẳn chữ ở cả hai phía. Backend có route thì xem lại việc bỏ hộp thoại.
 - A3: design page chưa có chữ cho lúc tim hoặc thu hồi hỏng, đang thu hồi, tin gốc bị thu hồi khi đang trả lời. Phiếu dùng chữ ở §4, §7 và ghi vào `rd-03-tro-chuyen.md` cùng PR.
 - A4: design ghi menu mở khi chạm một tin. Giữ đúng vậy, không thêm chạm giữ.
 - A5: `replyTo` chỉ có `senderId`, không có tên. Nhóm lấy tên từ `participants` lúc mở cuộc rồi từ các tin đang có. Người vào nhóm sau lúc mở cuộc có tên ngay khi tin của họ về. Người đã rời nhóm và không còn tin nào trong phần đã tải thì dòng trích không có tên.
@@ -230,7 +234,7 @@ Smoke: SP-76 (TEST_PLAN), hai tài khoản trên staging.
 - `test/features/chat/chat_thread_harness.dart` — sửa (máy chủ giả có tim, thu hồi, trả lời)
 - `test/features/chat/remote_chat_thread_repository_test.dart` — sửa (thêm TC-T197-1 đến 5)
 - `test/features/chat/message_actions_controller_test.dart` — tạo mới (TC-T197-6 đến 16)
-- `test/features/chat/message_actions_screen_test.dart` — tạo mới (TC-T197-17 đến 27)
+- `test/features/chat/message_actions_screen_test.dart` — tạo mới (TC-T197-17 đến 27, 29)
 - `test/staging/chat_thread_staging_test.dart` — sửa (thêm TC-T197-28)
 
 Tài liệu và sổ cập nhật cùng PR mã, không tính vào 22 file: `scripts/dashboard/data.mjs`, `docs/progress/CHECKLIST-TINH-NANG.md`, `docs/progress/BLOCKERS.md` (B-27), journal của phiếu (rule 13).
