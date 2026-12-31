@@ -4,7 +4,7 @@
 **Chain**: none
 **Dependencies**: TASK-019 (blocks, đã vào `main`) — `TripManageRepository.fetchTrips`, `GET /trip/trips` · `trip-api.md` v0.5 §2.3 (contract, registry `impl`, backend đã chạy)
 **Parallel**: no — đụng `test/privacy_delete_test.dart` với TASK-101, TASK-102, TASK-103, TASK-160 (`task-collision.sh` 30/12). Cả bốn phiếu đã vào `main`, nên hiện không phải chờ phiếu nào
-**Trạng thái**: Sang duyệt phiếu 30/12/2026. `/task-review`: PASS (tự chấm lúc viết phiếu).
+**Trạng thái**: Từ 31/12/2026 cách đếm ở FR-T176-1, §5, TC-T176-1 (`limit=1`, `pagination.total`) thay bằng TASK-230 FR-T230-6: đọc hết các trang, chỉ đếm chuyến mình làm Trưởng nhóm. Sang duyệt phiếu 30/12/2026. `/task-review`: PASS (tự chấm lúc viết phiếu).
 
 ## 1. Mục đích & Phạm vi
 
