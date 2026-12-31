@@ -190,6 +190,12 @@ Bám `web-account-deletion.md`.
 
 **`tour`** — `destination_id → destination` · `position` (thứ tự hiện) · `name` · `provider_name` · `provider_url` · `price_amount_vnd`, `duration_minutes` trống khi chưa biết · `includes`, `excludes` text[] · `photo_place_refs` varchar[] (`place.source_ref` để lấy ảnh; không FK vì nạp lại địa điểm không được chặn) · `is_hidden` · `is_sample` · `source` · `updated_at`.
 
+### 4.10 Chi tiêu (module `expense`) 📝 TASK-219 (V60)
+
+**`expense`** — `trip_id → trip ON DELETE CASCADE` · `amount_vnd bigint` (1–10.000.000.000) · `category varchar(16)` · `description varchar(100)` (dữ liệu riêng tư, không log) · `spent_on date` · `activity_id uuid` (không FK: xoá hoạt động không được mất khoản chi) · `created_by → account ON DELETE SET NULL` · `version` · `created_at`, `updated_at`. Index `(trip_id, spent_on DESC, created_at DESC)`.
+
+**`trip.spending_budget_vnd bigint`** (V60, null được, > 0) — ngân sách chi tiêu, riêng với `budget_vnd`.
+
 ---
 
 ## 5. GĐ2 / GĐ3 — giữ ý của v1, chưa chốt cột

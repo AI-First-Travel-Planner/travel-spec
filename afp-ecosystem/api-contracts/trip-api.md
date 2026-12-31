@@ -1,5 +1,5 @@
 ---
-version: v0.6
+version: v0.7
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -123,7 +123,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 
 - **Phủ:** F-GD1-27 (AC-F27.2, F27.4) · F-GD1-33 (AC-F33.2, F33.5) · F-GD1-28 (AC-F28.8) · F-GD1-13 (AC-F13.1) · NFR-GD1-06 · BRULE-ATP-01, 48.
 - **Content-Type:** `application/merge-patch+json`.
-- **Request body:** `version` (bắt buộc) + bất kỳ field nào của `TripInput`. Field vắng = giữ nguyên; field tuỳ chọn gửi `null` = xoá giá trị. `destinationIds` thay cả mảng (đổi thứ tự = gửi mảng theo thứ tự mới).
+- **Request body:** `version` (bắt buộc) + bất kỳ field nào của `TripInput`, từ v0.7 thêm `spendingBudgetVnd` (§3.4). Field vắng = giữ nguyên; field tuỳ chọn gửi `null` = xoá giá trị. `destinationIds` thay cả mảng (đổi thứ tự = gửi mảng theo thứ tự mới).
 
 ```json
 { "version": 3, "travelerCount": 3 }
@@ -137,6 +137,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 |---|---|---|---|
 | `startDate`, `endDate`, `destinationIds` (gồm đổi thứ tự) | Lịch trình giữ nguyên; `itineraryMismatch = true`, ghi lý do; App gợi ý tạo lại. Hệ thống **không** tự sửa lịch trình | Lượt tạo đang chạy bị huỷ (`cancelReason = trip_changed`), phương án chờ chọn bị bỏ | AC-F27.4, F33.5 · lifecycle §9 |
 | `budgetVnd`, `travelerCount` | Hoạt động giữ nguyên; chi phí ước tính và số tiền vượt tính lại khi đọc lịch trình | Như trên | AC-F28.8 · lifecycle §9 |
+| `spendingBudgetVnd` (từ v0.7) | Không đổi lịch trình, chi phí ước tính | Không huỷ | CQ-D14 (RD) |
 | `departureTime`, `returnTime`, `interests`, `preferredTransport`, `intercityTransport` | Không đổi lịch trình | Không huỷ lượt đang chạy (lifecycle §9 không liệt kê) — CQ-TR-04 | — |
 
 - **Lỗi:** `422 TRIP_VALIDATION_FAILED` · `404 TRIP_NOT_FOUND` · `409 TRIP_VERSION_CONFLICT` (`details.currentVersion` — sửa từ hai thiết bị: App tải lại, không ghi đè — OQ-25) · `422 COMMON_VALIDATION_FAILED` (thiếu `version`).
@@ -223,6 +224,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 | `planning` | `PlanningSummary` \| null | ✔ | Lượt tạo phương án gần nhất **chưa kết thúc vòng đời**: đang chạy, hoặc xong và còn phương án chờ chọn. `null` khi không có |
 | `myRole` | enum | — | Từ v0.6. `owner` · `editor` · `viewer` (`collab-api.md` §3.6) |
 | `memberCount` | integer | — | Từ v0.6. Số thành viên, tính cả Trưởng nhóm và người chỉ có tên; đi một mình ⇒ 1 |
+| `spendingBudgetVnd` | integer | ✔ | Từ v0.7. Ngân sách chi tiêu thực tế, > 0 (≤ 0 ⇒ `TRIP_BUDGET_NOT_POSITIVE`), chỉ đặt qua §2.5. `null`: chưa đặt. Không liên quan `budgetVnd` ([`expense-api.md`](./expense-api.md) §1) |
 | `createdAt`, `updatedAt` | ISO UTC | — | |
 
 `PlanningSummary`: `{ "jobId": UUIDv7, "jobStatus": "queued" | "running" | "succeeded", "optionsPending": boolean }` — chi tiết qua [`itinerary-api.md`](./itinerary-api.md) §2.2.
@@ -288,6 +290,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.7 | 31/12/2026 | `Trip` và §2.5 thêm `spendingBudgetVnd` (nullable). `TripSummary`, `POST` không đổi. Không đổi hay bỏ field cũ (CR-029, TASK-219) | CASC-E-066 |
 | v0.6 | 31/12/2026 | Chuyến có nhiều người: danh sách và chi tiết gồm chuyến mình là thành viên; `Trip`, `TripSummary` thêm `myRole`, `memberCount`; sửa, xoá chỉ Trưởng nhóm (`403 TRIP_NOT_OWNER`). Không đổi hay bỏ field cũ (CR-027, TASK-213) | CASC-E-061 |
 | v0.5 | 29/12/2026 | §3.1 thêm `Destination.photos`, `Destination.coverPhoto`, dùng kiểu `Photo` của `place-api.md` §3.7. Không đổi hay bỏ field cũ (TASK-174, travel-backend issue 119; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-046 |
 | v0.4 | 29/12/2026 | §3.1 thêm `Destination.coordinates`. §2.6 xoá chuyến xoá luôn nơi tự thêm và kết quả lưu theo `Idempotency-Key` của chuyến. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
