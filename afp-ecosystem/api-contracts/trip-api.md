@@ -1,5 +1,5 @@
 ---
-version: v0.5
+version: v0.6
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -26,6 +26,8 @@ F-GD1-12 (phân tích yêu cầu) là xử lý nội bộ Backend khi tạo phư
 ## 2. Endpoint
 
 Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (Khách không tạo hay xem chuyến đi — PRD-GD1 §6).
+
+**Chuyến có nhiều người (từ v0.6, CR-027):** §2.3 trả cả chuyến mình tạo và chuyến mình đang là thành viên; §2.4 mọi thành viên xem được; §2.5, §2.6 chỉ Trưởng nhóm, thành viên khác nhận `403 TRIP_NOT_OWNER`. Vai trò và mã lỗi ở [`collab-api.md`](./collab-api.md) §1.2, §4. Xoá chuyến thì cả nhóm mất chuyến và nhóm chat.
 
 ### 2.1 `GET /api/app/v1/trip/destinations` — danh mục điểm đến
 
@@ -115,7 +117,7 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 
 - **Phủ:** F-GD1-26 (AC-F26.2 → F26.5) · F-GD1-14 (AC-F14.8 — mở lại khi đang tạo thấy `planning`).
 - **Response `200`:** `Trip` (§3.4).
-- **Lỗi:** `404 TRIP_NOT_FOUND` (không có, hoặc thuộc người khác — R-03).
+- **Lỗi:** `404 TRIP_NOT_FOUND` (không có, hoặc người gọi không phải thành viên — R-03, từ v0.6 theo [`collab-api.md`](./collab-api.md) §1.2).
 
 ### 2.5 `PATCH /api/app/v1/trip/trips/{tripId}` — sửa chuyến đi
 
@@ -219,6 +221,8 @@ Tiền tố: `/api/app/v1/trip`. Mọi endpoint cần `Authorization: Bearer` (K
 | `itineraryMismatch` | boolean | — | Lịch trình lệch thông tin chuyến đi (AC-F27.4) |
 | `itineraryMismatchReasons` | enum[] | — | `dates_changed` · `destinations_changed` · `destination_order_changed`; rỗng khi không lệch |
 | `planning` | `PlanningSummary` \| null | ✔ | Lượt tạo phương án gần nhất **chưa kết thúc vòng đời**: đang chạy, hoặc xong và còn phương án chờ chọn. `null` khi không có |
+| `myRole` | enum | — | Từ v0.6. `owner` · `editor` · `viewer` (`collab-api.md` §3.6) |
+| `memberCount` | integer | — | Từ v0.6. Số thành viên, tính cả Trưởng nhóm và người chỉ có tên; đi một mình ⇒ 1 |
 | `createdAt`, `updatedAt` | ISO UTC | — | |
 
 `PlanningSummary`: `{ "jobId": UUIDv7, "jobStatus": "queued" | "running" | "succeeded", "optionsPending": boolean }` — chi tiết qua [`itinerary-api.md`](./itinerary-api.md) §2.2.
@@ -242,7 +246,7 @@ Ví dụ `Trip` (đã có lịch trình, đang tạo lại):
 
 ### 3.5 `TripSummary`
 
-`id`, `destinations`, `startDate`, `endDate`, `calendarDays`, `budgetVnd`, `hasItinerary`, `itineraryMismatch`, `planning`, `updatedAt` — cùng kiểu với `Trip`.
+`id`, `destinations`, `startDate`, `endDate`, `calendarDays`, `budgetVnd`, `hasItinerary`, `itineraryMismatch`, `planning`, `updatedAt`, từ v0.6 thêm `myRole`, `memberCount` — cùng kiểu với `Trip`.
 
 ## 4. Mã lỗi
 
@@ -284,6 +288,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.6 | 31/12/2026 | Chuyến có nhiều người: danh sách và chi tiết gồm chuyến mình là thành viên; `Trip`, `TripSummary` thêm `myRole`, `memberCount`; sửa, xoá chỉ Trưởng nhóm (`403 TRIP_NOT_OWNER`). Không đổi hay bỏ field cũ (CR-027, TASK-213) | CASC-E-061 |
 | v0.5 | 29/12/2026 | §3.1 thêm `Destination.photos`, `Destination.coverPhoto`, dùng kiểu `Photo` của `place-api.md` §3.7. Không đổi hay bỏ field cũ (TASK-174, travel-backend issue 119; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-046 |
 | v0.4 | 29/12/2026 | §3.1 thêm `Destination.coordinates`. §2.6 xoá chuyến xoá luôn nơi tự thêm và kết quả lưu theo `Idempotency-Key` của chuyến. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.3 | 29/12/2026 | §3.2 `departureTime`: khi Backend bật lịch trải cả ngày (mặc định tắt) thì chỉ cắt lịch của chuyến trong ngày. Không đổi field, kiểu, kiểm tra, mã lỗi, nhưng **đổi nghĩa**: App ACK trước khi merge (CR-016, TASK-162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |

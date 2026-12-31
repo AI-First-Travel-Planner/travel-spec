@@ -1,12 +1,12 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
 ---
 # chat-api.md
 
-> Contract cho **nhắn riêng giữa hai người**: danh sách cuộc, lịch sử, gửi chữ, ảnh, nơi, bài, trả lời, thu hồi, thả tim, đã đọc, tìm.
+> Contract cho **nhắn riêng giữa hai người** và **nhóm chat của chuyến** (từ v0.3, §1.5): danh sách cuộc, lịch sử, gửi chữ, ảnh, nơi, bài, trả lời, thu hồi, thả tim, đã đọc, tìm.
 > Phiếu: [CR-023](../cr/CR-023-nhan-rieng.md), travel-backend issue 162. Quy ước chung: [`_conventions.md`](./_conventions.md) v0.1. `ProfileSummary`, chặn, bài đăng, nơi đã lưu: [`community-api.md`](./community-api.md) v0.3. Ảnh: [`media-api.md`](./media-api.md). Mã lỗi dùng chung: [`account-api.md`](./account-api.md) §4.1.
 > Nguồn nghiệp vụ: RD PRD v0.8 FR-KP-73, phần nhắn riêng của FR-KP-72, R-12.1, R-12.5, AC-NN-89.2; chuyển từ nháp `travel-connect/docs/rd-spec/api-contracts/chat.md` v0.1-draft. Chỗ khác nháp ghi ở §1.3.
 > **Không gọi AI.** Thông báo tin mới và hàng chờ đẩy được ghi trong giao dịch lưu tin theo [notification-api](notification-api.md) §1.3. Worker gửi FCM từ hàng chờ sau commit; WebSocket cũng chỉ phát khung sau commit theo [realtime-api](realtime-api.md).
@@ -35,7 +35,7 @@ consumers: [afp-app]
 
 | Phần | Chờ |
 |---|---|
-| Nhóm chuyến (`trip_group`), gọi `@`, La Cà trong nhóm, tin hệ thống, bình chọn | Backend chưa có thành viên chuyến: mỗi chuyến chỉ có một chủ. Làm cùng nhóm "đi cùng nhau" |
+| Gọi `@`, La Cà trong nhóm, tin hệ thống, bình chọn | Phiếu sau; nhóm chuyến đã có từ v0.3 |
 | Báo cáo một tin | Thêm loại vào `community-api.md` §2.4 (CQ-CH-03). v0.1: báo cáo người gửi (`targetType = account`), chặn |
 
 Thêm sau đều là additive. App gặp `Conversation.kind`, `ChatMessage.kind` lạ ⇒ không vỡ: cuộc lạ bỏ qua, tin lạ hiện "Tin nhắn không hiển thị được ở phiên bản này".
@@ -61,6 +61,16 @@ Thêm sau đều là additive. App gặp `Conversation.kind`, `ChatMessage.kind`
 - **Bù tin không sót:** App giữ mốc = `latestSyncSeq` của lần tải đầu, rồi thay bằng `latestSyncSeq` của mỗi lần gọi `since`. **Không** lấy mốc từ trang cuộn cũ (`before`) hay từ kết quả gửi tin. Ghép theo `id`, thay bản cũ. Tin mình gửi có `clientMessageId` để ghép với tin đang chờ trên máy.
 - **Xoá tài khoản:** cuộc còn ở phía người kia với `title = "Người dùng đã xoá"`, `participants = []`, `canSend = false`; tin chữ còn, `sender = null`. Cả hai cùng xoá ⇒ cuộc và tin mất.
 - **Log:** không ghi chữ của tin, bản xem trước, từ khoá.
+
+### 1.5 Nhóm chat của chuyến (từ v0.3, CR-027)
+
+- Mỗi chuyến một nhóm, `kind = trip_group`. Người trong nhóm là thành viên có tài khoản của chuyến ([`collab-api.md`](./collab-api.md)), kể cả Người xem. Không có nhóm tự lập.
+- **Có nhóm khi nào:** có từ lúc người thứ hai vào chuyến; đi một mình thì có khi mở bằng §2.12 (AC-KP-72.5).
+- **Vào, ra:** vào chuyến thì vào nhóm ngay, chỉ thấy tin gửi **từ lúc vào** (CQ-E21). Rời hoặc bị đưa ra khỏi chuyến thì mất cuộc; vào lại thì thấy từ lần vào mới. Tin trả lời một tin trước lúc vào có `replyTo = null`. Xoá chuyến thì nhóm và tin bị xoá.
+- **Chặn trong nhóm:** cuộc không ẩn. Tin của người mình đã chặn, hoặc đã chặn mình, về với `hiddenByBlock = true` và mọi nội dung `null`, `sender` giữ nguyên; không tính vào `unreadCount`, `lastMessage`, tìm, thông báo. Trả lời hoặc thả tim tin đó ⇒ `404`. Tin khác trả lời tin đó: `replyTo.preview` là "Tin nhắn từ người bạn đã chặn".
+- **Gửi nơi:** nơi mình đã lưu, hoặc nơi có trong lịch trình của chuyến kể cả nơi tự thêm. Nơi khác ⇒ `422 CHAT_SHARE_NOT_ALLOWED`.
+- Các endpoint §2.4 → §2.10 dùng chung cho cả hai loại cuộc. `409 CHAT_RECIPIENT_UNAVAILABLE` không xảy ra ở nhóm; `canSend` luôn `true`.
+- Người gửi xoá tài khoản hoặc rời nhóm: tin còn. Xoá tài khoản ⇒ `sender = null`.
 
 ## 2. Endpoint
 
@@ -144,7 +154,7 @@ Tối đa một trong `mediaId`, `placeId`, `postId`; được kèm `text`.
 ### 2.10 `GET /api/app/v1/chat/search` — tìm
 
 - **Query:** `q` 2–100 ký tự sau khi cắt khoảng trắng, không phân biệt hoa thường, dấu; `limit` 1–50 (mặc định 20) áp cho từng danh sách.
-- **Response `200`:** `{ "conversations": Conversation[], "messages": MessageHit[] }`. `conversations`: khớp tên hiển thị, tên người dùng của người kia. `messages` (§3.4): khớp chữ của tin, mới nhất trước. Không có cuộc với người đã chặn nhau, không có tin đã thu hồi.
+- **Response `200`:** `{ "conversations": Conversation[], "messages": MessageHit[] }`. `conversations`: khớp tên hiển thị, tên người dùng của người kia; nhóm (từ v0.3) khớp tên điểm đến, xếp sau. `messages` (§3.4): khớp chữ của tin, mới nhất trước. Không có cuộc với người đã chặn nhau, không có tin đã thu hồi.
 - Mở một tin tìm được: gọi §2.4 với `before = seq + 1`.
 
 ### 2.11 `POST /api/app/v1/chat/shares` — gửi cho nhiều người
@@ -155,6 +165,12 @@ Tối đa một trong `mediaId`, `placeId`, `postId`; được kèm `text`.
 - Không đánh dấu đã đọc tin người kia gửi trước đó.
 - **Lỗi cả lời gọi (không gửi cho ai):** `422 CHAT_MESSAGE_INVALID` · `422 CHAT_SHARE_NOT_ALLOWED` · `404 CHAT_SHARE_ITEM_NOT_FOUND` · `429 COMMON_RATE_LIMITED` (tính theo số người; không giữ làm kết quả của khoá).
 
+### 2.12 `POST /api/app/v1/chat/trips/{tripId}/group` — mở nhóm của chuyến
+
+- Không có thân, không cần `Idempotency-Key` (mỗi chuyến một nhóm).
+- **Response:** `201` khi vừa tạo, `200` khi đã có: `Conversation`.
+- **Lỗi:** `404 TRIP_NOT_FOUND` (không có, không phải thành viên).
+
 ## 3. Mô hình dữ liệu
 
 Mọi khoá luôn có mặt, kể cả khi `null`.
@@ -164,9 +180,11 @@ Mọi khoá luôn có mặt, kể cả khi `null`.
 | Field | Kiểu | Mô tả |
 |---|---|---|
 | `id` | UUID | |
-| `kind` | enum | `direct` |
-| `title` | string | Tên hiển thị của người kia; chưa đặt tên ⇒ "Một người dùng"; đã xoá ⇒ "Người dùng đã xoá" |
-| `participants` | `ProfileSummary[]` | Người kia; đã xoá tài khoản ⇒ `[]` |
+| `kind` | enum | `direct` · `trip_group` (từ v0.3) |
+| `tripId` | UUID \| null | Từ v0.3. Chuyến của nhóm; `direct` ⇒ `null` |
+| `title` | string | Tên hiển thị của người kia; chưa đặt tên ⇒ "Một người dùng"; đã xoá ⇒ "Người dùng đã xoá". Nhóm: tên các điểm đến nối bằng " · " |
+| `participants` | `ProfileSummary[]` | Người kia; đã xoá tài khoản ⇒ `[]`. Nhóm: các thành viên khác, tối đa 9 |
+| `coverPhoto` | `Photo` \| null | Từ v0.3. Nhóm: ảnh đại diện của điểm đến đầu tiên (`trip-api.md` §3.1); `direct`, chưa có ảnh ⇒ `null` |
 | `lastMessage` | `LastMessage` \| null | Chưa có tin ⇒ `null` |
 | `unreadCount` | integer | Tin của người kia sau mốc đã đọc, không tính tin đã thu hồi; tối đa 99 (99 = từ 99 trở lên) |
 | `isMuted` | boolean | |
@@ -195,6 +213,7 @@ Mọi khoá luôn có mặt, kể cả khi `null`.
 | `replyTo` | `{ messageId, seq, preview, senderId, isMine, recalled }` \| null | `preview` như §3.1 |
 | `heartCount`, `isHeartedByMe` | integer, boolean | |
 | `recalled` | boolean | |
+| `hiddenByBlock` | boolean | Từ v0.3, chỉ ở nhóm (§1.5). App hiện "Tin nhắn từ người bạn đã chặn" |
 | `createdAt` | ISO UTC | |
 
 ### 3.3 `PostCard`
@@ -239,6 +258,7 @@ Không có dữ liệu mẫu riêng: tài khoản mock mở cuộc bằng §2.2 
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.3 | 31/12/2026 | Nhóm chat của chuyến: `kind = trip_group`, §1.5, §2.12; `Conversation` thêm `tripId`, `coverPhoto`; `ChatMessage` thêm `hiddenByBlock`. Nhắn riêng không đổi (CR-027, TASK-214, travel-backend issue 162) | CASC-E-062 |
 | v0.2 | 31/12/2026 | Liên kết WebSocket và FCM, chốt CQ-CH-02. Không đổi request, response hay mã lỗi của 12 API chat | CASC-E-056 |
 | v0.1 | 30/12/2026 | Tạo: nhắn riêng hai người, 12 endpoint. Từ nháp RD `chat.md` v0.1-draft và travel-backend issue 162. Nguồn: CR-023, TASK-193, TASK-194 | CASC-E-055 |
 
