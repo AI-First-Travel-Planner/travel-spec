@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.27 · Ngày: 31/12/2026 (thay v2.26)
+> Schema: DEV-PRD-1.1 · Version: v2.29 · Ngày: 31/12/2026 (thay v2.27)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.29 — 31/12/2026 — thêm AC-BE-47.4 → 47.6 (tìm người, TASK-215), AC-BE-65.10 (ảnh nơi trong gợi ý, TASK-216). Đồng bộ `community-api.md` v0.5 (CASC-E-063). Số v2.28 dành cho CR-027.
 > Change log: v2.27 — 31/12/2026 — FR-BE-51: thêm AC-BE-51.4 → 51.6, trang chờ của link chia sẻ (TASK-207). Đồng bộ `community-api.md` v0.4 (CASC-E-059). Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188).
 > Change log: v2.27 — 31/12/2026 — FR-BE-64, AC-BE-64.2, 64.3: ảnh ngoài cho cả điểm tham quan (CR-020 §8, TASK-180). Đồng bộ `place-api.md` v0.10 (CASC-E-060). Bình chọn 31/12/2026; chờ Sang duyệt trên PR.
 > Change log: v2.26 — 30/12/2026 — thêm FR-BE-67 (nhắn riêng hai người, CR-023, TASK-193, 194). Contract mới `chat-api.md` v0.1 (CASC-E-055). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR. Số v2.25, FR-BE-66 dành cho CR-022.
@@ -1188,6 +1189,9 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-47.1 — Given hồ sơ mới Then `profileVisibility = private` (AC-KP-68.4).
   - AC-BE-47.2 — Given tên người dùng đã thuộc người khác, khác hoa thường When lưu Then `409 COMMUNITY_USERNAME_TAKEN`.
   - AC-BE-47.3 — Given hồ sơ `private` When người khác xem Then giới thiệu và số đếm là `null`.
+  - AC-BE-47.4 — Given "binh" When tìm người Then có người tên hiển thị "Bình" và người có tên người dùng bắt đầu bằng "binh", đúng thứ tự ở contract §2.1.
+  - AC-BE-47.5 — Given hồ sơ `private` When tìm theo tên hiển thị hoặc một phần tên người dùng Then không ra; đúng cả tên người dùng thì ra. Hai người chặn nhau thì không thấy nhau.
+  - AC-BE-47.6 — Given quá 60 lượt trong 60 giây Then `429 COMMON_RATE_LIMITED`. Chữ tìm không có trong log.
 - **Phụ thuộc:** FR-BE-03 (tài khoản)
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-68, FR-KP-70 · R-12.4 · CR-007.
@@ -1351,6 +1355,7 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-65.7 — Given mức xem `followers` Then chỉ tác giả và người đang theo dõi tác giả xem được; `private` chỉ tác giả; chặn hai chiều ⇒ `404`; áp cho mọi thao tác trên bài.
   - AC-BE-65.8 — Given bảng tin Then chuyến và bài check-in xếp chung theo thời gian, phân trang không trùng, không sót.
   - AC-BE-65.9 — Given xoá tài khoản Then bài, ảnh, bình luận, lượt thích mất ngay.
+  - AC-BE-65.10 — Given nơi có ảnh When gọi gợi ý Then `coverPhoto` giống `Place.coverPhoto`; chưa có ảnh ⇒ `null`.
 - **Ngoài phạm vi:** gắn chuyến, Kỷ niệm, khoản chi (AC-KP-62.5, CQ-CM-06).
 - **Phụ thuộc:** FR-BE-53, 54, 56, 63
 

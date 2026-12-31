@@ -55,6 +55,7 @@
 | GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
 | GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88); `avatar`, cả hồ sơ riêng tư; đã chặn thì `null` (v0.2, TASK-176, travel-backend #170) |
 | GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |
+| GET | `/api/app/v1/community/profiles/search` | `community-api.md` v0.5 | signed | — | FR-KP-65, 69 (RD) | RD-03 | Tìm người theo một phần tên; hồ sơ riêng tư chỉ ra khi đúng cả tên người dùng · TASK-215 |
 | PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 (TASK-047, travel-backend #85; `409 COMMUNITY_BLOCKED` TASK-048, travel-backend #86) |
 | DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-047, travel-backend #85) |
 | GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
@@ -94,7 +95,7 @@
 | PUT | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | 1–5 sao · CR-007 (TASK-064, travel-backend #97) |
 | DELETE | `/api/app/v1/community/places/{placeId}/reviews/me` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-064, travel-backend #97) |
 | GET | `/api/app/v1/community/places/{placeId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-06 | CR-007 (TASK-065, travel-backend #97) |
-| POST | `/api/app/v1/community/checkin/place-suggestions` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-50 | Gợi ý nơi; vị trí không lưu, không log · TASK-187 |
+| POST | `/api/app/v1/community/checkin/place-suggestions` | `community-api.md` v0.5 | impl | — | FR-KP-62 (RD) | RD-50 | Gợi ý nơi; vị trí không lưu, không log · TASK-187; `coverPhoto` (v0.5, TASK-216) |
 | POST | `/api/app/v1/community/posts` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-50 | `Idempotency-Key`; ảnh `kind = checkin` · TASK-187 |
 | GET | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 · RD-10 | Mở bài theo id, cả hai loại · TASK-188 |
 | PATCH | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | `version` · TASK-187 |
