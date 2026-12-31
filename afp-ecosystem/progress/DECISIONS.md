@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 31/12/2026 | Quán ăn, chỗ ở dùng thời lượng ước tính theo loại, có nhãn ước tính như điểm tham quan | Bình chọn 31/12/2026 · **chờ Sang duyệt trên PR** | CR-012 §5.4 | `place-api.md` v0.11 · CASC-E-064 |
 | 31/12/2026 | Đi cùng nhau: chuyến giữ một Trưởng nhóm, thành viên có vai trò Người sửa hoặc Người xem, vào chuyến mặc định Người xem, Trưởng nhóm cấp quyền sửa; chỉ Trưởng nhóm mời, tạo phương án, chia sẻ, xoá; sửa đồng thời theo `version` của lịch. Mỗi chuyến một nhóm chat | Bình chọn làm trước 31/12/2026 · Sang đồng ý 31/12/2026 (Bình báo lại) | CR-027 | `collab-api.md` v0.1 · CASC-E-061, 062 |
 | 31/12/2026 | Ảnh Google Maps ở bản demo nội bộ dùng cho cả điểm tham quan; nạp mọi nơi có link, không đòi xem từng ảnh trước. Các điều kiện khác của CR-020 giữ nguyên | Bình chọn 31/12/2026 · **chờ Sang duyệt trên PR** | CR-020 §8 | ADR-E11 mục 12 · CASC-E-060 |
 | 31/12/2026 | Chat riêng dùng WebSocket và FCM; công tắc Tin nhắn riêng, gộp theo cuộc, câu chung trên màn khóa. Chỉ mở rộng thông báo tin nhắn; giữ các loại khác. | Người yêu cầu xác nhận | CR-026 | ADR-E14 · CASC-E-056 |
