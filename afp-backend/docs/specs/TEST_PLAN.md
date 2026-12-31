@@ -1,4 +1,4 @@
-# TEST_PLAN — afp-backend · v0.15 · 31/12/2026 (thêm SP-14, 15 cho CR-026; v0.14: thêm SP-13, TASK-193, 194; v0.13: thêm SP-12, TASK-187, 188; v0.12: thêm phần Gemini thật của EVAL-05, TASK-178; v0.11: thêm SP-10, TASK-174; v0.10: thêm SP-11, CR-019; v0.9: thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
+# TEST_PLAN — afp-backend · v0.16 · 31/12/2026 (thêm SP-16, 17 cho CR-027; v0.15: thêm SP-14, 15 cho CR-026; v0.14: thêm SP-13, TASK-193, 194; v0.13: thêm SP-12, TASK-187, 188; v0.12: thêm phần Gemini thật của EVAL-05, TASK-178; v0.11: thêm SP-10, TASK-174; v0.10: thêm SP-11, CR-019; v0.9: thêm dòng EVAL-06, TASK-139; v0.8: SP-01 thêm nhịp đi, CR-015; v0.7: quán, chỗ ở có giá, TASK-141)
 
 > Backend TL (Thanh Bình) sở hữu; không có QA riêng — người viết tự test, Sang duyệt PR, testcase sinh bằng `bmad-agent-qa` (`docs/specflow/ROLES-AND-AGENTS.md` §1). Test case sinh **cùng lúc** với task, không chờ code xong.
 > Nguồn nghiệm thu: BRD §16 (AC-ATP-xx) + PRD-GD1 + PRD hệ.
@@ -22,6 +22,8 @@
 | SP-13 | Hai tài khoản nhắn riêng: gửi chữ, ảnh, nơi, bài → người kia thấy ở danh sách, số chưa đọc đúng → trả lời, thả tim, thu hồi → tìm "da nang" ra tin "Đà Nẵng" → chặn thì cuộc mất, bỏ chặn thì hiện lại (TASK-193, 194) | FR-KP-72, 73 | | staging + mock |
 | SP-14 | Hai thành viên và người ngoài thực hiện vé, kết nối và gửi tin; thử replay, hết phiên, chặn, rollback và reconnect; bỏ khung cuối, giữ heartbeat; thử vé hết hạn trước `101` và phiên hết hạn sau `101` | FR-NN-89, FR-KP-73 (TASK-202) | Chỉ phiên hợp lệ có quyền nhận; nhận sau commit; REST bù đủ; `resync` hoặc `1011` buộc lấy bù, không chờ khung mới; HTTP `401` trước `101`, `4401` sau `101` | mock + WebSocket cục bộ |
 | SP-15 | Đổi công tắc Tin nhắn, gửi nhiều tin trong một cuộc, kiểm gộp, payload, đích mở, mute/tắt trước dispatch và đối chiếu loại cũ; đọc hết nhóm rồi ra nền, gửi tiếp trong 5 phút; ép rollback và kiểm trần giữ riêng | FR-TK-12, FR-KP-77 (TASK-203, 204) | Chỉ đẩy đủ điều kiện, không lộ nội dung, giữ hành vi loại cũ; nhóm mới được đẩy; rollback không có tin, hộp, outbox, khung hay FCM; giữ riêng 200 dòng mỗi tập trong 90 ngày | MockPushSender |
+| SP-16 | Trưởng nhóm mời một người bằng tên người dùng, một người bằng mã; hai người vào, Người sửa đổi giờ, Người xem thử sửa; hai người cùng lưu; đổi vai, đưa ra, chuyển quyền, rời | FL-27, FR-CD-45 (TASK-212, 213) | Chưa nhận lời `404`; đúng bảng quyền; một bên `409`; ra khỏi chuyến là mất quyền | staging + mock |
+| SP-17 | Ba thành viên nhắn trong nhóm chuyến; một người vào sau; hai người chặn nhau; một người rời | FR-KP-72 (TASK-214) | Tin tới đủ người; người vào sau không thấy tin cũ; tin bị che; người rời `404` | staging + mock |
 
 ## (b) Automation
 

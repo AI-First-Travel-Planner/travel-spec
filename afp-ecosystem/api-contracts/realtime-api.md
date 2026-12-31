@@ -1,5 +1,5 @@
 ---
-version: v0.1
+version: v0.2
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -50,7 +50,7 @@ Kích thước tối đa 16 KiB cho mỗi khung UTF-8. Mọi khung server gồm 
 | `pong` | `{}` |
 | `chat.message.created` | `conversationId` (UUID), `message` ([ChatMessage](chat-api.md) §3.2, dựng riêng cho tài khoản nhận) |
 | `chat.message.updated` | Như created, phát sau thu hồi hoặc thay đổi tim |
-| `chat.conversation.changed` | `conversationId` (UUID), `reason` (`read` hoặc `muted`); phát tới thiết bị được quyền của người đổi trạng thái |
+| `chat.conversation.changed` | `conversationId` (UUID), `reason` (`read`, `muted`; từ v0.2 thêm `joined`, `left`); phát tới thiết bị của chính người đổi trạng thái, vào hoặc ra khỏi nhóm |
 | `resync` | `scope: "all"`; app lấy bù cuộc đang xem |
 
 Khi nhận `hello`, lấy bù `GET …/messages?since=…` theo [chat-api](chat-api.md) §2.4, kể cả lần nối đầu nếu cuộc đã tải. Mốc bù chỉ tiến theo `latestSyncSeq` của REST; **không** nhảy mốc theo khung đến trước, theo trang cuộn hoặc theo POST gửi. Nếu luồng khung có khoảng trống hoặc nhận `resync`, gọi bù. Mã `CHAT_SYNC_TOO_OLD` thì tải trang mới nhất. Ghép REST và khung trùng theo ID tin và so `syncSeq`, kể cả khung tới trong khi REST còn đang chạy.
@@ -77,4 +77,5 @@ Dùng phiên `mock:user-a` và `mock:user-b` qua hai kết nối thật trên m�
 
 | Phiên bản | Ngày | Thay đổi | Cascade |
 |---|---|---|---|
+| v0.2 | 31/12/2026 | Các khung chat áp cho cả nhóm chuyến; `chat.conversation.changed` thêm `reason` `joined`, `left`. App gặp `reason` lạ thì tải lại danh sách cuộc (CR-027, TASK-214) | CASC-E-062 |
 | v0.1 | 31/12/2026 | Vé và socket JSON cho chat riêng | CASC-E-056 |

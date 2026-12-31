@@ -5,6 +5,7 @@
 
 | Ngày | Quyết định | Người quyết | Nguồn | ADR / CR |
 |---|---|---|---|---|
+| 31/12/2026 | Đi cùng nhau: chuyến giữ một Trưởng nhóm, thành viên có vai trò Người sửa hoặc Người xem; chỉ Trưởng nhóm mời, tạo phương án, chia sẻ, xoá; sửa đồng thời theo `version` của lịch. Mỗi chuyến một nhóm chat | Bình chọn làm trước 31/12/2026 · **chi tiết chờ duyệt trên PR** | CR-027 | `collab-api.md` v0.1 · CASC-E-061, 062 |
 | 31/12/2026 | Ảnh Google Maps ở bản demo nội bộ dùng cho cả điểm tham quan; nạp mọi nơi có link, không đòi xem từng ảnh trước. Các điều kiện khác của CR-020 giữ nguyên | Bình chọn 31/12/2026 · **chờ Sang duyệt trên PR** | CR-020 §8 | ADR-E11 mục 12 · CASC-E-060 |
 | 31/12/2026 | Chat riêng dùng WebSocket và FCM; công tắc Tin nhắn riêng, gộp theo cuộc, câu chung trên màn khóa. Chỉ mở rộng thông báo tin nhắn; giữ các loại khác. | Người yêu cầu xác nhận | CR-026 | ADR-E14 · CASC-E-056 |
 | 31/12/2026 | CR-022: chỉ làm ghi chú, ngân sách riêng, một nơi dự phòng của hoạt động; đổi giờ, chuyển ngày, xoá, hoàn tác vẫn dùng `PUT …/activities` với `version` của cả lịch. CQ-IT-03: thứ tự trong ngày theo giờ, thay ý chốt 17/12; AC-LT-25.3 (PRD RD) cần sửa theo | Bình chọn 30/12/2026 · Sang xác nhận (Bình báo lại 31/12/2026) | CR-022 | `itinerary-api.md` v0.21 · CASC-E-054 |

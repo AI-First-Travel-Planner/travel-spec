@@ -174,6 +174,18 @@ Bám `web-account-deletion.md`.
 
 **`assistant_quota`** — PK (`account_id`, `day`) · `used` (lượt, có hoàn) · `calls` (số lần gọi AI, không hoàn). `account_id → account CASCADE`; ngày theo giờ Việt Nam.
 
+### 4.8 Đi cùng nhau (module `trip`, `collab`) 📝 TASK-212 (V57), TASK-214 (V58)
+
+`trip.account_id` giữ là Trưởng nhóm (Q-DB-05).
+
+**`trip_member`** — `trip_id → trip CASCADE` · `account_id → account CASCADE`, trống với người chỉ có tên · `name` · `role` (`editor` · `viewer` · `named_only`) · `joined_at`. Duy nhất `(trip_id, account_id)`, `(trip_id, lower(name))`.
+
+**`trip_invitation`** — `trip_id`, `invitee_id`, `inviter_id` CASCADE · `role` · `status` · `created_at` · `expires_at`. Duy nhất `(trip_id, invitee_id)`.
+
+**`trip_join_code`** — `trip_id` PK · `code` duy nhất · `expires_at`. **`trip_join_request`** — duy nhất `(trip_id, applicant_id)`. **`trip_join_attempt`** — đếm lần nhập mã, dọn sau 10 phút.
+
+**`chat_conversation.trip_id`**, **`chat_member.joined_seq`** (V58) — nhóm chat của chuyến và mốc vào nhóm.
+
 ---
 
 ## 5. GĐ2 / GĐ3 — giữ ý của v1, chưa chốt cột
@@ -186,7 +198,7 @@ Chỉ ghi để cả nhóm biết hướng; **không tạo** trước khi có ph
 | 🔵 GĐ2 | RAG | #37 `rag_document`, `vector_store` | **Cần ADR** (ADR-E02 Decision 8 đã gỡ pgvector) + số migration mới, image có pgvector |
 | 🔵 GĐ2 | Chi tiêu thực tế (FL-28) | #23 `category_budget`, #24 `expense` | `amount_vnd`; `expense.activity_id → itinerary_activity ON DELETE SET NULL` |
 | 🔵 GĐ2 | Nhắc lịch, thông báo (FL-29) | #9 `notification`, #10 `device_token` | FCM chỉ từ GĐ2 (DECISIONS 25/10/2026) |
-| 🟣 GĐ3 | Chuyến đi nhóm (FL-27) | #15 `trip_member`, #16 `invitation`, #27 `vote`, #25 `group_expense`, #26 `expense_split` | Q-DB-05 chốt: **một chủ + `trip_member`** — `trip.account_id` giữ là chủ (R-03 không đổi), thành viên đọc/sửa qua `trip_member`. Quyền chi tiết của thành viên ghi trong phiếu FL-27 |
+| 🟣 GĐ3 | Chuyến đi nhóm (FL-27) | Thành viên, lời mời đã tách sang §4.8 (CR-027). Còn #27 `vote`, #25 `group_expense`, #26 `expense_split` | Q-DB-05 chốt: **một chủ + `trip_member`** — `trip.account_id` giữ là chủ (R-03 không đổi), thành viên đọc/sửa qua `trip_member`. Quyền chi tiết của thành viên ghi trong phiếu FL-27 |
 | 🟣 GĐ3 | Mạng xã hội (FL-25, FL-26) | #28 `review`, #29 `saved_itinerary`, #30 `community_post`, #31 `post_like`, #32 `post_comment`, #33 `report`, #7 `user_follow` | Kiểm duyệt nội dung; xoá tài khoản xử lý bài đăng thế nào ⏳ |
 | 🟣 GĐ3 | GPS (FL-23) | #22 `check_in` | Chỉ lưu khi người dùng chủ động; vị trí là dữ liệu nhạy cảm (không log) |
 | 🟣 GĐ3 | Ảnh | #8 `file_asset`, #20 `place_image` | **Cần ADR** lưu trữ ảnh (chưa chọn nhà cung cấp) |

@@ -1,5 +1,5 @@
 ---
-version: v0.2
+version: v0.3
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -32,13 +32,23 @@ Các loại thông báo:
 | `feed.reply.received` | Người viết bình luận được trả lời | `community-api.md` §2.8 trả lời | `community` | `post` |
 | `chat.message.received` | Thành viên còn lại của cuộc nhắn riêng | Ghi hộp và hàng chờ cùng giao dịch tạo tin theo [chat-api](chat-api.md) §2.5 hoặc §2.11; chỉ gửi FCM sau khi commit | `messages` và tắt thông báo từng cuộc | `chat_conversation` |
 
+Từ v0.3 (CR-027):
+
+| `type` | Gửi cho | Khi nào | Công tắc | `target.kind` |
+|---|---|---|---|---|
+| `trip.invitation.received` | Người được mời | `collab-api.md` §2.2 | `tripChanges` | `trip_invitations` |
+| `trip.join_request.received` | Trưởng nhóm | `collab-api.md` §2.12 | `tripChanges` | `trip_members` |
+| `trip.join_request.approved` | Người xin vào | `collab-api.md` §2.14 | `tripChanges` | `trip` |
+
+`chat.message.received` áp cho cả nhóm chuyến: gửi mọi người khác trong nhóm, bỏ người đã chặn nhau với người gửi. `target.accountId = null` với nhóm.
+
 ### 1.2 Chưa có trong v0.1
 
 Thêm sau theo kiểu additive, cùng contract của tính năng đó:
 
 | Loại | Chờ |
 |---|---|
-| Lời mời, xin vào chuyến, đổi vai, bình chọn, người khác đổi lịch; hai thẻ "Lời mời", "Yêu cầu" của RD-05 (tham số `tab`) | Nhóm đi cùng nhau |
+| Đổi vai, bị đưa ra khỏi chuyến, bình chọn, người khác đổi lịch | Phiếu sau của đi cùng nhau. Hai thẻ "Lời mời", "Yêu cầu" của RD-05 đọc từ `collab-api.md` §2.10, §2.13 |
 | Khoản chi, chia tiền | Nhóm chi tiêu |
 | Gọi `@` trong nhóm | Nhóm chat |
 | Nhắc 30 phút trước hoạt động (AC-NN-90.1, 90.2) | Lịch gửi theo giờ hẹn; contract riêng |
@@ -176,6 +186,14 @@ Mọi endpoint: **Auth** Bearer; chưa đăng ký ⇒ `403 ACCOUNT_NOT_REGISTERE
 | `post` | `postId`; thêm `commentId` với bình luận, trả lời | RD-10 |
 | `chat_conversation` | `conversationId`, `accountId` là người còn lại trong cuộc | RD-03c, kiểm quyền bằng API chat đang có |
 
+Từ v0.3:
+
+| `kind` | Field có giá trị | Màn mở | `available = false` khi |
+|---|---|---|---|
+| `trip_invitations` | không có | RD-05, thẻ Lời mời | Lời mời đã trả lời, thu hồi hoặc hết hạn |
+| `trip_members` | `tripId` | RD-13 | Người nhận không còn là Trưởng nhóm |
+| `trip` | `tripId` | RD-63 | Người nhận không còn trong chuyến |
+
 Mọi response có đủ `kind`, `available`, `tripId`, `jobId`, `postId`, `commentId`, `accountId`; field không dùng là `null`. `kind` lạ ⇒ app không mở đích. `plan_options` thành `available = false` khi chuyến đã xoá hoặc phương án của lượt đó không còn chờ chọn. Field `conversationId` chỉ có cho đích chat. Đích chat không còn quyền phải theo quy tắc chặn hiện hành hoặc trả `available = false`; app mở hộp thông báo khi không mở được đích.
 
 ### 3.3 Chữ hiển thị
@@ -187,6 +205,9 @@ Mọi response có đủ `kind`, `available`, `tripId`, `jobId`, `postId`, `comm
 | `feed.like.received` | "{tên}" hoặc "{tên} và {n} người khác" · "đã thích chuyến bạn chia sẻ" | "Có người thích chuyến bạn chia sẻ" |
 | `feed.comment.received` | "{tên}" · "đã bình luận về chuyến bạn chia sẻ" | "Có bình luận mới trên chuyến bạn chia sẻ" |
 | `feed.reply.received` | "{tên}" · "đã trả lời bình luận của bạn" | "Có người trả lời bình luận của bạn" |
+| `trip.invitation.received` | "{tên}" · "mời bạn đi cùng chuyến {điểm đến}" | "Bạn có lời mời đi cùng chuyến" |
+| `trip.join_request.received` | "{tên}" · "muốn tham gia chuyến {điểm đến}" | "Có người muốn tham gia chuyến của bạn" |
+| `trip.join_request.approved` | "{tên}" · "đã đồng ý cho bạn vào chuyến {điểm đến}" | "Bạn đã được vào chuyến đi" |
 
 Với `chat.message.received`, trong hộp hiện tiêu đề “Tin nhắn”, nội dung “Bạn có tin nhắn mới” (hoặc “Bạn có N tin nhắn mới”). Trên màn khóa chỉ hiện “Bạn có tin nhắn mới”.
 
@@ -198,7 +219,7 @@ Không bao giờ chép nội dung bình luận vào thông báo. Tài khoản ch
 
 | Field | Kiểu | Mặc định | Điều khiển |
 |---|---|---|---|
-| `tripChanges` | boolean | `true` | Đẩy `plan.job.completed`; hộp luôn ghi |
+| `tripChanges` | boolean | `true` | Đẩy `plan.job.completed` và ba loại `trip.*`; hộp luôn ghi |
 | `community` | boolean | `false` (nháp RD CQ-E23) | Đẩy 4 loại `profile.*`, `feed.*`; hộp luôn ghi (CQ-NT-01) |
 | `messages` | boolean | `false` | Đẩy `chat.message.received`; hộp luôn ghi |
 
@@ -209,7 +230,7 @@ Các công tắc khác của RD-39e (`activityReminder`, `delayAndWeather`, `inv
 | Enum | Giá trị |
 |---|---|
 | `PushPermission` | `granted` · `denied` · `unknown` (chưa hỏi) |
-| `TargetKind` | `plan_options` · `profile` · `post` · `chat_conversation` |
+| `TargetKind` | `plan_options` · `profile` · `post` · `chat_conversation` · `trip_invitations` · `trip_members` · `trip` |
 
 ### 3.6 Thông điệp đẩy (không phải endpoint)
 
@@ -260,6 +281,7 @@ Mã chung: `account-api.md` §4.1.
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.3 | 31/12/2026 | Thêm ba loại `trip.*` về lời mời và xin vào chuyến, ba `target.kind`; `chat.message.received` cho nhóm chuyến. Không đổi loại cũ (CR-027, TASK-212, TASK-214) | CASC-E-061, 062 |
 | v0.2 | 31/12/2026 | Thêm công tắc `messages`, `chat.message.received`, đích chat và đẩy qua outbox. Giữ các loại cũ | CASC-E-056 |
 | v0.1.3 | 30/12/2026 | §3.3: câu riêng cho thích, bình luận bài check-in; `target.kind = post` dùng cho cả bài check-in, mở bằng `GET /community/posts/{postId}`. Không đổi field, endpoint, mã lỗi. Nguồn: TASK-188 | CASC-E-053 |
 | v0.1.2 | 30/12/2026 | §3.6: app đang mở thì hiện thông báo cục bộ thay vì chỉ gọi lại §2.4. Không đổi field, endpoint, mã lỗi; Backend không đổi mã. Nguồn: CR-017 | CASC-E-050 |

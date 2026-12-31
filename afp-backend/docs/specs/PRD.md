@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.27 · Ngày: 31/12/2026 (thay v2.26)
+> Schema: DEV-PRD-1.1 · Version: v2.28 · Ngày: 31/12/2026 (thay v2.27)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.28 — 31/12/2026 — thêm FR-BE-68 (đi cùng nhau, CR-027, TASK-212, 213), FR-BE-69 (nhóm chat của chuyến, TASK-214). Contract mới `collab-api.md` v0.1 (CASC-E-061), `chat-api.md` v0.3 (CASC-E-062). Bình chọn làm trước 31/12/2026, chi tiết chờ duyệt trên PR.
 > Change log: v2.27 — 31/12/2026 — FR-BE-51: thêm AC-BE-51.4 → 51.6, trang chờ của link chia sẻ (TASK-207). Đồng bộ `community-api.md` v0.4 (CASC-E-059). Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188).
 > Change log: v2.27 — 31/12/2026 — FR-BE-64, AC-BE-64.2, 64.3: ảnh ngoài cho cả điểm tham quan (CR-020 §8, TASK-180). Đồng bộ `place-api.md` v0.10 (CASC-E-060). Bình chọn 31/12/2026; chờ Sang duyệt trên PR.
 > Change log: v2.26 — 30/12/2026 — thêm FR-BE-67 (nhắn riêng hai người, CR-023, TASK-193, 194). Contract mới `chat-api.md` v0.1 (CASC-E-055). Bình chốt làm 30/12/2026, chờ Sang duyệt trên PR. Số v2.25, FR-BE-66 dành cho CR-022.
@@ -1373,6 +1374,45 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 - **Phụ thuộc:** FR-BE-49, 53, 65
 - **Priority:** Should · Hoàn thiện.
 - **Nguồn:** FR-KP-62 · R-09.1, R-09.6.
+
+### FR-BE-68 — Đi cùng nhau
+
+- **Mô tả:** Một chuyến có nhiều thành viên với vai trò; mời bằng tên người dùng, vào bằng mã hoặc link mời có duyệt, mặc định chỉ xem, thêm người chỉ có tên; thành viên xem và sửa cùng một lịch trình.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `collab`, `trip` + `itinerary`, `planner`, `community`, `notification` · `collab-api.md` v0.1 §2.
+- **AC:**
+  - AC-BE-68.1 — Given chưa nhận lời, đã từ chối hoặc lời mời hết hạn Then mọi đường của chuyến `404` (BRULE-ATP-83).
+  - AC-BE-68.2 — Given nhận lời hoặc được duyệt Then vào chuyến đúng một lần, đúng vai trò (AC-CD-45.2, 45.8).
+  - AC-BE-68.3 — Given chuyến đủ 10 người Then không thêm được, kể cả khi vào cùng lúc.
+  - AC-BE-68.4 — Given Trưởng nhóm đổi mã Then mã cũ không dùng được (AC-CD-45.3).
+  - AC-BE-68.5 — Given có mã mà chưa được duyệt Then chỉ biết tên Trưởng nhóm (AC-CD-45.4).
+  - AC-BE-68.6 — Given rời hoặc bị đưa ra Then mất quyền ngay (AC-CD-45.7).
+  - AC-BE-68.7 — Given Trưởng nhóm xoá tài khoản Then chuyến có Người sửa được giữ cho người đó; không có thì xoá (AC-TK-08.1).
+  - AC-BE-68.8 — Given Người sửa Then sửa được lịch trình, không sửa, xoá, chia sẻ chuyến, không tạo hay chọn phương án (R-07.4, OQ-19).
+  - AC-BE-68.9 — Given Người xem (mặc định khi vào chuyến) Then chỉ xem; đường sửa trả `403` cho tới khi Trưởng nhóm cấp quyền sửa.
+  - AC-BE-68.10 — Given hai thành viên cùng lưu lịch từ một `version` Then một bên `409`, không ghi đè (BRULE-ATP-80, AC-ATP-80).
+  - AC-BE-68.11 — Given danh sách chuyến Then gồm chuyến của mình và chuyến được mời, kèm vai trò, số thành viên.
+- **Ngoài phạm vi:** bình chọn, nhật ký thay đổi, chia tiền (CR-027 §4).
+- **Phụ thuộc:** FR-BE-49, FR-BE-14
+- **Priority:** Could · GĐ3, làm sớm.
+- **Nguồn:** FL-27, FR-ATP-80, 81 · FR-CD-45.
+
+### FR-BE-69 — Nhóm chat của chuyến
+
+- **Mô tả:** Mỗi chuyến có một nhóm chat gồm các thành viên có tài khoản.
+- **Actor:** NC (thành viên chuyến).
+- **Module · Endpoint:** `chat` + `trip`, `realtime`, `notification` · `chat-api.md` v0.3 §1.5, §2.12.
+- **AC:**
+  - AC-BE-69.1 — Given người thứ hai vào chuyến Then có một nhóm đủ thành viên có tài khoản; đi một mình thì có nhóm khi mở (AC-KP-72.5).
+  - AC-BE-69.2 — Given người vào sau Then chỉ thấy tin từ lúc vào.
+  - AC-BE-69.3 — Given rời hoặc bị đưa ra khỏi chuyến Then không đọc, không nhận tin nữa.
+  - AC-BE-69.4 — Given hai thành viên chặn nhau Then nội dung tin của nhau bị che, không thông báo.
+  - AC-BE-69.5 — Given gửi nơi Then chỉ nơi đã lưu hoặc nơi trong lịch của chuyến.
+  - AC-BE-69.6 — Given xoá chuyến Then nhóm và tin bị xoá.
+- **Ngoài phạm vi:** La Cà trong nhóm, gọi `@`, tin hệ thống, bình chọn.
+- **Phụ thuộc:** FR-BE-67, FR-BE-68
+- **Priority:** Could · Hoàn thiện.
+- **Nguồn:** FR-KP-72 · travel-backend issue 162.
 
 ## 4. Non-Functional Requirements
 
