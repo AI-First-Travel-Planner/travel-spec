@@ -15,17 +15,17 @@
 - Ra: "Nhắn tin" mở cuộc trò chuyện riêng (RD-03). Thẻ đi cùng bạn mở chuyến đó. Chạm check-in mở bài (RD-09), chạm chuyến chia sẻ mở RD-10. "Mở bản đồ lớn" mở bản đồ lớn như RD-36. Mỗi lần mở là một người; quay lại thì về người trước đó.
 
 ## Bố cục
-Thanh trên: nút quay lại, tên người lớn, "@tên người dùng" nhỏ bên dưới, nút "Tuỳ chọn" (ba chấm) bên phải. Không có thanh điều hướng đáy.
+Thanh trên: nút quay lại, "@tên người dùng" lớn (chưa đặt thì tên hiển thị), nút "Tuỳ chọn" (ba chấm) bên phải ⟨Δ 31/12 Sang duyệt mockup⟩. Không có thanh điều hướng đáy.
 
 Từ trên xuống:
-- Ảnh đại diện. Bên cạnh là giới thiệu (nếu có) và nhãn "Đang theo dõi bạn" khi người này theo dõi mình.
-- Hàng số: "{n} người theo dõi" và icon tim "{n} lượt thích" (tổng lượt thích trên các bài công khai).
+- Ảnh đại diện. Bên cạnh là tên hiển thị, dưới tên là hai số: số đậm ở trên, "người theo dõi", "lượt thích" (tổng lượt thích trên các bài công khai) ở dưới ⟨Δ 31/12 Sang duyệt mockup⟩. Hồ sơ riêng tư thì thay hai số bằng "Tài khoản riêng tư".
+- Dưới ảnh, rộng hết màn: giới thiệu (nếu có), rồi nhãn "Đang theo dõi bạn" khi người này theo dõi mình.
 - Hai nút ngang: "Theo dõi" (nút chính, icon thêm người) hoặc "Đang theo dõi" (nút nhạt, dấu tích); "Nhắn tin" (nút nhạt).
 - Khi có chuyến chung: thẻ có ảnh chuyến, chữ đậm "Đi cùng bạn" hoặc "Từng đi cùng bạn", dòng "Chuyến {thành phố}" hoặc "{n} chuyến, gần nhất là {thành phố}", mũi tên.
 - Khi có nơi đã tới: "Đã tới {n} thành phố", bản đồ Việt Nam nhỏ có ghim ảnh, nút "Mở bản đồ lớn". Chỉ dựng từ bài người xem thấy được. Chạm một ghim mở tấm thành phố: "{n} chuyến đi · {m} check-in" (loại nào không có thì bỏ) và danh sách, chạm một dòng thì mở chuyến hoặc bài ⟨Δ 30/12 TASK-189⟩.
-- Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}". Danh sách mới trước:
-  - Check-in: thẻ bài như ở Khám phá.
-  - Chuyến chia sẻ: "{tên}" · "Chia sẻ chuyến đi · {ngày}", tên chuyến, ba số "Ngày", "Điểm dừng", "Người", ảnh bìa.
+- Hàng thẻ: "Tất cả", "Check-in {n}", "Chuyến đi {n}", cuối hàng là "Xem lưới" và "Xem khung" như RD-36 ⟨Δ 31/12 Sang duyệt mockup⟩. Hàng này ghim khi cuộn; đổi cách xem thì về đầu danh sách. Danh sách mới trước:
+  - Check-in: xem khung là thẻ bài như ở Khám phá, xem lưới là ô ảnh kín.
+  - Chuyến chia sẻ: xem khung có ảnh, "{tên}", "Chia sẻ chuyến đi · {ngày}", dưới là vé nằm ngang với ba số "Ngày", "Điểm dừng", "Người"; xem lưới là vé đứng. Hình vé như RD-36. Chuyến không có ảnh riêng thì dùng ảnh của điểm đến đầu, kèm nút thông tin ảnh; nơi chưa có ảnh thì hiện icon ⟨Δ 31/12 Sang duyệt mockup⟩.
 
 Menu "Tuỳ chọn": "Mời vào chuyến đi", "Ẩn bài của {tên}" (đã ẩn thì "Hiện lại bài của {tên}"), "Chặn {tên}", "Báo cáo" chữ đỏ. Người đã chặn chỉ còn "Báo cáo".
 
