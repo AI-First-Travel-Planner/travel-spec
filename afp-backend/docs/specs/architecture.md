@@ -128,7 +128,7 @@ Chọn bằng biến môi trường theo từng dịch vụ. dev và CI: tất c
 | AI sinh phương án | `PlannerModel` | ⏳ chọn sau spike | Đọc kịch bản từ `evals/fixtures/`; magic value: sai schema, hết thời gian, không có phương án hợp lệ — ⏳ đối chiếu `itinerary-api.md` §5 | `INTEGRATION_AI=real` |
 | Dữ liệu địa điểm | `PlaceSource` | ⏳ spike điều khoản (E04) | ⏳ đối chiếu `place-api.md` §5 | `INTEGRATION_PLACES=real` |
 | Tuyến đường | `RouteProvider` | Vietmap Route v4 (xe) · Valhalla tự dựng (`/route`, `/sources_to_targets`) hoặc ước lượng (đi bộ) | Cặp địa điểm đặc biệt ⇒ không có tuyến — ⏳ đối chiếu `route-api.md` §5 | `INTEGRATION_ROUTES=real` · `vietmap` |
-| Tên khu vực | `AreaProvider` 📝 TASK-230 | Vietmap Reverse v4 (ADR-E05 S30–S33) | Toạ độ đặc biệt ⇒ không có khu vực, lỗi | `INTEGRATION_AREA=vietmap` |
+| Tên khu vực, nơi gần đó | `AreaProvider` 📝 TASK-230 | Vietmap Reverse, Search, Autocomplete v4 (ADR-E05 S30–S34) | Toạ độ đặc biệt ⇒ không có khu vực, lỗi | `INTEGRATION_AREA=vietmap` |
 | Email | `Mailer` | ⏳ dịch vụ chưa chọn (hạn trước khi dựng khung gửi thư) | Email có hậu tố đặc biệt ⇒ gửi lỗi — ⏳ đối chiếu `account-api.md` §5 | `INTEGRATION_MAIL=real` |
 | Danh tính | `IdentityProvider` | Firebase Admin SDK | Token `mock:user-a`, `mock:user-b`, `mock:google-new`, `mock:expired`… (PRD hệ, INT-05) | `INTEGRATION_IDENTITY=real` |
 

@@ -199,11 +199,11 @@ Bình đã đồng ý Q3, phần nơi tự thêm viết contract ở `community-
 
 Người yêu cầu: Bình, 31/12/2026, sau khi thử ở Dĩ An. **Chờ Sang duyệt.**
 
-**Cần gì.** Chụp ảnh xong, app tự hiện khu vực đang đứng, ví dụ "Phường Dĩ An, Thành phố Hồ Chí Minh"; bấm là dùng cho bài. Muốn ghi rõ hơn thì tự gõ tên nơi (§5.1).
+**Cần gì.** Chụp ảnh xong, app tự hiện khu vực đang đứng, ví dụ "Phường Dĩ An, Thành phố Hồ Chí Minh"; bấm là dùng cho bài. Bên dưới có danh sách nơi gần đó từ Vietmap, ví dụ "Highlands Coffee, 130 m"; gõ thì Vietmap gợi ý tiếp. Không thấy nơi mình đứng thì tự gõ tên (§5.1).
 
 **Vì sao.** Từ trung tâm Dĩ An, nơi gần nhất trong dữ liệu cách khoảng 6,5 km (đo trên CSDL ở máy phát triển), còn "Gần bạn" chỉ lấy trong 2 km, nên màn trống và không đăng được bài.
 
-**Cách làm.** `place-suggestions` trả thêm `currentArea`; App đưa tên đó vào `custom.name`. Tên lấy từ Vietmap theo ADR-E05 S30–S33.
+**Cách làm.** `place-suggestions` trả thêm `currentArea`, `areaPlaces`; App đưa tên người dùng chọn vào `custom.name`. Tên lấy từ Vietmap theo ADR-E05 S30–S34. Người dùng luôn phải bấm chọn: quanh một điểm có nhiều quán, GPS lệch vài chục mét. Nơi từ Vietmap không thành địa điểm trong dữ liệu chung.
 
 **Khác §5.1.** Khi gõ tên mà đang có vị trí và check-in hôm nay, App gửi vị trí vừa đọc ở `custom.coordinates`, nên bài có điểm đến. Chưa cho vị trí hoặc chọn ngày đã qua thì không gửi, như §5.1.
 
@@ -212,8 +212,10 @@ Người yêu cầu: Bình, 31/12/2026, sau khi thử ở Dĩ An. **Chờ Sang d
 | # | Câu hỏi | Bình đồng ý 31/12/2026 | Sang |
 |---|---|---|---|
 | **V1** | Gửi vị trí người dùng đã làm tròn cho Vietmap? | Có, sau khi sửa trang quyền riêng tư và câu xin quyền | Chờ |
-| **V2** | Bài dùng khu vực đang đứng có "Đã xác thực vị trí" không? | Không, như Q1: tên do App gửi lên | Chờ |
+| **V2** | Bài dùng khu vực đang đứng hoặc nơi từ Vietmap có "Đã xác thực vị trí" không? | Không, như Q1: tên do App gửi lên | Chờ |
 | **V3** | Hiện tới cấp nào? | Phường, xã và tỉnh, thành phố | Chờ |
 | **V4** | Tự gõ tên có gửi kèm vị trí để biết điểm đến không? | Có | Chờ |
+| **V5** | Hiện nơi gần đó từ Vietmap, khi gõ thì gửi cả chữ đang gõ cho Vietmap? | Có | Chờ |
+| **V6** | Lưu tên nơi lấy từ Vietmap vào bài, khi chưa thấy điều khoản nào của Vietmap nói về việc này? | Chưa chốt; đề xuất: có, chỉ tên nơi người dùng chọn, như cách làm ở ADR-E05 S12 | Chờ |
 
 **Thứ tự lên bản.** App đọc được `placeId = null` và đã phát bản đó trước; Backend bật sau. App hiện khai `placeId`, `type` bắt buộc, nên một bài kiểu này có thể làm hỏng cả bảng tin.

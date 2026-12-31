@@ -191,7 +191,7 @@ SDK có bộ nhớ đệm ô bản đồ, nên ô quanh chỗ đứng có thể 
 
 **Việc phát sinh.** TASK-225; ADR-AP-04 (`architecture.md` §6) thêm RD-50; `RELEASE-GOOGLE-PLAY.md` dòng chia sẻ với bên thứ ba; design RD-50; SP-70; dòng DECISIONS 31/12/2026.
 
-## Sửa 31/12/2026 lần 5 — Tên khu vực đang đứng khi check-in
+## Sửa 31/12/2026 lần 5 — Tên khu vực và nơi gần đó khi check-in
 
 Bình đồng ý 31/12/2026, **chờ Sang duyệt ở PR này**. Bổ sung S14; S26 "không gửi cho Vietmap toạ độ" vẫn đúng với App, phần này chỉ nói về Backend.
 
@@ -199,11 +199,18 @@ Bình đồng ý 31/12/2026, **chờ Sang duyệt ở PR này**. Bổ sung S14; 
 
 **S30. Nguồn.** Backend gọi `GET https://maps.vietmap.vn/api/reverse/v4?lat=…&lng=…&display_type=1` bằng khoá `default` (S9). Chỉ đọc `boundaries[].full_name` của phường, xã (`type = 2`) và tỉnh, thành phố (`type = 0`); bỏ `name`, `display`, `address` vì có số nhà, tên đường. Danh sách rỗng ⇒ không có khu vực. Đã gọi thử sáu điểm ngày 31/12/2026: bốn điểm ở TP.HCM, Hà Nội ra đúng dạng phường, thành phố; ngoài biển và Phnom Penh trả rỗng.
 
-**S31. Dữ liệu gửi đi.** Vị trí người dùng, đã làm tròn 3 chữ số thập phân (khoảng 110 m). Không gửi tài khoản, chuyến, bài, địa chỉ IP của người dùng. Backend không lưu, không lưu đệm, không ghi log toạ độ và câu trả lời. Chỉ gọi khi App gửi `location` ở bước chọn nơi check-in. Thêm chỗ thứ hai thì sửa mục này.
+**S31. Dữ liệu gửi đi.** Vị trí người dùng, đã làm tròn 3 chữ số thập phân (khoảng 110 m). Không gửi tài khoản, chuyến, bài, địa chỉ IP của người dùng. Khi người dùng gõ tìm thì gửi thêm chữ đang gõ (S34). Backend không lưu, không lưu đệm, không ghi log toạ độ, chữ đang gõ và câu trả lời; chỉ tên nơi người dùng chọn được lưu ở bài. Chỉ gọi khi App gửi `location` ở bước chọn nơi check-in. Thêm chỗ thứ hai thì sửa mục này.
 
-**S32. Hạn mức, lỗi.** Bộ đếm riêng với tuyến đường, tự ngừng ở 450 lượt mỗi ngày (S23: Trial 500 mỗi ngày cho mỗi API, chưa xem lại hạn mức riêng của Reverse trong Console). Quá 2 giây, lỗi, hết hạn mức ⇒ không có tên khu vực, màn vẫn dùng được. Chế độ `INTEGRATION_AREA`: `mock` (mặc định, local, CI, test) · `vietmap`.
+**S32. Hạn mức, lỗi.** Mỗi API (Reverse, Search, Autocomplete) một bộ đếm, riêng với tuyến đường, tự ngừng ở 450 lượt mỗi ngày (S23: Trial 500 mỗi ngày cho mỗi API, chưa xem lại hạn mức riêng của ba API này trong Console). Quá 2 giây cho cả lời gọi, lỗi, hết hạn mức ⇒ không có tên khu vực hoặc nơi gần đó, màn vẫn dùng được. Chế độ `INTEGRATION_AREA`: `mock` (mặc định, local, CI, test) · `vietmap`.
 
 **S33. Data safety.** Vùng khoảng 110 m vẫn là vị trí chính xác theo cách tính ở S29, và ở đây là toạ độ gửi thẳng, không phải suy ra. Trước khi bật `vietmap` ở môi trường có người dùng: trang chính sách quyền riêng tư (đang ghi không thu thập vị trí GPS) và câu xin quyền của App phải nói rõ việc này.
+
+**S34. Nơi gần đó.** Vietmap không có API liệt kê nơi quanh một điểm: `text` rỗng trả 0 kết quả (thử 31/12/2026). Cách dùng:
+- Chưa gõ: `GET /api/search/v4` với `text` là tên phường ở S30, `cats=1001,1005`, `focus`, `circle_center` là vị trí đã làm tròn, `circle_radius=500`. Thử ở Dĩ An, Đông Hòa, Bến Thành, Hoàn Kiếm, Hội An: mỗi nơi có 8–10 quán. Nghĩa của mã nhóm suy từ kết quả thử, chưa đối chiếu bảng mã của Vietmap. Không có tên phường thì không gọi.
+- Đang gõ, từ 2 ký tự: `GET /api/autocomplete/v4` với `text` là chữ đang gõ, `layers=POI`, bán kính 2 km. Thử "chợ bến thành", "đền ngọc sơn", "đại học quốc tế" đều ra đúng nơi ở đầu danh sách.
+- Vietmap có lúc trả nơi ngoài bán kính (thử "chùa" ra nơi cách 2–24 km), nên Backend tự lọc theo `distance`.
+- Danh sách khi chưa gõ là gợi ý, không đủ mọi nơi, chỉ có quán ăn, cà phê; điểm tham quan phải gõ tên.
+- ⏳ OQ-VM4: có được lưu tên nơi lấy từ Vietmap vào bài không. Trang tài liệu và trang chính sách của Vietmap đọc ngày 31/12/2026 không có điều khoản nào về việc này. Chủ: Sang quyết khi duyệt; có thể hỏi Vietmap.
 
 ## Consequences
 
