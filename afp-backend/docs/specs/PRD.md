@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.30 · Ngày: 31/12/2026 (thay v2.29)
+> Schema: DEV-PRD-1.1 · Version: v2.31 · Ngày: 31/12/2026 (thay v2.30)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.31 — 31/12/2026 — thêm FR-BE-70 (tour quanh điểm đến, CR-028, TASK-218). Contract mới `tour-api.md` v0.1 (CASC-E-065). Bình chọn 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.30 — 31/12/2026 — AC-BE-23.5: mức thời lượng theo loại áp dụng cả quán ăn, chỗ ở (CR-012 §5.4, TASK-217). Đồng bộ `place-api.md` v0.11 (CASC-E-064). Bình chọn 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.29 — 31/12/2026 — thêm AC-BE-47.4 → 47.6 (tìm người, TASK-215), AC-BE-65.10 (ảnh nơi trong gợi ý, TASK-216). Đồng bộ `community-api.md` v0.5 (CASC-E-063).
 > Change log: v2.28 — 31/12/2026 — thêm FR-BE-68 (đi cùng nhau, CR-027, TASK-212, 213), FR-BE-69 (nhóm chat của chuyến, TASK-214). Contract mới `collab-api.md` v0.1 (CASC-E-061), `chat-api.md` v0.3 (CASC-E-062). Bình chọn làm trước 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
@@ -1419,6 +1420,21 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 - **Phụ thuộc:** FR-BE-67, FR-BE-68
 - **Priority:** Could · Hoàn thiện.
 - **Nguồn:** FR-KP-72 · travel-backend issue 162.
+
+### FR-BE-70 — Tour quanh điểm đến
+
+- **Mô tả:** Người dùng xem danh sách và chi tiết tour của một điểm đến; dữ liệu ban đầu là bộ tour mẫu.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `tour` + `place` · `tour-api.md` v0.1 §2.
+- **AC:**
+  - AC-BE-70.1 — Given 6 điểm đến Then mỗi nơi có tour, đúng thứ tự đã đặt.
+  - AC-BE-70.2 — Given tour thiếu giá hoặc thời lượng Then trả `unknown`, không trả 0 (AC-LT-36.1).
+  - AC-BE-70.3 — Given tour đã ẩn Then không có trong danh sách, chi tiết `404` (AC-LT-36.4).
+  - AC-BE-70.4 — Given tour mẫu Then `isSample = true`, không có liên kết nhà cung cấp.
+- **Ngoài phạm vi:** thêm tour vào lịch, chấm điểm, quản trị nhập tour.
+- **Phụ thuộc:** FR-BE-40
+- **Priority:** Could · Hoàn thiện.
+- **Nguồn:** FR-LT-36 · travel-backend issue 117.
 
 ## 4. Non-Functional Requirements
 
