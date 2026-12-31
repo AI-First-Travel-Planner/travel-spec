@@ -66,8 +66,8 @@ Thêm sau đều là additive. App gặp `Conversation.kind`, `ChatMessage.kind`
 
 - Mỗi chuyến một nhóm, `kind = trip_group`. Người trong nhóm là thành viên có tài khoản của chuyến ([`collab-api.md`](./collab-api.md)), kể cả Người xem. Không có nhóm tự lập.
 - **Có nhóm khi nào:** có từ lúc người thứ hai vào chuyến; đi một mình thì có khi mở bằng §2.12 (AC-KP-72.5).
-- **Vào, ra:** vào chuyến thì vào nhóm ngay, chỉ thấy tin gửi **từ lúc vào** (CQ-E21). Rời hoặc bị đưa ra khỏi chuyến thì mất cuộc; vào lại thì thấy từ lần vào mới. Xoá chuyến thì nhóm và tin bị xoá.
-- **Chặn trong nhóm:** cuộc không ẩn. Tin của người mình đã chặn, hoặc đã chặn mình, về với `hiddenByBlock = true` và mọi nội dung `null`; không tính vào `unreadCount`, `lastMessage`, tìm, thông báo.
+- **Vào, ra:** vào chuyến thì vào nhóm ngay, chỉ thấy tin gửi **từ lúc vào** (CQ-E21). Rời hoặc bị đưa ra khỏi chuyến thì mất cuộc; vào lại thì thấy từ lần vào mới. Tin trả lời một tin trước lúc vào có `replyTo = null`. Xoá chuyến thì nhóm và tin bị xoá.
+- **Chặn trong nhóm:** cuộc không ẩn. Tin của người mình đã chặn, hoặc đã chặn mình, về với `hiddenByBlock = true` và mọi nội dung `null`, `sender` giữ nguyên; không tính vào `unreadCount`, `lastMessage`, tìm, thông báo. Trả lời hoặc thả tim tin đó ⇒ `404`. Tin khác trả lời tin đó: `replyTo.preview` là "Tin nhắn từ người bạn đã chặn".
 - **Gửi nơi:** nơi mình đã lưu, hoặc nơi có trong lịch trình của chuyến kể cả nơi tự thêm. Nơi khác ⇒ `422 CHAT_SHARE_NOT_ALLOWED`.
 - Các endpoint §2.4 → §2.10 dùng chung cho cả hai loại cuộc. `409 CHAT_RECIPIENT_UNAVAILABLE` không xảy ra ở nhóm; `canSend` luôn `true`.
 - Người gửi xoá tài khoản hoặc rời nhóm: tin còn. Xoá tài khoản ⇒ `sender = null`.
@@ -154,7 +154,7 @@ Tối đa một trong `mediaId`, `placeId`, `postId`; được kèm `text`.
 ### 2.10 `GET /api/app/v1/chat/search` — tìm
 
 - **Query:** `q` 2–100 ký tự sau khi cắt khoảng trắng, không phân biệt hoa thường, dấu; `limit` 1–50 (mặc định 20) áp cho từng danh sách.
-- **Response `200`:** `{ "conversations": Conversation[], "messages": MessageHit[] }`. `conversations`: khớp tên hiển thị, tên người dùng của người kia. `messages` (§3.4): khớp chữ của tin, mới nhất trước. Không có cuộc với người đã chặn nhau, không có tin đã thu hồi.
+- **Response `200`:** `{ "conversations": Conversation[], "messages": MessageHit[] }`. `conversations`: khớp tên hiển thị, tên người dùng của người kia; nhóm (từ v0.3) khớp tên điểm đến, xếp sau. `messages` (§3.4): khớp chữ của tin, mới nhất trước. Không có cuộc với người đã chặn nhau, không có tin đã thu hồi.
 - Mở một tin tìm được: gọi §2.4 với `before = seq + 1`.
 
 ### 2.11 `POST /api/app/v1/chat/shares` — gửi cho nhiều người
