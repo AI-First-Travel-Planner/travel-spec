@@ -186,6 +186,10 @@ Bám `web-account-deletion.md`.
 
 **`chat_conversation.trip_id`**, **`chat_member.joined_seq`** (V58) — nhóm chat của chuyến và mốc vào nhóm.
 
+### 4.9 Tour (module `tour`) 📝 TASK-218 (V59)
+
+**`tour`** — `destination_id → destination` · `position` (thứ tự hiện) · `name` · `provider_name` · `provider_url` · `price_amount_vnd`, `duration_minutes` trống khi chưa biết · `includes`, `excludes` text[] · `photo_place_refs` varchar[] (`place.source_ref` để lấy ảnh; không FK vì nạp lại địa điểm không được chặn) · `is_hidden` · `is_sample` · `source` · `updated_at`.
+
 ---
 
 ## 5. GĐ2 / GĐ3 — giữ ý của v1, chưa chốt cột

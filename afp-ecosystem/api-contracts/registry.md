@@ -153,5 +153,7 @@
 | GET | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 · RD-11 | Yêu cầu của tôi · CR-027 · TASK-212 |
 | DELETE | `/api/app/v1/trip/join-requests/{requestId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13l | Thu hồi yêu cầu · CR-027 · TASK-212 |
 | POST | `/api/app/v1/chat/trips/{tripId}/group` | `chat-api.md` v0.3 | scaffold | — | FR-KP-72 (RD) | RD-03 | Mở nhóm của chuyến · CR-027 · TASK-214 |
+| GET | `/api/app/v1/tour/tours` | `tour-api.md` v0.1 | scaffold | — | FR-LT-36 (RD) | RD-19 | Tour của một điểm đến · CR-028 · TASK-218 |
+| GET | `/api/app/v1/tour/tours/{tourId}` | `tour-api.md` v0.1 | scaffold | — | FR-LT-36 (RD) | RD-19b | Chi tiết tour · CR-028 · TASK-218 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
