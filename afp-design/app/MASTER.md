@@ -246,8 +246,8 @@ Màn không tự chế component. Cần thêm thì thêm vào design system trư
 | Biểu mẫu thiếu ô | Nút chính mờ nhưng vẫn bấm được. Bấm thì cuộn tới ô thiếu đầu tiên và hiện lỗi dưới từng ô |
 | Chọn ngày | Một lịch cho cả ngày đi và ngày về. **Tối đa 14 ngày**, tính cả ngày đi và ngày về; ngày xa hơn bị khoá kèm dòng "Chuyến đi tối đa 14 ngày." |
 | Sửa lịch | Lưu ngay, hiện "Đang lưu…" rồi "Đã lưu". Lưu lỗi thì trả về như cũ và có "Thử lại" |
-| Xoá một hoạt động, một khoản chi | Xoá ngay, snackbar "Hoàn tác" trong 6 giây |
-| Xoá chuyến, xoá tài khoản, rời chuyến | Hộp thoại, nút nói đúng việc sẽ xảy ra. Nút an toàn luôn có |
+| Xoá một hoạt động | Xoá ngay, snackbar "Hoàn tác" trong 6 giây |
+| Xoá khoản chi, xoá chuyến, xoá tài khoản, rời chuyến | Hộp thoại, nút nói đúng việc sẽ xảy ra. Nút an toàn luôn có |
 | So lịch cũ và mới | Hai nút ngang cỡ: giữ lịch cũ là lựa chọn bình thường |
 | Lượt tạo AI | Mỗi chuyến một lượt chạy. Không hiện số lượt còn lại. Bị giới hạn tần suất thì mở Giới hạn tạo lịch trình |
 | Sửa từ hai máy | Không ghi đè. Báo "vừa được sửa ở thiết bị khác" và có nút Tải lại |

@@ -6,7 +6,7 @@
 | Tính năng | FL-27, FL-28 · OnDetour: OFL-34, OFL-35 |
 | Giai đoạn | FL-28: GĐ2 · FL-27: GĐ3 |
 | Mã BRD | BR-ATP-90; FR-ATP-90, 91, 92; BRULE-ATP-30 · BR-ATP-80; FR-ATP-80 đến 83; BRULE-ATP-80 đến 83 |
-| Backend | Chưa có. Khoản chi, chia tiền, đánh dấu đã đưa, Ví chưa có endpoint. Ngân sách đọc và sửa bằng `GET`, `PATCH /api/app/v1/trip/trips/{tripId}` (`budgetVnd`); nơi trong lịch đọc từ `GET /api/app/v1/itinerary/trips/{tripId}/itinerary` |
+| Backend | Có từ 31/12/2026: xem, ghi, sửa, xoá khoản chi và tổng hợp (`expense-api.md` v0.1); ngân sách chi tiêu là `spendingBudgetVnd` ở `GET`, `PATCH /api/app/v1/trip/trips/{tripId}` (`trip-api.md` v0.7), riêng với `budgetVnd` của RD-31. Chưa có: người trả, chia tiền, đánh dấu đã đưa, ảnh hoá đơn, Ví. Nơi trong lịch đọc từ `GET /api/app/v1/itinerary/trips/{tripId}/itinerary` |
 | Export | [`rd-22-chi-tieu.png`](../exports/screens/rd-22-chi-tieu.png) · [`rd-22-chi-tieu@states.png`](../exports/screens/rd-22-chi-tieu@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=22`](../prototype/index.html?man=22) · mã `../prototype/man-22.js` |
 
@@ -18,7 +18,7 @@
 ## Bố cục
 
 Tab Chi tiêu, dưới ảnh bìa và hàng tab của chuyến:
-- Khối tổng: "Đã chi", nút ba chấm; số lớn "{đã chi} ₫" và "/ {ngân sách} ₫". Thanh tiến độ, dưới là "Còn {x} ₫". Từ 80% (chuyến chưa kết thúc): icon cảnh báo, "Sắp hết ngân sách, còn {x} ₫". Trên 100%: "Vượt ngân sách {x} ₫", màu cảnh báo. Chưa có ngân sách: nút "Đặt ngân sách".
+- Khối tổng: "Đã chi", nút ba chấm; số lớn "{đã chi} ₫" và "/ {ngân sách} ₫". Thanh tiến độ, dưới là "Còn {x} ₫". Từ 80% (chuyến chưa kết thúc): icon cảnh báo, "Sắp hết ngân sách, còn {x} ₫". Đúng 100%: "Đã dùng 100% ngân sách". Trên 100%: "Vượt ngân sách {x} ₫", màu cảnh báo. Chưa có ngân sách: nút "Đặt ngân sách".
 - Có khoản chia với người khác: dòng "Bạn nhận lại {x} ₫", "Bạn còn nợ {x} ₫", "Bạn đã xong phần mình" hoặc "Không ai nợ ai", bấm mở Chia tiền; hai chip lọc "Tất cả", "Chưa xong".
 - Nhóm theo ngày ("Trước chuyến đi", "{tên ngày}", thêm ", hôm nay") hoặc theo nhóm chi phí. Tiêu đề nhóm có tổng tiền bên phải.
 - Mỗi khoản: icon màu theo nhóm, mô tả (trống thì tên nhóm), dòng phụ, số tiền. Dòng phụ khi đi nhiều người: "{người} trả, chia {n}"; đi một mình: tên nơi hoặc tên nhóm.
@@ -55,6 +55,7 @@ Chưa có trong MASTER: khối tổng có thanh tiến độ ngân sách, lướ
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Rỗng, chưa có ngân sách | "Đã chi 0 ₫", nút "Đặt ngân sách"; "Chưa có chi tiêu nào", "Thêm khoản chi đầu tiên nhé." | "+", "Đặt ngân sách" |
+| Rỗng, đã có ngân sách | "Đã chi 0 ₫", "/ {ngân sách} ₫", thanh trống, "Còn {ngân sách} ₫"; hai câu như trên | "+" |
 | Dùng từ 80% | "Sắp hết ngân sách, còn {x} ₫". Lưu: "Đã lưu. Đã dùng {p}% ngân sách" | Không có |
 | Vượt ngân sách | "Vượt ngân sách {x} ₫". Lưu: "Đã lưu. Vượt ngân sách {x} ₫" | Không chặn |
 | Lọc "Chưa xong" hết khoản | "Không còn khoản nào chưa xong" | Chọn "Tất cả" |
@@ -62,7 +63,10 @@ Chưa có trong MASTER: khối tổng có thanh tiến độ ngân sách, lướ
 | Bỏ dở | Hộp thoại "Bỏ thay đổi vừa nhập?" | "Ở lại", "Bỏ" |
 | Trùng tên người | Snackbar "Đã có người tên này" | Sửa tên |
 | Bỏ người cuối | Snackbar "Cần ít nhất một người" | Không có |
-| Xoá khoản chi | Snackbar "Đã xoá khoản chi" | "Hoàn tác" (6 giây, MASTER §5) |
+| Xoá khoản chi | Hộp thoại "Xoá khoản chi này?", "{mô tả}, {số tiền}. Xoá rồi không lấy lại được."; xoá xong snackbar "Đã xoá khoản chi", không có "Hoàn tác" (Sang chốt 31/12/2026: máy chủ xoá hẳn) | "Huỷ", "Xoá" |
+| Lưu ngân sách | Snackbar "Đã lưu ngân sách" | Không có |
+| Người sửa mở tab | Không có lối đặt ngân sách, vì chỉ Trưởng nhóm sửa được chuyến | "+", sửa, xoá khoản chi |
+| Người xem mở tab | Không có nút "+", lối đặt ngân sách; bấm khoản chi không mở màn Sửa | Đổi cách xem |
 | Đã đưa | Snackbar "Đã ghi: {A} đưa {B} {x} ₫"; đưa hết thì mọi khoản thành đã xong | "Hoàn tác" |
 | Không ai nợ ai | "Không ai nợ ai" | Không có |
 | Ví rỗng | "Chưa có chi tiêu", "Khoản chi của mọi chuyến đi sẽ gom ở đây." | Không có |
@@ -72,8 +76,9 @@ Chưa có trong MASTER: khối tổng có thanh tiến độ ngân sách, lướ
 
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Ngân sách | `Trip.budgetVnd` | Luôn có khi tạo chuyến qua RD-31; mockup vẫn vẽ trường hợp trống |
-| Khoản chi, người trả, cách chia, ảnh hoá đơn | Chưa có trong contract | Trạng thái rỗng |
+| Ngân sách | `ExpenseSummary.budget`, đặt qua `Trip.spendingBudgetVnd` | Nút "Đặt ngân sách", không hiện 0 |
+| Khoản chi | `Expense` (`expense-api.md` §3.2) | Trạng thái rỗng |
+| Người trả, cách chia, ảnh hoá đơn | Chưa có trong contract | Ẩn các phần này; dòng phụ như đi một mình |
 | Thành viên để chia | Chưa có trong contract (xem RD-13) | Chỉ "Bạn" |
 | Tên ngày | `Trip.startDate`, `calendarDays` | Không xảy ra |
 | Nơi trong lịch | `Itinerary.days[].activities[]`, `place.name`, `startTime` | Ẩn dòng "Ở đâu" khi chưa có lịch trình |

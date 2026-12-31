@@ -79,7 +79,7 @@ Chưa có trong MASTER: hàng chip mở tấm chọn (ngày, giờ, thời lư�
 | Dự kiến | `place.price.amountVnd` | "chưa xác định", không ghi 0 |
 | Liên kết nhà cung cấp | `place.providerUrl` | `null` thì ẩn dòng |
 | Mô tả, ghi chú, dự phòng, ngân sách từng nơi | Chưa có trong contract | Mục trống |
-| Đã chi, khoản chi | Chưa có trong contract (FL-28, GĐ2) | "Chưa có chi tiêu nào" |
+| Đã chi, khoản chi | `GET /api/app/v1/expense/trips/{tripId}/expenses` theo `activityId` (`expense-api.md` v0.1) | "Chưa có chi tiêu nào" |
 
 ## Tiêu chí hiển thị
 - Người dùng mở một nơi trùng giờ → thấy cảnh báo và nút "Đổi sang {giờ}" với giờ trống gần nhất trong giờ mở cửa.
