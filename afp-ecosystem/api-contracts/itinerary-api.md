@@ -1,5 +1,5 @@
 ---
-version: v0.21
+version: v0.22
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -51,7 +51,9 @@ stateDiagram-v2
 
 ## 2. Endpoint
 
-Mọi endpoint cần `Authorization: Bearer`. Tài nguyên của người khác ⇒ `404` (R-03).
+Mọi endpoint cần `Authorization: Bearer`. Không phải thành viên của chuyến ⇒ `404` (R-03).
+
+**Chuyến có nhiều người (từ v0.22, CR-027):** xem lịch trình, phương án, trạng thái lượt tạo: mọi thành viên. Sửa lịch trình: Trưởng nhóm, Người sửa; Người xem nhận `403 TRIP_NOT_EDITOR`. Tạo, báo, chọn phương án: chỉ Trưởng nhóm, người khác nhận `403 TRIP_NOT_OWNER`. Hai người cùng sửa: người lưu sau nhận `409 ITINERARY_VERSION_CONFLICT` như khi sửa từ hai thiết bị. Vai trò và mã lỗi ở [`collab-api.md`](./collab-api.md) §1.2, §4.
 
 ### 2.1 `POST /api/app/v1/planner/trips/{tripId}/plan-jobs` — tạo phương án (hoặc tạo lại)
 
@@ -789,6 +791,7 @@ Khác:
 | v0.19 | 29/12/2026 | §3.2: luật khung ngày khi Backend bật lịch trải cả ngày (mặc định tắt): 07:00–22:00, giờ đi chỉ cắt chuyến trong ngày, có quãng trống cho bữa ăn và nghỉ. §3.5 `no_time_slot` theo mốc mới. Không đổi field, kiểu, endpoint, mã lỗi, nhưng **đổi nghĩa** `departureTime`: App ACK trước khi merge (CR-016, TASK-161, 162; Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại)) | CASC-E-043 |
 | v0.20 | 29/12/2026 | Thêm §2.11 thêm một nơi (nơi có sẵn, tự gõ, ghim), §2.12 bỏ một dòng "Chưa xếp giờ", §3.13 `ItineraryResult`, §3.14 riêng tư; `UnscheduledSuggestion.id`, `reason = user_added`; 4 mã lỗi mới. §2.1, §2.6 cách giữ nơi tự thêm khi tạo lại và chọn phương án. §2.8 nhận nơi tự thêm của chính chuyến. §3.11 không gửi AI tên, địa chỉ, toạ độ nơi tự thêm. Không đổi hay bỏ field cũ (CR-019; Bình chốt; Sang đồng ý, Bình báo lại 29/12/2026) | CASC-E-044 |
 | v0.21 | 30/12/2026 | `Activity` thêm `note`, `budgetVnd`, `backup`; §2.9 nhận thêm `note`, `budgetVnd`, `backupPlaceId`, `isPinned` không còn bắt buộc; §2.8 nhận ba giá trị này khi `id = null`; thêm §2.13 đổi sang dự phòng, §3.15 riêng tư, 5 mã lỗi. §2.6 cách giữ ba giá trị khi chọn phương án; §3.8 ngân sách riêng thay giá vé. Không đổi hay bỏ field cũ; body và response cũ của §2.9 vẫn dùng được (CR-022, travel-backend issue 114, TASK-189 → 192; Bình chốt CQ-IT-11, CQ-IT-12 ngày 30/12/2026; **phạm vi và CQ-IT-03: Bình chọn A, 30/12/2026; Sang xác nhận, Bình báo lại 31/12/2026**) | CASC-E-054 |
+| v0.22 | 31/12/2026 | Quyền theo vai trò thành viên (`403 TRIP_NOT_OWNER`, `TRIP_NOT_EDITOR`). Không đổi field, endpoint (CR-027, TASK-213) | CASC-E-061 |
 
 ## 7. Câu hỏi mở
 

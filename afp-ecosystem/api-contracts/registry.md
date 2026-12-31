@@ -134,5 +134,23 @@
 
 | POST | `/api/app/v1/realtime/tickets` | `realtime-api.md` v0.1 | impl | — | FR-NN-89 (RD) | RD-03 | Cấp vé một lần, TTL 30 giây · CR-026 (TASK-202, travel-backend #198) |
 | GET | `/api/app/v1/realtime/socket` | `realtime-api.md` v0.1 | impl | — | FR-NN-89 (RD) | RD-03 | WebSocket Upgrade bằng vé · CR-026 (TASK-202, travel-backend #198) |
+| GET | `/api/app/v1/trip/trips/{tripId}/members` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Thành viên, lời mời, người xin vào · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/members` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13b | `Idempotency-Key`; người chỉ có tên · CR-027 · TASK-212 |
+| PATCH | `/api/app/v1/trip/trips/{tripId}/members/{memberId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Đổi vai trò · CR-027 · TASK-212 |
+| DELETE | `/api/app/v1/trip/trips/{tripId}/members/{memberId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Đưa ra khỏi chuyến · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/leave` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Rời chuyến · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/ownership-transfer` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Chuyển quyền Trưởng nhóm · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/invitations` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13c | `Idempotency-Key`; `accountId` hoặc `username` · CR-027 · TASK-212 |
+| DELETE | `/api/app/v1/trip/trips/{tripId}/invitations/{invitationId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Thu hồi lời mời · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/join-code` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13d | Mã 6 ký tự, 7 ngày; `renew` · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/join-requests/{requestId}/approve` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Đồng ý cho vào · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/join-requests/{requestId}/reject` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Từ chối · CR-027 · TASK-212 |
+| GET | `/api/app/v1/trip/invitations` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 | Lời mời của tôi · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/invitations/{invitationId}/accept` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 | Nhận lời · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/invitations/{invitationId}/decline` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 | Từ chối · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13k | `Idempotency-Key`; xin vào bằng mã · CR-027 · TASK-212 |
+| GET | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 · RD-11 | Yêu cầu của tôi · CR-027 · TASK-212 |
+| DELETE | `/api/app/v1/trip/join-requests/{requestId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13l | Thu hồi yêu cầu · CR-027 · TASK-212 |
+| POST | `/api/app/v1/chat/trips/{tripId}/group` | `chat-api.md` v0.3 | scaffold | — | FR-KP-72 (RD) | RD-03 | Mở nhóm của chuyến · CR-027 · TASK-214 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
