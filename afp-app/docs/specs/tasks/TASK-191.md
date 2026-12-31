@@ -58,9 +58,11 @@ Theo `rd-50-check-in.md` bước 2: thanh trên có nút quay lại và "Bạn �
 | Mất mạng | `StateView` mất mạng, Thử lại | Như bên |
 | Thiếu dữ liệu | Không có địa chỉ: tên thành phố; không có khoảng cách: ẩn, không hiện 0 | Như bên |
 
+⟨Sửa 31/12/2026, BUG-059, Sang chốt "App nói rõ"⟩ Đã có toạ độ mà quanh đó không có nơi nào trong 2 km: có lịch hôm nay thì vẫn hiện mục "Gần bạn" với câu "Không có nơi nào trong 2 km quanh bạn. Hãy tìm theo tên nơi."; không có lịch hôm nay thì câu này thay cho "Chưa có gợi ý. Hãy tìm theo tên nơi.". Nơi gần đã nằm trong lịch hôm nay, hoặc chưa hỏi lại được khoảng cách theo toạ độ mới, thì không hiện câu này.
+
 Kết quả từ chối hoặc máy tắt định vị dùng câu có sẵn: "Chưa bật được vị trí. Các phần khác vẫn dùng được.", "Định vị của máy đang tắt. Bật trong Cài đặt của máy rồi thử lại."; từ chối hẳn thì kèm "Mở Cài đặt".
 
-Tấm giải thích: tiêu đề "Cho phép dùng vị trí", nội dung "Travel Connect dùng vị trí để gợi ý nơi gần bạn và xác nhận bạn đang ở đó. Vị trí gửi lên máy chủ lúc bạn chọn nơi và đăng bài, không được lưu lại.", nút "Tiếp tục", "Để sau".
+Tấm giải thích: tiêu đề "Cho phép dùng vị trí", nội dung "Travel Connect dùng vị trí để gợi ý nơi gần bạn và xác nhận bạn đang ở đó. Vị trí gửi lên máy chủ lúc bạn chọn nơi và đăng bài, không được lưu lại.", nút "Tiếp tục", "Để sau". ⟨TASK-225 §11 A1 thêm một câu về Vietmap⟩
 
 Trợ năng: dòng nơi đọc liền tên, địa chỉ, "cách {x}"; đổi từ gợi ý sang kết quả thì đọc số kết quả. Vùng chạm ≥ 48dp; cỡ chữ 130% không cắt tên nơi quá hai dòng.
 

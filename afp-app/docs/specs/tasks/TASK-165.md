@@ -2,7 +2,7 @@
 
 **Complexity**: M (công ~7h; quy trình cỡ L theo rule 11: quyền vị trí; 1 màn, 1 endpoint, 23 file) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~7h · **Session**: 1 Claude Code session
 **Chain**: CH-133-ban-do-kham-pha (4/4). TASK-133 dựng màn và ba lớp có API. TASK-134 đổi thành phố, lưu nơi, lên lịch với AI. TASK-164 bốn lớp còn lại. TASK-165 tìm ở khu vực này, vị trí của tôi
-**Dependencies**: TASK-133, TASK-134, TASK-164 (blocks) — màn, tấm Đổi thành phố, hàng lớp · TASK-160 (blocks) — `LocationService`, quyền vị trí, manifest · `place-api.md` v0.6 §2.1 (contract, đã ghim, staging có)
+**Dependencies**: TASK-133, TASK-134, TASK-164 (blocks) — màn, tấm Đổi thành phố, hàng lớp · TASK-160 (blocks) — `LocationService`, quyền vị trí, manifest · TASK-225 (file) — widget chấm vị trí `location_dot.dart`, cùng sửa `app_map.dart` · `place-api.md` v0.6 §2.1 (contract, đã ghim, staging có)
 **Parallel**: no — chờ TASK-133, 134, 164 và TASK-160; TASK-107 cùng sửa `lib/core/map/` và `test/support/recording_app_map.dart`; còn lại là ba file l10n và `app_icons.dart`, chỉ thêm dòng (đã kiểm bằng `task-collision.sh`)
 **Trạng thái**: Sang duyệt 29/12/2026. `/task-review` độc lập 29/12: lượt hai PASS, các lỗi nhẹ còn lại đã sửa sau đó. Sang chốt giữ nút "Về vị trí của tôi" (§11 Q1). Chưa code được tới khi TASK-160 merge (journal `travel-connect/docs/progress/journal/2026-12-29-rd-02-ban-do-kham-pha.md`)
 
@@ -127,6 +127,7 @@ Smoke: SP-31 trên máy thật Android 13+, thêm bước kéo bản đồ khi n
 - A4: chữ mới ở §4 và §7 ("Không có … nào trong khu vực này.", "Xem cả thành phố", "Chưa lấy được vị trí. Hãy thử lại.", "Bật vị trí để xếp nơi gần trước."): đã chốt khi Sang duyệt phiếu 29/12/2026.
 - A5: page spec cho "Gần bạn" đổi sang thành phố gần nhất. Việc đó cần `destinations/nearest` (CR-018, chưa ký), nên phiếu này chỉ dời bản đồ.
 - A6: ADR-AP-04 cho dùng vị trí ở RD-60 và RD-66. Phiếu này là chỗ dùng thứ ba, cùng seam, cùng quyền.
+- A7 (thêm 31/12/2026): TASK-225 tạo widget chấm vị trí `lib/core/map/location_dot.dart` và làm trước. `PinLayer` của phiếu này dùng lại widget đó, không vẽ vòng sai số.
 - **Q1, Sang chốt 29/12/2026 "giữ nút vị trí":** bản đồ lướt tới chỗ người dùng thì Vietmap biết vùng họ đang đứng qua các ô bản đồ được tải. Giữ nút vì AC-KP-66.2 yêu cầu "gần bạn". ADR-AP-04 (`architecture.md` §6) và dòng Data safety ở `RELEASE-GOOGLE-PLAY.md` đã sửa trong cùng PR spec. Bản có phiếu này chưa lên track production tới khi khai xong trên Play Console.
 
 ## 12. Files to Create/Modify
