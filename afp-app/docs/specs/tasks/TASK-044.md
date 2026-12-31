@@ -6,6 +6,8 @@
 **Parallel**: no — đụng các phiếu cùng nhóm việc chưa có commit `feat` trên `main` ngày 30/12 (`task-collision.sh "Hoàn thiện" TASK-044`): `lib/core/l10n/gen/app_localizations_vi.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/gen/app_localizations.dart` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/l10n/arb/app_vi.arb` với TASK-035, 036, 037, 038, 039, 043, 094, 107, 162, 164, 165 · `lib/core/design_system/tokens/app_icons.dart` với TASK-043, 165 · `android/app/src/main/AndroidManifest.xml` với TASK-035 · `scripts/ci/check-android.sh` với TASK-035 · `lib/core/map/app_map.dart` với TASK-043, 107, 165 · `test/support/recording_app_map.dart` với TASK-043, 107, 165 · `lib/core/map/vietmap_app_map.dart` với TASK-043, 107, 165 · `lib/core/export/file_export_service.dart` với TASK-037, 042 · `lib/features/trip_recap/presentation/recap_screen.dart` với TASK-043
 **Trạng thái**: viết lại 30/12/2026. Sang chốt 30/12/2026: "dùng MediaCodec cho TASK-044, làm tiếp luôn" (đường 4 ở §11 Q1 bản 22/12). Đã đo thử trên máy ảo cùng ngày (§8). Không thêm package. Chỗ đổi so với AC, TC cũ liệt kê ở §11.
 
+> ⟨Δ 31/12⟩ TASK-222 thay ba mức tốc độ (FR-T044-3, AC-1) và cách dựng nền (FR-T044-2); TASK-223, 224 thay nội dung video (AC-3, AC-8, §6, TC-12): nay có địa chỉ, phương tiện, quãng đường, ảnh, tên và ảnh đại diện của mình. Sang chốt 31/12/2026.
+
 ## 1. Mục đích & Phạm vi
 
 - Nút "Tuỳ chọn phim" ở thanh trên và tấm RD-15e: tốc độ (Chậm, Vừa, Nhanh), xem cả chuyến hoặc một ngày.

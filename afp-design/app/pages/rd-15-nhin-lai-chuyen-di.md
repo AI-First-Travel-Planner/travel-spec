@@ -10,6 +10,8 @@
 | Export | [`rd-15-nhin-lai-chuyen-di.png`](../exports/screens/rd-15-nhin-lai-chuyen-di.png) · [`rd-15-nhin-lai-chuyen-di@states.png`](../exports/screens/rd-15-nhin-lai-chuyen-di@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=15`](../prototype/index.html?man=15) · mã `../prototype/man-15.js` |
 
+> ⟨Δ 31/12 TASK-222, 223, 224⟩ Sang duyệt bản xem thử ngày 31/12/2026 ("duyệt, làm theo bản xem thử này luôn"): bản chạy thử `spikes/design/rd-15-video-theo-mau.html` ở `travel-connect`. Mục "Phim theo mẫu" dưới đây thắng phần cũ khi khác nhau. Ảnh export chưa vẽ lại.
+
 ## Đi vào và đi ra
 
 - Vào: Quản lý chuyến đi (RD-11), khối "Kể lại chuyến đi", dòng "Nhìn lại chuyến đi"; chỉ có khi chuyến đã có lịch trình. Từ Chuyến được chia sẻ (RD-10), xem phim chuyến của người khác.
@@ -32,7 +34,7 @@ Từ trên xuống:
 Mở màn thì phim tự phát, trừ khi máy bật giảm chuyển động. Kéo thanh thời gian thì phim dừng.
 
 Tấm "Tuỳ chọn phim":
-- "Tốc độ": chip "Chậm", "Vừa", "Nhanh". Mặc định Vừa.
+- "Tốc độ": chip "0.5x", "1x", "1.5x". Mặc định 1x. ⟨Δ 31/12 TASK-222, 223, 224⟩
 - "Xem": chip "Cả chuyến", "Ngày 1", "Ngày 2"… Đổi ngày thì phim về đầu.
 
 Tấm "Xuất video", phụ "{độ dài} · {Cả chuyến | Ngày n}":
@@ -43,6 +45,29 @@ Tấm "Xuất video", phụ "{độ dài} · {Cả chuyến | Ngày n}":
 Tấm "Đang tạo video": thanh tiến độ, "{p}%", "Giữ ứng dụng mở trong lúc tạo, khoảng {độ dài}.", nút chữ "Huỷ".
 
 Tấm "Đã tạo video": icon tích, "Đã lưu "Nhin-lai-{thành phố}.mp4" vào Thư viện ảnh.", nút "Chia sẻ" và "Xong".
+
+## Phim theo mẫu ⟨Δ 31/12 TASK-222, 223, 224⟩
+
+Áp cho cả phim trên màn và video xuất ra. Số đo theo khung dọc 360×640 dp.
+
+| Phần | Hiển thị | Phiếu |
+|---|---|---|
+| Camera | Nghiêng 60 độ, xoay êm theo hướng đi. La Cà đứng cố định ở 63% chiều cao khung. Dừng ở một nơi thì camera xoay chậm | 222 |
+| Trời | Dải màu trời ở mép trên, mờ dần xuống bản đồ | 222 |
+| Tuyến, ghim | Nằm dẹt trên mặt đất. Tuyến chưa đi nét mờ, tuyến đã đi có viền, màu theo ngày. Ghim là chấm tròn có viền, không số | 222 |
+| La Cà | Chặng xe máy: ngồi xe máy, nhún nhẹ khi chạy. Phương tiện khác: đứng trên vòng tròn có biểu tượng phương tiện | 222 |
+| Sáng, tối | Theo giờ trong phim, không theo giao diện của app: tối dần 17:10 tới 18:10, sáng dần 05:50 tới 06:30. Thẻ, trời đổi màu cùng lúc; đồng hồ đổi mặt trời sang mặt trăng | 222 |
+| Sang ngày mới | Khung tối đi, chữ "Ngày {n}" giữa khung, sáng lại ở nơi đầu của ngày | 222 |
+| Tốc độ | Chip "0.5x", "1x", "1.5x". Mặc định 1x | 222 |
+| Tới một nơi | Nền tối lại, ảnh nơi hiện ở giữa trên khung như ảnh polaroid: viền giấy, băng dính, hơi nghiêng, dấu tròn "Ngày {n}" màu ngày, mép dưới ghi "Ảnh: {tác giả} · {giấy phép}". Ghim tròn có ảnh ở chỗ La Cà. Nơi không có ảnh: chỉ có thẻ nơi, nền không tối | 223 |
+| Thẻ nơi | Dạng vé có răng cưa: ảnh nhỏ, đường xé, tên, địa chỉ. Hàng nhãn: "Ngày {n}", "{phương tiện} · {quãng đường}", "Đang đến" hoặc "Đã đến" | 223 |
+| Bìa | 3 giây đầu: ảnh điểm đến phủ kín, "Nhìn lại chuyến đi", tên chuyến, "{ngày đi} – {ngày về} · {n} ngày", ảnh đại diện và tên. La Cà chạy vào từ mép trái. Góc dưới ghi công ảnh; trên màn có nút ⓘ mở nguồn ảnh | 224 |
+| Thẻ kết | 3,8 giây cuối: bản đồ tối nhìn thẳng xuống, mọi tuyến và ghim; thẻ trắng "Hẹn gặp lại ở chuyến đi sau!", tên chuyến, ba số Ngày, Địa điểm, Km, ảnh đại diện và tên, "Tạo bằng Travel Connect" | 224 |
+| Khung vuông 1:1 | Cùng thành phần. Polaroid thu còn 60%, bìa và thẻ kết bỏ hàng ảnh đại diện nếu không đủ chỗ | 223, 224 |
+
+Không có: nhà khối 3D (Vietmap không có chiều cao nhà), số ảnh ở thẻ kết (chuyến chưa gắn được ảnh), chi phí, người đi cùng.
+
+Câu ở tấm "Xuất video" đổi theo nội dung thật: "Video gồm bản đồ, ảnh, tên, địa chỉ các nơi, giờ đến, phương tiện và quãng đường, cùng tên và ảnh đại diện của bạn. Không gồm chi phí và người đi cùng."
 
 ## Component
 
@@ -73,7 +98,10 @@ Chưa có trong MASTER: trình phát phim trên bản đồ (camera theo nhân v
 | Phương tiện, quãng đường chặng | `legs[].transportMode`, `distance` | Thiếu: nhãn "Di chuyển" có icon đường đi |
 | Thời gian đi để chạy đồng hồ | `legs[].duration.minutes` | `unknown`: mockup lấy tạm 20 phút, chưa có nguồn |
 | Tên thành phố của ngày | `Day.destinationId` đối chiếu `GET /trip/destinations` | Tên chuyến |
-| Ảnh nơi, địa chỉ | Chưa có trong contract | Icon ghim, "Địa chỉ: chưa xác định" |
+| Ảnh nơi, địa chỉ | `Place.coverPhoto`, `PlaceDetail.photos[0]`, `Place.address` (`place-api.md` §3.1, §3.7) ⟨Δ 31/12 TASK-222, 223, 224⟩ | Không có polaroid, thẻ nơi hiện icon ghim; "Địa chỉ: chưa xác định" |
+| Ảnh bìa | `Destination.photos[0]` của điểm đến đầu tiên | Nền màu thương hiệu |
+| Tên, ảnh đại diện | Hồ sơ của mình | Chưa đặt tên người dùng thì tên hiển thị; không có nữa thì ẩn hàng này. Chưa có ảnh thì chữ cái đầu |
+| Km ở thẻ kết | Tổng `legs[].distance.meters` của các chặng trong phim | Thiếu một chặng: "chưa xác định" |
 | Video | Chưa có trong contract | Không tạo được |
 
 ## Tiêu chí hiển thị
