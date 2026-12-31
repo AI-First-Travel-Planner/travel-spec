@@ -3,6 +3,7 @@
 > Schema: DEV-PRD-1.1 · Version: v2.33 · Ngày: 31/12/2026 (thay v2.32)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.34 — 31/12/2026 — FR-BE-65: thêm AC-BE-65.16 → 65.19 (nơi tự thêm, tên khu vực đang đứng, CR-025, TASK-230). Đồng bộ `community-api.md` v0.7 (CASC-E-068). Bình đồng ý 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.33 — 31/12/2026 — FR-BE-65: thêm AC-BE-65.11 → 65.15 (gắn bài check-in vào chuyến, Kỷ niệm, TASK-220). Đồng bộ `community-api.md` v0.6 (CASC-E-067). Bình yêu cầu 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.32 — 31/12/2026 — thêm FR-BE-71 (chi tiêu của chuyến, CR-029, TASK-219). Contract mới `expense-api.md` v0.1, `trip-api.md` v0.7 (CASC-E-066). Bình chọn 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
 > Change log: v2.31 — 31/12/2026 — thêm FR-BE-70 (tour quanh điểm đến, CR-028, TASK-218). Contract mới `tour-api.md` v0.1 (CASC-E-065). Bình chọn 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
@@ -1366,6 +1367,10 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
   - AC-BE-65.13 — Given sửa chi phí của bài Then khoản chi đổi theo; khoản đã sửa hoặc xoá tay thì để nguyên (CQ-E07).
   - AC-BE-65.14 — Given thành viên của chuyến Then xem được Kỷ niệm; người ngoài `404`; chỉ tác giả thấy bài gắn chuyến nào.
   - AC-BE-65.15 — Given đang đi chuyến có điểm đến của nơi gần nhất và sửa được chuyến Then gợi ý nơi trả `suggestedTripId`.
+  - AC-BE-65.16 — Given có vị trí và không có từ khoá When gọi gợi ý Then trả tên phường, xã và tỉnh, thành phố đang đứng, không có số nhà; dịch vụ lỗi, chậm hoặc hết hạn mức ⇒ `currentArea = null`, ba nhóm nơi vẫn đủ.
+  - AC-BE-65.17 — Given nơi chưa có trong dữ liệu When đăng bằng `custom.name` Then `201`, bài hiện đúng tên, `placeId = null`, `isVerified = false`; kèm toạ độ thì có điểm đến gần nhất trong 50 km.
+  - AC-BE-65.18 — Given bài ở nơi tự thêm Then bảng tin, trang cá nhân, Đã lưu, tin nhắn, Kỷ niệm, Chi tiêu đều đọc được bài và hiện `custom.name`.
+  - AC-BE-65.19 — Vị trí người dùng, toạ độ của `custom` và tên nơi tự gõ không có trong log; toạ độ không có trong CSDL; vị trí gửi Vietmap đã làm tròn 3 chữ số.
 - **Ngoài phạm vi:** tải ảnh thẳng vào Kỷ niệm, tiêu đề và lời kể của ảnh.
 - **Phụ thuộc:** FR-BE-53, 54, 56, 63
 

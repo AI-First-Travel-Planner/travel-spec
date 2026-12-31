@@ -179,11 +179,11 @@ Ghim bản đồ dùng lại phần kéo bản đồ của TASK-107 nếu phiế
 |---|---|---|---|---|
 | **Q1** | Nơi ghim gần chỗ đang đứng có được "Đã xác thực vị trí" không? | **Không.** Người dùng tự đặt ghim và tự đặt tên, nên dấu này không chứng minh được gì | Có, theo bản vẽ RD-50 (ghim trong 1 km và đăng trong ngày) | — |
 | **Q2** | Có hỏi loại nơi để chấm mặt đồ ăn không? | **Không**, đúng bản vẽ: chỉ hỏi tên | Hỏi thêm Tham quan, Ăn uống, Chỗ ở như CR-019; chấm được đồ ăn, thêm một bước | — |
-| **Q3** | Có lưu toạ độ ghim không? | **Không** (phương án A) | Lưu, chỉ tác giả thấy (phương án B) | Bình xem |
+| **Q3** | Có lưu toạ độ ghim không? | **Không** (phương án A) | Lưu, chỉ tác giả thấy (phương án B) | Bình đồng ý 31/12/2026 |
 | **Q4** | Tên nơi tối đa bao nhiêu ký tự? | **100**, bằng nơi tự thêm trong lịch | 60 theo bản vẽ | — |
 | **Q5** | Giữ bài đã xoá bao lâu? | **5 phút** | Ngắn hơn thì khó thử lại khi mất mạng; dài hơn thì giữ dữ liệu người dùng đã xoá lâu hơn | Bình xem |
 
-Bình xem xong Q3 thì ký được phần nơi tự thêm, xong Q5 thì ký được phần hoàn tác. TASK-188 → 194 vẫn làm được như đã duyệt.
+Bình đã đồng ý Q3, phần nơi tự thêm viết contract ở `community-api.md` v0.7. Bình xem xong Q5 thì ký được phần hoàn tác. TASK-188 → 194 vẫn làm được như đã duyệt.
 
 ## 7. Kết cục
 
@@ -194,3 +194,26 @@ Bình xem xong Q3 thì ký được phần nơi tự thêm, xong Q5 thì ký đ�
 | **Delta hồ sơ** | Làm ở PR sau, khi Bình duyệt: PRD RD (FR-KP-62, ở `travel-connect`) · `community-api.md` §2.12, §3.14 · `registry.md` (thêm dòng `restore`) · `CASCADE-ALERTS.md` · PRD backend FR-BE-65 · `data-model.md` · `rd-50`, `rd-09` · hai phiếu backend, hai phiếu app, sửa TASK-188, 189 |
 | **Branch / PR** | `ecosystem/spec/cr-025-check-in-noi-tu-them` |
 | **Đã ghi DECISIONS** | Chưa; ghi khi Bình duyệt |
+
+## 8. Bổ sung 31/12/2026: dùng khu vực đang đứng
+
+Người yêu cầu: Bình, 31/12/2026, sau khi thử ở Dĩ An. **Chờ Sang duyệt.**
+
+**Cần gì.** Chụp ảnh xong, app tự hiện khu vực đang đứng, ví dụ "Phường Dĩ An, Thành phố Hồ Chí Minh"; bấm là dùng cho bài. Muốn ghi rõ hơn thì tự gõ tên nơi (§5.1).
+
+**Vì sao.** Từ trung tâm Dĩ An, nơi gần nhất trong dữ liệu cách khoảng 6,5 km (đo trên CSDL ở máy phát triển), còn "Gần bạn" chỉ lấy trong 2 km, nên màn trống và không đăng được bài.
+
+**Cách làm.** `place-suggestions` trả thêm `currentArea`; App đưa tên đó vào `custom.name`. Tên lấy từ Vietmap theo ADR-E05 S30–S33.
+
+**Khác §5.1.** Khi gõ tên mà đang có vị trí và check-in hôm nay, App gửi vị trí vừa đọc ở `custom.coordinates`, nên bài có điểm đến. Chưa cho vị trí hoặc chọn ngày đã qua thì không gửi, như §5.1.
+
+**Khoản chi** (§5.1 để ngỏ): bài ở nơi tự thêm gắn chuyến thì khoản chi thuộc nhóm `other`, mô tả là tên nơi.
+
+| # | Câu hỏi | Bình đồng ý 31/12/2026 | Sang |
+|---|---|---|---|
+| **V1** | Gửi vị trí người dùng đã làm tròn cho Vietmap? | Có, sau khi sửa trang quyền riêng tư và câu xin quyền | Chờ |
+| **V2** | Bài dùng khu vực đang đứng có "Đã xác thực vị trí" không? | Không, như Q1: tên do App gửi lên | Chờ |
+| **V3** | Hiện tới cấp nào? | Phường, xã và tỉnh, thành phố | Chờ |
+| **V4** | Tự gõ tên có gửi kèm vị trí để biết điểm đến không? | Có | Chờ |
+
+**Thứ tự lên bản.** App đọc được `placeId = null` và đã phát bản đó trước; Backend bật sau. App hiện khai `placeId`, `type` bắt buộc, nên một bài kiểu này có thể làm hỏng cả bảng tin.

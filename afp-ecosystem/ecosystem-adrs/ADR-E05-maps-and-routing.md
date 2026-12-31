@@ -191,6 +191,20 @@ SDK có bộ nhớ đệm ô bản đồ, nên ô quanh chỗ đứng có thể 
 
 **Việc phát sinh.** TASK-225; ADR-AP-04 (`architecture.md` §6) thêm RD-50; `RELEASE-GOOGLE-PLAY.md` dòng chia sẻ với bên thứ ba; design RD-50; SP-70; dòng DECISIONS 31/12/2026.
 
+## Sửa 31/12/2026 lần 5 — Tên khu vực đang đứng khi check-in
+
+Bình đồng ý 31/12/2026, **chờ Sang duyệt ở PR này**. Bổ sung S14; S26 "không gửi cho Vietmap toạ độ" vẫn đúng với App, phần này chỉ nói về Backend.
+
+**Vì sao đổi.** Ngoài vùng có dữ liệu (thử ở Dĩ An, 31/12/2026) màn chọn nơi trống. Người dùng muốn app tự ghi khu vực đang đứng. Dữ liệu địa điểm của dự án không trả lời được câu đó.
+
+**S30. Nguồn.** Backend gọi `GET https://maps.vietmap.vn/api/reverse/v4?lat=…&lng=…&display_type=1` bằng khoá `default` (S9). Chỉ đọc `boundaries[].full_name` của phường, xã (`type = 2`) và tỉnh, thành phố (`type = 0`); bỏ `name`, `display`, `address` vì có số nhà, tên đường. Danh sách rỗng ⇒ không có khu vực. Đã gọi thử sáu điểm ngày 31/12/2026: bốn điểm ở TP.HCM, Hà Nội ra đúng dạng phường, thành phố; ngoài biển và Phnom Penh trả rỗng.
+
+**S31. Dữ liệu gửi đi.** Vị trí người dùng, đã làm tròn 3 chữ số thập phân (khoảng 110 m). Không gửi tài khoản, chuyến, bài, địa chỉ IP của người dùng. Backend không lưu, không lưu đệm, không ghi log toạ độ và câu trả lời. Chỉ gọi khi App gửi `location` ở bước chọn nơi check-in. Thêm chỗ thứ hai thì sửa mục này.
+
+**S32. Hạn mức, lỗi.** Bộ đếm riêng với tuyến đường, tự ngừng ở 450 lượt mỗi ngày (S23: Trial 500 mỗi ngày cho mỗi API, chưa xem lại hạn mức riêng của Reverse trong Console). Quá 2 giây, lỗi, hết hạn mức ⇒ không có tên khu vực, màn vẫn dùng được. Chế độ `INTEGRATION_AREA`: `mock` (mặc định, local, CI, test) · `vietmap`.
+
+**S33. Data safety.** Vùng khoảng 110 m vẫn là vị trí chính xác theo cách tính ở S29, và ở đây là toạ độ gửi thẳng, không phải suy ra. Trước khi bật `vietmap` ở môi trường có người dùng: trang chính sách quyền riêng tư (đang ghi không thu thập vị trí GPS) và câu xin quyền của App phải nói rõ việc này.
+
 ## Consequences
 
 - Tốt: token bí mật không lộ trên app; một lần gọi cho cả chặng và tuyến nên hai màn không lệch số; lưu đệm (nếu điều khoản cho phép) giảm độ trễ cho bộ xếp giờ (NFR-ATP-11).
