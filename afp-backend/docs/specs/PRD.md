@@ -1,8 +1,9 @@
 # PRD — afp-backend · Giai đoạn 1
 
-> Schema: DEV-PRD-1.1 · Version: v2.31 · Ngày: 31/12/2026 (thay v2.30)
+> Schema: DEV-PRD-1.1 · Version: v2.32 · Ngày: 31/12/2026 (thay v2.31)
 > Nguồn (thứ tự thắng khi mâu thuẫn, theo `CLAUDE.md` gốc): **[0]** `afp-ecosystem/progress/DECISIONS.md` (đến 24/10/2026) > **[1]** `Docs-BA/` — BRD v0.8, SOW v0.4, Feature List v2.2 > **[2]** `afp-ecosystem/prd/PRD-GD1.md` v2.0 (tầng ràng buộc của file này) > **[3]** `afp-ecosystem/api-contracts/` — `_conventions.md` v0.1, `account-api.md`, `trip-api.md`, `itinerary-api.md`, `place-api.md`, `route-api.md`, `web-account-deletion.md` (đều v0.1 signed), `registry.md` (29 endpoint) > **[4]** PRD hệ (file này). Bổ trợ, không đứng trên thứ tự: ADR-E01 → E10 (đều **Proposed** — phụ thuộc ghi `⏳ ADR-Exx`), `afp-design/web/pages/*.md`, `afp-design/app/MASTER.md` §11, rule `afp-backend/.claude/rules/00`–`09`.
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
+> Change log: v2.32 — 31/12/2026 — thêm FR-BE-71 (chi tiêu của chuyến, CR-029, TASK-219). Contract mới `expense-api.md` v0.1, `trip-api.md` v0.7 (CASC-E-066). Bình chọn 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.31 — 31/12/2026 — thêm FR-BE-70 (tour quanh điểm đến, CR-028, TASK-218). Contract mới `tour-api.md` v0.1 (CASC-E-065). Bình chọn 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.30 — 31/12/2026 — AC-BE-23.5: mức thời lượng theo loại áp dụng cả quán ăn, chỗ ở (CR-012 §5.4, TASK-217). Đồng bộ `place-api.md` v0.11 (CASC-E-064). Bình chọn 31/12/2026, chờ Sang duyệt trên PR.
 > Change log: v2.29 — 31/12/2026 — thêm AC-BE-47.4 → 47.6 (tìm người, TASK-215), AC-BE-65.10 (ảnh nơi trong gợi ý, TASK-216). Đồng bộ `community-api.md` v0.5 (CASC-E-063).
@@ -1435,6 +1436,23 @@ Contract: `community-api.md` v0.1.1. Quy tắc xem chung (§2): chặn hai chi�
 - **Phụ thuộc:** FR-BE-40
 - **Priority:** Could · Hoàn thiện.
 - **Nguồn:** FR-LT-36 · travel-backend issue 117.
+
+### FR-BE-71 — Chi tiêu của chuyến
+
+- **Mô tả:** Thành viên ghi, sửa, xoá khoản chi thực tế; hệ thống tính tổng theo ngày, theo nhóm và so với ngân sách chi tiêu.
+- **Actor:** NC (người dùng đã đăng ký).
+- **Module · Endpoint:** `expense` + `trip`, `itinerary` · `expense-api.md` v0.1 §2 · `trip-api.md` v0.7 §2.5.
+- **AC:**
+  - AC-BE-71.1 — Given mô tả trống Then lưu tên nhóm chi; ngày trống lấy hôm nay (AC-CD-54.1).
+  - AC-BE-71.2 — Given khoản chi làm tổng vừa chạm 80% hoặc 100% ngân sách Then vẫn lưu và báo ngưỡng đúng một lần (AC-CD-54.2).
+  - AC-BE-71.3 — Given chưa đặt ngân sách chi tiêu Then `budget = null`, không trả 0 (AC-CD-54.3).
+  - AC-BE-71.4 — Given hoạt động gắn khoản chi không còn trong lịch Then khoản chi vẫn giữ, `activityId = null` (AC-CD-54.4).
+  - AC-BE-71.5 — Given Người xem Then chỉ xem; ghi, sửa, xoá nhận `403`.
+  - AC-BE-71.6 — Given hai người sửa cùng một khoản Then người sau nhận `409`, không ghi đè.
+- **Ngoài phạm vi:** chia tiền, ai đưa ai, Ví, quét hoá đơn, ảnh hoá đơn.
+- **Phụ thuộc:** FR-BE-68
+- **Priority:** Should · Hoàn thiện.
+- **Nguồn:** FR-CD-54 · travel-backend issue 118.
 
 ## 4. Non-Functional Requirements
 

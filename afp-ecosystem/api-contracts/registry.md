@@ -155,5 +155,10 @@
 | POST | `/api/app/v1/chat/trips/{tripId}/group` | `chat-api.md` v0.3 | scaffold | — | FR-KP-72 (RD) | RD-03 | Mở nhóm của chuyến · CR-027 · TASK-214 |
 | GET | `/api/app/v1/tour/tours` | `tour-api.md` v0.1 | scaffold | — | FR-LT-36 (RD) | RD-19 | Tour của một điểm đến · CR-028 · TASK-218 |
 | GET | `/api/app/v1/tour/tours/{tourId}` | `tour-api.md` v0.1 | scaffold | — | FR-LT-36 (RD) | RD-19b | Chi tiết tour · CR-028 · TASK-218 |
+| GET | `/api/app/v1/expense/trips/{tripId}/summary` | `expense-api.md` v0.1 | scaffold | — | FR-CD-54 (RD) | RD-22 · 22b | Tổng chi, ngân sách · CR-029 · TASK-219 |
+| GET | `/api/app/v1/expense/trips/{tripId}/expenses` | `expense-api.md` v0.1 | scaffold | — | FR-CD-54 (RD) | RD-22 · 57h | Danh sách khoản chi · CR-029 · TASK-219 |
+| POST | `/api/app/v1/expense/trips/{tripId}/expenses` | `expense-api.md` v0.1 | scaffold | — | FR-CD-54 (RD) | RD-22c–22g · 57h | Ghi khoản chi · CR-029 · TASK-219 |
+| PATCH | `/api/app/v1/expense/trips/{tripId}/expenses/{expenseId}` | `expense-api.md` v0.1 | scaffold | — | FR-CD-54 (RD) | RD-22e | Sửa khoản chi · CR-029 · TASK-219 |
+| DELETE | `/api/app/v1/expense/trips/{tripId}/expenses/{expenseId}` | `expense-api.md` v0.1 | scaffold | — | FR-CD-54 (RD) | RD-22e | Xoá khoản chi · CR-029 · TASK-219 |
 
 <!-- Thêm dòng khi viết contract. Không thêm path chưa có trong file domain. -->
