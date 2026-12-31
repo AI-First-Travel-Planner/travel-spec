@@ -13,7 +13,7 @@
 ## Đi vào và đi ra
 
 - Vào: Trang chủ, mục "Chuyến của bạn", nút "Chuyến đi của tôi"; gửi yêu cầu vào chuyến bằng mã ở RD-13 xong thì về đây; Ví (RD-22) có lối về từng chuyến.
-- Ra: bấm một chuyến mở trang chuyến đi (RD-63, hoặc RD-61, RD-62 khi đang chờ AI, chờ chọn). Bấm thẻ Đang đi mở RD-66 khi đứng ở Trang chủ. Nút Ví mở RD-22 (Ví). Quản lý chuyến đi mở các màn RD-13, RD-14, RD-31, RD-15, RD-16, Trò chuyện RD-03. Nút cộng mở RD-31.
+- Ra: bấm một chuyến mở trang chuyến đi (RD-63, hoặc RD-61, RD-62 khi đang chờ AI, chờ chọn). Bấm thẻ Đang đi mở RD-66 khi đứng ở Trang chủ. Nút Ví mở RD-22 (Ví). Quản lý chuyến đi mở các màn RD-13, RD-14, RD-31, RD-15, RD-16, Trò chuyện RD-03. Nút cộng mở RD-31, hoặc RD-13k qua "Nhập mã hoặc dán link" ⟨Δ 01/01 TASK-235, Sang chốt⟩.
 
 ## Bố cục
 
@@ -25,7 +25,7 @@ Danh sách, từ trên xuống:
 - Nhóm "Sắp đi" rồi "Đã đi": mỗi chuyến một vé nằm ngang, cùng mẫu với RD-36: tên, dòng phụ, "Ngày", "Ngày đi", "Tình trạng", ảnh bìa bên phải đường xé. Nút ba chấm ở góc phần chữ ⟨Δ 31/12 Sang duyệt mockup⟩. Ô "Người đi" không còn trên vé.
 - Tên chuyến là hai điểm đến đầu, nối dấu phẩy; từ ba nơi thêm "và {n} nơi". Chuyến mới nhất đứng đầu mỗi nhóm.
 - Thẻ đang chờ thì dòng ngày đổi thành nhãn trạng thái có icon: "AI đang lên lịch trình", "Chờ chọn phương án", "Có phương án mới", "Lịch trình chưa khớp", "Chưa có lịch trình", "Chưa tải về máy". "Lịch trình chưa khớp" dùng màu cảnh báo.
-- Nút nổi "+" ở góc dưới, nhãn đọc màn hình "Lên lịch chuyến mới". Ẩn khi danh sách rỗng.
+- Nút nổi "+" ở góc dưới, nhãn đọc màn hình "Lên lịch chuyến mới". Ẩn khi danh sách rỗng. Menu ba dòng: "Kể cho AI", "Tự điền thông tin", "Nhập mã hoặc dán link" ⟨Δ 01/01 TASK-235⟩.
 
 Menu ba chấm của một chuyến: "Quản lý chuyến đi", "Đổi ảnh bìa", "Xoá chuyến đi" (chữ đỏ). Người được mời vào chuyến (Người sửa, Người xem) thấy "Rời chuyến đi" thay cho "Xoá chuyến đi" và không có "Chia sẻ chuyến đi" ⟨Δ 31/12⟩.
 
@@ -57,7 +57,7 @@ Chưa có trong MASTER: nút nổi "+", menu ba chấm bật lên, thẻ dạng 
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Có chuyến | Ba nhóm Đang đi, Sắp đi, Đã đi; nhóm trống thì ẩn cả tiêu đề | Mở chuyến, menu ba chấm |
-| Rỗng | Nhân vật chào, "Bạn chưa có chuyến đi nào", "Kể nơi bạn muốn đến, AI sẽ lên lịch." | "Lên lịch với AI" về Trang chủ, đặt con trỏ vào ô kể; "Tự điền thông tin" mở RD-31 |
+| Rỗng | Nhân vật chào, "Bạn chưa có chuyến đi nào", "Kể nơi bạn muốn đến, AI sẽ lên lịch." | "Lên lịch với AI" về Trang chủ, đặt con trỏ vào ô kể; "Tự điền thông tin" mở RD-31; "Nhập mã hoặc dán link" mở RD-13k ⟨Δ 01/01 TASK-235⟩ |
 | Đang chờ AI | Nhãn "AI đang lên lịch trình" thay dòng ngày | Mở RD-61 |
 | Hỏi xoá | Hộp thoại "Xoá chuyến {tên}?", "Chuyến đi, lịch trình và các phương án chờ chọn của chuyến đi này sẽ bị xoá và không khôi phục được." | "Huỷ", "Xoá" (đỏ). Xoá xong về danh sách, snackbar "Đã xoá chuyến đi." |
 | Hỏi rời | "Rời chuyến {tên}?", "Bạn sẽ không xem và sửa được lịch trình nữa. Muốn vào lại thì cần được mời." | "Huỷ", "Rời chuyến". Xong: "Đã rời chuyến đi." |

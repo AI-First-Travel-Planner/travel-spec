@@ -11,7 +11,7 @@
 | Bản chạy thử | [`prototype/index.html?man=10`](../prototype/index.html?man=10) · mã `../prototype/man-10.js` |
 
 ## Đi vào và đi ra
-- Vào: chuyến chia sẻ ở RD-60, RD-04, RD-02, RD-06, RD-08, RD-36; lịch của mọi người ở RD-01; dòng "Từ lịch của {tên}" ở RD-62; nút "Mở app" trên trang chờ của link chia sẻ ⟨Δ 30/12 TASK-195, Sang chốt⟩.
+- Vào: chuyến chia sẻ ở RD-60, RD-04, RD-02, RD-06, RD-08, RD-36; lịch của mọi người ở RD-01; dòng "Từ lịch của {tên}" ở RD-62; nút "Mở app" trên trang chờ của link chia sẻ ⟨Δ 30/12 TASK-195, Sang chốt⟩; dán link chia sẻ ở RD-13k ⟨Δ 01/01 TASK-235, Sang chốt⟩.
 - Ra:
   - "Video" → RD-15. "Bản đồ" → RD-56 với lịch đang xem. Chưa có tuyến giữa các nơi, chờ Backend ⟨Δ 31/12 TASK-221, Sang chốt⟩.
   - Tên nơi trong ngày → RD-06. Người đăng → RD-08.

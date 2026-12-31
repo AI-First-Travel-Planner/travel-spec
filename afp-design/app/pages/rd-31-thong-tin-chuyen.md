@@ -11,7 +11,7 @@
 | Bản chạy thử | [`prototype/index.html?man=31`](../prototype/index.html?man=31) · mã `../prototype/man-31.js` |
 
 ## Đi vào và đi ra
-- Chuyến mới: nút cộng ở Chuyến đi của tôi (RD-11) mở menu ba mục "Kể cho AI" (về Trang chủ), "Tự điền thông tin" (màn này), "Nhập mã tham gia" (RD-13). Từ trạng thái rỗng của RD-11: "Tự điền thông tin".
+- Chuyến mới: nút cộng ở Chuyến đi của tôi (RD-11) mở menu ba mục "Kể cho AI" (về Trang chủ), "Tự điền thông tin" (màn này), "Nhập mã hoặc dán link" (RD-13k) ⟨Δ 01/01 TASK-235⟩. Từ trạng thái rỗng của RD-11: "Tự điền thông tin".
 - ⟨Δ 31/12 TASK-210⟩ Từ La Cà RD-28 khi đã đủ thông tin: chuyến mới điền sẵn mọi điều đã nói.
 - ⟨Δ 31/12 TASK-211⟩ Từ thanh "Tạo chuyến" ở RD-28 khi chưa đủ thông tin: chuyến mới điền sẵn phần đã có, phần thiếu để trống.
 - Chuyến đã có: Quản lý chuyến ở RD-11; dòng chuyến "Chưa có lịch trình" ở Trang chủ hoặc RD-11.
@@ -157,4 +157,4 @@ Chưa có trong MASTER:
 - Nhóm "Đi giữa các thành phố" trong mockup hiện cả khi chỉ có 1 điểm đến. Contract dùng `intercityTransport` cho chặng giữa các điểm đến. Đã chốt 22/12: chỉ hiện nhóm này khi có từ 2 nơi; dưới 2 nơi thì gửi `intercityTransport = null`.
 - `destination-order` bắt buộc có `intercityTransport`. Mockup tính thứ tự khi chưa chọn phương tiện. Đã chốt 24/12: chưa chọn thì gọi với `private_car` (ô tô cá nhân). Giá trị này chỉ dùng để tính, không lưu vào chuyến và không hiện ở dòng "Phương tiện".
 - Mockup ghi "ước tính theo đường bộ". Contract tính theo phương tiện giữa các thành phố người dùng chọn. Đã chốt 24/12: câu ghi theo phương tiện, xem "Thứ tự điểm đến" ở trên.
-- Cách nhập "Kể cho AI" và "Nhập mã tham gia" ở menu RD-31n thuộc RD-01 và RD-13.
+- Cách nhập "Kể cho AI" và "Nhập mã hoặc dán link" ở menu RD-31n thuộc RD-01 và RD-13.
