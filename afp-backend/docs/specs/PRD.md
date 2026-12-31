@@ -5,7 +5,7 @@
 > Terminology lock: đã áp (`.claude/skills/atp-brd-constants/project_constants.md` + bảng thuật ngữ PRD-GD1 §2).
 > Change log: v2.32 — 31/12/2026 — thêm FR-BE-71 (chi tiêu của chuyến, CR-029, TASK-219). Contract mới `expense-api.md` v0.1, `trip-api.md` v0.7 (CASC-E-066). Bình chọn 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
 > Change log: v2.31 — 31/12/2026 — thêm FR-BE-70 (tour quanh điểm đến, CR-028, TASK-218). Contract mới `tour-api.md` v0.1 (CASC-E-065). Bình chọn 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
-> Change log: v2.30 — 31/12/2026 — AC-BE-23.5: mức thời lượng theo loại áp dụng cả quán ăn, chỗ ở (CR-012 §5.4, TASK-217). Đồng bộ `place-api.md` v0.11 (CASC-E-064). Bình chọn 31/12/2026, chờ Sang duyệt trên PR.
+> Change log: v2.30 — 31/12/2026 — AC-BE-23.5: mức thời lượng theo loại áp dụng cả quán ăn, chỗ ở (CR-012 §5.4, TASK-217). Đồng bộ `place-api.md` v0.11 (CASC-E-064). Bình chọn 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
 > Change log: v2.29 — 31/12/2026 — thêm AC-BE-47.4 → 47.6 (tìm người, TASK-215), AC-BE-65.10 (ảnh nơi trong gợi ý, TASK-216). Đồng bộ `community-api.md` v0.5 (CASC-E-063).
 > Change log: v2.28 — 31/12/2026 — thêm FR-BE-68 (đi cùng nhau, CR-027, TASK-212, 213), FR-BE-69 (nhóm chat của chuyến, TASK-214). Contract mới `collab-api.md` v0.1 (CASC-E-061), `chat-api.md` v0.3 (CASC-E-062). Bình chọn làm trước 31/12/2026, Sang đồng ý 31/12/2026 (Bình báo lại).
 > Change log: v2.27 — 31/12/2026 — FR-BE-51: thêm AC-BE-51.4 → 51.6, trang chờ của link chia sẻ (TASK-207). Đồng bộ `community-api.md` v0.4 (CASC-E-059). Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188).
