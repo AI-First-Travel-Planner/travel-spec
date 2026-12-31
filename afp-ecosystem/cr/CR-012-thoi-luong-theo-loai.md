@@ -95,6 +95,21 @@ Mức đặt sẵn áp được cho 31 nơi. Cộng 2 chợ đêm tìm nguồn r
 
 Phiếu này chỉ giúp địa điểm không bị rớt khỏi lịch. Lấp khoảng trống cuối ngày là TASK-104. AI đưa địa điểm dự phòng trùng là phiếu khác. Mức giảm số ngày hết sớm chưa đo; đo bằng EVAL-01 sau khi nạp dữ liệu.
 
+### 5.4 Bổ sung 31/12/2026: quán ăn và chỗ ở (TASK-217)
+
+Issue travel-backend 117 mục 6 cần thời lượng cho quán ăn và chỗ ở để thêm vào lịch mà không phải tự chọn số phút. Áp dụng phương án B với các mức dưới đây; đây là mức do đội dự án đặt, chưa có mẫu đo như §5.1.
+
+| Loại | Mức |
+|---|---|
+| Nhà hàng, quán chưa rõ loại | 60 phút |
+| Hải sản | 75 phút |
+| Cà phê | 45 phút |
+| Ăn vặt, tráng miệng và đồ uống | 30 phút |
+| Quán bar | 90 phút |
+| Chỗ ở (nhận phòng, cất đồ) | 30 phút |
+
+Quy tắc §5.2 giữ nguyên: chỉ điền nơi đang trống, ghi nhãn "ước tính theo loại địa điểm", không tính lúc chạy. Bộ tạo lịch vẫn dùng giờ ăn, giờ nhận và trả phòng riêng của nó, không dùng số này.
+
 ## 6. Câu sửa đề xuất nếu chọn B
 
 | Nơi | Hiện tại | Đề xuất |
