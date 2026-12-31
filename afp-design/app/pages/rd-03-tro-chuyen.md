@@ -44,14 +44,15 @@ Cuộc trò chuyện, thanh trên: nút quay lại; ảnh và tên (chạm mở 
 
 Menu "Gửi kèm": nhóm có lịch trình: "Ảnh", "Nơi trong lịch trình", "Bình chọn", "Hỏi La Cà". Nhóm chưa có lịch: "Ảnh", "Hỏi La Cà". Nhắn riêng: "Ảnh", "Nơi đã lưu". Tấm "Gửi nơi nào?" liệt kê nơi theo "Ngày {n}, {giờ}" (nhóm) hoặc nơi đã lưu kèm địa chỉ (nhắn riêng).
 
-Menu khi chạm một tin: "Thả tim" (đã thả thì "Bỏ tim"), "Trả lời", "Sao chép", rồi "Báo cáo" (tin người khác) hoặc "Thu hồi" (tin của mình), chữ đỏ. Tin của La Cà không có mục cuối.
+Menu khi chạm một tin: "Thả tim" (đã thả thì "Bỏ tim"), "Trả lời", "Sao chép", rồi "Báo cáo" (tin người khác) hoặc "Thu hồi" (tin của mình), chữ đỏ. Tin của La Cà không có mục cuối. ⟨Δ 01/01 TASK-197⟩ Menu nằm ngay dưới tin. Chưa có "Báo cáo" tới khi Backend có route. Tin không có chữ thì không có "Sao chép"; không còn nhắn được thì không có "Trả lời"; tin đang gửi, chưa gửi được, đã thu hồi, của người đã chặn thì không có menu.
+- Tim ⟨Δ 01/01 TASK-197⟩: viên nhỏ đè góc phải dưới của bong bóng; một tim thì không có số. Không bấm được.
 
 Tấm trượt "Thông tin": nhóm có tiêu đề "Nhóm {thành phố}", dòng ngày đi, dòng "Mở lịch trình", "Thành viên" · "{n} người trong nhóm". Nhắn riêng có tên, "@tên người dùng", dòng "Xem trang cá nhân", nút đỏ "Xoá cuộc trò chuyện" và "Chặn {tên}". Cả hai có công tắc "Tắt thông báo" · "Tin mới vẫn vào, không rung máy".
 
 ## Component
 `AppBar`, `BottomNav`, `Tabs`, `SearchField`, `Avatar`, `ChatMessage`, `Composer`, `ChipGroup`, `BottomSheet`, `ListRow`, `Switch`, `Dialog`, `StateView`, `Mascot`, `Snackbar`, `Button`. Định nghĩa ở `MASTER.md` §4.
 
-Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, số chưa đọc); bong bóng tin của người (MASTER chỉ có `ChatMessage` cho AI); thẻ bình chọn; thẻ nơi, bài gửi trong chat; menu bật ra khi chạm tin; dải trả lời; ô xem ảnh toàn màn.
+Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, số chưa đọc); bong bóng tin của người (MASTER chỉ có `ChatMessage` cho AI); thẻ bình chọn; thẻ nơi, bài gửi trong chat; menu bật ra khi chạm tin; dải trả lời; viên tim trên bong bóng ⟨Δ 01/01 TASK-197⟩; ô xem ảnh toàn màn.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
@@ -71,7 +72,10 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Tải tin cũ hỏng ⟨Δ 30/12 TASK-136⟩ | Dòng ở đầu danh sách "Chưa tải được tin cũ."; tin đang có giữ nguyên | "Thử lại" |
 | Không mở được cuộc ⟨Δ 30/12 TASK-136⟩ | Câu của máy chủ, không nói ai đã chặn ai; không có ô nhập | Quay lại |
 | Người kia đã xoá tài khoản ⟨Δ 30/12 TASK-136⟩ | Thay ô nhập bằng "Người này không còn dùng ứng dụng." | Không có |
-| Thu hồi | Tin thành "Tin nhắn đã thu hồi", snackbar "Đã thu hồi tin nhắn" | "Hoàn tác" |
+| Thu hồi | Tin thành "Tin nhắn đã thu hồi", snackbar "Đã thu hồi tin nhắn". Dòng trích của tin trả lời nó cũng thành câu này ⟨Δ 01/01 TASK-197⟩ | "Hoàn tác", chờ Backend có route ⟨Δ 01/01 TASK-197⟩ |
+| Đang thu hồi ⟨Δ 01/01 TASK-197⟩ | Bong bóng mờ như tin đang gửi | Không có |
+| Tim, thu hồi hỏng ⟨Δ 01/01 TASK-197⟩ | Tin trở lại như cũ, snackbar câu của máy chủ hoặc câu mất mạng | Làm lại từ menu |
+| Tin đang được trả lời bị thu hồi ⟨Δ 01/01 TASK-197⟩ | Dải trả lời đổi nội dung thành "Tin nhắn đã thu hồi", vẫn gửi được | "Thôi trả lời" |
 | Báo cáo tin | Hộp thoại "Báo cáo tin nhắn này?", "Tin nhắn sẽ được gửi đi kiểm duyệt và ẩn khỏi máy bạn. {người} không biết ai báo cáo.", nút "Huỷ", "Báo cáo". Xong: dòng "Bạn đã báo cáo một tin nhắn", snackbar "Đã gửi báo cáo" | Không có |
 | Sao chép | Snackbar "Đã sao chép" | Không có |
 | Xoá cuộc nhắn riêng | Về danh sách, snackbar "Đã xoá cuộc trò chuyện" | "Hoàn tác" |
@@ -86,7 +90,7 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Danh sách cuộc, chưa đọc, tắt thông báo ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.1, §2.9 | Bản prod: màn chờ. Người kia đã xoá tài khoản: "Người dùng đã xoá", ảnh chữ tắt ⟨Δ 31/12 TASK-196⟩ |
 | Các dòng La Cà theo chuyến ⟨Δ 31/12 TASK-209⟩ | `assistant-api.md` §2.4 | Bản prod: màn chờ. Chưa có ảnh: ảnh đóng gói theo tên điểm đến |
 | Tìm, người ở "Nhắn cho ai?" ⟨Δ 31/12 TASK-196⟩ | `chat-api.md` §2.10, §2.3 | Bản prod: màn chờ. Tin tìm được chưa rõ người kia: ảnh chữ tắt |
-| Tin nhắn riêng ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.2, §2.4, §2.5, §2.8 | Bản prod: màn chờ. Loại tin lạ: "Tin nhắn không hiển thị được ở phiên bản này" |
+| Tin nhắn riêng ⟨Δ 30/12 TASK-136⟩, tim, trả lời, thu hồi ⟨Δ 01/01 TASK-197⟩ | `chat-api.md` §2.2, §2.4 đến §2.8 | Bản prod: màn chờ. Loại tin lạ: "Tin nhắn không hiển thị được ở phiên bản này" |
 | Tên nhóm, ảnh bìa, ngày đi | Chuyến đi: `GET /api/app/v1/trip/trips/{tripId}` → `destinations` | Ảnh điểm đến mặc định |
 | Thành viên nhóm | Chưa có trong contract (FL-27) | Không tạo nhóm |
 | Bình chọn | Chưa có trong contract (FL-27) | Ẩn mục "Bình chọn" |
