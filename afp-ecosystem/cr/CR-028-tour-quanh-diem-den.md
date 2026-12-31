@@ -45,7 +45,7 @@ Thêm tour vào lịch cần đổi `itinerary-api.md` (hoạt động không c�
 | | |
 |---|---|
 | **Phương án chọn** | A |
-| **Người quyết · ngày** | Bình · 31/12/2026. Chờ Sang duyệt trên PR |
+| **Người quyết · ngày** | Bình · 31/12/2026. Sang đồng ý 31/12/2026 (Bình báo lại) |
 | **Delta hồ sơ** | `tour-api.md` v0.1 · `registry.md` +2 dòng · CASC-E-065 · `afp-backend` PRD FR-BE-70 · data-model §4.9 · TASK-218 |
 | **Branch / PR** | `backend/spec/cr-028-tour` |
 | **Đã ghi DECISIONS** | Có, dòng 31/12/2026 |

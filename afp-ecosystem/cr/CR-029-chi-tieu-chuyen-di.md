@@ -43,7 +43,7 @@ App chỉ có chi phí ước tính của lịch, chưa có chỗ ghi tiền đ�
 | | |
 |---|---|
 | **Phương án chọn** | A |
-| **Người quyết · ngày** | Bình · 31/12/2026. Chờ Sang duyệt trên PR |
+| **Người quyết · ngày** | Bình · 31/12/2026. Sang đồng ý 31/12/2026 (Bình báo lại) |
 | **Delta hồ sơ** | `expense-api.md` v0.1 · `trip-api.md` v0.7 · `registry.md` +5 dòng · CASC-E-066 · `afp-backend` PRD FR-BE-71 · data-model §4.10 · TASK-219 |
 | **Branch / PR** | `backend/spec/cr-029-chi-tieu` |
 | **Đã ghi DECISIONS** | Có, dòng 31/12/2026 |

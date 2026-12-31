@@ -275,7 +275,7 @@ Mỗi điểm đến trả 10 địa điểm mẫu cố định (`id` dạng `01
 | v0.8 | 30/12/2026 | §3.7 thêm loại "ảnh ngoài": `license = null` kèm `sourceUrl` khác `null`. Không đổi field, kiểu (CR-020; Bình chọn 30/12/2026; Sang đồng ý, Bình báo lại 30/12/2026; chờ Sang duyệt trên PR) | CASC-E-048 |
 | v0.9 | 30/12/2026 | §2.1: xếp theo số lượt đánh giá trước, điểm đánh giá sau; trước đây ngược lại. Không đổi field, kiểu, tham số (TASK-186; Bình chọn 30/12/2026, chờ Sang duyệt trên PR) | CASC-E-052 |
 | v0.10 | 31/12/2026 | §3.7: ảnh ngoài áp dụng cho cả `attraction`. Không đổi field, kiểu (CR-020 §8; Bình chọn 31/12/2026; chờ Sang duyệt trên PR) | CASC-E-060 |
-| v0.11 | 31/12/2026 | §3.3: quán ăn, chỗ ở có thời lượng ước tính theo loại. Không đổi field, kiểu (CR-012 §5.4, TASK-217; Bình chọn 31/12/2026; chờ Sang duyệt trên PR) | CASC-E-064 |
+| v0.11 | 31/12/2026 | §3.3: quán ăn, chỗ ở có thời lượng ước tính theo loại. Không đổi field, kiểu (CR-012 §5.4, TASK-217; Bình chọn 31/12/2026; Sang đồng ý 31/12/2026 (Bình báo lại)) | CASC-E-064 |
 
 ## 7. Câu hỏi mở
 
