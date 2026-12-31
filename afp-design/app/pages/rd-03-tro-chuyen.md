@@ -73,6 +73,7 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Không mở được cuộc ⟨Δ 30/12 TASK-136⟩ | Câu của máy chủ, không nói ai đã chặn ai; không có ô nhập | Quay lại |
 | Người kia đã xoá tài khoản ⟨Δ 30/12 TASK-136⟩ | Thay ô nhập bằng "Người này không còn dùng ứng dụng." | Không có |
 | Thu hồi | Tin thành "Tin nhắn đã thu hồi", snackbar "Đã thu hồi tin nhắn". Dòng trích của tin trả lời nó cũng thành câu này ⟨Δ 01/01 TASK-197⟩ | "Hoàn tác", chờ Backend có route ⟨Δ 01/01 TASK-197⟩ |
+| Hỏi lại trước khi thu hồi ⟨Δ 01/01 TASK-197⟩ | Hộp thoại "Thu hồi tin nhắn này?", "Mọi người trong cuộc trò chuyện sẽ không còn thấy tin này. Thu hồi rồi không lấy lại được.", nút "Huỷ", "Thu hồi" (đỏ). Có vì chưa có "Hoàn tác" | "Huỷ" giữ tin nguyên |
 | Đang thu hồi ⟨Δ 01/01 TASK-197⟩ | Bong bóng mờ như tin đang gửi | Không có |
 | Tim, thu hồi hỏng ⟨Δ 01/01 TASK-197⟩ | Tin trở lại như cũ, snackbar câu của máy chủ hoặc câu mất mạng | Làm lại từ menu |
 | Tin đang được trả lời bị thu hồi ⟨Δ 01/01 TASK-197⟩ | Dải trả lời đổi nội dung thành "Tin nhắn đã thu hồi", vẫn gửi được | "Thôi trả lời" |
