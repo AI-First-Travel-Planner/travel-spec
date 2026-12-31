@@ -2,9 +2,9 @@
 
 **Complexity**: S (công ~4h; quy trình cỡ M theo rule 11: 1 màn, 9 file mã và test, không chạm contract, không có dấu hiệu L) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~4h · **Session**: 1 Claude Code session
 **Chain**: none
-**Dependencies**: TASK-179 (blocks, đã vào `main`) — tra chuyến theo mã bài, tấm "Ai xem được", màn "Sửa bài đăng" · TASK-113 (blocks, đã vào `main`) — RD-10 nối máy chủ · `community-api.md` v0.6 §2.5, §2.6 và `trip-api.md` v0.2 §2.4 (contract, backend đã chạy)
+**Dependencies**: TASK-179 (blocks, đã vào `main`) — tra chuyến theo mã bài, tấm "Ai xem được", màn "Sửa bài đăng" · TASK-113 (blocks, đã vào `main`) — RD-10 nối máy chủ · `community-api.md` v0.6 §2.5, §2.6 và `trip-api.md` v0.7 §2.4 (contract, backend đã chạy)
 **Parallel**: no — kiểm bằng `task-collision.sh` 01/01/2027, trừ các phiếu đã vào `main`: đụng PR travel-connect #396 (TASK-187, tìm theo một phần tên) ở `lib/core/shared/community/domain/community_navigator.dart` và nhánh `app/feat/noi-tour-rd-19` (TASK-034), TASK-201 (chờ ký contract, chưa có nhánh) ở `lib/app/community_navigator.dart`. Phiếu này chỉ thêm một hàm mới vào mỗi file; PR vào sau thì gộp `main`
-**Trạng thái**: Sang giao việc 01/01/2027 (J45 trên dashboard, TASK-179 §11 A1). `/task-review` lượt 1 ngày 01/01/2027: NEEDS-FIX, đã sửa cả 7 điểm, **chưa soát lại nên chưa PASS**; chưa được triển khai.
+**Trạng thái**: Sang giao việc 01/01/2027 (J45 trên dashboard, TASK-179 §11 A1). `/task-review` ngày 01/01/2027: lượt 1 NEEDS-FIX 7 điểm, lượt 2 NEEDS-FIX 2 điểm (phiên bản `trip-api.md` và `myRole` ở §5; ca đóng tấm khi còn đang ghi, §11 A7), lượt 3 **PASS**. Được triển khai sau khi PR spec merge và `specs/` đã ghim.
 
 ## 1. Mục đích & Phạm vi
 
@@ -30,7 +30,7 @@ Mở Chuyến được chia sẻ (RD-10) mà là bài của chính mình thì ba
 | Feature List | F-64 (Should), F-48 |
 | USERFLOW | UF-08; R-08.2, R-08.3, R-08.7 |
 | Design | `specs/afp-design/app/pages/rd-10-chuyen-duoc-chia-se.md` ("Đi vào và đi ra", khung RD-10k; sửa trong cùng PR với phiếu này) · `rd-14-chia-se-chuyen-di.md` · export `specs/afp-design/app/exports/screens/rd-10-chuyen-duoc-chia-se@states.png` · prototype `specs/afp-design/app/prototype/man-10.js` (`send10`, `menu10`, `mine10`), `man-14.js` (`OVER.mine14`) · MASTER §4, §6 |
-| Contract CONSUME | `specs/afp-ecosystem/api-contracts/community-api.md` v0.6 §2.5, §2.6, §3.4 · `trip-api.md` v0.2 §2.4 · `registry.md` (cả ba route `impl`) |
+| Contract CONSUME | `specs/afp-ecosystem/api-contracts/community-api.md` v0.6 §2.5, §2.6, §3.4 · `trip-api.md` v0.7 §2.4 · `registry.md` (cả ba route `impl`) |
 | Backend thật | `travel-backend` `main` 0e4e8de, đọc 01/01/2027: chủ chuyến xem được bài ở mọi mức, kể cả Riêng tư (`SharedTripAccess.canView`); `me/shares` bỏ chuyến Riêng tư; `sharedTripId` không đổi khi đổi mức (`TripShareService`) |
 | ADR | ADR-E01 (Flutter), ADR-E07 (provider) |
 | Consumer | Người dùng cuối (EU), là Chủ chuyến |
@@ -83,7 +83,7 @@ Không có endpoint mới. Ba route dưới đây đã có client; `GET` · `PUT
 ### `GET /api/app/v1/trip/trips/{tripId}` (`trip-api.md` §2.4) — dùng lại `TripManageRepository.fetchTrip`
 
 - Request: `tripId` UUIDv7, path, required.
-- Response `200`: `{ success, data }`; app đổi sang `TripSummary` bằng mapper hiện có. Phiếu dùng `id` và `scheduleStatus` (mapper suy từ `planning`, `hasItinerary`, `itineraryMismatch`) để chọn màn.
+- Response `200`: `{ success, data }`; app đổi sang `TripSummary` bằng mapper hiện có. Phiếu dùng `id`, `scheduleStatus` (mapper suy từ `planning`, `hasItinerary`, `itineraryMismatch`) và `myRole` (enum, không null, từ v0.6) để chọn màn: `tripSummaryScreen` chỉ mở thông tin chuyến khi không còn lịch và người dùng là Trưởng nhóm, còn lại vào lịch trình.
 
 ### `GET /api/app/v1/community/shared-trips/{sharedTripId}` (`community-api.md` §2.6) — `sharedTripProvider` hiện có
 
@@ -169,7 +169,7 @@ Ca này khoá đúng hai hành vi Sang nêu là sai khi giao việc 01/01/2027 (
 |---|---|---|
 | `test/features/shared_trip/shared_trip_screen_test.dart` · "TC-T093-6: bài của mình đổi nút, ngày trống báo chưa có hoạt động" | Không có icon ba chấm; "Mở lịch trình" gọi `my-trips` | Có một icon ba chấm; "Mở lịch trình" gọi `itinerary:mine`. Các vế khác giữ nguyên |
 
-**Map TEST_PLAN:** SP-76 (thêm trong cùng PR với phiếu). Không gọi AI, không cần eval case.
+**Map TEST_PLAN:** SP-78 (thêm trong cùng PR với phiếu; SP-76 của TASK-197, SP-77 của TASK-235). Không gọi AI, không cần eval case.
 
 **Cách kiểm trên máy:** Sang giao việc 01/01/2027 chỉ yêu cầu `flutter analyze`, build debug dev, `dashboard --check`, không chạy `flutter test`. Test vẫn viết đủ; PR ghi rõ chưa chạy.
 
@@ -182,6 +182,7 @@ Ca này khoá đúng hai hành vi Sang nêu là sai khi giao việc 01/01/2027 (
 - **A4:** chuyến không còn lịch thì "Mở lịch trình" vào thông tin chuyến, như ở Trang chủ và Trang cá nhân (`tripSummaryScreen`). Chuyến đi của tôi có thêm nhánh đang tạo, chờ chọn phương án; bài đã đăng thì chuyến đã có lịch nên phiếu không lấy các nhánh đó. Page spec không nói riêng ca này.
 - **A5:** tấm Chia sẻ mở từ RD-10 của bài Công khai vẫn có dòng "Xem bài đăng", chạm vào thì mở thêm một RD-10 của cùng bài. Chấp nhận: quay lại là về tấm; ẩn riêng dòng này cần sửa tấm RD-14 dùng chung.
 - **A6:** có sẵn từ trước, ngoài phiếu: `sharedTripProvider` nghe cổng dữ liệu theo phiên, nên hết phiên khi RD-10 (của bất kỳ ai) còn trượt ra thì màn có thể đọc lại một lần (đọc mã, chưa đo). Cùng loại BUG-041, cần việc riêng.
+- **A7:** bài Chỉ link hoặc Riêng tư, đóng tấm khi lượt ghi (công tắc, mức xem) còn chờ máy chủ: RD-10 đọc lại lúc đóng tấm nên có thể ra bản trước khi ghi, và bộ đếm không tăng ở hai mức này. Chấp nhận: lần đọc sau (mở lại màn, đóng tấm hoặc lịch trình lần nữa) là đúng. Bài Công khai không bị, vì bộ đếm tăng khi ghi xong. Sửa hẳn cần đổi luật 7 của TASK-179 (TC-T179-12 đang khoá).
 
 ## 12. Files to Create/Modify
 
