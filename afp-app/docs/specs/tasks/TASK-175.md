@@ -3,8 +3,8 @@
 **Complexity**: M (quy trình cỡ L theo rule 11: chạm phiên, token và contract) · **Nhóm việc**: Hoàn thiện · **Estimate**: ~8h · **Session**: 1 Claude Code session
 **Chain**: CH-173-so-dien-thoai (3/3)
 **Dependencies**: TASK-174 (blocks) — số điện thoại ở Cài đặt, `PhoneSignInDto`, Đăng nhập điền sẵn số; đã vào `main` · `account-api.md` v1.3.1 §2.14, §2.15 (contract, đã ký, registry `impl`, có trên staging) — phản hồi mới của `PUT`, `DELETE` · travel-backend TASK-185 (data) — đã lên staging 30/12/2026 (issue #172), SP-45 chạy được
-**Parallel**: no — `lib/app/app.dart` với TASK-201; `lib/core/l10n/strings.dart` với TASK-034, 040, 042; `test/core/debug_log/logger/debug_log_redactor_test.dart` với TASK-162 (`task-collision.sh` 01/01/2027, chỉ kể phiếu chưa có mã ở `main`) và TASK-187 (PR #396 đang mở)
-**Trạng thái**: Viết 30/12/2026 trước khi contract ký; `/task-review` 30/12 lượt một BLOCKED, 16 điểm đã sửa. Soát lại 01/01/2027 theo `account-api.md` v1.3.1 đã ký và mã ở `main`: BLOCKED ở K, M, đã sửa. Sang chốt 01/01/2027: dòng "Email liên hệ" trong danh sách phẳng của Cài đặt là hàng hai dòng, nhãn ở bên phải. Chấm lại lượt hai 01/01/2027: NEEDS-FIX ở F, G, đã sửa. **Chưa chấm lại lượt ba, chưa đủ điều kiện `/implement-task`.**
+**Parallel**: no — `lib/app/app.dart` với TASK-201; `lib/core/l10n/strings.dart` với TASK-034, 040, 042; `test/core/debug_log/logger/debug_log_redactor_test.dart` với TASK-162 (`task-collision.sh` 01/01/2027, chỉ kể phiếu chưa có mã ở `main`), TASK-187 (PR #396) và TASK-192 (PR #397) đang mở; `debug_log_redactor.dart` và test của nó với TASK-235 (phiếu ở travel-spec PR #317, chưa vào `main`)
+**Trạng thái**: Viết 30/12/2026 trước khi contract ký; `/task-review` 30/12 lượt một BLOCKED, 16 điểm đã sửa. Soát lại 01/01/2027 theo `account-api.md` v1.3.1 đã ký và mã ở `main`: BLOCKED ở K, M, đã sửa. Sang chốt 01/01/2027: dòng "Email liên hệ" trong danh sách phẳng của Cài đặt là hàng hai dòng, nhãn ở bên phải. Chấm lại lượt hai 01/01/2027: NEEDS-FIX ở F, G, đã sửa. Lượt ba cùng ngày: NEEDS-FIX ở F, G, M, đã sửa, kèm Q3 Sang chốt (§11). **Chưa chấm lại lượt bốn, chưa đủ điều kiện `/implement-task`.**
 
 ## 1. Mục đích & Phạm vi
 
@@ -118,9 +118,9 @@ n/a: không lưu xuống máy. `customToken`, email và cờ "cần phiên mới
    - Chỉ bắt đầu `GET` sau ít nhất 30 giây kể từ lúc gửi lần chưa rõ kết quả gần nhất, để không gỡ nhầm email mà máy chủ còn đang lưu (§11 A2).
    - Lượt không thành (mất mạng, `5xx`, `200` không đọc được, `4xx` khác `401` và `403 ACCOUNT_NOT_REGISTERED`): thử lại sau 1, 2, 4, 8 rồi 16 phút khi app đang mở, sau đó chỉ thử khi quay lại app. Quay lại app thì thử ngay và tính lại nhịp từ đầu.
    - Không hiện câu báo nào. Dòng "Email liên hệ" hiện theo `account` của phản hồi gần nhất (`200` của §2.14 hoặc `GET`). Câu cảnh báo chưa gửi được thư vẫn theo §4.
-   - Ngoại lệ, khi tấm Thêm, Đổi hoặc hộp thoại Gỡ còn mở lúc hết cần phiên mới. Tài khoản đã đúng như người dùng muốn (như mục 4): kết thúc như bấm lại thành công, đóng và báo theo §4 bằng `verificationEmailSent` của `200` gần nhất; hết 65 phút mà không có `200` nào thì "Đã lưu email liên hệ" hoặc "Đã gỡ email liên hệ". Chưa đúng: xoá câu mất mạng, câu lỗi máy chủ ngay trên nút, giữ chữ đã gõ, nút bấm được. Lỗi do `4xx` giữ nguyên tới khi gõ lại hoặc bấm lại.
+   - Ngoại lệ, khi tấm Thêm, Đổi hoặc hộp thoại Gỡ còn mở lúc hết cần phiên mới, **và người dùng đã bấm "Lưu email" hoặc "Gỡ" ở chính lần mở đó**. Tài khoản đã đúng như người dùng muốn (như mục 4): kết thúc như bấm lại thành công, đóng và báo theo §4 bằng `verificationEmailSent` của `200` gần nhất; hết 65 phút mà không có `200` nào thì "Đã lưu email liên hệ" hoặc "Đã gỡ email liên hệ". Chưa đúng: xoá câu mất mạng, câu lỗi máy chủ ngay trên nút, giữ chữ đã gõ, nút bấm được. Lỗi do `4xx` giữ nguyên tới khi gõ lại hoặc bấm lại. Tấm hoặc hộp thoại mới mở mà chưa bấm thì để yên, không đóng, không báo: tấm Đổi điền sẵn email đang có nên luôn trùng `contactEmail`.
    - Lượt chạy do quay lại app hoặc mở Cài đặt, xong mà email còn `unverified`: đọc tài khoản có làm mới token một lần (FR-T175-6). `PUT` lại email đang có không làm máy chủ ghi nhận đã xác minh; chỉ `GET /account/me` bằng token mang `email_verified` mới làm việc đó.
-7. **Phiên bị từ chối.** `401` có mã phiên (§7), hoặc `customToken` bị từ chối: đóng phiên theo đường hết hạn đang có, giữ dữ liệu trong máy. Màn Đăng nhập có dải "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." và ô điền sẵn số. Điền sẵn áp cho mọi lần hết phiên của tài khoản số khi app còn giữ số trong bộ nhớ (§11 A5). `403 ACCOUNT_NOT_REGISTERED`: đóng phiên như `_endSessionOn` đang làm giữa phiên, không kèm câu hết phiên.
+7. **Phiên bị từ chối.** `401` có mã phiên (§7), hoặc `customToken` bị từ chối: đóng phiên theo đường hết hạn đang có, giữ dữ liệu trong máy. Màn Đăng nhập có dải "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." và ô điền sẵn số. Điền sẵn áp cho mọi lần hết phiên của tài khoản số khi app còn giữ số trong bộ nhớ (§11 A5). `403 ACCOUNT_NOT_REGISTERED`: đóng phiên như `_endSessionOn` đang làm giữa phiên, không kèm câu hết phiên, và mở thẳng ô đăng nhập thay cho trang chào (Sang chốt 01/01/2027, §11 Q3). Áp cho mọi loại tài khoản và mọi lời gọi đi qua `_endSessionOn` giữa phiên. Ô để trống. Lúc khởi động giữ nguyên như hiện nay (có dải hết phiên).
 8. **Gửi lại email, xoá tài khoản khi đang cần phiên mới.** Lấy lại phiên trước, đúng một lượt mục 6, chờ bước đang chạy và phần còn lại của 30 giây nếu có. Xong thì mới gọi §2.15 hoặc §2.9.
    - Lượt đó không thành: báo lỗi ngay ở chỗ đang bấm (gửi lại: ngay trên nút; xoá: như xoá không thành công), không gọi §2.15, §2.9, và mục 6 chạy tiếp ở phía sau.
    - Lượt đó nhận `401`: theo mục 7. Với xoá tài khoản, lượt này chạy trước khi `_guardSessionEnd` bật `_ending`, nếu không `_closeSession` sẽ bỏ qua.
@@ -178,7 +178,8 @@ n/a: không lưu xuống máy. `customToken`, email và cờ "cần phiên mới
 - **AC-T175-11** — IF người dùng đăng xuất khi đang lấy lại phiên, THEN THE SYSTEM SHALL không để phiên đó mở lại sau khi đã đăng xuất.
 - **AC-T175-12** — IF chưa lấy lại được phiên mà người dùng xoá tài khoản, THEN THE SYSTEM SHALL không báo đã xoá và không gọi §2.9.
 - **AC-T175-13** — IF đang cần phiên mới mà màn mở link chia sẻ yêu cầu đọc lại tài khoản, THEN THE SYSTEM SHALL lấy lại phiên một lượt rồi trả lời màn đó, không để màn chờ mãi.
-- **AC-T175-14** — WHEN phiên được lấy lại ở phía sau mà tấm hoặc hộp thoại còn mở, THE SYSTEM SHALL đóng và báo kết quả nếu tài khoản đã đúng như người dùng muốn, nếu chưa thì xoá câu mất mạng và cho bấm lại.
+- **AC-T175-14** — WHEN phiên được lấy lại ở phía sau mà tấm hoặc hộp thoại người dùng đã bấm lưu, gỡ còn mở, THE SYSTEM SHALL đóng và báo kết quả nếu tài khoản đã đúng như người dùng muốn, nếu chưa thì xoá câu mất mạng và cho bấm lại.
+- **AC-T175-15** — IF máy chủ trả `403 ACCOUNT_NOT_REGISTERED` giữa phiên, THEN THE SYSTEM SHALL đóng phiên và mở thẳng ô đăng nhập, không có câu hết phiên.
 
 ## 10. Test Cases
 
@@ -222,6 +223,8 @@ n/a: không lưu xuống máy. `customToken`, email và cờ "cần phiên mới
 | TC-T175-36 | app | Đang cần phiên mới, email chưa xác minh, quay lại app: lấy lại được phiên, `GET` sau đó trả `verified`; lặp lại với email đã xác minh | `fetchAccount(forceRefresh: true)` đúng một lần, sau khi đã mở phiên, nhãn "Đã xác minh"; ca sau không gọi |
 | TC-T175-37 | app | Đang gọi `PUT` mà màn mở link chia sẻ yêu cầu đọc lại tài khoản: `PUT` nhận `409`; `PUT` nhận `200` và mở được phiên | Không đọc tài khoản khi `PUT` chưa xong; xong thì đọc như thường, màn hết chờ ở cả hai ca |
 | TC-T175-38 | core | Bộ lọc log với `contactEmail` là `o'brien@example.com`, `nguyễn@example.com` | Cả giá trị thành `***`, không còn phần nào của email |
+| TC-T175-39 | app | Lưu quá giờ, đóng tấm, mở lại tấm Đổi (điền sẵn email đang có) mà chưa bấm gì; phía sau lấy lại được phiên | Tấm còn mở, chữ trong ô giữ nguyên, không snackbar |
+| TC-T175-40 | app | Đọc lại tài khoản giữa phiên nhận `403 ACCOUNT_NOT_REGISTERED`: tài khoản email; tài khoản số | Cả hai ở trang Đăng nhập có ô nhập, không phải trang chào; không có dải hết phiên; ô trống |
 
 SP-45 trên máy thật với staging. Giữ nguyên giá trị kỳ vọng của mọi test cũ.
 
@@ -230,7 +233,7 @@ SP-45 trên máy thật với staging. Giữ nguyên giá trị kỳ vọng củ
 - **ESC — Đã đóng:** `account-api.md` v1.3.1 đã ký, afp-app ACK CASC-E-051, staging trả đủ ba khoá của §5.
 - **Q1 của CR-021 — Đã đóng (Bình, 30/12/2026):** `409` chỉ trả khi Firebase chưa đổi gì; đã đổi rồi khôi phục thì luôn `503`. §6 mục 1 và TC-T175-17 giữ nguyên.
 - **Q2 của CR-021 — Đã đóng (Bình, 30/12/2026):** phiên mở bằng `customToken` cấp trước lần đặt lại mật khẩu nhận `401 AUTH_SESSION_REVOKED`, đi theo §6 mục 7.
-- **Q3 — TC-T175-20, ca cuối: chờ Sang xác nhận cách đọc.** Với `403 ACCOUNT_NOT_REGISTERED`, `_endSessionOn` hiện mở `AuthScreen` ở trang chào (RD-71a), phải chạm thêm một lần mới tới ô đăng nhập. Phiếu giữ nguyên chữ kỳ vọng và đọc "ở Đăng nhập" là đang ở `AuthScreen`, như `test/app/account_scope_test.dart` ("về đăng nhập, không câu hết phiên"). Muốn mở thẳng ô đăng nhập thì sửa phiếu và mã sau.
+- **Q3 — Đã đóng (Sang chốt 01/01/2027):** `403 ACCOUNT_NOT_REGISTERED` giữa phiên thì mở thẳng ô đăng nhập, không dừng ở trang chào RD-71a. TC-T175-20 giữ nguyên chữ, "ở Đăng nhập" là trang có ô nhập. `AuthScreen.initialPage` đã có sẵn nên chỉ sửa `app.dart`. Thay phần "về trang chào" của TASK-018 Q7; phần không kèm câu hết phiên giữ nguyên.
 - **A1 — Tắt hẳn app khi chưa lấy lại được phiên.** App không ghi việc này xuống máy, nên người dùng có thể phải đăng nhập lại trong tối đa 1 giờ. Đăng nhập lại là hết.
 - **A2 — Các mốc giờ là suy luận, chưa đo.** 30 giây để lần `PUT` chưa rõ kết quả kịp xong ở máy chủ: Backend đổi email ở Firebase và lưu trong cùng giao dịch, app cắt ở 30 giây. Mốc này không liên quan tới thời gian gửi thư, thư gửi sau khi đã lưu. 65 phút là hạn 1 giờ của ID token cộng 5 phút.
 - **A3 — Bấm liên kết xác minh không làm mất phiên.** Backend đo trên staging với Firebase thật 30/12/2026 (issue #172). SP-45 kiểm lại trên máy thật.
