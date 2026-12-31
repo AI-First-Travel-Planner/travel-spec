@@ -55,7 +55,7 @@
 | GET | `/api/app/v1/community/usernames/{username}/availability` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-046, travel-backend #84) |
 | GET | `/api/app/v1/community/profiles/{accountId}` | `community-api.md` v0.2 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 | CR-007 (TASK-050, travel-backend #88); `avatar`, cả hồ sơ riêng tư; đã chặn thì `null` (v0.2, TASK-176, travel-backend #170) |
 | GET | `/api/app/v1/community/profiles/by-username/{username}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-13 | CR-007 (TASK-050, travel-backend #88) |
-| GET | `/api/app/v1/community/profiles/search` | `community-api.md` v0.5 | signed | — | FR-KP-65, 69 (RD) | RD-03 | Tìm người theo một phần tên; hồ sơ riêng tư chỉ ra khi đúng cả tên người dùng · TASK-215 |
+| GET | `/api/app/v1/community/profiles/search` | `community-api.md` v0.5 | impl | — | FR-KP-65, 69 (RD) | RD-03 | Tìm người theo một phần tên; hồ sơ riêng tư chỉ ra khi đúng cả tên người dùng · TASK-215 |
 | PUT | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | Một chiều · CR-007 (TASK-047, travel-backend #85; `409 COMMUNITY_BLOCKED` TASK-048, travel-backend #86) |
 | DELETE | `/api/app/v1/community/profiles/{accountId}/follow` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-047, travel-backend #85) |
 | GET | `/api/app/v1/community/profiles/{accountId}/followers` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-36 | CR-007 (TASK-051, travel-backend #89) |
@@ -75,6 +75,7 @@
 | GET | `/api/app/v1/community/shared-trips/{sharedTripId}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | CR-007 (TASK-054, travel-backend #92) |
 | GET | `/api/app/v1/community/shared-trips/by-link/{linkToken}` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-10 | Mở từ link · CR-007 (TASK-054, travel-backend #92) |
 | GET | `/s/{linkToken}` | `community-api.md` v0.4 §3.12 | impl | — | FR-CD-48 (RD) | Trình duyệt | Trang HTML công khai, ngoài `/api`; mở app bằng `travelconnect://s/{linkToken}` (TASK-207, travel-backend #197) |
+| GET | `/j/{code}` | `collab-api.md` v0.1 | impl | 3 | FL-27 | Trình duyệt | Trang HTML công khai, ngoài `/api`; link mời vào chuyến, mở app bằng `travelconnect://j/{code}` · TASK-213 |
 | GET | `/api/app/v1/community/profiles/{accountId}/shared-trips` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-08 · RD-36 | CR-007 (TASK-054, travel-backend #92) |
 | GET | `/api/app/v1/community/feed` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-60 · RD-01 | Tab Dành cho bạn, Bạn bè · CR-007 (TASK-056, travel-backend #94) |
 | PUT | `/api/app/v1/community/posts/{postId}/like` | `community-api.md` v0.1.3 | impl | — | FR-KP / FR-CD-48 (RD) | RD-09 · RD-10 | CR-007 (TASK-059, travel-backend #97) |
@@ -135,24 +136,24 @@
 
 | POST | `/api/app/v1/realtime/tickets` | `realtime-api.md` v0.1 | impl | — | FR-NN-89 (RD) | RD-03 | Cấp vé một lần, TTL 30 giây · CR-026 (TASK-202, travel-backend #198) |
 | GET | `/api/app/v1/realtime/socket` | `realtime-api.md` v0.1 | impl | — | FR-NN-89 (RD) | RD-03 | WebSocket Upgrade bằng vé · CR-026 (TASK-202, travel-backend #198) |
-| GET | `/api/app/v1/trip/trips/{tripId}/members` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Thành viên, lời mời, người xin vào · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/members` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13b | `Idempotency-Key`; người chỉ có tên · CR-027 · TASK-212 |
-| PATCH | `/api/app/v1/trip/trips/{tripId}/members/{memberId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Đổi vai trò · CR-027 · TASK-212 |
-| DELETE | `/api/app/v1/trip/trips/{tripId}/members/{memberId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Đưa ra khỏi chuyến · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/leave` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Rời chuyến · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/ownership-transfer` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Chuyển quyền Trưởng nhóm · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/invitations` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13c | `Idempotency-Key`; `accountId` hoặc `username` · CR-027 · TASK-212 |
-| DELETE | `/api/app/v1/trip/trips/{tripId}/invitations/{invitationId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Thu hồi lời mời · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/join-code` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13d | Mã 6 ký tự, 7 ngày; `renew` · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/join-requests/{requestId}/approve` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Đồng ý cho vào · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/trips/{tripId}/join-requests/{requestId}/reject` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13 | Từ chối · CR-027 · TASK-212 |
-| GET | `/api/app/v1/trip/invitations` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 | Lời mời của tôi · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/invitations/{invitationId}/accept` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 | Nhận lời · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/invitations/{invitationId}/decline` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 | Từ chối · CR-027 · TASK-212 |
-| POST | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13k | `Idempotency-Key`; xin vào bằng mã · CR-027 · TASK-212 |
-| GET | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-05 · RD-11 | Yêu cầu của tôi · CR-027 · TASK-212 |
-| DELETE | `/api/app/v1/trip/join-requests/{requestId}` | `collab-api.md` v0.1 | scaffold | 3 | FL-27 | RD-13l | Thu hồi yêu cầu · CR-027 · TASK-212 |
-| POST | `/api/app/v1/chat/trips/{tripId}/group` | `chat-api.md` v0.3 | scaffold | — | FR-KP-72 (RD) | RD-03 | Mở nhóm của chuyến · CR-027 · TASK-214 |
+| GET | `/api/app/v1/trip/trips/{tripId}/members` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Thành viên, lời mời, người xin vào · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/members` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13b | `Idempotency-Key`; người chỉ có tên · CR-027 · TASK-212 |
+| PATCH | `/api/app/v1/trip/trips/{tripId}/members/{memberId}` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Đổi vai trò · CR-027 · TASK-212 |
+| DELETE | `/api/app/v1/trip/trips/{tripId}/members/{memberId}` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Đưa ra khỏi chuyến · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/leave` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Rời chuyến · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/ownership-transfer` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Chuyển quyền Trưởng nhóm · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/invitations` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13c | `Idempotency-Key`; `accountId` hoặc `username` · CR-027 · TASK-212 |
+| DELETE | `/api/app/v1/trip/trips/{tripId}/invitations/{invitationId}` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Thu hồi lời mời · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/join-code` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13d | Mã 6 ký tự, 7 ngày; `renew` · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/join-requests/{requestId}/approve` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Đồng ý cho vào · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/trips/{tripId}/join-requests/{requestId}/reject` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13 | Từ chối · CR-027 · TASK-212 |
+| GET | `/api/app/v1/trip/invitations` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-05 | Lời mời của tôi · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/invitations/{invitationId}/accept` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-05 | Nhận lời · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/invitations/{invitationId}/decline` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-05 | Từ chối · CR-027 · TASK-212 |
+| POST | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13k | `Idempotency-Key`; xin vào bằng mã · CR-027 · TASK-212 |
+| GET | `/api/app/v1/trip/join-requests` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-05 · RD-11 | Yêu cầu của tôi · CR-027 · TASK-212 |
+| DELETE | `/api/app/v1/trip/join-requests/{requestId}` | `collab-api.md` v0.1 | impl | 3 | FL-27 | RD-13l | Thu hồi yêu cầu · CR-027 · TASK-212 |
+| POST | `/api/app/v1/chat/trips/{tripId}/group` | `chat-api.md` v0.3 | impl | — | FR-KP-72 (RD) | RD-03 | Mở nhóm của chuyến · CR-027 · TASK-214 |
 | GET | `/api/app/v1/tour/tours` | `tour-api.md` v0.1 | scaffold | — | FR-LT-36 (RD) | RD-19 | Tour của một điểm đến · CR-028 · TASK-218 |
 | GET | `/api/app/v1/tour/tours/{tourId}` | `tour-api.md` v0.1 | scaffold | — | FR-LT-36 (RD) | RD-19b | Chi tiết tour · CR-028 · TASK-218 |
 | GET | `/api/app/v1/expense/trips/{tripId}/summary` | `expense-api.md` v0.1 | scaffold | — | FR-CD-54 (RD) | RD-22 · 22b | Tổng chi, ngân sách · CR-029 · TASK-219 |
