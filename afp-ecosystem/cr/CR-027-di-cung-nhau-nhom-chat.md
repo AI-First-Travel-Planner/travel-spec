@@ -47,7 +47,7 @@ Sửa đồng thời giữ theo `version` của cả lịch trình như đang ch
 | | |
 |---|---|
 | **Phương án chọn** | A |
-| **Người quyết · ngày** | Bình · 31/12/2026 chọn làm hai phần này trước; cùng ngày chốt mặc định Người xem và có link mời; phần còn lại ở `collab-api.md` §7 chờ duyệt trên PR |
+| **Người quyết · ngày** | Bình · 31/12/2026 chọn làm hai phần này trước; cùng ngày chốt mặc định Người xem và có link mời; phần còn lại ở `collab-api.md` §7 theo cột Tạm. Sang đồng ý 31/12/2026 (Bình báo lại) |
 | **Delta hồ sơ** | Các contract ở trên · `registry.md` +18 dòng · CASC-E-061, CASC-E-062 · `afp-backend` PRD FR-BE-68, FR-BE-69 · data-model §4.8 · TASK-212, 213, 214 |
-| **Branch / PR** | `backend/spec/cr-027-di-cung-nhau` |
-| **Đã ghi DECISIONS** | Có, dòng 31/12/2026, trạng thái chờ duyệt |
+| **Branch / PR** | `backend/spec/cr-027-di-cung-nhau`, PR 298 |
+| **Đã ghi DECISIONS** | Có, dòng 31/12/2026 |

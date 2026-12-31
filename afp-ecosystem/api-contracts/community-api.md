@@ -1,5 +1,5 @@
 ---
-version: v0.4
+version: v0.5
 status: signed
 provider: afp-backend
 consumers: [afp-app]
@@ -118,6 +118,16 @@ Từ v0.2. Đặt, đổi hoặc bỏ ảnh đại diện của mình (AC-KP-68.
 
 - **Response `200`:** `Profile`. Hồ sơ `private` và người gọi không phải chủ ⇒ `bio`, `followerCount`, `followingCount`, `likeCount` là `null`, `profileVisibility = private`; App hiện "Tài khoản riêng tư". Người gọi đã chặn người này ⇒ `Profile` rút gọn: chỉ `accountId`, `displayName`, `username`, `isBlocked = true`; số đếm và `avatar` là `null`.
 - **Lỗi:** `404 COMMUNITY_PROFILE_NOT_FOUND` (không có, đã xoá, hoặc người này chặn người gọi).
+
+#### `GET /api/app/v1/community/profiles/search` — tìm người (từ v0.5)
+
+- **Query:** `q` 2–50 ký tự sau khi bỏ khoảng trắng hai đầu và một "@" ở đầu, không phân biệt hoa thường, dấu; `limit` 1–50 (mặc định 20), `offset` (mặc định 0).
+- **Response `200`:** `ProfileSummary[]` (§3.2) + `pagination`.
+- **Khớp:** tên người dùng hoặc tên hiển thị có chứa `q`, chỉ với hồ sơ `public`. Hồ sơ `private` chỉ ra khi `q` đúng cả tên người dùng.
+- **Không có:** chính mình; người đã chặn nhau với mình, bên nào chặn cũng vậy (R-12.1).
+- **Thứ tự:** đúng cả tên người dùng, rồi tên bắt đầu bằng `q`, rồi có chứa `q`. Trong mỗi nhóm, người mình theo dõi hoặc theo dõi mình lên trước, rồi theo tên.
+- **Lỗi:** `422 COMMON_VALIDATION_FAILED` (`q`, `limit`, `offset`) · `429 COMMON_RATE_LIMITED` kèm `Retry-After` khi quá 60 lượt trong 60 giây.
+- Không ghi log `q`, tên và tên người dùng.
 
 ### 2.2 Theo dõi
 
@@ -525,7 +535,7 @@ Gọi lại `POST /community/posts` cùng `Idempotency-Key` ⇒ cùng bài, URL 
 
 ### 3.16 `PlaceSuggestion`
 
-`{ placeId, name, type, address, destinationId, destinationName, distanceMeters, tripId, activityId }` — `distanceMeters` làm tròn 10 m, có khi gửi `location` và nơi có toạ độ; `tripId`, `activityId` chỉ ở `todayPlaces`; còn lại `null`.
+`{ placeId, name, type, address, destinationId, destinationName, distanceMeters, tripId, activityId, coverPhoto }` — `distanceMeters` làm tròn 10 m, có khi gửi `location` và nơi có toạ độ; `tripId`, `activityId` chỉ ở `todayPlaces`; còn lại `null`. `coverPhoto` (từ v0.5): `Photo` hoặc null, giống `Place.coverPhoto` (`place-api.md` §3.7).
 
 ## 4. Mã lỗi
 
@@ -573,6 +583,7 @@ Contract không gọi dịch vụ ngoài; `INTEGRATION_*=mock` không đổi hà
 
 | Version | Ngày | Thay đổi | CASC-E |
 |---|---|---|---|
+| v0.5 | 31/12/2026 | §2.1: tìm người theo một phần tên (`GET /community/profiles/search`); §3.16: `PlaceSuggestion.coverPhoto`. Additive. Sang chốt hồ sơ riêng tư và route riêng 30/12/2026 (travel-backend issue #185); ảnh nơi theo issue #191 mục 2. Nguồn: TASK-215, TASK-216 | CASC-E-063 |
 | v0.4 | 31/12/2026 | §3.12: trang chờ `GET /s/{linkToken}` và giao ước mở app `travelconnect://s/{linkToken}`; §1.3: điều kiện bật mức `link` theo môi trường. Additive, không đổi endpoint JSON nào. Sang duyệt yêu cầu 30/12/2026 (travel-backend issue #188). Nguồn: TASK-207 | CASC-E-059 |
 | v0.3 | 30/12/2026 | Bài check-in: §2.12 gợi ý nơi, đăng, mở, sửa, xoá, danh sách theo người; `check_in` ở bảng tin (`FeedItem.checkIn`), Đã lưu (`SavedItem.checkIn`), thích, bình luận, ẩn, báo cáo; ba mã lỗi mới. Chưa có gắn chuyến (CQ-CM-06). Additive. Theo bản nháp RD của Sang và CQ-E03, E05, E06; Bình chốt làm 30/12/2026. Nguồn: TASK-187, TASK-188 | CASC-E-053 |
 | v0.2 | 29/12/2026 | Ảnh đại diện: thêm `PUT`, `DELETE /community/me/profile/avatar`; thêm field `avatar` (`MediaRef`, có thể `null`) vào `Profile`, `ProfileSummary`; dùng mã `MEDIA_*` có sẵn. Additive. Sang chốt ba điểm ở issue travel-backend #141, 26/12/2026. Nguồn: TASK-176, TASK-177 | CASC-E-047 |
