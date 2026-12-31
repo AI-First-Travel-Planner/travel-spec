@@ -13,7 +13,7 @@
 ## Đi vào và đi ra
 - Vào: chuyến chia sẻ ở RD-60, RD-04, RD-02, RD-06, RD-08, RD-36; lịch của mọi người ở RD-01; dòng "Từ lịch của {tên}" ở RD-62; nút "Mở app" trên trang chờ của link chia sẻ ⟨Δ 30/12 TASK-195, Sang chốt⟩.
 - Ra:
-  - "Video" → RD-15. "Bản đồ" → RD-56 với lịch đang xem.
+  - "Video" → RD-15. "Bản đồ" → RD-56 với lịch đang xem. Chưa có tuyến giữa các nơi, chờ Backend ⟨Δ 31/12 TASK-221, Sang chốt⟩.
   - Tên nơi trong ngày → RD-06. Người đăng → RD-08.
   - "Chép nguyên lịch" → chuyến mới của mình (RD-63).
   - "Lên lịch với AI" ở Nhờ AI chỉnh → RD-61, xong thì RD-62.
@@ -58,6 +58,7 @@ Chưa có trong MASTER: dòng thời gian kiểu câu chuyện, khối ngày có
 | Câu chuyện (RD-10b), gọn (RD-10c) | Đổi cách vẽ từng ngày | Chạm nơi → RD-06 |
 | Bình luận (RD-10d) | Cuộn tới phần bình luận, con trỏ ở ô viết | Như RD-09 |
 | Bản đồ (RD-10e) | RD-56 vẽ lịch đang xem; quay lại thì trả về chuyến đang mở trước đó | Quay lại |
+| Video ⟨Δ 31/12 TASK-221, Sang chốt⟩ | RD-15 chiếu lịch đang xem, không có "Xuất video"; bài của mình cũng vậy | Quay lại |
 | Tuỳ chọn | Menu "Ẩn chuyến này", "Ẩn bài của {tên}", "Báo cáo". Ẩn thì về màn trước, snackbar "Đã ẩn chuyến này" hoặc "Đã ẩn mọi bài của {tên}" | Hoàn tác |
 | Dùng lịch này (RD-10f) | Tấm "Dùng lịch này", dòng phụ tên chuyến: "Chép nguyên lịch" ("Thành chuyến của bạn, sửa thoải mái"); "Nhờ AI chỉnh" ("Theo số ngày, số người và ngân sách"). Đã chép thì dòng đầu là "Mở chuyến đã chép" ("Bạn đã chép lịch này") | Chọn một dòng |
 | Đã chép (RD-10g) | Mở chuyến mới của mình, snackbar "Đã chép vào Chuyến đi của tôi" | Hoàn tác |

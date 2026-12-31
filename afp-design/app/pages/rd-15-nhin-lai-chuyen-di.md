@@ -83,6 +83,8 @@ Chưa có trong MASTER: trình phát phim trên bản đồ (camera theo nhân v
 | Sang ngày mới | Chữ lớn "Ngày {n}" giữa khung, bản đồ thu nhỏ rồi phóng lại | Không có |
 | Hết phim | Đứng ở nơi cuối, nút đổi thành "Xem lại" | Xem lại từ đầu |
 | Rỗng | Nhân vật suy nghĩ, "Chưa có gì để nhìn lại", "Thêm vài địa điểm có vị trí vào lịch trình để La Cà cùng bạn đi lại chuyến này nhé." | "Mở lịch trình": về trước, snackbar "Mở tab Lịch trình để thêm địa điểm có vị trí." |
+| Mở từ RD-10 ⟨Δ 31/12 TASK-221, Sang chốt⟩ | Không có nút "Xuất video". Giữa hai nơi không có nét tuyến, nhãn "Di chuyển" | Phát, kéo thanh, Tuỳ chọn phim |
+| Mở từ RD-10, rỗng ⟨Δ 31/12 TASK-221, Sang chốt⟩ | Nhân vật suy nghĩ, "Chưa có gì để nhìn lại", "Chưa có địa điểm nào định vị được trên bản đồ.", không có nút "Mở lịch trình" | Quay lại |
 | Đang tạo video | Thanh tiến độ và phần trăm | "Huỷ": snackbar "Đã huỷ tạo video." |
 | Đã tạo video | Tên tệp đã lưu | "Chia sẻ": "Đã mở bảng chia sẻ của điện thoại."; "Xong" |
 | Giảm chuyển động | Không tự phát, đứng ở khung đầu | Bấm Phát |
