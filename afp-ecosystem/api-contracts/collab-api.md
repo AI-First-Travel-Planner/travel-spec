@@ -249,6 +249,6 @@ Không có dữ liệu mẫu riêng: `mock:user-a` tạo chuyến, mời `mock:u
 | Mã | Câu hỏi | Tạm |
 |---|---|---|
 | CQ-CL-01 | RD-13 chỉ vẽ "Trưởng nhóm" và "Thành viên"; RD PRD có Người sửa, Người xem. Giữ Người xem không | Có, và là mặc định (Bình chốt 31/12). App cần chỗ cho Trưởng nhóm cấp quyền sửa (§2.6), nếu không thì không ai ngoài Trưởng nhóm sửa được lịch |
-| CQ-CL-02 | BRULE-ATP-80 ghi mọi thành viên sửa được lịch | Đổi: chỉ người được Trưởng nhóm cấp quyền sửa. Cần sửa câu chữ BRD |
+| CQ-CL-02 | BRULE-ATP-80 ghi mọi thành viên sửa được lịch | Đổi: chỉ người được Trưởng nhóm cấp quyền sửa. BRD đã sửa 31/12/2026 |
 | CQ-CL-03 | Người sửa có được mời người khác không | Không (theo RD-13) |
 | CQ-CL-04 | Chuyển quyền thì bài chia sẻ cũ về riêng tư | Có, vì bài đứng tên Trưởng nhóm cũ |

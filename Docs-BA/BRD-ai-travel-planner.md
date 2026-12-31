@@ -26,6 +26,7 @@
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| v0.9 (hiệu chỉnh) | 31/12/2026 | BRULE-ATP-80: chỉ thành viên được Trưởng nhóm cấp quyền mới sửa được lịch trình nhóm (CR-027). Bình chốt; Sang đồng ý, Bình báo lại 31/12/2026 |
 | v0.9 (hiệu chỉnh) | 31/12/2026 | BRULE-ATP-50: ngoại lệ ảnh Google Maps ở bản demo nội bộ áp dụng cho cả điểm tham quan (CR-020 §8). Bình chọn 31/12/2026; chờ Sang duyệt trên PR |
 | v0.9 (hiệu chỉnh) | 30/12/2026 | BRULE-ATP-50: thêm ngoại lệ ảnh Google Maps cho quán ăn, chỗ ở ở bản demo nội bộ (CR-020). Bình chốt; Sang đồng ý, Bình báo lại 30/12/2026; chờ duyệt trên PR |
 | v0.9 (hiệu chỉnh) | 29/12/2026 | BRULE-ATP-45: thêm luật khung 07:00–22:00 và giờ đi chỉ cắt chuyến trong ngày; thêm BRULE-ATP-53: chừa giờ ăn, nghỉ, nhận và trả phòng, trải nơi tham quan cả ngày; mục 18 phương án hợp lệ theo đó (CR-016). Chỉ áp dụng khi bật chế độ lịch trải cả ngày, mặc định tắt. Bình chốt, Sang xác nhận 29/12/2026 (Bình báo lại) |
@@ -295,7 +296,7 @@ MoSCoW là thứ tự ưu tiên trong từng giai đoạn. Giai đoạn 1: theo 
 | BRULE-ATP-61 | Bài đăng cộng đồng mặc định công khai; người đăng chọn được riêng tư. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-60 (GĐ3) |
 | BRULE-ATP-62 | Người dùng báo cáo nội dung; quản trị viên xem xét và có thể ẩn hoặc gỡ nội dung vi phạm. | Phỏng vấn 15/10/2026 "Bài đăng cộng đồng"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-64 (GĐ3) |
 | BRULE-ATP-70 | Gợi ý cộng đồng chỉ dùng lịch trình công khai; không đưa dữ liệu riêng tư vào kết quả; mỗi kết quả dẫn tới lịch trình nguồn. | requirements.md FR-34; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-70, FR-ATP-71 (GĐ3) |
-| BRULE-ATP-80 | Mọi thành viên đã tham gia nhóm được sửa lịch trình nhóm; xung đột cùng mục được báo để chọn phiên bản, không ghi đè âm thầm. | Phỏng vấn 15/10/2026 "Chỉnh sửa nhóm"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-81 (GĐ3) |
+| BRULE-ATP-80 | Chỉ thành viên được Trưởng nhóm cấp quyền mới sửa được lịch trình nhóm; vào nhóm mặc định chỉ xem; xung đột cùng mục được báo để chọn phiên bản, không ghi đè âm thầm. | Phỏng vấn 15/10/2026 "Chỉnh sửa nhóm"; Chủ dự án xác nhận 23/10/2026 (S1-Q1); CR-027 đổi quyền sửa 31/12/2026 | FR-ATP-81 (GĐ3) |
 | BRULE-ATP-81 | Thành viên đổi phiếu được tới khi trưởng nhóm đóng lượt bình chọn; hoà phiếu do trưởng nhóm quyết định. | Phỏng vấn 15/10/2026 "Bình chọn"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-82 (GĐ3) |
 | BRULE-ATP-82 | Chi phí nhóm chia đều, theo tỷ lệ hoặc theo số tiền nhập; phần dư khi chia đều cộng vào phần của người đã thanh toán. | Phỏng vấn 15/10/2026 "Chia chi phí nhóm"; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-83 (GĐ3) |
 | BRULE-ATP-83 | Người chưa chấp nhận, đã từ chối hoặc có lời mời hết hạn không có quyền xem nội dung riêng của nhóm. | requirements.md FR-36; Chủ dự án xác nhận 23/10/2026 (S1-Q1) | FR-ATP-80 (GĐ3) |
