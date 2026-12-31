@@ -4,7 +4,7 @@
 **Chain**: none
 **Dependencies**: TASK-195 (blocks, đã vào `main`) — khung app mở chuyến từ token, màn mở link, `resolveLink` · TASK-233 (blocks, đã vào `main`) — màn nhập mã RD-13k · `community-api.md` v0.6 §2.6, §3.12 (contract, đã ký, staging có route)
 **Parallel**: no — `task-collision.sh` ngày 01/01/2027, chỉ kể phiếu chưa có mã trong `main`: `lib/features/trips/presentation/trips_screen.dart` (TASK-035), `lib/core/debug_log/logger/debug_log_redactor.dart` (TASK-175, bản ở travel-spec #315), `test/core/debug_log/logger/debug_log_redactor_test.dart` (TASK-162, TASK-175; PR travel-connect #396, #397 đang mở), `lib/core/l10n/arb/app_vi.arb` và 2 file sinh (TASK-035, 036, 038, 039, 107, 162, 165, 197; PR #396 đang mở). Không phiếu nào trong số này sửa màn nhập mã hay phần mở link. PR vào sau thì gộp `main` và sinh lại l10n
-**Trạng thái**: Sang chốt bố cục trên hình phác 01/01/2027 (§11 A1). `/task-review`: chưa chạy.
+**Trạng thái**: Sang chốt bố cục trên hình phác 01/01/2027 (§11 A1). `/task-review` ngày 01/01/2027: lượt 1 NEEDS-FIX, đã sửa; lượt 2 (bản `367ffbc`) PASS, bốn góp ý không chặn đã sửa vào phiếu.
 
 ## 1. Mục đích & Phạm vi
 
@@ -94,16 +94,17 @@ n/a: không lưu trên máy. Link chỉ nằm trong ô nhập và trong bộ nh�
 
 1. Token mang quyền xem chuyến: không ghi vào nhật ký, báo lỗi hay bộ nhớ máy. Màn dán không tự ghi gì.
 2. App chỉ đọc bộ nhớ tạm khi người dùng bấm "Dán", không đọc lúc mở app hay mở màn.
-3. Thứ tự khi bấm "Dán": link chuyến; mã sau `/j/` trong link mời; cả đoạn là một mã; cụm 6 chữ và số đứng riêng cuối cùng **sau khi bỏ mọi đường link**. Đường link là cụm liền không có khoảng trắng, có `://`, hoặc bắt đầu bằng tên miền rồi tới `/` (`travel.test/s/tok-1`). Link chuyến thiếu `https://` không mở được, nhưng cũng không được đọc thành mã. Trước đây link chuyến của staging bị đọc thành mã, vì tên miền có chữ `travel` đủ 6 ký tự, và bấm gửi thì tốn một trong 10 lượt nhập.
-4. Nhiều link chuyến trong một đoạn: lấy link cuối. Dán link mới vào ngay sau link cũ thì link mới thay link cũ.
+3. Thứ tự khi bấm "Dán": link chuyến; mã sau `/j/` trong link mời; cả đoạn là một mã; cụm 6 chữ và số đứng riêng cuối cùng **sau khi bỏ mọi đường link**. Đường link là cụm liền không có khoảng trắng, ở bất kỳ chỗ nào trong cụm có `://`, hoặc có tên miền rồi tới `/` (`travel.test/s/tok-1`, `(travel.test/s/tok-1)`). Có dấu chấm mà không có `/` thì không tính: "K7M29Q.Nhập nhé" vẫn ra mã. Link chuyến thiếu `https://` không mở được, nhưng cũng không được đọc thành mã. Trước đây link chuyến của staging bị đọc thành mã, vì tên miền có chữ `travel` đủ 6 ký tự, và bấm gửi thì tốn một trong 10 lượt nhập.
+4. Nhiều link chuyến trong một đoạn: lấy link cuối. Dán link mới vào ngay sau link cũ thì link mới thay link cũ. Token dừng trước `http://`, `https://`, `travelconnect://` dính liền sau nó.
 5. Mã gõ tay vẫn tự viết hoa, bỏ ký tự ngoài chữ và số, tối đa 6 ký tự. Vì vậy gõ tay cả link không dùng được: chữ trong ô thành mã.
 6. Dán bằng lệnh của bàn phím: có link chuyến thì ô chỉ còn link; có đường link khác thì tìm mã theo luật 3, không ra mã thì ô giữ như cũ và không báo gì; không có đường link nào thì lọc như mã gõ tay (luật 5), đúng cách chạy của TASK-233.
-7. Đang có link mà xoá hoặc sửa một phần làm link không còn đúng dạng thì ô về trống, dù phần còn lại dài hay ngắn: mảnh link 6 ký tự cũng không được thành mã. Chọn hết link rồi gõ hoặc dán chữ khác thì chữ mới tính như mã.
+7. Đang có link mà xoá hoặc sửa một phần làm link không còn đúng dạng thì ô về trống, dù phần còn lại dài hay ngắn: mảnh link 6 ký tự cũng không được thành mã. Luật này xét trước luật 6. Chọn hết link rồi gõ hoặc dán chữ khác thì chữ mới tính như mã.
 8. "Mở chuyến" bấm hai lần, hoặc bấm lại khi màn của đúng link đó đang ở trên cùng: không chồng thêm màn (TASK-195 §6 luật 3).
 9. Hết phiên khi link chưa ra được chuyến: giữ link, đăng nhập xong mở tiếp đúng một lần (TASK-195 §6 luật 4). Ô dán bị xoá khi đổi phiên, như mã đang gõ.
 10. Chuyến của chính mình cũng mở RD-10 như bài của mình (TASK-195 FR-T195-4).
 11. Mở link không phụ thuộc cờ `SHARE_LEVELS_ENABLED`; chạy ở cả ba bản.
 12. Quay lại RD-11 vì hết phiên hoặc đăng xuất thì không đọc lại danh sách chuyến và yêu cầu (BUG-041).
+13. Phím Xong trên bàn phím chạy như nút chính: có link thì "Mở chuyến", đủ mã thì "Gửi yêu cầu", còn lại không làm gì.
 
 ## 7. Xử lý lỗi
 
@@ -133,12 +134,12 @@ NFR-02 (không ghi token) · NFR-10 (đủ bốn trạng thái, dùng lại màn
 
 | Mã | Tình huống | Kỳ vọng | AC |
 |---|---|---|---|
-| TC-T235-1 | Tìm link trong chữ: `https://a.test/s/AbC_12-xyz`; tin "Xem chuyến này nhé: https://a.test/s/AbC_12-xyz?fbclid=1 hay lắm"; có dấu chấm sau link; có cổng `http://10.0.2.2:3000/s/tok-1`; `travelconnect://s/tok-1`; `https://a.test/s/tok-1/`; hai link liền nhau không cách | Ra đúng link và token, giữ hoa thường; hai link thì lấy link sau | 1 |
+| TC-T235-1 | Tìm link trong chữ: `https://a.test/s/AbC_12-xyz`; tin "Xem chuyến này nhé: https://a.test/s/AbC_12-xyz?fbclid=1 hay lắm"; có dấu chấm sau link; có cổng `http://10.0.2.2:3000/s/tok-1`; `travelconnect://s/tok-1`; `https://a.test/s/tok-1/`; hai link chuyến liền nhau không cách; `https://a.test/s/tok-1` dính liền `https://a.test/abc` | Ra đúng link và token, giữ hoa thường; hai link chuyến thì lấy link sau; ca cuối ra `tok-1` | 1 |
 | TC-T235-2 | Không phải link chuyến: `https://a.test/j/K7M29Q`; `https://a.test/s/`; token 129 ký tự; `https://a.test/s/tok/khac`; token có `%2F`; chữ `/s/tok-1` không có scheme | Không ra link | 4 |
-| TC-T235-3 | Widget: bộ nhớ tạm có tin nhắn kèm link, bấm "Dán", bấm "Mở chuyến" | Ô chỉ còn link; nút "Mở chuyến"; khung app nhận đúng token, một lần; không gửi yêu cầu vào chuyến | 1, 2 |
+| TC-T235-3 | Widget: bộ nhớ tạm có tin nhắn kèm link, bấm "Dán", bấm "Mở chuyến"; làm lại với phím Xong | Ô chỉ còn link; nút "Mở chuyến"; khung app nhận đúng token, một lần; không gửi yêu cầu vào chuyến | 1, 2 |
 | TC-T235-4 | Widget: dán bằng bàn phím tin có link vào ô trống; dán link thứ hai ngay sau link thứ nhất | Ô còn link; ô còn link thứ hai | 1 |
 | TC-T235-5 | Widget: ô trống; "K7M29"; "K7M29Q" | "Tiếp tục" mờ; "Gửi yêu cầu" mờ; "Gửi yêu cầu" sáng, gửi như cũ | 3 |
-| TC-T235-6 | Widget: ô có "K7M29Q", bấm "Dán" khi bộ nhớ tạm là "chào bạn nhé", là `https://travel.test/abc`, là `travel.test/s/tok-1`, hoặc trống | Báo dưới ô, ô vẫn "K7M29Q"; gõ sửa thì hết báo | 4 |
+| TC-T235-6 | Widget: ô có "K7M29Q", bấm "Dán" khi bộ nhớ tạm là "chào bạn nhé", là `https://travel.test/abc`, là `travel.test/s/tok-1`, là `(travel.test/s/tok-1)`, hoặc trống | Báo dưới ô, ô vẫn "K7M29Q"; gõ sửa thì hết báo | 4 |
 | TC-T235-7 | Widget: bấm "Dán" với "Mã tham gia: K7M29Q, tải app ở https://google.test/travel" | Ô là "K7M29Q" | 4 |
 | TC-T235-8 | Widget: ô có link, xoá dần tới mất token; xoá một lần chỉ còn 6 ký tự cuối "abc123"; chọn hết rồi gõ "k" | Ô trống, nút "Tiếp tục" mờ; ô trống; ô là "K" | 7 |
 | TC-T235-9 | Widget: dán bằng bàn phím `https://a.test/j/k7m29q`; dán `https://a.test/abc` khi ô có "K7M"; dán "Mã: K7M29Q, tải app ở https://google.test/travel" vào ô trống; dán "k7m 29q" vào ô trống | "K7M29Q"; vẫn "K7M", không báo; "K7M29Q"; "K7M29Q" | 3, 4 |
@@ -159,6 +160,7 @@ NFR-02 (không ghi token) · NFR-10 (đủ bốn trạng thái, dùng lại màn
 - **A2.** Không so tên miền của link: tên miền prod chưa chốt (B-42). App chỉ lấy token rồi hỏi Backend của mình, không mở địa chỉ trong link, nên link lạ có đoạn `/s/…` chỉ ra câu "Link cũ không mở được nữa".
 - **A3.** Export của RD-11, RD-13 chưa vẽ lại; chữ mới ghi ở page spec, đánh dấu ⟨Δ 01/01⟩.
 - **A4.** Android 13 trở lên tự hiện thông báo app vừa đọc bộ nhớ tạm khi bấm "Dán". Đúng ý người dùng, không cần xử lý.
+- **A5.** Tên ô "Mã hoặc link" là chuỗi mới trong `app_vi.arb`. `L10n.noticeCodeLabel` ("Mã chuyến đi") giữ nguyên vì tấm mã mời (`join_code_sheet.dart`) dùng chung.
 - Không còn câu hỏi mở.
 
 ## 12. Files to Create/Modify
