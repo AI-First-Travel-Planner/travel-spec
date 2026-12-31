@@ -102,9 +102,9 @@
 | PATCH | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | `version` · TASK-187 |
 | DELETE | `/api/app/v1/community/posts/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | TASK-187 |
 | GET | `/api/app/v1/community/profiles/{accountId}/check-ins` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-08 · RD-36 | TASK-187 |
-| PUT | `/api/app/v1/community/posts/{postId}/trip` | `community-api.md` v0.6 | scaffold | — | FR-KP-62 (RD) | RD-50 · RD-09 | Gắn bài vào chuyến · TASK-220 |
-| DELETE | `/api/app/v1/community/posts/{postId}/trip` | `community-api.md` v0.6 | scaffold | — | FR-KP-62 (RD) | RD-09 | Gỡ chuyến · TASK-220 |
-| GET | `/api/app/v1/trip/trips/{tripId}/memories` | `community-api.md` v0.6 | scaffold | — | FR-CD-44 (RD) | RD-11h | Kỷ niệm từ bài check-in · TASK-220 |
+| PUT | `/api/app/v1/community/posts/{postId}/trip` | `community-api.md` v0.6 | impl | — | FR-KP-62 (RD) | RD-50 · RD-09 | Gắn bài vào chuyến · TASK-220 |
+| DELETE | `/api/app/v1/community/posts/{postId}/trip` | `community-api.md` v0.6 | impl | — | FR-KP-62 (RD) | RD-09 | Gỡ chuyến · TASK-220 |
+| GET | `/api/app/v1/trip/trips/{tripId}/memories` | `community-api.md` v0.6 | impl | — | FR-CD-44 (RD) | RD-11h | Kỷ niệm từ bài check-in · TASK-220 |
 | PUT | `/api/app/v1/community/me/saved/check-ins/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 | TASK-188 |
 | DELETE | `/api/app/v1/community/me/saved/check-ins/{postId}` | `community-api.md` v0.3 | impl | — | FR-KP-62 (RD) | RD-09 · RD-36 | TASK-188 |
 | POST | `/api/app/v1/media/uploads` | `media-api.md` v0.1.1 | impl | — | FR-NN-87 (RD) | Mọi màn có ảnh | `Idempotency-Key`; trả chữ ký tải thẳng lên kho ảnh · CR-008, ADR-E11 · TASK-070 |
