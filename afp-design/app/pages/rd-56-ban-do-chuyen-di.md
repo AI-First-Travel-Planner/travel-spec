@@ -11,11 +11,12 @@
 | Bản chạy thử | [`prototype/index.html?man=56`](../prototype/index.html?man=56) · mã `../prototype/man-56.js` |
 
 ## Đi vào và đi ra
-- Vào: nút "Xem đường đi trên bản đồ" ở ảnh bìa RD-63 (mở đúng ngày đang xem); "Bản đồ chuyến đi" trong tấm Chỉ đường của RD-57 (chọn sẵn nơi đó).
+- Vào: nút "Xem đường đi trên bản đồ" ở ảnh bìa RD-63 (mở đúng ngày đang xem); "Bản đồ chuyến đi" trong tấm Chỉ đường của RD-57 (chọn sẵn nơi đó); nút "Bản đồ" ở RD-10 ⟨Δ 31/12 TASK-221, Sang chốt⟩.
 - Ra:
   - Quay lại: về màn trước.
   - "Xem chi tiết" (lịch đã lưu): mở RD-57. Mở từ RD-57 thì quay về đúng màn đó, không chồng thêm.
   - "Sửa nơi này" (phương án đang xem): mở tấm sửa nhanh của RD-63.
+  - "Xem chi tiết" khi mở từ RD-10: mở RD-06 ⟨Δ 31/12 TASK-221, Sang chốt⟩.
   - "Chỉ đường": mở Google Maps, rời ứng dụng.
 
 ## Bố cục
@@ -78,6 +79,7 @@ Chưa có trong MASTER: tấm dưới kéo được hai mức (một nơi, danh 
 | Có nơi không định vị được (RD-56e) | Nơi đó không có ghim; danh sách có mục "Không định vị được ({số})"; đoạn nối tới nơi đó ghi "Không có dữ liệu tuyến đường" | Chạm dòng để mở chi tiết |
 | Ngày chưa có hoạt động | Tấm dưới: "Ngày này chưa có hoạt động." | Chọn ngày khác |
 | Không nơi nào định vị được | "Chưa có địa điểm nào định vị được trên bản đồ.", danh sách, nút "Xem dạng danh sách" | Về RD-63 |
+| Mở từ RD-10 ⟨Δ 31/12 TASK-221, Sang chốt⟩ | Lịch của chuyến được chia sẻ, chưa có tuyến: giữa hai nơi ghi "Không có dữ liệu tuyến đường". Người đăng ẩn ngày đi thì mọi chỗ ghi "Ngày {n}", không có thứ, ngày | Như RD-56 |
 | Lịch vừa đổi ở nơi khác | `itineraryVersion` khác bản đang giữ: tải lại lịch | Không có |
 | Đang tải, lỗi, mất mạng | Theo MASTER §6, tấm dưới hiện trạng thái | Thử lại |
 | Giao diện tối (RD-56f) | Cùng nội dung RD-56, màu theo MASTER §3.1b | Như RD-56 |
