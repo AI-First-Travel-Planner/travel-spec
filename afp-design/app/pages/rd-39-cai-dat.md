@@ -6,7 +6,7 @@
 | Tính năng | FL-01, FL-22, FL-29 · OnDetour: OFL-02, OFL-05, OFL-06, OFL-29 |
 | Giai đoạn | FL-01: GĐ1 · FL-22: GĐ2 · FL-29: GĐ2 |
 | Mã BRD | BR-ATP-01; FR-ATP-01, 02, 03, 06, 07, 08, 111; BRULE-ATP-41 · SR-ATP-43; FR-ATP-43, 44; NFR-ATP-04 · BR-ATP-100; FR-ATP-100; BRULE-ATP-31 |
-| Backend | Một phần. `GET /api/app/v1/account/me`, `POST /api/app/v1/account/me/email-verification`, `POST /api/app/v1/account/sign-out` (`account-api.md` v0.3). `GET`, `PATCH /api/app/v1/notification/settings` (`notification-api.md` v0.1): hai loại thông báo. Dùng khi mất mạng, góp ý: chưa có trong contract. Email liên hệ ⟨Δ 30/12 TASK-175⟩: `PUT`, `DELETE /account/me/contact-email`, `POST …/contact-email/verification` (`account-api.md` §2.14, §2.15); phản hồi mới của §2.14 theo CR-021, chờ contract ký |
+| Backend | Một phần. `GET /api/app/v1/account/me`, `POST /api/app/v1/account/me/email-verification`, `POST /api/app/v1/account/sign-out` (`account-api.md` v0.3). `GET`, `PATCH /api/app/v1/notification/settings` (`notification-api.md` v0.1): hai loại thông báo. Dùng khi mất mạng, góp ý: chưa có trong contract. Email liên hệ ⟨Δ 30/12 TASK-175⟩: `PUT`, `DELETE /account/me/contact-email`, `POST …/contact-email/verification` (`account-api.md` v1.3.1 §2.14, §2.15) |
 | Export | [`rd-39-cai-dat.png`](../exports/screens/rd-39-cai-dat.png) · [`rd-39-cai-dat@states.png`](../exports/screens/rd-39-cai-dat@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=39`](../prototype/index.html?man=39) · mã `../prototype/man-39.js` |
 
@@ -15,23 +15,25 @@
 - Ra: Hồ sơ du lịch (RD-73), Thông báo của ứng dụng ở thẻ Lời mời hoặc Yêu cầu (RD-05), Đóng góp địa điểm (RD-42), Hướng dẫn (RD-70), Quyền riêng tư và Người đã chặn (RD-47), Xoá tài khoản (RD-74), trang chính sách và điều khoản (RD-47). Đăng xuất xong về màn chào (RD-71).
 
 ## Bố cục
-Thanh trên nền sáng: nút quay lại, tiêu đề "Cài đặt". Từ trên xuống:
+Danh sách phẳng ⟨Δ 31/12, Sang chốt⟩: thanh trên nền xanh (giao diện tối: nền thẻ) có nút quay lại và tiêu đề "Cài đặt"; hàng tràn hai mép, cao 48dp, icon, một dòng chữ, phần phụ ở bên phải; không có tiêu đề nhóm, các nhóm cách nhau bằng một dải nền. Từ trên xuống:
 - Khối tài khoản: ảnh đại diện, tên hiển thị, email, dòng nhỏ "Đăng nhập bằng Google" hoặc "Đăng nhập bằng email", kèm nhãn "Đã xác minh" có dấu tích khi email đã xác minh.
 - Chưa xác minh email: dải "Email của bạn chưa được xác minh. Chưa xác minh thì không đặt lại mật khẩu được." và nút "Gửi lại email".
-- Dòng "Hồ sơ du lịch", câu phụ "Sở thích và cách đi của bạn".
-- Dòng "Email liên hệ" ⟨Δ 30/12 TASK-175⟩, cùng khối và ngay dưới "Hồ sơ du lịch", icon phong thư. Chỉ có ở tài khoản số điện thoại. Chưa có email: câu phụ "Chưa có", chạm mở tấm "Thêm email liên hệ". Đã có: câu phụ là email (một dòng, dài thì cắt "…") và nhãn "Chưa xác minh" màu cảnh báo hoặc "Đã xác minh" màu thành công, chạm mở tấm "Email liên hệ". Tài khoản số không có dải nhắc xác minh ở đầu màn.
-- Mục "Tuỳ chọn":
-  - "Ngôn ngữ", bên phải là ngôn ngữ đang dùng. Chạm thì mở ngay bên dưới 12 lựa chọn, chạm lại thì gập.
-  - Công tắc "Tự động dịch bài viết".
-  - "Tiền tệ", bên phải là mã tiền. Mở ra 13 loại tiền, dưới có câu "Giá gốc là đồng Việt Nam. Tiền khác là số quy đổi ước tính."
-  - Chỉ tài khoản mới: "Nhập mã giới thiệu", câu phụ "Bạn còn 3 ngày để nhập mã". Đã nhập thì đổi thành "Đã nhập mã giới thiệu" kèm mã, không bấm được.
-  - Công tắc "Giao diện tối".
+- Nhóm một:
+  - "Hồ sơ du lịch".
+  - "Email liên hệ" ⟨Δ 01/01 TASK-175, Sang chốt⟩, ngay dưới "Hồ sơ du lịch", icon phong thư. Chỉ có ở tài khoản số điện thoại.
+    - Chưa có email: hàng một dòng như các hàng khác, bên phải ghi "Chưa có", chạm mở tấm "Thêm email liên hệ".
+    - Đã có: hàng hai dòng, cao theo nội dung. Dòng dưới tên hàng là email, một dòng, dài thì cắt "…". Bên phải, trước mũi tên, là nhãn chữ "Chưa xác minh" màu cảnh báo hoặc "Đã xác minh" màu thành công, luôn hiện đủ chữ; thiếu chỗ thì cắt email. Chạm mở tấm "Email liên hệ".
+    - Tài khoản số không có dải nhắc xác minh ở đầu màn.
   - "Thông báo", bên phải ghi "Đang tắt" khi chưa có quyền.
-  - "Dùng khi mất mạng", bên phải ghi "Đang bật" khi đang không dùng mạng.
-- Mục "Hoạt động của bạn": "Đóng góp địa điểm", "Đóng góp của tôi", "Lời mời" và "Yêu cầu" (bên phải là số đang chờ).
-- Mục "Hỗ trợ và quyền riêng tư": "Xem lại hướng dẫn", "Góp ý và báo lỗi", "Quyền riêng tư", "Người đã chặn" (bên phải là số người).
-- Mục "Tài khoản": "Đăng xuất" (không có mũi tên), "Xoá tài khoản" chữ đỏ.
+  - "Lời mời và yêu cầu", mở Thông báo của ứng dụng (RD-05) ở thẻ Lời mời.
+  - Công tắc "Giao diện tối".
+- Nhóm hai: "Quyền riêng tư", "Người đã chặn", "Xem lại hướng dẫn".
+- Nhóm ba, việc chưa có: "Tiền tệ", "Tự động dịch bài viết", "Dùng khi mất mạng", "Đóng góp địa điểm", "Góp ý và báo lỗi". Hiện mờ, không bấm được, không có mũi tên hay công tắc. Làm xong việc nào thì đưa lên nhóm trên. "Tiền tệ" khi làm: bên phải là mã tiền, mở ra 13 loại tiền, dưới có câu "Giá gốc là đồng Việt Nam. Tiền khác là số quy đổi ước tính."
+- Nút "Đăng xuất" xám, dài hết hàng. "Xoá tài khoản" nằm ở Quyền riêng tư (RD-47).
+- Không có mục Ngôn ngữ (AC-TK-11.3).
 - Chân trang: liên kết "Chính sách quyền riêng tư", "Điều khoản sử dụng", dòng "Phiên bản {số}".
+
+Khung trong bản xuất chưa vẽ lại theo danh sách phẳng: RD-39, b, c, d, l, o và phần danh sách phía sau các khung q đến y. Phần đó theo mục này. Tấm trượt ở r, s, u, v và hộp thoại ở o, y vẫn đúng.
 
 Màn con "Thông báo":
 - Khi chưa có quyền: khối nhân vật "Thông báo đang tắt", "Bật để không lỡ giờ đi.", nút "Bật thông báo" mở hộp xin quyền của hệ điều hành. Các công tắc bên dưới vẫn bấm được và vẫn lưu. Bật một công tắc khi app chưa từng xin quyền thì hộp xin quyền mở một lần; đã bị từ chối thì không hỏi lại.
@@ -73,7 +75,7 @@ Hộp thoại đăng xuất: "Đăng xuất?", "Chuyến đi đã lưu vẫn cò
 ## Component
 `AppBar`, `ListRow`, `Switch`, `ChipGroup`, `TextField`, `Banner`, `BottomSheet`, `Dialog`, `Snackbar`, `Avatar`, `Mascot`, `StateView`, `Button`. Định nghĩa ở `MASTER.md` §4.
 
-Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiền tệ); dòng chuyến đi đã tải kèm tiến trình tải; dòng thay đổi chờ gửi; `ListRow` ba dòng có nhãn trạng thái và dòng ghi chú có icon chữ i ở tấm nhập ("Email liên hệ") ⟨Δ 30/12 TASK-175⟩.
+Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiền tệ); dòng chuyến đi đã tải kèm tiến trình tải; dòng thay đổi chờ gửi; `ListRow` hai dòng có nhãn trạng thái ở bên phải và dòng ghi chú có icon chữ i ở tấm nhập ("Email liên hệ") ⟨Δ 01/01 TASK-175⟩.
 
 ## Trạng thái
 | Trạng thái | Hiển thị | Hành động |
@@ -83,16 +85,16 @@ Chưa có trong MASTER: dòng chọn mở rộng tại chỗ (Ngôn ngữ, Tiề
 | Email liên hệ sai hoặc trùng ⟨Δ 30/12 TASK-175⟩ | Dưới ô, kèm icon theo `TextField`: "Email không đúng định dạng." · "Email này đã được dùng cho tài khoản khác." Giữ email đang có; gõ lại thì lỗi mất | Sửa ô |
 | Đã lưu email liên hệ ⟨Δ 30/12 TASK-175⟩ | `verificationEmailSent = true`: đóng tấm, snackbar "Đã gửi email xác minh tới {email}." Email và nhãn ở dòng luôn lấy từ `account` trong phản hồi. Người dùng vẫn đang đăng nhập | Mở email để xác minh |
 | Đã lưu, lần gọi này không gửi thư ⟨Δ 30/12 TASK-175⟩ | `verificationEmailSent = null`, gặp khi bấm lại sau lúc mất phản hồi: đóng tấm, snackbar "Đã lưu email liên hệ". Không nói đã gửi thư | Chưa xác minh thì gửi lại ở tấm "Email liên hệ" |
-| Đã lưu, chưa gửi được thư ⟨Δ 30/12 TASK-175⟩ | `verificationEmailSent = false`: đổi sang tấm "Email liên hệ", câu hướng dẫn thay bằng "Đã lưu email nhưng chưa gửi được email xác minh." màu cảnh báo. Câu này giữ tới khi gửi lại được, đổi hoặc gỡ email, hoặc app tắt | "Gửi lại email xác minh" |
+| Đã lưu, chưa gửi được thư ⟨Δ 30/12 TASK-175⟩ | `verificationEmailSent = false`: đổi sang tấm "Email liên hệ", câu hướng dẫn thay bằng "Đã lưu email nhưng chưa gửi được email xác minh." màu cảnh báo. Câu này giữ tới khi gửi lại được, đổi hoặc gỡ email, xác minh xong, phiên kết thúc, hoặc app tắt | "Gửi lại email xác minh" |
 | Đang gửi lại email xác minh ⟨Δ 30/12 TASK-175⟩ | Nút ghi "Đang gửi…". Khoá cả tấm như lúc đang lưu | Chờ |
 | Đã gửi lại email xác minh ⟨Δ 30/12 TASK-175⟩ | Đóng tấm, snackbar "Đã gửi lại email xác minh tới {email}." | Mở email để xác minh |
 | Gửi lại gặp lỗi ⟨Δ 30/12 TASK-175⟩ | `429`, `503`, mất mạng: giữ tấm, hiện `messageVi` hoặc câu mất mạng của MASTER §6 ngay trên nút | Bấm lại nút |
 | Gửi lại khi email đã xác minh ⟨Δ 30/12 TASK-175⟩ | `409 ACCOUNT_EMAIL_ALREADY_VERIFIED`: đóng tấm, nhãn thành "Đã xác minh", snackbar "Email đã được xác minh." | Không có |
 | Gửi lại khi email đã gỡ ở máy khác ⟨Δ 30/12 TASK-175⟩ | `409 ACCOUNT_CONTACT_EMAIL_NOT_SET`: đóng tấm, đọc lại tài khoản, dòng về "Chưa có", snackbar hiện `messageVi` | Thêm lại |
-| Vừa xác minh trên trình duyệt ⟨Δ 30/12 TASK-175⟩ | Quay lại app hoặc mở lại Cài đặt, email còn "Chưa xác minh": app làm mới ID token rồi mới gọi `GET /account/me`, nhãn đổi thành "Đã xác minh". Chỉ gọi lại bằng token cũ thì nhãn không đổi. Đang lưu, đang gỡ hoặc chưa rõ kết quả thì không làm mới token, vì phiên có thể đã bị huỷ; lấy lại phiên theo dòng "Chưa có phiên mới…" trước. Mất mạng lúc làm mới thì giữ nguyên nhãn. Chưa thử phiên còn giữ được sau khi bấm liên kết hay không (CR-021) | Không có |
+| Vừa xác minh trên trình duyệt ⟨Δ 30/12 TASK-175⟩ | Quay lại app hoặc mở lại Cài đặt, email còn "Chưa xác minh": app làm mới ID token rồi mới gọi `GET /account/me`, nhãn đổi thành "Đã xác minh". Chỉ gọi lại bằng token cũ thì nhãn không đổi. Đang lưu, đang gỡ hoặc chưa rõ kết quả thì không làm mới token, vì phiên có thể đã bị huỷ; lấy lại phiên theo dòng "Chưa có phiên mới…" trước. Mất mạng lúc làm mới thì giữ nguyên nhãn. Bấm liên kết không làm mất phiên (đo trên staging 30/12/2026, CR-021) | Không có |
 | Đã gỡ email liên hệ ⟨Δ 30/12 TASK-175⟩ | Dòng về "Chưa có". Snackbar "Đã gỡ email liên hệ". Người dùng vẫn đang đăng nhập | Thêm lại |
-| Lưu, gỡ email liên hệ gặp lỗi máy chủ, mất mạng ⟨Δ 30/12 TASK-175⟩ | Giữ tấm hoặc hộp thoại, giữ chữ đã gõ, hiện `messageVi` hoặc câu mất mạng của MASTER §6 ngay trên nút. Không viết "chưa lưu được", vì mất phản hồi thì email có thể đã lưu. Nút vẫn bấm được, kể cả khi email vừa gõ trùng email đọc về | Bấm lại nút |
-| Chưa có phiên mới sau khi lưu, gỡ mà người dùng đóng tấm ⟨Δ 30/12 TASK-175⟩ | App tự lấy lại phiên ở phía sau theo CR-021 §2.14. Đã nhận `customToken` thì mở phiên bằng token đó. Chưa nhận thì dùng ID token cũ còn hạn, không ép làm mới: đọc `GET /account/me`, rồi `PUT` đúng email đang có, hoặc `DELETE` nếu chưa có email. Còn mất mạng thì thử lại khi có mạng hoặc khi quay lại app, tới khi token cũ hết hạn. Dòng "Email liên hệ" hiện theo `account` vừa đọc. Bấm lại nút mà gặp `409`, `422` thì lỗi vẫn hiện dưới ô, việc lấy lại phiên cũng chạy như vậy | Không có |
+| Lưu, gỡ email liên hệ gặp lỗi máy chủ, mất mạng ⟨Δ 30/12 TASK-175⟩ | Giữ tấm hoặc hộp thoại, giữ chữ đã gõ, hiện `messageVi` hoặc câu mất mạng của MASTER §6 ngay trên nút. Không viết "chưa lưu được", vì mất phản hồi thì email có thể đã lưu. Nút vẫn bấm được, kể cả khi email vừa gõ trùng email đọc về. App lấy lại được phiên ở phía sau khi tấm còn mở ⟨Δ 01/01 TASK-175⟩: email đã đúng như vừa lưu, vừa gỡ thì đóng và báo như làm xong; chưa đúng thì bỏ câu lỗi trên nút, giữ chữ đã gõ. Tấm vừa mở mà chưa bấm gì thì để yên | Bấm lại nút |
+| Chưa có phiên mới sau khi lưu, gỡ mà người dùng đóng tấm ⟨Δ 30/12 TASK-175⟩ | App tự lấy lại phiên ở phía sau theo CR-021 §2.14. Đã nhận `customToken` thì mở phiên bằng token đó. Chưa nhận thì dùng ID token cũ còn hạn, không ép làm mới: đọc `GET /account/me`, rồi `PUT` đúng email đang có, hoặc `DELETE` nếu chưa có email. Còn mất mạng thì thử lại khi có mạng hoặc khi quay lại app, tới khi token cũ hết hạn. Dòng "Email liên hệ" và tấm xem đang mở hiện theo `account` vừa đọc; không còn email thì đóng tấm xem, không báo. Bấm lại nút mà gặp `409`, `422` thì lỗi vẫn hiện dưới ô, việc lấy lại phiên cũng chạy như vậy | Không có |
 | Tài khoản không dùng email liên hệ ⟨Δ 30/12 TASK-175⟩ | `409 ACCOUNT_CONTACT_EMAIL_NOT_APPLICABLE`: đóng tấm, đọc lại tài khoản, ẩn dòng, snackbar hiện `messageVi` | Không có |
 | Đã lưu, đã gỡ nhưng mất mạng lúc mở lại phiên ⟨Δ 30/12 TASK-175⟩ | Giữ trạng thái đang lưu hoặc đang gỡ, tự thử lại bằng `customToken` đã nhận. Vẫn không được thì hiện câu mất mạng ngay trên nút | Bấm lại nút |
 | Phiên bị từ chối ⟨Δ 30/12 TASK-175⟩ | `401` ở lần lưu, gỡ hoặc gửi lại, lúc lấy lại phiên ở phía sau, hoặc `customToken`, việc làm mới token bị từ chối: về màn Đăng nhập có dải "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." (RD-71), điền sẵn số điện thoại | Đăng nhập lại |

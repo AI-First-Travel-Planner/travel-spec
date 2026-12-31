@@ -80,6 +80,7 @@ Chưa có trong MASTER: nút "Tiếp tục với Google" theo hướng dẫn th�
 | Sai email hoặc mật khẩu | Dưới nút Đăng nhập: "Email hoặc mật khẩu không đúng." | Nhập lại |
 | Sai mật khẩu 5 lần | "Bạn đã nhập sai mật khẩu 5 lần. Đăng nhập bằng mật khẩu tạm khoá 15 phút. Vui lòng thử lại sau." | Đợi, hoặc "Tiếp tục với Google", hoặc "Quên mật khẩu?" |
 | Phiên hết hạn | Dải trên ô nhập: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại." Email điền sẵn, không có nút quay lại | Đăng nhập, xong quay về màn trước |
+| Tài khoản chưa hoàn tất đăng ký, gặp lúc đang dùng app ⟨Δ 01/01 TASK-175, Sang chốt⟩ | `403 ACCOUNT_NOT_REGISTERED` giữa phiên: mở thẳng trang Đăng nhập, ô trống, không có dải hết phiên | Đăng nhập, rồi tới Hoàn tất đăng ký nếu tài khoản chưa hoàn tất |
 | Google, tài khoản mới | Mở Hoàn tất đăng ký | Tích ô rồi "Tạo tài khoản", hoặc "Huỷ" |
 | Google, email đã đăng ký bằng mật khẩu nhưng chưa xác minh | Mở Đăng nhập, điền sẵn email, snackbar "Email này đã đăng ký bằng mật khẩu nhưng chưa xác minh. Hãy đăng nhập bằng email và mật khẩu trước." | Đăng nhập bằng mật khẩu |
 | Huỷ ở bước chọn Google | Chỉ đóng bảng chọn, không báo lỗi | Không có |
