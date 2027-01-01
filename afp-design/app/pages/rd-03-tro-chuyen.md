@@ -9,11 +9,11 @@
 | Backend ⟨Δ 30/12 TASK-136⟩ | Nhắn riêng đã có: `chat-api.md` v0.1. Chưa có: nhóm chuyến, bình chọn, La Cà trong nhóm, tin đến tức thì, "Hoàn tác" thu hồi, "Xoá cuộc trò chuyện", báo cáo từng tin, tìm trong một cuộc |
 | Export | [`rd-03-tro-chuyen.png`](../exports/screens/rd-03-tro-chuyen.png) · [`rd-03-tro-chuyen@states.png`](../exports/screens/rd-03-tro-chuyen@states.png) |
 | Bản chạy thử | [`prototype/index.html?man=03`](../prototype/index.html?man=03) · mã `../prototype/man-03.js` |
-| Mockup ⟨Δ 30/12 TASK-187⟩ | `travel-connect/spikes/design/rd-03-tim-ban-be.html` (Sang duyệt 30/12/2026): thanh trên của danh sách và màn Tìm bạn bè. Ảnh Export và bản chạy thử ở trên chưa có phần này |
+| Mockup ⟨Δ 30/12 TASK-187⟩ | `travel-connect/spikes/design/rd-03-tim-ban-be.html` (Sang duyệt 30/12/2026): thanh trên của danh sách và màn Tìm bạn bè. Ảnh Export và bản chạy thử ở trên chưa có phần này. ⟨Δ 01/01 TASK-187⟩ Mockup còn ô "@" và cách tìm đúng cả tên người dùng; phần chữ ở file này thắng |
 
 ## Đi vào và đi ra
 - Vào: mục "Cộng đồng" ở thanh điều hướng đáy. Nhóm chat từ một chuyến đi (RD-11). "Nhắn tin" ở trang người khác (RD-08). Gửi bài hoặc nơi từ RD-09, RD-10, RD-60. Dòng tin nhắn ở Thông báo (RD-05).
-- Ra ⟨Δ 30/12 TASK-187⟩: icon "Tìm bạn bè" mở màn Tìm bạn bè; chạm người tìm thấy mở trang người khác (RD-08), là chính mình thì mở Trang cá nhân (RD-36).
+- Ra ⟨Δ 30/12 TASK-187⟩: icon "Tìm bạn bè" mở màn Tìm bạn bè; chạm người tìm thấy mở trang người khác (RD-08). Tìm không ra chính mình ⟨Δ 01/01 TASK-187⟩.
 - Ra: dòng "La Cà" mở Trợ lý AI riêng (RD-28). Dòng "La Cà · {điểm đến}, {ngày đi}" mở cuộc La Cà của chuyến đó (RD-28) ⟨Δ 31/12 TASK-209⟩. Trong cuộc trò chuyện: "Mở lịch trình" (RD-63), "Thành viên" (RD-13), "Xem trang cá nhân" (RD-08), thẻ nơi (RD-06), thẻ check-in (RD-09), thẻ chuyến (RD-10), nút "Xem chi tiêu" (RD-22). Mở lại cuộc đang có ở phía dưới thì quay về đó, không chồng thêm.
 
 ## Bố cục
@@ -26,8 +26,11 @@ Danh sách, thanh trên ⟨Δ 30/12 TASK-187⟩: tiêu đề "Trò chuyện", ic
 
 Tìm: ô "Tìm tên hoặc tin nhắn", nút "Thôi tìm". Gõ không dấu được. Kết quả chia "Cuộc trò chuyện" và "Tin nhắn"; chạm một tin thì mở đúng chỗ tin đó, tin được tô sáng. ⟨Δ 31/12 TASK-196⟩ Tạm thời mở cuộc ở tin mới nhất (Sang chốt 31/12/2026); nhảy đúng chỗ làm ở phiếu sau. Từ 2 ký tự mới tìm.
 
-Màn "Tìm bạn bè" ⟨Δ 30/12 TASK-187⟩: nút quay lại; ô "Tên người dùng" có "@" phía trước, con trỏ nằm sẵn, có chữ thì hiện nút "Xoá chữ đang tìm". Dừng gõ là tự tìm; phím Tìm thì tìm ngay. Máy chủ chỉ khớp đúng nguyên tên người dùng nên ra tối đa một người.
-- Kết quả là một dòng kiểu danh sách: ảnh đại diện 56, tên, "@tên người dùng", mũi tên. Thêm một dòng quan hệ nếu có: "Đây là bạn", "Đang theo dõi" hoặc "Đang theo dõi bạn". Không có nút trên dòng; theo dõi và nhắn tin làm ở RD-08.
+Màn "Tìm bạn bè" ⟨Δ 01/01 TASK-187⟩: nút quay lại; ô "Tên hoặc tên người dùng" có kính lúp phía trước, con trỏ nằm sẵn, có chữ thì hiện nút "Xoá chữ đang tìm". Dừng gõ là tự tìm; phím Tìm thì tìm ngay. Từ 2 ký tự mới tìm, tối đa 50.
+- Tìm theo một phần tên hiển thị hoặc tên người dùng; gõ không dấu, chữ hoa, có "@" ở đầu đều được. Hồ sơ riêng tư chỉ ra khi gõ đúng cả tên người dùng. Không ra chính mình và người đã chặn nhau.
+- Ra nhiều người, theo thứ tự máy chủ trả. Cuộn tới cuối thì tải tiếp.
+- Vừa chặn ai thì dòng của người đó mất ngay và tìm lại từ đầu; bỏ chặn cũng tìm lại từ đầu. Ẩn bài, ẩn người thì giữ chỗ đang xem.
+- Mỗi người một dòng kiểu danh sách: ảnh đại diện 56, tên, "@tên người dùng", mũi tên. Đang theo dõi thì thêm dòng "Đang theo dõi". Không có nút trên dòng; theo dõi và nhắn tin làm ở RD-08.
 - Bản chưa có trò chuyện: mục Cộng đồng là màn chờ, thanh trên có icon "Tìm bạn bè".
 
 Tấm trượt "Nhắn cho ai?": người mình theo dõi và người quen, mỗi dòng tên và "@tên người dùng".
@@ -58,10 +61,12 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 | Trạng thái | Hiển thị | Hành động |
 |---|---|---|
 | Rỗng theo thẻ | "Chưa có cuộc trò chuyện nào" (kèm "Mỗi chuyến đi chung có một nhóm chat. Mời người đi cùng để bắt đầu."), "Bạn đã đọc hết", "Chưa có nhóm nào" (kèm "Mời người đi cùng, chuyến đó sẽ có nhóm chat.") | Không có |
-| Tìm bạn bè, chưa tìm | La Cà, "Tìm bạn bè", "Gõ đủ tên người dùng của bạn mình, như hoai_an. Chưa tìm được theo tên hiển thị." | Gõ tên |
-| Tìm bạn bè, gõ sai | Ô viền đỏ; dưới ô có icon và "Chỉ dùng chữ cái không dấu, số và dấu gạch dưới" (báo ngay), hoặc "Cần ít nhất 3 ký tự" (chỉ khi bấm phím Tìm) | Sửa tên |
+| Tìm bạn bè, chưa tìm ⟨Δ 01/01 TASK-187⟩ | La Cà, "Tìm bạn bè", "Gõ tên hoặc tên người dùng của bạn mình, như hoai_an. Tài khoản riêng tư thì phải gõ đủ tên người dùng." | Gõ tên |
+| Tìm bạn bè, chưa đủ chữ ⟨Δ 01/01 TASK-187⟩ | Chỉ khi bấm phím Tìm: ô viền đỏ; dưới ô có icon và "Cần ít nhất 2 ký tự". Ô trống thì không báo | Gõ thêm |
 | Tìm bạn bè, đang tìm | Khung xương đúng hình một dòng người | Không có |
-| Tìm bạn bè, không thấy | La Cà, "Không tìm thấy người này", "Kiểm tra lại tên người dùng rồi tìm lại." Người đã chặn nhau cũng hiện câu này | Sửa tên |
+| Tìm bạn bè, không thấy | La Cà, "Không tìm thấy người này", "Kiểm tra lại tên người dùng rồi tìm lại." Chính mình, người đã chặn nhau, hồ sơ riêng tư gõ chưa đủ tên người dùng cũng hiện câu này ⟨Δ 01/01 TASK-187⟩ | Sửa tên |
+| Tìm bạn bè, đang tải thêm ⟨Δ 01/01 TASK-187⟩ | Vòng quay ở cuối danh sách | Không có |
+| Tìm bạn bè, tải thêm hỏng ⟨Δ 01/01 TASK-187⟩ | Danh sách giữ nguyên; câu lỗi ở cuối | "Thử lại" |
 | Tìm không thấy | "Không tìm thấy", "Thử một tên hoặc từ khác nhé." (trong một cuộc: "Thử một từ khác nhé.") | Sửa từ |
 | Các dòng La Cà theo chuyến, đang tải ⟨Δ 31/12 TASK-209⟩ | Hai dòng khung xương dưới dòng La Cà; cuộc với người khác không phải chờ | Không có |
 | Các dòng La Cà theo chuyến, hỏng ⟨Δ 31/12 TASK-209⟩ | "Chưa tải được các chuyến." dưới dòng La Cà; phần còn lại vẫn dùng được | Thử lại |
@@ -87,7 +92,7 @@ Chưa có trong MASTER: dòng cuộc trò chuyện (ảnh, tin cuối, giờ, s�
 ## Dữ liệu hiển thị
 | Vùng | Lấy từ đâu | Khi thiếu |
 |---|---|---|
-| Người tìm thấy ⟨Δ 30/12 TASK-187⟩ | `GET /api/app/v1/community/profiles/by-username/{username}` | Tên trống thì "Người dùng"; chưa có ảnh thì chữ tắt của tên |
+| Người tìm thấy ⟨Δ 01/01 TASK-187⟩ | `community-api.md` §2.1 "tìm người" (`GET /api/app/v1/community/profiles/search`), §3.2 | Tên trống thì "Người dùng"; chưa có ảnh thì chữ tắt của tên |
 | Danh sách cuộc, chưa đọc, tắt thông báo ⟨Δ 30/12 TASK-136⟩ | `chat-api.md` §2.1, §2.9 | Bản prod: màn chờ. Người kia đã xoá tài khoản: "Người dùng đã xoá", ảnh chữ tắt ⟨Δ 31/12 TASK-196⟩ |
 | Các dòng La Cà theo chuyến ⟨Δ 31/12 TASK-209⟩ | `assistant-api.md` §2.4 | Bản prod: màn chờ. Chưa có ảnh: ảnh đóng gói theo tên điểm đến |
 | Tìm, người ở "Nhắn cho ai?" ⟨Δ 31/12 TASK-196⟩ | `chat-api.md` §2.10, §2.3 | Bản prod: màn chờ. Tin tìm được chưa rõ người kia: ảnh chữ tắt |
