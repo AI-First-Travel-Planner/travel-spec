@@ -32,7 +32,7 @@ Từ trên xuống:
 - Dòng "Đêm" cuối mỗi ngày, trừ ngày cuối: tên chỗ ở dùng để tính chi phí của điểm đến ngày đó, giá mỗi phòng mỗi đêm. Không chỗ ở nào dùng để tính thì hiện chỗ ở đầu danh sách. Chạm mở tấm "Chỗ ở gợi ý".
 - Mục và dòng này có ở cả lịch đã lưu và phương án đang xem; chuyến chỉ lưu trên máy thì không có.
 - Chân danh sách (lịch đã lưu): "Tối ưu" (ẩn khi không còn ngày nào phía trước) và "Lên lịch lại".
-- Mục "Chưa xếp giờ" và "Dự phòng": mỗi nơi một dòng, nút "Đưa vào lịch".
+- Mục "Chưa xếp giờ" và "Dự phòng": mỗi nơi một dòng, nút "Đưa vào lịch". Dòng "Chưa xếp giờ" của lịch đã lưu vuốt sang trái để xoá: nền đỏ lộ ra có icon thùng rác và chữ "Xoá"; trình đọc màn hình có thao tác "Xoá" trên dòng.
 - Các dải gợi ý trượt ngang, mỗi thẻ có nút cộng "Thêm {tên} vào ngày {n}":
   - "Mọi người hay đến", dòng phụ "Được thêm và check-in nhiều nhất quanh đây".
   - "Điểm đến quanh {điểm đến}", dòng phụ "Các điểm tham quan gần trung tâm".
@@ -76,6 +76,7 @@ Chưa có trong MASTER: nút cộng nổi kèm menu nổi; menu nổi cạnh ch�
 | Lịch trình chưa khớp | Dải cảnh báo đầu màn, ẩn chân "Tối ưu" | "Lên lịch lại" |
 | Hai người cùng sửa | Dòng "{tên nơi}: hai người cùng sửa", "Chọn bản muốn giữ" | Mở RD-13 |
 | Xoá một nơi | Hộp "Xoá hoạt động {tên}?", "Các nơi khác giữ nguyên giờ." rồi snackbar "Đã xoá" | Huỷ, Xoá |
+| Xoá một gợi ý chưa xếp giờ | Hộp "Xoá {tên} khỏi Chưa xếp giờ?" rồi snackbar "Đã xoá", không có Hoàn tác. Huỷ hoặc lưu lỗi thì dòng trượt về chỗ cũ | Huỷ, Xoá |
 | Xoá ngày có hoạt động | Hộp "Xoá {ngày}?", "{n} hoạt động và {m} chuyến di chuyển trong ngày cũng bị xoá." | Huỷ, Xoá |
 | Kéo đổi thứ tự | Snackbar "Đã đổi thứ tự. Giờ từng nơi giữ nguyên" | Hoàn tác |
 | Đang lưu, lưu lỗi | Theo MASTER §5 (Sửa lịch) | Thử lại |
@@ -140,6 +141,7 @@ Theo `collab-api.md` §1.2, áp cho cả RD-57, RD-64, RD-28 mở từ màn này
 | RD-63g | Ngày còn trống |
 
 ## Ghi chú
+- Vuốt để xoá gợi ý chưa xếp giờ, có hỏi lại, không Hoàn tác (Sang chốt 01/01/2027, TASK-241): `DELETE …/itinerary/unscheduled-suggestions/{suggestionId}` (`itinerary-api.md` §2.12); contract không có route đưa gợi ý về đúng như cũ. Mockup chưa vẽ thao tác này.
 - Tấm "Quán ăn gợi ý" chỉ để xem (Sang chốt 24/12/2026, TASK-096, TASK-097); đổi quán bằng "Đổi quán khác". Đổi chỗ ở ngay trong tấm "Chỗ ở gợi ý" (Sang chốt 29/12/2026, TASK-166), thay phần chỉ xem của chỗ ở. Tấm "Nghỉ đêm ở đâu?" đã bỏ khỏi mockup.
 - Quán và chỗ ở gợi ý không phải hoạt động có giờ, nên không tính vào số hoạt động trên ảnh bìa.
 - Đánh giá có số thì viết như tấm RD-18. Mockup ghi tiền dạng "₫"; app ghi "đ" theo MASTER §8.
